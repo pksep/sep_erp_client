@@ -4,7 +4,8 @@ import {
   ITableProps,
   ITableRefreshEmit,
   ITableSelectProps,
-  ITableSortEmit
+  ITableSortEmit,
+  ITableItemPopoverOption
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ProductionPlanSortField } from '@pksep/zod-shared';
@@ -53,7 +54,7 @@ export interface IMetalloworkingScladExtensionTableItem
 export interface IMetalloworkinScladTableItemWithActions
   extends IMetalloworkingScladExtensionTableItem {
   isSelected: boolean;
-  popovers: { value: string; function: () => void }[];
+  popovers: ITableItemPopoverOption[];
 }
 
 export interface IMetalloworkingScladTableProps

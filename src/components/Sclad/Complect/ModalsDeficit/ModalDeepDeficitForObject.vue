@@ -5,6 +5,7 @@
     data-tour-id="ModalDeepDeficitForObject-Main"
     width="1545px"
     :loader="state.loader"
+    :open="props.open && canViewDeficit"
     @unmount-close="$emit('unmount-close')"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-support="startThisTour"
@@ -153,6 +154,8 @@ import {
 } from '@pksep/zod-shared';
 import { computed, reactive, ref, watch } from 'vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import { usePermissionsStore } from '@/stores/permissions';
+import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ModalDeepDeficitForObject'
@@ -168,6 +171,17 @@ const {
 const props = withDefaults(defineProps<IDeepDeficitForObjectProps>(), {
   dataTestid: 'ModalDeepDeficitForObject'
 });
+const permissionsStore = usePermissionsStore();
+/** Полный дефицит наследует разрешение типа исходной сущности. */
+const canViewDeficit = computed(
+  () =>
+    Boolean(props.assembly) &&
+    permissionsStore.canRequirement(
+      getDeficitViewPermission(
+        props.assembly.product ? IzdType.product : IzdType.cbed
+      )
+    )
+);
 
 defineEmits<IYModalEmit>();
 const { startThisTour } = useTour(
@@ -435,6 +449,7 @@ const refreshComplectations = async (): Promise<void> => {
  * Инициализирует объект дефицита и независимые таблицы модального окна.
  */
 const init = async (): Promise<void> => {
+  if (!canViewDeficit.value) return;
   // Проверяем наличие сборки, переданной в модальное окно.
   if (!props.assembly) {
     showMessage('', 'Ошибка получение сборки', 'e');

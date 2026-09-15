@@ -24,6 +24,7 @@
 
           <YBaseFilter
             v-model="stateTable.choosenUsers"
+            v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
             class="result-work__select"
             data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
             data-tour-id="ResultWork-SelectEmployee"
@@ -121,6 +122,8 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
 import { useOnboardingStore } from '@/stores/onboarding';
+import { usePermissionsStore } from '@/stores/permissions';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { resultWorkTour } from '@/views/ResultWork/result-work.tour';
 import {
   CreateResultWorkExcelExportDtoZodType,
@@ -134,6 +137,7 @@ const ModalUsersList = defineAsyncComponent(
 );
 
 const operationStore = useOperationStore();
+const permissionsStore = usePermissionsStore();
 const selectedExcelColumns = ref<Set<string>>(new Set());
 
 const props = defineProps<{
@@ -250,7 +254,11 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
   selectedExcelColumns.value = columns;
 };
 
+/** Открывает выбор сотрудников только при наличии права на их просмотр. */
 const selectUser = (): void => {
+  // Программная проверка дополняет блокировку и tooltip глобальной директивы.
+  if (!permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)) return;
+
   state.openModal = true;
 };
 

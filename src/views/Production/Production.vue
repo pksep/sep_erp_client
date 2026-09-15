@@ -11,6 +11,7 @@
       <div class="production__container" data-testid="Production-Container">
         <div class="production__nav" data-testid="Production-Container-Nav">
           <RouterLink
+            v-permission-disabled="PRODUCTION_METALWORKING_PERMISSIONS.view"
             class="poduction__link"
             data-testid="Production-Container-Nav-Metalloworking"
             data-tour-id="Production-Nav-Metal"
@@ -25,6 +26,7 @@
           </RouterLink>
 
           <RouterLink
+            v-permission-disabled="PRODUCTION_ASSEMBLY_PERMISSIONS.view"
             class="poduction__link"
             data-testid="Production-Container-Nav-Assembly"
             data-tour-id="Production-Nav-Assembly"
@@ -39,6 +41,7 @@
           </RouterLink>
 
           <RouterLink
+            v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
             class="poduction__link"
             data-testid="Production-Container-Nav-ProductionTask"
             data-tour-id="Production-Nav-Tasks"
@@ -54,6 +57,7 @@
           </RouterLink>
 
           <RouterLink
+            v-permission-disabled="PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION"
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoard"
             data-tour-id="Production-Nav-OnlineBoard"
@@ -68,6 +72,7 @@
           </RouterLink>
 
           <RouterLink
+            v-permission-disabled="PRODUCTION_BOARD_VIEW_PERMISSION"
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProduction"
             data-tour-id="Production-Nav-OnlineBoard-PT"
@@ -82,6 +87,9 @@
           </RouterLink>
 
           <RouterLink
+            v-permission-disabled="
+              PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION
+            "
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProductionMO"
             data-tour-id="Production-Nav-OnlineBoard-MO"
@@ -175,7 +183,6 @@
 
 <script setup lang="ts">
 import { computed, reactive, onMounted, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -187,8 +194,15 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { productionTour } from '@/views/Production/production.tour';
 import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue';
+import {
+  PRODUCTION_ASSEMBLY_PERMISSIONS,
+  PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION,
+  PRODUCTION_BOARD_VIEW_PERMISSION,
+  PRODUCTION_METALWORKING_PERMISSIONS,
+  PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
 
@@ -196,7 +210,6 @@ const isProductionLoaded = ref(false);
 const isEquipmentLoaded = ref(false);
 
 const state = reactive({
-  hasRoleAcess: computed(() => authStore.hasRoleAccess),
   getAllTaskForAllUser: computed(
     () => productionTaskStore.getAllTaskForAllUser
   ),

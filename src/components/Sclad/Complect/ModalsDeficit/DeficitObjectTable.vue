@@ -120,6 +120,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(item.type)"
           class="deficit-object-table__td link"
           :data-testid="`${dataTestid}-Row-Name`"
           @click="handleClickName"
@@ -217,12 +218,15 @@ import TableImage from '@/UI/TableImage.vue';
 import { IzdType, openInNewTab } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { RouteLocationResolvedGeneric, useRouter } from 'vue-router';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'DeficitObjectTable'
 });
 
 const router = useRouter();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IDeficitObjectTableProps>(), {
   dataTestid: 'DeficitObjectTable',
@@ -254,6 +258,9 @@ const unmountCloseModals = (): void => {
 };
 
 const handleClickName = (): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(props.item.type)) return;
+
   if (props.item.type === IzdType.product) {
     state.isShowProductModal = true;
   }

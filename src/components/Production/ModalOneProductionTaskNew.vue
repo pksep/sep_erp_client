@@ -249,6 +249,7 @@ import ProductionTaskFamilyPositionTable from '@/components/Production/Productio
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useProductionTaskDisplayNumberStore } from '@/stores/production-task-display-number';
 import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
@@ -260,6 +261,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getProductionTaskSubtaskNumber } from '@/utils/production-task';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
@@ -304,6 +306,7 @@ defineOptions({
 });
 
 const productionTaskStore = useProductionTaskStore();
+const permissionsStore = usePermissionsStore();
 const productionTaskDisplayNumberStore = useProductionTaskDisplayNumberStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
@@ -438,8 +441,16 @@ const isDecompositionOnlyScenario = computed(
     Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
 );
 
-/** Определяет видимость ПЗ после проверки автоматического разделения. */
+/** Разрешает загружать и показывать подробную информацию о ПЗ текущей роли. */
+const canViewProductionTask = computed((): boolean =>
+  permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+);
+
+/** Определяет видимость ПЗ после проверки автоматической декомпозиции. */
 const isProductionTaskModalOpen = computed((): boolean => {
+  // Программное открытие не должно обходить ограничения кнопок и ссылок.
+  if (!canViewProductionTask.value) return false;
+
   // Обычное открытие ПЗ не требует предварительной проверки сущности.
   if (props.initialSplitEntityId == null) return props.open;
 
@@ -1100,7 +1111,8 @@ const buildDecompositionPositions = (
         operationPos.countByProductionTask || 0
       );
       const shipmentNeedsTotal = Number(entity?.shipments_kolvo || 0);
-      const shipmentDeficit = Number(entity?.shipments_deficit || 0);
+      // Используем дефицит таблицы потребности, рассчитанный сервером для позиции.
+      const shipmentDeficit = Number(workingPosition?.shipmentDeficit ?? 0);
       const freeQuantity = Math.max(
         0,
         Number(entity?.quantity || 0) - Number(entity?.in_kit || 0)
@@ -1502,9 +1514,15 @@ const reset = (): void => {
 };
 
 watch(
-  () => props.open,
-  () => {
-    if (props.open) {
+  [() => props.open, canViewProductionTask],
+  ([isOpen, canView]) => {
+    if (isOpen && !canView) {
+      reset();
+      emit('unmount-close');
+      return;
+    }
+
+    if (isOpen) {
       reset();
       init();
     } else {

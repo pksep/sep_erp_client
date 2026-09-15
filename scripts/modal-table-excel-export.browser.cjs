@@ -276,7 +276,7 @@ const cases = [
   [
     'ShortDeficit',
     'Sclad/Complect/ModalsDeficit/ModalDeficitForObject',
-    { assembleId: 8 },
+    { assembleId: 8, entityType: shared.IzdType.cbed },
     shared.getDeficitModalExcelColumnDefinitions(false)
   ],
   [
@@ -494,8 +494,14 @@ async function main() {
               materials: [deep(5)]
             }
           });
+        if (path.includes('/assemble/deficit/components/'))
+          return route.fulfill({ json: {
+            cbeds: [child], detals: [detal], pokDets: [material(4)], materials: [material(5)]
+          } });
         if (/\/assemble\/(?:waybill\/)?8$/.test(path))
-          return route.fulfill({ json: assembly });
+          return route.fulfill({ json: {
+            ...assembly, materialPok: [material(4)], material: [material(5)], stockOrders: []
+          } });
         if (/\/material\/material\/get\//.test(path))
           return route.fulfill({
             json: material(Number(path.split('/').at(-2)))
@@ -527,7 +533,7 @@ async function main() {
           return route.fulfill({
             json: { ...product, shipments: [], documents: [] }
           });
-        if (/\/shipments\/(light|oneships|getinclude)\//.test(path))
+        if (/\/shipments\/(light|oneships|getinclude|complectation)\//.test(path))
           return route.fulfill({
             json: {
               ...shipment,
@@ -553,7 +559,7 @@ async function main() {
         return route.fulfill({ json: [] });
       });
       try {
-        await page.goto('http://127.0.0.1:8180/erp398-modal-check');
+        await page.goto(`${process.env.EXCEL_EXPORT_BASE_URL || 'http://127.0.0.1:8180'}/erp398-modal-check`);
         if (process.env.EXCEL_EXPORT_TRACE) console.log('MOUNT', id);
         await page.evaluate(
           async ({ component, props }) => {
@@ -602,20 +608,22 @@ async function main() {
             app.component('Loader', Loader);
             const pinia = createPinia();
             app.use(pinia).use(i18n).use(yui).use(router);
-            const { useAuthStore } = await import('/src/stores/auth.ts');
-            useAuthStore(pinia).setRoleAccesses({
-              accesses: {
-                issueShipments: { changeEverything: true },
-                baseProduct: { changeEverything: true },
-                sclad: {
-                  changeEverything: true,
-                  childrens: {
-                    completeSets: { changeEverything: true },
-                    shippingTasks: { changeEverything: true }
-                  }
-                }
-              }
+            const { usePermissionsStore } = await import('/src/stores/permissions.ts');
+            const policies = await import('/src/utils/permissions/permission-policies.ts');
+            const { default: permissionDisabled } = await import('/src/utils/directives/v-permission-disabled.ts');
+            const permissionKeys = new Set();
+            const collectPermissions = value => {
+              if (!value || typeof value !== 'object') return;
+              if (value.resource && value.action) permissionKeys.add(`${value.resource}:${value.action}`);
+              Object.values(value).forEach(collectPermissions);
+            };
+            Object.values(policies).forEach(collectPermissions);
+            // Проверка сохранённой карточки также открывает разрешённый режим редактирования.
+            permissionKeys.add('catalog.companies:update');
+            usePermissionsStore(pinia).$patch({
+              _permissionKeys: [...permissionKeys], _roleId: 1, _loaded: true, _available: true
             });
+            app.directive('permission-disabled', permissionDisabled);
             app.mount('#check');
             const style = document.createElement('link');
             style.rel = 'stylesheet';

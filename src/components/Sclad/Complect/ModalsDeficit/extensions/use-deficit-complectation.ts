@@ -1,15 +1,12 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   IDeficitCompectationItem,
-  IDeficitComplectationArrItems,
+  IDeficitComplectationState,
+  IShortDeficitComplectationInput,
   IParentDeficitComplectation
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import { useAssembleStore } from '@/stores/assemble';
-import { useCbedStore } from '@/stores/cbed';
-import { useDetalStore } from '@/stores/detal';
-import { useMaterialStore } from '@/stores/material';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useProductStore } from '@/stores/product';
+import useAssemble from '@/api/assemble';
 import {
   getShortDeficitValues,
   getDeepDeficitValues,
@@ -27,7 +24,6 @@ import {
   ModelCbed,
   ModelDetal,
   ModelMaterial,
-  ModuleInclude,
   moreMinusNum,
   SpetificationEntityKeys,
   StockOrderType
@@ -36,21 +32,14 @@ import { isNumber } from 'lodash';
 import { reactive } from 'vue';
 
 const useDeficitComplectation = () => {
-  const detalStore = useDetalStore();
-  const cbedStore = useCbedStore();
-  const productStore = useProductStore();
-  const materialStore = useMaterialStore();
-  const metaloworkingStore = useMetalworkingStore();
+  const { fetchDeficitComplectation } = useAssemble();
   const assembleStore = useAssembleStore();
 
-  const state = reactive<{
-    assembly: ModelAssemble | null;
-    complectations: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
-    leftToDo: number;
-  }>({
+  const state = reactive<IDeficitComplectationState>({
     assembly: null,
     complectations: [],
-    leftToDo: 0
+    leftToDo: 0,
+    components: null
   });
 
   /**
@@ -74,10 +63,9 @@ const useDeficitComplectation = () => {
     const getDetalItemPromise = async (
       specDetal: EntityCommonSpecification
     ): Promise<void> => {
-      const detal = await detalStore.getOneDetal({
-        id: specDetal.id,
-        modelsInclude: [ModuleInclude.metaloworking]
-      });
+      const detal = state.components?.detals.find(
+        item => item.id === specDetal.id
+      );
       if (!detal) return;
 
       items.push(
@@ -126,10 +114,9 @@ const useDeficitComplectation = () => {
     const getCbedItemPromise = async (
       specCbed: EntityCommonSpecification
     ): Promise<void> => {
-      const cbed = await cbedStore.getOneCbEdById({
-        id: specCbed.id,
-        modelsInclude: [ModuleInclude.assemble]
-      });
+      const cbed = state.components?.cbeds.find(
+        item => item.id === specCbed.id
+      );
 
       if (!cbed) return;
 
@@ -177,10 +164,10 @@ const useDeficitComplectation = () => {
     const getPokDetalItemPromise = async (
       specMaterial: EntityCommonSpecification
     ): Promise<void> => {
-      const material = await materialStore.fetchGetOneMaterial({
-        id: specMaterial.id,
-        light: true
-      });
+      const material = state.components?.pokDets.find(
+        item => item.id === specMaterial.id
+      );
+      if (!material) throw new Error('Покупная деталь комплектации не найдена');
 
       items.push(
         await getDeficitComplectation({
@@ -227,10 +214,10 @@ const useDeficitComplectation = () => {
     const getMaterialItemPromise = async (
       specMaterial: EntityCommonSpecification
     ): Promise<void> => {
-      const material = await materialStore.fetchGetOneMaterial({
-        id: specMaterial.id,
-        light: true
-      });
+      const material = state.components?.materials.find(
+        item => item.id === specMaterial.id
+      );
+      if (!material) throw new Error('Материал комплектации не найден');
 
       items.push(
         await getDeficitComplectation({
@@ -267,35 +254,12 @@ const useDeficitComplectation = () => {
    * @returns
    */
   const getDeficitComplectation = async (
-    data: (
-      | {
-          type: SpetificationEntityKeys.listCbed;
-          entity: ModelCbed;
-        }
-      | {
-          type: SpetificationEntityKeys.listDetal;
-          entity: ModelDetal;
-        }
-      | {
-          type:
-            | SpetificationEntityKeys.listPokDet
-            | SpetificationEntityKeys.materialList;
-          entity: ModelMaterial;
-        }
-    ) & {
-      assemble: ModelAssemble;
-      unit: number;
-      quantity: number;
-    },
-    isDeepDeficit: boolean = false
+    data: IShortDeficitComplectationInput
   ): Promise<IDeficitCompectationItem> => {
     const entity = data.entity;
 
     const values = getShortDeficitValues(data, state.leftToDo);
-    const demand =
-      isDeepDeficit && 'count_to_needs' in entity
-        ? Number(entity.count_to_needs)
-        : values.demand;
+    const demand = values.demand;
     const designation = 'designation' in entity ? entity.designation : '-';
 
     // Процент готовности
@@ -312,21 +276,11 @@ const useDeficitComplectation = () => {
     if (data.type === SpetificationEntityKeys.listDetal) {
       entityType = ActionEntityTypes.detal;
 
-      let entity = data.entity;
-
-      // В deepDeficit не передается массив metalloworking, поэтому получает деталь с metalloworking
-      if (isDeepDeficit) {
-        entity = await detalStore.getOneDetal({
-          id: entity.id,
-          modelsInclude: [ModuleInclude.metaloworking]
-        });
-      }
+      const entity = data.entity;
 
       if (entity.metaloworking?.[0]) {
         const metalloworkingEntity = entity.metaloworking[0];
-        const metalloworking = await metaloworkingStore.fetchMetaloworkingById(
-          metalloworkingEntity.id
-        );
+        const metalloworking = metalloworkingEntity;
 
         metalloworkingId = metalloworkingEntity.id;
 
@@ -340,21 +294,11 @@ const useDeficitComplectation = () => {
     if (data.type === SpetificationEntityKeys.listCbed) {
       entityType = ActionEntityTypes.cbed;
 
-      let entity = data.entity;
-
-      // В deepDeficit не передается массив assemble, поэтому получает сборку с assemble
-      if (isDeepDeficit) {
-        entity = await cbedStore.getOneCbEdById({
-          id: entity.id,
-          modelsInclude: [ModuleInclude.assemble]
-        });
-      }
+      const entity = data.entity;
 
       if (entity.assemble?.[0]) {
         const assembleEntity = entity.assemble[0];
-        const assemble = await assembleStore.fetchAssembleById(
-          assembleEntity.id
-        );
+        const assemble = assembleEntity;
 
         assembleId = assembleEntity.id;
 
@@ -371,69 +315,10 @@ const useDeficitComplectation = () => {
       discontinued = entity.discontinued;
     }
 
-    // Сущность принадлежность
-    let parent: IParentDeficitComplectation = undefined;
-
-    // Если это полный дефицит
-    if (
-      isDeepDeficit &&
-      'parent_type' in entity &&
-      'parent_id' in entity &&
-      isNumber(entity.parent_id)
-    ) {
-      const parentType = entity.parent_type;
-
-      // Получаем родительскую сущность
-      // и форматируем данные для таблицы
-
-      // Для сборки
-      if (parentType === EntityTypes.cbed) {
-        const res = await cbedStore.getOneCbEdById({
-          id: entity.parent_id
-        });
-
-        parent = {
-          designation: res.designation,
-          id: res.id,
-          name: res.name,
-          type: parentType,
-          attention: res.attention,
-          description: res.description,
-          discontinued: res.discontinued
-        };
-      }
-
-      // Для изделия
-      if (parentType === EntityTypes.product) {
-        const res = await productStore.getAllProductById({
-          id: entity.parent_id,
-          modelsInclude: []
-        });
-
-        parent = {
-          designation: res.designation,
-          id: res.id,
-          name: res.name,
-          type: parentType,
-          attention: res.attention,
-          description: res.description,
-          discontinued: res.discontinued
-        };
-      }
-
-      // Получаем Собрано наборов родителя
-      if ('KOLVO_COLLECTED_PARENT' in entity) {
-        if (!parent.countCompleted) parent.countCompleted = 0;
-
-        parent.countCompleted = +entity.KOLVO_COLLECTED_PARENT || 0;
-      }
-    }
-
     return {
       ...values,
       demand,
       type: data.type,
-      parent,
       metalloworkingId,
       assembleId,
       entityType,
@@ -552,6 +437,12 @@ const useDeficitComplectation = () => {
 
     // Считаем сколько осталось собрать
     setLeftToDo(assembly);
+
+    // Разрешение определяется корнем; карточки баз и чужие типы дефицитов не запрашиваются.
+    state.components = await fetchDeficitComplectation(
+      assembly.id,
+      assembly.type_izd as IzdType
+    );
 
     // Кладем все функции получения элементов комлпектации в массив для promises
     const promises = [];

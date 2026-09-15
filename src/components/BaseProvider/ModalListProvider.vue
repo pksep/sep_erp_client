@@ -82,8 +82,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { onMounted, reactive } from 'vue';
 import SelectProviderTable from '@/components/BaseProvider/SelectProviderTable.vue';
 import { ModelProviders } from '@pksep/zod-shared';
 
@@ -96,14 +95,10 @@ const props = withDefaults(defineProps<ModalListProvider>(), {
 });
 
 const emits = defineEmits(['unmount', 'change']);
-const authStore = useAuthStore();
 
 const state = reactive({
   openModal: false,
-  selectedProviders: [],
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseProvider', 'changeEverything')
-  )
+  selectedProviders: []
 });
 
 const selectProvider = (providers: ModelProviders[]) => {

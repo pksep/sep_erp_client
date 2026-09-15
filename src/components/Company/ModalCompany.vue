@@ -92,6 +92,7 @@
               </h4>
               <AttachFileComponent
                 v-model="state.entity.documents"
+                permission-resource="files.attachments.company"
                 :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 :editable="state.isEdit"
               />
@@ -284,6 +285,9 @@
             :data-testid="`${props.dataTestid}-CompanyOrders-Buttons`"
           >
             <YButton
+              v-permission-disabled="
+                WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+              "
               size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
@@ -339,9 +343,14 @@
         />
         <YButton
           v-if="!props.viewOnly"
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'update'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
+          :disabled="!canUpdateCompany"
           @click="state.isEdit = true"
         >
           <template v-slot:left-icon>
@@ -364,12 +373,20 @@
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: state.action === ActionsEnum.create ? 'create' : 'update'
+          }"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
           >Сохранить</YButton
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'archive'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
@@ -453,6 +470,8 @@ import ModalRight from '@/UI/ModalRight.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
+import { usePermissionsStore } from '@/stores/permissions';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 import useCompany from '@/api/company';
 
@@ -469,6 +488,7 @@ const {
   fetchUpdateCompany,
   fetchDeleteCompany
 } = useCompany();
+const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
 const excelDeliveryFilters = ref(CompanyDeliveryFiltersSchema.parse({}));
 const excelSuppliedFilters = ref(CompanySuppliedFiltersSchema.parse({}));
@@ -494,6 +514,11 @@ const createExcelRequest = (columns: string[]) =>
       supplied: excelSuppliedFilters.value
     }
   });
+
+/** Определяет доступность перехода к редактированию компании. */
+const canUpdateCompany = computed<boolean>(() =>
+  permissionsStore.can('catalog.companies', 'update')
+);
 
 const state = reactive({
   company: null as IModalCompanyEntity | null,
@@ -543,6 +568,9 @@ const handleKnownCompanyError = (error: unknown): boolean => {
 
 const isDisabledArchiveDelivery = computed<boolean>(
   () =>
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    ) ||
     !state.selectedDelivery?.id ||
     Boolean(state.selectedDelivery?.ban) ||
     ![EnumStatusOrder.overdue, EnumStatusOrder.ordered].includes(
@@ -616,6 +644,12 @@ watch(
     if (!props.open) {
       // При закрытии сбрасываем состояние ошибки.
       state.isFetchError = false;
+      return;
+    }
+    if (!permissionsStore.can('catalog.companies', 'view')) {
+      state.entity = null;
+      state.isEdit = false;
+      closeModal();
       return;
     }
     if (props.id) {
@@ -799,6 +833,15 @@ const unmountSelectDelivery = (
  * Архивирует выбранную поставку поставщика.
  */
 const banDelivery = async (): Promise<void> => {
+  // Повторно проверяем право: оно могло измениться после открытия подтверждения.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    )
+  ) {
+    state.deliveryBanDialogOpen = false;
+    return;
+  }
   // Если поставка не выбрана, просто закрываем confirm.
   if (!state.selectedDelivery?.id) {
     state.deliveryBanDialogOpen = false;

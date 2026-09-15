@@ -206,6 +206,9 @@
         </YTableTd>
 
         <YTableTd
+          v-permission-disabled="
+            getCatalogEntityViewPermission(item.entityType)
+          "
           class="production-task-family-position-table__td production-task-family-position-table__td_name link"
           @click="handleClickName(item)"
         >
@@ -329,6 +332,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskFamilyPositionRowWithAction,
@@ -347,6 +351,7 @@ import {
   WorkingItemType
 } from '@pksep/zod-shared';
 import { defineAsyncComponent, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -382,6 +387,8 @@ const props = withDefaults(
 );
 const emit = defineEmits<IProductionTaskFamilyPositionTableEmit>();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const state = reactive<{
   items: IProductionTaskFamilyPositionRowWithAction[];
@@ -505,6 +512,8 @@ const unmountCloseModal = (): void => {
 
 /** Открывает карточку производственной сущности. */
 const handleClickName = (item: IProductionTaskFamilyPositionRow): void => {
+  if (!canViewCatalogEntity(item.entityType)) return;
+
   state.selectedEntityId = item.entityId;
 
   switch (item.entityType) {
@@ -574,6 +583,7 @@ const getItemWithAction = (
         : []),
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => handleClickOnOrders(item)
       },
       ...(item.stockOrderType === StockOrderType.ass

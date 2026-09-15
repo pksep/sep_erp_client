@@ -64,11 +64,7 @@
           @unmount-set="setDetals"
         />
       </section>
-      <div
-        v-if="state.hasAcess"
-        class="productsdb__editing"
-        data-tour-id="BaseProducts-Actions"
-      >
+      <div class="productsdb__editing" data-tour-id="BaseProducts-Actions">
         <YButton
           data-testid="BaseProducts-Button-Create"
           data-tour-id="BaseProducts-Button-Create"
@@ -82,6 +78,10 @@
           Создать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: selectedPermissionResource,
+            action: 'create'
+          }"
           data-testid="BaseProducts-Button-CreateCopy"
           data-tour-id="BaseProducts-Button-CreateCopy"
           size="small"
@@ -94,6 +94,10 @@
           Создать копированием
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: selectedPermissionResource,
+            action: 'update'
+          }"
           data-testid="BaseProducts-Button-Edit"
           data-tour-id="BaseProducts-Button-Edit"
           size="small"
@@ -106,6 +110,10 @@
           Редактировать
         </YButton>
         <YButton
+          v-permission-disabled="{
+            resource: selectedPermissionResource,
+            action: 'archive'
+          }"
           data-testid="BaseProducts-Button-Archive"
           data-tour-id="BaseProducts-Button-Archive"
           size="small"
@@ -145,6 +153,10 @@
     <div class="productsdb-dialog__content">
       <template v-for="(element, inx) in createDialogElements" :key="inx">
         <RouterLink
+          v-permission-disabled="{
+            resource: element.resource,
+            action: 'create'
+          }"
           class="productsdb-dialog__link"
           :data-testid="`BaseProducts-CreateLink-${element.icon}`"
           :to="{ name: element.name }"
@@ -272,17 +284,20 @@ const createDialogElements = [
   {
     text: 'Изделие',
     icon: 'the-base-of-the-tool',
-    name: 'product-add'
+    name: 'product-add',
+    resource: 'catalog.products'
   },
   {
     text: 'Сборочную единицу',
     icon: 'base-of-assembly-units',
-    name: 'cbed-add'
+    name: 'cbed-add',
+    resource: 'catalog.cbeds'
   },
   {
     text: 'Деталь',
     icon: 'base-detail',
-    name: 'detal-add'
+    name: 'detal-add',
+    resource: 'catalog.detals'
   }
 ];
 
@@ -291,6 +306,17 @@ const editRouteName = {
   cbed: 'cbed-edit',
   product: 'product-edit'
 };
+
+const permissionResourceByEntity = {
+  detal: 'catalog.detals',
+  cbed: 'catalog.cbeds',
+  product: 'catalog.products'
+};
+
+const selectedPermissionResource = computed(
+  () =>
+    permissionResourceByEntity[stateSelect.selected?.type] || 'catalog.products'
+);
 
 const state = reactive({
   loader: false,
@@ -318,10 +344,7 @@ const state = reactive({
     name: null,
     type: null
   },
-  getAuth: computed(() => authStore.getAuth),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  )
+  getAuth: computed(() => authStore.getAuth)
 });
 
 /**

@@ -14,6 +14,8 @@ export interface ITiptapCollaborationOptions {
 }
 
 export interface ITiptapEditorProps {
+  /** Позволяет форме отличить серверный снимок от ввода пользователя. По умолчанию совместимо с прежним поведением. */
+  emitModelSync?: boolean;
   modelValue?: string;
   placeholder?: string;
   editable?: boolean;

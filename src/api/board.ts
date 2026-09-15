@@ -6,7 +6,8 @@ import type {
 } from '@/views/TaskBoard/interface/task-content-upload';
 import type {
   IBoardListPage,
-  IColumnTaskPageQuery
+  IColumnTaskPageQuery,
+  TBoardListResponse
 } from '@/views/TaskBoard/interface/board-pagination';
 
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
@@ -100,7 +101,7 @@ const useBoardApi = () => {
     });
 
     // Сервер дополнительно возвращает total и hasMore для бесконечного списка.
-    return boardApi.get<IBoardListPage<any>>(
+    return boardApi.get<TBoardListResponse<any>>(
       `/projects/${projectId}/boards?${query.toString()}`
     );
   };
@@ -119,12 +120,12 @@ const useBoardApi = () => {
   const fetchBoardTasks = (boardId: number) =>
     boardApi.get<any[]>(`/boards/${boardId}/tasks`);
 
-  /** Загружает одну страницу корневых задач конкретной колонки. */
+  /** Загружает страницу карточек колонки с учётом показа подзадач. */
   const fetchColumnTasksPage = (
     columnId: number,
     options: IColumnTaskPageQuery
   ) => {
-    // Offset считается по корневым карточкам; подзадачи приходят внутри родителя.
+    // Offset считается по карточкам выдачи: корням либо задачам вместе с подзадачами.
     const query = new URLSearchParams({
       limit: String(options.limit),
       offset: String(options.offset)
@@ -145,6 +146,7 @@ const useBoardApi = () => {
     }
     if (options.includeSubtasks) {
       query.set('includeSubtasks', 'true');
+      query.set('flatSubtasks', 'true');
     }
 
     // Каждая колонка может загружаться независимо от соседних.

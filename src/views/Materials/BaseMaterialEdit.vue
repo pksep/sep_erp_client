@@ -13,7 +13,6 @@
 <script setup lang="ts">
 import { reactive, computed, onMounted, useTemplateRef } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -21,7 +20,6 @@ import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';
 import Loader from '@/UI/Loader.vue';
 
-const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const materialStore = useMaterialStore();
@@ -49,9 +47,6 @@ const state = reactive({
     accessory: {},
     typeMaterial: null
   },
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  ),
   getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 
@@ -158,7 +153,9 @@ const getMaterial = async (id: number): Promise<void> => {
   await checkedUpdate(id);
 };
 onMounted(async () => {
-  if (!route.params?.id || !state.hasAccess) return router.back();
+  // Доступ к странице определяется правом просмотра в meta маршрута.
+  // Право изменения отдельно управляет кнопкой сохранения в редакторе.
+  if (!route.params?.id) return router.back();
 
   state.loader = true;
   await getMaterial(Number(route.params?.id));

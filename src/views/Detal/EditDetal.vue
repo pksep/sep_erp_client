@@ -1,5 +1,15 @@
 <template>
   <Loader v-if="state.loader" data-testid="EditDetal-Loader" />
+  <ContrastBlock
+    v-else-if="state.isFetchError"
+    data-testid="EditDetal-FetchError"
+    role="alert"
+  >
+    <p>Не удалось загрузить данные детали. Попробуйте обновить данные.</p>
+    <YButton size="small" @click="loadDetal(Number(route.params.id))">
+      Обновить данные
+    </YButton>
+  </ContrastBlock>
   <Creator
     :is="ActionEntityTypes.detal"
     v-else
@@ -23,13 +33,14 @@ import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
-import { useMaterialStore } from '@/stores/material';
 import Loader from '@/UI/Loader.vue';
+import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
 const state = reactive({
   loader: false,
+  isFetchError: false,
   entity: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
@@ -46,8 +57,8 @@ const state = reactive({
 const route = useRoute();
 const router = useRouter();
 const detalStore = useDetalStore();
-const materialStore = useMaterialStore();
 
+/** Заполняет редактор данными детали без запросов к сторонним справочникам. */
 const updateForEditDetal = async () => {
   const characteristic = state.getOneSelectDetal.characteristic.map(item => ({
     ...item,
@@ -72,16 +83,9 @@ const updateForEditDetal = async () => {
       products: state.getOneSelectDetal.products,
       cbeds: state.getOneSelectDetal.cbed
     },
-    matZag: null,
+    matZag: state.getOneSelectDetal.mat_za_obj || null,
     matZagZam: null
   };
-
-  if (state.getOneSelectDetal.mat_zag) {
-    state.entity.matZag = await materialStore.fetchGetOneMaterial({
-      id: state.getOneSelectDetal.mat_zag,
-      light: true
-    });
-  }
 
   state.entity.matZagZam = state.getOneSelectDetal.materials?.find(
     item => item.id === state.getOneSelectDetal.mat_zag_zam
@@ -148,6 +152,7 @@ const getDetal = async (id: number): Promise<void> => {
       ModuleInclude.document,
       ModuleInclude.product,
       ModuleInclude.cbed,
+      ModuleInclude.mat_za_obj,
       ModuleInclude.material
     ]
   });
@@ -161,14 +166,26 @@ const getDetal = async (id: number): Promise<void> => {
   await updateForEditDetal();
 };
 
+/** Загружает редактор целиком и не открывает пустую форму после ошибки. */
+const loadDetal = async (id: number): Promise<void> => {
+  state.loader = true;
+  state.isFetchError = false;
+  try {
+    await getDetal(id);
+  } catch {
+    // Ошибка показана в самой странице; повторный toast здесь не нужен.
+    state.isFetchError = true;
+  } finally {
+    state.loader = false;
+  }
+};
+
 onBeforeMount(async () => {
   if (!route.params?.id) return router.back();
-  state.loader = true;
-  await getDetal(Number(route.params.id));
-  state.loader = false;
+  await loadDetal(Number(route.params.id));
 });
 
 onBeforeRouteUpdate(async to => {
-  await getDetal(Number(to.params?.id));
+  await loadDetal(Number(to.params?.id));
 });
 </script>

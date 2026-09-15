@@ -90,7 +90,7 @@ export const useCompanyStore = defineStore('company', {
         return false;
       }
 
-      showMessage('Успешно', 'Компания успешно создан', 's');
+      showMessage('Успешно', 'Компания успешно создана', 's');
 
       this._companies.push(res);
 
@@ -106,7 +106,7 @@ export const useCompanyStore = defineStore('company', {
         }
       });
       if (!res) {
-        showMessage('', 'Произошла ошибка при обновлении компания', 'e');
+        showMessage('', 'Произошла ошибка при обновлении компании', 'e');
         return false;
       }
 

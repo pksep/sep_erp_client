@@ -5,14 +5,20 @@ const productChildren: RouteRecordRaw[] = [
     path: 'edit/:copy/:id',
     name: 'product-edit',
     component: () => import('@/views/Product/EditProduct.vue'),
-    meta: { title: 'Редактирование изделия' }
+    meta: {
+      title: 'Редактирование изделия',
+      permission: { resource: 'catalog.products', action: 'view' }
+    }
   },
 
   {
     path: 'add',
     name: 'product-add',
     component: () => import('@/views/Product/CreateProduct.vue'),
-    meta: { title: 'Создание изделия' }
+    meta: {
+      title: 'Создание изделия',
+      permission: { resource: 'catalog.products', action: 'view' }
+    }
   }
 ];
 

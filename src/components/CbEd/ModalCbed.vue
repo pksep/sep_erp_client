@@ -156,6 +156,7 @@
         <TableDocument
           :key="state.selectedCbEd.id"
           class="short-information__document"
+          permission-resource="files.attachments.cbed"
           :change-slide="changeSlide"
           :data-testid="`${props.dataTestid}-TableDocument`"
           :documents="state.selectedCbEd.documents"
@@ -601,11 +602,16 @@ const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
 
 const openDrafts = async () => {
   state.loader = true;
-  const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
-  if (result) {
-    window.open(`http://localhost:8082/draft/${result}`);
+
+  try {
+    const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
+    if (result) {
+      window.open(`http://localhost:8082/draft/${result}`);
+    }
+  } finally {
+    // Любая ошибка открытия чертежа завершает состояние загрузки.
+    state.loader = false;
   }
-  state.loader = false;
 };
 
 const closeModal = (): void => {

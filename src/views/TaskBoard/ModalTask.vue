@@ -2,9 +2,16 @@
   <ModalRight
     class="task-modal short-information__modal"
     :class="{ 'task-modal--expanded': state.isExpanded }"
+    :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
     :open="props.open"
+    @click.capture="handleTaskFieldClickCapture"
+    @compositionend.capture="handleCompositionEnd"
+    @compositionstart.capture="isTextComposing = true"
+    @focusout.capture="handleAutosaveBlur"
+    @keydown="handleTaskEscape"
     @keydown.capture="handleSaveShortcut"
+    @keyup.capture="handleTaskFieldClickCapture"
     @unmount-close="handleCancel"
   >
     <template #default>
@@ -55,6 +62,27 @@
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <YTooltip
+              v-if="canDetachSubtask"
+              hint="Открепить"
+              position="bottom-center"
+              size="small"
+            >
+              <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                class="task-modal__header-action"
+                type="secondary"
+                :data-testid="`${props.dataTestid}-DetachBtn`"
+                @click.stop="emit('detach-subtask', props.task!.id)"
+              >
+                <YIcon
+                  color="var(--text-disabled)"
+                  name="git-pull-request"
+                  :height="24"
+                  :width="24"
+                />
+              </YButton>
+            </YTooltip>
+            <YTooltip
               hint="Поделиться задачей"
               position="bottom-center"
               size="small"
@@ -73,8 +101,9 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="Удалить" position="bottom-center" size="small">
+            <YTooltip hint="В архив" position="bottom-center" size="small">
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 class="task-modal__header-action"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
@@ -276,10 +305,11 @@
                 placeholder="Описание задачи"
                 media-slider
                 :data-testid="`${props.dataTestid}-Description`"
+                :emit-model-sync="false"
                 :model-value="state.form.description"
                 :upload-fn="uploadTaskContentFile"
                 @update:model-value="handleDescriptionUpdate"
-                @uploading-change="isTaskContentUploading = $event"
+                @uploading-change="handleContentUploading"
               />
             </section>
 
@@ -299,6 +329,7 @@
                 </div>
                 <YButton
                   v-if="canCreateSubtasks"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="task-modal__add-subtask-btn"
                   size="small"
                   type="primary"
@@ -354,6 +385,7 @@
                         <!-- Приоритет -->
                         <div class="task-modal__subtask-ctrl">
                           <TaskPrioritySelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
                             :model-value="sub.priority"
                             :placeholder="sub.priority ? '' : '—'"
                             @update:model-value="
@@ -369,6 +401,7 @@
                           class="task-modal__subtask-ctrl"
                         >
                           <TaskTagsSelect
+                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
                             fixed-dropdown
                             :model-value="sub.tags"
                             :options="tagOptions"
@@ -393,20 +426,6 @@
                             "
                           />
                         </div>
-
-                        <!-- Исполнители -->
-                        <BoardUserFilter
-                          v-if="sub.assigneeIds.length"
-                          class="task-modal__subtask-assignees"
-                          variant="task-card"
-                          :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Assignees`"
-                          :model-value="sub.assigneeIds"
-                          :options="usersOptions"
-                          @update:model-value="
-                            val =>
-                              emit('update-subtask', sub.id, 'assigneeIds', val)
-                          "
-                        />
 
                         <YBadges
                           class="task-modal__subtask-column-badge"
@@ -463,8 +482,7 @@
         </div>
       </div>
     </template>
-
-    <template #bottom>
+    <template v-if="!props.task" #bottom>
       <div class="task-modal__bottom-buttons">
         <YButton
           type="outline"
@@ -472,9 +490,10 @@
           :disabled="props.isSaving"
           @click="handleCancel"
         >
-          Отменить
+          Отмена
         </YButton>
         <YButton
+          v-permission-disabled="taskSavePermission"
           :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="
@@ -482,7 +501,7 @@
           "
           @click="handleSave"
         >
-          {{ props.task ? 'Сохранить' : 'Создать' }}
+          Создать
         </YButton>
       </div>
     </template>
@@ -490,7 +509,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
@@ -501,7 +520,13 @@ import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
-import type { ITaskBoardColumn } from '@/stores/task-board';
+import { handleTaskCalendarOpen as handleCalendarOpen } from './utils/task-calendar-position';
+import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
+import { useTaskBoardStore, type ITaskBoardColumn } from '@/stores/task-board';
+import type {
+  ITaskFormPatch,
+  TTaskSaveStatus
+} from './interface/task-autosave';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
@@ -519,6 +544,7 @@ import {
   loadTaskDraft,
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({ name: 'ModalTask' });
 
@@ -613,6 +639,7 @@ export interface ITaskSavePayload {
 }
 
 const emit = defineEmits<{
+  (e: 'location-saved', taskId: number, columnId: number): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-delete', taskNumber: number): void;
   (e: 'open-subtask', taskId: number): void;
@@ -623,51 +650,17 @@ const emit = defineEmits<{
   (e: 'unmount-save', payload: ITaskSavePayload): void;
 }>();
 
-/**
- * Ограничивает телепортированный popover календаря границами viewport.
- * YCalendar открывает popover после клика, поэтому позиция уточняется после
- * обновления Vue и выполнения браузером layout.
- */
-const handleCalendarOpen = (event: MouseEvent): void => {
-  const trigger = event.currentTarget as HTMLElement | null;
-  if (!trigger) {
-    return;
-  }
-
-  nextTick(() => {
-    window.requestAnimationFrame(() => {
-      const dialog = trigger.closest<HTMLDialogElement>('dialog.task-modal');
-      const popovers = dialog?.querySelectorAll<HTMLElement>(
-        ':scope > .popover-content.popover-show'
-      );
-      const popover = popovers?.[popovers.length - 1];
-
-      if (!popover) {
-        return;
-      }
-
-      const viewportGap = 10;
-      const triggerRect = trigger.getBoundingClientRect();
-      const popoverRect = popover.getBoundingClientRect();
-      const preferredLeft = triggerRect.right - popoverRect.width;
-      const maxLeft = Math.max(
-        viewportGap,
-        window.innerWidth - popoverRect.width - viewportGap
-      );
-      const left = Math.min(Math.max(viewportGap, preferredLeft), maxLeft);
-
-      popover.style.setProperty('--task-calendar-x', `${left}px`);
-      popover.style.setProperty('--task-calendar-y', `${popoverRect.top}px`);
-      popover.classList.add('task-modal__calendar-popover');
-    });
-  });
-};
-
 const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+/** Право сохранения зависит от режима создания или редактирования задачи. */
+const taskSavePermission = computed(() =>
+  hasPersistedTask.value
+    ? PROJECTS_PERMISSIONS.update
+    : PROJECTS_PERMISSIONS.create
+);
 const canChangeSubtaskColumn = computed(
   () => Boolean(props.task?.id) && Boolean(props.task?.parentTaskId)
 );
@@ -764,6 +757,13 @@ const DRAFT_SAVE_DEBOUNCE_MS = 800;
 let draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let isHydratingDraft = false;
 let isDescriptionChangedByUser = false;
+const autosaveStore = useTaskBoardStore();
+const saveStatus = ref<TTaskSaveStatus>('saved');
+const saveError = ref('');
+const isClosing = ref(false);
+const isTextComposing = ref(false);
+let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
+let autosaveInFlight: Promise<boolean> | null = null;
 
 const state = reactive({
   isExpanded: readExpandedPreference(),
@@ -818,7 +818,10 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
     approvalStatus: task.approvalStatus,
     priority: task.priority,
     tags: [...task.tags],
-    columnId: task.columnId
+    columnId: task.columnId,
+    updatedAt: (
+      task as NonNullable<IModalTaskProps['task']> & { updatedAt?: string }
+    ).updatedAt
   };
 };
 
@@ -1017,7 +1020,10 @@ const handleLocationBoardChange = async (
   }
 };
 
-const resolveLocation = (): {
+/** Читает расположение без сброса промежуточного выбора; прежний сброс остаётся только при создании. */
+const resolveLocation = (
+  resetIncomplete = false
+): {
   location: ITaskLocation;
   isIncompleteChange: boolean;
 } => {
@@ -1039,9 +1045,13 @@ const resolveLocation = (): {
     return { location: selected, isIncompleteChange: false };
   }
 
-  locationState.projectId = initial.projectId ? String(initial.projectId) : '';
-  locationState.boardId = initial.boardId ? String(initial.boardId) : '';
-  locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  if (resetIncomplete) {
+    locationState.projectId = initial.projectId
+      ? String(initial.projectId)
+      : '';
+    locationState.boardId = initial.boardId ? String(initial.boardId) : '';
+    locationState.columnId = initial.columnId ? String(initial.columnId) : '';
+  }
   return {
     location: initial,
     isIncompleteChange:
@@ -1273,9 +1283,17 @@ const applyBaseFormState = () => {
 };
 
 /** Обновляет из нового серверного снимка только поля без локальных правок. */
-const mergeRemoteTaskIntoForm = async (): Promise<void> => {
+const mergeRemoteTaskIntoForm = async (
+  incomingSnapshot = createTaskSyncSnapshot(props.task)
+): Promise<void> => {
   const previousSnapshot = lastSyncedTaskSnapshot;
-  const nextSnapshot = createTaskSyncSnapshot(props.task);
+  const nextSnapshot = incomingSnapshot;
+  if (
+    previousSnapshot?.updatedAt &&
+    nextSnapshot?.updatedAt &&
+    Date.parse(previousSnapshot.updatedAt) > Date.parse(nextSnapshot.updatedAt)
+  )
+    return;
   // Новый снимок становится базой для сравнения со следующим WS-событием.
   lastSyncedTaskSnapshot = nextSnapshot;
 
@@ -1337,10 +1355,208 @@ const mergeRemoteTaskIntoForm = async (): Promise<void> => {
   }
 };
 
+/** Сравнивает поле формы с серверным значением, независимо от представления даты и порядка ID. */
+const serializeTaskField = (field: string, value: unknown): string => {
+  if (field === 'dueDate')
+    return JSON.stringify(normalizeTaskSyncDate(value as Date | null));
+  return JSON.stringify(
+    Array.isArray(value) ? [...value].map(String).sort() : value
+  );
+};
+
+/** Копирует изменяемое поле, чтобы продолжение ввода не изменяло отправленный запрос. */
+const cloneTaskField = (value: unknown): unknown => {
+  if (Array.isArray(value)) return [...value];
+  return value instanceof Date ? new Date(value) : value;
+};
+
+/** Выбирает только локальные отличия от последнего подтверждённого серверного снимка. */
+const getPendingTaskPatch = (): ITaskFormPatch => {
+  const baseline = lastSyncedTaskSnapshot;
+  if (!baseline || baseline.id !== props.task?.id) return {};
+  const patch: ITaskFormPatch = {};
+  for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
+    if (
+      serializeTaskField(field, state.form[field]) !==
+      serializeTaskField(field, baseline[field])
+    ) {
+      patch[field] = cloneTaskField(state.form[field]) as never;
+    }
+  }
+  return patch;
+};
+
+/** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
+const flushChanges = async (): Promise<boolean> => {
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = null;
+  if (!props.task?.id) return true;
+  if (autosaveInFlight) return autosaveInFlight;
+  if (isHydratingDraft || isTextComposing.value || isTaskContentUploading.value)
+    return false;
+  const taskId = props.task.id;
+  let closeAfterMove = false;
+  let didSave = false;
+  /** Выполняет один устойчивый цикл сохранения для конкретной открытой задачи. */
+  const savePendingChanges = async (): Promise<boolean> => {
+    try {
+      while (props.task?.id === taskId) {
+        const patch = getPendingTaskPatch();
+        const fields = Object.keys(patch) as (keyof typeof state.form)[];
+        const { location, isIncompleteChange } = resolveLocation();
+        const shouldMove =
+          canChangeLocation.value &&
+          !isIncompleteChange &&
+          location.columnId !== lastSyncedTaskSnapshot?.columnId;
+        // Промежуточный выбор расположения не перемещает задачу и не мешает записи других полей.
+        if (!fields.length && !shouldMove) {
+          saveStatus.value = 'saved';
+          saveError.value = '';
+          if (didSave) await deleteTaskDraft(getDraftContext());
+          return true;
+        }
+        if (isTextComposing.value || isTaskContentUploading.value) return false;
+        if (patch.title !== undefined && !patch.title.trim())
+          throw new Error(
+            'Введите название задачи — изменения пока не сохранены'
+          );
+        saveStatus.value = 'saving';
+        if (fields.length) {
+          const result = await autosaveStore.updateTask(taskId, patch);
+          if (!result.ok || !result.data)
+            throw new Error(result.message || 'Не удалось сохранить изменения');
+          if (props.task?.id !== taskId) return true;
+          const response = createTaskSyncSnapshot(result.data);
+          const baseline = lastSyncedTaskSnapshot;
+          const latest =
+            baseline?.updatedAt &&
+            response?.updatedAt &&
+            Date.parse(baseline.updatedAt) > Date.parse(response.updatedAt)
+              ? baseline
+              : response;
+          if (latest) {
+            // Принятый сервером ввод больше не считается черновиком; более новый ввод сохраняется следующим запросом.
+            for (const field of fields) {
+              if (
+                serializeTaskField(field, state.form[field]) ===
+                serializeTaskField(field, patch[field])
+              ) {
+                state.form[field] = (
+                  field === 'dueDate' && latest[field]
+                    ? new Date(String(latest[field]))
+                    : cloneTaskField(latest[field])
+                ) as never;
+              }
+            }
+            await mergeRemoteTaskIntoForm(latest);
+          }
+          didSave = true;
+        }
+        if (shouldMove && props.task?.id === taskId) {
+          const result = await autosaveStore.relocateTask(
+            taskId,
+            location.columnId,
+            location.boardId
+          );
+          if (!result.ok) throw new Error(result.message);
+          if (lastSyncedTaskSnapshot)
+            lastSyncedTaskSnapshot.columnId = location.columnId;
+          emit('location-saved', taskId, location.columnId);
+          closeAfterMove =
+            location.boardId !== props.boardId ||
+            location.projectId !== props.projectId;
+          didSave = true;
+        }
+        await nextTick();
+      }
+      return true;
+    } catch (error) {
+      saveStatus.value = 'error';
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить изменения';
+      // Реальный отказ записи использует штатное уведомление без дополнительных элементов формы.
+      if (saveError.value !== message) showError(message);
+      saveError.value = message;
+      await persistDraftNow();
+      return false;
+    }
+  };
+  autosaveInFlight = savePendingChanges();
+  const result = await autosaveInFlight;
+  autosaveInFlight = null;
+  if (result && closeAfterMove) emit('unmount-close');
+  return result;
+};
+
+/** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */
+const scheduleTaskAutosave = (): void => {
+  if (
+    !props.open ||
+    !props.task ||
+    isHydratingDraft ||
+    isTextComposing.value ||
+    isTaskContentUploading.value
+  )
+    return;
+  const patch = getPendingTaskPatch();
+  const { location, isIncompleteChange } = resolveLocation();
+  const shouldMove =
+    canChangeLocation.value &&
+    !isIncompleteChange &&
+    location.columnId !== lastSyncedTaskSnapshot?.columnId;
+  if (!Object.keys(patch).length && !shouldMove) return;
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  if (saveStatus.value !== 'saving') saveStatus.value = 'pending';
+  const textOnly =
+    Object.keys(patch).every(
+      field => field === 'title' || field === 'description'
+    ) && !shouldMove;
+  autosaveTimer = setTimeout(
+    () => {
+      void flushChanges();
+    },
+    textOnly ? 600 : 0
+  );
+};
+
+/** Завершение составного ввода запускает обычное сохранение целого пользовательского символа. */
+const handleCompositionEnd = (): void => {
+  isTextComposing.value = false;
+  scheduleTaskAutosave();
+};
+
+/** Уход из текстового поля сохраняет последние символы, не ожидая таймера. */
+const handleAutosaveBlur = (event: FocusEvent): void => {
+  const target = event.target;
+  // Выбор доски/колонки и редактор комментария не являются текстовыми полями задачи.
+  if (
+    target !== titleInputRef.value &&
+    !(
+      target instanceof HTMLElement &&
+      target.isContentEditable &&
+      target.closest('.task-modal__description')
+    )
+  )
+    return;
+  if (props.task && !isHydratingDraft && !isTextComposing.value)
+    void flushChanges();
+};
+
+/** Ссылка на вложение сохраняется только после завершения штатной загрузки файла. */
+const handleContentUploading = (uploading: boolean): void => {
+  isTaskContentUploading.value = uploading;
+  if (!uploading) scheduleTaskAutosave();
+};
+
+/** Сохраняет резервный черновик; существующая задача не получает копию просто от просмотра. */
 const persistDraftNow = async () => {
   if (!props.open) {
     return;
   }
+
+  if (props.task && !Object.keys(getPendingTaskPatch()).length) return;
 
   try {
     await saveTaskDraft(getDraftContext(), {
@@ -1362,6 +1578,7 @@ const scheduleDraftSave = () => {
   if (!props.open || isHydratingDraft) {
     return;
   }
+  scheduleTaskAutosave();
 
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
@@ -1394,12 +1611,16 @@ watch(
   () => [
     props.open,
     props.task?.id,
-    props.projectId,
-    props.boardId,
-    props.columnId,
-    props.draftParentTaskId
+    props.task ? null : props.projectId,
+    props.task ? null : props.boardId,
+    props.task ? null : props.columnId,
+    props.task ? null : props.draftParentTaskId
   ],
-  async ([isOpen]) => {
+  async ([isOpen], _previous, onCleanup) => {
+    let cancelled = false;
+    onCleanup(() => {
+      cancelled = true;
+    });
     if (!isOpen) {
       // Закрытая форма при следующем открытии начинает с последнего серверного снимка.
       lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
@@ -1407,6 +1628,10 @@ watch(
     }
 
     isHydratingDraft = true;
+    if (autosaveTimer) clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+    saveStatus.value = 'saved';
+    saveError.value = '';
     // Каждое открытие начинает отслеживание пользовательских правок заново.
     isDescriptionChangedByUser = false;
     lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
@@ -1414,7 +1639,10 @@ watch(
     void hydrateLocation();
 
     try {
-      const draft = await loadTaskDraft(getDraftContext());
+      // У существующей задачи источником формы остаётся серверный снимок.
+      // Локальное восстановление, как прежде, применяется только к новой задаче.
+      const draft = props.task ? null : await loadTaskDraft(getDraftContext());
+      if (cancelled) return;
       if (draft) {
         state.form.title = draft.title;
         state.form.description = draft.description;
@@ -1428,8 +1656,11 @@ watch(
     } catch {
       // ignore draft restore errors
     } finally {
-      isHydratingDraft = false;
-      await focusCreateTaskTitle();
+      if (!cancelled) {
+        await nextTick();
+        isHydratingDraft = false;
+        await focusCreateTaskTitle();
+      }
     }
   },
   { immediate: true }
@@ -1444,8 +1675,27 @@ watch(
   { deep: true }
 );
 
+/** Escape закрывает задачу сразу; защита UI-kit от повторного клика остаётся для мыши. */
+const handleTaskEscape = (event: KeyboardEvent): void => {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing)
+    return;
+  event.preventDefault();
+  event.stopPropagation();
+  void handleCancel();
+};
+
 const handleCancel = async () => {
-  if (props.isSaving) {
+  if (!props.open || props.isSaving || isClosing.value) {
+    return;
+  }
+
+  if (props.task) {
+    isClosing.value = true;
+    try {
+      if (await flushChanges()) emit('unmount-close');
+    } finally {
+      isClosing.value = false;
+    }
     return;
   }
 
@@ -1492,6 +1742,10 @@ const copyTaskLink = async () => {
 
 /** Передаёт форму родителю только один раз за цикл сохранения. */
 const handleSave = (): void => {
+  if (props.task) {
+    void flushChanges();
+    return;
+  }
   if (isTaskContentUploading.value) {
     showWarning('Дождитесь завершения загрузки файла');
     return;
@@ -1504,7 +1758,7 @@ const handleSave = (): void => {
     draftSaveTimer = null;
   }
 
-  const { location, isIncompleteChange } = resolveLocation();
+  const { location, isIncompleteChange } = resolveLocation(true);
 
   emit('unmount-save', {
     title: state.form.title,
@@ -1544,11 +1798,42 @@ const handleSaveShortcut = (event: KeyboardEvent): void => {
   handleSave();
 };
 
-const handleAddSubtask = () => {
+const handleAddSubtask = async () => {
   if (!canCreateSubtasks.value || !props.task?.id) return;
+  if (!(await flushChanges())) return;
   // Закрываем текущий модал и просим ProjectPage открыть новый с parentTaskId
   emit('create-subtask', props.task.id);
 };
+
+watch(
+  () => [
+    locationState.projectId,
+    locationState.boardId,
+    locationState.columnId
+  ],
+  scheduleTaskAutosave
+);
+
+/** Предотвращает закрытие вкладки с ещё не подтверждённым текстом; обычное закрытие карточки ждёт flushChanges. */
+const handleUnsavedPageExit = (event: BeforeUnloadEvent): void => {
+  if (
+    !props.open ||
+    !props.task ||
+    (!autosaveInFlight && !Object.keys(getPendingTaskPatch()).length)
+  )
+    return;
+  void persistDraftNow();
+  event.preventDefault();
+  event.returnValue = '';
+};
+window.addEventListener('beforeunload', handleUnsavedPageExit);
+onBeforeUnmount(() => {
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  if (draftSaveTimer) clearTimeout(draftSaveTimer);
+  window.removeEventListener('beforeunload', handleUnsavedPageExit);
+  void persistDraftNow();
+});
+defineExpose({ flushChanges });
 
 watch(
   () => props.open,
@@ -2304,17 +2589,6 @@ watch(
   position: fixed !important;
   max-inline-size: calc(100dvw - 20px);
   z-index: 9999 !important;
-}
-
-/* Уточненная после открытия позиция календаря перекрывает расчет YCalendar. */
-.task-modal > .popover-content.task-modal__calendar-popover {
-  inset-block-start: 0 !important;
-  inset-inline-start: 0 !important;
-  inset-inline-end: auto !important;
-  transform: translate(
-    var(--task-calendar-x),
-    var(--task-calendar-y)
-  ) !important;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */

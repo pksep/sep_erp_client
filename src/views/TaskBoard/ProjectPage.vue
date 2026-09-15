@@ -1,5 +1,12 @@
 <template>
-  <BasePage data-testid="ProjectPage">
+  <BasePage
+    data-testid="ProjectPage"
+    :style="{
+      '--task-board-sidebar-width': state.isBoardsPanelCollapsed
+        ? '64px'
+        : '263px'
+    }"
+  >
     <template #title>{{ projectTitle }}</template>
 
     <template #default>
@@ -11,8 +18,9 @@
         role="status"
       >
         <div aria-hidden="true" class="project-page__initial-filters">
-          <YSkeleton class="project-page__initial-settings" />
           <YSkeleton class="project-page__initial-search" />
+          <YSkeleton class="project-page__initial-settings" />
+          <YSkeleton class="project-page__initial-view" />
           <YSkeleton class="project-page__initial-filter" />
           <YSkeleton class="project-page__initial-project" />
         </div>
@@ -42,6 +50,7 @@
         v-model:search="filterState.search"
         v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
+        v-model:view="taskView"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
@@ -91,6 +100,7 @@
               }"
             >
               <YButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
                 size="small"
@@ -125,7 +135,7 @@
                   'board-item--active': selectedBoardId === board.id,
                   'board-item--drag-over': state.boardDropIndex === idx
                 }"
-                :draggable="!state.isBoardsPanelCollapsed"
+                :draggable="!state.isBoardsPanelCollapsed && canUpdateProjects"
                 @click="selectBoard(board.id)"
                 @dragend="onBoardDragEnd"
                 @dragleave="onBoardDragLeave"
@@ -140,6 +150,7 @@
                   <template v-if="!state.isBoardsPanelCollapsed">
                     <span class="board-item__title">{{ board.title }}</span>
                     <button
+                      v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
                       @click.stop="openEditBoard(board)"
@@ -183,6 +194,13 @@
           class="project-page__columns"
           data-testid="ProjectPage-Columns"
           :aria-busy="state.isBoardLoading"
+          :class="{ 'project-page__columns--list': taskView === 'list' }"
+          :data-view="taskView"
+          @dragend.capture="stopDragScroll"
+          @dragleave="handleDragLeave"
+          @dragover.capture="updateDragScroll($event.clientX, $event.clientY)"
+          @drop.capture="stopDragScroll"
+          @scroll.passive="handleTaskListScroll"
           @wheel.capture="handleColumnsWheel"
         >
           <div
@@ -220,11 +238,16 @@
             class="board-column"
             data-testid="ProjectPage-Column"
             :class="{
+              'board-column--list': taskView === 'list',
+              'board-column--collapsed':
+                taskView === 'list' && collapsedColumnIds.has(col.id),
               'board-column--dragging': state.draggedId === col.id,
               'board-column--drag-over':
                 state.dragOverId === col.id && state.draggedId !== col.id
             }"
-            :draggable="state.canDrag"
+            :data-task-column-id="col.id"
+            :draggable="state.canDrag && canUpdateProjects"
+            :style="{ '--column-color': col.color || '#fff' }"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -232,13 +255,40 @@
           >
             <div
               class="board-column__header"
+              :draggable="taskView === 'list'"
               :style="
-                col.color ? { borderBottom: `3px solid ${col.color}` } : {}
+                taskView === 'cards' && col.color
+                  ? { borderBottom: `3px solid ${col.color}` }
+                  : {}
+              "
+              @dragover.prevent="
+                taskView === 'list' &&
+                  onTaskDragOverBody(
+                    col.id,
+                    $event.clientY,
+                    $event.currentTarget as HTMLElement
+                  )
+              "
+              @drop.stop.prevent="
+                state.draggedTask ? onTaskDrop(col.id) : onDrop(col.id)
               "
             >
               <div class="board-column__header-info">
+                <button
+                  v-if="taskView === 'list'"
+                  class="board-column__collapse"
+                  type="button"
+                  :aria-controls="`task-column-${col.id}`"
+                  :aria-expanded="!collapsedColumnIds.has(col.id)"
+                  :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
+                  :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
+                  @click.stop="toggleTaskColumn(col.id)"
+                >
+                  <YIcon name="chevron-right" :height="16" :width="16" />
+                </button>
                 <!-- Иконка перетаскивания -->
                 <YIcon
+                  v-else
                   class="board-column__drag"
                   name="move"
                   :height="24"
@@ -265,6 +315,7 @@
                   />
                   <YTooltip
                     v-else
+                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
                     class="board-column__title-tooltip"
                     position="bottom-center"
                     type="white"
@@ -288,6 +339,7 @@
               <!-- Кнопки справа -->
               <div class="board-column__actions">
                 <button
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
                   @click.stop="toggleColumnMenu(col.id, $event)"
@@ -316,6 +368,7 @@
                 <button
                   v-for="c in COLUMN_COLORS"
                   :key="c.var"
+                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
                   class="column-popover__color"
                   :class="{
                     'column-popover__color--active': col.color === c.var
@@ -334,6 +387,7 @@
               </div>
               <hr class="column-popover__divider" />
               <DeleteButton
+                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 data-testid="ProjectPage-ColumnDelete"
                 @click="askDeleteColumn(col.id, col.title)"
               />
@@ -341,6 +395,8 @@
 
             <!-- Карточки задач -->
             <div
+              v-show="taskView !== 'list' || !collapsedColumnIds.has(col.id)"
+              :id="`task-column-${col.id}`"
               :ref="element => setColumnBodyRef(col.id, element)"
               class="board-column__body"
               :class="{
@@ -349,7 +405,13 @@
               }"
               :data-column-id="col.id"
               @dragleave="onTaskDragLeave(col.id, $event)"
-              @dragover.prevent="onTaskDragOverBody(col.id, $event)"
+              @dragover.prevent="
+                onTaskDragOverBody(
+                  col.id,
+                  $event.clientY,
+                  $event.currentTarget as HTMLElement
+                )
+              "
               @drop.prevent="onTaskDrop(col.id)"
               @scroll.passive="handleColumnScroll(col.id, $event)"
             >
@@ -367,19 +429,29 @@
                     state.taskDropTarget?.taskId === task.id &&
                     state.taskDropTarget?.position === 'after'
                 }"
+                :data-task-id="task.id"
                 @dragover.prevent.stop="
-                  onTaskDragOverCard(col.id, task.id, $event)
+                  onTaskDragOverCard(
+                    col.id,
+                    task.id,
+                    $event.clientY,
+                    $event.currentTarget as HTMLElement
+                  )
                 "
               >
                 <TaskCard
-                  draggable="true"
+                  draggable="false"
                   :prefix="projectPrefix"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
+                  :view="taskView"
                   @click="openEditTask(task)"
-                  @dragend="onTaskDragEnd"
-                  @dragstart.stop="onTaskDragStart(task, $event)"
+                  @dragstart.stop.prevent
+                  @pointerdown="
+                    canUpdateProjects &&
+                      taskPointerDrag.start($event, () => onTaskDragStart(task))
+                  "
                   @update:assignee-ids="
                     val => handleTaskFieldUpdate(task.id, 'assigneeIds', val)
                   "
@@ -399,6 +471,13 @@
                 :key="`task-skeleton-${col.id}-${index}`"
                 class="board-column__task-skeleton"
               />
+              <YButton
+                v-if="getColumnPageState(col.id)?.error"
+                type="outline"
+                :data-testid="`ProjectPage-ColumnRetry-${col.id}`"
+                @click="retryColumnLoading(col.id)"
+                >Повторить загрузку задач</YButton
+              >
             </div>
           </div>
 
@@ -422,6 +501,7 @@
             <!-- Режим кнопки -->
             <button
               v-else
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="board-column__add-btn"
               data-testid="ProjectPage-AddColumn"
               @click="openAddColumn"
@@ -447,8 +527,9 @@
     @unmount-close="state.isDeleteColumnConfirmOpen = false"
     @unmount-confirm="confirmDeleteColumn"
   >
-    <template #title>Удаление колонки</template>
-    Вы уверены, что хотите удалить колонку «{{ state.deletingColumnTitle }}»?
+    <template #title>Архивирование колонки</template>
+    Вы уверены, что хотите перенести колонку «{{ state.deletingColumnTitle }}» в
+    архив?
   </ModalConfirm>
 
   <!-- ModalConfirm удаления задачи -->
@@ -458,8 +539,9 @@
     @unmount-close="state.isDeleteTaskConfirmOpen = false"
     @unmount-confirm="confirmDeleteTask"
   >
-    <template #title>Удалить Задачу</template>
-    Вы уверены, что хотите удалить задачу №{{ state.deletingTaskNumber }}?
+    <template #title>Архивирование задачи</template>
+    Вы уверены, что хотите перенести задачу №{{ state.deletingTaskNumber }} в
+    архив?
   </ModalConfirm>
 
   <ModalConfirm
@@ -504,6 +586,7 @@
 
   <!-- Модал создания/редактирования задачи -->
   <ModalTask
+    ref="taskModalRef"
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
@@ -520,6 +603,7 @@
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -530,6 +614,7 @@
 
   <!-- Модал подзадачи (открывается поверх родительского) -->
   <ModalTask
+    ref="subtaskModalRef"
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
@@ -546,6 +631,7 @@
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
+    @location-saved="syncOpenTaskColumn"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -566,7 +652,14 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useRoute, useRouter } from 'vue-router';
+import {
+  onBeforeRouteLeave,
+  onBeforeRouteUpdate,
+  useRoute,
+  useRouter
+} from 'vue-router';
+import type { ITaskModalHandle } from './interface/task-autosave';
+import type { TTaskBoardView } from './interface/task-board-view';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
@@ -580,6 +673,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import { useBoardSocket } from '@/views/TaskBoard/composables/useBoardSocket';
+import { useTaskPointerDrag } from '@/views/TaskBoard/composables/useTaskPointerDrag';
 import {
   deleteTaskDraft,
   ITaskDraftContext
@@ -595,7 +689,9 @@ import {
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
   IBoardTaskLookup,
   ITaskBoardQueryFilters
@@ -604,6 +700,7 @@ import type {
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const {
   boards,
   selectedBoardId,
@@ -621,6 +718,29 @@ const { showError, showSuccess, showWarning, showWarnings } =
 
 const route = useRoute();
 const router = useRouter();
+const taskModalRef = ref<ITaskModalHandle | null>(null);
+const subtaskModalRef = ref<ITaskModalHandle | null>(null);
+let taskOpenRequestId = 0;
+let pendingTaskOpenId: number | null = null;
+
+/** Смена страницы или задачи не уничтожает последние введённые символы. */
+const flushOpenTaskChanges = async (): Promise<boolean> => {
+  const results = await Promise.all([
+    state.isTaskModalOpen ? taskModalRef.value?.flushChanges() : true,
+    state.isSubtaskModalOpen ? subtaskModalRef.value?.flushChanges() : true
+  ]);
+  return results.every(result => result !== false);
+};
+onBeforeRouteLeave(flushOpenTaskChanges);
+onBeforeRouteUpdate((to, from) => {
+  // Запись ссылки уже открытой карточки не должна повторно сохранять/открывать её.
+  if (
+    to.params.id === from.params.id &&
+    Number(to.query.task) === getOpenTaskId()
+  )
+    return true;
+  return flushOpenTaskChanges();
+});
 
 const projectId = computed(() => Number(route.params.id));
 const currentProject = computed(() =>
@@ -653,6 +773,11 @@ const projectOptions = computed(() => {
 const canEditCurrentProject = computed(
   () =>
     Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+);
+
+/** Разрешает операции drag-and-drop только роли с правом изменения проектов. */
+const canUpdateProjects = computed(() =>
+  permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
 );
 
 const filterState = reactive<ITaskBoardFilterValues>({
@@ -740,10 +865,19 @@ const editColumnInput = ref<HTMLInputElement | null>(null);
 const columnsRef = ref<HTMLElement | null>(null);
 const boardsListRef = ref<HTMLElement | null>(null);
 const columnBodyElements = new Map<number, HTMLElement>();
+const taskView = ref<TTaskBoardView>('cards');
+const collapsedColumnIds = reactive(new Set<number>());
+const fillingColumns = new Set<number>();
+let fillingBoards = false;
 const columnCapacities = reactive<Record<number, number>>({});
 const boardCapacity = ref(1);
 let viewportResizeObserver: ResizeObserver | null = null;
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+let dragScrollFrame: number | null = null;
+let dragScrollTime = 0;
+let dragPointerX = 0;
+let dragPointerY = 0;
+let dragScrollByWheel = false;
 
 const state = reactive({
   isInitialLoading: true,
@@ -802,12 +936,146 @@ const toggleBoardsPanel = () => {
   state.isBoardsPanelCollapsed = !state.isBoardsPanelCollapsed;
 };
 
+/** Сворачивает только представление группы, сохраняя её задачи и серверные счётчики. */
+const toggleTaskColumn = async (columnId: number): Promise<void> => {
+  if (collapsedColumnIds.has(columnId)) collapsedColumnIds.delete(columnId);
+  else collapsedColumnIds.add(columnId);
+  // После сворачивания соседние группы могут оказаться в видимой области.
+  await nextTick();
+  handleTaskListScroll();
+};
+
+/** Догружает видимые группы при общей вертикальной прокрутке режима списка. */
+const handleTaskListScroll = (): void => {
+  if (
+    taskView.value !== 'list' ||
+    state.isInitialLoading ||
+    state.isBoardLoading
+  )
+    return;
+  boardColumns.value.forEach(column => void fillColumnViewport(column.id));
+};
+
+watch(taskView, async () => {
+  // Переключение вида меняет только геометрию уже загруженных данных.
+  state.columnMenuId = null;
+  onDragEnd();
+  taskPointerDrag.cancel();
+  onTaskDragEnd();
+  await nextTick();
+  boardColumns.value.forEach(column => void fillColumnViewport(column.id));
+});
+
+/** Останавливает прокрутку после сброса, отмены переноса или ухода со страницы. */
+const stopDragScroll = (): void => {
+  if (dragScrollFrame !== null) cancelAnimationFrame(dragScrollFrame);
+  dragScrollFrame = null;
+  dragScrollTime = 0;
+};
+
+/** Вычисляет плавную скорость у края видимой области в координатах курсора. */
+const getDragEdgeSpeed = (
+  position: number,
+  start: number,
+  end: number,
+  scale: number
+): number => {
+  const edge = Math.min(48 * scale, (end - start) / 3);
+  if (position < start || position > end || edge <= 0) return 0;
+  if (position < start + edge) return -18 * (1 - (position - start) / edge);
+  if (position > end - edge) return 18 * (1 - (end - position) / edge);
+  return 0;
+};
+
+/** Прокручивает список или колонку под курсором, сохраняя штатную догрузку задач. */
+const scrollDuringDrag = (time: number): void => {
+  const columns = columnsRef.value;
+  if (!columns || (!state.draggedTask && state.draggedId === null)) {
+    stopDragScroll();
+    return;
+  }
+
+  const bounds = columns.getBoundingClientRect();
+  const scale = bounds.width / columns.offsetWidth || 1;
+  const x = dragPointerX;
+  const y = dragPointerY;
+  if (
+    x < bounds.left ||
+    x > bounds.right ||
+    y < bounds.top ||
+    y > bounds.bottom
+  ) {
+    stopDragScroll();
+    return;
+  }
+  const hovered = document
+    .elementFromPoint(x, y)
+    ?.closest<HTMLElement>('[data-task-column-id]');
+  const viewport =
+    taskView.value === 'list'
+      ? columns
+      : hovered && columns.contains(hovered)
+        ? columnBodyElements.get(Number(hovered.dataset.taskColumnId))
+        : null;
+  const verticalBounds = viewport?.getBoundingClientRect();
+  const speedY = verticalBounds
+    ? getDragEdgeSpeed(
+        y,
+        Math.max(bounds.top, verticalBounds.top),
+        Math.min(bounds.bottom, verticalBounds.bottom),
+        scale
+      )
+    : 0;
+  const speedX =
+    taskView.value === 'cards'
+      ? getDragEdgeSpeed(x, bounds.left, bounds.right, scale)
+      : 0;
+  if (!speedX && !speedY) {
+    stopDragScroll();
+    return;
+  }
+  // Скорость не зависит от частоты экрана; scroll запускает прежнюю догрузку задач.
+  const elapsed = dragScrollTime ? Math.min(time - dragScrollTime, 32) : 16;
+  if (viewport) viewport.scrollTop += (speedY * elapsed) / 16;
+  columns.scrollLeft += (speedX * elapsed) / 16;
+  // На временном конце страницы продолжаем ждать догрузку, не требуя движения мыши.
+  dragScrollTime = time;
+  dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
+};
+
+/** Получает положение курсора до остановки всплытия dragover внутри строки. */
+const updateDragScroll = (x: number, y: number): void => {
+  if (!state.draggedTask && state.draggedId === null) return;
+  // После колеса край снова включается только при движении мыши, чтобы не тянуть обратно.
+  if (x !== dragPointerX || y !== dragPointerY) dragScrollByWheel = false;
+  dragPointerX = x;
+  dragPointerY = y;
+  if (dragScrollByWheel) return;
+  if (dragScrollFrame === null) {
+    dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
+  }
+};
+
+/** Переход между дочерними строками не прерывает прокрутку общего списка. */
+const handleDragLeave = (event: DragEvent): void => {
+  if (
+    !(event.relatedTarget instanceof Node) ||
+    !columnsRef.value?.contains(event.relatedTarget)
+  ) {
+    stopDragScroll();
+  }
+};
+
 /**
  * Преобразует Shift + колесо в горизонтальную прокрутку всей доски, даже если
  * курсор находится над вложенным вертикальным scroll-контейнером колонки.
  */
 const handleColumnsWheel = (event: WheelEvent): void => {
   const columns = columnsRef.value;
+  if (state.draggedTask && !event.ctrlKey && (event.deltaX || event.deltaY)) {
+    dragScrollByWheel = true;
+    stopDragScroll();
+  }
   if (!event.shiftKey || !columns) {
     return;
   }
@@ -868,17 +1136,18 @@ const getColumnPageState = (columnId: number) =>
 /** Показывает серверный итог, а в режиме подзадач — число развёрнутых карточек. */
 const getColumnDisplayCount = (columnId: number): number => {
   // Без подзадач серверный total уже учитывает все фильтры и все страницы.
-  if (!filterState.showSubtasks && getColumnPageState(columnId)?.initialized) {
+  if (getColumnPageState(columnId)?.initialized) {
     return getColumnPageState(columnId).total;
   }
 
-  // Одна корневая запись API может раскрыться в несколько совпавших подзадач.
+  // До первого ответа доступен только локально известный список карточек.
   return getVisibleColumnTasks(columnId).length;
 };
 
 /** Определяет число скелетонов для начальной или следующей страницы колонки. */
 const getColumnSkeletonCount = (columnId: number): number => {
   const page = getColumnPageState(columnId);
+  if (page?.error || page?.refreshRequestId) return 0;
   const capacity = columnCapacities[columnId] || 1;
 
   // До первого ответа скелетоны заполняют оценённую видимую область.
@@ -924,51 +1193,111 @@ const setColumnBodyRef = (columnId: number, element: unknown): void => {
   viewportResizeObserver?.observe(element);
 };
 
+/** Проверяет конец конкретной группы относительно общей области прокрутки списка. */
+const isColumnListEndVisible = (
+  columnId: number,
+  container: HTMLElement
+): boolean => {
+  const viewport = columnsRef.value;
+  if (!viewport || collapsedColumnIds.has(columnId)) return false;
+  const viewportBounds = viewport.getBoundingClientRect();
+  const bounds = container.getBoundingClientRect();
+  const threshold = Math.max(80, viewportBounds.height * 0.25);
+  // Группы за экраном не загружаются целиком из-за отсутствия собственного scrollbar.
+  return (
+    bounds.top < viewportBounds.bottom + threshold &&
+    bounds.bottom >= viewportBounds.top - threshold &&
+    bounds.bottom <= viewportBounds.bottom + threshold
+  );
+};
+
 /** Догружает недостающие карточки до нижней границы видимой области колонки. */
 const fillColumnViewport = async (columnId: number): Promise<void> => {
   const container = columnBodyElements.get(columnId);
-  const page = getColumnPageState(columnId);
-  if (!container || !page || page.isLoading) {
-    return;
-  }
+  if (!container || fillingColumns.has(columnId)) return;
 
-  // Размер первой карточки делает порцию зависимой от viewport и масштаба.
-  const capacity = getViewportCapacity(container, '.task-card-wrapper', 112);
-  columnCapacities[columnId] = capacity;
-  const missingItems = Math.max(0, capacity - page.loaded);
-  if (!page.hasMore || missingItems === 0) {
-    return;
-  }
+  fillingColumns.add(columnId);
+  try {
+    // Каждая порция меняет геометрию: высокая первая карточка не определяет весь список.
+    while (columnBodyElements.get(columnId) === container) {
+      await nextTick();
+      const page = getColumnPageState(columnId);
+      if (
+        !container.clientHeight ||
+        !container.clientWidth ||
+        !page?.hasMore ||
+        page.error ||
+        page.refreshRequestId ||
+        page.isLoading ||
+        !(taskView.value === 'list'
+          ? isColumnListEndVisible(columnId, container)
+          : isNearListEnd(container))
+      )
+        break;
 
-  // Запрашиваем только реально недостающую часть, а не фиксированное число карточек.
-  const result = await taskBoardStore.loadColumnTasks(columnId, missingItems);
-  if (!result.ok) {
-    showError(result.message);
+      const capacity =
+        taskView.value === 'list' && columnsRef.value
+          ? Math.max(
+              1,
+              Math.ceil(
+                columnsRef.value.getBoundingClientRect().height /
+                  (container
+                    .querySelector('.task-card-wrapper')
+                    ?.getBoundingClientRect().height || 50)
+              )
+            )
+          : getViewportCapacity(container, '.task-card-wrapper', 112);
+      columnCapacities[columnId] = capacity;
+      const previousLoaded = page.loaded;
+      const result = await taskBoardStore.loadColumnTasks(
+        columnId,
+        Math.min(100, capacity)
+      );
+      if (!result.ok) {
+        showError(result.message);
+        break;
+      }
+      // Пустой/устаревший ответ не должен создавать бесконечную последовательность запросов.
+      if (getColumnPageState(columnId)?.loaded <= previousLoaded) break;
+    }
+  } finally {
+    fillingColumns.delete(columnId);
   }
 };
 
 /** Догружает доски до высоты левой панели с учётом её свёрнутого режима. */
 const fillBoardsViewport = async (): Promise<void> => {
   const container = boardsListRef.value;
-  if (!container || boardsLoading.value) {
-    return;
-  }
+  if (!container || fillingBoards) return;
 
-  // Высота реальной карточки отличается в обычном и свёрнутом режимах.
-  boardCapacity.value = getViewportCapacity(
-    container,
-    '.board-item',
-    state.isBoardsPanelCollapsed ? 40 : 65
-  );
-  const missingItems = Math.max(0, boardCapacity.value - boards.value.length);
-  if (!boardsHasMore.value || missingItems === 0) {
-    return;
-  }
-
-  // Следующая порция равна только незаполненной части панели.
-  const result = await taskBoardStore.loadMoreBoards(missingItems);
-  if (!result.ok) {
-    showError(result.message);
+  fillingBoards = true;
+  try {
+    while (boardsListRef.value === container) {
+      await nextTick();
+      if (
+        !container.clientHeight ||
+        boardsLoading.value ||
+        !boardsHasMore.value ||
+        !isNearListEnd(container)
+      )
+        break;
+      boardCapacity.value = getViewportCapacity(
+        container,
+        '.board-item',
+        state.isBoardsPanelCollapsed ? 40 : 65
+      );
+      const previousLoaded = boards.value.length;
+      const result = await taskBoardStore.loadMoreBoards(
+        Math.min(100, boardCapacity.value)
+      );
+      if (!result.ok) {
+        showError(result.message);
+        break;
+      }
+      if (boards.value.length <= previousLoaded) break;
+    }
+  } finally {
+    fillingBoards = false;
   }
 };
 
@@ -993,14 +1322,19 @@ const handleColumnScroll = async (
     return;
   }
 
-  // Размер следующей страницы соответствует текущему числу видимых карточек.
-  const result = await taskBoardStore.loadColumnTasks(
-    columnId,
-    columnCapacities[columnId] || 1
-  );
-  if (!result.ok) {
-    showError(result.message);
+  // После ответа снова проверяем нижнюю границу, даже если нового scroll не произошло.
+  await fillColumnViewport(columnId);
+};
+
+/** Повторяет неудачную порцию по запросу пользователя без фонового цикла ошибок. */
+const retryColumnLoading = async (columnId: number): Promise<void> => {
+  const page = getColumnPageState(columnId);
+  if (page) page.error = undefined;
+  if (page?.initialized) {
+    scheduleBoardReconciliation(true);
+    return;
   }
+  await fillColumnViewport(columnId);
 };
 
 /** Загружает следующую viewport-порцию при прокрутке списка досок. */
@@ -1014,11 +1348,7 @@ const handleBoardsScroll = async (event: Event): Promise<void> => {
     return;
   }
 
-  // Величина страницы пересчитывается после любого изменения масштаба.
-  const result = await taskBoardStore.loadMoreBoards(boardCapacity.value);
-  if (!result.ok) {
-    showError(result.message);
-  }
+  await fillBoardsViewport();
 };
 
 /** Выполняет двухфазную загрузку: один элемент для замера, затем заполнение viewport. */
@@ -1058,6 +1388,10 @@ const setupViewportObserver = (): void => {
         void fillBoardsViewport();
         return;
       }
+      if (entry.target === columnsRef.value) {
+        handleTaskListScroll();
+        return;
+      }
 
       // Колонка помечена id в шаблоне, поэтому не зависит от порядка DOM-узлов.
       const columnId = Number((entry.target as HTMLElement).dataset.columnId);
@@ -1070,6 +1404,7 @@ const setupViewportObserver = (): void => {
   if (boardsListRef.value) {
     viewportResizeObserver.observe(boardsListRef.value);
   }
+  if (columnsRef.value) viewportResizeObserver.observe(columnsRef.value);
   columnBodyElements.forEach(element =>
     viewportResizeObserver?.observe(element)
   );
@@ -1143,18 +1478,57 @@ const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
  * Подзадачи идут после упорядоченных верхнеуровневых задач, потому что их
  * собственный order не участвует в ручной сортировке канбана.
  */
-const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] => {
-  const columnTasks = getColumnTasks(columnId);
-  const columnSubtasks = filterState.showSubtasks
-    ? tasks.value
-        .filter(task => task.columnId === columnId && task.parentTaskId)
-        .sort((left, right) => left.taskNumber - right.taskNumber)
-    : [];
+const visibleTasksByColumn = computed(() => {
+  const tasksById = new Map(tasks.value.map(task => [task.id, task]));
+  const columns = new Map<number, ITaskBoardTask[]>();
+  for (const column of boardColumns.value) {
+    const roots = getColumnTasks(column.id);
+    const children = filterState.showSubtasks
+      ? (getColumnPageState(column.id)?.taskIds ?? [])
+          .map(id => tasksById.get(id))
+          .filter(
+            (task): task is ITaskBoardTask =>
+              !!task?.parentTaskId && task.columnId === column.id
+          )
+          .sort((a, b) => a.taskNumber - b.taskNumber)
+      : [];
+    columns.set(column.id, [...roots, ...children].filter(matchesTaskFilters));
+  }
+  return columns;
+});
 
-  return [...columnTasks, ...columnSubtasks].filter(matchesTaskFilters);
-};
+/** Повторный render окна использует рассчитанные списки, не перебирая все задачи доски. */
+const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
+  visibleTasksByColumn.value.get(columnId) ?? [];
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
+
+// Фильтр, удаление карточки и ответ запроса могут убрать scrollbar без события resize.
+watch(
+  () =>
+    JSON.stringify(
+      boardColumns.value.map(column => {
+        const page = getColumnPageState(column.id);
+        return [
+          column.id,
+          page?.isLoading,
+          page?.refreshRequestId,
+          page?.hasMore,
+          getVisibleColumnTasks(column.id).map(task => [
+            task.id,
+            task.title,
+            task.assigneeIds.length,
+            task.tags.length
+          ])
+        ];
+      })
+    ),
+  () => {
+    if (state.isInitialLoading || state.isBoardLoading) return;
+    boardColumns.value.forEach(column => void fillColumnViewport(column.id));
+  },
+  { flush: 'post' }
+);
 
 /** Перезапрашивает видимые порции всех колонок по актуальному набору фильтров. */
 const reloadFilteredColumns = async (): Promise<void> => {
@@ -1291,23 +1665,29 @@ const selectBoard = async (id: number): Promise<boolean> => {
   }
 };
 
-const openTaskModal = async (
-  task: ITaskBoardTask,
-  options: { syncUrl?: boolean } = {}
-) => {
-  const { syncUrl = true } = options;
+/** Возвращает задачу верхнего открытого окна для повторных кликов и синхронизации ссылки. */
+const getOpenTaskId = (): number | null =>
+  (state.isSubtaskModalOpen
+    ? state.subtaskEditingTask?.id
+    : state.isTaskModalOpen
+      ? state.editingTask?.id
+      : null) ?? null;
 
+/** Показывает загруженную карточку; ответ фонового запроса не управляет открытием окна. */
+const showTaskModal = (task: ITaskBoardTask): void => {
   if (task.parentTaskId) {
     const parentTask = tasks.value.find(
       parent => parent.id === task.parentTaskId
     );
-
     if (parentTask) {
       state.editingTask = parentTask;
-      state.taskColumnId = parentTask.columnId as number;
+      state.taskColumnId = parentTask.columnId;
       state.isTaskModalOpen = true;
+    } else {
+      // Родитель может быть за пределами страницы; чужое родительское окно не сохраняем.
+      state.editingTask = null;
+      state.isTaskModalOpen = false;
     }
-
     state.subtaskEditingTask = task;
     state.subtaskColumnId = task.columnId;
     state.isSubtaskModalOpen = true;
@@ -1315,14 +1695,48 @@ const openTaskModal = async (
     state.subtaskEditingTask = null;
     state.subtaskColumnId = null;
     state.editingTask = task;
-    state.taskColumnId = task.columnId as number;
+    state.taskColumnId = task.columnId;
     state.isSubtaskModalOpen = false;
     state.isTaskModalOpen = true;
   }
+};
 
-  if (syncUrl) {
-    await replaceTaskQuery(task.id);
+/** Открывает карточку сразу и сверяет данные в фоне, учитывая только последний выбор. */
+const openTaskModal = async (
+  task: ITaskBoardTask,
+  options: { syncUrl?: boolean; refresh?: boolean } = {}
+) => {
+  const { syncUrl = true, refresh = true } = options;
+  if (getOpenTaskId() === task.id || pendingTaskOpenId === task.id) return;
+  const openRequestId = ++taskOpenRequestId;
+  pendingTaskOpenId = task.id;
+  if (state.isTaskModalOpen || state.isSubtaskModalOpen) {
+    const saved = await flushOpenTaskChanges();
+    if (openRequestId !== taskOpenRequestId) return;
+    if (!saved) {
+      pendingTaskOpenId = null;
+      return;
+    }
   }
+  showTaskModal(task);
+  pendingTaskOpenId = null;
+  if (syncUrl) void replaceTaskQuery(task.id);
+  if (!refresh) return;
+  const snapshotRevision = taskBoardStore.taskSnapshotRevision;
+  const lookup = await taskBoardStore.fetchTaskById(task.id);
+  if (openRequestId !== taskOpenRequestId || getOpenTaskId() !== task.id)
+    return;
+  if (!lookup.ok || !lookup.data) {
+    showError(lookup.message);
+    return;
+  }
+  // Открытие перечитывает полную иерархию независимо от видимой страницы и локальных черновиков.
+  const freshTask = mergeLinkedTaskHierarchy(
+    lookup.data,
+    snapshotRevision === taskBoardStore.taskSnapshotRevision
+  );
+
+  syncOpenTaskReference(freshTask);
 };
 
 const closeTaskLinkModal = async (
@@ -1330,6 +1744,13 @@ const closeTaskLinkModal = async (
   options: { syncUrl?: boolean } = {}
 ) => {
   const { syncUrl = true } = options;
+  if (modal === 'subtask' ? !state.isSubtaskModalOpen : !state.isTaskModalOpen)
+    return;
+  const closeRequestId = ++taskOpenRequestId;
+  pendingTaskOpenId = null;
+  const modalRef = modal === 'subtask' ? subtaskModalRef : taskModalRef;
+  if ((await modalRef.value?.flushChanges()) === false) return;
+  if (closeRequestId !== taskOpenRequestId) return;
 
   if (modal === 'subtask') {
     state.isSubtaskModalOpen = false;
@@ -1342,7 +1763,11 @@ const closeTaskLinkModal = async (
   }
 
   if (syncUrl) {
-    await replaceTaskQuery(null);
+    await replaceTaskQuery(
+      modal === 'subtask' && state.isTaskModalOpen
+        ? state.editingTask?.id ?? null
+        : null
+    );
   }
 };
 
@@ -1351,13 +1776,28 @@ const closeTaskLinkModal = async (
  * Повторное добавление нужно после переключения доски, которое очищает карточки.
  */
 const mergeLinkedTaskHierarchy = (
-  lookup: IBoardTaskLookup<ITaskBoardTask>
+  lookup: IBoardTaskLookup<ITaskBoardTask>,
+  reconcileChildren = false
 ): ITaskBoardTask => {
-  // Сохраняем уже загруженные карточки и добавляем только отсутствующие элементы иерархии.
-  const missingTasks = lookup.tasks.filter(
-    task => !tasks.value.some(loadedTask => loadedTask.id === task.id)
-  );
-  taskBoardStore.tasks.push(...missingTasks);
+  // Открытая задача получает свежий снимок; реактивные ссылки существующих карточек сохраняются.
+  for (const task of lookup.tasks) {
+    const existing = tasks.value.find(item => item.id === task.id);
+    if (!existing) taskBoardStore.tasks.push(task);
+    else if (
+      !existing.updatedAt ||
+      !task.updatedAt ||
+      Date.parse(existing.updatedAt) <= Date.parse(task.updatedAt)
+    )
+      Object.assign(existing, task);
+  }
+  if (reconcileChildren) {
+    const root = lookup.tasks.find(task => !task.parentTaskId);
+    const receivedIds = new Set(lookup.tasks.map(task => task.id));
+    if (root)
+      taskBoardStore.tasks = tasks.value.filter(
+        task => task.parentTaskId !== root.id || receivedIds.has(task.id)
+      );
+  }
 
   // Возвращаем реактивный объект хранилища, если он уже появился на доске.
   return tasks.value.find(task => task.id === lookup.task.id) || lookup.task;
@@ -1406,6 +1846,8 @@ const openTaskFromRoute = async (
   const requestId = ++taskLinkRequestId;
 
   if (!taskId) {
+    taskOpenRequestId += 1;
+    pendingTaskOpenId = null;
     if (state.isSubtaskModalOpen) {
       await closeTaskLinkModal('subtask', { syncUrl: false });
     }
@@ -1414,6 +1856,8 @@ const openTaskFromRoute = async (
     }
     return null;
   }
+
+  if (getOpenTaskId() === taskId) return null;
 
   const currentTask = tasks.value.find(task => task.id === taskId);
   // На готовой доске повторный запрос не нужен; при первичной загрузке всё ещё получаем расположение.
@@ -1435,7 +1879,7 @@ const openTaskFromRoute = async (
 
   // Модальное окно не ждёт проект, список досок и остальные карточки канбана.
   const linkedTask = mergeLinkedTaskHierarchy(lookupResult.data);
-  await openTaskModal(linkedTask, { syncUrl: false });
+  await openTaskModal(linkedTask, { syncUrl: false, refresh: false });
 
   // Обычная смена query на уже загруженной странице сохраняет прежнее полное поведение.
   if (prepareBoard) {
@@ -1797,6 +2241,82 @@ const closeColumnMenu = () => {
 const boardSocket = useBoardSocket();
 let projectLoadRequestId = 0;
 let boardSwitchRequestId = 0;
+let reconciliationTimer: ReturnType<typeof setTimeout> | null = null;
+let reconciliationInterval: ReturnType<typeof setInterval> | null = null;
+let reconciliationRunning = false;
+let reconciliationPending = false;
+let fullReconciliationPending = false;
+let pageDisposed = false;
+
+/** Объединяет близкие события и сверяет страницы, не сбрасывая позицию прокрутки. */
+const scheduleBoardReconciliation = (full = false): void => {
+  reconciliationPending = true;
+  fullReconciliationPending ||= full;
+  if (
+    pageDisposed ||
+    reconciliationTimer ||
+    reconciliationRunning ||
+    state.isInitialLoading ||
+    state.isBoardLoading ||
+    !selectedBoardId.value
+  )
+    return;
+  reconciliationTimer = setTimeout(async () => {
+    reconciliationTimer = null;
+    reconciliationRunning = true;
+    reconciliationPending = false;
+    const refreshFullSnapshot = fullReconciliationPending;
+    fullReconciliationPending = false;
+    const boardId = selectedBoardId.value;
+    try {
+      if (refreshFullSnapshot) {
+        const structure = await taskBoardStore.refreshBoardStructure();
+        if (!structure.ok) throw new Error(structure.message);
+      }
+      if (boardId !== selectedBoardId.value || pageDisposed) return;
+      const capacities = Object.fromEntries(
+        boardColumns.value.map(column => [
+          column.id,
+          Math.max(
+            columnCapacities[column.id] || 1,
+            getColumnPageState(column.id)?.loaded || 0
+          )
+        ])
+      );
+      const result = await taskBoardStore.reloadVisibleColumns(
+        capacities,
+        getTaskQueryFilters(),
+        true
+      );
+      if (!result.ok) throw new Error(result.message);
+      if (boardId !== selectedBoardId.value || pageDisposed) return;
+      if (refreshFullSnapshot)
+        await Promise.all([refreshOpenTasks(), taskBoardStore.loadUsers()]);
+      await nextTick();
+      await Promise.all(
+        boardColumns.value.map(column => fillColumnViewport(column.id))
+      );
+    } catch (error) {
+      // Повторная сверка при следующем событии/возврате во вкладку не стирает текущие данные.
+      console.warn('[Доска] Не удалось сверить изменения.', error);
+    } finally {
+      reconciliationRunning = false;
+      if (reconciliationPending) scheduleBoardReconciliation();
+    }
+  }, 200);
+};
+
+/** Возвращение из фоновой вкладки восполняет события, пропущенные во время сна браузера. */
+const handleBoardVisibility = (): void => {
+  if (document.visibilityState !== 'visible') return;
+  boardSocket.connect();
+  scheduleBoardReconciliation(true);
+};
+
+watch(
+  () => taskBoardStore.taskMembershipRevision,
+  () => scheduleBoardReconciliation()
+);
 
 /** Перепривязывает открытые окна к актуальному реактивному объекту задачи. */
 const syncOpenTaskReference = (task: ITaskBoardTask): void => {
@@ -1826,6 +2346,7 @@ const syncOpenTaskColumn = (taskId: number, columnId: number): void => {
 
 /** Перечитывает с сервера только задачи, которые открыты во время восстановления связи. */
 const refreshOpenTasks = async (): Promise<void> => {
+  const snapshotRevision = taskBoardStore.taskSnapshotRevision;
   // Set исключает второй запрос, если обе ссылки временно указывают на одну задачу.
   const taskIds = [state.editingTask?.id, state.subtaskEditingTask?.id].filter(
     (taskId): taskId is number => Number.isInteger(taskId)
@@ -1838,7 +2359,12 @@ const refreshOpenTasks = async (): Promise<void> => {
   results.forEach(result => {
     // Ошибка одной модалки не отменяет успешную синхронизацию второй.
     if (result.ok && result.data?.task) {
-      syncOpenTaskReference(result.data.task);
+      syncOpenTaskReference(
+        mergeLinkedTaskHierarchy(
+          result.data,
+          snapshotRevision === taskBoardStore.taskSnapshotRevision
+        )
+      );
     } else if (!result.ok) {
       console.warn('[Доска] Не удалось обновить открытую задачу.', {
         message: result.message
@@ -1893,40 +2419,7 @@ function setupWsHandlers() {
     taskBoardStore.applyColumnReordered(data);
   });
 
-  boardSocket.onConnectionRestored(async () => {
-    // Во время смены проекта новый HTTP-поток сам сформирует актуальное состояние.
-    if (state.isInitialLoading || !selectedBoardId.value) {
-      return;
-    }
-
-    // Повторный HTTP-запрос закрывает интервал событий, потерянных при разрыве.
-    const capacities = Object.fromEntries(
-      boardColumns.value.map(column => [
-        column.id,
-        Math.max(
-          columnCapacities[column.id] || 1,
-          getColumnPageState(column.id)?.loaded || 0
-        )
-      ])
-    );
-    const result = await taskBoardStore.reloadVisibleColumns(
-      capacities,
-      getTaskQueryFilters()
-    );
-    if (!result.ok) {
-      showError(result.message);
-      return;
-    }
-
-    // После успешной сверки пользователь снова может доверять данным на экране.
-    await nextTick();
-    await Promise.all(
-      boardColumns.value.map(column => fillColumnViewport(column.id))
-    );
-    await refreshOpenTasks();
-    await taskBoardStore.loadUsers();
-    console.info('[Доска] Связь восстановлена, данные доски обновлены.');
-  });
+  boardSocket.onConnectionRestored(() => scheduleBoardReconciliation(true));
 }
 
 /** Загружает проект при первом открытии и после выбора в фильтре проектов. */
@@ -2027,12 +2520,23 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
 
 onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
+  document.addEventListener('visibilitychange', handleBoardVisibility);
+  window.addEventListener('online', handleBoardVisibility);
+  // Редкая фоновая сверка страхует доставку событий без ручного обновления страницы.
+  reconciliationInterval = setInterval(handleBoardVisibility, 30000);
   // WebSocket создаётся один раз, а при смене проекта меняется только комната.
   boardSocket.connect();
   setupWsHandlers();
   await loadProjectPage(projectId.value);
+  if (reconciliationPending) scheduleBoardReconciliation(true);
 });
 onUnmounted(() => {
+  stopDragScroll();
+  pageDisposed = true;
+  if (reconciliationTimer) clearTimeout(reconciliationTimer);
+  if (reconciliationInterval) clearInterval(reconciliationInterval);
+  document.removeEventListener('visibilitychange', handleBoardVisibility);
+  window.removeEventListener('online', handleBoardVisibility);
   // Очищаем DOM-наблюдатели и отложенный поиск вместе со страницей.
   document.removeEventListener('click', closeColumnMenu);
   viewportResizeObserver?.disconnect();
@@ -2062,18 +2566,22 @@ watch(
 );
 
 // === Drag & Drop колонок ===
+/** Сохраняет перенос за ручку карточной колонки или за заголовок группы списка. */
 const onDragStart = (id: number, e: DragEvent) => {
-  if (!state.canDrag) {
+  if (!state.canDrag && taskView.value !== 'list') {
     e.preventDefault();
     return;
   }
   state.draggedId = id;
   if (e.dataTransfer) {
     e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(id));
   }
 };
 
+/** Снимает состояние переноса колонки и прокрутку, включая сброс на исходное место. */
 const onDragEnd = () => {
+  stopDragScroll();
   state.draggedId = null;
   state.dragOverId = null;
   state.canDrag = false;
@@ -2085,12 +2593,12 @@ const onDragOver = (id: number) => {
   }
 };
 
+/** Меняет порядок через прежнюю операцию хранилища и очищает завершённый перенос. */
 const onDrop = async (targetId: number) => {
-  if (state.draggedId === null || state.draggedId === targetId) return;
+  if (state.draggedId === null) return;
   const draggedId = state.draggedId;
-  state.draggedId = null;
-  state.dragOverId = null;
-  state.canDrag = false;
+  onDragEnd();
+  if (draggedId === targetId) return;
 
   const result = await taskBoardStore.reorderColumns(draggedId, targetId);
   if (!result.ok) {
@@ -2099,32 +2607,35 @@ const onDrop = async (targetId: number) => {
 };
 
 // === Drag & Drop задач между колонками и внутри ===
-const onTaskDragStart = (task: ITaskBoardTask, event: DragEvent) => {
+/** Начинает перенос задачи после преодоления порога движения мыши. */
+const onTaskDragStart = (task: ITaskBoardTask) => {
+  dragScrollByWheel = false;
   state.draggedTask = task;
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', String(task.id));
-  }
 };
 
+/** Снимает подсветку и прокрутку после завершения или отмены переноса задачи. */
 const onTaskDragEnd = () => {
+  stopDragScroll();
   state.draggedTask = null;
   state.taskDragOverColumnId = null;
   state.taskDropTarget = null;
 };
 
-const onTaskDragOverBody = (columnId: number, event: DragEvent) => {
+/** Выбирает место между задачами или конец колонки по прежним правилам. */
+const onTaskDragOverBody = (
+  columnId: number,
+  clientY: number,
+  columnBody: HTMLElement
+) => {
   if (!state.draggedTask) return;
-  event.preventDefault();
   state.taskDragOverColumnId = columnId;
 
-  const columnBody = event.currentTarget as HTMLElement;
   const wrappers = Array.from(
     columnBody.querySelectorAll<HTMLElement>('.task-card-wrapper')
   );
   const visibleTasks = getVisibleColumnTasks(columnId);
   const nextTaskIndex = wrappers.findIndex(
-    wrapper => event.clientY < wrapper.getBoundingClientRect().top
+    wrapper => clientY < wrapper.getBoundingClientRect().top
   );
   const nextTask = visibleTasks[nextTaskIndex];
 
@@ -2135,19 +2646,23 @@ const onTaskDragOverBody = (columnId: number, event: DragEvent) => {
     : null;
 };
 
+/** Выбирает прежнюю позицию задачи, а при переносе колонки подсвечивает её группу. */
 const onTaskDragOverCard = (
   columnId: number,
   taskId: number,
-  event: DragEvent
+  clientY: number,
+  element: HTMLElement
 ) => {
-  if (!state.draggedTask) return;
-  event.preventDefault();
+  if (!state.draggedTask) {
+    // Строка останавливает всплытие, поэтому передаём цель колонки явно.
+    onDragOver(columnId);
+    return;
+  }
   state.taskDragOverColumnId = columnId;
 
-  const el = event.currentTarget as HTMLElement;
-  const rect = el.getBoundingClientRect();
+  const rect = element.getBoundingClientRect();
   const midY = rect.top + rect.height / 2;
-  let position: 'before' | 'after' = event.clientY < midY ? 'before' : 'after';
+  let position: 'before' | 'after' = clientY < midY ? 'before' : 'after';
 
   if (state.draggedTask.columnId === columnId) {
     const columnTasks = getColumnTasks(columnId);
@@ -2176,34 +2691,62 @@ const onTaskDragLeave = (columnId: number, event: DragEvent) => {
   }
 };
 
+/** Находит прежнюю цель вставки под мышью, в том числе после прокрутки без движения. */
+const updateTaskPointerTarget = (x: number, y: number): void => {
+  updateDragScroll(x, y);
+  const target = document.elementFromPoint(x, y);
+  const column = target?.closest<HTMLElement>('[data-task-column-id]');
+  if (!target || !column || !columnsRef.value?.contains(column)) {
+    state.taskDragOverColumnId = null;
+    state.taskDropTarget = null;
+    return;
+  }
+  const columnId = Number(column.dataset.taskColumnId);
+  const wrapper = target.closest<HTMLElement>('[data-task-id]');
+  if (wrapper) {
+    onTaskDragOverCard(columnId, Number(wrapper.dataset.taskId), y, wrapper);
+    return;
+  }
+  const body =
+    target.closest<HTMLElement>('.board-column__header') ||
+    columnBodyElements.get(columnId);
+  if (body) onTaskDragOverBody(columnId, y, body);
+};
+
+const taskPointerDrag = useTaskPointerDrag({
+  onMove: updateTaskPointerTarget,
+  onDrop: () => {
+    if (state.taskDragOverColumnId !== null)
+      void onTaskDrop(state.taskDragOverColumnId);
+  },
+  onEnd: onTaskDragEnd
+});
+
+watch(selectedBoardId, () => taskPointerDrag.cancel());
+
+/** Передаёт серверную позицию цели, включая скрытые фильтром и ещё не загруженные задачи. */
 const onTaskDrop = async (columnId: number) => {
   if (!state.draggedTask) return;
 
   const draggedTask = state.draggedTask;
   const columnTasks = getColumnTasks(columnId);
 
-  // Определяем позицию вставки
-  let insertIndex = columnTasks.length; // по умолчанию в конец
+  // Сервер ограничивает позицию длиной всей колонки; без цели сохраняем перенос в конец.
+  let insertOrder = Number.MAX_SAFE_INTEGER;
 
   if (state.taskDropTarget && state.taskDropTarget.columnId === columnId) {
-    const targetIndex = columnTasks.findIndex(
+    const targetTask = columnTasks.find(
       task => task.id === state.taskDropTarget?.taskId
     );
-    if (targetIndex >= 0) {
-      insertIndex = targetIndex;
-    }
-    if (targetIndex >= 0 && state.taskDropTarget.position === 'after') {
-      insertIndex += 1;
+    if (targetTask) {
+      insertOrder = targetTask.order;
+      if (state.taskDropTarget.position === 'after') insertOrder += 1;
     }
   }
 
   // Убираем задачу из старого списка (если перенос внутри колонки — корректируем индекс)
-  if (draggedTask.columnId === columnId) {
-    const currentIdx = columnTasks.findIndex(t => t.id === draggedTask.id);
-    if (currentIdx >= 0 && currentIdx < insertIndex) {
-      insertIndex -= 1;
-    }
-  }
+  if (draggedTask.columnId === columnId && draggedTask.order < insertOrder)
+    insertOrder -= 1;
 
   state.draggedTask = null;
   state.taskDragOverColumnId = null;
@@ -2212,7 +2755,7 @@ const onTaskDrop = async (columnId: number) => {
   const result = await taskBoardStore.moveTaskOptimistic(
     draggedTask.id,
     columnId,
-    insertIndex
+    insertOrder
   );
   if (!result.ok) {
     showError(result.message);
@@ -2236,6 +2779,8 @@ const handleTaskFieldUpdate = async (
 
 // === Задачи ===
 const openCreateTask = (columnId: number) => {
+  taskOpenRequestId += 1;
+  pendingTaskOpenId = null;
   state.editingTask = null;
   state.taskColumnId = columnId;
   state.isTaskModalOpen = true;
@@ -2337,18 +2882,6 @@ const createSubtask = (parentTaskId: number) => {
 };
 
 const closeSubtaskModal = () => {
-  let fallbackTaskId: number | null = null;
-  if (state.isTaskModalOpen) {
-    fallbackTaskId = state.editingTask?.id ?? null;
-  }
-
-  if (fallbackTaskId) {
-    void replaceTaskQuery(fallbackTaskId).then(() => {
-      void closeTaskLinkModal('subtask', { syncUrl: false });
-    });
-    return;
-  }
-
   void closeTaskLinkModal('subtask');
 };
 
@@ -2638,7 +3171,11 @@ const confirmDeleteTask = async () => {
 }
 
 .project-page__initial-search {
-  width: 220px;
+  width: 263px;
+}
+
+.project-page__initial-view {
+  width: 90px;
 }
 
 .project-page__initial-filter {
@@ -2772,7 +3309,7 @@ const confirmDeleteTask = async () => {
 }
 
 .project-page__content-wrap {
-  width: 263px;
+  width: var(--task-board-sidebar-width, 263px);
   flex-shrink: 0;
   height: 100%;
   min-height: 0;
@@ -3237,6 +3774,7 @@ const confirmDeleteTask = async () => {
 /* Обёртка карточки для DnD */
 .task-card-wrapper {
   position: relative;
+  flex-shrink: 0;
 }
 
 .task-card-wrapper--drop-before::before {
@@ -3440,5 +3978,164 @@ const confirmDeleteTask = async () => {
   border: none;
   border-top: 1px solid var(--border-table, #e8e8e8);
   margin: 0 0 10px;
+}
+
+/* Режим списка использует те же колонки и карточки с общей вертикальной прокруткой. */
+.project-page__columns--list {
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-end: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-items: stretch;
+}
+
+.project-page__columns--list::-webkit-scrollbar {
+  width: 3px;
+}
+
+.board-column--list {
+  position: relative;
+  width: 100%;
+  height: auto;
+  gap: 0;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-radius: 5px;
+}
+
+.board-column--list .board-column__header {
+  position: relative;
+  height: 50px;
+  box-sizing: border-box;
+  padding-left: 15px;
+  border: 0 solid transparent;
+  border-radius: 5px 5px 0 0;
+  box-shadow: none;
+  cursor: grab;
+}
+
+/* Разделитель не участвует в высоте заголовка и не сдвигает название. */
+.board-column--list:not(.board-column--collapsed):has(
+    > .board-column__body:not(:empty)
+  )
+  .board-column__header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  right: 0;
+  height: 1px;
+  background: var(--border-table, #e7e7e7);
+  pointer-events: none;
+}
+
+/* Прямая полоса не образует диагональный стык с разделителями строк. */
+.board-column--list .board-column__header::before,
+.board-column--list .board-column__body::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--column-color, #fff);
+  pointer-events: none;
+}
+
+.board-column--list .board-column__header::before {
+  border-radius: 5px 0 0 0;
+}
+
+.board-column--list .board-column__body::before {
+  border-radius: 0 0 0 5px;
+}
+
+.board-column--list .board-column__title-tooltip {
+  flex: 0 1 auto;
+}
+
+.board-column--list .board-column__body {
+  position: relative;
+  flex: none;
+  gap: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 5px;
+  /* Цвет остаётся прозрачным и во время переключения обратно на карточки. */
+  border: 0 solid transparent;
+  border-radius: 0 0 5px 5px;
+  overflow: visible;
+}
+
+.board-column--list .board-column__body--drag-over {
+  outline: 1px dashed var(--border-hover);
+  outline-offset: -1px;
+}
+
+.board-column--list .board-column__task-skeleton {
+  height: 50px;
+  min-height: 50px;
+  border-radius: 0;
+}
+
+.board-column--list .task-card-wrapper:last-of-type :deep(.task-card--list) {
+  border-bottom: 0;
+  border-bottom-right-radius: 5px;
+}
+
+.board-column--list .column-popover {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: 250px;
+  box-sizing: border-box;
+}
+
+.board-column__collapse {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.board-column__collapse[aria-expanded='true'] :deep(svg) {
+  transform: rotate(90deg);
+}
+
+.board-column__collapse:focus-visible {
+  outline: 2px solid var(--border-hover);
+}
+
+.board-column--collapsed .board-column__header,
+.board-column--list:has(> .board-column__body:empty) .board-column__header {
+  border-radius: 5px;
+}
+
+/* В списке нет карточного зазора: линия вставки лежит точно между строками. */
+.board-column--list .task-card-wrapper--drop-before::before {
+  top: -1px;
+}
+
+.board-column--list .task-card-wrapper--drop-after::after {
+  bottom: -1px;
+}
+
+.board-column--collapsed .board-column__header::before,
+.board-column--list:has(> .board-column__body:empty)
+  .board-column__header::before {
+  border-radius: 5px 0 0 5px;
+}
+
+.project-page__columns--list .board-column--add {
+  width: 100%;
+  height: auto;
 }
 </style>

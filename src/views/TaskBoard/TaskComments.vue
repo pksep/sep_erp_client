@@ -1,5 +1,5 @@
 <template>
-  <div class="task-comments">
+  <div ref="commentsRoot" class="task-comments">
     <YSwitch
       class="task-comments__switch"
       theme="contrast"
@@ -25,7 +25,7 @@
       <!-- Для комментариев задачи используется общий ActionEntityTypes.tasks. -->
       <KeepAlive v-else>
         <CommentsPanel
-          v-if="state.activeView === 'comments'"
+          v-if="state.activeView === 'comments' && isCommentsReady"
           class="task-comments__panel"
           :active="isCurrentTaskComments"
           :data-testid="props.dataTestid"
@@ -34,7 +34,7 @@
         />
 
         <TaskHistory
-          v-else
+          v-else-if="state.activeView === 'history'"
           :board-id="props.boardId"
           :data-testid="`${props.dataTestid}-History`"
           :project-id="props.projectId"
@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import { computed, onUnmounted, provide, reactive, watch } from 'vue';
+import { computed, onUnmounted, provide, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
@@ -81,6 +81,8 @@ const HISTORY_LABEL = 'История';
 const viewLabels = [COMMENTS_LABEL, HISTORY_LABEL];
 const route = useRoute();
 const commentEntityStore = useCommentEntityStore();
+const commentsRoot = ref<HTMLElement | null>(null);
+const isCommentsReady = ref(false);
 let commentsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 const state = reactive({
@@ -106,11 +108,63 @@ const isCurrentTaskComments = computed((): boolean => {
   return Number(route.query.task) === props.taskId;
 });
 
+// Панель и её штатный редактор создаются автоматически после показа окна и при прокрутке к комментариям.
+watch(
+  [
+    commentsRoot,
+    () => props.taskId,
+    isCurrentTaskComments,
+    () => state.activeView
+  ],
+  ([root, taskId, active, view], previous, onCleanup) => {
+    let cancelled = false;
+    let frame = 0;
+    let observer: IntersectionObserver | null = null;
+    onCleanup(() => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    });
+    if (taskId !== previous?.[1]) isCommentsReady.value = false;
+    if (
+      !root ||
+      !taskId ||
+      !active ||
+      view !== 'comments' ||
+      isCommentsReady.value
+    )
+      return;
+
+    observer = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer?.disconnect();
+        // Два кадра позволяют сначала нарисовать задачу; тяжёлый редактор не прерывает её анимацию.
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(async () => {
+            const dialog = root.closest('dialog');
+            await Promise.allSettled(
+              (dialog?.getAnimations() ?? []).map(
+                animation => animation.finished
+              )
+            );
+            if (!cancelled && root.isConnected) isCommentsReady.value = true;
+          });
+        });
+      },
+      { root: root.closest('dialog'), rootMargin: '0px', threshold: 0 }
+    );
+    observer.observe(root);
+  },
+  { immediate: true, flush: 'post' }
+);
+
 /** Фоново получает новые комментарии и планирует следующий запрос. */
 const refreshComments = async (): Promise<void> => {
   // Историю, закрытую задачу и скрытую родительскую модалку не опрашиваем.
   if (
     !props.taskId ||
+    !isCommentsReady.value ||
     state.activeView !== 'comments' ||
     !isCurrentTaskComments.value
   ) {
@@ -140,6 +194,7 @@ const scheduleCommentsRefresh = (): void => {
 
   if (
     !props.taskId ||
+    !isCommentsReady.value ||
     state.activeView !== 'comments' ||
     !isCurrentTaskComments.value
   ) {
@@ -160,7 +215,12 @@ const handleViewChange = (item: ISwitchEmitItem<string>): void => {
 };
 
 watch(
-  () => [props.taskId, state.activeView, route.query.task],
+  () => [
+    props.taskId,
+    state.activeView,
+    route.query.task,
+    isCommentsReady.value
+  ],
   () => {
     // Любая смена активной задачи или вкладки пересоздаёт единственный таймер.
     scheduleCommentsRefresh();

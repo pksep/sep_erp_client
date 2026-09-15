@@ -145,7 +145,7 @@
             class="coming-table__wrapper"
             :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper`"
           >
-            <YPopover
+            <ActionPopover
               class="coming-table__popver"
               tooltip="Заказы, операции"
               :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
@@ -179,6 +179,7 @@
 
         <!-- Наименование -->
         <YTableTd
+          v-permission-disabled="getCatalogEntityViewPermission(coming.type)"
           class="coming-table__td coming-table__td_link"
           :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
           @click="handleClickName(coming)"
@@ -319,6 +320,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -347,6 +350,7 @@ import {
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 defineOptions({
   name: 'ComingTable'
@@ -361,6 +365,8 @@ const isTotalAvailable = computed(() =>
 const props = withDefaults(defineProps<IComingTableProps>(), {
   dataTestid: 'comingTable'
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const emit = defineEmits<IComingTableEmit>();
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
@@ -447,6 +453,8 @@ const handleClickOperations = (coming: IComing): void => {
 };
 
 const handleClickName = (coming: IComingWithPopover): void => {
+  if (!canViewCatalogEntity(coming.type)) return;
+
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
     case EntityTypes.detal:
@@ -535,6 +543,7 @@ const getComings = (): IComingWithPopover[] => {
     popover: [
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(coming);
         }

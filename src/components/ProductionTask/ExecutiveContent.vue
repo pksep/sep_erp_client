@@ -168,6 +168,7 @@
                       :options="[
                         {
                           value: 'Список заказов',
+                          permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => {
                             openShipmentsModal(position);
                           }
@@ -175,6 +176,11 @@
 
                         {
                           value: 'ПЗ по родителям',
+                          disabled: !permissionsStore.canRequirement(
+                            PRODUCTION_TASKS_VIEW_PERMISSION
+                          ),
+                          disabledReason:
+                            PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                           function: () => {
                             openModalPTByParents(position);
                           }
@@ -333,6 +339,9 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskUserExcelExportColumnDefinitions
@@ -349,8 +358,8 @@ import {
   reactive,
   useTemplateRef,
   type VNodeChild,
-  watch,
-  withDirectives
+  withDirectives,
+  watch
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -383,6 +392,8 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import getStartTimeClass, {
   getCheckLateStartTime,
   getCheckOverlayStartTime
@@ -413,6 +424,8 @@ import {
   TableTh,
   Tooltip as YTooltip
 } from '@pksep/yui';
+
+const permissionsStore = usePermissionsStore();
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -928,17 +941,25 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                                   'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Wrapper`
                                 },
                                 [
-                                  h(
-                                    'div',
-                                    {
-                                      class: 'executive-table__executer link',
-                                      'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
-                                      onClick: () =>
-                                        handleClickOnUser(
-                                          data.position.responsibleUser?.id
-                                        )
-                                    },
-                                    data.position.responsibleUser?.login
+                                  withDirectives(
+                                    h(
+                                      'div',
+                                      {
+                                        class: 'executive-table__executer link',
+                                        'data-testid': `${props.dataTestid}-Main-Info-Executer-Filter-Executer`,
+                                        onClick: () =>
+                                          handleClickOnUser(
+                                            data.position.responsibleUser?.id
+                                          )
+                                      },
+                                      data.position.responsibleUser?.login
+                                    ),
+                                    [
+                                      [
+                                        vPermissionDisabled,
+                                        EMPLOYEES_VIEW_PERMISSION
+                                      ]
+                                    ]
                                   ),
                                   h(
                                     Button,
@@ -2117,7 +2138,11 @@ const handleClickOnUser = (id: number): void => {
   state.isShowUserModal = true;
 };
 
+/** Открывает родительские ПЗ только при разрешённом просмотре заданий. */
 const openModalPTByParents = (item: IExecutiveContentItem): void => {
+  // Защищаем обработчик дополнительно к disabled пункту меню.
+  if (!permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION))
+    return;
   state.selectedEntityId = item.entityId;
   state.selectedType = item.type;
   state.isShowPTByParentModal = true;

@@ -226,6 +226,7 @@
                         size="small"
                         style="width: 74px"
                         is-integer
+                        :disabled="props.typeOpen === 'see'"
                         :max="maxMeKol"
                         :min="0"
                       />
@@ -320,7 +321,7 @@
                   v-for="item of state.shipmentsList"
                   :key="item.id"
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-TableRow"
-                  @click="addShipments(item.id)"
+                  @click="props.typeOpen !== 'see' && addShipments(item.id)"
                   @dblclick="openShipments(item.id)"
                 >
                   <YTableTd
@@ -335,7 +336,7 @@
                       <YCheckbox
                         size="small"
                         :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
-                        :disabled="!assemblyId"
+                        :disabled="!assemblyId || props.typeOpen === 'see'"
                         :model-value="item.id === state.activeShipmentId"
                         @update:model-value="addShipments(item.id)"
                       />
@@ -371,7 +372,7 @@
 
                 <YTableRow
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetRow"
-                  @click="addShipments(-1)"
+                  @click="props.typeOpen !== 'see' && addShipments(-1)"
                 >
                   <YTableTd
                     class="center"
@@ -385,7 +386,7 @@
                       <YCheckbox
                         data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckbox"
                         size="small"
-                        :disabled="!assemblyId"
+                        :disabled="!assemblyId || props.typeOpen === 'see'"
                         :model-value="state.activeShipmentId === -1"
                         @update:model-value="addShipments(-1)"
                       />
@@ -779,7 +780,7 @@
                     class="p-5"
                     @click.stop="togglePopover(`cbed${cbed.id}`)"
                   >
-                    <YPopover
+                    <ActionPopover
                       tooltip="Документы, примечание и др."
                       :data-testid="`${props.dataTestid}-Popover${cbed.id}`"
                       :is-show="state.openPopoverId === `cbed${cbed.id}`"
@@ -799,6 +800,7 @@
                         },
                         {
                           value: 'Заказы',
+                          permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => returnShipmentsDateModal(cbed)
                         }
                       ]"
@@ -837,6 +839,9 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(ActionEntityTypes.cbed)
+                    "
                     class="link left modal-add-waybill__name modal-add-waybill__td_name"
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     @click.stop="openCbed(cbed)"
@@ -1294,7 +1299,7 @@
                 >
                   <!-- popover -->
                   <YTableTd @click.stop="togglePopover(`det${det.id}`)">
-                    <YPopover
+                    <ActionPopover
                       tooltip="Документы, примечание и др."
                       :data-testid="`${props.dataTestid}-Popover${det.id}`"
                       :is-show="state.openPopoverId === `det${det.id}`"
@@ -1314,6 +1319,7 @@
                         },
                         {
                           value: 'Заказы',
+                          permission: ORDERS_LIST_VIEW_POLICY,
                           function: () =>
                             returnShipmentsDateModal(det, EntityTypes.detal)
                         }
@@ -1353,6 +1359,9 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(ActionEntityTypes.detal)
+                    "
                     class="link left modal-add-waybill__td_name"
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                     @click.stop="openDetal(det)"
@@ -1781,7 +1790,7 @@
                   <!-- popover -->
                   <YTableTd @click.stop="togglePopover(`materialPok${mat.id}`)">
                     <div class="modal-add-waybill__wrapper">
-                      <YPopover
+                      <ActionPopover
                         tooltip="Документы и примечание"
                         :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :is-show="
@@ -1799,6 +1808,7 @@
                           },
                           {
                             value: 'Заказы',
+                            permission: ORDERS_LIST_VIEW_POLICY,
                             function: () =>
                               returnShipmentsDateModal(
                                 mat,
@@ -1821,9 +1831,12 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(ActionEntityTypes.material)
+                    "
                     class="link left"
                     :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
-                    @click.stop="state.modalMaterialId = mat.id"
+                    @click.stop="openMaterial(mat.id)"
                   >
                     {{ mat.name }}
                   </YTableTd>
@@ -2228,7 +2241,7 @@
                   <!-- popover -->
                   <YTableTd @click.stop="togglePopover(`mat${mat.id}`)">
                     <div class="modal-add-waybill__wrapper">
-                      <YPopover
+                      <ActionPopover
                         tooltip="Документы и примечание"
                         :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :is-show="state.openPopoverId === `mat${mat.id}`"
@@ -2244,6 +2257,7 @@
                           },
                           {
                             value: 'Заказы',
+                            permission: ORDERS_LIST_VIEW_POLICY,
                             function: () =>
                               returnShipmentsDateModal(
                                 mat,
@@ -2266,9 +2280,12 @@
 
                   <!-- Наименование -->
                   <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(ActionEntityTypes.material)
+                    "
                     class="link left"
                     :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
-                    @click.stop="state.modalMaterialId = mat.id"
+                    @click.stop="openMaterial(mat.id)"
                   >
                     {{ mat.name }}
                   </YTableTd>
@@ -2450,32 +2467,39 @@
             @selection-change="selectedExcelColumns = $event"
           />
 
-          <template v-if="props.typeOpen === 'add'">
+          <template v-if="props.assemblyId">
             <YButton
-              v-if="state.hasAcess"
+              v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
               data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"
               data-tour-id="ModalAddWaybill-CreateIncomeButton"
               type="outline"
+              :disabled="props.typeOpen === 'see'"
               @click="createWaybill"
             >
               Создать приход
             </YButton>
 
-            <div
-              v-if="state.hasAcess"
-              data-testid="ModalAddWaybill-ControlButtons-AccessDiv"
-            >
+            <div data-testid="ModalAddWaybill-ControlButtons-AccessDiv">
               <YTooltip
                 hint="Вы не можете скомплектовать набор из-за недостатка комплектующих"
                 hint-class="button-tooltip"
                 position="top-right"
-                :is-can-show="!state.isCanCompletations"
+                :is-can-show="
+                  !state.isCanCompletations &&
+                  canUpdateCompletedKits &&
+                  props.typeOpen !== 'see'
+                "
               >
                 <YButton
+                  v-permission-disabled="
+                    WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update
+                  "
                   data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
                   data-tour-id="ModalAddWaybill-CompleteSetButton"
                   type="outline"
-                  :disabled="!state.isCanCompletations"
+                  :disabled="
+                    props.typeOpen === 'see' || !state.isCanCompletations
+                  "
                   @click="createComplectKit"
                 >
                   Скомплектовать
@@ -2558,7 +2582,7 @@
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
-      :acess="state.hasAcess"
+      :acess="props.typeOpen !== 'see'"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
       :open="state.isShowBelongin"
       :type="state.typeSelectIzd"
@@ -2575,6 +2599,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
  * [TemplateDiscovery]:
  * Комплектация сборок на план
@@ -2604,7 +2630,7 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
@@ -2643,16 +2669,23 @@ import { useRouter } from 'vue-router';
 import CommentItemView from '@/components/Comments/CommentItemView.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isForbiddenError } from '@pksep/reqi';
 import useProduct from '@/api/product';
 import useCbed from '@/api/cbed';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalAddWaybillTour } from './modal-add-waybill.tour';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import {
+  WAREHOUSE_COMPLETED_KITS_PERMISSIONS,
+  WAREHOUSE_RECEIPTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const stockOrderStore = useStockOrderStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 const { startThisTour } = useTour('modal-add-waybill', modalAddWaybillTour);
 const assembleStore = useAssembleStore();
 const cbedStore = useCbedStore();
@@ -2727,10 +2760,6 @@ const state = reactive({
   typeSelectIzd: null,
   shipmentsList: [],
   avaPath: '',
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
-  ),
-
   actualScladShips: 0,
   openPopoverId: null,
   selectedAss: null,
@@ -2745,6 +2774,11 @@ const mainIsOrderedByStockOrder = computed(() => {
       state.product?.isOrderedByStockOrder
   );
 });
+
+/** Проверяет право на создание нового скомплектованного набора. */
+const canUpdateCompletedKits = computed(() =>
+  permissionsStore.canRequirement(WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update)
+);
 
 const mainComplectEntity = computed(() => {
   if (props.assemblyId && state.ass?.cbed_id) {
@@ -3226,16 +3260,30 @@ const createComplectKit = async () => {
 };
 
 const openDetal = (detal: ModelDetal): void => {
+  // Не открываем карточку детали без права просмотра базы деталей.
+  if (!canViewCatalogEntity(ActionEntityTypes.detal)) return;
+
   state.modalDetalId = detal.id;
   state.isShowDetalModal = true;
 };
 
 const openCbed = (cbed: ModelCbed): void => {
+  // Не открываем карточку сборки без права просмотра базы сборок.
+  if (!canViewCatalogEntity(ActionEntityTypes.cbed)) return;
+
   if (!cbed?.id)
     return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   state.modalCbedId = cbed.id;
   state.isShowCbedModal = true;
+};
+
+/** Открывает карточку материала при наличии права просмотра базы материалов. */
+const openMaterial = (materialId: number): void => {
+  // Не изменяем состояние модалки, если роль не может читать материалы.
+  if (!canViewCatalogEntity(ActionEntityTypes.material)) return;
+
+  state.modalMaterialId = materialId;
 };
 
 const openShipments = _id => {
@@ -3411,10 +3459,9 @@ const initByAssembleId = async (): Promise<void> => {
 
   state.cbed = state.ass.cbeds;
   state.detal = state.ass.detal;
-  await setMaterials(
-    state.ass.cbed?.materialList || [],
-    state.ass.cbed?.listPokDet || []
-  );
+  state.materialPok = state.ass.materialPok || [];
+  state.material = state.ass.material || [];
+  state.documents = state.ass.documents || [];
   state.avaPath = state.ass.ava_path;
 };
 
@@ -3640,6 +3687,9 @@ const handleFetchError = (error: unknown): boolean => {
 
   // Показываем сообщение API для известной клиентской ошибки.
   if (isClientError(error)) {
+    // Единый глобальный перехватчик уже показывает сообщение для 403.
+    if (isForbiddenError(error)) return true;
+
     showMessage('', error.message, 'e');
     return true;
   }
@@ -3699,7 +3749,7 @@ const loadMainData = async (): Promise<boolean> => {
     }
 
     // Для сборки документы загружаются отдельным запросом после основной сущности.
-    await initDocuments();
+    if (!props.assemblyId) await initDocuments();
 
     // Пустой ответ любого запроса основной цепочки считаем ошибкой таблиц.
     if (
@@ -3755,10 +3805,12 @@ const loadStockOrders = async (): Promise<boolean> => {
     }
 
     // Повторяем исходный запрос складских заказов с текущими параметрами.
-    const working = await stockOrderStore.fetchStockOrderByObject({
-      entityId,
-      typeObject
-    });
+    const working = props.assemblyId
+      ? state.ass?.stockOrders
+      : await stockOrderStore.fetchStockOrderByObject({
+          entityId,
+          typeObject
+        });
 
     // Пустой ответ не должен очищать ранее загруженные строки таблицы.
     if (!working) {

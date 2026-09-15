@@ -550,7 +550,7 @@
  */
 
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useOperationStore } from '@/stores/operation';
 import {
   IModalAddOperationEmit,
@@ -574,7 +574,9 @@ import { storeToRefs } from 'pinia';
 import useOperation from '@/api/operation';
 import { isClientError } from '@pksep/reqi';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
-const authStore = useAuthStore();
+import { PRODUCTS_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
+
+const permissionsStore = usePermissionsStore();
 const operationStore = useOperationStore();
 const {
   fetchOneOperationById,
@@ -621,7 +623,7 @@ const state = reactive({
 const { getTypeOperations } = storeToRefs(operationStore);
 
 const hasAccess = computed(() =>
-  authStore.hasRoleAccess('baseProduct', 'changeEverything')
+  permissionsStore.canRequirement(PRODUCTS_UPDATE_PERMISSION)
 );
 
 const isDisabledSave = computed(() => {

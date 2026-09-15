@@ -3,22 +3,10 @@
     aria-label="Поиск и фильтры задач"
     class="task-board-filters"
     :data-testid="props.dataTestid"
+    @focusin="positionFilterSummary"
+    @pointermove="positionFilterSummary"
+    @pointerover="positionFilterSummary"
   >
-    <div
-      v-if="props.canEditProject"
-      class="task-board-filters__control task-board-filters__control--settings"
-    >
-      <YButton
-        aria-label="Открыть настройки проекта"
-        class="task-board-filters__settings"
-        type="ghost"
-        :data-testid="`${props.dataTestid}-Settings`"
-        @click="emit('open-project-settings')"
-      >
-        <YIcon height="24" name="settings" width="24" />
-      </YButton>
-    </div>
-
     <div
       class="task-board-filters__control task-board-filters__control--search"
     >
@@ -31,8 +19,28 @@
         :show-history="false"
       />
     </div>
+    <div
+      v-if="props.canEditProject"
+      class="task-board-filters__control task-board-filters__control--settings"
+    >
+      <YButton
+        v-permission-disabled="PROJECTS_PERMISSIONS.update"
+        aria-label="Открыть настройки проекта"
+        class="task-board-filters__settings"
+        type="ghost"
+        :data-testid="`${props.dataTestid}-Settings`"
+        @click="emit('open-project-settings')"
+      >
+        <YIcon height="24" name="settings" width="24" />
+      </YButton>
+    </div>
 
-    <div class="task-board-filters__filter-scroll">
+    <TaskBoardViewSwitch v-model="viewModel" />
+
+    <div
+      class="task-board-filters__filter-scroll"
+      @scroll="refreshFilterSummary"
+    >
       <div class="task-board-filters__filter-group">
         <YSelectList
           class="task-board-filters__add-filter"
@@ -187,8 +195,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, useId, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, useId, watch } from 'vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
+import TaskBoardViewSwitch from './TaskBoardViewSwitch.vue';
+import type { TTaskBoardView } from './interface/task-board-view';
 import type {
   ITaskBoardFilterDefinition,
   ITaskBoardFiltersProps,
@@ -196,6 +206,7 @@ import type {
   ITaskBoardStoredFilterValues,
   TTaskBoardOptionalFilter
 } from '@/views/TaskBoard/interface/task-filters';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 defineOptions({ name: 'TaskBoardFilters' });
 
@@ -212,7 +223,56 @@ const emit = defineEmits<{
   (e: 'project-change', projectId: string): void;
 }>();
 
+let activeSummary: HTMLElement | null = null;
+
+/** Поднимает штатный список выбранных значений над прокруткой фильтров и заголовками. */
+const positionFilterSummary = (event: Event): void => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const anchor = target.closest<HTMLElement>(
+    '.filter__count, .filter__header-tooltip'
+  );
+  const summary = anchor?.querySelector<HTMLElement>('.filter__values');
+  if (!anchor || !summary) return;
+  if (activeSummary !== summary) hideFilterSummary();
+  activeSummary = summary;
+  refreshFilterSummary();
+};
+
+/** Сохраняет привязку к счётчику при горизонтальной прокрутке и масштабе. */
+const refreshFilterSummary = (): void => {
+  const summary = activeSummary;
+  const anchor = summary?.parentElement;
+  if (!summary || !anchor) return;
+  if (!anchor.matches(':hover, :focus-within')) {
+    hideFilterSummary();
+    return;
+  }
+  summary.style.removeProperty('visibility');
+  const rect = anchor.getBoundingClientRect();
+  const bounds = summary.getBoundingClientRect();
+  // Координаты DOM учитывают масштаб; fixed-смещения задаются в CSS-пикселях.
+  const scale = summary.offsetWidth ? bounds.width / summary.offsetWidth : 1;
+  const left = Math.max(
+    8,
+    Math.min(rect.left, window.innerWidth - bounds.width - 8)
+  );
+  const top =
+    rect.bottom + bounds.height <= window.innerHeight - 8
+      ? rect.bottom
+      : Math.max(8, rect.top - bounds.height);
+  summary.style.left = `${left / scale}px`;
+  summary.style.top = `${top / scale}px`;
+};
+
+/** Не оставляет плашку на старом месте при прокрутке или изменении размеров окна. */
+const hideFilterSummary = (): void => {
+  if (activeSummary) activeSummary.style.visibility = 'hidden';
+  activeSummary = null;
+};
+
 const searchModel = defineModel<string>('search', { required: true });
+const viewModel = defineModel<TTaskBoardView>('view', { default: 'cards' });
 const projectIdModel = defineModel<string>('projectId', { required: true });
 const assigneeIdsModel = defineModel<string[]>('assigneeIds', {
   required: true
@@ -422,13 +482,26 @@ watch(
 );
 
 onMounted(() => {
+  window.addEventListener('resize', refreshFilterSummary);
   restoreStoredFilters(projectIdModel.value);
   state.isStorageReady = true;
   saveStoredFilters();
 });
+
+onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
 </script>
 
 <style scoped>
+.task-board-filters :deep(.filter__values) {
+  position: fixed;
+  z-index: 10001;
+  transition: opacity 0.2s ease;
+}
+/* Подсказка UI-kit переносится в body: слой задаётся только фильтрам доски. */
+:global(.tooltip-yui-kit__hint[data-testid^='TaskBoardFilters-']) {
+  z-index: 10001;
+}
+
 .task-board-filters {
   display: flex;
   width: 100%;
@@ -458,7 +531,7 @@ onMounted(() => {
 }
 
 .task-board-filters__control--search {
-  width: 230px;
+  width: 263px;
 }
 
 .task-board-filters__filter-group {

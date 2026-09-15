@@ -15,8 +15,14 @@ import {
   ModelStockOrderItem
 } from '@pksep/zod-shared';
 import { onUnmounted, reactive } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  SHIPMENT_ORDERS_VIEW_POLICY,
+  WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
 
 const useAssemblyOrders = () => {
+  const permissionsStore = usePermissionsStore();
   const cbedStore = useCbedStore();
   const productStore = useProductStore();
   const stockOrderStore = useStockOrderStore();
@@ -73,6 +79,8 @@ const useAssemblyOrders = () => {
   };
 
   const setShipmentsOrders = async (): Promise<void> => {
+    // Независимая таблица не должна мешать разрешённому просмотру дефицита.
+    if (!permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)) return;
     if (!state.assemble) return;
 
     let shipments: ModelShipments[] = [];
@@ -112,6 +120,8 @@ const useAssemblyOrders = () => {
   };
 
   const setStorageOrders = async (): Promise<void> => {
+    if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
+      return;
     if (!state.assemble) return;
 
     const wokring = await stockOrderStore.fetchStockOrderByObject({

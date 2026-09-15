@@ -226,6 +226,7 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="getCatalogEntityViewPermission(item.type)"
               class="table-stock-order-parent__td"
               :data-testid="`${props.dataTestid}-Row${item.id}-Name`"
               @click="handleClickOnName(item)"
@@ -426,6 +427,7 @@ import {
   ModelStockOrderItem
 } from '@pksep/zod-shared';
 import { computed, defineAsyncComponent, reactive } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalWorker = defineAsyncComponent(
   () => import('@/components/Sclad/ModalWorker.vue')
@@ -461,6 +463,8 @@ const props = withDefaults(defineProps<ITableStockOrderParentProps>(), {
 });
 
 const emit = defineEmits<ITableStockOrderParentEmit>();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const SKELETON_COLUMNS_COUNT = 12;
 const IMAGE_SKELETON_COLUMN_INDEX = 4;
@@ -671,6 +675,9 @@ const handleClickOnRow = (item: ITableStockOrderParentItem): void => {
 };
 
 const handleClickOnName = (item: ITableStockOrderParentItem): void => {
+  // Не открываем краткую информацию без права просмотра соответствующей базы.
+  if (!canViewCatalogEntity(item.type)) return;
+
   state.selectedId = item.entityId;
 
   switch (item.type) {

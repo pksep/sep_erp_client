@@ -13,7 +13,11 @@ const operationMetallRoute: RouteRecordRaw = {
     orderType: route.query.orderType
   }),
   meta: {
-    title: 'Операции металлообработки'
+    title: 'Операции металлообработки',
+    permission: {
+      resource: 'production.operation-metalworking',
+      action: 'view'
+    }
   }
 };
 
