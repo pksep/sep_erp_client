@@ -202,89 +202,6 @@
 
               <TableThSort
                 v-model="
-                  state.sortedThColumns[
-                    ProductionPlanSortField.calculateNeedsTime
-                  ].sortDesc
-                "
-                class="table-yui-kit__th colored"
-                data-excel-column="calculatedTime"
-                data-tour-id="IssueShipment-Table-PlanReadiness"
-                width="110"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('calculatedTime')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
-                :disabled="state.loader"
-                @unmount-change="handleChangeSortTh"
-              >
-                Расчётная дата изготовления
-              </TableThSort>
-
-              <TableThSort
-                v-model="
-                  state.sortedThColumns[
-                    ProductionPlanSortField.warehouseReadinessDate
-                  ].sortDesc
-                "
-                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
-                data-excel-column="warehouseDate"
-                data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('warehouseDate')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
-                :disabled="state.loader"
-                @unmount-change="handleChangeSortTh"
-              >
-                Дата требуемой готовности склада
-              </TableThSort>
-
-              <YTableTh
-                class="table-yui-kit__th colored"
-                data-excel-column="shipmentDate"
-                data-tour-id="IssueShipment-Table-DatePlannedLoad"
-                width="100"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('shipmentDate')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
-              >
-                Дата плановой отгрузки
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th colored"
-                data-excel-column="actualDate"
-                data-tour-id="IssueShipment-Table-DateFactShipments"
-                width="90"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('actualDate')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
-              >
-                Дата фактической отгрузки
-              </YTableTh>
-
-              <YTableTh
-                class="table-yui-kit__th colored"
-                data-excel-column="readiness"
-                data-tour-id="IssueShipment-Table-ComplectataionReadiness"
-                width="110"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('readiness')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-ComplectataionReadiness`"
-              >
-                Готовность к комплектации
-              </YTableTh>
-
-              <TableThSort
-                v-model="
                   state.sortedThColumns[ProductionPlanSortField.startTimeDelay]
                     .sortDesc
                 "
@@ -327,6 +244,47 @@
 
               <TableThSort
                 v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.warehouseReadinessDate
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date shipments-content__th_warehouse-readiness-date-storage"
+                data-excel-column="warehouseDate"
+                data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('warehouseDate')
+                }"
+                :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
+              >
+                Дата требуемой готовности склада
+              </TableThSort>
+
+              <TableThSort
+                v-model="
+                  state.sortedThColumns[
+                    ProductionPlanSortField.calculateNeedsTime
+                  ].sortDesc
+                "
+                class="table-yui-kit__th colored"
+                data-excel-column="calculatedTime"
+                data-tour-id="IssueShipment-Table-PlanReadiness"
+                width="110"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('calculatedTime')
+                }"
+                :data-testid="`${props.dataTestid}-Thead-PlanReadiness`"
+                :disabled="state.loader"
+                @unmount-change="handleChangeSortTh"
+              >
+                Расчётная дата изготовления
+              </TableThSort>
+
+              <TableThSort
+                v-model="
                   state.sortedThColumns[ProductionPlanSortField.productionDelay]
                     .sortDesc
                 "
@@ -343,6 +301,34 @@
               >
                 Просрочка изготовления, ч
               </TableThSort>
+
+              <YTableTh
+                class="table-yui-kit__th colored"
+                data-excel-column="shipmentDate"
+                data-tour-id="IssueShipment-Table-DatePlannedLoad"
+                width="100"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('shipmentDate')
+                }"
+                :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
+              >
+                Дата плановой отгрузки
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th colored"
+                data-excel-column="actualDate"
+                data-tour-id="IssueShipment-Table-DateFactShipments"
+                width="90"
+                :class="{
+                  'excel-export-column-selected':
+                    props.selectedColumns?.has('actualDate')
+                }"
+                :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+              >
+                Дата фактической отгрузки
+              </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -691,13 +677,29 @@
                   {{ getLocalDateAndTime(shipments.start_time, true) }}
                 </YTableTd>
 
-                <!-- Расчётная дата изготовления -->
+                <!-- Просрочка начала работ, ч -->
                 <YTableTd
+                  v-number-colored.isPositive
                   class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
+                  :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
                   @click.stop
                 >
-                  {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
+                  {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
+                </YTableTd>
+
+                <YTableTd
+                  v-number-colored.isPositive
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-CalculatedStartTimeDelay${shipments.id}`"
+                  @click.stop
+                >
+                  {{
+                    typeof shipments.calculatedStartTimeDelay === 'number'
+                      ? getTimeHoursFromMinutes(
+                          shipments.calculatedStartTimeDelay
+                        )
+                      : '-'
+                  }}
                 </YTableTd>
 
                 <!-- Дата требуемой готовности склада -->
@@ -725,6 +727,25 @@
                   </span>
                 </YTableTd>
 
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
+                </YTableTd>
+
+                <!-- Просрочка изготовления, ч   -->
+                <YTableTd
+                  v-number-colored.isPositive
+                  class="table-yui-kit__td center"
+                  :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
+                  @click.stop
+                >
+                  {{ getTimeHoursFromMinutes(shipments.productionDelay) }}
+                </YTableTd>
+
                 <!-- Дата плановой отгрузки -->
                 <YTableTd
                   class="table-yui-kit__td center"
@@ -748,55 +769,6 @@
                         )
                       : '-'
                   }}
-                </YTableTd>
-
-                <!-- Готовность к комплектации -->
-                <YTableTd
-                  class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-ComplectataionReadiness${shipments.id}`"
-                  @click.stop
-                >
-                  {{
-                    getLocalDateAndTime(
-                      shipments.childrenCalculateNeedsTime,
-                      true
-                    )
-                  }}
-                </YTableTd>
-
-                <!-- Просрочка начала работ, ч -->
-                <YTableTd
-                  v-number-colored.isPositive
-                  class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
-                  @click.stop
-                >
-                  {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
-                </YTableTd>
-
-                <YTableTd
-                  v-number-colored.isPositive
-                  class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-CalculatedStartTimeDelay${shipments.id}`"
-                  @click.stop
-                >
-                  {{
-                    typeof shipments.calculatedStartTimeDelay === 'number'
-                      ? getTimeHoursFromMinutes(
-                          shipments.calculatedStartTimeDelay
-                        )
-                      : '-'
-                  }}
-                </YTableTd>
-
-                <!-- Просрочка изготовления, ч   -->
-                <YTableTd
-                  v-number-colored.isPositive
-                  class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-DateExpirationMake${shipments.id}`"
-                  @click.stop
-                >
-                  {{ getTimeHoursFromMinutes(shipments.productionDelay) }}
                 </YTableTd>
 
                 <!-- Комментарии -->
@@ -864,7 +836,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="22"
+                :colspan="21"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
