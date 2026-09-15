@@ -10,7 +10,7 @@ export const operationAssembleTour: TourStep[] = [
     content: {
       title: 'Операции сборки',
       description:
-        'На странице отображаются позиции выбранной сборочной операции: что нужно выполнить, сколько уже сделано и какие отметки о выполнении созданы.'
+        'На странице отображаются позиции выбранной операции сборки: что нужно выполнить, сколько уже сделано и какие отметки о выполнении созданы.'
     }
   },
   {
@@ -18,9 +18,9 @@ export const operationAssembleTour: TourStep[] = [
       element: '[data-tour-id="OperationAssemble-Content-OrderFilter"]'
     },
     content: {
-      title: 'Фильтр по заказам',
+      title: 'Фильтр по заказу',
       description:
-        'Позволяет ограничить список позиций заказами покупателя или заказами склада.'
+        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
     }
   },
   {
@@ -30,7 +30,7 @@ export const operationAssembleTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Фильтрует операции по родительским изделиям или сборочным единицам, к которым относятся позиции.'
+        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
     }
   },
   {
@@ -38,9 +38,9 @@ export const operationAssembleTour: TourStep[] = [
       element: '[data-tour-id="OperationAssemble-Content-StatusFilter"]'
     },
     content: {
-      title: 'Статус',
+      title: 'Фильтр по статусу',
       description:
-        'Фильтр показывает позиции по состоянию операции: в расчете, в работе или все доступные записи.'
+        'Фильтр показывает позиции по состоянию операции: в очереди, выполняется или все доступные записи.'
     }
   },
   {
@@ -48,7 +48,7 @@ export const operationAssembleTour: TourStep[] = [
     content: {
       title: 'Таблица операций',
       description:
-        'Основной список сборочных позиций по выбранной операции с данными по изделию, количеству, нормам времени и отметкам выполнения.'
+        'Список позиций по выбранной операции с данными по сущности, количеству, нормам времени и отметкам выполнения.'
     }
   },
   {
@@ -57,8 +57,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description:
-        'Поиск по обозначению и наименованию изделия, сборочной единицы или детали.'
+      description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
@@ -67,9 +66,9 @@ export const operationAssembleTour: TourStep[] = [
         '[data-tour-id="OperationAssemble-Content-Table-TableHeader-Popover1"]'
     },
     content: {
-      title: 'Действия по позиции',
+      title: 'Меню действий',
       description:
-        'Меню действий по строке: документы, заказы, примечание, принадлежность и связанные сведения.'
+        'При клике по троеточию доступно открытие модального окна Список заказов.'
     }
   },
   {
@@ -89,8 +88,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Создать отметку',
-      description:
-        'Кнопка в строке создает отметку о выполнении операции для выбранной позиции.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -120,7 +118,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение изделия, сборочной единицы или детали.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -130,7 +128,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование изделия, сборочной единицы или детали.'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -140,7 +138,8 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Заказано на складе',
-      description: 'Заказанное кол-во на склад у производства.'
+      description:
+        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
     }
   },
   {
@@ -150,7 +149,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description: 'Текущее состояние выполнения сборочной операции по позиции.'
+      description: 'Статус выполнения операции по позиции.'
     }
   },
   {
@@ -160,7 +159,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'Кол-во выполненных отметок по текущей операции.'
+      description: 'Количество выполненных отметок по текущей операции.'
     }
   },
   {
@@ -170,7 +169,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: 'Недоделанное кол-во отметок по текущей операции.'
+      description: 'Осталось сделать отметок по текущей операции.'
     }
   },
   {
@@ -181,7 +180,7 @@ export const operationAssembleTour: TourStep[] = [
     content: {
       title: 'Норма времени',
       description:
-        'Стандартная формула времени для текущей операции ТП сущности. Кол-во = "Заказано на складе".'
+        'стандартная формула расчета времени, где за время берем текущую операцию, а за кол-во "заказано на складе"'
     }
   },
   {
@@ -191,8 +190,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Подготовительное время',
-      description:
-        '"Подготовительное время по текущей операции" * "Заказано на складе".'
+      description: 'Подготовительное время по текущей операции.'
     }
   },
   {
@@ -203,7 +201,7 @@ export const operationAssembleTour: TourStep[] = [
     content: {
       title: 'Вспомогательное время',
       description:
-        '"Вспомогательное время по текущей операции" * "Заказано на складе".'
+        '"Вспомогательное время по текущей операции" * "Сделано, шт".'
     }
   },
   {
@@ -213,8 +211,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Основное время',
-      description:
-        '"Основное время по текущей операции" * "Заказано на складе".'
+      description: '"Основное время по текущей операции" * "Сделано, шт".'
     }
   },
   {
@@ -223,9 +220,9 @@ export const operationAssembleTour: TourStep[] = [
         '[data-tour-id="OperationAssemble-Content-Table-TableHeader-Popover2"]'
     },
     content: {
-      title: 'Действия по отметке',
+      title: 'Меню действий',
       description:
-        'Меню действий по отметке выполнения: редактирование, примечание и связанные операции.'
+        'При клике по троеточию доступно открытие модального окна Примечание.'
     }
   },
   {
@@ -246,7 +243,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Фактическая дата отметки.'
     }
   },
   {
@@ -256,7 +253,7 @@ export const operationAssembleTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во сделано',
-      description: 'Кол-во выполненных отметок по текущей операции.'
+      description: 'Количество выполненных отметок по текущей операции.'
     }
   },
   {

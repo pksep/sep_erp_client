@@ -51,12 +51,14 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          data-tour-id="CreateProductionTask-OrderFilter"
           @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
         <ParentFilter
           class="board-filters__parent-filter"
+          data-tour-id="CreateProductionTask-ParentFilter"
           multiple
           @unmount-select="unmountParentFilter"
         />

@@ -18,7 +18,23 @@ export const profileTour: TourStep[] = [
     content: {
       title: 'Карточка сотрудника',
       description:
-        'Основной блок профиля. Здесь отображаются и редактируются данные выбранного сотрудника.'
+        'Блок с данными сотрудника: фото, ФИО, контактами, реквизитами, примечанием, файлами и настройками профиля.'
+    },
+    options: {
+      popper: {
+        strategy: 'fixed',
+        placement: 'right-start',
+        modifiers: [
+          {
+            name: 'eventListeners',
+            options: { scroll: false, resize: false }
+          },
+          {
+            name: 'offset',
+            options: { offset: [140, -330] }
+          }
+        ]
+      }
     }
   },
   {
@@ -57,7 +73,7 @@ export const profileTour: TourStep[] = [
     content: {
       title: 'Удаленное подключение',
       description:
-        'Признак удаленного подключения сотрудника. Доступность редактирования зависит от прав пользователя.'
+        'Отображает разрешение для удаленного подключения сотрудника.'
     }
   },
   {
@@ -151,6 +167,24 @@ export const profileTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ProfilePage-UserBlock-Requisites-AddressProps"]'
+    },
+    content: {
+      title: 'Адресные реквизиты',
+      description: 'Дополнительные адресные реквизиты сотрудника.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ProfilePage-UserBlock-Requisites-Address"]'
+    },
+    content: {
+      title: 'Адрес',
+      description: 'Адрес сотрудника или контактный адрес.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ProfilePage-UserBlock-Requisites-Email"]'
     },
     content: {
@@ -165,24 +199,6 @@ export const profileTour: TourStep[] = [
     content: {
       title: 'Telegram',
       description: 'Telegram или другой ник для связи с сотрудником.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ProfilePage-UserBlock-Requisites-Address"]'
-    },
-    content: {
-      title: 'Адрес',
-      description: 'Адрес сотрудника или контактный адрес.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ProfilePage-UserBlock-Requisites-AddressProps"]'
-    },
-    content: {
-      title: 'Адресные реквизиты',
-      description: 'Дополнительные адресные реквизиты сотрудника.'
     }
   },
   {

@@ -34,6 +34,7 @@
         v-permission-disabled="attachPermission"
         class="attach-file-component__dnd"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
+        data-tour-id="AttachFileComponent-DragAndDrop"
       >
         <FileLoader
           :attachment-entity-type="attachmentEntityType"

@@ -155,7 +155,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'При клике открывается модальное окно Отметка о выполнении.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {

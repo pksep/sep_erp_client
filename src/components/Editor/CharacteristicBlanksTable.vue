@@ -2,6 +2,7 @@
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTestid"
   >
     <h3
       class="editor__specification-headings"
@@ -19,6 +20,7 @@
             class="table-yui-kit__th"
             width="45%"
             :data-testid="`${props.dataTestid}-Thead-Name`"
+            :data-tour-id="`${props.dataTestid}-Thead-Name`"
           >
             Наименование
           </YTableTh>
@@ -27,6 +29,7 @@
             class="table-yui-kit__th"
             width="20%"
             :data-testid="`${props.dataTestid}-Thead-Ez`"
+            :data-tour-id="`${props.dataTestid}-Thead-Ez`"
           >
             ЕИ
           </YTableTh>
@@ -35,6 +38,7 @@
             class="table-yui-kit__th"
             width="25%"
             :data-testid="`${props.dataTestid}-Thead-Znach`"
+            :data-tour-id="`${props.dataTestid}-Thead-Znach`"
           >
             Значение
           </YTableTh>
@@ -43,6 +47,7 @@
             class="table-yui-kit__th"
             width="10%"
             :data-testid="`${props.dataTestid}-Thead-Recycle`"
+            :data-tour-id="`${props.dataTestid}-Thead-Recycle`"
           />
         </YHeadTableRow>
       </template>
@@ -55,6 +60,7 @@
           <YTableTd
             class="table-yui-kit__td left"
             :data-testid="`${props.dataTestid}-Tbody-MaterialZag`"
+            :data-tour-id="`${props.dataTestid}-Tbody-MaterialZag`"
           >
             Материал заготовки
           </YTableTd>
@@ -69,6 +75,7 @@
           <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-Tbody-SelectedMaterialName`"
+            :data-tour-id="`${props.dataTestid}-Tbody-SelectedMaterialName`"
           >
             <span
               v-if="state.selectedMaterial"
@@ -120,6 +127,7 @@
           <YTableTd
             class="table-yui-kit__td left"
             :data-testid="`${props.dataTestid}-MaterialZagZam-Title`"
+            :data-tour-id="`${props.dataTestid}-MaterialZagZam-Title`"
           >
             {{ 'Материал заготовки(Заменитель)' }}
           </YTableTd>
@@ -134,6 +142,7 @@
           <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-MaterialZagZam-Name`"
+            :data-tour-id="`${props.dataTestid}-MaterialZagZam-Name`"
           >
             <span
               v-if="state.selectedZamMaterial"
