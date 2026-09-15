@@ -96,11 +96,11 @@ async function main() {
     });
 
     const expected = [
-      '3,5 / -1.50',
-      '0 / 2.00',
-      '1,58 / 0',
-      '0 / 0',
-      '1 / -0.50'
+      '0.50 / -1.50 | 3,5',
+      '1.00 / 2.00 | 0',
+      '- | 1,58',
+      '- | 0',
+      '0 / -0.50 | 1'
     ];
 
     for (const mode of ['metall', 'ass']) {
@@ -113,7 +113,20 @@ async function main() {
         expected
       );
       assert.equal(await cells.locator('.workload-table__hours').count(), 5);
-      assert.equal(await cells.locator('.workload-table__delta').count(), 5);
+      assert.equal(await cells.locator('.workload-table__timing').count(), 5);
+      assert.equal(await cells.locator('.workload-table__delta').count(), 3);
+      assert.deepEqual(
+        (await cells.locator('.workload-table__timing').allTextContents()).map(
+          text => text.replace(/\s+/g, ' ').trim()
+        ),
+        ['0.50 / -1.50', '1.00 / 2.00', '-', '-', '0 / -0.50']
+      );
+      assert.equal(
+        await cells
+          .first()
+          .evaluate(element => getComputedStyle(element).whiteSpace),
+        'nowrap'
+      );
       assert.match(
         await cells.nth(0).getAttribute('class'),
         /workload-table__td_red/
@@ -139,7 +152,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: 10 cells in both modes preserve workload, delta, zero values and colors; no API requests or page errors.'
+      'ERP-463: 10 cells in both modes preserve the original time/delta pair and show workload alongside it; zero values and colors preserved; no API requests or page errors.'
     );
   } finally {
     await browser.close();

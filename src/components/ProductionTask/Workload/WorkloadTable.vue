@@ -184,7 +184,7 @@
             <YTableTd
               v-for="date in datesArray"
               :key="date"
-              class="workload-table__td center"
+              class="workload-table__td workload-table__td_date center"
               :class="[
                 {
                   'workload-table__td_green':
@@ -199,20 +199,43 @@
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
             >
-              <!-- Загрузка по дате начала и прежняя дельта сроков. -->
-              <span class="workload-table__hours" title="Загрузка, ч">
+              <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
+              <span class="workload-table__timing" title="Время / дельта, ч">
+                <template
+                  v-if="
+                    executer.daysMap[date]?.deltaTime !== 0 ||
+                    executer.daysMap[date]?.normHours !== 0
+                  "
+                >
+                  {{
+                    executer.daysMap[date]?.normHours
+                      ? getTimeHoursFromMinutes(
+                          executer.daysMap[date]?.normHours
+                        )
+                      : 0
+                  }}
+                  /
+                  <span class="workload-table__delta">
+                    {{
+                      executer.daysMap[date]?.deltaTime
+                        ? getTimeHoursFromMinutes(
+                            executer.daysMap[date]?.deltaTime
+                          )
+                        : 0
+                    }}
+                  </span>
+                </template>
+                <template v-else> - </template>
+              </span>
+              |
+              <span
+                class="workload-table__hours"
+                title="Загрузка по дате начала, ч"
+              >
                 {{
                   formatWorkloadHours(
                     executer.daysMap[date]?.startWorkloadMinutes
                   )
-                }}
-              </span>
-              /
-              <span class="workload-table__delta" title="Дельта, ч">
-                {{
-                  executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
                 }}
               </span>
             </YTableTd>
@@ -359,6 +382,10 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
+.workload-table__td_date {
+  white-space: nowrap;
+}
+
 th.workload-table__th {
   height: 66px;
 }
