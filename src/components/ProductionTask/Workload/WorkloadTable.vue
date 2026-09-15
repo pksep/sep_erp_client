@@ -199,12 +199,22 @@
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
             >
-              <!-- Часы по дате начала; подсветка по срокам остаётся прежней. -->
-              {{
-                formatWorkloadHours(
-                  executer.daysMap[date]?.startWorkloadMinutes
-                )
-              }}
+              <!-- Загрузка по дате начала и прежняя дельта сроков. -->
+              <span class="workload-table__hours" title="Загрузка, ч">
+                {{
+                  formatWorkloadHours(
+                    executer.daysMap[date]?.startWorkloadMinutes
+                  )
+                }}
+              </span>
+              /
+              <span class="workload-table__delta" title="Дельта, ч">
+                {{
+                  executer.daysMap[date]?.deltaTime
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                    : 0
+                }}
+              </span>
             </YTableTd>
           </YTableRow>
         </template>
@@ -220,6 +230,7 @@ import {
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
