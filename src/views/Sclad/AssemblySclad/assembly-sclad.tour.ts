@@ -51,7 +51,7 @@ export const assemblyScladAdditionalTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }

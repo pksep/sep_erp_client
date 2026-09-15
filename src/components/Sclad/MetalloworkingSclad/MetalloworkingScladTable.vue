@@ -57,6 +57,51 @@
         :data-testid="`${props.dataTestid}-Table-ColumnName`"
       />
 
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-calculatedStartTimeDelay`"
+      />
+
+      <!-- Требуемое время готовности -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('requiredDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
+      />
+
+      <!-- Дата требуемой готовности склада -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnWarehouseReadinessDate`"
+      />
+
+      <!-- Расчётная дата изготовления -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('calculatedNeedTime')
+        }"
+        :data-testid="`${props.dataTestid}-Table-calculatedNeedTime`"
+      />
+
+      <!-- Просрочка изготовления, ч  -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !props.selectedColumns.has('delayProduction')
+        }"
+        :data-testid="`${props.dataTestid}-Table-delayProduction`"
+      />
+
       <!-- Заказано по ПЗ -->
       <col
         style="width: 100px"
@@ -73,59 +118,6 @@
           'no-print': !props.selectedColumns.has('ordered')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnOrdered`"
-      />
-
-      <!-- Расчётная дата изготовления -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('calculatedNeedTime')
-        }"
-        :data-testid="`${props.dataTestid}-Table-calculatedNeedTime`"
-      />
-
-      <!-- Дата плановой готовности склада -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('warehouseReadinessDate')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnWarehouseReadinessDate`"
-      />
-
-      <!-- Готовность к комплектации -->
-      <col
-        style="width: 90px"
-        :class="{
-          'no-print': !props.selectedColumns.has('complectataionReadiness')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnComplectataionReadiness`"
-      />
-
-      <!-- Требуемое время готовности -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('requiredDate')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnRequiredDate`"
-      />
-
-      <!-- Просрочка изготовления, ч  -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('delayProduction')
-        }"
-        :data-testid="`${props.dataTestid}-Table-delayProduction`"
-      />
-      <!-- Просрочка расчётного начала работ, ч -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-calculatedStartTimeDelay`"
       />
 
       <!-- Потребность по заказам склада -->
@@ -234,6 +226,109 @@
 
         <TableThSort
           v-model="
+            state.sortThColumns[
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ].sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('calculatedStartTimeDelay'),
+            'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedStartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
+        >
+          Просрочка расчётного начала работ, ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('requiredDate'),
+            'no-print': !props.selectedColumns.has('requiredDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
+          "
+        >
+          Требуемое время готовности
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.warehouseReadinessDate]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
+          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('warehouseReadinessDate'),
+            'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
+          "
+        >
+          Дата требуемой готовности склада
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_calculated-need-time"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('calculatedNeedTime'),
+            'no-print': !props.selectedColumns.has('calculatedNeedTime')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
+          "
+        >
+          Расчётная дата изготовления
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.productionDelay]
+              .sortDesc
+          "
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.has('delayProduction'),
+            'no-print': !props.selectedColumns.has('delayProduction')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-delayProduction`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSortTh(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
             state.sortThColumns[ProductionPlanSortField.orderedByProduction]
               .sortDesc
           "
@@ -263,121 +358,6 @@
         >
           Заказано
         </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.calculateNeedsTime]
-              .sortDesc
-          "
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_calculated-need-time"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('calculatedNeedTime'),
-            'no-print': !props.selectedColumns.has('calculatedNeedTime')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-calculatedNeedTime`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSortTh(ProductionPlanSortField.calculateNeedsTime)
-          "
-        >
-          Расчётная дата изготовления
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.warehouseReadinessDate]
-              .sortDesc
-          "
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-ware-house"
-          data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('warehouseReadinessDate'),
-            'no-print': !props.selectedColumns.has('warehouseReadinessDate')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSortTh(ProductionPlanSortField.warehouseReadinessDate)
-          "
-        >
-          Дата плановой готовности склада
-        </TableThSort>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_complectataion-readiness"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('complectataionReadiness'),
-            'no-print': !props.selectedColumns.has('complectataionReadiness')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-ComplectataionReadiness`"
-        >
-          Готовность к комплектации
-        </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.calculatedCreateTime]
-              .sortDesc
-          "
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_date-required"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('requiredDate'),
-            'no-print': !props.selectedColumns.has('requiredDate')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSortTh(ProductionPlanSortField.calculatedCreateTime)
-          "
-        >
-          Требуемое время готовности
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.productionDelay]
-              .sortDesc
-          "
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('delayProduction'),
-            'no-print': !props.selectedColumns.has('delayProduction')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-delayProduction`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSortTh(ProductionPlanSortField.productionDelay)
-          "
-        >
-          Просрочка изготовления, ч
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[
-              ProductionPlanSortField.calculatedStartTimeDelay
-            ].sortDesc
-          "
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_delay-roduction"
-          data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"
-          :class="{
-            'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('calculatedStartTimeDelay'),
-            'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
-          }"
-          :data-testid="`${props.dataTestid}-HeadRow-calculatedStartTimeDelay`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSortTh(ProductionPlanSortField.calculatedStartTimeDelay)
-          "
-        >
-          Просрочка расчётного начала работ, ч
-        </TableThSort>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
@@ -579,6 +559,81 @@
             </TableNameCell>
           </YTableTd>
 
+          <YTableTd
+            v-number-colored.isPositive
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('calculatedStartTimeDelay'),
+              'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedStartTimeDelay`"
+          >
+            {{
+              typeof item.calculatedStartTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                : '-'
+            }}
+          </YTableTd>
+
+          <!-- Требуемое время готовности -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('requiredDate'),
+              'no-print': !props.selectedColumns.has('requiredDate')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-RequiredDate`"
+          >
+            {{ item.requiredDate }}
+          </YTableTd>
+
+          <!-- Дата требуемой готовности склада -->
+          <YTableTd
+            class="metalloworking-sclad-table__td link center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('warehouseReadinessDate'),
+              'metalloworking-sclad-table__td_warehouse-readiness-date_attention':
+                isWarehouseReadinessDateNeedsAttention(
+                  item.warehouseReadinessDateValue
+                ),
+              'no-print': !props.selectedColumns.has('warehouseReadinessDate')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
+            @click.stop="handleOpenEdit(item)"
+          >
+            {{ item.warehouseReadinessDate }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('calculatedNeedTime'),
+              'no-print': !props.selectedColumns.has('calculatedNeedTime')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedNeedTime`"
+          >
+            {{ getLocalDateAndTime(item.calculatedNeedTime, true) }}
+          </YTableTd>
+
+          <!-- Просрочка изготовления, ч  -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="metalloworking-sclad-table__td center"
+            :class="{
+              'metalloworking-sclad-table__td_selected':
+                props.selectedColumns.has('delayProduction'),
+              'no-print': !props.selectedColumns.has('delayProduction')
+            }"
+            :data-testid="`${props.dataTestid}-Row${idx}-DelayProduction`"
+          >
+            {{ getTimeHoursFromMinutes(item.delayProduction) }}
+          </YTableTd>
+
           <!-- Заказано по ПЗ -->
           <YTableTd
             class="metalloworking-sclad-table__td center"
@@ -603,96 +658,6 @@
             :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
           >
             {{ item.ordered }}
-          </YTableTd>
-
-          <!-- Расчётная дата изготовления -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('calculatedNeedTime'),
-              'no-print': !props.selectedColumns.has('calculatedNeedTime')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedNeedTime`"
-          >
-            {{ getLocalDateAndTime(item.calculatedNeedTime, true) }}
-          </YTableTd>
-
-          <!-- Дата плановой готовности склада -->
-          <YTableTd
-            class="metalloworking-sclad-table__td link center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('warehouseReadinessDate'),
-              'metalloworking-sclad-table__td_warehouse-readiness-date_attention':
-                isWarehouseReadinessDateNeedsAttention(
-                  item.warehouseReadinessDateValue
-                ),
-              'no-print': !props.selectedColumns.has('warehouseReadinessDate')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-warehouseReadinessDate`"
-            @click.stop="handleOpenEdit(item)"
-          >
-            {{ item.warehouseReadinessDate }}
-          </YTableTd>
-
-          <!-- Готовность к комплектации -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('complectataionReadiness'),
-              'no-print': !props.selectedColumns.has('complectataionReadiness')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-ComplectataionReadiness`"
-          >
-            {{ getLocalDateAndTime(item.complectataionReadiness, true) || '-' }}
-          </YTableTd>
-
-          <!-- Требуемое время готовности -->
-          <YTableTd
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('requiredDate'),
-              'no-print': !props.selectedColumns.has('requiredDate')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-RequiredDate`"
-          >
-            {{ item.requiredDate }}
-          </YTableTd>
-
-          <!-- Просрочка изготовления, ч  -->
-          <YTableTd
-            v-number-colored.isPositive
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('delayProduction'),
-              'no-print': !props.selectedColumns.has('delayProduction')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-DelayProduction`"
-          >
-            {{ getTimeHoursFromMinutes(item.delayProduction) }}
-          </YTableTd>
-
-          <YTableTd
-            v-number-colored.isPositive
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('calculatedStartTimeDelay'),
-              'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-CalculatedStartTimeDelay`"
-          >
-            {{
-              typeof item.calculatedStartTimeDelay === 'number'
-                ? typeof item.calculatedStartTimeDelay === 'number'
-                  ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
-                  : '-'
-                : '-'
-            }}
           </YTableTd>
 
           <!-- Потребность по заказам склада -->

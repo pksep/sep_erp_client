@@ -1380,7 +1380,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Дата плановой готовности склада',
+              'Дата требуемой готовности склада',
               'OperationTableProduction-thWarehouseReadinessDate',
               'OperationTableProduction-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate

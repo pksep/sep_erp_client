@@ -238,7 +238,7 @@
                 :disabled="state.loader"
                 @unmount-change="handleChangeSortTh"
               >
-                Дата плановой готовности склада
+                Дата требуемой готовности склада
               </TableThSort>
 
               <YTableTh
@@ -698,7 +698,7 @@
                   {{ getLocalDateAndTime(shipments.calculateNeedsTime, true) }}
                 </YTableTd>
 
-                <!-- Дата плановой готовности склада -->
+                <!-- Дата требуемой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td center"
                   :class="{

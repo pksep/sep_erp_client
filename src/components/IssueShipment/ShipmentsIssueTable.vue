@@ -47,7 +47,7 @@
             <!-- Статус -->
             <col style="width: 100px" />
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Дата требуемой готовности склада -->
             <col style="width: 100px" />
 
             <!-- Дата плановой отгрузки -->
@@ -211,7 +211,7 @@
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady`"
                 @unmount-change="handleChangeSortTh"
               >
-                Дата плановой готовности склада
+                Дата требуемой готовности склада
               </TableThSort>
 
               <YTableTh
@@ -459,7 +459,7 @@
                   </div>
                 </YTableTd>
 
-                <!-- Дата плановой готовности склада -->
+                <!-- Дата требуемой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"

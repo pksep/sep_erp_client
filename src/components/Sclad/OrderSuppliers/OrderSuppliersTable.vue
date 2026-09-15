@@ -289,7 +289,7 @@ const isWarehouseDate = computed<boolean>(() => {
 const labelDate = computed(() => {
   if (!isWarehouseDate.value) return 'Планируемая дата прихода';
 
-  return 'Дата плановой готовности склада';
+  return 'Дата требуемой готовности склада';
 });
 
 /**

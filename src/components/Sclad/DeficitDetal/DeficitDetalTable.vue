@@ -89,7 +89,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          Дата требуемой готовности склада
         </TableThSort>
 
         <YTableTh
@@ -375,7 +375,7 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата плановой готовности склада -->
+          <!-- Дата требуемой готовности склада -->
           <YTableTd
             class="deficit-detal-table__td center"
             :class="{

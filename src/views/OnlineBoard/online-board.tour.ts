@@ -203,7 +203,7 @@ export const onlineBoardTour: TourStep[] = [
       element: '[data-tour-id="OperationTable-thWarehouseReadinessDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }

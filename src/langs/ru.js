@@ -315,7 +315,7 @@ export default {
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
-    warehouseReadinessDate: 'Дата плановой готовности склада',
+    warehouseReadinessDate: 'Дата требуемой готовности склада',
     requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
   },
@@ -386,7 +386,7 @@ export default {
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин',
     readinessToComplectation: 'Готово к комплектации',
-    warehouseReadyDate: 'Дата плановой готовности склада'
+    warehouseReadyDate: 'Дата требуемой готовности склада'
   },
   fileTable: {
     number: '№',
@@ -654,7 +654,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой готовности склада'
+        planeDate: 'Дата требуемой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -818,7 +818,7 @@ export default {
         dateOrder: 'Дата заказа',
         requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
-        warehouseReadinessDate: 'Дата плановой готовности склада',
+        warehouseReadinessDate: 'Дата требуемой готовности склада',
         countProduct: 'Кол-во на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',

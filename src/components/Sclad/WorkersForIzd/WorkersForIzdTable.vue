@@ -51,7 +51,7 @@
           class="workers-for-izd-table__th workers-for-izd-table__th_date-warehouse-ready"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReady`"
         >
-          Дата плановой готовности склада
+          Дата требуемой готовности склада
         </YTableTh>
 
         <YTableTh

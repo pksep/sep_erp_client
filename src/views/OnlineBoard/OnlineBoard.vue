@@ -250,7 +250,7 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Дата плановой готовности склада',
+      label: 'Дата требуемой готовности склада',
       field: tablesEnumConfig.warehouseReadinessDate,
       position: 9
     },

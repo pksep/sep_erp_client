@@ -178,11 +178,11 @@
               >
                 <YTooltip
                   class="shipments-table__tooltip"
-                  hint="Дата плановой готовности склада"
+                  hint="Дата требуемой готовности склада"
                   position="top-right"
                   :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
                 >
-                  Дата плановой готовности склада
+                  Дата требуемой готовности склада
                 </YTooltip>
               </YTableTh>
 
@@ -455,7 +455,7 @@
                   </div>
                 </YTableTd>
 
-                <!-- Дата плановой готовности склада -->
+                <!-- Дата требуемой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
