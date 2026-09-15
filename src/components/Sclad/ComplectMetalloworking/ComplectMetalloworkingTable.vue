@@ -82,13 +82,22 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
-      <!-- Готовность к комплектации -->
+      <!-- Просрочка начала работ,ч -->
       <col
-        style="width: 110px"
+        style="width: 100px"
         :class="{
-          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+          'no-print': !selectedColumns.has('startTimeDelay')
         }"
-        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
+        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
+      />
+
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('calculatedStartTimeDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnCalculatedStartTimeDelay`"
       />
 
       <!-- Требуемое время готовности -->
@@ -107,6 +116,15 @@
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
+      />
+
+      <!-- Просрочка изготовления, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('productionDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnProductionDelay`"
       />
 
       <!-- Параметры заготовки -->
@@ -161,23 +179,6 @@
           'no-print': !selectedColumns.has('remaining')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnRemaining`"
-      />
-
-      <!-- Просрочка начала работ,ч -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('startTimeDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
-      />
-      <!-- Просрочка расчётного начала работ, ч -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('calculatedStartTimeDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnCalculatedStartTimeDelay`"
       />
 
       <!-- Норма времени -->
@@ -340,18 +341,46 @@
           Заказано по ПЗ
         </TableThSort>
 
-        <YTableTh
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_current-plan-ready-date"
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
+          data-tour-id="TableOperation-ThStartTimeDelay"
+          :class="{
+            'complect-metalloworking-table__th_selected':
+              selectedColumns.has('startTimeDelay'),
+            'no-print': !selectedColumns.has('startTimeDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
+        >
+          Просрочка начала работ,ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ].sortDesc
+          "
+          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
+          data-tour-id="TableOperation-ThCalculatedStartTimeDelay"
           :class="{
             'complect-metalloworking-table__th_selected': selectedColumns.has(
-              'childrenCalculateNeedsTime'
+              'calculatedStartTimeDelay'
             ),
-            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+            'no-print': !selectedColumns.has('calculatedStartTimeDelay')
           }"
-          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-ThCalculatedStartTimeDelay-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
         >
-          Готовность к комплектации
-        </YTableTh>
+          Просрочка расчётного начала работ, ч
+        </TableThSort>
 
         <TableThSort
           v-model="
@@ -392,6 +421,26 @@
           "
         >
           Расчётная дата изготовления
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.productionDelay]
+              .sortDesc
+          "
+          class="complect-metalloworking-table__th complect-metalloworking-table__th_production-delay"
+          data-tour-id="TableOperation-ThProductionDelay"
+          :class="{
+            'complect-metalloworking-table__th_selected':
+              selectedColumns.has('productionDelay'),
+            'no-print': !selectedColumns.has('productionDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThProductionDelay-Element-Modifier`"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
         </TableThSort>
 
         <YTableTh
@@ -465,47 +514,6 @@
         >
           Осталось, шт
         </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[ProductionPlanSortField.startTimeDelay].sortDesc
-          "
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
-          data-tour-id="TableOperation-ThStartTimeDelay"
-          :class="{
-            'complect-metalloworking-table__th_selected':
-              selectedColumns.has('startTimeDelay'),
-            'no-print': !selectedColumns.has('startTimeDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.startTimeDelay)
-          "
-        >
-          Просрочка начала работ,ч
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortThColumns[
-              ProductionPlanSortField.calculatedStartTimeDelay
-            ].sortDesc
-          "
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
-          data-tour-id="TableOperation-ThCalculatedStartTimeDelay"
-          :class="{
-            'complect-metalloworking-table__th_selected': selectedColumns.has(
-              'calculatedStartTimeDelay'
-            ),
-            'no-print': !selectedColumns.has('calculatedStartTimeDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThCalculatedStartTimeDelay-Element-Modifier`"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
-          "
-        >
-          Просрочка расчётного начала работ, ч
-        </TableThSort>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_standart-time"
@@ -590,7 +598,7 @@
           class="complect-metalloworking-table__row"
         >
           <YTableTd
-            v-for="i in 10"
+            v-for="i in 14"
             :key="i"
             class="complect-metalloworking-table__td"
           >
@@ -602,7 +610,7 @@
           </YTableTd>
 
           <YTableTd
-            v-for="i in 14"
+            v-for="i in 10"
             :key="i"
             class="complect-metalloworking-table__td"
           >
@@ -764,16 +772,44 @@
             {{ item.orderedByProduction }}
           </YTableTd>
 
-          <!-- Готовность к комплектации -->
+          <!-- Просрочка начала работ,ч -->
           <YTableTd
             class="complect-metalloworking-table__td center"
             :class="{
-              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
+              'no-print': !selectedColumns.has('startTimeDelay'),
+              color_red:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay < 0,
+              color_green:
+                typeof item.startTimeDelay === 'number' &&
+                item.startTimeDelay >= 0
             }"
-            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime${item.id}`"
+            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
           >
             {{
-              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
+              typeof item.startTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.startTimeDelay)
+                : '-'
+            }}
+          </YTableTd>
+
+          <YTableTd
+            class="complect-metalloworking-table__td center"
+            :class="{
+              'no-print': !selectedColumns.has('calculatedStartTimeDelay'),
+              color_red:
+                typeof item.calculatedStartTimeDelay === 'number' &&
+                item.calculatedStartTimeDelay < 0,
+              color_green:
+                typeof item.calculatedStartTimeDelay === 'number' &&
+                item.calculatedStartTimeDelay >= 0
+            }"
+            :data-testid="`${props.dataTestid}-TdCalculatedStartTimeDelay-${item.id}`"
+          >
+            {{
+              typeof item.calculatedStartTimeDelay === 'number'
+                ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                : '-'
             }}
           </YTableTd>
 
@@ -830,6 +866,22 @@
               v-if="getAlertIsNotExistMainTime(item.operationsArr)"
               class="complect-metalloworking-table__icon complect-metalloworking-table__icon_not-exist"
             />
+          </YTableTd>
+
+          <!-- Просрочка изготовления, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="complect-metalloworking-table__td center"
+            :class="{
+              'no-print': !selectedColumns.has('productionDelay')
+            }"
+            :data-testid="`${props.dataTestid}-TdProductionDelay-${item.id}`"
+          >
+            {{
+              typeof item.productionDelay === 'number'
+                ? getTimeHoursFromMinutes(item.productionDelay)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Параметры заготовки -->
@@ -937,47 +989,6 @@
             {{ item.remaining }}
           </YTableTd>
 
-          <!-- Просрочка начала работ,ч -->
-          <YTableTd
-            class="complect-metalloworking-table__td center"
-            :class="{
-              'no-print': !selectedColumns.has('startTimeDelay'),
-              color_red:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay < 0,
-              color_green:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
-          >
-            {{
-              typeof item.startTimeDelay === 'number'
-                ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
-          </YTableTd>
-
-          <YTableTd
-            class="complect-metalloworking-table__td center"
-            :class="{
-              'no-print': !selectedColumns.has('calculatedStartTimeDelay'),
-              color_red:
-                typeof item.calculatedStartTimeDelay === 'number' &&
-                item.calculatedStartTimeDelay < 0,
-              color_green:
-                typeof item.calculatedStartTimeDelay === 'number' &&
-                item.calculatedStartTimeDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdCalculatedStartTimeDelay-${item.id}`"
-          >
-            {{
-              typeof item.calculatedStartTimeDelay === 'number'
-                ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
-                : '-'
-            }}
-          </YTableTd>
-
           <!-- Норма времени -->
           <YTableTd
             class="complect-metalloworking-table__td center"
@@ -1064,7 +1075,7 @@
 
       <YTableRow v-if="isPaginating" class="complect-metalloworking-table__row">
         <YTableTd
-          v-for="i in 11"
+          v-for="i in 14"
           :key="i"
           class="complect-metalloworking-table__td"
         >
@@ -1076,7 +1087,7 @@
         </YTableTd>
 
         <YTableTd
-          v-for="i in 14"
+          v-for="i in 10"
           :key="i"
           class="complect-metalloworking-table__td"
         >
@@ -1344,6 +1355,12 @@ const state = reactive<{
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }
