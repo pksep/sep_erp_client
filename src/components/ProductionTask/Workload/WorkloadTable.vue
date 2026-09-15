@@ -200,43 +200,48 @@
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
             >
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
-              <span class="workload-table__timing" title="Время / дельта, ч">
-                <template
-                  v-if="
-                    executer.daysMap[date]?.deltaTime !== 0 ||
-                    executer.daysMap[date]?.normHours !== 0
-                  "
-                >
-                  {{
-                    executer.daysMap[date]?.normHours
-                      ? getTimeHoursFromMinutes(
-                          executer.daysMap[date]?.normHours
-                        )
-                      : 0
-                  }}
-                  /
-                  <span class="workload-table__delta">
+              <span class="workload-table__day-values">
+                <span class="workload-table__timing" title="Время / дельта, ч">
+                  <template
+                    v-if="
+                      executer.daysMap[date]?.deltaTime !== 0 ||
+                      executer.daysMap[date]?.normHours !== 0
+                    "
+                  >
                     {{
-                      executer.daysMap[date]?.deltaTime
+                      executer.daysMap[date]?.normHours
                         ? getTimeHoursFromMinutes(
-                            executer.daysMap[date]?.deltaTime
+                            executer.daysMap[date]?.normHours
                           )
                         : 0
                     }}
-                  </span>
-                </template>
-                <template v-else> - </template>
-              </span>
-              |
-              <span
-                class="workload-table__hours"
-                title="Загрузка по дате начала, ч"
-              >
-                {{
-                  formatWorkloadHours(
-                    executer.daysMap[date]?.startWorkloadMinutes
-                  )
-                }}
+                    /
+                    <span class="workload-table__delta">
+                      {{
+                        executer.daysMap[date]?.deltaTime
+                          ? getTimeHoursFromMinutes(
+                              executer.daysMap[date]?.deltaTime
+                            )
+                          : 0
+                      }}
+                    </span>
+                  </template>
+                  <template v-else> - </template>
+                </span>
+                <span
+                  class="workload-table__hours"
+                  :class="{
+                    'workload-table__hours_full':
+                      executer.daysMap[date]?.startWorkloadMinutes === 480
+                  }"
+                  title="Загрузка по дате начала, ч"
+                >
+                  {{
+                    formatWorkloadHours(
+                      executer.daysMap[date]?.startWorkloadMinutes
+                    )
+                  }}
+                </span>
               </span>
             </YTableTd>
           </YTableRow>
@@ -384,6 +389,31 @@ const handleClickOnExecuter = (id: number): void => {
 <style scoped>
 .workload-table__td_date {
   white-space: nowrap;
+}
+
+.workload-table__day-values {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workload-table__hours {
+  display: inline-block;
+  padding: 5px;
+  border-radius: 5px;
+  background-color: var(--surface-main-modal);
+  color: var(--tag-redLight-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workload-table__hours_full {
+  color: var(--status-success);
+}
+
+:is([data-theme='dark'], .theme-dark)
+  .workload-table__hours:not(.workload-table__hours_full) {
+  color: var(--status-error);
 }
 
 th.workload-table__th {
