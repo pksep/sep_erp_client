@@ -368,6 +368,7 @@ export default {
     calculateNeedsTime: 'Требуемое время готовности',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
+    workStartReadinessDelay: 'Просрочка готовности начала работ, ч',
     calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
     startTimeDelay: 'Просрочка начала работ, ч',
     productionDelay: 'Просрочка изготовления, ч',
