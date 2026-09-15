@@ -1,7 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
-    :column-count="22"
+    :column-count="23"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefreshTable"
@@ -108,6 +108,15 @@
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
+      />
+
+      <!-- Просрочка изготовления, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('productionDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnProductionDelay`"
       />
 
       <!-- Параметры заготовки -->
@@ -377,6 +386,27 @@
           Расчётная дата изготовления
         </TableThSort>
 
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.productionDelay]
+              .sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_production-delay"
+          data-tour-id="TableOperation-ThProductionDelay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('productionDelay'),
+            'no-print': !selectedColumns.has('productionDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThProductionDelay-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
+        </TableThSort>
+
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
           :class="{
@@ -522,7 +552,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 12" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -758,6 +788,22 @@
             />
           </YTableTd>
 
+          <!-- Просрочка изготовления, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('productionDelay')
+            }"
+            :data-testid="`${props.dataTestid}-TdProductionDelay-${item.id}`"
+          >
+            {{
+              typeof item.productionDelay === 'number'
+                ? getTimeHoursFromMinutes(item.productionDelay)
+                : '-'
+            }}
+          </YTableTd>
+
           <!-- Параметры заготовки -->
           <YTableTd
             class="table-operation-new__td table-operation-new__td_parametrs"
@@ -946,7 +992,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 12" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 
@@ -1060,6 +1106,7 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
@@ -1193,6 +1240,12 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }
