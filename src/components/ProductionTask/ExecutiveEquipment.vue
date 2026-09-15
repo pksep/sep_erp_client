@@ -1112,16 +1112,25 @@ const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
       class: 'executive-table__td center',
       'data-testid': `${props.dataTestid}-Row${data.item.id}-DateShipment`
     },
-    () =>
-      h(PlannedDateLink, {
-        date: data.item.manualPlanReadyTime || data.item.requiredTime || null,
+    () => {
+      const priorityDate =
+        data.item.manualPlanReadyTime || data.item.requiredTime || null;
+      const canChangePriorityDate =
+        Boolean(data.item.operationPosId) &&
+        data.item.workStartCalcType === WorkStartCalcType.automatic;
+
+      // Недоступные для изменения даты выглядят как обычные даты таблицы.
+      if (!canChangePriorityDate) {
+        return getLocalDateAndTime(priorityDate, true) || '-';
+      }
+
+      // Для automatic сохраняем существующий календарь и сброс ручной даты.
+      return h(PlannedDateLink, {
+        date: priorityDate,
         dataTestid: `${props.dataTestid}-Row${data.item.id}-PriorityDate`,
         clearable: Boolean(data.item.manualPlanReadyTime),
-        disabled:
-          !data.item.operationPosId ||
-          data.item.workStartCalcType !== WorkStartCalcType.automatic,
         isSelectTime: true,
-        onChange: (priorityDate: Date | null) => {
+        onChange: (changedPriorityDate: Date | null) => {
           // Строки API всегда содержат operationPosId; guard защищает неполные модели.
           if (!data.item.operationPosId) return;
 
@@ -1129,7 +1138,7 @@ const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
           emit(
             'unmount-change-priority-date',
             data.item.operationPosId,
-            priorityDate
+            changedPriorityDate
           );
         },
         onClear: () => {
@@ -1138,7 +1147,8 @@ const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
 
           emit('unmount-change-priority-date', data.item.operationPosId, null);
         }
-      })
+      });
+    }
   );
 };
 

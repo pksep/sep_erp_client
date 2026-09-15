@@ -1178,23 +1178,31 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 class: 'executive-table__td center'
               },
               {
-                default: () =>
-                  h(PlannedDateLink, {
-                    date:
-                      data.position.manualPlanReadyTime ||
-                      data.position.calculatedTime ||
-                      null,
+                default: () => {
+                  const priorityDate =
+                    data.position.manualPlanReadyTime ||
+                    data.position.calculatedTime ||
+                    null;
+                  const canChangePriorityDate =
+                    data.position.workStartCalcType ===
+                    WorkStartCalcType.automatic;
+
+                  // Недоступные для изменения даты выглядят как обычные даты таблицы.
+                  if (!canChangePriorityDate) {
+                    return getLocalDateAndTime(priorityDate, true) || '-';
+                  }
+
+                  // Для automatic сохраняем существующий календарь и сброс ручной даты.
+                  return h(PlannedDateLink, {
+                    date: priorityDate,
                     dataTestid: `${props.dataTestid}-Row${data.position.id}-PriorityDate`,
                     clearable: Boolean(data.position.manualPlanReadyTime),
-                    disabled:
-                      data.position.workStartCalcType !==
-                      WorkStartCalcType.automatic,
                     isSelectTime: true,
-                    onChange: (priorityDate: Date | null) =>
+                    onChange: (changedPriorityDate: Date | null) =>
                       emit(
                         'unmount-change-priority-date',
                         data.position.operationPositionId,
-                        priorityDate
+                        changedPriorityDate
                       ),
                     onClear: () =>
                       emit(
@@ -1202,7 +1210,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                         data.position.operationPositionId,
                         null
                       )
-                  })
+                  });
+                }
               }
             )
         });
