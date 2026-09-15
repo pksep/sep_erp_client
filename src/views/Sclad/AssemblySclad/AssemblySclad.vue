@@ -198,17 +198,6 @@
                   }"
                 />
 
-                <!-- Просрочка готовности начала работ, ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has(
-                      'workStartReadinessDelay'
-                    )
-                  }"
-                />
-
                 <!-- Просрочка начала работ,ч -->
                 <col
                   class="assembly__table-calculatedCreateTime"
@@ -444,34 +433,6 @@
                     :data-testid="`${'AssemblySclad'}-TableHead-Starttime`"
                   >
                     {{ $tt(`assembleTable.startTime`) }}
-                  </YTableTh>
-
-                  <YTableTh
-                    id="assembly-table-workStartReadinessDelay"
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-workStartReadinessDelay"
-                    :class="[
-                      'assembly__table-calculatedCreateTime',
-                      {
-                        'assembly__table-checked': state.checkColumns.has(
-                          'workStartReadinessDelay'
-                        ),
-                        'no-print': !state.checkColumns.has(
-                          'workStartReadinessDelay'
-                        )
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-workStartReadinessDelay`"
-                  >
-                    <YTooltip
-                      class="assembly__table-tooltip"
-                      position="top-right"
-                      size="small"
-                      type="black"
-                      :hint="$tt(`assembleTable.workStartReadinessDelay`)"
-                    >
-                      {{ $tt(`assembleTable.workStartReadinessDelay`) }}
-                    </YTooltip>
                   </YTableTh>
 
                   <TableThSort
@@ -974,26 +935,6 @@
                           ])
                         "
                       />
-                    </YTableTd>
-
-                    <!-- Просрочка готовности начала работ, ч -->
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      data-testid="OperationTable-tdWorkStartReadinessDelay"
-                      :class="{
-                        'no-print': !state.checkColumns.has(
-                          'workStartReadinessDelay'
-                        )
-                      }"
-                    >
-                      {{
-                        assemble.workStartReadinessDelay == null
-                          ? '-'
-                          : getTimeHoursFromMinutes(
-                              assemble.workStartReadinessDelay
-                            )
-                      }}
                     </YTableTd>
 
                     <!-- Просрочка начала работ,ч -->
@@ -1572,7 +1513,6 @@ const assemblyScladColumnOrder = [
   'designation',
   'name',
   'startTime',
-  'workStartReadinessDelay',
   'startTimeDelay',
   'calculatedStartTimeDelay',
   'calculatedCreateTime',
@@ -1777,7 +1717,7 @@ const excelButtonDisabledReason = computed(() => {
   return exportDisabledReason.value;
 });
 
-const countColumn = computed(() => 20);
+const countColumn = computed(() => 19);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [

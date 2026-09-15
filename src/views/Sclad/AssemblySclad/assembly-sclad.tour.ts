@@ -18,7 +18,6 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-designation"]',
   '[data-tour-id="AssemblyTable-HeadRow-name"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-workStartReadinessDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
@@ -64,16 +63,6 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ,ч',
       description: 'Начало работ - готовность к комплектации.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-workStartReadinessDelay"]'
-    },
-    content: {
-      title: 'Просрочка готовности начала работ, ч',
-      description:
-        'Начало работ - Расчётная дата изготовления предыдущей операции.'
     }
   },
   {
