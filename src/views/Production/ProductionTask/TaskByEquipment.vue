@@ -603,11 +603,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
   { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 11
-  },
-  {
     label: 'Параметры заготовки',
     field: tablesEnumConfig.workpieceParameters,
     position: 12
@@ -617,20 +612,29 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     field: tablesEnumConfig.startTime,
     position: 13
   },
-  {
-    label: 'Дата Требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
-    position: 14
-  },
-  {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
-    position: 15
-  },
+
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 15.5
+  },
+
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    position: 11
+  },
+
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 15
+  },
+
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 14
   },
   {
     label: 'Дельта по времени',
@@ -642,43 +646,52 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     field: tablesEnumConfig.calculateAssembleTime,
     position: 17
   },
-  {
-    label: 'Осталось сделать',
-    field: tablesEnumConfig.remainingByProductionTask,
-    position: 18
-  },
+
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
     position: 19
   },
+
+  {
+    label: 'Осталось сделать',
+    field: tablesEnumConfig.remainingByProductionTask,
+    position: 18
+  },
+
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
     position: 20
   },
+
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
     position: 22
   },
+
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
     position: 23
   },
+
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
     position: 24
   },
+
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
     position: 25,
     rowspan: 3
   },
+
   { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 26 },
+
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
