@@ -178,7 +178,12 @@ export const routes: RouteRecordRaw[] = [
         }),
         meta: {
           title: 'База контактов',
-          permission: { resource: 'catalog.contacts', action: 'view' }
+          permission: {
+            anyOf: [
+              { resource: 'catalog.contacts', action: 'view' },
+              { resource: 'chat.clients', action: 'view' }
+            ]
+          }
         }
       },
       {

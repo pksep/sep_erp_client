@@ -11,7 +11,7 @@
         <span class="permission-group__title">{{ title }}</span>
       </button>
 
-      <div class="permission-group__action-permissions">
+      <div v-if="!isClientAccess" class="permission-group__action-permissions">
         <div
           v-for="column in actionColumns"
           :key="column.action"
@@ -110,7 +110,7 @@ import {
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'PermissionGroup'
@@ -123,14 +123,23 @@ const props = withDefaults(defineProps<IPermissionGroupProps>(), {
 });
 const emit = defineEmits<IPermissionGroupEmit>();
 
-const actionColumns: IPermissionActionColumn[] = [
-  { action: 'view', title: 'Просмотр' },
-  { action: 'create', title: 'Создание' },
-  { action: 'update', title: 'Изменение' },
-  { action: 'archive', title: 'Архивирование' },
-  { action: 'attach', title: 'Прикрепление' },
-  { action: 'detach', title: 'Открепление' }
-];
+const isClientAccess = computed(
+  () =>
+    props.resources.length === 1 &&
+    props.resources[0].resource.code === 'chat.clients'
+);
+const actionColumns = computed<IPermissionActionColumn[]>(() =>
+  isClientAccess.value
+    ? [{ action: 'view', title: 'Полный доступ' }]
+    : [
+        { action: 'view', title: 'Просмотр' },
+        { action: 'create', title: 'Создание' },
+        { action: 'update', title: 'Изменение' },
+        { action: 'archive', title: 'Архивирование' },
+        { action: 'attach', title: 'Прикрепление' },
+        { action: 'detach', title: 'Открепление' }
+      ]
+);
 
 const state = reactive({
   isOpen: props.firstOpen

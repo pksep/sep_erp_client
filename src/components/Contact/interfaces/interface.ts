@@ -3,6 +3,20 @@ import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalContact extends IDataTestidProp, IYModal {
   id?: number;
+  initialData?: IContactInitialData;
+  editOnOpen?: boolean;
+}
+
+export interface IContactInitialData {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export interface IManagerContactEntry {
+  contactId?: number;
+  draft: IContactInitialData;
+  userId: number;
 }
 
 export interface IRequisiteTable extends IDataTestidProp {
