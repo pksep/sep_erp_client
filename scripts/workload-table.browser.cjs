@@ -73,10 +73,14 @@ async function main() {
             { startWorkloadMinutes: 60, deltaTime: -30, normHours: 0 },
             { startWorkloadMinutes: 480, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 481, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 }
+            { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 239, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 10, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 59.6, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 }
           ].map((day, index) => ({
             ...day,
-            workDate: `2099-01-0${index + 1}`,
+            workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
             datesToCheck: []
           }))
         }
@@ -98,7 +102,20 @@ async function main() {
         .mount('#check');
     });
 
-    const expectedHours = ['3,5', '0', '1,58', '0', '1', '8', '8,02', '7,98'];
+    const expectedHours = [
+      '3:30 ч',
+      '0:00 ч',
+      '1:35 ч',
+      '0:00 ч',
+      '1:00 ч',
+      '8:00 ч',
+      '8:01 ч',
+      '7:59 ч',
+      '3:59 ч',
+      '0:10 ч',
+      '1:00 ч',
+      '25:30 ч'
+    ];
 
     for (const theme of ['light', 'dark']) {
       await page.evaluate(theme => {
@@ -113,14 +130,30 @@ async function main() {
           ),
           expectedHours
         );
-        assert.equal(await cells.locator('.workload-table__hours').count(), 8);
-        assert.equal(await cells.locator('.workload-table__timing').count(), 8);
+        assert.equal(await cells.locator('.workload-table__hours').count(), 12);
+        assert.equal(
+          await cells.locator('.workload-table__timing').count(),
+          12
+        );
         assert.equal(await cells.locator('.workload-table__delta').count(), 3);
         assert.deepEqual(
           (
             await cells.locator('.workload-table__timing').allTextContents()
           ).map(text => text.replace(/\s+/g, ' ').trim()),
-          ['0.50 / -1.50', '1.00 / 2.00', '-', '-', '0 / -0.50', '-', '-', '-']
+          [
+            '0.50 / -1.50',
+            '1.00 / 2.00',
+            '-',
+            '-',
+            '0 / -0.50',
+            '-',
+            '-',
+            '-',
+            '-',
+            '-',
+            '-',
+            '-'
+          ]
         );
         const appearance = await cells.evaluateAll(elements =>
           elements.map(element => {
@@ -134,6 +167,12 @@ async function main() {
               radius: style.borderRadius,
               fontSize: style.fontSize,
               fontWeight: style.fontWeight,
+              leftInset:
+                timing.getBoundingClientRect().left -
+                element.getBoundingClientRect().left,
+              rightInset:
+                element.getBoundingClientRect().right -
+                badge.getBoundingClientRect().right,
               gap:
                 badge.getBoundingClientRect().left -
                 timing.getBoundingClientRect().right
@@ -158,6 +197,14 @@ async function main() {
           assert.equal(badge.radius, '5px');
           assert.equal(badge.fontSize, '12px');
           assert.equal(badge.fontWeight, '700');
+          assert.ok(
+            badge.leftInset >= 0,
+            `Old values overflow their cell by ${-badge.leftInset}px`
+          );
+          assert.ok(
+            badge.rightInset >= 0,
+            `Workload badge overflows its cell by ${-badge.rightInset}px`
+          );
           assert.ok(
             Math.abs(badge.gap - 10) < 0.1,
             `Expected 10px gap, received ${badge.gap}`
@@ -198,7 +245,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: 32 cells in both modes and themes preserve original values; workload badges match exact colors, 5px padding/radius, 12px/700 text and 10px gap; only 480 minutes is green; no API requests or page errors.'
+      'ERP-463: 48 cells in both modes and themes display hours:minutes with ч suffix, including 3:59, 0:10, rounded minutes and durations over 24 hours; original values and badge styles preserved; only 480 minutes is green; no API requests or page errors.'
     );
   } finally {
     await browser.close();

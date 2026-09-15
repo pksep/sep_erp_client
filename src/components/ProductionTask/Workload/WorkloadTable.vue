@@ -278,13 +278,14 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
 });
 const emit = defineEmits<IWorkloadTableEmit>();
 
-/** Возвращает загрузку в часах одним числом, включая дни без работ. */
+/** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
 const formatWorkloadHours = (minutes = 0): string => {
-  // Округляем только общую сумму, чтобы не терять минуты отдельных позиций.
-  return (minutes / 60).toLocaleString('ru-RU', {
-    maximumFractionDigits: 2,
-    useGrouping: false
-  });
+  // Округляем общую сумму до минуты до выделения часов, учитывая перенос часа.
+  const totalMinutes = Math.round(minutes);
+  const hours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = String(totalMinutes % 60).padStart(2, '0');
+
+  return `${hours}:${remainingMinutes} ч`;
 };
 
 /**
@@ -387,6 +388,10 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
+.workload-table :deep(table) {
+  table-layout: auto;
+}
+
 .workload-table__td_date {
   white-space: nowrap;
 }
@@ -424,23 +429,27 @@ th.workload-table__th {
   position: sticky;
   left: 0;
   width: 300px;
+  min-width: 300px;
 }
 
 .workload-table__th_number {
   position: sticky;
   left: 300px;
   width: 64px;
+  min-width: 64px;
 }
 
 .workload-table__th_executer {
   position: sticky;
   left: 364px;
   width: 285px;
+  min-width: 285px;
 }
 
 .workload-table__th_debt,
 .workload-table__th_date {
   width: 122px;
+  min-width: 122px;
 }
 
 .workload-table__th_debt {
