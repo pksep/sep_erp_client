@@ -92,6 +92,7 @@
               </h4>
               <AttachFileComponent
                 v-model="state.entity.documents"
+                permission-resource="files.attachments.company"
                 :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 :editable="state.isEdit"
               />
@@ -244,6 +245,7 @@
                 v-model="state.entity.requisites"
                 :data-testid="`${props.dataTestid}-Requistes-Table`"
                 :editable="state.isEdit"
+                :selected-excel-columns="selectedExcelColumns"
               />
             </div>
 
@@ -255,6 +257,7 @@
                 v-model="state.entity.contacts"
                 :data-testid="`${props.dataTestid}-AttachContactComponent`"
                 :editable="state.isEdit"
+                :selected-excel-columns="selectedExcelColumns"
               />
             </div>
           </div>
@@ -267,9 +270,11 @@
         >
           <CompanyOrders
             :key="`company-orders-${props.id || 0}-${state.ordersRefreshKey}`"
+            v-model:export-filters="excelDeliveryFilters"
             :company-id="props.id || null"
             :data-testid="`${props.dataTestid}-CompanyOrders`"
             :refresh-key="state.ordersRefreshKey"
+            :selected-excel-columns="selectedExcelColumns"
             :type="state.entity.type"
             @unmount-select-delivery="unmountSelectDelivery"
           />
@@ -280,6 +285,9 @@
             :data-testid="`${props.dataTestid}-CompanyOrders-Buttons`"
           >
             <YButton
+              v-permission-disabled="
+                WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+              "
               size="small"
               type="primary"
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
@@ -300,8 +308,10 @@
         >
           <SelectAttachment
             v-model="state.entity"
+            v-model:export-filters="excelSuppliedFilters"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
             :editable="state.isEdit"
+            :selected-excel-columns="selectedExcelColumns"
             @unmount="unmountAttachment"
           />
         </div>
@@ -320,20 +330,27 @@
           @click="closeModal"
           >Отменить</YButton
         >
-        <YButton
-          :data-testid="`${props.dataTestid}-Buttons-Print`"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
+          right-modal
+          :column-definitions="CompanyCardExcelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="Boolean(excelDisabledReason)"
+          :disabled-reason="excelDisabledReason"
+          @selection-change="selectedExcelColumns = $event"
+        />
         <YButton
           v-if="!props.viewOnly"
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'update'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
+          :disabled="!canUpdateCompany"
           @click="state.isEdit = true"
         >
           <template v-slot:left-icon>
@@ -356,12 +373,20 @@
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: state.action === ActionsEnum.create ? 'create' : 'update'
+          }"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
           >Сохранить</YButton
         >
 
         <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'archive'
+          }"
           class="position-right"
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
@@ -410,7 +435,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import {
   IAttachmentList,
   IModalCompany,
@@ -426,6 +451,11 @@ import SelectAttachment from '@/components/Company/SelectAttachment.vue';
 import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   EnumCompanyType,
+  CompanyCardExcelColumnDefinitions,
+  CompanyDeliveryFiltersSchema,
+  CompanySuppliedFiltersSchema,
+  CreateCompanyCardExcelExportSchema,
+  ExcelExportReportType,
   EnumRequisitesType,
   EnumStatusOrder,
   ModelCompany,
@@ -437,9 +467,11 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import printJS from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
+import { usePermissionsStore } from '@/stores/permissions';
+import { WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { isClientError } from '@pksep/reqi';
 import useCompany from '@/api/company';
 
@@ -456,7 +488,37 @@ const {
   fetchUpdateCompany,
   fetchDeleteCompany
 } = useCompany();
+const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
+const excelDeliveryFilters = ref(CompanyDeliveryFiltersSchema.parse({}));
+const excelSuppliedFilters = ref(CompanySuppliedFiltersSchema.parse({}));
+const isLoadingCompany = ref(false);
+const selectedExcelColumns = ref(new Set<string>());
+const excelDisabledReason = computed(() =>
+  isLoadingCompany.value ||
+  state.isFetchError ||
+  !state.company?.id ||
+  state.company.id !== props.id
+    ? 'Сначала загрузите сохранённую компанию'
+    : ''
+);
+
+/** Передаёт только ID компании и текущие фильтры, без содержимого формы. */
+const createExcelRequest = (columns: string[]) =>
+  CreateCompanyCardExcelExportSchema.parse({
+    reportType: ExcelExportReportType.companyCard,
+    columns,
+    filters: {
+      companyId: props.id,
+      deliveries: excelDeliveryFilters.value,
+      supplied: excelSuppliedFilters.value
+    }
+  });
+
+/** Определяет доступность перехода к редактированию компании. */
+const canUpdateCompany = computed<boolean>(() =>
+  permissionsStore.can('catalog.companies', 'update')
+);
 
 const state = reactive({
   company: null as IModalCompanyEntity | null,
@@ -506,6 +568,9 @@ const handleKnownCompanyError = (error: unknown): boolean => {
 
 const isDisabledArchiveDelivery = computed<boolean>(
   () =>
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    ) ||
     !state.selectedDelivery?.id ||
     Boolean(state.selectedDelivery?.ban) ||
     ![EnumStatusOrder.overdue, EnumStatusOrder.ordered].includes(
@@ -517,6 +582,7 @@ const isDisabledArchiveDelivery = computed<boolean>(
 const loadCompany = async (): Promise<void> => {
   // Не выполняем загрузку в режиме создания.
   if (!props.id) return;
+  isLoadingCompany.value = true;
   // Сохраняем текущую сущность для восстановления после ошибки обновления.
   const previousEntity = state.entity;
   // Сохраняем исходную компанию для восстановления после ошибки обновления.
@@ -567,6 +633,8 @@ const loadCompany = async (): Promise<void> => {
       return;
     }
     throw error;
+  } finally {
+    isLoadingCompany.value = false;
   }
 };
 
@@ -576,6 +644,12 @@ watch(
     if (!props.open) {
       // При закрытии сбрасываем состояние ошибки.
       state.isFetchError = false;
+      return;
+    }
+    if (!permissionsStore.can('catalog.companies', 'view')) {
+      state.entity = null;
+      state.isEdit = false;
+      closeModal();
       return;
     }
     if (props.id) {
@@ -759,6 +833,15 @@ const unmountSelectDelivery = (
  * Архивирует выбранную поставку поставщика.
  */
 const banDelivery = async (): Promise<void> => {
+  // Повторно проверяем право: оно могло измениться после открытия подтверждения.
+  if (
+    !permissionsStore.canRequirement(
+      WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive
+    )
+  ) {
+    state.deliveryBanDialogOpen = false;
+    return;
+  }
   // Если поставка не выбрана, просто закрываем confirm.
   if (!state.selectedDelivery?.id) {
     state.deliveryBanDialogOpen = false;
@@ -832,22 +915,6 @@ const toggleType = (type: EnumCompanyType): void => {
   } else {
     state.entity.type.splice(index, 1);
   }
-};
-
-const handlePrint = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `
-    .no-print { display: none !important; }
-  `;
-  document.head.appendChild(style);
-
-  printJS({
-    printable: 'company-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Компания'
-  });
-  style.remove();
 };
 
 onUnmounted(() => {
@@ -1023,6 +1090,11 @@ h4 {
 
 :deep(button.medium.outline-you-kit) {
   height: 50px;
+}
+
+/* Видимая высота соседних кнопок: 50 px содержимого и 2 px рамки. */
+.company-modal__buttons :deep(.table-excel-export-control__button) {
+  height: 52px;
 }
 
 :deep(table fieldset.input-yui-kit) {

@@ -5,6 +5,7 @@ import {
   AssemblyPaginateDtoZodType,
   assemblyWaybillType,
   CreateAssembleKitDtoType,
+  DeficitComplectationResponse,
   GetAssembleByOperationPaginationDtoZodType,
   GetAssembleComingDtoZodType,
   GetAssemblePaginationDtoZodType,
@@ -119,6 +120,16 @@ const useAssemble = () => {
       }
     });
     return res;
+  };
+
+  /** Загружает краткий дефицит по разрешению типа исходной комплектации. */
+  const fetchDeficitComplectation = async (
+    id: number,
+    type: IzdType
+  ): Promise<DeficitComplectationResponse> => {
+    return serverApi.get(`/assemble/deficit/components/${type}/${id}`, {
+      parsed: true
+    });
   };
 
   /**
@@ -343,6 +354,7 @@ const useAssemble = () => {
     fetchAssembleScladPagination,
     fetchAssemblePlan,
     fetchAssembleById,
+    fetchDeficitComplectation,
     deleteAssemble,
     combackAssemble,
     fetchAssembleTypeOperationPagination,

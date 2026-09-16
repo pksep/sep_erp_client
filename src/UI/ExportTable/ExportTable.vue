@@ -56,39 +56,54 @@
           />
         </template>
         <template #body>
-          <YTableRow
-            v-for="(col, idx) of state.columns"
-            :key="idx"
-            :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.field)"
-          >
-            <YTableTd
-              class="center"
-              :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+          <template v-for="(col, idx) of state.columns" :key="col.field ?? idx">
+            <YTableRow
+              v-if="
+                col.group &&
+                (idx === 0 || col.group !== state.columns[idx - 1].group)
+              "
+              class="export-table__group"
+              :data-testid="`${props.dataTestid}-Group${idx}`"
             >
-              <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
-                <YCheckbox
-                  data-testid="Checkbox-Element"
-                  size="small"
-                  :model-value="state.checkColumns.has(col.field)"
-                  @click.stop
-                  @update:model-value="() => handleSelect(col.field)"
-                />
-              </div>
-            </YTableTd>
+              <YTableTd class="export-table__group-title" :colspan="2">
+                {{ col.group }}
+              </YTableTd>
+            </YTableRow>
+            <YTableRow
+              :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
+              @click="handleSelect(col.field)"
+            >
+              <YTableTd
+                class="center"
+                :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+              >
+                <div
+                  class="export-table__wrapper"
+                  data-testid="Checkbox-Wrapper"
+                >
+                  <YCheckbox
+                    data-testid="Checkbox-Element"
+                    size="small"
+                    :model-value="state.checkColumns.has(col.field)"
+                    @click.stop
+                    @update:model-value="() => handleSelect(col.field)"
+                  />
+                </div>
+              </YTableTd>
 
-            <YTableTd
-              :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
-            >
-              {{
-                props.translationPrefix
-                  ? $tt(
-                      `${props.translationPrefix}.${col.translationKey || col.field}`
-                    )
-                  : col.label
-              }}
-            </YTableTd>
-          </YTableRow>
+              <YTableTd
+                :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
+              >
+                {{
+                  props.translationPrefix
+                    ? $tt(
+                        `${props.translationPrefix}.${col.translationKey || col.field}`
+                      )
+                    : col.label
+                }}
+              </YTableTd>
+            </YTableRow>
+          </template>
         </template>
       </YTable>
     </div>
@@ -238,7 +253,7 @@ const handleSearch = (key: string): void => {
                 ? $tt(`${props.translationPrefix}.${col.field}`)
                 : col.label;
 
-              return field.toLowerCase().includes(val);
+              return `${col.group || ''} ${field}`.toLowerCase().includes(val);
             })
         )
       )
@@ -365,5 +380,24 @@ button.export-table__table-button {
 .export-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+/* Разделители повторяют ячейку TableSpecification, не оформление заголовков столбцов. */
+.export-table__table td.export-table__group-title {
+  height: 40px;
+  padding: 14.5px 0 !important;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: normal;
+  text-align: center;
+  color: var(--text-brand);
+  background-color: var(--surface-overlay);
+  border-top: 0.5px solid var(--border-table);
+  border-bottom: none;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
 }
 </style>

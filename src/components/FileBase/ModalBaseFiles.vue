@@ -12,14 +12,16 @@
       <div class="modal-files-main">
         <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
-        <FileWindow
-          in-modal
-          :data-testid="`${props.dataTestid}-FileWindow`"
-          :selected-documents="state.modalArrFiles"
-          @dbPushFile="dbPushFile"
-          @getFilesToClick="getFilesToClick"
-          @setFiles="setFiles"
-        />
+        <div v-permission-disabled="FILE_LIBRARY_VIEW_PERMISSION">
+          <FileWindow
+            in-modal
+            :data-testid="`${props.dataTestid}-FileWindow`"
+            :selected-documents="state.modalArrFiles"
+            @dbPushFile="dbPushFile"
+            @getFilesToClick="getFilesToClick"
+            @setFiles="setFiles"
+          />
+        </div>
         <YTableSimple
           v-if="state.modalArrFiles.length > 0"
           class="table-yui-kit"
@@ -101,6 +103,7 @@
               >
                 <div class="modal-base-files__wrapper">
                   <YButton
+                    v-permission-disabled="detachPermission"
                     size="small"
                     type="ghost"
                     :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
@@ -133,6 +136,7 @@
             Отменить</YButton
           >
           <YButton
+            v-permission-disabled="attachPermission"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
@@ -164,18 +168,27 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import { ModelDocuments } from '@pksep/zod-shared';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
+import { FILE_LIBRARY_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
-const authStore = useAuthStore();
 const { fetchFileById } = useDocuments();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {
   dataTestid: 'ModalBaseFiles'
 });
+
+const permissionFor = (
+  action: 'attach' | 'detach'
+): IPermissionDisabledDirectiveValue | undefined =>
+  props.permissionResource
+    ? { resource: props.permissionResource, action }
+    : undefined;
+const attachPermission = computed(() => permissionFor('attach'));
+const detachPermission = computed(() => permissionFor('detach'));
 
 const emit = defineEmits(['unmount', 'close']);
 
@@ -186,10 +199,7 @@ const state = reactive({
 
   WhenModalGenerateFileOpenShow: false,
 
-  modalArrFiles: [],
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  )
+  modalArrFiles: []
 });
 
 const handleClose = () => {

@@ -4,40 +4,108 @@
       <YHeadTableRow>
         <YTableTh class="production-task-family-position-table__th_handle" />
         <YTableTh class="production-task-family-position-table__th_actions" />
-        <YTableTh class="production-task-family-position-table__th_number">
+        <YTableTh
+          class="production-task-family-position-table__th_number"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.number')
+          }"
+        >
           №
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_image">
+        <YTableTh
+          class="production-task-family-position-table__th_image"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.image')
+          }"
+        >
           Изображение
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_designation">
+        <YTableTh
+          class="production-task-family-position-table__th_designation"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.designation'
+            )
+          }"
+        >
           Обозначение
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_name">
+        <YTableTh
+          class="production-task-family-position-table__th_name"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.name')
+          }"
+        >
           Наименование
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_order">
+        <YTableTh
+          class="production-task-family-position-table__th_order"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.order')
+          }"
+        >
           № заказа покупателя
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_date">
+        <YTableTh
+          class="production-task-family-position-table__th_date"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.shipmentDate'
+            )
+          }"
+        >
           Дата плановой отгрузки
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.ordered')
+          }"
+        >
           Заказано
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.planned')
+          }"
+        >
           Запланировано по ПЗ
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.available'
+            )
+          }"
+        >
           Доступно к планированию по ПЗ
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.deficit')
+          }"
+        >
           Дефицит
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_time">
+        <YTableTh
+          class="production-task-family-position-table__th_time"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.unitTime')
+          }"
+        >
           Время изготовления 1 шт ч/мин
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.totalOrdered'
+            )
+          }"
+        >
           <YTooltip
             class="production-task-family-position-table__tooltip"
             hint="Общее заказанное количество по активной семье ПЗ"
@@ -46,12 +114,24 @@
             Общее заказанное кол-во
           </YTooltip>
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_count">
+        <YTableTh
+          class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.ownQuantity'
+            )
+          }"
+        >
           Заказанное кол-во
         </YTableTh>
         <YTableTh
           v-if="props.allowSplit"
           class="production-task-family-position-table__th_count"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.transferable'
+            )
+          }"
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
@@ -61,7 +141,12 @@
             Можно разделить ПЗ
           </YTooltip>
         </YTableTh>
-        <YTableTh class="production-task-family-position-table__th_time">
+        <YTableTh
+          class="production-task-family-position-table__th_time"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.ownTime')
+          }"
+        >
           <YTooltip
             class="production-task-family-position-table__tooltip"
             hint="Время изготовления СВОЕго ч/мин"
@@ -121,6 +206,9 @@
         </YTableTd>
 
         <YTableTd
+          v-permission-disabled="
+            getCatalogEntityViewPermission(item.entityType)
+          "
           class="production-task-family-position-table__td production-task-family-position-table__td_name link"
           @click="handleClickName(item)"
         >
@@ -244,6 +332,7 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskFamilyPositionRowWithAction,
@@ -262,6 +351,7 @@ import {
   WorkingItemType
 } from '@pksep/zod-shared';
 import { defineAsyncComponent, reactive, watch } from 'vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalOperationPath = defineAsyncComponent(
   () => import('@/components/Assembly/ModalOperationPath.vue')
@@ -297,6 +387,8 @@ const props = withDefaults(
 );
 const emit = defineEmits<IProductionTaskFamilyPositionTableEmit>();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const state = reactive<{
   items: IProductionTaskFamilyPositionRowWithAction[];
@@ -420,6 +512,8 @@ const unmountCloseModal = (): void => {
 
 /** Открывает карточку производственной сущности. */
 const handleClickName = (item: IProductionTaskFamilyPositionRow): void => {
+  if (!canViewCatalogEntity(item.entityType)) return;
+
   state.selectedEntityId = item.entityId;
 
   switch (item.entityType) {
@@ -489,6 +583,7 @@ const getItemWithAction = (
         : []),
       {
         value: 'Заказы',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => handleClickOnOrders(item)
       },
       ...(item.stockOrderType === StockOrderType.ass
@@ -576,6 +671,10 @@ watch(() => props.items, init, { deep: true, immediate: true });
 </script>
 
 <style scoped>
+:deep(th.selected-th) {
+  background-color: var(--table-surface-accent);
+}
+
 .production-task-family-position-table {
   color: var(--text-primary);
 }

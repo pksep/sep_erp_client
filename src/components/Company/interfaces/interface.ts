@@ -57,6 +57,7 @@ export interface IModalCompanyEntity
 }
 
 export interface ICompanyOrdersProps extends IDataTestidProp {
+  selectedExcelColumns?: Set<string>;
   type?: EnumCompanyType[];
   companyId?: number | null;
   refreshKey?: number;

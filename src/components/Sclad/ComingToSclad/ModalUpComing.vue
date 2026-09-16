@@ -58,6 +58,7 @@
               class="modal-up-coming__table"
               :data-testid="`${props.dataTestid}-Content-Block-Block-Table`"
               :items="state.waybill?.waybill_product || []"
+              :selected-columns="selectedExcelColumns"
               :type="state.waybill?.type_сoming"
             />
           </div>
@@ -101,25 +102,16 @@
           class="modal-up-coming__buttons-block"
           :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight`"
         >
-          <YButton
-            class="modal-up-coming__button modal-up-coming__button_printer"
-            type="outline"
-            disabled
-            :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
-            @click="handlePrint"
-          >
-            <template #left-icon>
-              <YIcon
-                class="modal-up-coming__icon"
-                height="16"
-                name="printer"
-                width="16"
-                :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print-Icon`"
-              />
-            </template>
-
-            <template #default> Печать </template>
-          </YButton>
+          <TableExcelExportControl
+            v-if="props.open"
+            disabled-reason="Сначала загрузите сохранённую накладную"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="state.loader || !state.waybill?.id"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
     </template>
@@ -133,7 +125,7 @@
  *  Двойной клик на строку накладной
  */
 
-import { computed, reactive, toRaw, watch } from 'vue';
+import { computed, reactive, ref, toRaw, watch } from 'vue';
 import {
   IModalUpComingEmit,
   IModalUpComingProps
@@ -148,8 +140,12 @@ import {
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
-import { printFromHtml } from '@/utils/print/print-from-html';
-import { TPrinterChangesStyles } from '@/utils/print/interface';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateWaybillPositionsExcelExportSchema,
+  ExcelExportReportType,
+  getWaybillPositionsExcelColumnDefinitions
+} from '@pksep/zod-shared';
 
 const waybillsStore = useWaybillsStore();
 
@@ -197,71 +193,18 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
-/**
- * Вызывает печать открытого элемента
- */
-const handlePrint = (): void => {
-  // назначаем ширину столбцов в процентном соотношение
-  const changesStyles: TPrinterChangesStyles = {
-    '.up-coming-table__th_designation': {
-      width: '14%'
-    },
-    '.up-coming-table__th_count': {
-      width: '9%'
-    },
-    '.up-coming-table__row_total': {
-      position: 'static'
-    }
-  };
-
-  switch (state.waybill?.type_сoming) {
-    // Стили для таблицы поставщиков
-    case WaybilTypeComingEnums.provider:
-      changesStyles['.up-coming-table__th_type'] = {
-        width: '10%'
-      };
-
-      changesStyles['.up-coming-table__th_ez'] = {
-        width: '10%'
-      };
-
-      changesStyles['.up-coming-table__th_sum'] = {
-        width: '9%'
-      };
-
-      changesStyles['.up-coming-table__th_note'] = {
-        width: '24%'
-      };
-
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '24%'
-      };
-
-      break;
-
-    // стили для таблицы сборок
-    case WaybilTypeComingEnums.cbed:
-      changesStyles['.up-coming-table__th_type'] = {
-        width: '6%'
-      };
-
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '71%'
-      };
-      break;
-
-    // стили для таблицы металлообработки
-    default:
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '77%'
-      };
-      break;
-  }
-
-  printFromHtml('#waybill-template-modal__content', {
-    changesStyles
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions = computed(() =>
+  getWaybillPositionsExcelColumnDefinitions(
+    state.waybill?.type_сoming ?? WaybilTypeComingEnums.metal
+  )
+);
+const createExcelRequest = (columns: string[]) =>
+  CreateWaybillPositionsExcelExportSchema.parse({
+    reportType: ExcelExportReportType.waybillPositions,
+    columns,
+    filters: { waybillId: state.waybill?.id }
   });
-};
 
 /**
  * Обрабатывает событие сохранения

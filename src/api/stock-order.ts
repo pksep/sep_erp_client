@@ -154,6 +154,15 @@ const useStockOrder = () => {
     return res;
   };
 
+  /** Создаёт производственный заказ из конкретного раздела дефицита. */
+  const createDeficitStockOrder = async (
+    data: CreateStockOrderDtoZodType
+  ): Promise<ModelStockOrder> => {
+    return serverApi.post(`/stock-order/deficit`, data, {
+      parsed: true
+    });
+  };
+
   const fetchStockOrdersByObjectId = async (
     entityId: number,
     typeObject: string
@@ -238,6 +247,7 @@ const useStockOrder = () => {
     fetchStockOrdersWayPagination,
     fetchStockOrdersCount,
     createStockOrder,
+    createDeficitStockOrder,
     fetchStockOrdersByObjectId,
     fetchOneStockOrderItem,
     fetchStockOrderItemsByOrderId,

@@ -1,38 +1,47 @@
 export const useAssignButtons = (): any => [
   {
     label: 'Присвоить к Детали',
-    testid: 'addingFileToDetal'
+    testid: 'addingFileToDetal',
+    permissionResource: 'files.attachments.detal'
   },
   {
     label: 'Присвоить к Материалу',
-    testid: 'addingFileToMaterial'
+    testid: 'addingFileToMaterial',
+    permissionResource: 'files.attachments.material'
   },
   {
     label: 'Присвоить к Сборочной единице',
-    testid: 'addingFileToCbed'
+    testid: 'addingFileToCbed',
+    permissionResource: 'files.attachments.cbed'
   },
   {
     label: 'Присвоить к Компании',
-    testid: 'addingFileToCompany'
+    testid: 'addingFileToCompany',
+    permissionResource: 'files.attachments.company'
   },
   {
     label: 'Присвоить к Изделию',
-    testid: 'addingFileToProduct'
+    testid: 'addingFileToProduct',
+    permissionResource: 'files.attachments.product'
   },
   {
     label: 'Присвоить к Техники или инвентарю',
-    testid: 'addingFileToInventary'
+    testid: 'addingFileToInventary',
+    permissionResource: 'files.attachments.inventory'
   },
   {
     label: 'Присвоить к Оборудованию',
-    testid: 'addingFileToEquipment'
+    testid: 'addingFileToEquipment',
+    permissionResource: 'files.attachments.equipment'
   },
   {
     label: 'Присвоить к Пользователю',
-    testid: 'addingFileToUser'
+    testid: 'addingFileToUser',
+    permissionResource: 'files.attachments.user'
   },
   {
     label: 'Присвоить к Инструменту или Оснастке',
-    testid: 'addingFileToTools'
+    testid: 'addingFileToTools',
+    permissionResource: 'files.attachments.instrument'
   }
 ];

@@ -15,7 +15,9 @@
             </template>
             <template #head>
               <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
-                <YTableTh data-testid="ModalKomplect-TableHead-Number"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Number"
+                  :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                   >№</YTableTh
                 >
                 <YTableTh
@@ -29,13 +31,24 @@
                     width="20"
                   />
                 </YTableTh>
-                <YTableTh data-testid="ModalKomplect-TableHead-Designation">
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Designation"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('designation')
+                  }"
+                >
                   Обозначение
                 </YTableTh>
-                <YTableTh data-testid="ModalKomplect-TableHead-Name"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Name"
+                  :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                   >Наименование</YTableTh
                 >
-                <YTableTh data-testid="ModalKomplect-TableHead-Quantity"
+                <YTableTh
+                  data-testid="ModalKomplect-TableHead-Quantity"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('quantity')
+                  }"
                   >Кол-во</YTableTh
                 >
               </YHeadTableRowNew>
@@ -110,26 +123,29 @@
               </YTableRowNew>
             </template>
           </YTable>
-
-          <div class="btn-control" data-testid="ModalKomplect-Button-Control">
-            <YButton
-              class="no-print"
-              data-testid="ModalKomplect-Button-Print"
-              size="small"
-              @click="printComplit"
-            >
-              <template v-slot:left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
-          </div>
         </div>
         <strong v-else data-testid="ModalKomplect-NoCompletation"
           >Комплектация отсутствует</strong
         >
       </div>
     </div>
+    <template v-if="state.komplect.length" #bottom>
+      <div class="btn-control" data-testid="ModalKomplect-Button-Control">
+        <TableExcelExportControl
+          button-size="medium"
+          disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid || 'ModalKomplect'}-ExcelExport`"
+          :disabled="
+            !props.shipmentId ||
+            Boolean(props.change_complect || props.is_change_komplit)
+          "
+          @selection-change="selectedExcelColumns = $event"
+        />
+      </div>
+    </template>
     <ModalDetal
       :id="state.parametrsDetal"
       :data-testid="`ModalKomplect-Modal-Detal${state.parametrsDetal}`"
@@ -154,17 +170,20 @@
 
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import { computed, reactive, watchEffect } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { reactive, ref, watchEffect } from 'vue';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateShipmentSpecificationExcelExportSchema,
+  ExcelExportReportType,
+  getShipmentSpecificationExcelColumnDefinitions
+} from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
-const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();
 
 const emit = defineEmits(['close']);
@@ -175,10 +194,7 @@ const state = reactive({
   parametrsCbed: null,
   isShowCbedModal: false,
   isShowDetalModal: false,
-  parametrsDetal: null,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  )
+  parametrsDetal: null
 });
 
 const unmountCloseModal = (): void => {
@@ -186,16 +202,15 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
 };
 
-const printComplit = () => {
-  print({
-    printable: 'komplect',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Комплектация заказа',
-    font_size: '10pt',
-    maxWidth: '100%'
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions =
+  getShipmentSpecificationExcelColumnDefinitions(true);
+const createExcelRequest = (columns: string[]) =>
+  CreateShipmentSpecificationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentSpecification,
+    columns,
+    filters: { shipmentId: props.shipmentId, legacy: true }
   });
-};
 
 const openModal = (id, type) => {
   if (type === IzdType.cbed) {
@@ -254,9 +269,5 @@ watchEffect(async () => {
 textarea {
   height: 130px;
   width: 99%;
-}
-
-.btn-control > .no-print {
-  margin-right: 0;
 }
 </style>

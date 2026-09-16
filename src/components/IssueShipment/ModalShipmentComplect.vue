@@ -1,11 +1,12 @@
 <template>
-  <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
-
   <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
     :data-testid="props.dataTestid"
+    :is-error="state.isFetchError"
+    :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
+    @unmount-refresh="init"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -14,6 +15,7 @@
         </h3>
 
         <YButton
+          v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
           class="specification__btns-full"
           size="small"
           type="outline"
@@ -29,23 +31,30 @@
           <TableSpecification
             ref="refTableSpecification"
             :data-testid="`${props.dataTestid}-TableSpecification`"
+            :selected-columns="selectedExcelColumns"
             :table-specification="state.tableSpecification"
             :type="ActionEntityTypes.cbed"
           />
         </div>
-        <YButton
-          class="print-btn"
-          size="small"
-          :data-testid="`${props.dataTestid}-PrintComplit`"
-          @click="printComplit"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
       </div>
     </div>
+    <template #bottom>
+      <div class="shipment-short-information__buttons">
+        <TableExcelExportControl
+          button-size="medium"
+          class="shipment-short-information__excel-button"
+          disabled-reason="Сначала загрузите сохранённый заказ"
+          right-modal
+          :column-definitions="
+            ShipmentSpecificationExcelExportColumnDefinitions
+          "
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="state.loader || state.isFetchError || !props.shipment?.id"
+          @selection-change="selectedExcelColumns = $event"
+        />
+      </div>
+    </template>
     <ModalComplect
       v-if="state.showComplectModal"
       :id="props.shipment.productId"
@@ -64,19 +73,28 @@
  */
 
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { onMounted, reactive, ref } from 'vue';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import print from 'print-js';
-import { useProductStore } from '@/stores/product';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateShipmentSpecificationExcelExportSchema,
+  ExcelExportReportType,
+  ShipmentSpecificationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
+import useShipments from '@/api/shipments';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  PRODUCTS_VIEW_PERMISSION,
+  SHIPMENT_COMPLECTATION_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
 import ModalRight from '@/UI/ModalRight.vue';
 
-const authStore = useAuthStore();
-const producStore = useProductStore();
+const { fetchShipmentComplectation } = useShipments();
+const permissionsStore = usePermissionsStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {
   dataTestid: 'ModalShipmentComplect'
@@ -90,56 +108,60 @@ const state = reactive({
   detalModalKey: random(1, 999),
   tableSpecification: [],
   showComplectModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('issueShipments', 'changeEverything')
-  ),
-  loader: false
+  loader: false,
+  isFetchError: false
 });
 
-onMounted(async () => {
+/** Загружает состав конкретного заказа, не запрашивая полную карточку изделия. */
+const init = async (): Promise<void> => {
+  if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY)) {
+    closeModal();
+    return;
+  }
+  state.openModal = true;
+  state.isFetchError = false;
   state.loader = true;
 
-  const product = await producStore.getAllProductById({
-    id: props.shipment?.productId
-  });
-  state.openModal = true;
-
-  const getQuantity = (data: any[]) => {
-    const result = data
-      .map(item => {
-        return {
-          ...item,
-          quantity: item.quantity * (props.shipment?.kol || 1)
-        };
-      })
-      .filter(item => item.quantity);
-
-    return result;
-  };
-
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: getQuantity(product.listCbed),
-      detal: getQuantity(product.listDetal),
-      pokDet: getQuantity(product.listPokDet),
-      material: getQuantity(product.materialList)
+  try {
+    const shipment = await fetchShipmentComplectation(props.shipment.id);
+    const product = shipment?.product;
+    if (!product) {
+      state.isFetchError = true;
+      return;
     }
-  });
-
-  state.loader = false;
-});
-
-const printComplit = () => {
-  print({
-    printable: 'table',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: `Комплектация заказа ${props.shipment.product.articl}`,
-    font_size: '10pt'
-  });
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: product.listCbed,
+        detal: product.listDetal,
+        pokDet: product.listPokDet,
+        material: product.materialList
+      },
+      kol: props.shipment?.kol || 1
+    }).map(group => ({
+      ...group,
+      entities: group.entities.filter(item => item.quantity)
+    }));
+  } catch {
+    // Глобальный перехватчик сообщает об ошибке; окно остаётся для повторной загрузки.
+    state.isFetchError = true;
+  } finally {
+    state.loader = false;
+  }
 };
 
+onMounted(init);
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const createExcelRequest = (columns: string[]) =>
+  CreateShipmentSpecificationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentSpecification,
+    columns,
+    filters: { shipmentId: props.shipment.id }
+  });
+
+/** Полная спецификация по-прежнему требует просмотра базы изделий. */
 const openModalComplect = (): void => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
   state.showComplectModal = true;
 };
 
@@ -168,11 +190,9 @@ const closeModal = () => {
     justify-content: center;
   }
 
-  .print-btn {
-    height: 40px;
-    margin-left: auto;
-    margin-top: 10px;
-    padding-block: 5px;
+  .shipment-short-information__buttons {
+    display: flex;
+    justify-content: flex-end;
   }
 }
 

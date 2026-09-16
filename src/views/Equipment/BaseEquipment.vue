@@ -42,12 +42,9 @@
           :is-sorted-by-own="state.isSortedByOwn"
         />
 
-        <div
-          v-if="state.hasAcess"
-          class="action-btns"
-          data-testid="BaseEquipment-ActionsButtons"
-        >
+        <div class="action-btns" data-testid="BaseEquipment-ActionsButtons">
           <YButton
+            v-permission-disabled="CATALOG_EQUIPMENT_PERMISSIONS.create"
             data-testid="BaseEquipment-ActionsButtons-Add"
             data-tour-id="BaseEquipment-CreateBtn"
             size="small"
@@ -66,6 +63,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="CATALOG_EQUIPMENT_PERMISSIONS.create"
             data-testid="BaseEquipment-ActionsButtons-Copy"
             data-tour-id="BaseEquipment-CreateCopyBtn"
             size="small"
@@ -93,19 +91,12 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="CATALOG_EQUIPMENT_PERMISSIONS.update"
             data-testid="BaseEquipment-ActionsButtons-Edit"
             data-tour-id="BaseEquipment-EditBtn"
             size="small"
             :disabled="!state.equipment"
-            @click="
-              $router.push({
-                name: 'equipment-edit',
-                params: {
-                  copy: 'false',
-                  id: state.equipment.id
-                }
-              })
-            "
+            @click="openEquipmentEditor"
           >
             <template v-slot:left-icon>
               <YIcon
@@ -120,6 +111,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="CATALOG_EQUIPMENT_PERMISSIONS.archive"
             data-testid="BaseEquipment-ActionsButtons-Archive"
             data-tour-id="BaseEquipment-ArchiveBtn"
             size="small"
@@ -159,7 +151,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
-import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
@@ -170,8 +161,10 @@ import {
   getQueryBoolean,
   setQueryBoolean
 } from '@/extensions/filters/query-filter-utils';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
+import { usePermissionsStore } from '@/stores/permissions';
+import { CATALOG_EQUIPMENT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
@@ -184,10 +177,11 @@ defineProps<{
   equipmentOwn?: QueryProp;
 }>();
 
-const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
+const permissionsStore = usePermissionsStore();
 const { startThisTour } = useTour('base-equipment-tour', baseEquipmentTour);
 const route = useRoute();
+const router = useRouter();
 const { setQueries } = useFilters();
 const state = reactive({
   loader: false,
@@ -199,13 +193,24 @@ const state = reactive({
   isSortedByDate: getQueryBoolean(route.query.equipmentDate),
   isSortedByOwn: getQueryBoolean(route.query.equipmentOwn),
 
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
-  ),
-
-  equipment: computed(() => equipmentStore.equipment),
-  getAuth: computed(() => authStore.getAuth)
+  equipment: computed(() => equipmentStore.equipment)
 });
+
+/** Открывает редактор только при наличии разрешения на изменение оборудования. */
+const openEquipmentEditor = async (): Promise<void> => {
+  // Без выбранной строки переход невозможен независимо от разрешения роли.
+  if (!state.equipment) return;
+  // Повторная проверка не позволяет обработчику обойти disabled-директиву.
+  if (!permissionsStore.canRequirement(CATALOG_EQUIPMENT_PERMISSIONS.update)) {
+    return;
+  }
+
+  // Разрешённого пользователя переводим в существующий редактор оборудования.
+  await router.push({
+    name: 'equipment-edit',
+    params: { copy: 'false', id: state.equipment.id }
+  });
+};
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;

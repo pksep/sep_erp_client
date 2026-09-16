@@ -6,6 +6,9 @@ const profileChildrens: RouteRecordRaw[] = [
     path: ':id',
     name: 'profile',
     component: () => import('@/views/Profile/ProfilePage.vue'),
+    meta: {
+      permission: { resource: 'account.profile', action: 'view' }
+    },
 
     props: true,
     beforeEnter: to => {

@@ -7,6 +7,7 @@
     "start:dev": "vite --mode development --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
+    "permissions:routes": "node scripts/report-route-permissions.mjs",
     "docs:generate": "node scripts/generate-docs.cjs",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "start": "vite preview"
@@ -17,8 +18,8 @@
     "@fontsource-variable/inter": "^5.3.0",
     "@hocuspocus/provider": "^3.4.4",
     "@pksep/reqi": "^0.0.26",
-    "@pksep/yui": "0.1.308",
-    "@pksep/zod-shared": "0.0.572",
+    "@pksep/yui": "0.1.320",
+    "@pksep/zod-shared": "0.0.581",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",

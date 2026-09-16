@@ -118,6 +118,7 @@
       <TableDocument
         v-if="state.getOneMaterial.documents?.length"
         class="short-information__document"
+        permission-resource="files.attachments.material"
         :change-slide="changeSlide"
         :documents="state.getOneMaterial.documents"
       />

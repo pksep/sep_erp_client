@@ -29,6 +29,10 @@
           />
           <div class="base_contacts__content__buttons">
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.contacts',
+                action: 'create'
+              }"
               data-tour-id="BaseContact-Buttons-Create"
               size="small"
               type="primary"
@@ -40,11 +44,15 @@
               Создать
             </YButton>
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.contacts',
+                action: 'archive'
+              }"
               data-tour-id="BaseContact-Buttons-Archive"
               size="small"
               type="primary"
-              :disabled="!state.selectedIds.length"
-              @click="state.banDialogOpen = true"
+              :disabled="!state.selectedIds.length || !canArchiveContacts"
+              @click="openArchiveDialog"
             >
               <template v-slot:left-icon>
                 <YIcon height="16" name="archive" width="16" />
@@ -76,15 +84,17 @@
   </BasePage>
 
   <Loader v-if="state.loader" />
+  <ManagerContactEntry />
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import TableContacts from '@/views/Contact/TableContacts.vue';
+import ManagerContactEntry from '@/components/Contact/ManagerContactEntry.vue';
 import { useContactsStore } from '@/stores/contacts';
+import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelCompany } from '@pksep/zod-shared';
 import { useTour } from '@/extensions/use-tour';
@@ -121,15 +131,12 @@ defineProps<{
   contactCompanyIds?: QueryProp;
 }>();
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const route = useRoute();
 const { setQueries } = useFilters();
 const { startThisTour } = useTour('contact-base-tour', contactBaseTour);
 
 const state = reactive({
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('contactBase', 'changeEverything')
-  ),
   showModal: false,
   banDialogOpen: false,
   loader: false,
@@ -146,6 +153,10 @@ const state = reactive({
     companyIds: getQueryNumberArray(route.query.contactCompanyIds)
   }
 });
+
+const canArchiveContacts = computed(() =>
+  permissionsStore.can('catalog.contacts', 'archive')
+);
 
 const contactStore = useContactsStore();
 
@@ -215,6 +226,11 @@ const unmountFilterByCompany = async (
 
 const handleSelectContacts = (ids: number[]): void => {
   state.selectedIds = ids;
+};
+
+const openArchiveDialog = (): void => {
+  if (!state.selectedIds.length || !canArchiveContacts.value) return;
+  state.banDialogOpen = true;
 };
 
 const banContact = async (): Promise<void> => {

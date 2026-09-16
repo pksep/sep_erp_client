@@ -65,7 +65,13 @@ export const useUsersStore = defineStore('users', {
     },
     async updateUser(data: FormData): Promise<IUserData> {
       try {
-        const res = await serverApi.post(`/users/update`, data, {
+        // Guard выполняется до разбора multipart body, поэтому id дублируется в query.
+        const targetUserId = data.get('id');
+        const updatePath =
+          typeof targetUserId === 'string'
+            ? `/users/update?userId=${encodeURIComponent(targetUserId)}`
+            : '/users/update';
+        const res = await serverApi.post(updatePath, data, {
           parsed: true
         });
 

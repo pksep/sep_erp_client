@@ -16,6 +16,7 @@
         :data-testid="`Assembly-Filters-Wrapper`"
       >
         <YButton
+          v-permission-disabled="PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS.view"
           class="order-filter__build no-print"
           data-tour-id="Assembly-DetalByOperation"
           size="small"
@@ -572,7 +573,7 @@
                         class="td-popover__wrapper"
                         :data-testid="`Assembly-TableHead-PopoverWrapper`"
                       >
-                        <YPopover
+                        <ActionPopover
                           :is-show="state.openPopover[assemble.id]"
                           :options="getOptionsPopover(assemble)"
                           :tooltip="$tt(`views.assembly.tooltipPopover`)"
@@ -704,6 +705,7 @@
 
                     <!-- Начало работ -->
                     <YTableTd
+                      v-permission-disabled="ORDERS_LIST_VIEW_POLICY"
                       class="center assembly-template__td"
                       data-testid="OperationTable-tdStartTime"
                       :class="[
@@ -971,7 +973,6 @@
           </section>
 
           <div
-            v-if="state.hasAcess"
             class="assembly__buttons no-print"
             :data-testid="`Assembly-ButtonControl`"
           >
@@ -986,6 +987,7 @@
             </YButton>
 
             <YButton
+              v-permission-disabled="PRODUCTION_ASSEMBLY_PERMISSIONS.archive"
               class="assembly__button"
               data-tour-id="Assembly-ArchiveButton"
               size="small"
@@ -1134,6 +1136,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import {
@@ -1153,7 +1157,7 @@ import {
 import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -1210,7 +1214,12 @@ import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import useAssemble from '@/api/assemble';
 import useSignal from '@/extensions/use-signal';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import {
+  PRODUCTION_ASSEMBLY_PERMISSIONS,
+  PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
@@ -1256,11 +1265,12 @@ const ModalAttachFileComponent = defineAsyncComponent(
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { fetchAssemblePagination, deleteAssemble } = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
+const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 
@@ -1359,7 +1369,7 @@ const state = reactive({
   getAssemblesCount: 0,
   getComplectIds: [],
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('assembly', 'changeEverything')
+    permissionsStore.canRequirement(PRODUCTION_ASSEMBLY_PERMISSIONS.update)
   ),
   assemblyTableHeaderItems,
   assemblyBodyItems: [],
@@ -1610,6 +1620,9 @@ const handleBan = async (): Promise<void> => {
 };
 
 const openIzd = (ass: AssembleTableBodyItem): void => {
+  // Программный вызов не должен обходить ограничение клика по ячейке.
+  if (!canViewCatalogEntity(ass.type)) return;
+
   const id = ass.cbedId;
   if (!id) return;
   if (ass.type === IzdType.cbed) {
@@ -1672,6 +1685,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
     value: 'Заказы',
+    permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
 
@@ -2196,7 +2210,9 @@ onBeforeUnmount(async () => {
 .assembly__excel-column-selection :deep(.export-table__table) {
   height: 100%;
   max-height: 100%;
-  min-height: 0;
+  /* YTable задаёт inline min-height по шапке: в ограниченной панели нужен свой скролл. */
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
   --scroll-wrapper-height: 100% !important;
   --scroll-wrapper-max-height: 100% !important;
 }
@@ -2341,6 +2357,7 @@ th.assembly__table-calculatedCreateTime {
 
 th.assembly__table-estimateDate,
 th.assembly__table-startTimeDelay,
+th.assembly__table-calculatedStartTimeDelay,
 th.assembly__table-productionDelay {
   width: 100px;
 }

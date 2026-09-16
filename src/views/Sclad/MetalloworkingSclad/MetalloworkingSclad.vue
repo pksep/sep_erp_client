@@ -17,6 +17,9 @@
           data-testid="MetalloworkingSclad-Content-RowDetal"
         >
           <YButton
+            v-permission-disabled="
+              PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
+            "
             class="metalloworking-sclad__button"
             data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
             size="small"
@@ -148,10 +151,13 @@
             />
 
             <YButton
+              v-permission-disabled="
+                WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.archive
+              "
               class="metalloworking-sclad__button"
               data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
               size="small"
-              :disabled="!isCanToArchive"
+              :disabled="state.selectedMetalloworkingIds.length === 0"
               @click="handleClickArchive"
             >
               <template #left-icon>
@@ -224,7 +230,6 @@ import {
   ProductionOperationType,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
-import { useAuthStore } from '@/stores/auth';
 import {
   reactive,
   onMounted,
@@ -257,6 +262,10 @@ const { startThisTour: startCalculatedStartDelayTour } = useTour(
   metalloworkingScladTour
 );
 import useFilters from '@/extensions/filters/use-filter';
+import {
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS,
+  WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const defaultSortedThColumns = [
   {
@@ -285,7 +294,6 @@ const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 
-const authStore = useAuthStore();
 const { setQueries } = useFilters();
 const selectedExcelColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
   new Set()
@@ -348,19 +356,6 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
 
 const responsibleUserId = computed(() =>
   stateMetalloworkinTable.usersId.map(id => Number(id))
-);
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'sclad',
-    'changeEverything',
-    'stockOrderMetalworking',
-    true
-  )
-);
-
-const isCanToArchive = computed(
-  () => hasAcess.value && state.selectedMetalloworkingIds.length > 0
 );
 
 /**

@@ -1,10 +1,14 @@
 import { RouteRecordRaw } from 'vue-router';
+import { CATALOG_INVENTORY_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const inventaryChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'inventary',
     component: () => import('@/views/Inventary/BaseInventary.vue'),
+    meta: {
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
+    },
     props: route => ({
       // Фильтр по отметке
       inventaryAttention: route.query.inventaryAttention,
@@ -25,15 +29,23 @@ const inventaryChildren: RouteRecordRaw[] = [
     path: 'edit/:copy/:id',
     name: 'inventary-edit',
     component: () => import('@/views/Inventary/BaseInventaryEdit.vue'),
-    props: true,
-    meta: { parent: '/inventary', title: 'Редактирование техники и инвентаря' }
+    meta: {
+      parent: '/inventary',
+      title: 'Редактирование техники и инвентаря',
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
+    },
+    props: true
   },
 
   {
     path: 'create/',
     name: 'inventary-create',
     component: () => import('@/views/Inventary/BaseInventaryAdd.vue'),
-    meta: { parent: '/inventary', title: 'Создание техники и инвентаря' }
+    meta: {
+      parent: '/inventary',
+      title: 'Создание техники и инвентаря',
+      permission: CATALOG_INVENTORY_PERMISSIONS.view
+    }
   }
 ];
 

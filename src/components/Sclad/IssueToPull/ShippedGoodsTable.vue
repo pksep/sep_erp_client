@@ -104,6 +104,7 @@
 
           <!-- Наименование изделия -->
           <YTableTd
+            v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
             class="shipped-goods-table__td link"
             @click="handleClickName(item.productId)"
           >
@@ -139,6 +140,7 @@
           <!-- ФИО сборщика -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
+              v-permission-disabled="props.updatePermission"
               class="shipped-goods-table__user"
               :login="item.nameCollector"
               @unmount-choose="handleClickUser(item, 'collector')"
@@ -149,6 +151,7 @@
           <!-- ФИО контроль -->
           <YTableTd class="shipped-goods-table__td">
             <TableUserCell
+              v-permission-disabled="props.updatePermission"
               class="shipped-goods-table__user"
               :login="item.nameController"
               @unmount-choose="handleClickUser(item, 'controller')"
@@ -197,13 +200,16 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableUserCell from '@/UI/Table/TableUserCell.vue';
 import { ModelUser } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'ShippedGoodsTable'
 });
 
-defineProps<IShippedGoodsTableProps>();
+const props = defineProps<IShippedGoodsTableProps>();
 const emit = defineEmits<IShippedGoodsTableEmit>();
+const permissionsStore = usePermissionsStore();
 
 const state = reactive<{
   isShowProductModal: boolean;
@@ -249,6 +255,9 @@ const unmountChooseUser = (user: ModelUser): void => {
  * @param id
  */
 const handleClickName = (id: number): void => {
+  // Не открываем карточку изделия без права просмотра базы изделий.
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
   state.isShowUserModal = false;

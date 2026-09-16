@@ -125,8 +125,14 @@
           </YTableTd>
 
           <YTableTd
+            v-permission-disabled="{
+              resource: 'catalog.companies',
+              action: 'view'
+            }"
             class="table-contacts__td"
-            @click.stop="viewCompany(contact.companies[0].id)"
+            @click.stop="
+              contact.companies[0] && viewCompany(contact.companies[0].id)
+            "
           >
             <ol v-if="contact.companies.length > 1">
               <li
@@ -222,6 +228,7 @@
         />
 
         <ModalCompany
+          v-if="canViewCompanies"
           :id="state.selectedCompanyId"
           :open="state.showCompanyModal"
           @close="closeCompanyModal"
@@ -232,6 +239,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
+import { useRoute, useRouter } from 'vue-router';
 import {
   computed,
   defineAsyncComponent,
@@ -249,6 +257,7 @@ import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils/helpers/show-message';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 
@@ -260,6 +269,12 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const contactStore = useContactsStore();
+const route = useRoute();
+const router = useRouter();
+const permissionsStore = usePermissionsStore();
+const canViewCompanies = computed(() =>
+  permissionsStore.can('catalog.companies', 'view')
+);
 
 const emit = defineEmits(['select', 'unmount-search']);
 
@@ -331,12 +346,21 @@ const checkContactsAll = (checked: boolean) => {
   emit('select', state.checkedIds);
 };
 
+/** Закрывает штатную карточку и удаляет параметр прямой ссылки из чата. */
 const closeModal = () => {
   state.selectedContactId = null;
   state.showModal = false;
+  // Остальные фильтры базы контактов сохраняются.
+  if (route.query.contactId !== undefined) {
+    const query = { ...route.query };
+    delete query.contactId;
+    void router.replace({ query });
+  }
 };
 
-const viewCompany = id => {
+const viewCompany = (id: number): void => {
+  if (!canViewCompanies.value) return;
+
   state.selectedCompanyId = id;
   state.showCompanyModal = true;
 };
@@ -497,6 +521,25 @@ const openContactInfo = (id: number) => {
   state.selectedContactId = id;
   state.showModal = true;
 };
+
+/** Открывает контакт из СЭП Чата через ту же карточку и серверную загрузку. */
+const openContactFromLink = (value: unknown): void => {
+  // Принимаем только положительный целочисленный идентификатор.
+  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return;
+  const id = Number(value);
+  if (!Number.isSafeInteger(id)) return;
+  openContactInfo(id);
+};
+
+watch(
+  () => route.query.contactId,
+  (value, previous) => {
+    // Возврат назад из прямой ссылки закрывает её карточку.
+    if (value === undefined && previous !== undefined) closeModal();
+    else openContactFromLink(value);
+  },
+  { immediate: true }
+);
 
 const checkFirstOpenTable = async (): Promise<void> => {
   if (tableRef.value) {

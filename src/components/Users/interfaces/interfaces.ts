@@ -9,6 +9,7 @@ import {
   IYModal
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
@@ -93,6 +94,7 @@ export type TUsersBlockType = 'show' | 'edit' | 'create';
 export interface IUsersBlockProps {
   user?: IUserData;
   type?: TUsersBlockType;
+  savePermission?: IPermissionDisabledDirectiveValue;
   isLoading?: boolean;
   isFetchError?: boolean;
 }
@@ -113,6 +115,7 @@ export interface IAvatarBlockProps {
   url?: string;
   alt?: string;
   isEdit?: boolean;
+  editPermission?: IPermissionDisabledDirectiveValue;
   width?: number;
 }
 
@@ -199,6 +202,7 @@ export interface IStableContactInfoProps extends IUserContactInfoEntity {
   dateWorkUp?: Date;
   optionsRole: OptionsObject[];
   currentRole: OptionsObject | null;
+  rolePermission?: IPermissionDisabledDirectiveValue;
   optionsSubdivision: OptionsObject[];
   currentSubdivision: OptionsObject | null;
 }

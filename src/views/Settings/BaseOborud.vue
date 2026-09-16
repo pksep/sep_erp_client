@@ -56,11 +56,11 @@
         </div>
 
         <div
-          v-if="state.hasAcess"
           class="base-oborud__buttons"
           data-testid="BaseOborud-Content-Buttons"
         >
           <YButton
+            v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.create"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-1"
             size="small"
@@ -85,6 +85,7 @@
             :is-can-show="!state.typeId"
           >
             <YButton
+              v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.create"
               class="base-oborud__button"
               data-testid="BaseOborud-Content-Buttons-Button-2"
               size="small"
@@ -105,6 +106,7 @@
           </YTooltip>
 
           <YButton
+            v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.update"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-3"
             size="small"
@@ -124,6 +126,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.archive"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-4"
             size="small"
@@ -174,7 +177,7 @@
 import { debounce, random } from 'lodash';
 import { computed, reactive, ref } from 'vue';
 import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment.vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useEquipmentStore } from '@/stores/equipment';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -185,9 +188,10 @@ import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/inte
 import { ActionsEnum } from '@/layouts/enums/enums';
 import useFilters from '@/extensions/filters/use-filter';
 import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
+import { SETTINGS_EQUIPMENT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const equipmentStore = useEquipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { setQueries } = useFilters();
 
 const props = withDefaults(
@@ -233,9 +237,6 @@ const state = reactive({
   ),
   choosenItemLabel: computed(
     () => state.equipmentSubtype?.name || state.equipmentType?.name || ''
-  ),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
 });
 const subtypeEquipmentRef = ref(null);
@@ -246,7 +247,17 @@ const unmountsModal = (): void => {
   state.isShowConfirm = false;
 };
 
+/** Применяет создание или изменение справочника при наличии права роли. */
 const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
+  // Выбираем разрешение по фактическому действию модального окна.
+  const permission =
+    res.action === ActionsEnum.update
+      ? SETTINGS_EQUIPMENT_PERMISSIONS.update
+      : SETTINGS_EQUIPMENT_PERMISSIONS.create;
+
+  // Событие модалки не должно обходить ограничение текущей роли.
+  if (!permissionsStore.canRequirement(permission)) return;
+
   state.loader = true;
 
   if (res.type === TypeSubTypeEntities.type) {
@@ -307,7 +318,12 @@ const unmountFetchPagination = async (data: {
   });
 };
 
+/** Открывает подтверждение архивирования при наличии права роли. */
 const showConfirmRemove = (): void => {
+  // Программный вызов не должен открывать архивирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_EQUIPMENT_PERMISSIONS.archive))
+    return;
+
   state.isShowConfirm = true;
 };
 
@@ -435,7 +451,12 @@ const unmountsClearEquipmentSubtype = () => {
   equipmentStore.clearEquipmentSubtype();
 };
 
+/** Открывает создание типа или подтипа оборудования. */
 const create = (equipment: TypeSubTypeEntities): void => {
+  // Программный вызов не должен открывать создание без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_EQUIPMENT_PERMISSIONS.create))
+    return;
+
   const type = ActionsEnum.create;
   if (equipment === TypeSubTypeEntities.subtype) {
     if (!state.equipmentType) return;
@@ -449,7 +470,12 @@ const create = (equipment: TypeSubTypeEntities): void => {
   state.showIs = true;
 };
 
+/** Открывает редактирование выбранного типа или подтипа оборудования. */
 const edit = (): void => {
+  // Программный вызов не должен открывать редактирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_EQUIPMENT_PERMISSIONS.update))
+    return;
+
   let equipment: TypeSubTypeEntities = TypeSubTypeEntities.type;
   if (state.subTypeId) equipment = TypeSubTypeEntities.subtype;
   const type = ActionsEnum.update;
@@ -477,7 +503,12 @@ const edit = (): void => {
   state.showIs = true;
 };
 
+/** Архивирует выбранный тип или подтип оборудования. */
 const remove = async (): Promise<void> => {
+  // Повторно проверяем право непосредственно перед архивирующим запросом.
+  if (!permissionsStore.canRequirement(SETTINGS_EQUIPMENT_PERMISSIONS.archive))
+    return;
+
   state.loader = true;
   const type = state.subTypeId
     ? TypeSubTypeEntities.subtype

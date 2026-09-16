@@ -10,6 +10,9 @@ import {
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
+  DeficitComplectationResponse,
+  DeficitComplectationComponent,
+  EntityCommonSpecification,
   EntityTypes,
   IzdType,
   ModelAssemble,
@@ -30,6 +33,7 @@ export interface IDeficitObjectItem extends ITableItemState {
 }
 
 export interface IDeficitObjectTableProps extends IDataTestidProp, ITableProps {
+  selectedColumns?: ReadonlySet<string>;
   item?: IDeficitObjectItem;
   isFull?: boolean;
   dataTourPrefix?: string;
@@ -39,9 +43,52 @@ export interface IDeficitObjectTableEmit extends ITableRefreshEmit {}
 
 export interface IModalDeficitForObjectProps extends IYModal {
   assembleId?: number;
+  entityType: IzdType;
 }
 
 export type TDeficitComplectationStatus = 'green' | 'red';
+
+export interface IDeficitComplectationState {
+  assembly: ModelAssemble | null;
+  complectations: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
+  leftToDo: number;
+  components: DeficitComplectationResponse | null;
+}
+
+export interface IDeficitSpecificationMeasure
+  extends Partial<EntityCommonSpecification> {
+  units?: number;
+  measure_id?: number;
+}
+
+export interface IDeficitMaterialMeasure {
+  units_measurement?: DeficitComplectationComponent['units_measurement'];
+  convertRate?: number;
+}
+
+export interface IDeficitMaterialLabelInput {
+  material: IDeficitMaterialMeasure;
+  measureId: number;
+  stockDeficit: number;
+  specificationDeficit: number;
+}
+
+export interface IDeficitOrderStatus {
+  status: string;
+  statusType: TDeficitComplectationStatus;
+}
+
+export interface IShortDeficitComplectationInput {
+  type:
+    | SpetificationEntityKeys.listCbed
+    | SpetificationEntityKeys.listDetal
+    | SpetificationEntityKeys.listPokDet
+    | SpetificationEntityKeys.materialList;
+  entity: DeficitComplectationComponent;
+  assemble: ModelAssemble;
+  unit: number;
+  quantity: number;
+}
 
 export interface IParentDeficitComplectation extends ITableItemState {
   id: number;
@@ -90,6 +137,7 @@ export interface IDeficitComplectationArrItems<T> {
   items: T[] | undefined | null;
 }
 export interface IDeficitCompectationTableProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   items: IDeficitComplectationArrItems<IDeficitCompectationItem>[] | undefined;
   isFull?: boolean;
   isSelect?: boolean;

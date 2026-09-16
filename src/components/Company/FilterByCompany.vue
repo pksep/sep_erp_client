@@ -11,6 +11,10 @@
       </p>
 
       <YButton
+        v-permission-disabled="{
+          resource: 'catalog.companies',
+          action: 'view'
+        }"
         data-testid="FilterByCompany-Button-Choose"
         size="little"
         type="primary"

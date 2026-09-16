@@ -9,6 +9,7 @@ export interface ITaskByUser {
 }
 
 export interface ITaskByUsersTableProps extends ITableLoadProps, ITableProps {
+  selectedExcelColumns?: ReadonlySet<string>;
   userPositions: ITaskByUser[];
   productionTaskId?: number;
   dataTestid?: string;

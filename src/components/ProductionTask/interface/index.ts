@@ -383,6 +383,7 @@ export interface IGetTaskByOperationsWithDelays
 
 export interface IOperationByPtTableItem {
   id: number;
+  globalOrderIndex?: number | null;
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }

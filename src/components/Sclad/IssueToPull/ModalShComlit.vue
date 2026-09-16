@@ -174,15 +174,26 @@
 
             <template #head>
               <YHeadTableRow data-testid="ModalShComlit-TableHeadRow">
-                <YTableTh data-testid="ModalShComlit-TableHead-number">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-number"
+                  :class="{ 'selected-th': selectedExcelColumns.has('number') }"
+                >
                   №
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-ProductName">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-ProductName"
+                  :class="{ 'selected-th': selectedExcelColumns.has('name') }"
+                >
                   Наименование изделия
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Quantity">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Quantity"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('quantity')
+                  }"
+                >
                   <YTooltip
                     class="modal-sh-comlit__tooltip"
                     data-testid="ModalShComlit-TableHead-Quantity-Tooltip"
@@ -193,44 +204,84 @@
                   </YTooltip>
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Shipped">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Shipped"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('shipped')
+                  }"
+                >
                   Отгруженное кол-во
                 </YTableTh>
 
                 <YTableTh
                   data-testid="ModalShComlit-TableHead-Need-By-Shipment"
+                  :class="{ 'selected-th': selectedExcelColumns.has('toShip') }"
                 >
                   Кол-во к отгрузке
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-FreeQuantity">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-FreeQuantity"
+                  :class="{ 'selected-th': selectedExcelColumns.has('free') }"
+                >
                   Свободное кол-во
                 </YTableTh>
-                <YTableTh data-testid="ModalShComlit-TableHead-Base">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Base"
+                  :class="{ 'selected-th': selectedExcelColumns.has('base') }"
+                >
                   Основание
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Buyer">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Buyer"
+                  :class="{ 'selected-th': selectedExcelColumns.has('buyer') }"
+                >
                   Покупатель
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-NeedForShipment">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-NeedForShipment"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('readiness')
+                  }"
+                >
                   Потребность к отгрузке
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-FabricNumber">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-FabricNumber"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('article')
+                  }"
+                >
                   Артикул
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-ShipmentDate">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-ShipmentDate"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('shipmentDate')
+                  }"
+                >
                   Дата плановой отгрузки
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Executor">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Executor"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('builder')
+                  }"
+                >
                   ФИО сборщика
                 </YTableTh>
 
-                <YTableTh data-testid="ModalShComlit-TableHead-Controller">
+                <YTableTh
+                  data-testid="ModalShComlit-TableHead-Controller"
+                  :class="{
+                    'selected-th': selectedExcelColumns.has('controller')
+                  }"
+                >
                   ФИО контроль
                 </YTableTh>
               </YHeadTableRow>
@@ -240,6 +291,7 @@
               <YTableRow
                 v-for="(shipmentShildren, index) of state.childrens"
                 :key="shipmentShildren.id"
+                v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                 :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
                 @dblclick="openComplectation(shipmentShildren)"
               >
@@ -252,6 +304,7 @@
 
                 <!-- Наименование изделия -->
                 <YTableTd
+                  v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Complectation"
                   @click="handleClickOnProduct(shipmentShildren?.product?.id)"
                 >
@@ -328,10 +381,9 @@
                 </YTableTd>
                 <!-- Покупатель -->
                 <YTableTd
+                  v-permission-disabled="COMPANIES_VIEW_PERMISSION"
                   data-testid="ModalShComlit-TableBodyChild-Buyer"
-                  @click="
-                    state.selectedCopmanyId = shipmentShildren?.company?.id
-                  "
+                  @click="openCompany(shipmentShildren?.company?.id)"
                 >
                   <span
                     :class="{
@@ -376,6 +428,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.builder?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="handleOpenProfile(shipmentShildren?.builder?.id)"
                     >
@@ -409,6 +462,7 @@
                   <div class="center_block">
                     <span
                       v-if="!!shipmentShildren?.controller?.login"
+                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
                       class="link left"
                       @click="
                         handleOpenProfile(shipmentShildren?.controller?.id)
@@ -486,36 +540,32 @@
         Отменить
       </YButton>
 
-      <YButton
-        v-if="state.isReadyForShipping && state.hasAcess"
-        data-testid="ModalShComlit-Button-Ship"
-        @click="save"
-      >
-        Отгрузить
-      </YButton>
-
       <YTooltip
-        v-else-if="state.hasAcess"
         hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
         position="top-left"
         size="small"
+        :is-can-show="state.hasAccess && !state.isReadyForShipping"
       >
-        <YButton data-testid="ModalShComlit-Button-Ship" disabled>
+        <YButton
+          v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
+          data-testid="ModalShComlit-Button-Ship"
+          :disabled="!state.isReadyForShipping"
+          @click="save"
+        >
           Отгрузить
         </YButton>
       </YTooltip>
 
-      <YButton
-        class="print-button"
-        type="outline"
-        :data-testid="`${props.dataTestid}-Button-Print`"
-        @click="printModal"
-      >
-        <template v-slot:left-icon>
-          <YIcon height="16" name="printer" width="16" />
-        </template>
-        Печать
-      </YButton>
+      <TableExcelExportControl
+        v-if="props.open"
+        right-modal
+        :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
+        :create-request="createExcelRequest"
+        :data-testid="`${props.dataTestid}-ExcelExport`"
+        :disabled="Boolean(excelDisabledReason)"
+        :disabled-reason="excelDisabledReason"
+        @selection-change="selectedExcelColumns = $event"
+      />
     </div>
 
     <ModalComplect
@@ -586,19 +636,29 @@ import ModalListUser from '@/components/Users/ModalListUser';
 import { isAbortError, showMessage, toShortText, unwrapTitle } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { computed, reactive, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   dateToTimestampFormat,
   ModelCompany,
   openInNewTab
 } from '@pksep/zod-shared';
+import {
+  COMPANIES_VIEW_PERMISSION,
+  EMPLOYEES_VIEW_PERMISSION,
+  PRODUCTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateShipmentDispatchExcelExportSchema,
+  ExcelExportReportType,
+  ShipmentDispatchExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { useRouter } from 'vue-router';
@@ -607,9 +667,10 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 
@@ -659,8 +720,11 @@ const state = reactive({
   isShowProductModal: false,
   openModalCompany: false,
   getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+  hasAccess: computed(() =>
+    permissionsStore.can(
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.resource,
+      WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create.action
+    )
   ),
 
   isReadyForShipping: computed((): boolean =>
@@ -704,6 +768,9 @@ const unmountUserModal = data => {
 };
 
 const handleOpenProfile = (id: number): void => {
+  // Не открываем профиль без права просмотра сотрудников.
+  if (!permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)) return;
+
   const route = router.resolve({
     name: 'profile',
     params: {
@@ -716,8 +783,20 @@ const handleOpenProfile = (id: number): void => {
 const handleClickOnProduct = (id?: number): void => {
   if (!id) return;
 
+  // Не открываем карточку изделия без права просмотра базы изделий.
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.selectedProductId = id;
   state.isShowProductModal = true;
+};
+
+/** Открывает карточку компании при наличии права просмотра компаний. */
+const openCompany = (companyId?: number): void => {
+  // Не меняем состояние модалки для запрещённой роли или пустой компании.
+  if (!companyId || !permissionsStore.canRequirement(COMPANIES_VIEW_PERMISSION))
+    return;
+
+  state.selectedCopmanyId = companyId;
 };
 
 const filterUsers = (
@@ -737,6 +816,8 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
+  if (!permissionsStore.canRequirement(PRODUCTS_VIEW_PERMISSION)) return;
+
   state.showComplectModal = true;
   state.selectShipment = shipment;
 };
@@ -909,26 +990,29 @@ watch(
   { immediate: true }
 );
 
-const printModal = (): void => {
-  print({
-    printable: 'modal-shComplit',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Отгрузка',
-    font_size: '10pt',
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.8;
-        }
-      }
-    `
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelDisabledReason = computed(() => {
+  if (state.loader || state.isFetchError || !state.childrens.length)
+    return 'Сначала загрузите позиции отгрузки';
+  if (
+    state.childrens.some(
+      item =>
+        item.builder ||
+        item.controller ||
+        Number(item.countToShipp) !==
+          Math.min(Number(item.product?.quantity || 0), Number(item.kol || 0))
+    )
+  ) {
+    return 'В таблице есть несохранённые изменения. Excel доступен для исходных позиций заказа';
+  }
+  return '';
+});
+const createExcelRequest = (columns: string[]) =>
+  CreateShipmentDispatchExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentDispatch,
+    columns,
+    filters: { shipmentIds: state.childrens.map(item => item.id) }
   });
-};
 </script>
 
 <style scoped>
@@ -1078,13 +1162,6 @@ table {
   width: 100%;
   bottom: 30px;
   background-color: var(--surface-overlay);
-
-  .print-button {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    bottom: 15px;
-  }
 }
 
 .modal-sh-complit .modal-sh-comlit__input {

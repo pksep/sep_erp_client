@@ -7,7 +7,8 @@ const taskByToperationMetalloworkingRoute: RouteRecordRaw = {
       '@/views/Production/ProductionTask/TaskByTOperationMetalloworking.vue'
     ),
   meta: {
-    title: 'Производственные задания по операции'
+    title: 'Производственные задания по операции',
+    permission: { resource: 'production.tasks', action: 'view' }
   },
   props: route => ({
     productionOperationType: route.query.productionOperationType,
