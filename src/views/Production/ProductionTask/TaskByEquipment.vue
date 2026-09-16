@@ -129,6 +129,7 @@
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationOperation"
                       @unmount-search="handleSearchOperation"
+                      @unmount-sort="handleSortOperation"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
@@ -221,6 +222,7 @@
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationAutomatic"
                       @unmount-search="handleSearchAutomatic"
+                      @unmount-sort="handleSortAutomatic"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
@@ -313,6 +315,7 @@
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationCbed"
                       @unmount-search="handleSearchCbed"
+                      @unmount-sort="handleSortCbed"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
@@ -384,7 +387,6 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
-  productionTaskByEquipmentTableConfig,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
@@ -446,6 +448,41 @@ const cbedExcelExport =
   useTemplateRef<InstanceType<typeof TableExcelExportControl>>(
     'cbedExcelExport'
   );
+
+const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
+  tablesEnumConfig.number,
+  tablesEnumConfig.productionTaskId,
+  tablesEnumConfig.responsibleEquipment,
+  tablesEnumConfig.productionTaskDueDate,
+  tablesEnumConfig.description,
+  tablesEnumConfig.createMarkLabel,
+  tablesEnumConfig.entityType,
+  tablesEnumConfig.image,
+  tablesEnumConfig.designation,
+  tablesEnumConfig.name,
+  tablesEnumConfig.material,
+  tablesEnumConfig.workpieceParameters,
+  tablesEnumConfig.entityCalculatedCreateTimeColumn,
+  tablesEnumConfig.startTime,
+  tablesEnumConfig.workStartReadinessDelay,
+  tablesEnumConfig.startTimeDelay,
+  tablesEnumConfig.calculatedStartTimeDelay,
+  tablesEnumConfig.calculatedCreateTime,
+  tablesEnumConfig.calculateNeedsTime,
+  tablesEnumConfig.deltaTime,
+  tablesEnumConfig.calculateAssembleTime,
+  tablesEnumConfig.productionDelay,
+  tablesEnumConfig.orderedByProduction,
+  tablesEnumConfig.remainingByProductionTask,
+  tablesEnumConfig.timeToProduction,
+  tablesEnumConfig.prevOperation,
+  tablesEnumConfig.currentOperation,
+  tablesEnumConfig.nextOperation,
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+
 /** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
 watch(isOpen, opened => {
   if (opened) {
@@ -515,6 +552,7 @@ const {
   state: stateAutomatic,
   reload: reloadAutomatic,
   handleSearch: handleSearchAutomatic,
+  handleSort: handleSortAutomatic,
   changeEquipment: changeEquipmentAutomatic,
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
@@ -539,6 +577,7 @@ const {
   reload: reloadOperation,
   createExcelExportRequest: createOperationExcelExportRequest,
   state: stateOperation,
+  handleSort: handleSortOperation,
   callPagination: callPaginationOperation
 } = useTaskByEquipmentTable({
   filters: {
@@ -565,6 +604,7 @@ const {
   reload: reloadCbed,
   createExcelExportRequest: createCbedExcelExportRequest,
   state: stateCbed,
+  handleSort: handleSortCbed,
   callPagination: callPaginationCbed
 } = useTaskByEquipmentTable({
   filters: {
@@ -605,6 +645,11 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   {
     label: 'Параметры заготовки',
     field: tablesEnumConfig.workpieceParameters,
+    position: 11
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 12
   },
   {
@@ -612,90 +657,87 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     field: tablesEnumConfig.startTime,
     position: 13
   },
-
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 15.5
+    position: 14
   },
-
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 11
-  },
-
-  {
-    label: 'Дата изготовления на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 15
   },
-
+  {
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 16
+  },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 14
+    position: 17
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 18
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 16
+    position: 19
   },
   {
     label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 17
+    position: 20
   },
-
+  {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 21
+  },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 19
+    position: 22
   },
-
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 18
+    position: 23
   },
-
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 20
+    position: 24
   },
-
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 22
+    position: 25
   },
-
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 23
+    position: 26
   },
-
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 24
+    position: 27
   },
-
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 25,
+    position: 28,
     rowspan: 3
   },
-
-  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 26 },
-
+  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 29 },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 27
+    position: 30
   }
 ];
 
@@ -866,13 +908,26 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) {
-    return productionTaskByEquipmentTableConfig;
+    return taskByEquipmentDefaultColumnOrder;
   }
 
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByEquipmentDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
+  );
+
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**

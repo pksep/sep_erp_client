@@ -9,6 +9,7 @@ import {
   ITableItemState,
   ITableProps,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -21,6 +22,7 @@ import {
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -79,6 +81,9 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -319,7 +324,9 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
   (e: 'open-operation-by-pt', task: ITablePTByEntityTask): void;
 }
 
-export interface IExecutiveEquipmentEmit extends ITableEmit {
+export interface IExecutiveEquipmentEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
