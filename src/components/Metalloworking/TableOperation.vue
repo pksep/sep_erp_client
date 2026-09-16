@@ -569,7 +569,7 @@
             @click.stop="togglePopover(idx, $event)"
           >
             <div class="table-operation-new__wrapper">
-              <YPopover
+              <ActionPopover
                 class="table-operation-new__popover"
                 tooltip="Примечание и др."
                 :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
@@ -644,6 +644,7 @@
 
           <!-- Наименование -->
           <YTableTd
+            v-permission-disabled="DETALS_VIEW_PERMISSION"
             class="table-operation-new__td table-operation-new__td_name link"
             :class="{
               'no-print': !selectedColumns.has('name')
@@ -1026,6 +1027,8 @@
 </template>
 
 <script setup lang="ts">
+import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
@@ -1036,7 +1039,7 @@ import {
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -1070,6 +1073,10 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import {
+  DETALS_VIEW_PERMISSION,
+  PRODUCTION_OPERATION_METALWORKING_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -1103,7 +1110,7 @@ defineOptions({
   name: 'TableOperation'
 });
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const router = useRouter();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
@@ -1120,7 +1127,9 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const hasAcess = computed(() =>
-  authStore.hasRoleAccess('metalloworking', 'changeEverything')
+  permissionsStore.canRequirement(
+    PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.update
+  )
 );
 
 const state = reactive<{
@@ -1264,6 +1273,8 @@ const handleSelect = (
 };
 
 const handleClickName = (detalId: number): void => {
+  if (!permissionsStore.canRequirement(DETALS_VIEW_PERMISSION)) return;
+
   state.selectedDetalId = detalId;
   state.isShowDetalModal = true;
 };
@@ -1408,6 +1419,7 @@ const getItemWithAction = (
     popover: [
       {
         value: 'Заказ',
+        permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedShipmentId = item.detalId;
           state.isShowOrderModal = true;

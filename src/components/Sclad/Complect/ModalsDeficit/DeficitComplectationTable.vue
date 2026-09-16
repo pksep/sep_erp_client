@@ -93,6 +93,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.designation'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDesignationColumn`"
         >
@@ -102,6 +107,9 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.name')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationNameColumn`"
         >
@@ -111,6 +119,9 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.ei')
+          }"
           :data-testid="`${dataTestid}-HeadRow-EI`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationEIColumn`"
         >
@@ -120,6 +131,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.countPerUnit'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-CountPerUnit`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCountPerUnitColumn`"
         >
@@ -129,6 +145,9 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.demand')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Demand`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDemandColumn`"
         >
@@ -138,6 +157,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.deficitByComplectation'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-DeficitByComplectation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationDeficitByComplectationColumn`"
         >
@@ -148,6 +172,11 @@
           v-if="isFull"
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.parentCollected'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-ComplitedByParent`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCompletedByParentColumn`"
         >
@@ -157,6 +186,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.totalDemand'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-TotalDemand`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDemandColumn`"
         >
@@ -166,6 +200,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.totalDeficit'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-TotalDeficit`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationTotalDeficitColumn`"
         >
@@ -184,6 +223,9 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.status')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Status`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationStatusColumn`"
         >
@@ -193,6 +235,11 @@
         <YTableTh
           class="deficit-complectation-table__th"
           rowspan="2"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.orderedOnProduction'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRow-OrderOnProduction`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationOrderOnProductionColumn`"
         >
@@ -207,6 +254,11 @@
         <YTableTh
           v-if="isFull"
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.parentDesignation'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingDesignationColumn`"
         >
@@ -216,6 +268,11 @@
         <YTableTh
           v-if="isFull"
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has(
+              'complectation.parentName'
+            )
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationBelongingNameColumn`"
         >
@@ -224,6 +281,9 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.freeCount')
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-FreeCount`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationFreeCountColumn`"
         >
@@ -232,6 +292,9 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.count')
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-Count`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationCountColumn`"
         >
@@ -240,6 +303,9 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.inKits')
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-InKits`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationInKitsColumn`"
         >
@@ -248,6 +314,9 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          :class="{
+            'selected-th': props.selectedColumns?.has('complectation.pleace')
+          }"
           :data-testid="`${dataTestid}-HeadRowSub-Pleace`"
           :data-tour-id="`${props.dataTourPrefix}-ComplectationPlaceColumn`"
         >
@@ -351,6 +420,9 @@
             <!-- Наименование принадлежности -->
             <YTableTd
               v-if="isFull"
+              v-permission-disabled="
+                getCatalogEntityViewPermission(item.parent?.type)
+              "
               class="deficit-complectation-table__td link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SUBName`"
               @click="handleClickParentName(item)"
@@ -377,6 +449,11 @@
 
             <!-- Наименование -->
             <YTableTd
+              v-permission-disabled="
+                getCatalogEntityViewPermission(
+                  getComplectationCatalogEntityType(item.type)
+                )
+              "
               class="deficit-complectation-table__td deficit-complectation-table__td_name link"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name`"
               @click="handleClickName(item)"
@@ -632,6 +709,7 @@ import {
 } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const PIECES_UNIT_ID = EdizmIdByName[UnitsEnum.pc];
 const PIECES_UNIT_NAME = returnEzName(PIECES_UNIT_ID);
@@ -642,6 +720,8 @@ defineOptions({
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   dataTestid: 'DeficitComplectationTable',
@@ -748,6 +828,21 @@ const getComplectationMeasureName = (
   return '';
 };
 
+/**
+ * Преобразует ключ раздела спецификации в тип сущности каталога.
+ */
+const getComplectationCatalogEntityType = (
+  type: SpetificationEntityKeys
+): ActionEntityTypes => {
+  // Сборочные единицы и детали имеют отдельные карточки каталогов.
+  if (type === SpetificationEntityKeys.listCbed) return ActionEntityTypes.cbed;
+  if (type === SpetificationEntityKeys.listDetal)
+    return ActionEntityTypes.detal;
+
+  // Покупные детали и материалы открываются одной карточкой материала.
+  return ActionEntityTypes.material;
+};
+
 watch(
   () => props.items,
   () => {
@@ -765,6 +860,10 @@ watch(
  * @param item
  */
 const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
+  // Не открываем карточку без права просмотра соответствующего каталога.
+  if (!canViewCatalogEntity(getComplectationCatalogEntityType(item.type)))
+    return;
+
   state.selectedId = item.id;
   switch (item.type) {
     case SpetificationEntityKeys.listCbed:
@@ -792,6 +891,10 @@ const handleClickParentName = (
   item: IDeficitComplectationItemWithAction
 ): void => {
   if (!item.parent) return;
+
+  // Не открываем карточку принадлежности без права просмотра её каталога.
+  if (!canViewCatalogEntity(item.parent.type)) return;
+
   state.selectedId = item.parent.id;
   switch (item.parent.type) {
     case EntityTypes.cbed:

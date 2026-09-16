@@ -53,6 +53,9 @@
               <YTableRow
                 v-for="(product, index) in accessory.entries"
                 :key="product.id"
+                v-permission-disabled="
+                  getCatalogEntityViewPermission(accessory.entityType)
+                "
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-Tbody-TableRow`"
                 @click="
@@ -176,6 +179,7 @@ import { useAccessories } from '@/extensions/items/use-info-accessories';
 import type { IAccessoryProps } from './interface/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -203,6 +207,8 @@ const ModalInventaryInformation = defineAsyncComponent(
 );
 
 const specificationStore = useSpecificationStore();
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const props = withDefaults(defineProps<IAccessoryProps>(), {
   dataTestid: 'Accessory'
@@ -254,48 +260,56 @@ const setTr = (e: HTMLElement): void => {
 };
 
 const setDetals = (detal: ModelDetal, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.detal)) return;
   setTr(e);
   state.show.detal = true;
   state.parametrs.detal = detal.id;
 };
 
 const setEq = (eq: ModelEquipment, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.equipment)) return;
   setTr(e);
   state.show.equipment = true;
   state.parametrs.equipment = eq.id;
 };
 
 const setProvider = (e: HTMLElement, company: ModelCompany): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.company)) return;
   setTr(e);
   state.show.company = true;
   state.parametrs.company = company.id;
 };
 
 const setProducts = (product: ModelProduct, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.product)) return;
   setTr(e);
   state.show.product = true;
   state.parametrs.product = product.id;
 };
 
 const setCbeds = (cbed: ModelCbed, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.cbed)) return;
   setTr(e);
   state.show.cbed = true;
   state.parametrs.cbed = cbed.id;
 };
 
 const setMaterial = (mat: ModelMaterial, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.material)) return;
   setTr(e);
   state.show.material = true;
   state.parametrs.material = mat.id;
 };
 
 const setInstrument = (instr: ModelInstrument, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.instrument)) return;
   setTr(e);
   state.show.instrument = true;
   state.parametrs.instrument = instr.id;
 };
 
 const setInventary = (inv: ModelInventary, e: HTMLElement): void => {
+  if (!canViewCatalogEntity(ActionEntityTypes.inventary)) return;
   setTr(e);
   state.show.inventary = true;
   state.parametrs.inventary = inv.id;

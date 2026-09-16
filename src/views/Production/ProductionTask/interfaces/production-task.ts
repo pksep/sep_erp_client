@@ -23,3 +23,8 @@ export interface IProductionTaskConsumerOrder {
   name: string;
   dateShipment: string;
 }
+
+export interface IProductionTaskCustomerOrderTableProps {
+  orders: IProductionTaskConsumerOrder[];
+  selectedExcelColumns?: ReadonlySet<string>;
+}

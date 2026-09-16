@@ -77,6 +77,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="tagSavePermission"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="state.isSubmitted || !state.form.label.trim()"
             @click="handleSave"
@@ -87,11 +88,12 @@
 
         <YButton
           v-if="isEditMode"
+          v-permission-disabled="PROJECTS_PERMISSIONS.archive"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           @click="state.isConfirmOpen = true"
         >
-          Удалить
+          В Архив
         </YButton>
       </div>
 
@@ -101,8 +103,8 @@
         @unmount-close="state.isConfirmOpen = false"
         @unmount-confirm="handleDelete"
       >
-        <template #title>Удаление тега</template>
-        Вы уверены, что хотите удалить тег «{{ state.form.label }}»?
+        <template #title>Архивирование тега</template>
+        Вы уверены, что хотите перенести тег «{{ state.form.label }}» в архив?
       </ModalConfirm>
     </template>
   </ModalRight>
@@ -112,6 +114,7 @@
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 export interface ITagForm {
   value: string;
@@ -144,6 +147,10 @@ const emit = defineEmits<{
 }>();
 
 const isEditMode = computed(() => !!props.tag);
+/** Право сохранения зависит от режима создания или редактирования тега. */
+const tagSavePermission = computed(() =>
+  isEditMode.value ? PROJECTS_PERMISSIONS.update : PROJECTS_PERMISSIONS.create
+);
 
 const TAG_COLORS: ColorItem[] = [
   {

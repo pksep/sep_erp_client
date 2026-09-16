@@ -9,6 +9,9 @@ const productionTaskChildren: RouteRecordRaw[] = [
     name: 'production-task',
     component: () =>
       import('@/views/Production/ProductionTask/ProductionTask.vue'),
+    meta: {
+      permission: { resource: 'production.tasks', action: 'view' }
+    },
     props: route => ({
       type: route.query.type,
       status: route.query.status,
@@ -23,7 +26,10 @@ const productionTaskChildren: RouteRecordRaw[] = [
       import(
         '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue'
       ),
-    meta: { title: 'Создание производственного задания' }
+    meta: {
+      title: 'Создание производственного задания',
+      permission: { resource: 'production.tasks', action: 'view' }
+    }
   },
 
   {
@@ -57,7 +63,10 @@ const productionTaskChildren: RouteRecordRaw[] = [
 
       qOperations: route.query.qOperations
     }),
-    meta: { title: 'Производственное задание для пользователя' }
+    meta: {
+      title: 'Производственное задание для пользователя',
+      permission: { resource: 'production.tasks', action: 'view' }
+    }
   },
 
   {
@@ -98,7 +107,10 @@ const productionTaskChildren: RouteRecordRaw[] = [
 
       qCbed: route.query.qCbed
     }),
-    meta: { title: 'Производственное задание для оборудованию' }
+    meta: {
+      title: 'Производственное задание для оборудованию',
+      permission: { resource: 'production.tasks', action: 'view' }
+    }
   },
 
   getMultyRoute(taskByToperationRoute, 'production-task-by-toperation'),
@@ -111,7 +123,10 @@ const productionTaskChildren: RouteRecordRaw[] = [
 const productionTaskRoute: RouteRecordRaw = {
   path: 'production-task',
   children: productionTaskChildren,
-  meta: { title: 'Производственные задания' }
+  meta: {
+    title: 'Производственные задания',
+    permission: { resource: 'production.tasks', action: 'view' }
+  }
 };
 
 export default productionTaskRoute;

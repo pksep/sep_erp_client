@@ -144,7 +144,6 @@ import { useOperationTable } from './extenstions/use-operation-table';
 import { useRouter } from 'vue-router';
 
 import { useAssembleStore } from '@/stores/assemble';
-import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -181,7 +180,6 @@ const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 const { setQueries } = useFilters();
-const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 const { exportDisabledReason, isExporting, startExcelExport } =
@@ -280,9 +278,6 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
-  ),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
   selectedUsers: [],
   assemblyOperationBodyItems: [],

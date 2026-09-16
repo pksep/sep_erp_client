@@ -1,4 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
+import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { ModelStockOrder } from '@pksep/zod-shared';
 
 export interface IWorkersForIzdTableItem {
@@ -15,6 +16,8 @@ export interface IWorkersForIzdTableWithAction extends IWorkersForIzdTableItem {
 }
 export interface IWorkersForIzdTableProps extends IDataTestidProp {
   orders: IWorkersForIzdTableItem[];
+  updatePermission?: IPermissionDisabledDirectiveValue;
+  archivePermission?: IPermissionDisabledDirectiveValue;
 }
 
 export interface IWorkersForIzdTableEmits {

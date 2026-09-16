@@ -48,11 +48,11 @@
         </div>
 
         <div
-          v-if="state.hasAcess"
           class="instr-osnast-page__buttons"
           data-testid="InstOsnastPage-Content-Buttons"
         >
           <YButton
+            v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.create"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
             size="small"
@@ -77,6 +77,7 @@
             :is-can-show="!state.typeId"
           >
             <YButton
+              v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.create"
               class="instr-osnast-page__button"
               data-testid="InstOsnastPage-Content-Buttons-Button-2"
               size="small"
@@ -97,6 +98,7 @@
           </YTooltip>
 
           <YButton
+            v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.update"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-3"
             size="small"
@@ -116,6 +118,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.archive"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-4"
             size="small"
@@ -165,7 +168,7 @@ import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
@@ -189,6 +192,7 @@ import type { TSettingsPaginationTableKey } from '@/views/Settings/interface';
 import useInstrument from '@/api/instrument';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
+import { SETTINGS_TOOLS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 type QueryProp = LocationQueryValue | LocationQueryValue[];
 
@@ -211,7 +215,7 @@ const {
   fetchDeleteInstrumentType,
   fetchDeleteInstrumentSubtype
 } = useInstrument();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const route = useRoute();
 const { setQueries } = useFilters();
 const state = reactive({
@@ -244,14 +248,6 @@ const state = reactive({
   isShowConfirm: false,
   choosenItemLabel: computed(
     () => state.instrumentSubtype?.name || state.instrumentType?.name || ''
-  ),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'toolsAndAccessories',
-      true
-    )
   )
 });
 
@@ -432,6 +428,15 @@ const unmountsDebounceSubtypeFetch = debounce(
 
 /** Создаёт или обновляет тип либо подтип инструмента через API. */
 const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
+  // Сопоставляем режим модалки с фактическим изменяющим разрешением.
+  const permission =
+    res.action === ActionsEnum.update
+      ? SETTINGS_TOOLS_PERMISSIONS.update
+      : SETTINGS_TOOLS_PERMISSIONS.create;
+
+  // Событие модалки не должно обходить ограничение текущей роли.
+  if (!permissionsStore.canRequirement(permission)) return;
+
   try {
     if (res.type === TypeSubTypeEntities.type) {
       if (res.action === ActionsEnum.update) {
@@ -521,6 +526,10 @@ const unmountsModal = (): void => {
 
 /** Открывает подтверждение архивирования доступного выбранного элемента. */
 const unmountsShowConfirmRemove = (): void => {
+  // Программный вызов не должен открывать архивирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_TOOLS_PERMISSIONS.archive))
+    return;
+
   if (isActionDisabled.value) return;
 
   state.isShowConfirm = true;
@@ -613,7 +622,12 @@ const clickItem = async (parametrs: {
   }
 };
 
-const create = (instrument): void => {
+/** Открывает создание типа или подтипа при наличии разрешения роли. */
+const create = (instrument: TypeSubTypeEntities): void => {
+  // Программный вызов не должен открывать создание без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_TOOLS_PERMISSIONS.create))
+    return;
+
   const type = ActionsEnum.create;
   if (instrument === TypeSubTypeEntities.subtype) {
     if (!state.instrumentType) return;
@@ -632,6 +646,10 @@ const create = (instrument): void => {
 
 /** Открывает редактирование успешно загруженного типа или подтипа. */
 const edit = (): void => {
+  // Программный вызов не должен открывать редактирование без права роли.
+  if (!permissionsStore.canRequirement(SETTINGS_TOOLS_PERMISSIONS.update))
+    return;
+
   if (isActionDisabled.value) return;
 
   let instrument: TypeSubTypeEntities = TypeSubTypeEntities.type;
@@ -667,6 +685,10 @@ const edit = (): void => {
 
 /** Перемещает выбранный тип или подтип инструмента в архив. */
 const remove = async (): Promise<void> => {
+  // Повторно проверяем право непосредственно перед архивирующим запросом.
+  if (!permissionsStore.canRequirement(SETTINGS_TOOLS_PERMISSIONS.archive))
+    return;
+
   if (isActionDisabled.value) return;
 
   const type = state.subTypeId

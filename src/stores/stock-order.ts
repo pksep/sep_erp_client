@@ -122,6 +122,12 @@ export const useStockOrderStore = defineStore('stock-order', {
       return res;
     },
 
+    async fetchCreateDeficitStockOrder(
+      data: CreateStockOrderDtoZodType
+    ): Promise<ModelStockOrder | null> {
+      return await useStockOrderApi().createDeficitStockOrder(data);
+    },
+
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto
     ): Promise<ModelStockOrder | null> {

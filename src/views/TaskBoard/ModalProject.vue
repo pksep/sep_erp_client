@@ -79,10 +79,15 @@
               :key="tag.value"
               class="project-modal__tag"
               :style="{ color: tag.color, backgroundColor: tag.bg }"
-              @click="openEditTag(tag)"
             >
-              <span class="project-modal__tag-label">{{ tag.label }}</span>
+              <span
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                class="project-modal__tag-label"
+                @click="openEditTag(tag)"
+                >{{ tag.label }}</span
+              >
               <button
+                v-permission-disabled="tagArchivePermission"
                 class="project-modal__tag-remove"
                 :style="{ color: tag.color }"
                 @click.stop="confirmDeleteTag(tag)"
@@ -91,6 +96,7 @@
               </button>
             </div>
             <button
+              v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="project-modal__tag-add"
               :data-testid="`${props.dataTestid}-AddTagBtn`"
               @click="openCreateTag"
@@ -126,6 +132,10 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="{
+              resource: 'general.projects',
+              action: isEditMode ? 'update' : 'create'
+            }"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving"
             @click="handleSave"
@@ -136,6 +146,10 @@
 
         <YButton
           v-if="isEditMode"
+          v-permission-disabled="{
+            resource: 'general.projects',
+            action: 'archive'
+          }"
           class="project-modal__buttons-archive"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
@@ -187,6 +201,7 @@ import ModalTag from './ModalTag.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { generateProjectPrefix } from '@/utils/project-prefix';
 
@@ -237,6 +252,10 @@ const emit = defineEmits<{
 }>();
 
 const isEditMode = computed(() => !!props.project);
+/** Удаление сохранённого тега является архивированием, локального — отменой создания. */
+const tagArchivePermission = computed(() =>
+  isEditMode.value ? PROJECTS_PERMISSIONS.archive : PROJECTS_PERMISSIONS.create
+);
 
 const authStore = useAuthStore();
 

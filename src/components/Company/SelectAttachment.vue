@@ -21,11 +21,26 @@
         <YTable class="select-attachment__table">
           <template #head>
             <YHeadTableRow class="select-attachment__head-row">
-              <YTableTh class="select-attachment__th" width="70px">
+              <YTableTh
+                class="select-attachment__th"
+                width="70px"
+                :class="{
+                  'selected-th':
+                    props.selectedExcelColumns?.has('supplied.number')
+                }"
+              >
                 №
               </YTableTh>
 
-              <YTableTh class="select-attachment__th"> Наименование </YTableTh>
+              <YTableTh
+                class="select-attachment__th"
+                :class="{
+                  'selected-th':
+                    props.selectedExcelColumns?.has('supplied.name')
+                }"
+              >
+                Наименование
+              </YTableTh>
             </YHeadTableRow>
           </template>
 
@@ -130,7 +145,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { getAliases } from '@/utils/helpers/alias.utils';
+import {
+  CompanySuppliedFilters,
+  ActionEntityTypes,
+  CompanySuppliedFiltersSchema,
+  matchesCompanySuppliedPosition,
+  companySuppliedAliasesForDisplay
+} from '@pksep/zod-shared';
 import {
   ModelEquipment,
   ModelInstrument,
@@ -144,6 +165,9 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const emits = defineEmits(['unmount']);
+const exportFilters = defineModel<CompanySuppliedFilters>('exportFilters', {
+  default: () => CompanySuppliedFiltersSchema.parse({})
+});
 
 const props = withDefaults(defineProps<ISelectAttachmentComponent>(), {
   editable: false
@@ -202,33 +226,32 @@ const tableData = computed(() => {
 });
 
 const providedPostions = computed(() => {
-  const normalizedSearch = state.searchData.toLowerCase();
-
-  return tableData.value.filter(item => {
-    if (item.name.toLowerCase().includes(normalizedSearch)) return true;
-
-    if (state.is !== RecourcesEntityEnum.material) return false;
-
-    return getAliases(item).some(alias =>
-      alias.alias.toLowerCase().includes(normalizedSearch)
-    );
-  });
+  return tableData.value.filter(item =>
+    matchesCompanySuppliedPosition(item, {
+      category: ActionEntityTypes[state.is],
+      search: state.searchData
+    })
+  );
 });
 
+/** Единый отбор показанных псевдонимов для таблицы и Excel. */
 const getMaterialAliasesForDisplay = (item: ModelMaterial) => {
-  if (state.is !== RecourcesEntityEnum.material) return [];
-
-  const normalizedSearch = state.searchData.trim().toLowerCase();
-  if (!normalizedSearch) return [];
-
-  const materialName = item.name.trim().toLowerCase();
-
-  return getAliases(item).filter(
-    materialAlias =>
-      materialAlias.alias.trim().toLowerCase() !== materialName &&
-      materialAlias.alias.toLowerCase().includes(normalizedSearch)
-  );
+  return companySuppliedAliasesForDisplay(item, {
+    category: ActionEntityTypes[state.is],
+    search: state.searchData
+  });
 };
+
+watch(
+  (): CompanySuppliedFilters => ({
+    category: ActionEntityTypes[state.is],
+    search: state.searchData
+  }),
+  value => {
+    exportFilters.value = value;
+  },
+  { immediate: true }
+);
 
 const entity = defineModel<IAttachmentList>();
 

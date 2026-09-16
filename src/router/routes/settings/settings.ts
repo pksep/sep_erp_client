@@ -4,12 +4,18 @@ const settingsChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'settings',
-    component: () => import('@/views/Settings')
+    component: () => import('@/views/Settings'),
+    meta: {
+      permission: { resource: 'settings.overview', action: 'view' }
+    }
   },
   {
     path: 'materials/:instance',
     name: 'materials',
     component: () => import('@/views/Settings/MaterialsPage'),
+    meta: {
+      permission: { resource: 'settings.materials', action: 'view' }
+    },
     props: route => ({
       // Выбранный тип материала
       settingsMaterialTypeId: route.query.settingsMaterialTypeId,
@@ -48,7 +54,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'employee',
     component: () => import('@/views/Settings/UsersPage'),
     meta: {
-      title: 'Сотрудники'
+      title: 'Сотрудники',
+      permission: { resource: 'settings.employees', action: 'view' }
     }
   },
   {
@@ -56,7 +63,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'edizm',
     component: () => import('@/views/Settings/EdizmPage.vue'),
     meta: {
-      title: 'Единицы измерений'
+      title: 'Единицы измерений',
+      permission: { resource: 'settings.units', action: 'view' }
     }
   },
   {
@@ -64,7 +72,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'rolesuser',
     component: () => import('@/views/Settings/RoliUserPage'),
     meta: {
-      title: 'Роли'
+      title: 'Роли',
+      permission: { resource: 'settings.roles', action: 'view' }
     }
   },
   {
@@ -85,7 +94,8 @@ const settingsChildren: RouteRecordRaw[] = [
       settingsInventarySubtypeQ: route.query.settingsInventarySubtypeQ
     }),
     meta: {
-      title: 'База непроизводственной техники и инвентаря'
+      title: 'База непроизводственной техники и инвентаря',
+      permission: { resource: 'settings.inventory', action: 'view' }
     }
   },
   {
@@ -93,7 +103,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'baseoborud',
     component: () => import('@/views/Settings/BaseOborud'),
     meta: {
-      title: 'База оборудования'
+      title: 'База оборудования',
+      permission: { resource: 'settings.equipment', action: 'view' }
     },
     props: route => ({
       qType: route.query.qType,
@@ -105,7 +116,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'diffsklad',
     component: () => import('@/views/Settings/DiffSklad'),
     meta: {
-      title: 'Дефицит на складе'
+      title: 'Дефицит на складе',
+      permission: { resource: 'settings.deficit', action: 'view' }
     }
   },
   {
@@ -126,7 +138,8 @@ const settingsChildren: RouteRecordRaw[] = [
       settingsInstrumentSubtypeQ: route.query.settingsInstrumentSubtypeQ
     }),
     meta: {
-      title: 'База инструмента и оснастки'
+      title: 'База инструмента и оснастки',
+      permission: { resource: 'settings.tools', action: 'view' }
     }
   },
 
@@ -135,7 +148,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'opertechproc',
     component: () => import('@/views/Settings/OperationTehPage'),
     meta: {
-      title: 'Типы операций'
+      title: 'Типы операций',
+      permission: { resource: 'settings.operations', action: 'view' }
     }
   },
 
@@ -151,7 +165,8 @@ const settingsChildren: RouteRecordRaw[] = [
       uthetWorkTimeEndDate: route.query.uthetWorkTimeEndDate
     }),
     meta: {
-      title: 'Учет времени'
+      title: 'Учет времени',
+      permission: { resource: 'settings.time-tracking', action: 'view' }
     }
   },
 
@@ -159,7 +174,10 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'dolznuser',
     name: 'dolznuser',
     component: () => import('@/views/Settings/DolznUser'),
-    meta: { title: 'Должности сотрудников' }
+    meta: {
+      title: 'Должности сотрудников',
+      permission: { resource: 'settings.positions', action: 'view' }
+    }
   },
 
   {
@@ -167,7 +185,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'pricehors',
     component: () => import('@/views/Settings/PriceHorsPage'),
     meta: {
-      title: 'Стоимость норма-часа'
+      title: 'Стоимость норма-часа',
+      permission: { resource: 'settings.norm-hours', action: 'view' }
     }
   },
 
@@ -176,7 +195,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'savebasedata',
     component: () => import('@/views/Settings/SaveBaseData'),
     meta: {
-      title: 'Сохранение баз данных'
+      title: 'Сохранение баз данных',
+      permission: { resource: 'settings.backups', action: 'view' }
     }
   },
   {
@@ -184,7 +204,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'notifications',
     component: () => import('@/views/Settings/NotificationsSettingsPage.vue'),
     meta: {
-      title: 'Настройки уведомлений'
+      title: 'Настройки уведомлений',
+      permission: { resource: 'settings.notifications', action: 'view' }
     }
   },
 
@@ -193,7 +214,8 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'exception',
     component: () => import('@/views/Settings/Exception.vue'),
     meta: {
-      title: 'Исключения'
+      title: 'Исключения',
+      permission: { resource: 'settings.exclusions', action: 'view' }
     }
   }
 ];
@@ -202,7 +224,8 @@ const settingsRoute: RouteRecordRaw = {
   path: '/settings',
   children: settingsChildren,
   meta: {
-    title: 'Настройки'
+    title: 'Настройки',
+    permission: { resource: 'settings.overview', action: 'view' }
   }
 };
 

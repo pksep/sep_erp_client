@@ -1,5 +1,12 @@
 <template>
-  <div>
+  <div
+    v-permission-disabled="{
+      resource: 'catalog.cbeds',
+      action: 'view',
+      reason:
+        'Таблица сборочных единиц недоступна: у текущей роли нет разрешения на просмотр СБ'
+    }"
+  >
     <BasePaginationTable
       ref="basePaginationTable"
       data-tour-id="BaseCbed-Table"
@@ -13,8 +20,10 @@
       :list-cbed="props.listCbed"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="cbedStore.totalCbedCount"
-      :with-operations-items-count="state.withOperationsCbedCount.length"
+      :total-items-count="canView ? cbedStore.totalCbedCount : 0"
+      :with-operations-items-count="
+        canView ? state.withOperationsCbedCount.length : 0
+      "
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
       @unmount-pagination="unmountPagination"
     >
@@ -109,7 +118,7 @@
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, onMounted, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
@@ -119,9 +128,14 @@ import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 
 const cbedStore = useCbedStore();
+const permissionsStore = usePermissionsStore();
+
+// Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
+const canView = computed(() => permissionsStore.can('catalog.cbeds', 'view'));
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
   idsToIgnore: () => [],
@@ -138,9 +152,13 @@ const basePaginationTable = ref(null);
 const state = reactive({
   withOperationsCbedCount: [],
   allCbed: computed(() =>
-    cbedStore.allCbed.filter(item =>
-      props.idsToIgnore.length > 0 ? !props.idsToIgnore.includes(item.id) : item
-    )
+    canView.value
+      ? cbedStore.allCbed.filter(item =>
+          props.idsToIgnore.length > 0
+            ? !props.idsToIgnore.includes(item.id)
+            : item
+        )
+      : []
   ),
   unmountPaginationData: null,
   loader: false,
@@ -154,6 +172,9 @@ const currentFetchId = ref(0);
 watch(
   () => props.filterParams,
   async () => {
+    // Запрещённый просмотр не инициирует повторную загрузку по фильтру.
+    if (!canView.value) return;
+
     // Показываем полный скелетон, так как смена фильтра перезапрашивает таблицу с первой страницы.
     state.loader = true;
 
@@ -197,6 +218,9 @@ const setFetchError = (error: unknown): void => {
  * @param data Параметры страницы, поиска и связанных фильтров.
  */
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  // События внутреннего пагинатора не должны обходить ограничение просмотра.
+  if (!canView.value) return;
+
   // Пагинацией считаем только запросы страниц больше первой.
   const isPagination = data.page > 0;
 
@@ -253,6 +277,9 @@ const filterNoOperationCbedByParent = (items: any[]): any[] => {
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  // Централизованно блокируем все повторные запросы закрытой таблицы.
+  if (!canView.value) return;
+
   const fetchId = currentFetchId.value + 1;
   currentFetchId.value = fetchId;
 
@@ -298,6 +325,30 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
   await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
 };
+
+onMounted(async () => {
+  // Начальная загрузка выполняется только при наличии права просмотра СБ.
+  if (!canView.value) return;
+
+  try {
+    state.withOperationsCbedCount = await cbedStore.getCbEdOperations({
+      ...state.unmountPaginationData,
+      isSortedByAttention: props.filterParams?.isSortedByAttention,
+      isSortedByDate: props.filterParams?.isSortedByDate,
+      isSortedByOwn: props.filterParams?.isSortedByOwn,
+      isDiscontinued: props.filterParams?.isDiscontinued,
+      idsToIgnore: props.idsToIgnore || [],
+      enableIsDiscontinuedView: props.enableDiscontinuedView
+    });
+  } catch (error) {
+    if (isClientError(error)) {
+      console.error('Ошибка при получении данных на клиенте', error);
+      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+    }
+    // Ошибка фоновой загрузки счетчика также отображается в таблице.
+    setFetchError(error);
+  }
+});
 </script>
 
 <style scoped>

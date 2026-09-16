@@ -7,6 +7,9 @@ export interface TableExcelExportControlProps {
   columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
   createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
   dataTestid?: string;
+  buttonLabel?: string;
+  /** Размер кнопки запуска под таблицей или в штатной панели модального окна. */
+  buttonSize?: 'small' | 'medium';
   disabled?: boolean;
   disabledReason?: string;
   sidePanel?: boolean;

@@ -12,6 +12,9 @@
       >
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_number-order"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.numberOrder')
+          }"
           :data-testid="`${dataTestid}-HeadRow-NumberOrder`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersNumberOrderColumn`"
         >
@@ -20,6 +23,9 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_planned-shipment-date"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-PlannedShipmentDate`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersPlannedShipmentDateColumn`"
         >
@@ -28,6 +34,7 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_customer"
+          :class="{ 'selected-th': props.selectedColumns?.has('orders.buyer') }"
           :data-testid="`${dataTestid}-HeadRow-Customer`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersCustomerColumn`"
         >
@@ -36,6 +43,9 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_quantity"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.quantity')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Quantity`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersQuantityColumn`"
         >
@@ -50,6 +60,7 @@
         :data-testid="`${dataTestid}-ShipmentTitle`"
       >
         <YTableTd
+          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__td table-assembly-orders__td_title center"
           colspan="4"
           :data-testid="`${dataTestid}-ShipmentTitle-Title`"
@@ -62,6 +73,7 @@
         <YTableRow
           v-for="item of shipemntOrders"
           :key="item.id"
+          v-permission-disabled="SHIPMENT_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-ShipmentRow${item.id}`"
           @click="handleClickShipment(item.id)"
@@ -119,6 +131,7 @@
         :data-testid="`${dataTestid}-StorageTitle`"
       >
         <YTableTd
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__td table-assembly-orders__td_title center"
           colspan="4"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
@@ -128,10 +141,11 @@
         </YTableTd>
       </YTableRow>
 
-      <template v-if="shipemntOrders.length">
+      <template v-if="storageOrders.length">
         <YTableRow
           v-for="item of storageOrders"
           :key="item.id"
+          v-permission-disabled="WAREHOUSE_STOCK_ORDERS_VIEW_POLICY"
           class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-StorageRow${item.id}`"
           @click="handleClickWorker(item.id)"
@@ -209,6 +223,11 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { reactive } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  SHIPMENT_ORDERS_VIEW_POLICY,
+  WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
+} from '@/utils/permissions/permission-policies';
 
 defineOptions({
   name: 'TableAssemblyOrdes'
@@ -220,6 +239,7 @@ const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
   isFetchError: false
 });
 const emit = defineEmits<ITableAssemblyOrdersEmit>();
+const permissionsStore = usePermissionsStore();
 
 const state = reactive<{
   isShowShipmentModal: boolean;
@@ -244,6 +264,7 @@ const unmountCloseModal = (): void => {
  * @param id
  */
 const handleClickShipment = (id: number): void => {
+  if (!permissionsStore.canRequirement(SHIPMENT_ORDERS_VIEW_POLICY)) return;
   state.isShowShipmentModal = true;
   state.selectedId = id;
 };
@@ -255,6 +276,8 @@ const handleClickShipment = (id: number): void => {
  * @param id
  */
 const handleClickWorker = (id: number): void => {
+  if (!permissionsStore.canRequirement(WAREHOUSE_STOCK_ORDERS_VIEW_POLICY))
+    return;
   state.isShowWorkerModal = true;
   state.selectedId = id;
 };

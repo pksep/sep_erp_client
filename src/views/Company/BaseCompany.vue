@@ -29,6 +29,10 @@
           />
           <div class="base_company__content__buttons">
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.companies',
+                action: 'create'
+              }"
               data-tour-id="BaseCompany-Buttons-Create"
               size="small"
               type="primary"
@@ -40,6 +44,10 @@
               Создать
             </YButton>
             <YButton
+              v-permission-disabled="{
+                resource: 'catalog.companies',
+                action: 'archive'
+              }"
               data-tour-id="BaseCompany-Buttons-Archive"
               size="small"
               type="primary"
@@ -78,8 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { defineAsyncComponent, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import TableCompany from '@/views/Company/TableCompany.vue';
@@ -122,7 +129,6 @@ defineProps<{
   companyMaterialIds?: QueryProp;
 }>();
 
-const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 const route = useRoute();
 const { setQueries } = useFilters();
@@ -131,9 +137,6 @@ const { startThisTour } = useTour('company-base-tour', companyBaseTour);
 defineEmits(['update-types', 'update-params', 'update-attachment']);
 
 const state = reactive({
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('companyBase', 'changeEverything')
-  ),
   showModal: false,
   banDialogOpen: false,
   loader: false,

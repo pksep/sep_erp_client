@@ -7,6 +7,8 @@ export enum ExportTypesEnum {
 
 export interface IExportTableItems<T extends string | number> {
   label: string;
+  /** Общий подзаголовок соседних столбцов; не является выбираемым полем. */
+  group?: string;
   field?: T;
   translationKey?: string;
 }

@@ -106,6 +106,7 @@
           />
 
           <YButton
+            v-permission-disabled="WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update"
             class="deficit-izd__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             data-tour-id="DeficitIzd-StartButton"
@@ -149,6 +150,7 @@
         @unmount-close="() => (state.isShowProductModal = false)"
       />
       <ModalStartProduction
+        :action-permission="WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update"
         :data-testid="`DeficitIzd-ModalStartProduction`"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -170,7 +172,7 @@ import {
   useTemplateRef,
   defineAsyncComponent
 } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import {
   CreateProductDeficitExcelExportDtoZodType,
   EntityTypes,
@@ -200,6 +202,7 @@ import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import { WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
@@ -217,7 +220,7 @@ const ModalNormTimeOperation = defineAsyncComponent(
   () => import('@/components/Sclad/ModalNormTimeOperation.vue')
 );
 
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 const { startThisTour } = useTour('deficit-izd-tour', deficitizdTour);
 
 const props = defineProps<IDeficitIzdRouteProps>();
@@ -336,11 +339,8 @@ const state = reactive({
   isShowProductModal: false,
 
   hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'deficitProduction',
-      true
+    permissionsStore.canRequirement(
+      WAREHOUSE_PRODUCT_DEFICIT_PERMISSIONS.update
     )
   ),
   isShowShipments: false

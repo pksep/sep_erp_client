@@ -103,6 +103,7 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="props.actionPermission"
             class="template-item-modal__button"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="isActionDisabled"

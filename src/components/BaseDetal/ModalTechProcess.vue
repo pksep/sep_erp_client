@@ -37,6 +37,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="40"
+              :class="{ 'selected-th': selectedExcelColumns.has('number') }"
               :data-testid="`${props.dataTestid}-Thead-Number`"
             >
               №
@@ -44,6 +45,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="180"
+              :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
               :data-testid="`${props.dataTestid}-Thead-NameOperation`"
             >
               Наименование операции
@@ -51,6 +53,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
               :data-testid="`${props.dataTestid}-Thead-PreTime`"
             >
               Подготовительное время, н.м.
@@ -58,6 +61,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
               :data-testid="`${props.dataTestid}-Thead-HelperTime`"
             >
               Вспомогательное время, н.м.
@@ -65,6 +69,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
               :data-testid="`${props.dataTestid}-Thead-MainTime`"
             >
               Основное время, н.м.
@@ -72,6 +77,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
             >
               Требуемое оборудование
@@ -79,6 +85,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
             >
               Требуемый инструмент
@@ -86,6 +93,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
             >
               Оснастка
@@ -93,6 +101,9 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{
+                'selected-th': selectedExcelColumns.has('measuringInstrument')
+              }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
             >
               Мерительный инструмент
@@ -299,6 +310,7 @@
         </YButton>
 
         <YButton
+          v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
@@ -389,7 +401,9 @@
           </YButton>
 
           <YButton
-            v-if="state.hasAcess"
+            v-permission-disabled="
+              getCatalogEntityUpdatePermission(props.entityType)
+            "
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveTechProcess"
           >
@@ -398,18 +412,17 @@
         </div>
 
         <div class="modal-tech-process__btns-section">
-          <YButton
-            class="print-button"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Button-Print`"
-            @click="printPage"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default> Печать </template>
-          </YButton>
+          <TableExcelExportControl
+            v-if="props.open"
+            button-size="medium"
+            right-modal
+            :column-definitions="TechProcessExcelExportColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="Boolean(excelDisabledReason)"
+            :disabled-reason="excelDisabledReason"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
     </template>
@@ -489,8 +502,7 @@ import {
   ModelTechProcess
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
-import { computed, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { computed, reactive, ref, watch } from 'vue';
 import {
   IModalTechProcessEmit,
   IModalTechProcessProps
@@ -499,19 +511,27 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import print from 'print-js';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateTechProcessExcelExportSchema,
+  ExcelExportReportType,
+  TechProcessExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { isClientError } from '@pksep/reqi';
 import useTechProcess from '@/api/tech-process';
 import useOperation from '@/api/operation';
 import ModalRight from '@/UI/ModalRight.vue';
+import {
+  getCatalogEntityUpdatePermission,
+  SETTINGS_OPERATIONS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 type typeOfItem = ActionEntityTypes | null;
 
 const { fetchGetTechProcess, fetchCreateOrUpdatedTechProcess } =
   useTechProcess();
-const authStore = useAuthStore();
 const { fetchBanOperation } = useOperation();
 
 const emits = defineEmits<IModalTechProcessEmit>();
@@ -540,11 +560,7 @@ const state = reactive({
   initialOperations: [] as ModelOperation[],
   isCanUpdatedTechProcess: false,
   loader: false,
-  isFetchError: false,
-
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  )
+  isFetchError: false
 });
 
 const nameEntity = computed(() => {
@@ -754,15 +770,25 @@ const banned = async (): Promise<void> => {
   }
 };
 
-const printPage = () => {
-  print({
-    printable: 'operation-table',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Технологический процесс',
-    font_size: '10pt'
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelDisabledReason = computed(() => {
+  if (state.loader || state.isFetchError || !props.techProcessId)
+    return 'Сначала загрузите сохранённый технологический процесс';
+  if (
+    !isEqual(
+      state.operations,
+      [...state.initialOperations].sort((a, b) => a.idx - b.idx)
+    )
+  )
+    return 'Сохраните изменения операций перед экспортом';
+  return '';
+});
+const createExcelRequest = (columns: string[]) =>
+  CreateTechProcessExcelExportSchema.parse({
+    reportType: ExcelExportReportType.techProcessOperations,
+    columns,
+    filters: { techProcessId: props.techProcessId }
   });
-};
 
 const checkMove = ({ draggedContext, relatedContext }) => {
   if (props.entityType === IzdType.detal) return true;

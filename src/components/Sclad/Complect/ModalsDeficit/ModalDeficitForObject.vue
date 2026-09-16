@@ -6,6 +6,7 @@
     width="1536px"
     :is-error="state.isAssemblyFetchError"
     :loader="state.loader"
+    :open="props.open && canViewDeficit"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-refresh="handleRefresh"
@@ -16,6 +17,7 @@
 
     <template #default>
       <YButton
+        v-permission-disabled="deficitViewPermission"
         class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
         data-tour-id="ModalDeficitForObject-FullDeficitButton"
         size="small"
@@ -38,6 +40,7 @@
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
           :is-fetch-error="state.isAssemblyFetchError"
           :item="state.izd"
+          :selected-columns="selectedExcelColumns"
           @unmount-refresh="init"
         />
 
@@ -55,6 +58,7 @@
               state.isAssemblyFetchError || state.isComplectationFetchError
             "
             :items="stateComplectation.complectations"
+            :selected-columns="selectedExcelColumns"
             @unmount-refresh="refreshComplectations"
           />
         </Accordion>
@@ -82,25 +86,18 @@
           Обновить
         </YButton>
 
-        <YButton
-          class="modal-deficit-for-object__button"
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
           data-tour-id="ModalDeficitForObject-PrintButton"
-          type="outline"
-          :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
-          @click="handleClickPrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="modal-deficit-for-object__icon"
-              height="16"
-              name="printer"
-              width="16"
-              :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          disabled-reason="Сначала загрузите таблицы дефицита"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="excelDisabled"
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
     </template>
   </ModalRight>
@@ -123,8 +120,15 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
-import { reactive, useTemplateRef, watch } from 'vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateAssemblyDeficitExcelExportSchema,
+  ExcelExportReportType,
+  getDeficitModalExcelColumnDefinitions
+} from '@pksep/zod-shared';
+import { computed, reactive, ref, watch } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { isClientError } from '@pksep/reqi';
@@ -144,6 +148,14 @@ const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   dataTestid: 'ModalDeficitForObject'
 });
 const emit = defineEmits<IYModalEmit>();
+const permissionsStore = usePermissionsStore();
+/** Проверяет дефицит выбранной сущности, а не доступ к её базе. */
+const deficitViewPermission = computed(() =>
+  getDeficitViewPermission(props.entityType)
+);
+const canViewDeficit = computed(() =>
+  permissionsStore.canRequirement(deficitViewPermission.value)
+);
 const { startThisTour } = useTour(
   'modal-deficit-for-object',
   modalDeficitForObjectTour
@@ -164,7 +176,6 @@ const state = reactive<{
   isAssemblyFetchError: false,
   isComplectationFetchError: false
 });
-const contentRef = useTemplateRef('content');
 
 const unmountClose = () => emit('unmount-close');
 const unmountEndAnimation = () => emit('unmount-end-animation');
@@ -174,49 +185,27 @@ const unmountCloseModal = (): void => {
   state.isShowDeepDeficitModal = false;
 };
 
+/** Повторно проверяет доступ перед переходом к полному дефициту. */
 const handleClickOnDeepDeficit = (): void => {
+  if (!canViewDeficit.value) return;
   state.isShowDeepDeficitModal = true;
 };
 
-const handleClickPrint = (): void => {
-  if (!contentRef.value) return;
-
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  // Печатаем
-  printJS({
-    printable: contentRef.value.outerHTML,
-    type: 'raw-html',
-    documentTitle: 'Полный дефицит на комплектацию',
-    style: `
-    ${styles}
-
-     @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
-
-      @media print {
-        .no-print {
-          display: none !important;
-        }
-
-        table {
-          max-width: 100% !important;
-        }
-        body {
-        paddign: 2px !important;
-          zoom: 0.62 !important;
-        }
-      }
-    `
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions = getDeficitModalExcelColumnDefinitions(false);
+const excelDisabled = computed(
+  () =>
+    state.loader ||
+    state.isAssemblyFetchError ||
+    state.isComplectationFetchError ||
+    !state.assembly?.id
+);
+const createExcelRequest = (columns: string[]) =>
+  CreateAssemblyDeficitExcelExportSchema.parse({
+    reportType: ExcelExportReportType.assemblyDeficit,
+    columns,
+    filters: { assemblyId: state.assembly?.id, deep: false }
   });
-};
 
 /**
  * Получает, форматирует и устанавливает изделие
@@ -381,6 +370,7 @@ const refreshComplectations = async (): Promise<void> => {
  * Инициализирует таблицу объекта и таблицу комплектации.
  */
 const init = async (): Promise<void> => {
+  if (!canViewDeficit.value) return;
   // Не запускаем загрузку без идентификатора сборки.
   if (!props.assembleId) return;
 

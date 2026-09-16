@@ -24,6 +24,7 @@
       :is-error-fetch="props.isErrorFetch"
       :is-loading="props.isLoading"
       :link-cell-labels="linkCellLabels"
+      :link-permission="getCatalogEntityViewPermission(props.data?.type)"
       @unmount-click="handleClickRow"
       @unmount-refresh="unmountRefreshTable"
       @unmount-scroll="unmountScroll"
@@ -106,6 +107,7 @@ import type {
 } from './interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
+import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
@@ -134,6 +136,8 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   isErrorFetch: false,
   isLoading: false
 });
+const { canViewCatalogEntity, getCatalogEntityViewPermission } =
+  useCatalogEntityPermissions();
 
 const { state, closeModal, processTableData, openModal } = useArchiveTable({
   filters: {
@@ -187,6 +191,8 @@ const handleClickRow = (item: { id?: number }): void => {
   if (!item?.id) {
     return;
   }
+
+  if (!canViewCatalogEntity(props.data.type)) return;
 
   openModal({ id: item.id });
 };

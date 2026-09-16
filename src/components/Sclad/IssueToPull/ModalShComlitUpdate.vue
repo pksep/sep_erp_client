@@ -36,6 +36,9 @@
 
             <YCalendar
               v-model="stateNew.dateShipmentFact"
+              v-permission-disabled="
+                WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
+              "
               class="modal-sh-complit-list__calendar"
             />
           </div>
@@ -53,6 +56,9 @@
             </div>
 
             <YButton
+              v-permission-disabled="
+                WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
+              "
               class="modal-sh-complit-list__button"
               size="little"
               @click="handleClickCompanyChoose"
@@ -70,6 +76,7 @@
           <ShippedGoodsTable
             class="modal-sh-complit-list__table"
             :items="stateNew.goods"
+            :update-permission="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update"
             @unmount-change-user="unmountChooseUser"
           />
         </ContrastBlock>
@@ -81,6 +88,7 @@
             <AttachFileComponent
               v-model="stateNew.documents"
               class="modal-sh-complit-list__attachment"
+              permission-resource="files.attachments.shipment-completion"
               editable
             />
           </ContrastBlock>
@@ -92,6 +100,9 @@
 
             <YTextarea
               v-model="stateNew.description"
+              v-permission-disabled="
+                WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
+              "
               class="modal-sh-complit-list__textarea minor"
               placeholder="Введите примечание"
             />
@@ -125,8 +136,8 @@
           </YButton>
 
           <YButton
+            v-permission-disabled="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update"
             class="modal-sh-complit-list__button"
-            :disabled="!hasAccess"
             @click="handleClickSave"
           >
             Сохранить
@@ -135,8 +146,9 @@
 
         <div class="modal-sh-complit-list__buttons">
           <YButton
+            v-permission-disabled="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.archive"
             class="modal-sh-complit-list__button"
-            :disabled="!hasAccess || !isCanComeBack"
+            :disabled="!isCanComeBack"
             @click="handleClickComeback"
           >
             Отменить отгрузку
@@ -156,7 +168,7 @@
  */
 
 import { reactive, computed, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   IModalShComlitUpdateEmit,
@@ -181,9 +193,10 @@ import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
-const authStore = useAuthStore();
+const permissionsStore = usePermissionsStore();
 
 const emits = defineEmits<IModalShComlitUpdateEmit>();
 
@@ -213,8 +226,18 @@ const stateNew = reactive<{
   isFetchError: false
 });
 
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+const canUpdateShipment = computed(() =>
+  permissionsStore.can(
+    WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update.resource,
+    WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update.action
+  )
+);
+
+const canArchiveShipment = computed(() =>
+  permissionsStore.can(
+    WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.archive.resource,
+    WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.archive.action
+  )
 );
 
 const isCanComeBack = computed(
@@ -232,6 +255,9 @@ const unmountChooseUser = (
   user: ModelUser | null,
   type: TShippedItemUser
 ): void => {
+  // Запрет роли не позволяет изменить ответственного программным событием.
+  if (!canUpdateShipment.value) return;
+
   // ищем изменяемый продукт
   const item = stateNew.goods.find(item => item.productId === productId);
 
@@ -266,6 +292,9 @@ const unmountCloseModal = (): void => {
  * @param company
  */
 const unmountChangeCompany = (company: ModelCompany): void => {
+  // Компания является частью редактируемых данных отгрузки.
+  if (!canUpdateShipment.value) return;
+
   stateNew.company = company;
 };
 
@@ -275,6 +304,9 @@ const unmountChangeCompany = (company: ModelCompany): void => {
  * Открывает модальное окно выбора компании
  */
 const handleClickCompanyChoose = (): void => {
+  // Не открываем редактор компании без права изменения отгрузки.
+  if (!canUpdateShipment.value) return;
+
   stateNew.isShowCompanyModal = true;
 };
 
@@ -378,7 +410,7 @@ const getGoodsItem = (
  * Обновляет отгрузки
  */
 const updateShipmentComplit = async (): Promise<void> => {
-  if (!stateNew.shComplit || !hasAccess.value) return;
+  if (!stateNew.shComplit || !canUpdateShipment.value) return;
 
   stateNew.loader = true;
 
@@ -450,8 +482,8 @@ const updateShipmentComplit = async (): Promise<void> => {
  * Отменяет отгрузку
  */
 const comebackComplit = async (): Promise<void> => {
-  // проверка прав на изменения
-  if (!hasAccess.value || !isCanComeBack.value) return;
+  // Отмена отгрузки является архивированием и проверяется отдельно.
+  if (!canArchiveShipment.value || !isCanComeBack.value) return;
 
   if (!stateNew.shComplit) return showMessage('', 'Нет отгрузки', 'w');
 

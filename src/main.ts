@@ -15,14 +15,38 @@ import Unicon from '@/utils/unicons';
 import Ylibrary from '@pksep/yui';
 import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
-import { isServerError } from '@pksep/reqi';
+import { isForbiddenError, isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import vNumberColored from '@/utils/directives/v-number-colored';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
+import {
+  installForbiddenInterceptor,
+  showForbiddenNotification,
+  subscribeForbiddenResponse
+} from '@/utils/api/forbidden-interceptor';
 import isTypeError from '@/utils/helpers/is-type-error';
+import { usePermissionsStore } from '@/stores/permissions';
 
 // @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
+let permissionsRefreshPromise: Promise<void> | null = null;
+
+/** Обновляет разрешения после серверного 403 без повторной отправки запроса. */
+const refreshPermissionsAfterForbidden = (): void => {
+  // Параллельные перехватчики одного ответа используют общий запрос обновления.
+  if (permissionsRefreshPromise) return;
+
+  const permissionsStore = usePermissionsStore();
+
+  // Принудительная загрузка заменяет устаревшую матрицу актуальными правами.
+  permissionsRefreshPromise = permissionsStore
+    .loadPermissions(true)
+    .finally(() => {
+      // После завершения следующий независимый 403 сможет обновить права снова.
+      permissionsRefreshPromise = null;
+    });
+};
 
 // Modificate Translit
 app.config.globalProperties.$tt = $tt;
@@ -37,6 +61,10 @@ app.config.warnHandler = (msg, instance, trace) => {
 };
 
 const handleGlobalError = (err: unknown): boolean => {
+  if (isForbiddenError(err)) {
+    showForbiddenNotification();
+  }
+
   let isHandled = false;
   // Если это ошибка с сервера 500 кода, то показываем сообщение
   if (isServerError(err)) {
@@ -67,6 +95,10 @@ app.config.errorHandler = (err, instance, trace) => {
   console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
+app.use(piniaStore);
+subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
+installForbiddenInterceptor();
+
 /**
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
  */
@@ -82,7 +114,6 @@ window.addEventListener('unhandledrejection', event => {
 });
 
 app
-  .use(piniaStore)
   .use(i18n)
   .use(router)
   .use(Ylibrary)
@@ -105,4 +136,5 @@ app
   // @ts-ignore
   .component('Pagination', Pagination)
   .directive('numberColored', vNumberColored)
+  .directive('permissionDisabled', vPermissionDisabled)
   .mount('#app');
