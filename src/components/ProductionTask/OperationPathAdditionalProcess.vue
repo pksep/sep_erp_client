@@ -20,6 +20,7 @@
     <OperationByPTTable
       v-else-if="localState.isLoaded || processState.isFetchError"
       :data-testid="`${dataTestid}-Table`"
+      :entity-id="entityId"
       :is-fetch-error="processState.isFetchError"
       :items="processState.items"
       :production-task-id="localState.activeProductionTaskId || undefined"
@@ -34,10 +35,7 @@
 import useProductionTask from '@/api/production-task';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
-import {
-  IOperationPathAdditionalProcessProps,
-  IOperationTableByPtOperation
-} from '@/components/ProductionTask/interface';
+import { IOperationPathAdditionalProcessProps } from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
@@ -201,12 +199,10 @@ const handleToggle = (isOpen: boolean): void => {
  *
  * @param operationPosId Идентификатор позиции операции ПЗ.
  * @param executerId Идентификатор пользователя или оборудования.
- * @param executerLabel Отображаемое имя исполнителя.
  */
 const handleChangeExecuter = async (
   operationPosId: number,
-  executerId: number,
-  executerLabel: string
+  executerId: number
 ): Promise<void> => {
   // Находим изменяемую строку в данных общей таблицы ПЗ.
   const operation = processState.items
@@ -219,18 +215,16 @@ const handleChangeExecuter = async (
     if (operation.executerType === ExecutiveTypeEnum.equipment) {
       // Для металлообработки сохраняем выбранное оборудование.
       await fetchSetEquipmentToProductionTaskItem(operationPosId, executerId);
-      operation.equipmentId = executerId;
     } else {
       // Для сборки сохраняем выбранного ответственного пользователя.
       await fetchSetResponsibleToProductionTaskItem({
         productionPosId: operationPosId,
         userId: executerId
       });
-      operation.userId = executerId;
     }
 
-    // Обновляем подпись строки только после успешного ответа сервера.
-    updateOperationExecuter(operation, executerId, executerLabel);
+    // Перечитываем рассчитанные даты, просрочки и очереди после изменения.
+    await loadProcess(true);
   } catch (error) {
     if (isClientError(error)) {
       // Оставляем прежнего исполнителя и показываем причину отказа API.
@@ -240,25 +234,6 @@ const handleChangeExecuter = async (
 
     throw error;
   }
-};
-
-/**
- * Обновляет локальное представление исполнителя после сохранения на сервере.
- *
- * @param operation Строка операции технологического процесса.
- * @param executerId Идентификатор сохранённого исполнителя.
- * @param executerLabel Отображаемое имя сохранённого исполнителя.
- */
-const updateOperationExecuter = (
-  operation: IOperationTableByPtOperation,
-  executerId: number,
-  executerLabel: string
-): void => {
-  // Синхронизируем общий объект строки без повторного запроса всей таблицы.
-  operation.executerEntity = {
-    id: executerId,
-    label: executerLabel
-  };
 };
 
 watch(

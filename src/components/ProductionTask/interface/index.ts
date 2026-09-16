@@ -363,6 +363,7 @@ export interface IOperationTableByPtOperation {
   workStartReadinessDelay?: number | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
@@ -371,9 +372,11 @@ export interface IOperationTableByPtOperation {
 }
 
 export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  parentProductionTaskId?: number | null;
   workStartReadinessDelay?: number | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
 }
 
 export interface IGetTaskByOperationsWithDelays
@@ -384,6 +387,8 @@ export interface IGetTaskByOperationsWithDelays
 export interface IOperationByPtTableItem {
   id: number;
   globalOrderIndex?: number | null;
+  parentProductionTaskId: number | null;
+  transferableQuantity: number;
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }
@@ -393,6 +398,7 @@ export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
+  entityId?: number | null;
   isFetchError?: boolean;
   productionTaskId?: number;
 }

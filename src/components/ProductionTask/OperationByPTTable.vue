@@ -118,6 +118,13 @@
             Расчётная дата изготовления на операцию на операцию
           </YTooltip>
         </YTableTh>
+
+        <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
+        >
+          Просрочка изготовления, ч
+        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -137,7 +144,14 @@
             :data-testid="`${dataTestid}-Row-${pt.id}-Number`"
             :rowspan="pt.operations.length + 1"
           >
-            <ProductionTaskNumber :production-task-id="pt.id" />
+            <button
+              v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
+              class="operation-by-pt-table__task-button link"
+              type="button"
+              @click="handleOpenProductionTask(pt.id)"
+            >
+              <ProductionTaskNumber :production-task-id="pt.id" />
+            </button>
           </YTableTd>
 
           <!-- Заказано по ПЗ -->
@@ -170,9 +184,11 @@
           </YTableTd>
 
           <!-- Оборудование / исполнитель -->
-          <YTableTd
+          <ProductionTaskExecuterCell
             class="operation-by-pt-table__td"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution`"
+            :split-disabled-reason="getSplitDisabledReason(pt)"
+            @split="handleOpenSplit(pt)"
           >
             <YBaseFilter
               v-if="operation.executerType === ExecutiveTypeEnum.equipment"
@@ -316,7 +332,7 @@
                 </div>
               </template>
             </YBaseFilter>
-          </YTableTd>
+          </ProductionTaskExecuterCell>
 
           <!-- Время выполнения 1 шт ч/мин -->
           <YTableTd
@@ -477,10 +493,31 @@
               position="bottom-right"
             />
           </YTableTd>
+
+          <!-- Просрочка изготовления, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-RowOperation-${pt.id}-ProductionDelay`"
+          >
+            {{ formatDelay(operation.productionDelay) }}
+          </YTableTd>
         </YTableRow>
       </template>
 
       <Teleport to="body">
+        <ModalOneProductionTaskNew
+          :id="state.productionTaskModal.id"
+          :decomposition-only="state.productionTaskModal.decompositionOnly"
+          :initial-split-entity-id="
+            state.productionTaskModal.initialSplitEntityId
+          "
+          :open="state.productionTaskModal.isOpen"
+          @unmont-delete-last-position="closeProductionTaskModal"
+          @unmount-close="closeProductionTaskModal"
+          @unmount-updated="handleProductionTaskUpdated"
+        />
+
         <ModalInformation
           :id="state.selectedId"
           :open="state.isShowEquipmentModal"
@@ -498,6 +535,8 @@
 </template>
 
 <script setup lang="ts">
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ProductionTaskExecuterCell from '@/components/ProductionTask/ProductionTaskExecuterCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -528,7 +567,10 @@ import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onUnmounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PRODUCTION_TASKS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 const router = useRouter();
 
@@ -581,6 +623,12 @@ const state = reactive<{
   selectedOperation: IOperationTableByPtOperation | null;
   isShowEquipmentModal: boolean;
   isShowUserModal: boolean;
+  productionTaskModal: {
+    id: number | null;
+    initialSplitEntityId: number | null;
+    decompositionOnly: boolean;
+    isOpen: boolean;
+  };
   sortDescOrdered: boolean | undefined;
   sortDescRequiredTime: boolean | undefined;
   sortFieldsOrder: TOperationByPtSortField[];
@@ -589,6 +637,12 @@ const state = reactive<{
   selectedOperation: null,
   isShowEquipmentModal: false,
   isShowUserModal: false,
+  productionTaskModal: {
+    id: null,
+    initialSplitEntityId: null,
+    decompositionOnly: false,
+    isOpen: false
+  },
   sortDescOrdered: undefined,
   sortDescRequiredTime: undefined,
   sortFieldsOrder: []
@@ -604,6 +658,50 @@ const labelExecutiveType = computed<string>(() => {
       return '';
   }
 });
+
+/** Возвращает причину, по которой выбранное ПЗ нельзя разделить повторно. */
+const getSplitDisabledReason = (item: IOperationByPtTableItem): string => {
+  if (item.parentProductionTaskId !== null) {
+    return 'Разделённое ПЗ нельзя разделить повторно';
+  }
+
+  if (item.transferableQuantity <= 0) {
+    return 'Нельзя разделить сущность с отметками';
+  }
+
+  return '';
+};
+
+/** Открывает карточку ПЗ, из которой можно удалить позицию под-ПЗ. */
+const handleOpenProductionTask = (productionTaskId: number): void => {
+  state.productionTaskModal.id = productionTaskId;
+  state.productionTaskModal.initialSplitEntityId = null;
+  state.productionTaskModal.decompositionOnly = false;
+  state.productionTaskModal.isOpen = true;
+};
+
+/** Открывает штатный мастер разделения для смены оборудования через под-ПЗ. */
+const handleOpenSplit = (item: IOperationByPtTableItem): void => {
+  if (!props.entityId || getSplitDisabledReason(item)) return;
+
+  state.productionTaskModal.id = item.id;
+  state.productionTaskModal.initialSplitEntityId = props.entityId;
+  state.productionTaskModal.decompositionOnly = true;
+  state.productionTaskModal.isOpen = true;
+};
+
+/** Закрывает карточку или самостоятельный мастер разделения ПЗ. */
+const closeProductionTaskModal = (): void => {
+  state.productionTaskModal.isOpen = false;
+  state.productionTaskModal.id = null;
+  state.productionTaskModal.initialSplitEntityId = null;
+  state.productionTaskModal.decompositionOnly = false;
+};
+
+/** Перечитывает таблицу после создания, удаления или изменения под-ПЗ. */
+const handleProductionTaskUpdated = (): void => {
+  emit('unmount-refresh');
+};
 
 /**
  * Возвращает позиции ПЗ с учетом активной мультисортировки таблицы.
@@ -1069,16 +1167,31 @@ th.operation-by-pt-table__th {
   position: relative;
 }
 
+.operation-by-pt-table__task-button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
 .operation-by-pt-table__executer-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 24px;
   gap: 5px;
 }
 
 .operation-by-pt-table__executer-empty {
   display: flex;
   justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 24px;
 }
 
 .operation-by-pt-table__icon_not-exist {
