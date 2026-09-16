@@ -32,7 +32,7 @@ import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
-import PushNotification from '@/UI/PushNotification';
+import PushNotification from '@/UI/NotificationPortal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
 import { useNavigationStore } from '@/stores/navigation';

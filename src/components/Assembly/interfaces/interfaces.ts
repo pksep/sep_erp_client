@@ -178,6 +178,7 @@ export interface ITableAssemblyStorageOrderItem {
 }
 
 export interface ITableAssemblyOrdersProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   shipemntOrders: ITableAssemblyShipmentOrderItem[];
   storageOrders: ITableAssemblyStorageOrderItem[];
   totalShipmentCount: number;

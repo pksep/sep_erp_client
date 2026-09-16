@@ -31,6 +31,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Number"
+            :class="{ 'selected-th': props.selectedColumns?.has('number') }"
           >
             №
           </YTableTh>
@@ -38,6 +39,9 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Designation"
+            :class="{
+              'selected-th': props.selectedColumns?.has('designation')
+            }"
           >
             Обозначение
           </YTableTh>
@@ -45,6 +49,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Name"
+            :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           >
             Наименование
           </YTableTh>
@@ -52,6 +57,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Ez"
+            :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
           >
             ЕИ
           </YTableTh>
@@ -59,6 +65,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Quantity"
+            :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
           >
             Кол-во
           </YTableTh>

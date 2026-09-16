@@ -2,6 +2,7 @@
   <ModalRight
     class="downloads-panel"
     data-testid="DownloadsPanel"
+    width="min(587px, 100vw)"
     display-close-btn
     :open="downloads.isOpen"
     @unmount-close="downloads.isOpen = false"
@@ -12,12 +13,6 @@
       <YButton size="small" type="outline" @click="downloads.refresh()"
         >Повторить</YButton
       >
-    </div>
-    <div
-      v-else-if="downloads.isLoading && !downloads.entries.length"
-      class="downloads-panel__empty"
-    >
-      Загрузка списка…
     </div>
     <div v-else-if="!downloads.entries.length" class="downloads-panel__empty">
       Загрузок пока нет
@@ -79,12 +74,26 @@ const groups = computed(() => {
 <style scoped>
 /* Шаблон NotificationModal: те же границы, прокрутка и нижняя кнопка. */
 .downloads-panel {
-  min-width: 587px;
+  width: min(587px, 100vw);
+  min-width: 0;
+  max-width: 100vw;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+/* Длинное имя файла не участвует в расчёте ширины оболочки ModalRight. */
+.downloads-panel :deep(.modal-yui-kit__modal-content) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 .downloads-panel :deep(.modal-right__content) {
-  padding-bottom: 0;
-  height: 100dvh;
-  max-height: 100dvh;
+  /* Вписываемся в оболочку с учётом её рамки, а не во всю высоту экрана. */
+  height: 100%;
+  max-height: 100%;
   box-sizing: border-box;
   overflow: hidden;
   display: flex;
@@ -99,6 +108,7 @@ const groups = computed(() => {
   overflow-x: hidden;
 }
 .downloads-panel :deep(.modal-right__bottom) {
+  /* Стандартный отступ задаёт content; sticky не должен добавлять его второй раз. */
   bottom: 0;
   flex-shrink: 0;
 }
@@ -107,6 +117,8 @@ const groups = computed(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* Зазор слева от полосы прокрутки, без сдвига шапки и нижней панели. */
+  padding-inline-end: 10px;
 }
 .downloads-panel__date {
   text-align: center;

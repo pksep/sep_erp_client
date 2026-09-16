@@ -112,6 +112,7 @@ export interface IComingToScladWaybillWithActions
 }
 
 export interface IUpComingTableProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   items: ModelWaybillProduct[];
   type?: WaybilTypeComingEnums;
 }

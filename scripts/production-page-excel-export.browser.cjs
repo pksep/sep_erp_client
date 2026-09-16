@@ -1,7 +1,13 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const shared = require('@pksep/zod-shared');
-const { taskPosition } = require('./fixtures/production-task-excel.cjs');
+const {
+  checkExcelColumnGroupStyle
+} = require('./fixtures/excel-column-group-style.cjs');
+const {
+  taskPosition,
+  metalTaskPosition
+} = require('./fixtures/production-task-excel.cjs');
 const {
   productionSummaryResponse
 } = require('./fixtures/production-summary.cjs');
@@ -35,9 +41,9 @@ const cases = [
   [
     'views/IssueShipment/AddOrder',
     'AddOrder',
-    '.add-order__positions-export-layout',
+    '.table-section',
     '.add-order__table-wrapper',
-    '.add-order__positions-export-actions',
+    '.editor-buttons',
     {}
   ],
   [
@@ -261,7 +267,11 @@ async function main() {
               count: process.env.EXCEL_EXPORT_EMPTY_TASKS ? 0 : 1,
               positions: process.env.EXCEL_EXPORT_EMPTY_TASKS
                 ? []
-                : [taskPosition],
+                : [
+                    id === 'TaskByTOperationMetalloworking'
+                      ? metalTaskPosition
+                      : taskPosition
+                  ],
               totalData: {
                 totalChildDeficit: 0,
                 totalRemaining: 0,
@@ -559,11 +569,113 @@ async function main() {
             id + ': switch changes selection'
           );
         }
-        const controls = scope.locator('.table-excel-export-control');
+        if (id === 'AddOrder') {
+          assert.equal(
+            await page
+              .locator(
+                '.add-order__positions-export-actions, [data-testid="AddOrder-Positions-ExcelExport"]'
+              )
+              .count(),
+            0,
+            'editor has no separate positions export'
+          );
+          const positions = page.getByTestId('AddOrder-TableSection');
+          await positions
+            .getByText('Все позиции по заказу', { exact: true })
+            .waitFor();
+          assert(
+            (await positions.locator('table').count()) > 0,
+            'positions table is preserved'
+          );
+          assert.equal(
+            await positions.locator('.table-excel-export-control').count(),
+            0
+          );
+          const card = page.getByTestId('AddOrder-Card-ExcelExport-Button');
+          await page.waitForFunction(
+            () =>
+              !document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          assert.equal(
+            await page
+              .getByTestId('AddOrder-ButtonSaveAndCancel-ButtonsRight-Print')
+              .count(),
+            0,
+            'editor print replaced'
+          );
+          await card.click();
+          const modal = page.getByTestId('AddOrder-Card-ExcelExport-Modal');
+          const checks = modal.locator('input[type="checkbox"]');
+          await checks.first().waitFor();
+          assert.equal(
+            await checks.count(),
+            Object.keys(shared.ShipmentOrderCardExcelColumnDefinitions).length +
+              1
+          );
+          assert.deepEqual(
+            await modal.locator('.export-table__group-title').allTextContents(),
+            [
+              'Информация по заказу',
+              'Комплектация заказа',
+              'Все позиции по заказу'
+            ]
+          );
+          await checkExcelColumnGroupStyle(
+            page,
+            modal.locator(
+              '.table-excel-export-control__column-selection_modal'
+            ),
+            id
+          );
+          await checks.first().locator('..').click();
+          await page
+            .getByTestId('AddOrder-Card-ExcelExport-ExportButton')
+            .click();
+          await modal.waitFor({ state: 'hidden' });
+          assert.equal(
+            requests.at(-1).reportType,
+            shared.ExcelExportReportType.shipmentOrderCard
+          );
+          assert.deepEqual(requests.at(-1).filters, { shipmentId: 11 });
+          const quantity = page
+            .getByTestId('AddOrder-Quantity-InputNumber')
+            .locator('input');
+          const before = await quantity.inputValue();
+          await quantity.fill('123');
+          await quantity.blur();
+          await page.waitForFunction(
+            () =>
+              document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          await quantity.fill(before);
+          await quantity.blur();
+          await page.waitForFunction(
+            () =>
+              !document.querySelector(
+                '[data-testid="AddOrder-Card-ExcelExport-Button"]'
+              )?.disabled
+          );
+          console.log(
+            'PASS saved order card: sections, saved-only request, dirty guard; positions table preserved without separate export'
+          );
+        }
+        const controls = scope.locator('.table-excel-export-control').filter({
+          hasNot: page.getByTestId('AddOrder-Card-ExcelExport-Button')
+        });
         const count = await controls.count();
         assert.equal(
           count,
-          id === 'TaskByEquipment' ? 3 : id === 'TaskByUser' ? 2 : 1,
+          id === 'AddOrder'
+            ? 0
+            : id === 'TaskByEquipment'
+              ? 3
+              : id === 'TaskByUser'
+                ? 2
+                : 1,
           id + ': every independent table has its own export'
         );
         for (let i = 0; i < count; i++) {
@@ -933,7 +1045,9 @@ async function main() {
           if (!bodyIds[id]) {
             near(
               panelBox.y + panelBox.height,
-              id === 'TaskByEquipment' || id === 'TaskByUser'
+              id === 'TaskByEquipment' ||
+                id === 'TaskByUser' ||
+                id === 'AddOrder'
                 ? anchorBox.y + anchorBox.height
                 : footerBox.y + footerBox.height,
               'panel bottom aligns with footer'
@@ -987,6 +1101,55 @@ async function main() {
                 labels.some(header => header.trim() === label),
                 `export selector has ${label}`
               );
+            }
+            if (!process.env.EXCEL_EXPORT_EMPTY_TASKS) {
+              // Сверяем значения основной таблицы, а не только наличие заголовков.
+              const materialColumn = mainHeaders.findIndex(
+                header => header.trim() === 'Заготовка'
+              );
+              const materialCell = table
+                .locator('tbody tr')
+                .filter({
+                  hasText: taskPosition.entity.name
+                })
+                .first()
+                .locator(':scope > td')
+                .nth(materialColumn);
+              const parametersCell = table
+                .locator('td[data-testid$="-WorkpieceParameters"]')
+                .first();
+              const isMetal = id === 'TaskByTOperationMetalloworking';
+              assert.equal(
+                (await materialCell.textContent()).trim(),
+                isMetal ? 'Сталь' : '-'
+              );
+              if (isMetal) {
+                assert.equal(
+                  (
+                    await parametersCell
+                      .getByTestId('TableZag-length-Value')
+                      .textContent()
+                  ).trim(),
+                  '120'
+                );
+                assert.equal(
+                  (
+                    await parametersCell
+                      .getByTestId('TableZag-length-Unit')
+                      .textContent()
+                  ).trim(),
+                  'мм'
+                );
+                assert.equal(
+                  await parametersCell
+                    .getByTestId('TableZag-width-Value')
+                    .count(),
+                  0,
+                  'unused workpiece characteristics are not shown'
+                );
+              } else {
+                assert.equal((await parametersCell.textContent()).trim(), '-');
+              }
             }
             assert.equal(
               Math.sign(

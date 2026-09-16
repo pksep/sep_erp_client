@@ -38,19 +38,21 @@
         class="editor-button__right"
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
-        <YButton
-          v-if="props.action === ActionsEnum.update"
-          class="editor-buttons__button"
-          size="medium"
-          type="outline"
-          :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
-          @click="emits('print')"
-        >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <slot name="print">
+          <YButton
+            v-if="props.action === ActionsEnum.update"
+            class="editor-buttons__button"
+            size="medium"
+            type="outline"
+            :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
+            @click="emits('print')"
+          >
+            <template v-slot:left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+            Печать
+          </YButton>
+        </slot>
         <YButton
           v-if="props.action === ActionsEnum.update"
           v-permission-disabled="archivePermission"

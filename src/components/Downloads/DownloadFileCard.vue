@@ -51,15 +51,19 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ExcelExportReportTitles, ExcelExportStatus } from '@pksep/zod-shared';
+import { ExcelExportStatus } from '@pksep/zod-shared';
+import { useI18n } from 'vue-i18n';
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadFileIcon from './DownloadFileIcon.vue';
 import type { DownloadFileCardProps } from './interface/interfaces';
 
 const props = defineProps<DownloadFileCardProps>();
 const downloads = useExcelDownloadsStore();
+const { t } = useI18n();
 const fileName = computed(
-  () => props.entry.fileName || ExcelExportReportTitles[props.entry.reportType]
+  (): string =>
+    props.entry.fileName ||
+    t(`excelExport.reportTitles['${props.entry.reportType}']`)
 );
 const active = computed(() =>
   [
