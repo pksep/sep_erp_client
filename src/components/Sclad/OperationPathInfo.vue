@@ -25,6 +25,15 @@
         <!-- Начало работ по операции -->
         <col style="width: 90px" />
 
+        <!-- Просрочка готовности начала работ, ч -->
+        <col style="width: 90px" />
+
+        <!-- Просрочка начала работ, ч -->
+        <col style="width: 90px" />
+
+        <!-- Просрочка расчётного начала работ, ч -->
+        <col style="width: 90px" />
+
         <!-- Дата требуемой готовности на операцию -->
         <col style="width: 90px" />
 
@@ -68,7 +77,7 @@
           style="height: 50px"
         >
           <YTableTh
-            colspan="11"
+            colspan="14"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
             Принадлежность
@@ -93,6 +102,43 @@
 
           <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
             Начало работ по операции
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay"
+          >
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay-Tooltip"
+              hint="Просрочка готовности начала работ, ч"
+              position="top-right"
+            >
+              Просрочка готовности начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-StartTimeDelay">
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-StartTimeDelay-Tooltip"
+              hint="Просрочка начала работ, ч"
+              position="top-right"
+            >
+              Просрочка начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
+          >
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay-Tooltip"
+              hint="Просрочка расчётного начала работ, ч"
+              position="top-right"
+            >
+              Просрочка расчётного начала работ, ч
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
@@ -226,6 +272,46 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+              </YTableTd>
+
+              <!-- Просрочка готовности начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-WorkStartReadinessDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'workStartReadinessDelay'
+                  )
+                }}
+              </YTableTd>
+
+              <!-- Просрочка начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-StartTimeDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{ getOperationDelayTime(obj.operation, 'startTimeDelay') }}
+              </YTableTd>
+
+              <!-- Просрочка расчётного начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-CalculatedStartTimeDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'calculatedStartTimeDelay'
+                  )
+                }}
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -456,9 +542,18 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { isClientError } from '@pksep/reqi';
+
+type OperationPathDelayField =
+  | 'workStartReadinessDelay'
+  | 'startTimeDelay'
+  | 'calculatedStartTimeDelay';
+
+type OperationWithDelay = ModelOperation &
+  Partial<Record<OperationPathDelayField, number | null>>;
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -512,6 +607,23 @@ const isTableFetchError = computed(
     state.isTechProcessFetchError ||
     state.isUsersFetchError
 );
+
+/**
+ * Возвращает отформатированную просрочку операции.
+ * @param operation - Операция технологического процесса.
+ * @param field - Поле просрочки.
+ * @returns Просрочка в часах/минутах или прочерк.
+ */
+const getOperationDelayTime = (
+  operation: OperationWithDelay,
+  field: OperationPathDelayField
+): string => {
+  // API может не вернуть новую просрочку для старых или неполных данных.
+  const value = operation[field];
+
+  // Нулевые и отрицательные значения тоже отображаем как валидное время.
+  return typeof value === 'number' ? getTimeHoursFromMinutes(value) : '-';
+};
 
 const unmountCloseModal = (): void => {
   state.isShowMarkModal = false;

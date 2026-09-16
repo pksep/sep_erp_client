@@ -43,6 +43,7 @@ export interface IComplectationTableItem
   unit?: string;
   opeartionCount?: number;
   calculatedTimePreapare?: string;
+  productionDelay?: number | null;
   calculatedTimeComplectation?: string;
   calculatedTimeDelivery?: string | Date;
   requiredTime?: string;
@@ -53,6 +54,10 @@ export interface IComplectationTableItem
   demandByStorage: number;
   totalDeficit: number;
   demandByShipment: number;
+}
+
+export interface IComplectationChildProductionDelay {
+  productionDelay?: number | null;
 }
 
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
