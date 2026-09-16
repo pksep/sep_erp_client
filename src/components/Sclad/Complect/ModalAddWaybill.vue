@@ -2842,52 +2842,6 @@ const informationLabel = computed(() => {
 
 const { sortedShipmentsAndWorkings } = useShipmentsForIzd(state);
 
-watch(
-  () => props.open,
-  () => {
-    if (props.open) {
-      initFetch();
-    } else {
-      // Очищаем базовые сущности и связанные заказы после полного закрытия.
-      state.ass = null;
-      state.product = null;
-      state.stockOrders = [];
-      state.shipmentsList = [];
-      state.documents = [];
-      state.initListCbed = [];
-      state.initListDetal = [];
-      state.avaPath = '';
-
-      // Сбрасываем состояние вложенных модальных окон и таблиц спецификации.
-      state.comingModal = false;
-      state.activeShipmentId = null;
-      state.modalDescription = false;
-      state.shipmentKey = null;
-      state.assemblyProps = null;
-      state.metalProps = null;
-      state.cbed = [];
-      state.detal = [];
-      state.material = [];
-      state.materialPok = [];
-
-      // Сбрасываем независимые ошибки перед следующим открытием окна.
-      state.isMainDataFetchError = false;
-      state.isStockOrdersFetchError = false;
-    }
-  }
-);
-
-watch(
-  () => state.myCount,
-  async () => {
-    await nextTick();
-
-    state.miniLoader = true;
-    watchCountsForComplit();
-    state.miniLoader = false;
-  }
-);
-
 const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
   state.isShowAssembleModal = false;
@@ -3933,6 +3887,54 @@ const initFetch = async (isUpdate = false): Promise<void> => {
 const closeModal = () => {
   emits('close');
 };
+
+// Регистрируем watcher после объявления всех вызываемых им обработчиков,
+// чтобы синхронное изменение props.open не попадало в temporal dead zone.
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      initFetch();
+    } else {
+      // Очищаем базовые сущности и связанные заказы после полного закрытия.
+      state.ass = null;
+      state.product = null;
+      state.stockOrders = [];
+      state.shipmentsList = [];
+      state.documents = [];
+      state.initListCbed = [];
+      state.initListDetal = [];
+      state.avaPath = '';
+
+      // Сбрасываем состояние вложенных модальных окон и таблиц спецификации.
+      state.comingModal = false;
+      state.activeShipmentId = null;
+      state.modalDescription = false;
+      state.shipmentKey = null;
+      state.assemblyProps = null;
+      state.metalProps = null;
+      state.cbed = [];
+      state.detal = [];
+      state.material = [];
+      state.materialPok = [];
+
+      // Сбрасываем независимые ошибки перед следующим открытием окна.
+      state.isMainDataFetchError = false;
+      state.isStockOrdersFetchError = false;
+    }
+  }
+);
+
+watch(
+  () => state.myCount,
+  async () => {
+    await nextTick();
+
+    state.miniLoader = true;
+    watchCountsForComplit();
+    state.miniLoader = false;
+  }
+);
 </script>
 
 <style scoped>
