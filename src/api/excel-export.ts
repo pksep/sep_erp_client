@@ -19,9 +19,14 @@ const useExcelExportApi = () => {
   const createExcelExport = async (
     request: CreateExcelExportDtoZodType
   ): Promise<ExcelExportCreated> => {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
     // Сервер сразу отвечает идентификатором, не удерживая HTTP-запрос до готовности файла.
     const response = await serverApi.post('/excel-exports', request, {
-      parsed: true
+      parsed: true,
+      requset: {
+        headers: timeZone ? { 'X-Time-Zone': timeZone } : undefined
+      }
     });
 
     // Reqi описывает любой разобранный ответ объединённым типом, контракт этого маршрута всегда объектный.
