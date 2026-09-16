@@ -46,6 +46,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: 'localhost',
       port: 8080,
+      strictPort: true,
       proxy: {
         '/board-api': {
           target: boardProxyTarget,
