@@ -107,6 +107,7 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-OperationsTable"
+                      manage-manual-start-time
                       :items="stateOperation.tasks"
                       :search-value="stateOperation.searchString"
                       :selected-columns="
@@ -127,6 +128,7 @@
                       "
                       @unmount-change-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="callPaginationOperation"
                       @unmount-search="handleSearchOperation"
                     />
@@ -199,6 +201,7 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
+                      manage-manual-start-time
                       :items="stateAutomatic.tasks"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
@@ -219,6 +222,7 @@
                       "
                       @unmount-change-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="callPaginationAutomatic"
                       @unmount-search="handleSearchAutomatic"
                     />
@@ -364,6 +368,14 @@
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
         />
+
+        <ManualStartTimeModal
+          :is-manual-start-time="manualStartTimeModal.isManualStartTime"
+          :open="manualStartTimeModal.isOpen"
+          :start-time="manualStartTimeModal.startTime"
+          @unmount-close="closeManualStartTimeModal"
+          @unmount-submit="submitManualStartTime"
+        />
       </div>
     </template>
   </BasePage>
@@ -391,6 +403,7 @@ import {
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import useCalendar from '@/extensions/use-calendar';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
@@ -426,6 +439,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionStartTime,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -466,6 +480,12 @@ const decompositionModal = reactive({
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
+});
+const manualStartTimeModal = reactive({
+  isManualStartTime: false,
+  isOpen: false,
+  operationPositionId: null as number | null,
+  startTime: null as Date | string | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -1047,6 +1067,63 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
     reloadOperation(equipmentId),
     reloadCbed(equipmentId)
   ]);
+};
+
+/**
+ * Открывает редактор ручного начала для выбранной automatic-операции.
+ * @param operationPositionId - Id позиции операции.
+ * @param startTime - Текущее начало работ.
+ * @param isManualStartTime - Признак уже сохранённого переопределения.
+ */
+const openManualStartTimeModal = (
+  operationPositionId: number,
+  startTime: Date | string | null,
+  isManualStartTime: boolean
+): void => {
+  // Сохраняем выбранную строку до открытия модального окна.
+  manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.startTime = startTime;
+  manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.isOpen = true;
+};
+
+/** Закрывает редактор и очищает выбранную строку. */
+const closeManualStartTimeModal = (): void => {
+  // Следующее открытие должно начинаться с нового контекста.
+  manualStartTimeModal.isOpen = false;
+  manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.startTime = null;
+  manualStartTimeModal.isManualStartTime = false;
+};
+
+/**
+ * Сохраняет ручное начало либо сбрасывает его и перечитывает секции страницы.
+ * @param time - Новая дата или null для возврата в automatic-очередь.
+ */
+const submitManualStartTime = async (time: Date | null): Promise<void> => {
+  // Без id позиции серверный запрос не формируем.
+  if (!manualStartTimeModal.operationPositionId) return;
+
+  try {
+    // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
+    await fetchSetOperationPositionStartTime({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      time
+    });
+
+    // После изменения строка может перейти между двумя секциями.
+    closeManualStartTimeModal();
+    await reloadTables(Number(route.params.equipmentId));
+  } catch (error) {
+    // Конфликт актуального типа операции показываем в контексте страницы.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестные ошибки остаются на глобальном обработчике приложения.
+    throw error;
+  }
 };
 
 /**

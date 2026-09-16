@@ -184,7 +184,8 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
-                        }
+                        },
+                        ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
                         togglePopover(position.operationPositionId, $event)
@@ -339,7 +340,10 @@
 </template>
 
 <script setup lang="ts">
-import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  ORDERS_LIST_VIEW_POLICY,
+  PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+} from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
@@ -374,7 +378,8 @@ import {
   ProductionOperationType,
   productionTaskByUserTableConfig,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
@@ -408,6 +413,7 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
+  ITableItemPopoverOption,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
 import {
@@ -439,6 +445,7 @@ const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
+  manageManualStartTime: false,
   searchValue: '',
   sortArr: () => [
     tablesEnumConfig.number,
@@ -467,6 +474,39 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
+
+/**
+ * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * @param position - Строка производственного задания.
+ * @returns Дополнительные действия меню строки.
+ */
+const getManualStartTimeOptions = (
+  position: IExecutiveContentItem
+): ITableItemPopoverOption[] => {
+  // Общий компонент на остальных экранах сохраняет прежнее меню.
+  if (!props.manageManualStartTime) return [];
+
+  // Сервер разрешает ручное переопределение только automatic-операциям.
+  if (position.workStartCalcType !== WorkStartCalcType.automatic) return [];
+
+  return [
+    {
+      value: position.isManualStartTime
+        ? 'Изменить или сбросить начало работ'
+        : 'Изменить начало работ',
+      permission: PRODUCTION_TASK_START_TIME_UPDATE_POLICY,
+      function: (): void => {
+        // Страница открывает единый редактор и после сохранения перечитывает обе таблицы.
+        emit(
+          'unmount-edit-start-time',
+          position.operationPositionId,
+          position.startTimeValue || null,
+          Boolean(position.isManualStartTime)
+        );
+      }
+    }
+  ];
+};
 
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),

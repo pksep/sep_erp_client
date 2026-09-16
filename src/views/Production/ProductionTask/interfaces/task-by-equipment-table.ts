@@ -39,6 +39,8 @@ export type TaskByEquipmentPosition = IGetByEquipment & {
   deltaTime?: number;
   equipmentIds?: number[];
   isHasMaterial?: boolean;
+  isManualStartTime?: boolean;
+  isOrderedByStockOrder?: boolean;
   mainOperation?: TaskByEquipmentOperation | null;
   nextOperation?: TaskByEquipmentOperation | null;
   operationPostionsId?: number;
@@ -49,4 +51,5 @@ export type TaskByEquipmentPosition = IGetByEquipment & {
   techProcess?: {
     operations?: ModelOperation[];
   };
+  workStartCalcType?: string;
 };

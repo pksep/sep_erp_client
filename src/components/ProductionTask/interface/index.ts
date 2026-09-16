@@ -85,6 +85,9 @@ export interface IExecutiveTableItem {
   productionTaskId: number;
   operationPosId?: number;
   startTime: string;
+  startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -162,6 +165,7 @@ export interface IExecutiveTableProps
   isTourEnabled?: boolean;
   tourIdPrefix?: string;
   totalInfo?: IExecutiveBodyTotalProps;
+  manageManualStartTime?: boolean;
 }
 
 export interface IExecutiveTableNewProps
@@ -219,6 +223,9 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   workStartReadinessDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
@@ -253,6 +260,7 @@ export interface IExecutiveContentProps<
   isTourEnabled?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
+  manageManualStartTime?: boolean;
 }
 
 export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
@@ -270,6 +278,12 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 
 export interface IExecutiveContentEmit extends ITableEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-edit-start-time',
+    operationPositionId: number,
+    startTime: Date | string | null,
+    isManualStartTime: boolean
+  ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
@@ -321,6 +335,12 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 
 export interface IExecutiveEquipmentEmit extends ITableEmit {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (
+    e: 'unmount-edit-start-time',
+    operationPositionId: number,
+    startTime: Date | string | null,
+    isManualStartTime: boolean
+  ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',

@@ -39,6 +39,8 @@ export type TaskByUserOperation = ModelOperation &
   };
 
 export type TaskByUserPosition = IGetByUser & {
+  isManualStartTime?: boolean;
+  isOrderedByStockOrder?: boolean;
   operationPosId?: number;
   operationPositionId?: number;
   productionOperationPositionId?: number;
@@ -49,4 +51,5 @@ export type TaskByUserPosition = IGetByUser & {
   techProcess?: {
     operations?: ModelOperation[];
   };
+  workStartCalcType?: string;
 };

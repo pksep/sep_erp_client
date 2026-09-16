@@ -99,6 +99,7 @@
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
                       :is-tour-enabled="false"
+                      manage-manual-start-time
                       :positions="operationTable.state.positions"
                       :search-value="operationTable.state.searchString"
                       :selected-columns="
@@ -119,6 +120,7 @@
                       "
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="operationTable.callPagination"
                       @unmount-search="operationTable.handleSearch"
                     />
@@ -193,6 +195,7 @@
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
                       :positions="automaticTable.state.positions"
+                      manage-manual-start-time
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -212,6 +215,7 @@
                       "
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="automaticTable.callPagination"
                       @unmount-search="automaticTable.handleSearch"
                     />
@@ -269,6 +273,14 @@
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
         />
+
+        <ManualStartTimeModal
+          :is-manual-start-time="manualStartTimeModal.isManualStartTime"
+          :open="manualStartTimeModal.isOpen"
+          :start-time="manualStartTimeModal.startTime"
+          @unmount-close="closeManualStartTimeModal"
+          @unmount-submit="submitManualStartTime"
+        />
       </div>
     </template>
   </BasePage>
@@ -290,6 +302,7 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
   productionTaskByUserTableConfig,
   ReorderProductionTasksDtoZodType,
@@ -333,6 +346,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionStartTime,
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -367,6 +381,12 @@ const decompositionModal = reactive({
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
+});
+const manualStartTimeModal = reactive({
+  isManualStartTime: false,
+  isOpen: false,
+  operationPositionId: null as number | null,
+  startTime: null as Date | string | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -878,6 +898,63 @@ const reloadTables = async (userId: number): Promise<void> => {
     automaticTable.reload(userId),
     operationTable.reload(userId)
   ]);
+};
+
+/**
+ * Открывает редактор ручного начала для выбранной automatic-операции.
+ * @param operationPositionId - Id позиции операции.
+ * @param startTime - Текущее начало работ.
+ * @param isManualStartTime - Признак уже сохранённого переопределения.
+ */
+const openManualStartTimeModal = (
+  operationPositionId: number,
+  startTime: Date | string | null,
+  isManualStartTime: boolean
+): void => {
+  // Сохраняем контекст строки до открытия модального окна.
+  manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.startTime = startTime;
+  manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.isOpen = true;
+};
+
+/** Закрывает редактор и очищает контекст строки. */
+const closeManualStartTimeModal = (): void => {
+  // Следующее открытие не должно использовать данные предыдущей операции.
+  manualStartTimeModal.isOpen = false;
+  manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.startTime = null;
+  manualStartTimeModal.isManualStartTime = false;
+};
+
+/**
+ * Сохраняет ручное начало либо сбрасывает его и перечитывает обе секции.
+ * @param time - Новая дата или null для возврата в automatic-очередь.
+ */
+const submitManualStartTime = async (time: Date | null): Promise<void> => {
+  // Без выбранной позиции запрос нельзя связать со строкой.
+  if (!manualStartTimeModal.operationPositionId) return;
+
+  try {
+    // Сервер сохраняет дату и завершает пересчёт очереди в одной транзакции.
+    await fetchSetOperationPositionStartTime({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      time
+    });
+
+    // После успеха строка может сменить секцию, поэтому перечитываем обе.
+    closeManualStartTimeModal();
+    await reloadTables(Number(route.params.userId));
+  } catch (error) {
+    // Ошибку валидации или конфликт типа операции показываем пользователю.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  }
 };
 
 /**

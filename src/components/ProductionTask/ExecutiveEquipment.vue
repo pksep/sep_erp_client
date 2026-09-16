@@ -180,7 +180,8 @@
                         function: () => {
                           openModalPTByParents(item);
                         }
-                      }
+                      },
+                      ...getManualStartTimeOptions(item)
                     ]"
                     @click.stop="
                       togglePopover(`${item.id}-${item.productionTaskId}`)
@@ -342,7 +343,10 @@
 </template>
 
 <script setup lang="ts">
-import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  ORDERS_LIST_VIEW_POLICY,
+  PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+} from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
@@ -379,7 +383,8 @@ import {
   ProductionOperationType,
   productionTaskByEquipmentTableConfig,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -415,6 +420,7 @@ import {
 } from '@pksep/yui';
 import {
   ITableHeaderRenderData,
+  ITableItemPopoverOption,
   ITableSortItem
 } from '@/UI/interfaces/interfaces';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
@@ -479,9 +485,43 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
   isTourEnabled: true,
   searchValue: '',
   dataTestid: 'ExecutiveTable',
+  manageManualStartTime: false,
   sortArr: () => productionTaskByEquipmentTableConfig,
   tourIdPrefix: 'ExecutiveTable'
 });
+
+/**
+ * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * @param item - Строка производственного задания.
+ * @returns Дополнительные действия меню строки.
+ */
+const getManualStartTimeOptions = (
+  item: IExecutiveTableItem
+): ITableItemPopoverOption[] => {
+  // На остальных экранах общий компонент сохраняет прежнее меню.
+  if (!props.manageManualStartTime || !item.operationPosId) return [];
+
+  // Ручная дата допустима только для automatic-типа операции.
+  if (item.workStartCalcType !== WorkStartCalcType.automatic) return [];
+
+  return [
+    {
+      value: item.isManualStartTime
+        ? 'Изменить или сбросить начало работ'
+        : 'Изменить начало работ',
+      permission: PRODUCTION_TASK_START_TIME_UPDATE_POLICY,
+      function: (): void => {
+        // Родительская страница управляет модалкой и полной перезагрузкой секций.
+        emit(
+          'unmount-edit-start-time',
+          item.operationPosId,
+          item.startTimeValue || null,
+          Boolean(item.isManualStartTime)
+        );
+      }
+    }
+  ];
+};
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 

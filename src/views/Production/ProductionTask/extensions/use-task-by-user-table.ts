@@ -244,6 +244,9 @@ const getProductionTaskProps = (
     startTime: position.startTime
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
+    startTimeValue: position.startTime,
+    isManualStartTime: position.isManualStartTime,
+    workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),
     workStartReadinessDelay:
