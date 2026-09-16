@@ -316,6 +316,8 @@ export interface ITablePTByEntityTask {
   id: number;
   calculateStartTime: string | undefined | null;
   startTime: string;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   dateExecution: string;
   equipmentId: number | null;
   userId: number | null;

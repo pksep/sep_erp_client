@@ -235,7 +235,7 @@ onMounted(() => {
 }
 .archive-table__data-items {
   display: flex;
-  background-color: var(--white);
+  background-color: var(--table-surface);
   margin-bottom: 10px;
   border-radius: 5px;
   padding: 10px 15px;
