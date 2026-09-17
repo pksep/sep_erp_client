@@ -10,6 +10,8 @@ type TRelativesProductionTasksWithOperation = RelativesProductionTasksType & {
   operationId?: number | null;
   productionEntityId?: number | null;
   productionEntityType?: StockOrderType | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
 };
 
 const setTaskOperationContext = (
@@ -34,6 +36,8 @@ const usePTByEntity = () => {
         taskMap.set(task.productionTaskId, {
           id: task.productionTaskId,
           startTime: task.startTime?.toString(),
+          startTimeDelay: task.startTimeDelay ?? null,
+          calculatedStartTimeDelay: task.calculatedStartTimeDelay ?? null,
           dateExecution: task.dueData?.toString(),
           equipmentId: task.equipmentId,
           userId: task.userId,
@@ -42,7 +46,7 @@ const usePTByEntity = () => {
           productionEntityType: task.productionEntityType || null,
           items: [],
           type: task.relativeType as IzdType,
-          calculateStartTime: task.calculateStartTime
+          calculateStartTime: task.calculateStartTime?.toString()
         });
       } else {
         isExist = true;

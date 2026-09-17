@@ -39,6 +39,34 @@
         </YTableTh>
 
         <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_start-time-delay"
+          :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay`"
+        >
+          <YTooltip
+            class="table-pt-by-entity__tooltip"
+            hint="Просрочка начала работ, ч"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay-Tooltip`"
+          >
+            Просрочка начала работ, ч
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_calculated-start-time-delay"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"
+        >
+          <YTooltip
+            class="table-pt-by-entity__tooltip"
+            hint="Просрочка расчётного начала работ, ч"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay-Tooltip`"
+          >
+            Просрочка расчётного начала работ, ч
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_execution-date"
           :data-testid="`${dataTestid}-HeadRow-ThExecutionDate`"
         >
@@ -132,6 +160,26 @@
             @click="handleClickOnStartTime(task)"
           >
             {{ getLocalDateAndTime(task.startTime, true) }}
+          </YTableTd>
+
+          <!-- Просрочка начала работ -->
+          <YTableTd
+            v-number-colored
+            class="table-pt-by-entity__td center"
+            :data-testid="`${dataTestid}-Row${task.id}-StartTimeDelay`"
+            :rowspan="task.items.length + 1 || 2"
+          >
+            {{ getDelayTime(task.startTimeDelay) }}
+          </YTableTd>
+
+          <!-- Просрочка расчётного начала работ -->
+          <YTableTd
+            v-number-colored
+            class="table-pt-by-entity__td center"
+            :data-testid="`${dataTestid}-Row${task.id}-CalculatedStartTimeDelay`"
+            :rowspan="task.items.length + 1 || 2"
+          >
+            {{ getDelayTime(task.calculatedStartTimeDelay) }}
           </YTableTd>
 
           <!-- Дата выполнения -->
@@ -258,6 +306,7 @@ import {
 } from '@/components/ProductionTask/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { IzdType, openInNewTab } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
@@ -331,6 +380,16 @@ const handleClickOnCalculateStartTime = (task: ITablePTByEntityTask): void => {
   emit('open-operation-by-pt', task);
 };
 
+/**
+ * Возвращает просрочку в часах для отображения в таблице.
+ * @param delay Просрочка в минутах.
+ * @returns Просрочка в часах или прочерк при отсутствии значения.
+ */
+const getDelayTime = (delay?: number | null): string => {
+  // Ноль является валидным значением просрочки, поэтому проверяем тип.
+  return typeof delay === 'number' ? getTimeHoursFromMinutes(delay) : '-';
+};
+
 const handleClickOnStartTime = (item: ITablePTByEntityTask): void => {
   let route: RouteLocationResolved;
   if (item.type === IzdType.detal) {
@@ -361,6 +420,18 @@ th.table-pt-by-entity__th {
   hyphens: auto;
   height: 66px;
 }
+
+.table-pt-by-entity .table-pt-by-entity__tooltip {
+  display: -webkit-box;
+  max-width: 100%;
+  width: initial;
+  hyphens: auto;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
 .table-pt-by-entity__th_number {
   width: 40px;
 }
@@ -374,6 +445,8 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__th_start-time,
+.table-pt-by-entity__th_start-time-delay,
+.table-pt-by-entity__th_calculated-start-time-delay,
 .table-pt-by-entity__th_calculated-start-time {
   width: 90px;
 }

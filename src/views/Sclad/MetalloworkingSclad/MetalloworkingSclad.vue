@@ -142,9 +142,7 @@
               disabled-reason="Дождитесь загрузки заказов склада"
               side-panel-target=".metalloworking-sclad__table-wrapper"
               side-panel
-              :column-definitions="
-                MetalloworkingStockOrderExcelExportColumnDefinitions
-              "
+              :column-definitions="metalloworkingScladExcelColumnDefinitions"
               :create-request="createExcelExportRequest"
               :disabled="stateMetalloworkinTable.loader"
               @selection-change="handleExcelColumnSelection"
@@ -298,6 +296,19 @@ const { setQueries } = useFilters();
 const selectedExcelColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
   new Set()
 );
+const removedMetalloworkingScladColumn = 'complectataionReadiness';
+
+/**
+ * Возвращает определения Excel-колонок, которые остались в складской таблице.
+ */
+const metalloworkingScladExcelColumnDefinitions = computed(() => {
+  // Удалённая из таблицы колонка не должна попадать в выбор столбцов и экспорт.
+  const { [removedMetalloworkingScladColumn]: removedColumn, ...definitions } =
+    MetalloworkingStockOrderExcelExportColumnDefinitions;
+  void removedColumn;
+
+  return definitions;
+});
 
 const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
@@ -349,6 +360,7 @@ const createExcelExportRequest = (
 });
 
 const handleExcelColumnSelection = (columns: Set<string>): void => {
+  columns.delete(removedMetalloworkingScladColumn);
   selectedExcelColumns.value = columns as Set<
     keyof IMetalloworkingScladTableItem
   >;

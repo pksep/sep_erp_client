@@ -169,6 +169,10 @@ const useComplectMetalloworkingTable = (
       {
         sortField: ProductionPlanSortField.calculatedStartTimeDelay,
         sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.productionDelay,
+        sortDesc: undefined
       }
     ],
     selectedColumns: new Set()
@@ -373,7 +377,7 @@ const useComplectMetalloworkingTable = (
       orderedByProduction: item.orderedByProduction,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
-      childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
+      productionDelay: item.productionDelay ?? null,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
