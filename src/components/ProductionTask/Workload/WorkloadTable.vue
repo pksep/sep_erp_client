@@ -228,20 +228,9 @@
                   </template>
                   <template v-else> - </template>
                 </span>
-                <span
-                  class="workload-table__hours"
-                  :class="{
-                    'workload-table__hours_full':
-                      executer.daysMap[date]?.startWorkloadMinutes === 480
-                  }"
-                  title="Загрузка по дате начала, ч"
-                >
-                  {{
-                    formatWorkloadHours(
-                      executer.daysMap[date]?.startWorkloadMinutes
-                    )
-                  }}
-                </span>
+                <WorkloadHoursBadge
+                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                />
               </span>
             </YTableTd>
           </YTableRow>
@@ -264,6 +253,7 @@ import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-polici
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 
 defineOptions({
   name: 'WorkloadTable'
@@ -277,16 +267,6 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   isFetchError: false
 });
 const emit = defineEmits<IWorkloadTableEmit>();
-
-/** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
-const formatWorkloadHours = (minutes = 0): string => {
-  // Округляем общую сумму до минуты до выделения часов, учитывая перенос часа.
-  const totalMinutes = Math.round(minutes);
-  const hours = Math.floor(totalMinutes / 60);
-  const remainingMinutes = String(totalMinutes % 60).padStart(2, '0');
-
-  return `${hours}:${remainingMinutes} ч`;
-};
 
 /**
  * Передает запрос повторной загрузки владельцу данных таблицы загрузки.
@@ -400,25 +380,6 @@ const handleClickOnExecuter = (id: number): void => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-}
-
-.workload-table__hours {
-  display: inline-block;
-  padding: 5px;
-  border-radius: 5px;
-  background-color: var(--surface-main-modal);
-  color: var(--tag-redLight-text);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.workload-table__hours_full {
-  color: var(--status-success);
-}
-
-:is([data-theme='dark'], .theme-dark)
-  .workload-table__hours:not(.workload-table__hours_full) {
-  color: var(--status-error);
 }
 
 th.workload-table__th {

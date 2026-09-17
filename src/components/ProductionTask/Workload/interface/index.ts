@@ -45,5 +45,10 @@ export interface IWorkloadTableEmit {
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   executers: IWorkloadExecuter[];
+  showStartWorkload?: boolean;
   type: StockOrderType;
+}
+
+export interface IWorkloadHoursBadgeProps {
+  minutes?: number;
 }

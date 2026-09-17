@@ -15,7 +15,7 @@ async function main() {
     await page.route('**/erp463-workload-check', route =>
       route.fulfill({
         contentType: 'text/html',
-        body: '<html><body><div id="app"><div id="check"></div></div></body></html>'
+        body: '<html><body><div id="app"><div id="check"></div><div id="detail-check"></div></div></body></html>'
       })
     );
     await page.route('**/dev-erp-api/**', route => {
@@ -28,6 +28,10 @@ async function main() {
     await page.evaluate(async () => {
       const tablePath =
         '/src/components/ProductionTask/Workload/WorkloadTable.vue';
+      const detailTablePath =
+        '/src/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+      const detailMapperPath =
+        '/src/components/ProductionTask/Workload/extension/use-workload-executer-table.ts';
       const source =
         (await (await fetch('/src/main.ts')).text()) +
         (await (await fetch(tablePath)).text());
@@ -44,6 +48,8 @@ async function main() {
       );
       const { default: yui } = await import(dep('@pksep_yui'));
       const { default: Table } = await import(tablePath);
+      const { default: DetailTable } = await import(detailTablePath);
+      const { getWorkloadExecuters } = await import(detailMapperPath);
       const { default: i18n } = await import('/src/langs/config.js');
       const { default: permissionDisabled } = await import(
         '/src/utils/directives/v-permission-disabled.ts'
@@ -85,6 +91,49 @@ async function main() {
           }))
         }
       ];
+      const workloadResponse = [
+        {
+          responsibleInfo: {
+            id: 1,
+            login: 'Контрольный ресурс ERP-463'
+          },
+          deltaByDate: items[0].days.map(day => ({
+            workDate: day.workDate,
+            delta: day.deltaTime
+          })),
+          operationWorkload: [
+            {
+              operationName: 'Контрольная операция',
+              typeOperationId: 1,
+              debt: true,
+              positionsByDate: items[0].days.map(day => ({
+                workDate: day.workDate,
+                positions: {
+                  startWorkloadMinutes: day.startWorkloadMinutes,
+                  deltaTime: day.deltaTime,
+                  normHours: day.normHours,
+                  datesToCheck: []
+                }
+              }))
+            },
+            {
+              operationName: 'Дополнительная операция',
+              typeOperationId: 2,
+              debt: false,
+              positionsByDate: items[0].days.map((day, index) => ({
+                workDate: day.workDate,
+                positions: {
+                  startWorkloadMinutes: index === 0 ? 5 : 0,
+                  deltaTime: 0,
+                  normHours: 0,
+                  datesToCheck: []
+                }
+              }))
+            }
+          ]
+        }
+      ];
+      const detailItems = getWorkloadExecuters(workloadResponse);
 
       /** Переключает существующий компонент между режимами. @returns {Promise<void>} */
       window.setWorkloadMode = async mode => {
@@ -100,6 +149,21 @@ async function main() {
         .use(yui)
         .directive('permissionDisabled', permissionDisabled)
         .mount('#check');
+      createApp({
+        render: () =>
+          h(DetailTable, {
+            dataTestid: 'DetailWorkload',
+            executers: detailItems,
+            showStartWorkload: true,
+            type: type.value
+          })
+      })
+        .use(createPinia())
+        .use(router)
+        .use(i18n)
+        .use(yui)
+        .directive('permissionDisabled', permissionDisabled)
+        .mount('#detail-check');
     });
 
     const expectedHours = [
@@ -123,14 +187,14 @@ async function main() {
       }, theme);
       for (const mode of ['metall', 'ass']) {
         await page.evaluate(mode => window.setWorkloadMode(mode), mode);
-        const cells = page.locator('[data-testid*="TableRowExecuter-"]');
+        const cells = page.locator('#check [data-testid*="TableRowExecuter-"]');
         assert.deepEqual(
-          (await cells.locator('.workload-table__hours').allTextContents()).map(
+          (await cells.locator('.workload-hours-badge').allTextContents()).map(
             text => text.trim()
           ),
           expectedHours
         );
-        assert.equal(await cells.locator('.workload-table__hours').count(), 12);
+        assert.equal(await cells.locator('.workload-hours-badge').count(), 12);
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
           12
@@ -158,7 +222,7 @@ async function main() {
         const appearance = await cells.evaluateAll(elements =>
           elements.map(element => {
             const timing = element.querySelector('.workload-table__timing');
-            const badge = element.querySelector('.workload-table__hours');
+            const badge = element.querySelector('.workload-hours-badge');
             const style = getComputedStyle(badge);
             return {
               background: style.backgroundColor,
@@ -226,6 +290,65 @@ async function main() {
         );
         assert.ok(
           await page
+            .locator('#check')
+            .getByText(mode === 'metall' ? 'Оборудование' : 'Исполнитель', {
+              exact: true
+            })
+            .isVisible()
+        );
+        const detailCells = page.locator(
+          '#detail-check [data-testid$="-Date"]'
+        );
+        assert.deepEqual(
+          (
+            await detailCells.locator('.workload-hours-badge').allTextContents()
+          ).map(text => text.trim()),
+          ['3:35 ч', ...expectedHours.slice(1)]
+        );
+        assert.equal(
+          await detailCells.locator('.workload-executer-table__timing').count(),
+          12
+        );
+        const detailAppearance = await detailCells.evaluateAll(elements =>
+          elements.map(element => {
+            const timing = element.querySelector(
+              '.workload-executer-table__timing'
+            );
+            const badge = element.querySelector('.workload-hours-badge');
+            const wrapper = element.querySelector(
+              '.workload-executer-table__day-values'
+            );
+            return {
+              leftInset:
+                wrapper.getBoundingClientRect().left -
+                element.getBoundingClientRect().left,
+              rightInset:
+                element.getBoundingClientRect().right -
+                wrapper.getBoundingClientRect().right,
+              gap:
+                badge.getBoundingClientRect().left -
+                timing.getBoundingClientRect().right
+            };
+          })
+        );
+
+        for (const cell of detailAppearance) {
+          assert.ok(
+            cell.leftInset >= 0,
+            `Detailed timing overflows its cell by ${-cell.leftInset}px`
+          );
+          assert.ok(
+            cell.rightInset >= 0,
+            `Detailed workload overflows its cell by ${-cell.rightInset}px`
+          );
+          assert.ok(
+            Math.abs(cell.gap - 10) < 0.1,
+            `Expected 10px detailed gap, received ${cell.gap}`
+          );
+        }
+        assert.ok(
+          await page
+            .locator('#detail-check')
             .getByText(mode === 'metall' ? 'Оборудование' : 'Исполнитель', {
               exact: true
             })
@@ -245,7 +368,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: 48 cells in both modes and themes display hours:minutes with ч suffix, including 3:59, 0:10, rounded minutes and durations over 24 hours; original values and badge styles preserved; only 480 minutes is green; no API requests or page errors.'
+      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; original values and badge styles are preserved; only 480 minutes is green; no API requests or page errors.'
     );
   } finally {
     await browser.close();

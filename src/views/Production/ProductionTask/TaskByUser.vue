@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-user__workload-table"
                 data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.ass"
               />

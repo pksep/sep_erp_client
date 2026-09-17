@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-equipment__workload-table"
                 data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.metall"
               />
