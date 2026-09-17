@@ -982,6 +982,7 @@ span.movement-object__table__td-consumption {
 .movement-object__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .movement-object__table-section:has(

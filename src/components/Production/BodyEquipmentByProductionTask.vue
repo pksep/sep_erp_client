@@ -238,6 +238,7 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 .body-equipment-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

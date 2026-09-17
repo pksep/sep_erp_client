@@ -1622,6 +1622,11 @@ onUnmounted(() => {
   flex-wrap: wrap;
 }
 
+.modal-one-product-task__buttons {
+  display: flex;
+  gap: 10px;
+}
+
 .modal-one-product-task__card {
   height: 75px;
   text-align: center;

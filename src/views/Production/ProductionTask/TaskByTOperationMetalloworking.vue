@@ -1230,6 +1230,7 @@ onMounted(async () => {
 .task-by-operation__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

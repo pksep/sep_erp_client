@@ -216,6 +216,7 @@ const closeModal = () => {
   .shipment-short-information__buttons {
     display: flex;
     justify-content: flex-end;
+    gap: 10px;
   }
 }
 

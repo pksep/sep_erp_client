@@ -1337,6 +1337,7 @@ onUnmounted(() => {
 .action-buttons {
   display: flex;
   justify-content: end;
+  gap: 10px;
   margin-top: 15px;
 }
 

@@ -206,35 +206,37 @@
             @select="shipments => (state.selectedShipments = shipments)"
             @unmount-refresh="loadChildren"
           />
-          <YButton
-            v-if="props.shipmentSclad"
-            class="no-print print-button"
-            size="small"
-            type="outline"
-            :data-testid="`${props.dataTestid}-HandlePrint`"
-            @click="printShipments"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-            Печать
-          </YButton>
+          <div class="shipment-full-info__export-actions no-print">
+            <YButton
+              v-if="props.shipmentSclad"
+              class="print-button"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HandlePrint`"
+              @click="printShipments"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Печать
+            </YButton>
 
-          <TableExcelExportControl
-            disabled-reason="Сначала загрузите позиции заказа"
-            right-modal
-            :column-definitions="ShipmentExcelExportColumnDefinitions"
-            :create-request="createOrderExcelRequest"
-            :data-testid="`${props.dataTestid}-OrderExcelExport`"
-            :disabled="
-              state.loader ||
-              state.isMainFetchError ||
-              state.isChildrenFetchError ||
-              !orderTable ||
-              orderTable.isExcelExportDisabled
-            "
-            @selection-change="selectedOrderColumns = $event"
-          />
+            <TableExcelExportControl
+              disabled-reason="Сначала загрузите позиции заказа"
+              right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
+              :create-request="createOrderExcelRequest"
+              :data-testid="`${props.dataTestid}-OrderExcelExport`"
+              :disabled="
+                state.loader ||
+                state.isMainFetchError ||
+                state.isChildrenFetchError ||
+                !orderTable ||
+                orderTable.isExcelExportDisabled
+              "
+              @selection-change="selectedOrderColumns = $event"
+            />
+          </div>
         </div>
       </div>
 
@@ -278,35 +280,37 @@
             :shipments="state.addedShipments"
             @delete="handleDeleteShipment"
           />
-          <YButton
-            v-if="props.shipmentSclad"
-            class="no-print print-button"
-            size="small"
-            type="outline"
-            :data-testid="`${props.dataTestid}-HandlePrintSelected`"
-            :disabled="!state.addedShipments.length"
-            @click="printSelectedShipments"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-            Печать с выбранными
-          </YButton>
+          <div class="shipment-full-info__export-actions no-print">
+            <YButton
+              v-if="props.shipmentSclad"
+              class="print-button"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HandlePrintSelected`"
+              :disabled="!state.addedShipments.length"
+              @click="printSelectedShipments"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Печать с выбранными
+            </YButton>
 
-          <TableExcelExportControl
-            disabled-reason="Сначала загрузите выбранные позиции"
-            right-modal
-            :column-definitions="ShipmentExcelExportColumnDefinitions"
-            :create-request="createSelectedExcelRequest"
-            :data-testid="`${props.dataTestid}-SelectedExcelExport`"
-            :disabled="
-              state.loader ||
-              state.isMainFetchError ||
-              !selectedTable ||
-              selectedTable.isExcelExportDisabled
-            "
-            @selection-change="selectedShipmentColumns = $event"
-          />
+            <TableExcelExportControl
+              disabled-reason="Сначала загрузите выбранные позиции"
+              right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
+              :create-request="createSelectedExcelRequest"
+              :data-testid="`${props.dataTestid}-SelectedExcelExport`"
+              :disabled="
+                state.loader ||
+                state.isMainFetchError ||
+                !selectedTable ||
+                selectedTable.isExcelExportDisabled
+              "
+              @selection-change="selectedShipmentColumns = $event"
+            />
+          </div>
         </div>
       </div>
 
@@ -976,6 +980,13 @@ watch(
   margin-inline: 30px;
   border-radius: 10px;
   z-index: 9;
+}
+
+.shipment-full-info__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .description-section__textearea {

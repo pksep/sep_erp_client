@@ -205,6 +205,7 @@ onUnmounted(() => {
 .order-complect__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-complect__content:has(

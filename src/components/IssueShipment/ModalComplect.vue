@@ -300,4 +300,8 @@ textarea {
   height: 130px;
   width: 99%;
 }
+
+.btn-control {
+  gap: 10px;
+}
 </style>

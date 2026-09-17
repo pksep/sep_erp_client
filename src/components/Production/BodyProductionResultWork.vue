@@ -182,6 +182,7 @@ const state = reactive<{
 .body-production-result-work__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

@@ -314,6 +314,7 @@ onUnmounted(() => {
 .order-to-way__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-to-way__content:has(

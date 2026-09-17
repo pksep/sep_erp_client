@@ -524,6 +524,38 @@ async function main() {
           [],
           id + ' component errors'
         );
+        const actionGaps = await scope
+          .locator('.table-excel-export-control')
+          .evaluateAll(elements =>
+            elements.map(element => {
+              const previousAction = element.previousElementSibling;
+              if (!previousAction) return null;
+
+              const previousBox = previousAction.getBoundingClientRect();
+              const exportBox = element.getBoundingClientRect();
+
+              return exportBox.left - previousBox.right;
+            })
+          );
+        assert(
+          actionGaps.length > 0 &&
+            actionGaps.every(
+              actionGap => actionGap !== null && Math.abs(actionGap - 10) <= 1
+            ),
+          `${id}: print and Excel actions use the standard 10 px gap, got ${actionGaps.join(', ')}`
+        );
+        console.log('PASS', id, 'print and Excel actions use a 10 px gap');
+        if (process.env.EXCEL_EXPORT_SPACING_ONLY) {
+          if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR)
+            await page.screenshot({
+              path: require('node:path').join(
+                process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
+                `${id}-${page.viewportSize().width}-action-spacing.png`
+              ),
+              fullPage: !bodyIds[id]
+            });
+          continue;
+        }
         if (id.startsWith('TaskBy') && !process.env.EXCEL_EXPORT_EMPTY_TASKS) {
           assert(
             (await scope
