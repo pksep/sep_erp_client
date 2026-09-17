@@ -723,11 +723,11 @@
                       :data-testid="`Assembly-TableBody-TdCalculatedStartTimeDelay`"
                     >
                       {{
-                        typeof assemble.calculatedStartTimeDelay !== 'number'
-                          ? '-'
-                          : getTimeHoursFromMinutes(
+                        typeof assemble.calculatedStartTimeDelay === 'number'
+                          ? getTimeHoursFromMinutes(
                               assemble.calculatedStartTimeDelay
                             )
+                          : '-'
                       }}
                     </YTableTd>
 
