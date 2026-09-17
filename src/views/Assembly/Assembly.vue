@@ -826,6 +826,26 @@
                       {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
                     </YTableTd>
 
+                    <!-- Просрочка расчётного начала работ, ч -->
+                    <YTableTd
+                      v-number-colored.isPositive
+                      class="center"
+                      :class="{
+                        'no-print': !state.checkColumns.has(
+                          'calculatedStartTimeDelay'
+                        )
+                      }"
+                      :data-testid="`Assembly-TableBody-TdCalculatedStartTimeDelay`"
+                    >
+                      {{
+                        typeof assemble.calculatedStartTimeDelay === 'number'
+                          ? getTimeHoursFromMinutes(
+                              assemble.calculatedStartTimeDelay
+                            )
+                          : '-'
+                      }}
+                    </YTableTd>
+
                     <YTableTd
                       v-if="assemble.orderDemand !== undefined"
                       id="th8"
