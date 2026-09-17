@@ -261,6 +261,7 @@
           :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.metaloworkingId"
           :open="state.showOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-close="unmountCloseModal"
           @unmount-mark-ban="unmountBanMark"
@@ -2043,6 +2044,8 @@ const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
 
   // В модалку маршрута передается id позиции металлообработки.
   state.metaloworkingId = entity.metalloworkingDetalId;
+  // ПЗ строки определяет основную операцию и подсветку в остальных операциях.
+  state.selectProductionTaskId = entity.productionTaskId;
   state.showOperationPathModal = true;
 };
 

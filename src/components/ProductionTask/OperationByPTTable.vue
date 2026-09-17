@@ -361,18 +361,12 @@
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
-            :class="[
+            :class="
               getStartTimeClass(
                 operation.startTime,
                 operation.firstPlanReadyDate
-              ),
-              {
-                'operation-by-pt-table__td_with-time-icon': getStartTimeClass(
-                  operation.startTime,
-                  operation.firstPlanReadyDate
-                )
-              }
-            ]"
+              )
+            "
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
             {{
@@ -452,12 +446,7 @@
             :class="[
               getAlertDateClass(operation.plannedTime, operation.requiredTime),
               {
-                color_red: !operation.mainTime,
-                'operation-by-pt-table__td_with-time-icon':
-                  getAlertDateClass(
-                    operation.plannedTime,
-                    operation.requiredTime
-                  ) || !operation.mainTime
+                color_red: !operation.mainTime
               }
             ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-PlanTime`"
@@ -1205,9 +1194,5 @@ th.operation-by-pt-table__th {
   position: absolute;
   left: 5px;
   bottom: 2px;
-}
-
-.operation-by-pt-table__td_with-time-icon {
-  padding-bottom: 22px;
 }
 </style>

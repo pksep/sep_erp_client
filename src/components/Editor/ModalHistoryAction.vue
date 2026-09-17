@@ -719,6 +719,15 @@ watch(
 </script>
 
 <style scoped>
+.modal-history-action {
+  width: min(760px, 100vw);
+  max-width: 100vw;
+}
+
+.modal-history-action :deep(.modal-yui-kit__modal-content) {
+  max-width: 100%;
+}
+
 .modal-history-action__information-title {
   color: var(--text-brand);
 }
