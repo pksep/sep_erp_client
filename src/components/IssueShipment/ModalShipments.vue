@@ -9,7 +9,11 @@
     @unmount-close="handleCloseModal"
     @unmount-refresh="loadData"
   >
-    <div v-if="state.getOneShipments" class="modal-shipments-component">
+    <div
+      v-if="state.getOneShipments"
+      id="print-content"
+      class="modal-shipments-component"
+    >
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
@@ -202,6 +206,20 @@
             @select="shipments => (state.selectedShipments = shipments)"
             @unmount-refresh="loadChildren"
           />
+          <YButton
+            v-if="props.shipmentSclad"
+            class="no-print print-button"
+            size="small"
+            type="outline"
+            :data-testid="`${props.dataTestid}-HandlePrint`"
+            @click="printShipments"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+            Печать
+          </YButton>
+
           <TableExcelExportControl
             disabled-reason="Сначала загрузите позиции заказа"
             right-modal
@@ -236,6 +254,7 @@
 
       <div
         v-if="state.addedShipments.length"
+        id="selected-print-content"
         class="table-section selected"
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
@@ -259,6 +278,21 @@
             :shipments="state.addedShipments"
             @delete="handleDeleteShipment"
           />
+          <YButton
+            v-if="props.shipmentSclad"
+            class="no-print print-button"
+            size="small"
+            type="outline"
+            :data-testid="`${props.dataTestid}-HandlePrintSelected`"
+            :disabled="!state.addedShipments.length"
+            @click="printSelectedShipments"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+            Печать с выбранными
+          </YButton>
+
           <TableExcelExportControl
             disabled-reason="Сначала загрузите выбранные позиции"
             right-modal
@@ -347,6 +381,7 @@ import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import print from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentExcelExportColumnDefinitions,
@@ -654,6 +689,54 @@ const createSelectedExcelRequest = (
   if (!selectedTable.value)
     throw new Error('Выбранные позиции ещё не загружены');
   return selectedTable.value.createExcelExportRequest(columns);
+};
+
+/**
+ * Печатает прежнее представление остальных позиций заказа.
+ */
+const printShipments = (): void => {
+  print({
+    printable: 'print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Остальные позиции по заказу',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
+
+/**
+ * Печатает прежнее представление выбранных позиций отгрузки.
+ */
+const printSelectedShipments = (): void => {
+  print({
+    printable: 'selected-print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Выбранные на отгрузку',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
 };
 
 /**

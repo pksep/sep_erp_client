@@ -77,6 +77,19 @@
           Редактировать
         </YButton>
 
+        <YButton
+          data-testid="IssueShipment-ActionsButtons-Print"
+          data-tour-id="IssueShipment-Buttons-Print"
+          size="small"
+          type="primary"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon name="printer" :height="16" :width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           data-testid="IssueShipment-ExcelExport"
           data-tour-id="IssueShipment-Buttons-ExcelExport"
@@ -150,6 +163,7 @@ import {
   type CreateShipmentExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import print from 'print-js';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -211,6 +225,35 @@ const createExcelExportRequest = (
   columns: string[]
 ): CreateShipmentExcelExport => {
   return shipmentTableBlockRef.value.createShipmentExcelExportRequest(columns);
+};
+
+/**
+ * Печатает прежнее представление задач на отгрузку.
+ */
+const printPage = (): void => {
+  print({
+    printable: 'issue-shipment',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Задачи на отгрузку',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+
+        .static {
+          position: static !important;
+        }
+      }
+    `
+  });
 };
 
 /**

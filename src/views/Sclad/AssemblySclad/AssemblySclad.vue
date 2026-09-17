@@ -1135,6 +1135,26 @@
             :data-testid="`${'AssemblySclad'}-ButtonControl`"
           >
             <YTooltip
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="state.choosePrintMode"
+            >
+              <YButton
+                class="assembly__button"
+                data-tour-id="Assembly-ColumnButton"
+                size="small"
+                :data-testid="`${'AssemblySclad'}-Button-PrintColumns`"
+                :disabled="state.choosePrintMode || state.choosePrint"
+                @click="openChoosePrint"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="printer" width="16" />
+                </template>
+                Столбцы для печати
+              </YButton>
+            </YTooltip>
+
+            <YTooltip
               position="top-center"
               :hint="excelButtonDisabledReason"
               :is-can-show="Boolean(excelButtonDisabledReason)"
@@ -1144,7 +1164,9 @@
                 data-tour-id="Assembly-ExcelExportButton"
                 size="small"
                 :data-testid="`${'AssemblySclad'}-Button-ExportToExcel`"
-                :disabled="state.choosePrint || isExporting"
+                :disabled="
+                  state.choosePrintMode || state.choosePrint || isExporting
+                "
                 @click="openExcelColumnSelection"
               >
                 Экспорт в EXCEL
@@ -1170,6 +1192,19 @@
           </div>
 
           <ShiftTransition>
+            <ExportTable
+              v-if="state.choosePrintMode"
+              class="assembly__print-choose no-print"
+              translation-prefix="assembleTable"
+              :columns="tableHeadersFiled"
+              :data-testid="`${'AssemblySclad'}-Print`"
+              :elements="state.assemblyBodyItems"
+              :type="ExportTypesEnum.pdf"
+              @unmount-cancel="state.choosePrintMode = false"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountChooseColumns"
+            />
+
             <div
               v-if="state.choosePrint"
               class="assembly-sclad__excel-column-selection no-print"
@@ -1363,6 +1398,7 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import printJS from 'print-js';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
   getCheckLateStartTime,
@@ -1643,6 +1679,7 @@ const state = reactive({
   showShipments: false,
   banDialog: false,
   choosePrint: false,
+  choosePrintMode: false,
   openPopover: {},
   checkAss: new Set<number>(),
   byParents: props?.parentIds
@@ -1860,10 +1897,18 @@ const openBanDialog = (): void => {
 };
 
 /**
+ * Открывает прежний выбор столбцов для печати заказов склада на сборку.
+ */
+const openChoosePrint = (): void => {
+  state.choosePrint = false;
+  state.choosePrintMode = true;
+};
+
+/**
  * Открывает выбор столбцов для Excel-экспорта заказов склада на сборку.
  */
 const openExcelColumnSelection = (): void => {
-  // Сохраняем существующую боковую панель выбора и порядок её столбцов.
+  state.choosePrintMode = false;
   state.choosePrint = true;
 };
 
@@ -2084,6 +2129,60 @@ const exportToExcel = async (): Promise<void> => {
     state.checkColumns.clear();
     state.choosePrint = false;
   }
+};
+
+/**
+ * Печатает прежнее представление заказов склада на сборку.
+ */
+const unmountPrint = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: 'assembly-template',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+
+        .badges-text {
+          width: max-content !important;
+        }
+
+        td:last-child {
+          border-right: 0.5px solid black !important;
+        }
+      }
+    `
+  });
 };
 
 const closeProduct = (): void => {

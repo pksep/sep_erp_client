@@ -412,6 +412,19 @@
         </div>
 
         <div class="modal-tech-process__btns-section">
+          <YButton
+            class="print-button"
+            type="outline"
+            :data-testid="`${props.dataTestid}-Button-Print`"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            <template #default>Печать</template>
+          </YButton>
+
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
@@ -511,6 +524,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import print from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateTechProcessExcelExportSchema,
@@ -789,6 +803,17 @@ const createExcelRequest = (columns: string[]) =>
     columns,
     filters: { techProcessId: props.techProcessId }
   });
+
+/** Печатает таблицу технологического процесса в прежнем формате. */
+const printPage = (): void => {
+  print({
+    printable: 'operation-table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Технологический процесс',
+    font_size: '10pt'
+  });
+};
 
 const checkMove = ({ draggedContext, relatedContext }) => {
   if (props.entityType === IzdType.detal) return true;

@@ -238,6 +238,13 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="UserTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы пользователей.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="UserTask-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -396,6 +403,13 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы оборудования.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="EquipmentTask-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -466,6 +480,13 @@ export const productionTour: TourStep[] = [
       title: '	Затраченное время ч/мин',
       description:
         'Суммарное время, затраченное сотрудником за выбранный период.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Results-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущего отчета по результатам работ.'
     }
   },
   {

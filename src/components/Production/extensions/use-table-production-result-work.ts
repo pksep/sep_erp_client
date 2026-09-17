@@ -12,6 +12,7 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import printJS from 'print-js';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 
@@ -140,6 +141,39 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state.type = handleSwitch(choosed);
   };
 
+  /**
+   * Печатает прежнее представление результатов работ.
+   */
+  const handlePrint = (): void => {
+    printJS({
+      printable: 'body-production-result-work',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Результаты работ',
+      font_size: '10pt',
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            max-width: 100% !important;
+          }
+          body {
+            zoom: 0.8;
+          }
+
+          .no-print {
+            display: none !important;
+          }
+
+          .static {
+            position: static !important;
+          }
+        }
+      `
+    });
+  };
+
   /** Собирает текущие фильтры сводки без изменения таблицы. */
   const getExportFilters = () => ({
     dateRange: getTimeForRequest(range.value),
@@ -174,7 +208,8 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    createExcelExportRequest
+    createExcelExportRequest,
+    handlePrint
   };
 };
 

@@ -2454,11 +2454,23 @@
         </YButton>
 
         <div>
+          <YButton
+            data-testid="ModalAddWaybill-ControlButtons-PrintButton"
+            data-tour-id="ModalAddWaybill-PrintButton"
+            type="outline"
+            @click="printInit"
+          >
+            <template #left-icon>
+              <YIcon name="printer" :height="16" :width="16" />
+            </template>
+            Печать
+          </YButton>
+
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
             data-testid="ModalAddWaybill-ExcelExport"
-            data-tour-id="ModalAddWaybill-PrintButton"
+            data-tour-id="ModalAddWaybill-ExcelExport"
             right-modal
             :column-definitions="ComplectationWaybillExcelColumnDefinitions"
             :create-request="createExcelRequest"
@@ -2601,6 +2613,7 @@
 <script setup lang="ts">
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import print from 'print-js';
 /**
  * [TemplateDiscovery]:
  * Комплектация сборок на план
@@ -3151,6 +3164,40 @@ const openDocuments = async (id: number, type: ActionEntityTypes) => {
 const openDescription = (desc: string) => {
   state.description = desc;
   state.modalDescription = true;
+};
+
+/**
+ * Печатает прежнее представление комплектации сборки.
+ */
+const printInit = (): void => {
+  const tableId = `tablebody${state.ass?.id}`;
+
+  const style = document.createElement('style');
+  style.textContent = '.link { }';
+  document.head.appendChild(style);
+
+  print({
+    printable: tableId,
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Комплектация сборки',
+    font_size: '10pt',
+    ignoreElements: ['btnelement'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
+
+  style.remove();
 };
 
 const selectedExcelColumns = ref<Set<string>>(new Set());

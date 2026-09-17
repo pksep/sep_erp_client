@@ -79,6 +79,20 @@
         </div>
 
         <div class="result-work__actions">
+          <YButton
+            class="result-work__print-button no-print"
+            data-testid="ResultWork-Button-Print"
+            data-tour-id="ResultWork-Print"
+            size="small"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            Печать
+          </YButton>
+
           <TableExcelExportControl
             data-testid="ResultWork-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
@@ -121,6 +135,7 @@ import { areDatesEqual } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
+import printJS from 'print-js';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -252,6 +267,32 @@ const createResultWorkExcelExportRequest = (
 
 const handleExcelColumnSelection = (columns: Set<string>): void => {
   selectedExcelColumns.value = columns;
+};
+
+/** Печатает результаты работы в прежнем формате. */
+const printPage = (): void => {
+  printJS({
+    printable: 'result-work',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 /** Открывает выбор сотрудников только при наличии права на их просмотр. */

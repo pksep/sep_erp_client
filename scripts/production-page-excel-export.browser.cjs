@@ -405,9 +405,27 @@ async function main() {
             app.component('Loader', Loader);
             const pinia = createPinia();
             app.use(pinia).use(i18n).use(yui).use(router);
-            const { useAuthStore } = await import('/src/stores/auth.ts');
-            useAuthStore(pinia).setRoleAccesses({
-              accesses: { issueShipments: { changeEverything: true } }
+            const { usePermissionsStore } = await import(
+              '/src/stores/permissions.ts'
+            );
+            const permissionPolicies = await import(
+              '/src/utils/permissions/permission-policies.ts'
+            );
+            const permissionKeys = new Set();
+            const collectPermissions = value => {
+              if (!value || typeof value !== 'object') return;
+              if (
+                typeof value.resource === 'string' &&
+                typeof value.action === 'string'
+              )
+                permissionKeys.add(`${value.resource}:${value.action}`);
+              Object.values(value).forEach(collectPermissions);
+            };
+            Object.values(permissionPolicies).forEach(collectPermissions);
+            usePermissionsStore(pinia).$patch({
+              _permissionKeys: [...permissionKeys],
+              _loaded: true,
+              _available: true
             });
             app.mount('#check');
             const stylesheet = document.createElement('link');
@@ -598,12 +616,24 @@ async function main() {
                 '[data-testid="AddOrder-Card-ExcelExport-Button"]'
               )?.disabled
           );
+          const printButton = page.getByTestId(
+            'AddOrder-ButtonSaveAndCancel-ButtonsRight-Print'
+          );
+          assert.equal(await printButton.count(), 1, 'editor print restored');
           assert.equal(
-            await page
-              .getByTestId('AddOrder-ButtonSaveAndCancel-ButtonsRight-Print')
-              .count(),
-            0,
-            'editor print replaced'
+            await printButton.evaluate(
+              (print, exportButtonTestId) =>
+                Boolean(
+                  print.compareDocumentPosition(
+                    document.querySelector(
+                      `[data-testid="${exportButtonTestId}"]`
+                    )
+                  ) & Node.DOCUMENT_POSITION_FOLLOWING
+                ),
+              'AddOrder-Card-ExcelExport-Button'
+            ),
+            true,
+            'editor print is placed before Excel export'
           );
           await card.click();
           const modal = page.getByTestId('AddOrder-Card-ExcelExport-Modal');
@@ -1088,7 +1118,7 @@ async function main() {
           await page.mouse.move(0, 0);
           const rows = page.locator(`[data-testid^="${testId}-TbodyRow"]`);
           const labels = await rows.allTextContents();
-          if (id.startsWith('TaskByTOperation')) {
+          if (id === 'TaskByTOperationMetalloworking') {
             // Не выводим ожидаемый набор из export definitions: так пропуски незаметны.
             const workpieceHeaders = ['Заготовка', 'Параметры заготовки'];
             const mainHeaders = await table.locator('th').allTextContents();
@@ -1118,38 +1148,30 @@ async function main() {
               const parametersCell = table
                 .locator('td[data-testid$="-WorkpieceParameters"]')
                 .first();
-              const isMetal = id === 'TaskByTOperationMetalloworking';
+              assert.equal((await materialCell.textContent()).trim(), 'Сталь');
               assert.equal(
-                (await materialCell.textContent()).trim(),
-                isMetal ? 'Сталь' : '-'
-              );
-              if (isMetal) {
-                assert.equal(
-                  (
-                    await parametersCell
-                      .getByTestId('TableZag-length-Value')
-                      .textContent()
-                  ).trim(),
-                  '120'
-                );
-                assert.equal(
-                  (
-                    await parametersCell
-                      .getByTestId('TableZag-length-Unit')
-                      .textContent()
-                  ).trim(),
-                  'мм'
-                );
-                assert.equal(
+                (
                   await parametersCell
-                    .getByTestId('TableZag-width-Value')
-                    .count(),
-                  0,
-                  'unused workpiece characteristics are not shown'
-                );
-              } else {
-                assert.equal((await parametersCell.textContent()).trim(), '-');
-              }
+                    .getByTestId('TableZag-length-Value')
+                    .textContent()
+                ).trim(),
+                '120'
+              );
+              assert.equal(
+                (
+                  await parametersCell
+                    .getByTestId('TableZag-length-Unit')
+                    .textContent()
+                ).trim(),
+                'мм'
+              );
+              assert.equal(
+                await parametersCell
+                  .getByTestId('TableZag-width-Value')
+                  .count(),
+                0,
+                'unused workpiece characteristics are not shown'
+              );
             }
             assert.equal(
               Math.sign(

@@ -330,6 +330,17 @@
           @click="closeModal"
           >Отменить</YButton
         >
+        <YButton
+          :data-testid="`${props.dataTestid}-Buttons-Print`"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
@@ -467,6 +478,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import printJS from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
@@ -514,6 +526,23 @@ const createExcelRequest = (columns: string[]) =>
       supplied: excelSuppliedFilters.value
     }
   });
+
+/** Печатает карточку компании в прежнем формате. */
+const handlePrint = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .no-print { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
+  printJS({
+    printable: 'company-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Компания'
+  });
+  style.remove();
+};
 
 /** Определяет доступность перехода к редактированию компании. */
 const canUpdateCompany = computed<boolean>(() =>

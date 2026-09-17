@@ -93,11 +93,30 @@
           Обновить
         </YButton>
 
+        <YButton
+          class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
+          type="outline"
+          :disabled="isDisabledComplectationPrintButton"
+          @click="handlePrintComplectation"
+        >
+          <template #left-icon>
+            <YIcon
+              class="modal-deep-deficit-for-object__icon"
+              height="16"
+              name="printer"
+              width="16"
+            />
+          </template>
+
+          <template #default> Печать комплектации </template>
+        </YButton>
+
         <TableExcelExportControl
           v-if="props.open"
           button-label="Экспорт выбранных в EXCEL"
           button-size="medium"
-          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
+          data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"
           disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
           right-modal
           :column-definitions="selectedColumnDefinitions"
@@ -107,11 +126,29 @@
           @selection-change="selectedComplectationColumns = $event"
         />
 
+        <YButton
+          class="modal-deep-deficit-for-object__button"
+          data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
+          type="outline"
+          @click="handlePrintModal"
+        >
+          <template #left-icon>
+            <YIcon
+              class="modal-deep-deficit-for-object__icon"
+              height="16"
+              name="printer"
+              width="16"
+            />
+          </template>
+
+          <template #default> Печать страницы </template>
+        </YButton>
+
         <TableExcelExportControl
           v-if="props.open"
           button-label="Экспорт в EXCEL"
           button-size="medium"
-          data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
+          data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
           disabled-reason="Сначала загрузите таблицы дефицита"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -145,6 +182,7 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
+import printJS from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
@@ -152,7 +190,7 @@ import {
   getDeficitModalExcelColumnDefinitions,
   DeficitComplectationGroups
 } from '@pksep/zod-shared';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { usePermissionsStore } from '@/stores/permissions';
 import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
@@ -213,6 +251,17 @@ const isSelectedExportEmpty = computed<boolean>(() => {
   );
 });
 
+const isDisabledComplectationPrintButton = computed<boolean>(() => {
+  if (state?.selectedItems?.length === 0) return true;
+
+  return (
+    state.selectedItems?.map(categories => categories?.items).flat().length ===
+    0
+  );
+});
+
+const tableComplectationRef = useTemplateRef('tableComplectation');
+
 const unmountSelectComplectation = (
   items: IDeficitComplectationArrItems<number>[]
 ) => {
@@ -227,6 +276,111 @@ const unmountSelectComplectation = (
 const handleRefresh = async (): Promise<void> => {
   // Повторяем все запросы без очистки уже отображаемых строк.
   await init();
+};
+
+/**
+ * Печатает прежнее представление полной страницы дефицита.
+ */
+const handlePrintModal = (): void => {
+  printJS({
+    printable: 'modal-deep-deficit-for-object-content',
+    type: 'html',
+    maxWidth: 2163,
+    documentTitle: 'Полный дефицит на комплектацию',
+    targetStyles: ['*'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
+};
+
+/**
+ * Печатает только выбранные пользователем позиции комплектации.
+ */
+const handlePrintComplectation = (): void => {
+  if (!tableComplectationRef.value || !state.selectedItems) return;
+
+  const cloneTable = tableComplectationRef.value.$el.cloneNode(true);
+  const selectedIds = state.selectedItems.flatMap(items =>
+    items.items.map(id => `${items.label}-${id}`)
+  );
+  const tableBody = cloneTable.querySelector('tbody');
+
+  if (!tableBody) return;
+
+  const rows: HTMLTableRowElement[] = tableBody.querySelectorAll(
+    '.deficit-complectation-table__row_item'
+  );
+
+  rows.forEach(row => {
+    if (!selectedIds.includes(row.id)) row.remove();
+  });
+
+  const cellsWithColspan: HTMLTableCellElement[] = tableBody.querySelectorAll(
+    '.deficit-complectation-table__td[colspan]'
+  );
+  const longCells = Array.from(cellsWithColspan).filter(
+    cell => cell.colSpan > 10
+  );
+
+  longCells.forEach(cell => {
+    cell.colSpan -= 2;
+  });
+
+  const categoryRows: HTMLTableRowElement[] = tableBody.querySelectorAll(
+    '.deficit-complectation-table__row_title'
+  );
+
+  for (const row of categoryRows) {
+    const selectedCategory = state.selectedItems.find(
+      items => items.label === row.id
+    );
+
+    if (!selectedCategory?.items.length) row.remove();
+  }
+
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: cloneTable.outerHTML,
+    type: 'raw-html',
+    documentTitle: 'Полный дефицит на комплектацию',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        table {
+          max-width: 100% !important;
+        }
+
+        body {
+          padding: 2px !important;
+          zoom: 0.5 !important;
+        }
+      }
+    `
+  });
 };
 
 const selectedPageColumns = ref<Set<string>>(new Set());

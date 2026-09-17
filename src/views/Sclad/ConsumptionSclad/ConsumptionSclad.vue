@@ -55,6 +55,25 @@
         </div>
 
         <div class="consumption-sclad__buttons">
+          <YButton
+            class="consumption-sclad__button"
+            data-testid="ConsumptionSclad-Content-Print"
+            size="small"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon
+                class="consumption-sclad__icon"
+                data-testid="ConsumptionSclad-Content-Print-Icon"
+                height="16"
+                name="printer"
+                width="16"
+              />
+            </template>
+
+            <template #default> Печать </template>
+          </YButton>
+
           <TableExcelExportControl
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-ExcelExport"
@@ -79,6 +98,7 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import print from 'print-js';
 import {
   ExpenditureTypeEnum,
   ExcelExportReportType,
@@ -88,6 +108,31 @@ import {
 import { getTimeForRequest } from '@/utils/date/default-date';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/**
+ * Печатает прежнее представление журнала расходов.
+ */
+const printPage = (): void => {
+  print({
+    printable: 'consumption-sclad',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Расход со склада',
+    font_size: '10pt',
+    maxWidth: 100,
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
+};
 
 const props = defineProps<{
   q?: string;

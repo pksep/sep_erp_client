@@ -49,6 +49,18 @@
           Отгрузить
         </YButton>
 
+        <YButton
+          data-testid="IssueToPull-Button-Print"
+          size="small"
+          type="primary"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon name="printer" :height="16" :width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           data-testid="IssueToPull-ExcelExport"
           side-panel-target=".shipments-table-block__table-wrapper"
@@ -89,6 +101,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import print from 'print-js';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -185,6 +198,36 @@ const unmountWarehouseReadinessDateFilter = (
   // Значение передаётся обратно в блок таблицы через реактивный state.
   state.warehouseReadinessDateFilter = value;
   syncQueries();
+};
+
+/**
+ * Печатает прежнее представление задач на отгрузку.
+ */
+const printPage = (): void => {
+  print({
+    printable: 'issue-to-pull',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Склад: Задачи на отгрузку',
+    font_size: '10pt',
+    ignoreElements: ['action-buttons'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.74;
+        }
+
+        .static {
+          position: static !important;
+        }
+      }
+    `
+  });
 };
 
 /** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */

@@ -84,7 +84,6 @@ async function main() {
       );
       const { default: Header } = await import('/src/UI/HeaderNav.vue');
       const { default: Loader } = await import('/src/UI/Loader.vue');
-      const { useAuthStore } = await import('/src/stores/auth.ts');
       const pinia = createPinia();
       const app = createApp({
         render: () => [
@@ -98,10 +97,23 @@ async function main() {
       app.config.globalProperties.$tt = (...args) => i18n.global.t(...args);
       app.component('Loader', Loader);
       app.use(pinia).use(i18n).use(yui).use(router);
+      const { useAuthStore } = await import('/src/stores/auth.ts');
       const auth = useAuthStore(pinia);
       auth._auth = { id: 7, login: 'Тест геометрии', role: { name: 'Тест' } };
-      auth.setRoleAccesses({
-        accesses: { assembly: { changeEverything: true } }
+      const { usePermissionsStore } = await import(
+        '/src/stores/permissions.ts'
+      );
+      const permissionsStore = usePermissionsStore(pinia);
+      permissionsStore.$patch({
+        _permissionKeys: [
+          'production.assembly:view',
+          'production.assembly:update',
+          'production.assembly:archive',
+          'production.operation-assembly:view',
+          'production.operation-assembly:update'
+        ],
+        _loaded: true,
+        _available: true
       });
       app.mount('#app');
       const stylesheet = document.createElement('link');
@@ -115,6 +127,20 @@ async function main() {
     });
     const button = page.getByTestId('Assembly-Button-ExportToExcel');
     await button.waitFor();
+    const printButton = page.getByTestId('Assembly-Button-PrintColumns');
+    await printButton.waitFor();
+    assert.equal(
+      await printButton.evaluate(
+        (print, excel) =>
+          Boolean(
+            print.compareDocumentPosition(excel) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+          ),
+        await button.elementHandle()
+      ),
+      true,
+      'Print columns button is placed before Excel export'
+    );
     await page.waitForTimeout(600);
     const before = await page.locator('.assembly__table-layout').boundingBox();
     const headerBefore = await page.locator('header').first().boundingBox();

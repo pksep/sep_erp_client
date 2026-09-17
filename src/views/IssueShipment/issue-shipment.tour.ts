@@ -262,6 +262,13 @@ export const issueShipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Вывод списка задач на печать.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-ExcelExport"]' },
     content: {
       title: 'Экспорт в EXCEL',

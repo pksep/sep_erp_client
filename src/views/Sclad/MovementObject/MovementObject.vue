@@ -364,6 +364,19 @@
           </section>
 
           <div class="movement-object__buttons">
+            <YButton
+              class="editor-buttons__button"
+              size="small"
+              type="primary"
+              :data-testid="`MovementObject-ButtonsRight-Print`"
+              @click="printPage"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Печать
+            </YButton>
+
             <TableExcelExportControl
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
@@ -444,6 +457,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
 import {
   ExcelExportReportType,
   MovementObjectExcelExportColumnDefinitions,
@@ -760,6 +774,13 @@ const createExcelExportRequest = (
       date: getTimeForRequest(range.value)
     }
   };
+};
+
+/**
+ * Печатает прежнее представление журнала движения объектов.
+ */
+const printPage = (): void => {
+  printFromHtml('#movement-object');
 };
 
 const openComing = (waybillId: number): void => {

@@ -75,6 +75,18 @@
         >
           Обновить
         </YButton>
+
+        <YButton
+          data-testid="ModalOperationPathMetaloworking-Button-Print"
+          type="outline"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <YTooltip
           position="top-center"
           :hint="exportDisabledReason"
@@ -127,6 +139,7 @@ import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
 } from '@/components/Metalloworking/interfaces/interfaces';
+import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
@@ -211,6 +224,38 @@ const addMarkChild = () => {
 
   operationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
+};
+
+/**
+ * Печатает прежнее представление производственного пути детали.
+ */
+const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = '.link { }';
+  document.head.appendChild(style);
+
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button_control'],
+    documentTitle: 'Производственный путь детали',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+
+  style.remove();
 };
 
 /**

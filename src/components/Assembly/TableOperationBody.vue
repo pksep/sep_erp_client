@@ -62,6 +62,25 @@
 
         <div class="assembly-operation__buttons no-print">
           <YTooltip
+            hint="Сначала закончите настройку столбцов"
+            position="top-center"
+            :is-can-show="state.openPrintMode"
+          >
+            <YButton
+              class="assembly__button"
+              data-testid="TableOperationBody-Button-PrintColumns"
+              size="small"
+              :disabled="state.openPrintMode || state.openPrint"
+              @click="handlePrint"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Столбцы для печати
+            </YButton>
+          </YTooltip>
+
+          <YTooltip
             position="top-center"
             :hint="excelButtonDisabledReason"
             :is-can-show="Boolean(excelButtonDisabledReason)"
@@ -70,7 +89,7 @@
               class="assembly__button"
               data-testid="TableOperationBody-Button-SelectTableColumns"
               size="small"
-              :disabled="state.openPrint || isExporting"
+              :disabled="state.openPrintMode || state.openPrint || isExporting"
               @click="openExcelColumnSelection"
             >
               Экспорт в EXCEL
@@ -88,6 +107,17 @@
         </div>
 
         <ShiftTransition>
+          <ExportTable
+            v-if="state.openPrintMode"
+            class="assembly__print-choose no-print"
+            translation-prefix="tableOperation"
+            :columns="assemblyOperationHeader"
+            :data-testid="`${props.dataTestid}-Print`"
+            @unmount-cancel="state.openPrintMode = false"
+            @unmount-print="unmountPrint"
+            @unmount-select="unmountChooseColumns"
+          />
+
           <div
             v-if="state.openPrint"
             class="assembly-operation__excel-column-selection no-print"
@@ -152,6 +182,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import printJS from 'print-js';
 import useFilters from '@/extensions/filters/use-filter';
 
 import {
@@ -268,6 +299,7 @@ const state = reactive({
   initialParentIds,
 
   searchString: props.q || '',
+  openPrintMode: false,
   openPrint: false,
   checkColumns: new Set() as Set<string | number>,
 
@@ -303,6 +335,60 @@ watch([() => state.selectStatusOperation, () => state.byParents], async () => {
   clearPaginationData();
   await updateAssembleTypeOperation();
 });
+
+/**
+ * Открывает прежний выбор столбцов для печати.
+ */
+const handlePrint = (): void => {
+  state.openPrint = false;
+  state.openPrintMode = true;
+};
+
+/**
+ * Печатает прежнее представление сборочных операций.
+ */
+const unmountPrint = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: 'assemble-operation',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.65;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
 
 /**
  * Возвращает причину, по которой нельзя повторно запустить настройку экспорта.

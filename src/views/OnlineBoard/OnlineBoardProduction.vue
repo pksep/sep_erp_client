@@ -88,6 +88,19 @@
           class="action-buttons no-print"
           data-testid="OnlineBoard-btnControl"
         >
+          <YButton
+            data-testid="OnlineBoard-PrintButton"
+            data-tour-id="OnlineBoard-PrintButton"
+            size="small"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            Печать
+          </YButton>
+
           <TableExcelExportControl
             ref="excelExport"
             data-testid="OnlineBoardProduction-ExcelExport"
@@ -122,7 +135,8 @@ import {
   ExcelExportReportType,
   type CreateOnlineBoardProductionExcelExport
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import print from 'print-js';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -934,6 +948,58 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает производственное онлайн-табло с прежней версткой. */
+const printPage = (): void => {
+  nextTick(() => {
+    print({
+      printable: 'online-tablo',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
+      font_size: '10pt',
+      maxWidth: 100,
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+          }
+          .operation-table-production__td {
+            position: relative !important;
+          }
+          .operation-table-production__icon_time,
+          .operation-table-production__icon_not-exist,
+          .table-is-not-exist-time-icon__tooltip {
+            position: absolute !important;
+          }
+          .operation-table-production__icon_time {
+            left: 8px !important;
+            bottom: 8px !important;
+          }
+          .operation-table-production__icon_not-exist,
+          .table-is-not-exist-time-icon__tooltip {
+            right: 8px !important;
+            bottom: 8px !important;
+          }
+          body {
+            zoom: 0.69;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `
+    });
+  });
+};
 
 /** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
 const createExcelExportRequest = (

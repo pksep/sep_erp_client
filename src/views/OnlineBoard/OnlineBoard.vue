@@ -82,6 +82,19 @@
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
+        <YButton
+          data-testid="OnlineBoard-PrintButton"
+          data-tour-id="OnlineBoard-PrintButton"
+          size="small"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           ref="excelExport"
           data-testid="OnlineBoard-ExcelExport"
@@ -109,7 +122,15 @@ import {
   ExcelExportReportType,
   type CreateOnlineBoardExcelExport
 } from '@pksep/zod-shared';
-import { computed, reactive, onMounted, watch, onUnmounted } from 'vue';
+import {
+  computed,
+  nextTick,
+  reactive,
+  onMounted,
+  watch,
+  onUnmounted
+} from 'vue';
+import print from 'print-js';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
@@ -800,6 +821,39 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает текущее онлайн-табло с прежним масштабом и без служебных элементов. */
+const printPage = (): void => {
+  nextTick(() => {
+    print({
+      printable: 'online-tablo',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+          }
+          body {
+            zoom: 0.7;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `
+    });
+  });
+};
 
 /** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
 const createExcelExportRequest = (

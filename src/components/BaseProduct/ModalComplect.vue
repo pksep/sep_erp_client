@@ -7,6 +7,11 @@
   >
     <template #title> Полная спецификация </template>
 
+    <Loader
+      v-if="state.printLoader"
+      :data-testid="`${props.dataTestid}-PrintLoader`"
+    />
+
     <div :data-testid="`${props.dataTestid}-Content`">
       <div
         :id="`modal-complect-${props.id}`"
@@ -103,15 +108,33 @@
               </h3>
             </div>
 
-            <TableExcelExportControl
-              disabled-reason="Сначала загрузите полную спецификацию"
-              right-modal
-              :column-definitions="FullSpecificationExcelColumnDefinitions"
-              :create-request="createExcelRequest"
-              :data-testid="`${props.dataTestid}-ExcelExport`"
-              :disabled="state.loader || !state.deepSpetification"
-              @selection-change="selectedExcelColumns = $event"
-            />
+            <div class="modal-complect__actions no-print">
+              <YButton
+                id="print-button"
+                class="print-button"
+                size="small"
+                type="primary"
+                :aria-busy="state.printLoader"
+                :data-testid="`${props.dataTestid}-HandlePrint`"
+                :disabled="state.loader || state.printLoader"
+                @click="handlePrint"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="printer" width="16" />
+                </template>
+                Печать
+              </YButton>
+
+              <TableExcelExportControl
+                disabled-reason="Сначала загрузите полную спецификацию"
+                right-modal
+                :column-definitions="FullSpecificationExcelColumnDefinitions"
+                :create-request="createExcelRequest"
+                :data-testid="`${props.dataTestid}-ExcelExport`"
+                :disabled="state.loader || !state.deepSpetification"
+                @selection-change="selectedExcelColumns = $event"
+              />
+            </div>
           </div>
         </div>
 
@@ -1161,7 +1184,7 @@ import { showMessage } from '@/utils';
 import { random } from 'lodash';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { ref, reactive, onMounted } from 'vue';
+import { nextTick, ref, reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -1176,6 +1199,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import print from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -1203,6 +1227,7 @@ const MATERIALS_TABLE_COLUMNS_COUNT = 3;
 const state = reactive({
   openModal: false,
   loader: false,
+  printLoader: false,
   parametrsCbed: null,
   isShowCbedModal: false,
   parametrsDetal: null,
@@ -1229,6 +1254,66 @@ const unmountCloseModal = (): void => {
   state.materialId = null;
   state.isShowCbedModal = false;
   state.isShowDetalModal = false;
+};
+
+/** Завершает состояние ожидания открытия системного окна печати. */
+const stopPrintLoader = (): void => {
+  state.printLoader = false;
+};
+
+/** Даёт браузеру отрисовать overlay до тяжёлого клонирования DOM в print-js. */
+const waitPrintLoaderRender = async (): Promise<void> => {
+  await nextTick();
+  await new Promise<void>(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
+};
+
+/** Открывает прежнюю печать полной спецификации текущей модалки. */
+const handlePrint = async (): Promise<void> => {
+  if (state.printLoader) return;
+
+  const printable = `modal-complect-${props.id}`;
+
+  if (!document.getElementById(printable)) {
+    showMessage('', 'Не найден блок для печати', 'w');
+    return;
+  }
+
+  state.printLoader = true;
+  await waitPrintLoaderRender();
+
+  try {
+    print({
+      printable,
+      type: 'html',
+      targetStyles: ['*'],
+      scanStyles: true,
+      documentTitle: 'Полная спецификация',
+      ignoreElements: ['print-button'],
+      font_size: '10pt',
+      maxWidth: 9999,
+      onLoadingEnd: stopPrintLoader,
+      onError: () => {
+        stopPrintLoader();
+        showMessage('', 'Не удалось открыть окно печати', 'e');
+      },
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+          }
+          body {
+            zoom: 0.8;
+          }
+        }
+      `
+    });
+  } catch {
+    stopPrintLoader();
+    showMessage('', 'Не удалось открыть окно печати', 'e');
+  }
 };
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
@@ -1352,6 +1437,16 @@ onMounted(async () => {
 .head_block {
   display: flex;
   gap: 30px;
+}
+
+.modal-complect__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.print-button {
+  height: 40px;
 }
 
 .description_main_block {

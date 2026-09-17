@@ -336,21 +336,39 @@
         @save="saveOrder"
       >
         <template #print>
-          <TableExcelExportControl
+          <div
             v-if="route.params.edit === 'true'"
-            button-size="medium"
-            data-testid="AddOrder-Card-ExcelExport"
-            data-tour-id="AddOrder-Card-ExcelExport"
-            right-modal
-            :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
-            :create-request="createOrderCardExcelExportRequest"
-            :disabled="state.loader || hasUnsavedOrderChanges"
-            :disabled-reason="
-              state.loader
-                ? 'Дождитесь загрузки заказа'
-                : 'Сначала сохраните изменения заказа'
-            "
-          />
+            class="add-order__card-actions"
+          >
+            <YButton
+              class="editor-buttons__button"
+              size="medium"
+              type="outline"
+              :data-testid="`${props.dataTestid}-ButtonSaveAndCancel-ButtonsRight-Print`"
+              @click="printPage"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+
+              Печать
+            </YButton>
+
+            <TableExcelExportControl
+              button-size="medium"
+              data-testid="AddOrder-Card-ExcelExport"
+              data-tour-id="AddOrder-Card-ExcelExport"
+              right-modal
+              :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
+              :create-request="createOrderCardExcelExportRequest"
+              :disabled="state.loader || hasUnsavedOrderChanges"
+              :disabled-reason="
+                state.loader
+                  ? 'Дождитесь загрузки заказа'
+                  : 'Сначала сохраните изменения заказа'
+              "
+            />
+          </div>
         </template>
       </ButtonSaveAndCancel>
 
@@ -446,6 +464,7 @@ import {
   COMPANIES_VIEW_PERMISSION,
   PRODUCTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
+import printJS from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentOrderCardExcelColumnDefinitions,
@@ -559,6 +578,56 @@ const state = reactive({
   selectUser: '',
   shipIdForChildren: null
 });
+
+/** Печатает сохранённую карточку заказа в прежнем формате. */
+const printPage = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: 'addOrderComponents',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: state.numberOrder,
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+        body .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .badges-text {
+          width: max-content !important;
+        }
+        td:last-child {
+          border-right: 0.5px solid var(--border-table) !important;
+        }
+        .add-order-component__info__left__content {
+          flex-direction: column !important;
+        }
+      }
+    `
+  });
+};
 
 watch(
   () => state.kol,
@@ -1000,6 +1069,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.add-order__card-actions {
+  display: flex;
+  gap: 10px;
+}
+
 .add-order-component {
   padding-bottom: 110px;
 

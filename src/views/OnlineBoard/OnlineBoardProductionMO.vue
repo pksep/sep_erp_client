@@ -70,6 +70,20 @@
       </div>
 
       <div class="action-buttons" data-testid="OnlineBoard-btnControl">
+        <YButton
+          class="no-print"
+          data-testid="OnlineBoard-PrintButton"
+          data-tour-id="OnlineBoardProductionMO-PrintButton"
+          size="small"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           ref="excelExport"
           data-testid="OnlineBoardProductionMO-ExcelExport"
@@ -97,7 +111,8 @@ import {
   ExcelExportReportType,
   type CreateOnlineBoardMetalByAssemblyExcelExport
 } from '@pksep/zod-shared';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
+import print from 'print-js';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -646,6 +661,42 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает онлайн-табло металлообработки с прежним масштабом. */
+const printPage = (): void => {
+  nextTick(() => {
+    print({
+      printable: 'online-tablo',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло по для МО по ПЗ Сборки',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+          }
+          body {
+            zoom: 0.6;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .filter > div {
+            flex-wrap: nowrap !important;
+          }
+        }
+      `
+    });
+  });
+};
 
 /** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
 const createExcelExportRequest = (

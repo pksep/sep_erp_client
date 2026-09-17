@@ -92,6 +92,18 @@
         >
           Обновить
         </YButton>
+
+        <YButton
+          data-testid="ModalOperationPath-btn-StatusPrint"
+          type="outline"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <YTooltip
           position="top-center"
           :hint="exportDisabledReason"
@@ -146,6 +158,7 @@
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
+import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
@@ -227,6 +240,37 @@ const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
+};
+
+/**
+ * Печатает прежнее представление производственного пути сборки.
+ */
+const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = '.link { }';
+  document.head.appendChild(style);
+
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственный путь',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+
+  style.remove();
 };
 
 /**

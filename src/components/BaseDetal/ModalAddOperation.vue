@@ -10,6 +10,7 @@
     <template #default>
       <div
         id="modal-operation-content"
+        ref="content"
         class="modal-add-operation__content"
         :data-testid="`${dataTestid}-ModalContent`"
       >
@@ -525,6 +526,19 @@
         </div>
 
         <div class="base-modal__section-button">
+          <YButton
+            class="base-modal__button base-modal__button_print"
+            type="outline"
+            :data-testid="`${dataTestid}-PrintButton`"
+            @click="handlePrint"
+          >
+            <template #left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+
+            <template #default>Печать</template>
+          </YButton>
+
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
@@ -549,7 +563,14 @@
  * Кликнул на заголовок Технологический процесс -> Добавить операцию
  */
 
-import { computed, onUnmounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  onUnmounted,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOperationStore } from '@/stores/operation';
 import {
@@ -566,6 +587,7 @@ import {
   OperationWorkStartCalcLabels
 } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
+import printJS from 'print-js';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -672,6 +694,8 @@ const excelDisabledReason = computed(() => {
   return '';
 });
 
+const contentRef = useTemplateRef<HTMLElement | null>('content');
+
 /** Запрос содержит только сохранённый ID и выбранные серверные поля. */
 const createExcelRequest = (columns: string[]) =>
   CreateOperationCardExcelExportSchema.parse({
@@ -679,6 +703,26 @@ const createExcelRequest = (columns: string[]) =>
     columns,
     filters: { operationId: state.id }
   });
+
+/** Печатает карточку операции в прежнем формате. */
+const handlePrint = (): void => {
+  if (!contentRef.value) return;
+
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: contentRef.value,
+    type: 'html',
+    targetStyles: ['*'],
+    font_size: '14pt',
+    style: styles,
+    documentTitle: 'Типы операций'
+  });
+};
 
 const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
@@ -1084,6 +1128,7 @@ table.table-yui-kit {
 .base-modal__section-button:last-child {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 
 .modal-add-operation__recource-block {
