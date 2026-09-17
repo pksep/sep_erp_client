@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-equipment__workload-table"
                 data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.metall"
               />
@@ -990,6 +991,9 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
 
   // Сохраняем новое время только после emit change от календаря.
   await setTime();
+
+  // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
+  reloadWorkload(Number(route.params.equipmentId));
 
   // Изменение времени влияет на все загруженные таблицы.
   await reloadTables(Number(route.params.equipmentId));
