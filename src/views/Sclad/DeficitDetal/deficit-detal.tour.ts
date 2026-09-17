@@ -84,7 +84,7 @@ export const deficitdetalTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="DeficitDetalTable-DatePlaneReady"]' },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }

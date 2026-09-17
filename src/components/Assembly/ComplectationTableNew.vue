@@ -64,6 +64,21 @@
         </TableThSort>
 
         <YTableTh
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          class="complectation-table__th complectation-table__th_production-delay"
+          :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
+        >
+          <YTooltip
+            class="complectation-table__tooltip"
+            hint="Просрочка изготовления, ч"
+            position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-ThProductionDelay-Tooltip`"
+          >
+            Просрочка изготовления, ч
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
           v-if="type === IzdType.cbed"
           class="complectation-table__th complectation-table__th_calc-date-complect"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
@@ -229,6 +244,15 @@
           {{ getLocalDateAndTime(item.calculatedTimePreapare, true) }}
         </YTableTd>
 
+        <!-- Просрочка изготовления -->
+        <YTableTd
+          v-if="type === IzdType.cbed || type === IzdType.detal"
+          v-number-colored.isPositive
+          class="complectation-table__td center"
+        >
+          {{ getProductionDelay(item.productionDelay) }}
+        </YTableTd>
+
         <!-- Расчётная дата комплектации -->
         <YTableTd
           v-if="type === IzdType.cbed"
@@ -338,6 +362,7 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
@@ -458,6 +483,18 @@ const handleClickOnName = (id: number): void => {
 const isShowTableNameFooter = (item: IComplectationTableItem): boolean =>
   item.type === IzdType.cbed || item.type === IzdType.detal;
 
+/**
+ * Возвращает отформатированную просрочку изготовления.
+ * @param productionDelay Просрочка изготовления в минутах.
+ * @returns Просрочка в часах или прочерк при отсутствии значения.
+ */
+const getProductionDelay = (productionDelay?: number | null): string => {
+  // Ноль является валидным значением просрочки, поэтому проверяем именно тип.
+  return typeof productionDelay === 'number'
+    ? getTimeHoursFromMinutes(productionDelay)
+    : '-';
+};
+
 const handleClickOnOperation = async (
   item: IComplectationTableItem
 ): Promise<void> => {
@@ -532,6 +569,10 @@ th.complectation-table__th {
 
 .complectation-table__th_calc-date-complect {
   width: 115px;
+}
+
+.complectation-table__th_production-delay {
+  width: 90px;
 }
 
 .complectation-table__th_measure {

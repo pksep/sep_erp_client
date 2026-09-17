@@ -1,6 +1,9 @@
 import useProductionTask from '@/api/production-task';
 import useSpecification from '@/api/specification';
-import { IComplectationTableItem } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IComplectationChildProductionDelay,
+  IComplectationTableItem
+} from '@/components/Assembly/interfaces/interfaces';
 import { useEdizmStore } from '@/stores/edizm';
 import { $tt } from '@/utils/translate';
 import { isAbortError, showMessage } from '@/utils';
@@ -186,6 +189,10 @@ const useComplectationTable = () => {
       } = children;
 
       for (const cbed of cbeds) {
+        // Расширяем тип локально, пока общий DTO первого уровня не описывает productionDelay.
+        const cbedWithDelay = cbed as typeof cbed &
+          IComplectationChildProductionDelay;
+
         cbedsItems.push({
           id: cbed.id,
           type: IzdType.cbed,
@@ -199,6 +206,7 @@ const useComplectationTable = () => {
           calculatedTimePreapare: cbed.calculateNeedsTime
             ? String(cbed.calculateNeedsTime)
             : null,
+          productionDelay: cbedWithDelay.productionDelay ?? null,
           calculatedTimeComplectation: cbed.calculatedNeedsComplectTime
             ? String(cbed.calculatedNeedsComplectTime)
             : null,
@@ -219,6 +227,10 @@ const useComplectationTable = () => {
       }
 
       for (const detal of detals) {
+        // Расширяем тип локально, пока общий DTO первого уровня не описывает productionDelay.
+        const detalWithDelay = detal as typeof detal &
+          IComplectationChildProductionDelay;
+
         detalsItems.push({
           id: detal.id,
           type: IzdType.detal,
@@ -231,6 +243,7 @@ const useComplectationTable = () => {
           calculatedTimePreapare: detal.calculateNeedsTime
             ? String(detal.calculateNeedsTime)
             : null,
+          productionDelay: detalWithDelay.productionDelay ?? null,
           requiredTime: detal.calculatedCreateTime
             ? String(detal.calculatedCreateTime)
             : null,

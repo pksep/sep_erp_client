@@ -6,17 +6,6 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const metalloworkingScladTour: TourStep[] = [
   {
-    attachTo: {
-      element:
-        '[data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка расчётного начала работ, ч',
-      description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="MetalloworkingSclad"]' },
     content: {
       title: 'Заказ склада на металлообработку',
@@ -39,9 +28,20 @@ export const metalloworkingScladTour: TourStep[] = [
         '[data-tour-id="MetalloworkingSclad-HeadRow-WarehouseReadinessDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
     }
   }
 ];

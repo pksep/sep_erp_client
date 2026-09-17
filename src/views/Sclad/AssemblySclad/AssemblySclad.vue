@@ -191,12 +191,67 @@
                   }"
                 />
 
-                <!-- Начало
-работ -->
+                <!-- Начало работ -->
                 <col
                   style="width: 90px"
                   :class="{
                     'no-print': !state.checkColumns.has('startTime')
+                  }"
+                />
+
+                <!-- Просрочка начала работ,ч -->
+                <col
+                  class="assembly__table-calculatedCreateTime"
+                  style="width: 100px"
+                  :class="{
+                    'no-print': !state.checkColumns.has('startTimeDelay')
+                  }"
+                />
+
+                <!-- Просрочка расчётного начала работ, ч -->
+                <col
+                  class="assembly__table-calculatedCreateTime"
+                  style="width: 100px"
+                  :class="{
+                    'no-print': !state.checkColumns.has(
+                      'calculatedStartTimeDelay'
+                    )
+                  }"
+                />
+
+                <!-- Требуемое время готовности -->
+                <col
+                  class="assembly__table-calculatedCreateTime"
+                  style="width: 100px"
+                  :class="{
+                    'no-print': !state.checkColumns.has('calculatedCreateTime')
+                  }"
+                />
+
+                <!-- Дату требуемой готовности склада -->
+                <col
+                  class="assembly__table-warehouseReadyDate"
+                  style="width: 100px"
+                  :class="{
+                    'no-print': !state.checkColumns.has('warehouseReadyDate')
+                  }"
+                />
+
+                <!-- Расчётная дата изготовления -->
+                <col
+                  class="assembly__table-ordered"
+                  style="width: 110px"
+                  :class="{
+                    'no-print': !state.checkColumns.has('calculateNeedsTime')
+                  }"
+                />
+
+                <!-- Просрочка изготовления, ч  -->
+                <col
+                  class="assembly__table-calculatedCreateTime"
+                  style="width: 100px"
+                  :class="{
+                    'no-print': !state.checkColumns.has('productionDelay')
                   }"
                 />
 
@@ -218,86 +273,12 @@
                   }"
                 />
 
-                <!-- Расчётная дата изготовления -->
-                <col
-                  class="assembly__table-ordered"
-                  style="width: 110px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('calculateNeedsTime')
-                  }"
-                />
-
-                <!-- Дата плановой готовности склада -->
-                <col
-                  class="assembly__table-warehouseReadyDate"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('warehouseReadyDate')
-                  }"
-                />
-
-                <!-- Готовность к комплектации -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 110px"
-                  :class="{
-                    'no-print': !state.checkColumns.has(
-                      'complectataionReadiness'
-                    )
-                  }"
-                />
-
-                <!-- Требуемое время готовности -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('calculatedCreateTime')
-                  }"
-                />
-
-                <!-- Просрочка начала работ,ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('startTimeDelay')
-                  }"
-                />
-                <!-- Просрочка расчётного начала работ, ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has(
-                      'calculatedStartTimeDelay'
-                    )
-                  }"
-                />
-
-                <!-- Просрочка изготовления, ч  -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('productionDelay')
-                  }"
-                />
-                <!-- Просрочка расчётного начала работ, ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('productionDelay')
-                  }"
-                />
-
                 <!-- Потребность... -->
                 <col
                   class="assembly__table-orderDemand"
                   style="width: 100px"
                   :class="{
-                    'no-print': !state.checkColumns.has('orderedDemand')
+                    'no-print': !state.checkColumns.has('orderDemand')
                   }"
                 />
 
@@ -456,168 +437,6 @@
                   </YTableTh>
 
                   <TableThSort
-                    id="assembly-table-orderedByPz"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.orderedByProduction
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-orderedByPz"
-                    :class="[
-                      'assembly__table-orderedByPz',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('orderedByPz'),
-                        'no-print': !state.checkColumns.has('orderedByPz')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(
-                        ProductionPlanSortField.orderedByProduction
-                      )
-                    "
-                  >
-                    {{ $tt(`assembleTable.orderedByPz`) }}
-                  </TableThSort>
-
-                  <YTableTh
-                    id="assembly-table-ordered"
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-ordered"
-                    :class="[
-                      'assembly__table-ordered',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('ordered'),
-                        'no-print': !state.checkColumns.has('ordered')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-Ordered`"
-                  >
-                    {{ $tt(`assembleTable.ordered`) }}
-                  </YTableTh>
-
-                  <TableThSort
-                    id="assembly-table-calculatedCreateTime"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.calculateNeedsTime
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
-                    :class="[
-                      'assembly__table-calculateNeedsTime',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('calculateNeedsTime'),
-                        'no-print':
-                          !state.checkColumns.has('calculateNeedsTime')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(
-                        ProductionPlanSortField.calculateNeedsTime
-                      )
-                    "
-                  >
-                    Расчётная дата изготовления
-                  </TableThSort>
-
-                  <TableThSort
-                    id="assembly-table-warehouseReadyDate"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.warehouseReadinessDate
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"
-                    :class="[
-                      'assembly__table-warehouseReadyDate',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('warehouseReadyDate'),
-                        'no-print':
-                          !state.checkColumns.has('warehouseReadyDate')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(
-                        ProductionPlanSortField.warehouseReadinessDate
-                      )
-                    "
-                  >
-                    <YTooltip
-                      class="assembly__table-tooltip"
-                      position="top-right"
-                      size="small"
-                      type="black"
-                      :hint="$tt(`assembleTable.warehouseReadyDate`)"
-                    >
-                      {{ $tt(`assembleTable.warehouseReadyDate`) }}
-                    </YTooltip>
-                  </TableThSort>
-
-                  <YTableTh
-                    id="assembly-table-complectataionReadiness"
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"
-                    :class="[
-                      'assembly__table-complectataionReadiness',
-                      {
-                        'assembly__table-checked': state.checkColumns.has(
-                          'complectataionReadiness'
-                        ),
-                        'no-print': !state.checkColumns.has(
-                          'complectataionReadiness'
-                        )
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-complectataionReadiness`"
-                  >
-                    Готовность к комплектации
-                  </YTableTh>
-
-                  <TableThSort
-                    id="assembly-table-calculateNeedsTime"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.calculatedCreateTime
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
-                    :class="[
-                      'assembly__table-calculatedCreateTime',
-                      {
-                        'assembly__table-checked': state.checkColumns.has(
-                          'calculatedCreateTime'
-                        ),
-                        'no-print': !state.checkColumns.has(
-                          'calculatedCreateTime'
-                        )
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(
-                        ProductionPlanSortField.calculatedCreateTime
-                      )
-                    "
-                  >
-                    Требуемое время готовности
-                  </TableThSort>
-
-                  <TableThSort
                     id="assembly-table-startTimeDelay"
                     v-model="
                       state.sortedThColumns[
@@ -671,7 +490,112 @@
                       )
                     "
                   >
-                    Просрочка расчётного начала работ, ч
+                    <YTooltip
+                      class="assembly__table-tooltip"
+                      position="top-right"
+                      size="small"
+                      type="black"
+                      :hint="$tt(`assembleTable.calculatedStartTimeDelay`)"
+                    >
+                      {{ $tt(`assembleTable.calculatedStartTimeDelay`) }}
+                    </YTooltip>
+                  </TableThSort>
+
+                  <TableThSort
+                    id="assembly-table-calculateNeedsTime"
+                    v-model="
+                      state.sortedThColumns[
+                        ProductionPlanSortField.calculatedCreateTime
+                      ].sortDesc
+                    "
+                    class="assembly__table-th"
+                    data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"
+                    :class="[
+                      'assembly__table-calculatedCreateTime',
+                      {
+                        'assembly__table-checked': state.checkColumns.has(
+                          'calculatedCreateTime'
+                        ),
+                        'no-print': !state.checkColumns.has(
+                          'calculatedCreateTime'
+                        )
+                      }
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                    :disabled="state.loader"
+                    @unmount-change="
+                      handleChangeSortTh(
+                        ProductionPlanSortField.calculatedCreateTime
+                      )
+                    "
+                  >
+                    Требуемое время готовности
+                  </TableThSort>
+
+                  <TableThSort
+                    id="assembly-table-warehouseReadyDate"
+                    v-model="
+                      state.sortedThColumns[
+                        ProductionPlanSortField.warehouseReadinessDate
+                      ].sortDesc
+                    "
+                    class="assembly__table-th"
+                    data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"
+                    :class="[
+                      'assembly__table-warehouseReadyDate',
+                      {
+                        'assembly__table-checked':
+                          state.checkColumns.has('warehouseReadyDate'),
+                        'no-print':
+                          !state.checkColumns.has('warehouseReadyDate')
+                      }
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
+                    :disabled="state.loader"
+                    @unmount-change="
+                      handleChangeSortTh(
+                        ProductionPlanSortField.warehouseReadinessDate
+                      )
+                    "
+                  >
+                    <YTooltip
+                      class="assembly__table-tooltip"
+                      position="top-right"
+                      size="small"
+                      type="black"
+                      :hint="$tt(`assembleTable.warehouseReadyDate`)"
+                    >
+                      Дата требуемой готовности склада
+                    </YTooltip>
+                  </TableThSort>
+
+                  <TableThSort
+                    id="assembly-table-calculatedCreateTime"
+                    v-model="
+                      state.sortedThColumns[
+                        ProductionPlanSortField.calculateNeedsTime
+                      ].sortDesc
+                    "
+                    class="assembly__table-th"
+                    data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"
+                    :class="[
+                      'assembly__table-calculateNeedsTime',
+                      {
+                        'assembly__table-checked':
+                          state.checkColumns.has('calculateNeedsTime'),
+                        'no-print':
+                          !state.checkColumns.has('calculateNeedsTime')
+                      }
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableHead-calculateNeedsTime`"
+                    :disabled="state.loader"
+                    @unmount-change="
+                      handleChangeSortTh(
+                        ProductionPlanSortField.calculateNeedsTime
+                      )
+                    "
+                  >
+                    Расчётная дата изготовления
                   </TableThSort>
 
                   <TableThSort
@@ -701,6 +625,51 @@
                   >
                     Просрочка изготовления, ч
                   </TableThSort>
+
+                  <TableThSort
+                    id="assembly-table-orderedByPz"
+                    v-model="
+                      state.sortedThColumns[
+                        ProductionPlanSortField.orderedByProduction
+                      ].sortDesc
+                    "
+                    class="assembly__table-th"
+                    data-tour-id="AssemblyTable-HeadRow-orderedByPz"
+                    :class="[
+                      'assembly__table-orderedByPz',
+                      {
+                        'assembly__table-checked':
+                          state.checkColumns.has('orderedByPz'),
+                        'no-print': !state.checkColumns.has('orderedByPz')
+                      }
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableHead-Orderedbypz`"
+                    :disabled="state.loader"
+                    @unmount-change="
+                      handleChangeSortTh(
+                        ProductionPlanSortField.orderedByProduction
+                      )
+                    "
+                  >
+                    {{ $tt(`assembleTable.orderedByPz`) }}
+                  </TableThSort>
+
+                  <YTableTh
+                    id="assembly-table-ordered"
+                    class="assembly__table-th"
+                    data-tour-id="AssemblyTable-HeadRow-ordered"
+                    :class="[
+                      'assembly__table-ordered',
+                      {
+                        'assembly__table-checked':
+                          state.checkColumns.has('ordered'),
+                        'no-print': !state.checkColumns.has('ordered')
+                      }
+                    ]"
+                    :data-testid="`${'AssemblySclad'}-TableHead-Ordered`"
+                  >
+                    {{ $tt(`assembleTable.ordered`) }}
+                  </YTableTh>
 
                   <YTableTh
                     id="assembly-table-orderDemand"
@@ -969,6 +938,104 @@
                       />
                     </YTableTd>
 
+                    <!-- Просрочка начала работ,ч -->
+                    <YTableTd
+                      v-number-colored.isPositive
+                      class="center"
+                      data-testid="OperationTable-tdStartTimeDelay"
+                      :class="{
+                        'no-print': !state.checkColumns.has('startTimeDelay')
+                      }"
+                    >
+                      {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
+                    </YTableTd>
+
+                    <!-- Просрочка расчётного начала работ, ч -->
+                    <YTableTd
+                      v-number-colored.isPositive
+                      class="center"
+                      data-testid="OperationTable-tdCalculatedStartTimeDelay"
+                      :class="{
+                        'no-print': !state.checkColumns.has(
+                          'calculatedStartTimeDelay'
+                        )
+                      }"
+                    >
+                      {{
+                        typeof assemble.calculatedStartTimeDelay === 'number'
+                          ? getTimeHoursFromMinutes(
+                              assemble.calculatedStartTimeDelay
+                            )
+                          : '-'
+                      }}
+                    </YTableTd>
+
+                    <!-- Требуемое время готовности -->
+                    <YTableTd
+                      class="center"
+                      data-testid="OperationTable-tdcalculatedCreateTime"
+                      :class="{
+                        'no-print': !state.checkColumns.has(
+                          'calculatedCreateTime'
+                        )
+                      }"
+                    >
+                      {{
+                        getLocalDateAndTime(assemble.calculatedCreateTime, true)
+                      }}
+                    </YTableTd>
+
+                    <!-- Дату требуемой готовности склада -->
+                    <YTableTd
+                      class="center link"
+                      data-testid="OperationTable-tdWearhouseReadyDate"
+                      :class="{
+                        'assembly-sclad__td_warehouse-readiness-date_attention':
+                          isWarehouseReadinessDateNeedsAttention(
+                            assemble.warehouseReadinessDate
+                          ),
+                        'no-print':
+                          !state.checkColumns.has('warehouseReadyDate')
+                      }"
+                      @click.stop="openWorkers(assemble)"
+                      @mousedown.stop
+                    >
+                      {{
+                        getLocalDateAndTime(
+                          assemble.warehouseReadinessDate,
+                          true
+                        )
+                      }}
+                    </YTableTd>
+
+                    <!-- Расчётная дата изготовления -->
+                    <YTableTd
+                      id="th6"
+                      class="center"
+                      :class="{
+                        'no-print':
+                          !state.checkColumns.has('calculateNeedsTime')
+                      }"
+                      :data-testid="`${'AssemblySclad'}-TableBody-TdCalculateNeedsTime`"
+                    >
+                      {{
+                        getLocalDateAndTime(assemble.calculateNeedsTime, true)
+                      }}
+                    </YTableTd>
+
+                    <!-- Просрочка изготовления, ч  -->
+                    <YTableTd
+                      id="th6"
+                      v-number-colored.isPositive
+                      class="center"
+                      :class="{
+                        'no-print': !state.checkColumns.has('productionDelay')
+                      }"
+                      :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
+                    >
+                      {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
+                    </YTableTd>
+
                     <!-- Заказано по ПЗ -->
                     <YTableTd
                       id="th7"
@@ -993,127 +1060,12 @@
                       {{ assemble.ordered }}
                     </YTableTd>
 
-                    <!-- Расчётная дата изготовления -->
-                    <YTableTd
-                      id="th6"
-                      class="center"
-                      :class="{
-                        'no-print':
-                          !state.checkColumns.has('calculateNeedsTime')
-                      }"
-                      :data-testid="`${'AssemblySclad'}-TableBody-TdCalculateNeedsTime`"
-                    >
-                      {{
-                        getLocalDateAndTime(assemble.calculateNeedsTime, true)
-                      }}
-                    </YTableTd>
-
-                    <!-- Дата плановой готовности склада -->
-                    <YTableTd
-                      class="center link"
-                      data-testid="OperationTable-tdWearhouseReadyDate"
-                      :class="{
-                        'assembly-sclad__td_warehouse-readiness-date_attention':
-                          isWarehouseReadinessDateNeedsAttention(
-                            assemble.warehouseReadinessDate
-                          ),
-                        'no-print':
-                          !state.checkColumns.has('warehouseReadyDate')
-                      }"
-                      @click.stop="openWorkers(assemble)"
-                      @mousedown.stop
-                    >
-                      {{
-                        getLocalDateAndTime(
-                          assemble.warehouseReadinessDate,
-                          true
-                        )
-                      }}
-                    </YTableTd>
-
-                    <!-- Готовность к комплектации -->
-                    <YTableTd
-                      class="center"
-                      data-testid="OperationTable-tdComplectataionReadiness"
-                      :class="{
-                        'no-print': !state.checkColumns.has(
-                          'complectataionReadiness'
-                        )
-                      }"
-                    >
-                      {{
-                        getLocalDateAndTime(
-                          assemble.complectataionReadiness,
-                          true
-                        )
-                      }}
-                    </YTableTd>
-
-                    <!-- Требуемое время готовности -->
-                    <YTableTd
-                      class="center"
-                      data-testid="OperationTable-tdcalculatedCreateTime"
-                      :class="{
-                        'no-print': !state.checkColumns.has(
-                          'calculatedCreateTime'
-                        )
-                      }"
-                    >
-                      {{
-                        getLocalDateAndTime(assemble.calculatedCreateTime, true)
-                      }}
-                    </YTableTd>
-
-                    <!-- Просрочка начала работ,ч -->
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      data-testid="OperationTable-tdStartTimeDelay"
-                      :class="{
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }"
-                    >
-                      {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
-                    </YTableTd>
-
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      data-testid="OperationTable-tdCalculatedStartTimeDelay"
-                      :class="{
-                        'no-print': !state.checkColumns.has(
-                          'calculatedStartTimeDelay'
-                        )
-                      }"
-                    >
-                      {{
-                        typeof assemble.calculatedStartTimeDelay === 'number'
-                          ? getTimeHoursFromMinutes(
-                              assemble.calculatedStartTimeDelay
-                            )
-                          : '-'
-                      }}
-                    </YTableTd>
-
-                    <!-- Просрочка изготовления, ч  -->
-                    <YTableTd
-                      id="th6"
-                      v-number-colored.isPositive
-                      class="center"
-                      :class="{
-                        'no-print': !state.checkColumns.has('productionDelay')
-                      }"
-                      :data-testid="`${'AssemblySclad'}-TableBody-TdProductionDelay`"
-                    >
-                      {{ getTimeHoursFromMinutes(assemble.productionDelay) }}
-                    </YTableTd>
-
                     <!-- Потребность ... -->
                     <YTableTd
                       id="th8"
                       class="center"
                       :class="{
-                        'no-print': !state.checkColumns.has('orderedDemand')
+                        'no-print': !state.checkColumns.has('orderDemand')
                       }"
                       :data-testid="`${'AssemblySclad'}-TableBody-TdOrderDemand`"
                       @click.stop="
@@ -1565,6 +1517,26 @@ const { assemblyTableBodyItem, assemblyTableHeaderItems } =
 const { startThisTour } = useTour('Assembly-Tour', assemblyScladTour);
 const { fetchGetUserById } = useUsers();
 
+const assemblyScladColumnOrder = [
+  'number',
+  'image',
+  'type',
+  'designation',
+  'name',
+  'startTime',
+  'startTimeDelay',
+  'calculatedStartTimeDelay',
+  'calculatedCreateTime',
+  'warehouseReadyDate',
+  'calculateNeedsTime',
+  'productionDelay',
+  'orderedByPz',
+  'ordered',
+  'orderDemand',
+  'deficit',
+  'countOfSclad'
+] as const;
+
 const props = withDefaults(
   defineProps<{
     q?: string;
@@ -1725,12 +1697,26 @@ const isResetFiltersDisabled = computed(() => {
   );
 });
 
+/**
+ * Возвращает колонки панели выбора экспорта в том же порядке, что и таблица.
+ */
 const tableHeadersFiled = computed(() => {
-  return state.assemblyTableHeaderItems.map(item => ({
-    field: item.label,
-    label: item.label,
-    translationKey: item.selectionTranslationKey || item.label
-  }));
+  // Быстрый доступ к исходному описанию сохраняет существующие ключи переводов.
+  const headerItemsByLabel = new Map(
+    state.assemblyTableHeaderItems.map(item => [item.label, item])
+  );
+
+  // Формируем список строго по визуальному порядку колонок складской таблицы.
+  return assemblyScladColumnOrder.map(label => {
+    // Берём каноническое описание колонки из существующего composable.
+    const item = headerItemsByLabel.get(label);
+
+    return {
+      field: label,
+      label,
+      translationKey: item?.selectionTranslationKey || label
+    };
+  });
 });
 
 /**

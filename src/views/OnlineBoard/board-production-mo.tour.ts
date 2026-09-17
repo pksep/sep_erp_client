@@ -147,16 +147,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
-    },
-    content: {
-      title: 'Начало работ по ПЗ сборки',
-      description:
-        'Дата начала первой операции ПЗ сборки. Просрочки начала работ рассчитываются по первой операции самой детали.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]'
     },
     content: {
@@ -183,17 +173,6 @@ export const boardProductionMOTour: TourStep[] = [
       title: 'Просрочка изготовления, ч',
       description:
         'Требуемая дата готовности минус расчётная дата изготовления по последней операции выбранного ПЗ детали.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -329,14 +308,10 @@ export const boardProductionMOColumnTourSelectors: Partial<
   [tablesEnumConfig.designation]:
     '[data-tour-id="OperationTableProductionMO-thDesignation"]',
   [tablesEnumConfig.name]: '[data-tour-id="OperationTableProductionMO-thName"]',
-  [tablesEnumConfig.startTime]:
-    '[data-tour-id="OperationTableProductionMO-thStartDate"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
-  [tablesEnumConfig.childrenCalculateNeedsTime]:
-    '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]',
   [tablesEnumConfig.startTimeDelay]:
     '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:

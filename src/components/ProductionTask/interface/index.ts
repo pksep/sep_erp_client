@@ -9,6 +9,7 @@ import {
   ITableItemState,
   ITableProps,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -21,6 +22,7 @@ import {
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -79,6 +81,9 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
@@ -129,6 +134,9 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   transferableQuantity: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
@@ -187,7 +195,10 @@ export interface IExecuterEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
+export interface IExecutiveTableEmit
+  extends IExecuterEmit,
+    ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
 }
@@ -220,6 +231,9 @@ export interface IExecutiveContentItem
   operationPosId: number;
   startTime: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -268,7 +282,9 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
 }
 
-export interface IExecutiveContentEmit extends ITableEmit {
+export interface IExecutiveContentEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
@@ -300,6 +316,8 @@ export interface ITablePTByEntityTask {
   id: number;
   calculateStartTime: string | undefined | null;
   startTime: string;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   dateExecution: string;
   equipmentId: number | null;
   userId: number | null;
@@ -319,7 +337,9 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
   (e: 'open-operation-by-pt', task: ITablePTByEntityTask): void;
 }
 
-export interface IExecutiveEquipmentEmit extends ITableEmit {
+export interface IExecutiveEquipmentEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (

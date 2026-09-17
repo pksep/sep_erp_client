@@ -34,10 +34,12 @@ import {
   IzdType,
   ModelMarks,
   ModelUser,
+  ProductionPlanSortField,
   ProductionOperationType,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -250,6 +252,18 @@ const getProductionTaskProps = (
       position.workStartReadinessDelay == null
         ? '-'
         : getTimeHoursFromMinutes(position.workStartReadinessDelay),
+    startTimeDelay:
+      position.startTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.startTimeDelay),
+    calculatedStartTimeDelay:
+      position.calculatedStartTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.calculatedStartTimeDelay),
+    productionDelay:
+      position.productionDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.productionDelay),
     deltaTime: String(position.deltaTime)
   };
 };
@@ -286,6 +300,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: number;
     positions: IExecutiveContentItem[];
     searchString: string;
+    sort: ITableSortThItem<ProductionPlanSortField>[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
     data: {
@@ -298,6 +313,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: 0,
     positions: [],
     searchString: options.filters.q || '',
+    sort: [],
     totalInfo: createEmptyTotalInfo()
   });
 
@@ -348,6 +364,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     taskId: getTaskId(),
     range: range.value,
     searchString: state.searchString,
+    sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
   });
 
@@ -478,6 +495,20 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   /**
+   * Обновляет сортировку таблицы и перезагружает первую страницу.
+   * @param sort - Активные правила сортировки в порядке приоритета.
+   */
+  const handleSort = async (
+    sort: ITableSortThItem<ProductionPlanSortField>[]
+  ): Promise<void> => {
+    // Сохраняем правила сортировки текущей табличной секции.
+    state.sort = sort;
+
+    // Новая сортировка должна загрузить первую страницу.
+    await reload(Number(route.params.userId));
+  };
+
+  /**
    * Обновляет диапазон дат и перезагружает таблицу.
    * @param newRange - Новый диапазон из календаря.
    */
@@ -555,6 +586,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     changeResponsible,
     handleRange,
     handleSearch,
+    handleSort,
     range,
     reload,
     reset,
