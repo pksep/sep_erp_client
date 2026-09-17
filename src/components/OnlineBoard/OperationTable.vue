@@ -1282,7 +1282,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'Заказано на производстве',
               'OperationTable-thOrdered',
               'OperationTable-thOrdered',
-              false
+              true
             ),
           width: 80,
           render: (data: OperationRenderData) =>
