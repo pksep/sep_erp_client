@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    width="1500px"
+    width="1700px"
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader"
