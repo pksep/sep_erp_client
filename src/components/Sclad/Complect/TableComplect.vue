@@ -56,9 +56,6 @@
       <!-- Готово к комплектации -->
       <col style="width: 80px" />
 
-      <!-- Готово к комплектации -->
-      <col style="width: 80px" />
-
       <!-- Статус -->
       <col style="width: 80px" />
 
@@ -261,14 +258,6 @@
           :data-testid="`${props.dataTestid}-Thead-DateShipment`"
         >
           Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_readness"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Readness`"
-        >
-          Готово к комплектации
         </YTableTh>
 
         <YTableTh
@@ -678,15 +667,6 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ item.dataShipment }}
-              </YTableTd>
-
-              <!-- Готово к комплектации -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ item?.quantityToComplect }}
               </YTableTd>
 
               <!-- Готово к комплектации -->

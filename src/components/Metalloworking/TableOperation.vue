@@ -83,15 +83,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
-      <!-- Готовность к комплектации -->
-      <col
-        style="width: 110px"
-        :class="{
-          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
-      />
-
       <!-- Требуемое время готовности -->
       <col
         style="width: 100px"
@@ -329,19 +320,6 @@
         >
           Заказано по ПЗ
         </TableThSort>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_children-calculate-needs-time"
-          :class="{
-            'table-operation-new__th_selected': selectedColumns.has(
-              'childrenCalculateNeedsTime'
-            ),
-            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-          }"
-          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
-        >
-          Готовность к комплектации
-        </YTableTh>
 
         <TableThSort
           v-model="
@@ -718,19 +696,6 @@
             :data-testid="`${props.dataTestid}-TdOrderedByProduction-${item.id}`"
           >
             {{ item.orderedByProduction }}
-          </YTableTd>
-
-          <!-- Готовность к комплектации -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-            }"
-            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime-${item.id}`"
-          >
-            {{
-              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
-            }}
           </YTableTd>
 
           <!-- Требуемое время готовности -->

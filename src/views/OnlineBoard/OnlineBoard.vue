@@ -255,7 +255,7 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Заказано на складе',
+      label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
       position: 11
     },
