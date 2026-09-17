@@ -20,7 +20,7 @@
         <col style="width: 40px" />
 
         <!-- Операции -->
-        <col style="width: clamp(200px, 350px, 100%)" />
+        <col style="width: 160px" />
 
         <!-- Начало работ по операции -->
         <col style="width: 90px" />
