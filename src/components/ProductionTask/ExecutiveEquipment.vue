@@ -535,27 +535,40 @@ const renderManualStartTimeButton = (item: IExecutiveTableItem): VNodeChild => {
   const actionLabel = item.isManualStartTime
     ? 'Изменить или сбросить начало работ'
     : 'Изменить начало работ';
+  const tooltipText = canUpdate
+    ? actionLabel
+    : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason;
 
   return h(
-    Button,
+    YTooltip,
     {
-      class: 'executive-table__start-time-button',
-      dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTime`,
-      disabled: !canUpdate,
-      size: SizesEnum.little,
-      title: canUpdate
-        ? actionLabel
-        : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason,
-      type: ButtonTypeEnum.ghost,
-      'aria-label': actionLabel,
-      onClick: (event: MouseEvent | KeyboardEvent): void => {
-        // Клик по календарю не должен запускать обработчики строки таблицы.
-        event.stopPropagation();
-        openManualStartTimeEditor(item);
-      }
+      class: 'executive-table__start-time-tooltip',
+      dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTimeTooltip`,
+      hint: tooltipText,
+      position: 'top-center',
+      size: 'small'
     },
     {
-      default: (): VNodeChild => h(Icon, { name: IconNameEnum.calendar })
+      default: (): VNodeChild =>
+        h(
+          Button,
+          {
+            class: 'executive-table__start-time-button',
+            dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTime`,
+            disabled: !canUpdate,
+            size: SizesEnum.little,
+            type: ButtonTypeEnum.ghost,
+            'aria-label': actionLabel,
+            onClick: (event: MouseEvent | KeyboardEvent): void => {
+              // Клик по календарю не должен запускать обработчики строки таблицы.
+              event.stopPropagation();
+              openManualStartTimeEditor(item);
+            }
+          },
+          {
+            default: (): VNodeChild => h(Icon, { name: IconNameEnum.calendar })
+          }
+        )
     }
   );
 };
@@ -2672,10 +2685,14 @@ button.executive-table__button {
   bottom: 8px;
 }
 
-button.executive-table__start-time-button {
+.executive-table__start-time-tooltip {
   position: absolute;
   right: 4px;
   bottom: 4px;
+  display: flex;
+}
+
+button.executive-table__start-time-button {
   min-width: 24px;
   min-height: 24px;
   padding: 3px;

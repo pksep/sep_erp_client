@@ -1,13 +1,25 @@
 <template>
   <YModal
+    aria-describedby="manual-start-time-modal-description"
+    aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
+    position="center"
+    width="min(480px, calc(100vw - 32px))"
     :open="props.open"
     @close="closeModal"
   >
     <section class="manual-start-time-modal__content">
-      <h3 class="manual-start-time-modal__title">Начало работ по операции</h3>
+      <h3
+        id="manual-start-time-modal-title"
+        class="manual-start-time-modal__title"
+      >
+        Начало работ по операции
+      </h3>
 
-      <p class="manual-start-time-modal__description">
+      <p
+        id="manual-start-time-modal-description"
+        class="manual-start-time-modal__description"
+      >
         Укажите ручную дату и время начала работ.
       </p>
 
@@ -19,11 +31,13 @@
       />
 
       <div class="manual-start-time-modal__actions">
-        <YButton type="outline" @click="closeModal">Отменить</YButton>
+        <YButton :type="ButtonTypeEnum.outline" @click="closeModal">
+          Отменить
+        </YButton>
 
         <YButton
           v-if="props.isManualStartTime"
-          type="outline"
+          :type="ButtonTypeEnum.outline"
           @click="resetStartTime"
         >
           Сбросить
@@ -44,6 +58,7 @@ import type {
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
   Button as YButton,
+  ButtonTypeEnum,
   Calendar as YCalendar,
   Modal as YModal
 } from '@pksep/yui';
@@ -104,9 +119,11 @@ watch(
 <style scoped>
 .manual-start-time-modal__content {
   display: grid;
-  gap: 16px;
-  min-width: 360px;
-  padding: 24px;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
 }
 
 .manual-start-time-modal__title,
@@ -117,6 +134,7 @@ watch(
 .manual-start-time-modal__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 12px;
+  margin-top: 4px;
 }
 </style>

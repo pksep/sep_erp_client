@@ -98,8 +98,8 @@
                       ref="operationExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                      :is-tour-enabled="false"
                       manage-manual-start-time
+                      :is-tour-enabled="false"
                       :positions="operationTable.state.positions"
                       :search-value="operationTable.state.searchString"
                       :selected-columns="
@@ -194,8 +194,8 @@
                       ref="automaticExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
-                      :positions="automaticTable.state.positions"
                       manage-manual-start-time
+                      :positions="automaticTable.state.positions"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
