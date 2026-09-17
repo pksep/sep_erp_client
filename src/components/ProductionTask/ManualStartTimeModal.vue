@@ -4,7 +4,7 @@
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
     position="center"
-    width="min(480px, calc(100vw - 32px))"
+    width="min(323px, calc(100vw - 32px))"
     :open="props.open"
     @close="closeModal"
   >
@@ -20,7 +20,7 @@
         id="manual-start-time-modal-description"
         class="manual-start-time-modal__description"
       >
-        Укажите ручную дату и время начала работ.
+        Укажите дату и время вручную
       </p>
 
       <YCalendar
@@ -31,19 +31,30 @@
       />
 
       <div class="manual-start-time-modal__actions">
-        <YButton :type="ButtonTypeEnum.outline" @click="closeModal">
+        <YButton
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.ghost"
+          @click="closeModal"
+        >
           Отменить
         </YButton>
 
         <YButton
-          v-if="props.isManualStartTime"
-          :type="ButtonTypeEnum.outline"
+          class="manual-start-time-modal__reset"
+          :disabled="!props.isManualStartTime"
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.secondary"
           @click="resetStartTime"
         >
           Сбросить
         </YButton>
 
-        <YButton :disabled="!state.selectedDate" @click="saveStartTime">
+        <YButton
+          :disabled="!state.selectedDate"
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.primary"
+          @click="saveStartTime"
+        >
           Сохранить
         </YButton>
       </div>
@@ -60,7 +71,8 @@ import {
   Button as YButton,
   ButtonTypeEnum,
   Calendar as YCalendar,
-  Modal as YModal
+  Modal as YModal,
+  SizesEnum
 } from '@pksep/yui';
 import { reactive, watch } from 'vue';
 
@@ -117,24 +129,72 @@ watch(
 </script>
 
 <style scoped>
-.manual-start-time-modal__content {
-  display: grid;
-  gap: 20px;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: 28px;
+.manual-start-time-modal {
+  overflow: visible;
 }
 
-.manual-start-time-modal__title,
+.manual-start-time-modal :deep(.modal-yui-kit__modal-content) {
+  overflow: visible;
+}
+
+.manual-start-time-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
+  z-index: 9999;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+
+.manual-start-time-modal__content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 225px;
+  min-width: 0;
+  padding: 24px 26px;
+}
+
+.manual-start-time-modal__title {
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
 .manual-start-time-modal__description {
-  margin: 0;
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.manual-start-time-modal :deep(.date-picker-yui-kit__wrapper) {
+  width: min(239px, 100%);
+}
+
+.manual-start-time-modal
+  :deep(.data-picker-choose_time > .date-picker-yui-kit__header-btn) {
+  flex-shrink: 0;
+}
+
+.manual-start-time-modal
+  :deep(.data-picker-choose_time > .date-picker-yui-kit__header-btn span) {
+  white-space: nowrap;
+}
+
+.manual-start-time-modal :deep(.data-picker-choose_time > .time-picker-select) {
+  flex: 0 0 94px;
+  width: 94px;
+}
+
+.manual-start-time-modal__reset:disabled {
+  color: var(--border-hover);
+  background-color: var(--action-secondary-bg);
 }
 
 .manual-start-time-modal__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 24px;
 }
 </style>
