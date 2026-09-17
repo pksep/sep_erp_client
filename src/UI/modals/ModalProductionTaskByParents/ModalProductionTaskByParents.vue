@@ -435,7 +435,7 @@ watch(
 
 <style scoped>
 .modal-production-task-by-parents {
-  max-width: 970px;
+  max-width: 1190px;
   color: var(--text-primary);
 }
 .modal-production-task-by-parents__content,

@@ -130,8 +130,7 @@ export interface ITableComplectEmit
     ITableSortEmit<
       Exclude<
         ProductionPlanSortField,
-        | ProductionPlanSortField.warehouseReadinessDate
-        | ProductionPlanSortField.productionDelay
+        ProductionPlanSortField.warehouseReadinessDate
       >
     > {}
 

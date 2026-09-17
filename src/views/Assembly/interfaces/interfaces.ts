@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@pksep/zod-shared';
+import { IzdType, type ModelOperation } from '@pksep/zod-shared';
 
 export interface AssembleTableBodyItem {
   number?: number;
@@ -16,21 +16,25 @@ export interface AssembleTableBodyItem {
   ordered?: number;
   operations: number;
   completionPercent: number;
-  complectataionReadiness: string;
+  complectataionReadiness?: string;
   startTimeDelay: number;
   calculatedStartTimeDelay: number | null;
+  productionDelay?: number;
+  calculateNeedsTime?: string | Date;
+  calculatedCreateTime?: string | Date;
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;
   orderedByPz?: number;
   orderDemand?: number;
   deficit?: number | string;
-  countOfSclad: number;
+  countOfSclad?: number;
   quantityToComplect?: number;
   startTime?: string | Date;
   prevStartTime?: string | Date;
   totalTime?: string | Date;
   firstPlanReadyDate?: string | Date;
+  operationsArr?: Pick<ModelOperation, 'mainTime'>[];
   shipmentId: number | undefined | null;
 }
 

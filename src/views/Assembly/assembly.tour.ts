@@ -140,25 +140,30 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
-    content: {
-      title: 'Заказано по ПЗ',
-      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
-    content: {
-      title: 'Заказано на складе',
-      description: 'Кол-во: Заказано на складе.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-startTime"]' },
     content: {
       title: 'Начало работ',
       description:
         'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на второй операции этой сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
     }
   },
   {
@@ -183,25 +188,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка расчётного начала работ, ч',
-      description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description: 'Начало работ - готовность к комплектации.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
     },
 
@@ -211,13 +197,10 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {

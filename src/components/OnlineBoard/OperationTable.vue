@@ -1236,7 +1236,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationSortHeader(
               data,
-              'Дата плановой готовности склада',
+              'Дата требуемой готовности склада',
               'OperationTable-thWarehouseReadinessDate',
               'OperationTable-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
@@ -1279,10 +1279,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationHeader(
               data,
-              'Заказано на складе',
+              'Заказано на производстве',
               'OperationTable-thOrdered',
               'OperationTable-thOrdered',
-              false
+              true
             ),
           width: 80,
           render: (data: OperationRenderData) =>
