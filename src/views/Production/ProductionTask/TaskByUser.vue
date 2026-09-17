@@ -1163,6 +1163,9 @@ watch(
     // Сохраняем новое время пользователя.
     await setTime();
 
+    // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
+    reloadWorkload(Number(route.params.userId));
+
     // Изменение времени влияет на обе загруженные таблицы.
     await reloadTables(Number(route.params.userId));
   }
