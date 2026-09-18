@@ -119,6 +119,17 @@ export const metalloworkingColumnTourByField: Partial<
       description: 'Наименование детали.'
     }
   },
+  [tablesEnumConfig.calculatedStartTimeDelay]: {
+    attachTo: {
+      element:
+        '[data-tour-id="MetalloworkingTable-HeadRow-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+    }
+  },
   [tablesEnumConfig.calculatedCreateTime]: {
     attachTo: {
       element:
@@ -138,17 +149,6 @@ export const metalloworkingColumnTourByField: Partial<
       title: 'Расчётная дата',
       description:
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
-    }
-  },
-  [tablesEnumConfig.calculatedStartTimeDelay]: {
-    attachTo: {
-      element:
-        '[data-tour-id="MetalloworkingTable-HeadRow-CalculatedStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка расчётного начала работ, ч',
-      description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
     }
   },
   [tablesEnumConfig.productionDelay]: {

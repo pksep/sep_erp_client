@@ -89,35 +89,39 @@ const useMetalloworkinTable = (options?: {
       field: tablesEnumConfig.name,
       position: 3
     },
+
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 4
+    },
+
     {
       label: 'Требуемое время готовности',
       field: tablesEnumConfig.calculatedCreateTime,
-      position: 4
+      position: 5
     },
     {
       label: 'Расчётная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
-      position: 5
-    },
-    {
-      label: 'Заказано по ПЗ',
-      field: tablesEnumConfig.orderedByProduction,
       position: 6
-    },
-    {
-      label: 'Заказано на складе',
-      field: tablesEnumConfig.ordered,
-      position: 7
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
+      position: 7
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.orderedByProduction,
       position: 8
     },
+
     {
-      label: 'Просрочка расчётного начала работ, ч',
-      field: tablesEnumConfig.calculatedStartTimeDelay,
+      label: 'Заказано на складе',
+      field: tablesEnumConfig.ordered,
       position: 9
     },
 
@@ -337,9 +341,9 @@ const useMetalloworkinTable = (options?: {
         item => item.columnName === tablesEnumConfig.calculatedStartTimeDelay
       )
     ) {
-      const delayIndex = columns.indexOf(tablesEnumConfig.productionDelay);
+      const nameIndex = columns.indexOf(tablesEnumConfig.name);
       columns.splice(
-        delayIndex < 0 ? columns.length : delayIndex + 1,
+        nameIndex < 0 ? columns.length : nameIndex + 1,
         0,
         tablesEnumConfig.calculatedStartTimeDelay
       );

@@ -238,11 +238,41 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        'Разница между фактическим или текущим моментом и началом работ по операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчетного начала работ, ч',
+      description:
+        'Просрочка относительно расчетного времени начала работ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
       description:
         'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Отклонение расчетной даты изготовления от требуемой даты готовности.'
     }
   },
   {
@@ -372,7 +402,13 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:

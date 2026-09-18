@@ -119,6 +119,7 @@
                 @unmount-change-idx="unmountChangePosition"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
+                @unmount-sort="handleSort"
                 @unmount-updated="init"
               />
             </div>
@@ -186,7 +187,7 @@ import {
   IzdType,
   ModelMarks,
   ModelOperation,
-  productionTaskByOperationTableConfig,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig,
   worksHors
@@ -217,6 +218,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import {
   taskByTOperationColumnTourSelectors,
@@ -299,77 +301,96 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 11
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
     position: 12
   },
   {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 13
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 13.5
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 14
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 15
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 16
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 14
+    position: 17
   },
   {
-    label: 'Расчётное время выполнения ч/мин',
+    label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 15
+    position: 18
+  },
+  {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 19
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 16
+    position: 20
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 17
+    position: 21
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 18
+    position: 22
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 20
+    position: 23
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 21
+    position: 24
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 22
+    position: 25
   },
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 23,
+    position: 26,
     rowspan: 3
   },
   {
     label: 'Время ч/мин',
     field: tablesEnumConfig.totalTime,
-    position: 24
+    position: 27
   },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 25
+    position: 28
   }
 ];
+
+const taskByOperationDefaultColumnOrder = defaultExportColumns
+  .map(column => column.field)
+  .filter((field): field is tablesEnumConfig => field !== undefined);
 
 /**
  * Создает независимую копию дефолтных колонок экспорта.
@@ -409,6 +430,7 @@ const state = reactive<{
   page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  sort: ITableSortThItem<ProductionPlanSortField>[];
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
@@ -431,6 +453,7 @@ const state = reactive<{
     timeToPrepare: 0
   },
   searchString: '',
+  sort: [],
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
@@ -557,13 +580,26 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) {
-    return productionTaskByOperationTableConfig;
+    return taskByOperationDefaultColumnOrder;
   }
 
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByOperationDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
+  );
+
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -611,6 +647,20 @@ const unmountChangeExecuter = async (
 
 const unmountSearch = (value: string): void => {
   state.searchString = value;
+};
+
+/**
+ * Обновляет сортировку таблицы и перезагружает первую страницу.
+ * @param sort - Активные правила сортировки в порядке приоритета.
+ */
+const handleSort = async (
+  sort: ITableSortThItem<ProductionPlanSortField>[]
+): Promise<void> => {
+  // Сохраняем правила сортировки текущей таблицы.
+  state.sort = sort;
+
+  // Новая сортировка должна загрузить первую страницу.
+  await reloadOperation();
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
@@ -732,6 +782,18 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       item.workStartReadinessDelay == null
         ? '-'
         : getTimeHoursFromMinutes(item.workStartReadinessDelay),
+    startTimeDelay:
+      item.startTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.startTimeDelay),
+    calculatedStartTimeDelay:
+      item.calculatedStartTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.calculatedStartTimeDelay),
+    productionDelay:
+      item.productionDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.productionDelay),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
     assembleId: item.assembleId,
@@ -842,6 +904,7 @@ const getTableFilters = () => ({
   productionOperationType: props.productionOperationType ?? StockOrderType.ass,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
+  sort: state.sort.length ? state.sort : undefined,
   searchString: state.searchString
 });
 

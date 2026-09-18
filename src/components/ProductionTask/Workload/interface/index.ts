@@ -5,6 +5,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 
 export interface IWorkloadDay {
   workDate: string;
+  startWorkloadMinutes?: number;
   normHours: number;
   deltaTime: number;
   datesToCheck: {
@@ -44,5 +45,10 @@ export interface IWorkloadTableEmit {
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
   executers: IWorkloadExecuter[];
+  showStartWorkload?: boolean;
   type: StockOrderType;
+}
+
+export interface IWorkloadHoursBadgeProps {
+  minutes?: number;
 }

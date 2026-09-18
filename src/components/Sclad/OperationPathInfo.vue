@@ -104,18 +104,41 @@
             Начало работ по операции
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-ReadinessDelay">
-            Просрочка готовности начала работ, ч
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay"
+          >
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay-Tooltip"
+              hint="Просрочка готовности начала работ, ч"
+              position="top-right"
+            >
+              Просрочка готовности начала работ, ч
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-StartTimeDelay">
-            Просрочка начала работ, ч
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-StartTimeDelay-Tooltip"
+              hint="Просрочка начала работ, ч"
+              position="top-right"
+            >
+              Просрочка начала работ, ч
+            </YTooltip>
           </YTableTh>
 
           <YTableTh
             data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
           >
-            Просрочка расчётного начала работ, ч
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay-Tooltip"
+              hint="Просрочка расчётного начала работ, ч"
+              position="top-right"
+            >
+              Просрочка расчётного начала работ, ч
+            </YTooltip>
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
@@ -255,10 +278,15 @@
               <YTableTd
                 v-number-colored.isPositive
                 class="center"
-                data-testid="OperationPathInfo-Tbody-ReadinessDelay"
+                data-testid="OperationPathInfo-Tbody-WorkStartReadinessDelay"
                 :rowspan="obj.operation.rowSpan"
               >
-                {{ formatDelay(obj.operation.workStartReadinessDelay) }}
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'workStartReadinessDelay'
+                  )
+                }}
               </YTableTd>
 
               <!-- Просрочка начала работ, ч -->
@@ -268,7 +296,7 @@
                 data-testid="OperationPathInfo-Tbody-StartTimeDelay"
                 :rowspan="obj.operation.rowSpan"
               >
-                {{ formatDelay(obj.operation.startTimeDelay) }}
+                {{ getOperationDelayTime(obj.operation, 'startTimeDelay') }}
               </YTableTd>
 
               <!-- Просрочка расчётного начала работ, ч -->
@@ -278,7 +306,12 @@
                 data-testid="OperationPathInfo-Tbody-CalculatedStartTimeDelay"
                 :rowspan="obj.operation.rowSpan"
               >
-                {{ formatDelay(obj.operation.calculatedStartTimeDelay) }}
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'calculatedStartTimeDelay'
+                  )
+                }}
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -514,6 +547,13 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { isClientError } from '@pksep/reqi';
 
+type OperationPathDelayField =
+  | 'workStartReadinessDelay'
+  | 'startTimeDelay'
+  | 'calculatedStartTimeDelay';
+
+type OperationWithDelay = ModelOperation &
+  Partial<Record<OperationPathDelayField, number | null>>;
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
@@ -562,17 +602,20 @@ const isTableFetchError = computed(
 );
 
 /**
- * Форматирует серверную просрочку из минут в часы для таблицы.
- *
- * @param delay Просрочка в рабочих минутах или отсутствие значения.
- * @returns Значение в часах либо прочерк.
+ * Возвращает отформатированную просрочку операции.
+ * @param operation - Операция технологического процесса.
+ * @param field - Поле просрочки.
+ * @returns Просрочка в часах/минутах или прочерк.
  */
-const formatDelay = (delay?: number | null): string => {
-  // Отсутствующая серверная дата не должна выглядеть как нулевая просрочка.
-  if (typeof delay !== 'number') return '-';
+const getOperationDelayTime = (
+  operation: OperationWithDelay,
+  field: OperationPathDelayField
+): string => {
+  // API может не вернуть новую просрочку для старых или неполных данных.
+  const value = operation[field];
 
-  // Используем тот же формат часов, что и в остальных производственных таблицах.
-  return getTimeHoursFromMinutes(delay);
+  // Нулевые и отрицательные значения тоже отображаем как валидное время.
+  return typeof value === 'number' ? getTimeHoursFromMinutes(value) : '-';
 };
 
 const unmountCloseModal = (): void => {

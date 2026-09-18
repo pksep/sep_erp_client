@@ -138,22 +138,20 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
+      element: '[data-tour-id="IssueShipment-Table-StartTime"]'
     },
     content: {
-      title: 'Готовность склада',
-      description:
-        'Дата, к которой позиция должна быть подготовлена для передачи на склад или следующий этап.'
+      title: 'Начало работ',
+      description: 'Дата и время начала работ по задаче.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-ComplectataionReadiness"]'
+      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
     }
   },
   {
@@ -168,11 +166,30 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
+      element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
     },
     content: {
-      title: 'Просрочка начала работ',
-      description: 'Начало работ - готовность к комплектации.'
+      title: 'Готовность склада',
+      description:
+        'Дата, к которой позиция должна быть подготовлена для передачи на склад или следующий этап.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-PlanReadiness"]'
+    },
+    content: {
+      title: 'Расчётная дата изготовления',
+      description: 'Расчётная дата изготовления позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
     }
   },
   {
@@ -196,11 +213,11 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
+      element: '[data-tour-id="IssueShipment-Table-Comment"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
-      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+      title: 'Комментарии',
+      description: 'Комментарии и вложения по задаче на отгрузку.'
     }
   },
   {

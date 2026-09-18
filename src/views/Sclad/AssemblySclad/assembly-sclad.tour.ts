@@ -18,15 +18,14 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-designation"]',
   '[data-tour-id="AssemblyTable-HeadRow-name"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]',
-  '[data-tour-id="AssemblyTable-HeadRow-ordered"]',
-  '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
-  '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]',
+  '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
+  '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
+  '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]',
   '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]',
+  '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]',
+  '[data-tour-id="AssemblyTable-HeadRow-ordered"]',
   '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]',
   '[data-tour-id="AssemblyTable-HeadRow-deficit"]',
   '[data-tour-id="AssemblyTable-HeadRow-countOfSclad"]',
@@ -52,19 +51,9 @@ export const assemblyScladAdditionalTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
