@@ -184,7 +184,8 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
-                        }
+                        },
+                        ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
                         togglePopover(position.operationPositionId, $event)
@@ -339,7 +340,10 @@
 </template>
 
 <script setup lang="ts">
-import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  ORDERS_LIST_VIEW_POLICY,
+  PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+} from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
@@ -374,13 +378,15 @@ import {
   ProductionPlanSortField,
   ProductionOperationType,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -408,6 +414,7 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
+  ITableItemPopoverOption,
   ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
@@ -443,6 +450,7 @@ const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
+  manageManualStartTime: false,
   searchValue: '',
   sortArr: () => [
     tablesEnumConfig.number,
@@ -471,6 +479,115 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
+
+/**
+ * Проверяет, доступно ли ручное начало для строки текущей страницы.
+ * @param position - Строка производственного задания.
+ * @returns true для automatic-операции на целевой странице.
+ */
+const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
+  // Общие потребители таблицы не получают новый управляющий элемент.
+  if (!props.manageManualStartTime) return false;
+
+  // Сервер принимает ручную дату только для automatic-типа.
+  return position.workStartCalcType === WorkStartCalcType.automatic;
+};
+
+/**
+ * Передаёт выбранную строку в модальное окно страницы.
+ * @param position - Строка производственного задания.
+ */
+const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
+  // Не отправляем событие для строки с неподдерживаемым типом расчёта.
+  if (!canManageManualStartTime(position)) return;
+
+  emit(
+    'unmount-edit-start-time',
+    position.operationPositionId,
+    position.startTimeValue || null,
+    Boolean(position.isManualStartTime)
+  );
+};
+
+/**
+ * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * @param position - Строка производственного задания.
+ * @returns Кнопка редактирования либо null для недоступной строки.
+ */
+const renderManualStartTimeButton = (
+  position: IExecutiveContentItem
+): VNodeChild => {
+  // Кнопка присутствует только на целевой странице и automatic-операциях.
+  if (!canManageManualStartTime(position)) return null;
+
+  const canUpdate = permissionsStore.canRequirement(
+    PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+  );
+  const actionLabel = position.isManualStartTime
+    ? 'Изменить или сбросить начало работ'
+    : 'Изменить начало работ';
+  const tooltipText = canUpdate
+    ? actionLabel
+    : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason;
+
+  return h(
+    YTooltip,
+    {
+      class: 'executive-table__start-time-tooltip',
+      dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTimeTooltip`,
+      hint: tooltipText,
+      position: 'top-center',
+      size: 'small'
+    },
+    {
+      default: (): VNodeChild =>
+        h(
+          Button,
+          {
+            class: 'executive-table__start-time-button',
+            dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTime`,
+            disabled: !canUpdate,
+            size: SizesEnum.little,
+            type: ButtonTypeEnum.ghost,
+            'aria-label': actionLabel,
+            onClick: (event: MouseEvent | KeyboardEvent): void => {
+              // Клик по календарю не должен запускать обработчики строки таблицы.
+              event.stopPropagation();
+              openManualStartTimeEditor(position);
+            }
+          },
+          {
+            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
+          }
+        )
+    }
+  );
+};
+
+/**
+ * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * @param position - Строка производственного задания.
+ * @returns Дополнительные действия меню строки.
+ */
+const getManualStartTimeOptions = (
+  position: IExecutiveContentItem
+): ITableItemPopoverOption[] => {
+  // Скрываем действие по тем же правилам, что и видимую кнопку календаря.
+  if (!canManageManualStartTime(position)) return [];
+
+  return [
+    {
+      value: position.isManualStartTime
+        ? 'Изменить или сбросить начало работ'
+        : 'Изменить начало работ',
+      permission: PRODUCTION_TASK_START_TIME_UPDATE_POLICY,
+      function: (): void => {
+        // Оба входа используют один сценарий открытия модального окна.
+        openManualStartTimeEditor(position);
+      }
+    }
+  ];
+};
 
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
@@ -1224,7 +1341,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-StartTime',
               false
             ),
-          width: 90,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1261,7 +1378,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                           ]
                         ])
                       })
-                    : ''
+                    : '',
+                  renderManualStartTimeButton(data.position)
                 ]
               }
             )
@@ -2595,6 +2713,20 @@ button.executive-table__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.executive-table__start-time-tooltip {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+}
+
+button.executive-table__start-time-button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  color: var(--text-brand);
 }
 
 .executive-table__executer-wrapper {

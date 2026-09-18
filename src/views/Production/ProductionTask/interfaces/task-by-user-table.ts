@@ -40,6 +40,7 @@ export type TaskByUserOperation = ModelOperation &
 
 export type TaskByUserPosition = IGetByUser & {
   calculatedStartTimeDelay?: number | null;
+  isManualStartTime?: boolean;
   isOrderedByStockOrder?: boolean;
   operationPosId?: number;
   operationPositionId?: number;
@@ -53,4 +54,5 @@ export type TaskByUserPosition = IGetByUser & {
   techProcess?: {
     operations?: ModelOperation[];
   };
+  workStartCalcType?: string;
 };
