@@ -386,6 +386,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -552,7 +553,7 @@ const renderManualStartTimeButton = (
             }
           },
           {
-            default: (): VNodeChild => h(Icon, { name: IconNameEnum.calendar })
+            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
           }
         )
     }

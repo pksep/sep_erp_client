@@ -367,6 +367,7 @@ import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -566,7 +567,7 @@ const renderManualStartTimeButton = (item: IExecutiveTableItem): VNodeChild => {
             }
           },
           {
-            default: (): VNodeChild => h(Icon, { name: IconNameEnum.calendar })
+            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
           }
         )
     }
