@@ -185,17 +185,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]'
     },
     content: {
@@ -219,7 +208,7 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }
@@ -341,8 +330,6 @@ export const onlineBoardProductionColumnTourSelectors: Partial<
     '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
   [tablesEnumConfig.calculateNeedsTime]:
     '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
-  [tablesEnumConfig.childrenCalculateNeedsTime]:
-    '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]',
   [tablesEnumConfig.startTimeDelay]:
     '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:

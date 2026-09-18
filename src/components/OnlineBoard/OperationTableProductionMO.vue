@@ -261,6 +261,7 @@
           :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.metaloworkingId"
           :open="state.showOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-close="unmountCloseModal"
           @unmount-mark-ban="unmountBanMark"
@@ -1324,12 +1325,12 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Заказано на складе',
+              'Заказано на производстве',
               'OperationTable-thOrdered',
               'OperationTableProductionMO-thOrdered',
-              false
+              true
             ),
-          width: 80,
+          width: 83,
           dataTestId: 'OperationTable-thOrdered',
           dataTourId: 'OperationTableProductionMO-thOrdered',
           render: (data: OperationTableRenderData) =>
@@ -2043,6 +2044,8 @@ const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
 
   // В модалку маршрута передается id позиции металлообработки.
   state.metaloworkingId = entity.metalloworkingDetalId;
+  // ПЗ строки определяет основную операцию и подсветку в остальных операциях.
+  state.selectProductionTaskId = entity.productionTaskId;
   state.showOperationPathModal = true;
 };
 

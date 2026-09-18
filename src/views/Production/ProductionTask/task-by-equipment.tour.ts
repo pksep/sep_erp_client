@@ -223,9 +223,15 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.calculateAssembleTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -455,6 +461,26 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       }
     },
     {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+      },
+      content: {
+        title: 'Просрочка начала работ, ч',
+        description:
+          'Разница между фактическим или текущим моментом и началом работ по операции.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+      },
+      content: {
+        title: 'Просрочка расчетного начала работ, ч',
+        description:
+          'Просрочка относительно расчетного времени начала работ по операции.'
+      }
+    },
+    {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
       content: {
         title: 'Дельта по времени',
@@ -469,6 +495,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Расчетное время',
         description: 'Расчетное время выполнения задачи.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+      },
+      content: {
+        title: 'Просрочка изготовления, ч',
+        description:
+          'Отклонение расчетной даты изготовления от требуемой даты готовности.'
       }
     },
     {

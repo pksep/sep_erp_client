@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-user__workload-table"
                 data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.ass"
               />
@@ -123,6 +124,7 @@
                       @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="operationTable.callPagination"
                       @unmount-search="operationTable.handleSearch"
+                      @unmount-sort="operationTable.handleSort"
                     />
                     <div class="task-by-user__export-actions no-print">
                       <TableExcelExportControl
@@ -218,6 +220,7 @@
                       @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="automaticTable.callPagination"
                       @unmount-search="automaticTable.handleSearch"
+                      @unmount-sort="automaticTable.handleSort"
                     />
                     <div class="task-by-user__export-actions no-print">
                       <TableExcelExportControl
@@ -304,7 +307,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
-  productionTaskByUserTableConfig,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
@@ -491,72 +493,91 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 12
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
     position: 13
   },
   {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 14
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 14.5
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 15
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 17
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 15
+    position: 18
+  },
+  {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 19
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 16
+    position: 20
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 17
+    position: 21
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 18
+    position: 22
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 20
+    position: 23
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 21
+    position: 24
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 22
+    position: 25
   },
   {
     label: 'Дата исполнения',
     field: tablesEnumConfig.totalTimePerItem,
-    position: 23,
+    position: 26,
     rowspan: 3
   },
   {
     label: 'Время ч/мин',
     field: tablesEnumConfig.totalTime,
-    position: 24
+    position: 27
   },
   {
     label: 'Кол-во, собрано',
     field: tablesEnumConfig.totalRemainingTime,
-    position: 25
+    position: 28
   }
 ];
+
+const taskByUserDefaultColumnOrder = defaultExportColumns
+  .map(column => column.field)
+  .filter((field): field is tablesEnumConfig => field !== undefined);
 
 const settingsState = reactive<{
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
@@ -714,12 +735,25 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
-  if (sortedColumns.value.length === 0) return productionTaskByUserTableConfig;
+  if (sortedColumns.value.length === 0) return taskByUserDefaultColumnOrder;
+
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByUserDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
+  );
 
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1238,6 +1272,9 @@ watch(
 
     // Сохраняем новое время пользователя.
     await setTime();
+
+    // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
+    reloadWorkload(Number(route.params.userId));
 
     // Изменение времени влияет на обе загруженные таблицы.
     await reloadTables(Number(route.params.userId));

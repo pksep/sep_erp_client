@@ -34,6 +34,7 @@ export type TMetalloworkingTableOperationSortField = Extract<
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.orderedByProduction
+  | ProductionPlanSortField.productionDelay
 >;
 
 export interface IModalOperationPathMetaloworkingProps
@@ -41,6 +42,8 @@ export interface IModalOperationPathMetaloworkingProps
     IDataTestidProp {
   metaloworkingId: number | null | undefined;
   detal?: ModelDetal;
+  operationId?: number | null;
+  productionTaskId?: number | null;
 }
 
 export interface IModalOperationPathMetaloworkingEmit extends IYModalEmit {
@@ -105,6 +108,7 @@ export interface IMetalloworkingTableOperationItem {
   childrenCalculateNeedsTime?: string | Date | null;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
+  productionDelay: number | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
