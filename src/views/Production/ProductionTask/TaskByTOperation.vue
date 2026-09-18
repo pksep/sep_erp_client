@@ -196,7 +196,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -269,9 +269,8 @@ watch(isOpen, opened => {
 
 /** Печатает производственные задания по технологической операции. */
 const handlePrint = (): void => {
-  printJS({
+  printHtmlSafely({
     printable: 'task-by-operation-content',
-    type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [

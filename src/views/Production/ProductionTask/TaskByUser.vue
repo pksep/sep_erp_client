@@ -331,7 +331,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
@@ -400,9 +400,8 @@ watch(isOpen, opened => {
 
 /** Печатает страницу производственных заданий по сотруднику в прежнем формате. */
 const handlePrint = (): void => {
-  printJS({
+  printHtmlSafely({
     printable: 'task-by-user-content',
-    type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [

@@ -462,7 +462,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   ReorderProductionTasksDtoZodType,
@@ -580,9 +580,8 @@ const handlePrint = (printTargetId: string): void => {
     return;
   }
 
-  printJS({
+  printHtmlSafely({
     printable: printTargetId,
-    type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
     ignoreElements: [

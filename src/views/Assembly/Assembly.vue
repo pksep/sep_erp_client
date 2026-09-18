@@ -1159,7 +1159,7 @@ import {
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -2091,9 +2091,8 @@ const unmountPrint = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printHtmlSafely({
     printable: 'assembly-template',
-    type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
@@ -2193,12 +2192,57 @@ onBeforeUnmount(async () => {
   min-width: 0;
 }
 
+.assembly__table-layout:has(> .assembly__print-choose),
 .assembly__table-layout:has(> .assembly__excel-column-selection) {
   grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
     'table .'
     'footer .';
   column-gap: 10px;
+}
+
+.assembly__print-choose {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 312px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.assembly__print-choose :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly__print-choose :deep(.export-table__table) {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__vertical-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__horizont-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 
 .assembly__excel-column-selection {

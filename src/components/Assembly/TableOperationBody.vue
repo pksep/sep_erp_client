@@ -182,7 +182,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import useFilters from '@/extensions/filters/use-filter';
 
 import {
@@ -354,9 +354,8 @@ const unmountPrint = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printHtmlSafely({
     printable: 'assemble-operation',
-    type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
@@ -880,6 +879,7 @@ onUnmounted(async () => {
   min-width: 0;
 }
 
+.assembly-operation__table-layout:has(> .assembly__print-choose),
 .assembly-operation__table-layout:has(
     > .assembly-operation__excel-column-selection
   ) {
@@ -888,6 +888,49 @@ onUnmounted(async () => {
     'table .'
     'footer .';
   column-gap: 10px;
+}
+
+.assembly__print-choose {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 312px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.assembly__print-choose :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly__print-choose :deep(.export-table__table) {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__vertical-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__horizont-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 
 .order-filter-wrapper__filters {

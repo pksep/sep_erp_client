@@ -130,6 +130,11 @@ async function main() {
     const printButton = page.getByTestId('Assembly-Button-PrintColumns');
     await printButton.waitFor();
     assert.equal(
+      await printButton.isEnabled(),
+      true,
+      'Print column selection is available before either selector is opened'
+    );
+    assert.equal(
       await printButton.evaluate(
         (print, excel) =>
           Boolean(
@@ -147,6 +152,37 @@ async function main() {
     const tableHeadBefore = await page
       .locator('.assembly-table thead')
       .boundingBox();
+    await printButton.click();
+    const printAside = page.getByTestId('Assembly-Print-Aside');
+    await printAside.waitFor();
+    await page.waitForTimeout(600);
+    const printGeometry = {
+      panel: await printAside.boundingBox(),
+      layout: await page.locator('.assembly__table-layout').boundingBox(),
+      buttons: await printAside
+        .locator('.export-table__table-buttons')
+        .boundingBox()
+    };
+    assert(
+      Math.abs(
+        printGeometry.panel.x +
+          printGeometry.panel.width -
+          (printGeometry.layout.x + printGeometry.layout.width)
+      ) <= 1,
+      'Print selector is visible at the right edge of the table layout'
+    );
+    assert(
+      printGeometry.buttons.y + printGeometry.buttons.height <=
+        printGeometry.panel.y + printGeometry.panel.height + 1,
+      'Print selector actions stay inside the visible panel'
+    );
+    await page.getByTestId('Assembly-Print-Buttons-Cancel').click();
+    await printAside.waitFor({ state: 'hidden' });
+    assert.equal(
+      await printButton.isEnabled(),
+      true,
+      'Closing print column selection re-enables printing'
+    );
     await button.click();
     const aside = page.getByTestId('Assembly-Aside');
     await aside.waitFor();
@@ -194,6 +230,7 @@ async function main() {
     const tableHeadAfter = await page
       .locator('.assembly-table thead')
       .boundingBox();
+    console.log('Assembly layout before/after:', before, after);
     assert(
       tableHeadBefore.height < 180 && tableHeadAfter.height < 180,
       'Main header does not expand into the whole table'

@@ -136,6 +136,11 @@ async function main() {
           height: Number(process.env.EXCEL_EXPORT_VIEWPORT_HEIGHT || 900)
         }
       });
+      if (process.env.EXCEL_EXPORT_PRINT_CHECK) {
+        await page.addInitScript(() => {
+          window.print = () => undefined;
+        });
+      }
       const requests = [],
         sourceRequests = [],
         errors = [],
@@ -545,6 +550,36 @@ async function main() {
           `${id}: print and Excel actions use the standard 10 px gap, got ${actionGaps.join(', ')}`
         );
         console.log('PASS', id, 'print and Excel actions use a 10 px gap');
+        if (id === 'TaskByEquipment' && process.env.EXCEL_EXPORT_PRINT_CHECK) {
+          const printButton = scope.getByTestId(
+            'TaskByEquipment-Content-Operations-ButtonPrint'
+          );
+          await printButton.click();
+          await page.waitForFunction(() => !document.getElementById('printJS'));
+          assert.equal(
+            await page.evaluate(() =>
+              document.activeElement?.getAttribute('data-testid')
+            ),
+            'TaskByEquipment-Content-Operations-ButtonPrint',
+            'TaskByEquipment: focus returns to the print button'
+          );
+          const excelButton = scope
+            .locator('.table-excel-export-control [data-testid$="-Button"]')
+            .first();
+          const excelTestId = (
+            await excelButton.getAttribute('data-testid')
+          ).replace(/-Button$/, '');
+          await excelButton.click();
+          const excelPanel = page.getByTestId(`${excelTestId}-Aside`);
+          await excelPanel.waitFor();
+          await page.getByTestId(`${excelTestId}-Buttons-Cancel`).click();
+          await excelPanel.waitFor({ state: 'hidden' });
+          console.log(
+            'PASS',
+            id,
+            'print closes without blocking the following Excel action'
+          );
+        }
         if (process.env.EXCEL_EXPORT_SPACING_ONLY) {
           if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR)
             await page.screenshot({
