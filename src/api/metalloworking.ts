@@ -27,10 +27,30 @@ const useMetalloworking = () => {
     return result;
   };
 
-  const fetchById = async (id: number): Promise<ModelMetaloworking> => {
-    const res = await serverApi.get(`/metaloworking/${id}`, {
-      parsed: true
-    });
+  /**
+   * Загружает металлообработку с контекстом выбранного ПЗ при его наличии.
+   * @param id Идентификатор металлообработки.
+   * @param productionTaskId Идентификатор выбранного производственного задания.
+   */
+  const fetchById = async (
+    id: number,
+    productionTaskId?: number | null
+  ): Promise<ModelMetaloworking> => {
+    // Runtime-проверка не допускает строковые undefined/null в query-параметре.
+    const isProductionTaskIdValid =
+      typeof productionTaskId === 'number' &&
+      Number.isInteger(productionTaskId) &&
+      productionTaskId > 0;
+    // Без выбранного ПЗ оставляем прежний URL и выбор последнего задания.
+    const productionTaskQuery = isProductionTaskIdValid
+      ? `?productionTaskId=${productionTaskId}`
+      : '';
+    const res = await serverApi.get(
+      `/metaloworking/${id}${productionTaskQuery}`,
+      {
+        parsed: true
+      }
+    );
     return res;
   };
 
