@@ -371,8 +371,10 @@ const handleClickRow = (item: TableBodyItem): void => {
  * Открывает модалку карточки по клику на ячейку наименования.
  */
 const handleClickNameCell = (item: TableBodyItem): void => {
-  // Для документов, пользователей и справочников без карточки клик ничего не делает.
+  // Для типов без карточки клик по наименованию работает как обычный выбор строки.
   if (!props.data?.type || !typesWithShortInformation.has(props.data.type)) {
+    handleClickRow(item);
+
     return;
   }
 
@@ -381,8 +383,12 @@ const handleClickNameCell = (item: TableBodyItem): void => {
     return;
   }
 
-  // Если у пользователя нет права просмотра, оставляем строку без действия.
-  if (!canViewCatalogEntity(props.data.type)) return;
+  // Если у пользователя нет права просмотра, клик по наименованию только выбирает строку.
+  if (!canViewCatalogEntity(props.data.type)) {
+    handleClickRow(item);
+
+    return;
+  }
 
   // Передаём id в существующий механизм открытия модалки.
   openModal({ id: item.id });
