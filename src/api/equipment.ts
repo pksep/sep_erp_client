@@ -50,10 +50,31 @@ const useEquipment = () => {
     return response;
   };
 
+  /**
+   * Восстанавливает оборудование из архива.
+   * @param id идентификатор оборудования
+   */
+  const fetchUnarchiveEquipment = async (
+    id: number
+  ): Promise<ModelEquipment> => {
+    // Сервер снимает архивный признак у выбранного оборудования.
+    const response = await serverApi.put(
+      `/equipment/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленное оборудование вызывающему слою.
+    return response;
+  };
+
   return {
     fetchAllEquipment,
     fetchEquipmentPaginate,
-    fetchCheckEquipmentNameExisting
+    fetchCheckEquipmentNameExisting,
+    fetchUnarchiveEquipment
   };
 };
 

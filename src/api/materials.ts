@@ -350,6 +350,24 @@ const useMaterials = () => {
   };
 
   /**
+   * Восстанавливает материал из архива.
+   * @param id идентификатор материала
+   */
+  const fetchUnarchiveMaterial = async (id: number): Promise<ModelMaterial> => {
+    // Сервер снимает архивный признак у выбранного материала.
+    const result = await serverApi.put(
+      `/material/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленный материал вызывающему слою.
+    return result;
+  };
+
+  /**
    * Возвращает информацию об активных поставках материала
    * @param id
    * @returns
@@ -429,6 +447,7 @@ const useMaterials = () => {
     fetchDeleteSubtypeMaterial,
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
+    fetchUnarchiveMaterial,
     fetchActiveDeliveriesInfo,
     fetchMeasurementCoefficientRestrictionsInfo,
     fetchWorkpieceMassSettings,

@@ -78,6 +78,24 @@ const useDetal = () => {
     return res;
   };
 
+  /**
+   * Восстанавливает деталь из архива.
+   * @param id идентификатор детали
+   */
+  const fetchUnarchiveDetal = async (id: number): Promise<ModelDetal> => {
+    // Сервер снимает архивный признак у выбранной детали.
+    const res = await serverApi.put(
+      `/detal/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленную деталь вызывающему слою.
+    return res;
+  };
+
   const updateDetal = async (
     data: UpCreateDetalDtoType
   ): Promise<ModelDetal> => {
@@ -180,6 +198,7 @@ const useDetal = () => {
     fetchShipmentsAndOrders,
     createDetal,
     deleteDetal,
+    fetchUnarchiveDetal,
     updateDetal,
     fetchAllDetalsArchive,
     fetchAllDetalOperation,
