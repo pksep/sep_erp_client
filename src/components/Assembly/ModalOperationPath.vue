@@ -158,7 +158,7 @@
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
@@ -250,7 +250,7 @@ const printPage = (): void => {
   style.textContent = '.link { }';
   document.head.appendChild(style);
 
-  print({
+  printSafely({
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],

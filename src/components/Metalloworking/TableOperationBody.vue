@@ -154,7 +154,7 @@ import {
   MetalloworkingOperationExcelExportColumn,
   MetalloworkingOperationExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { computed, onMounted, ref, watch } from 'vue';
 
 defineOptions({
@@ -282,7 +282,7 @@ const unmountPrint = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: 'metalloworking-operation',
     type: 'html',
     targetStyles: ['*'],

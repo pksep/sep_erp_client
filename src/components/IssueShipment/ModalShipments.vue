@@ -385,7 +385,7 @@ import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentExcelExportColumnDefinitions,
@@ -699,7 +699,7 @@ const createSelectedExcelRequest = (
  * Печатает прежнее представление остальных позиций заказа.
  */
 const printShipments = (): void => {
-  print({
+  printSafely({
     printable: 'print-content',
     type: 'html',
     targetStyles: ['*'],
@@ -723,7 +723,7 @@ const printShipments = (): void => {
  * Печатает прежнее представление выбранных позиций отгрузки.
  */
 const printSelectedShipments = (): void => {
-  print({
+  printSafely({
     printable: 'selected-print-content',
     type: 'html',
     targetStyles: ['*'],

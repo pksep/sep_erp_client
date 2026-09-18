@@ -464,7 +464,7 @@ import {
   COMPANIES_VIEW_PERMISSION,
   PRODUCTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentOrderCardExcelColumnDefinitions,
@@ -587,7 +587,7 @@ const printPage = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: 'addOrderComponents',
     type: 'html',
     targetStyles: ['*'],

@@ -524,7 +524,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateTechProcessExcelExportSchema,
@@ -806,7 +806,7 @@ const createExcelRequest = (columns: string[]) =>
 
 /** Печатает таблицу технологического процесса в прежнем формате. */
 const printPage = (): void => {
-  print({
+  printSafely({
     printable: 'operation-table',
     type: 'html',
     targetStyles: ['*'],

@@ -1199,7 +1199,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -1284,7 +1284,7 @@ const handlePrint = async (): Promise<void> => {
   await waitPrintLoaderRender();
 
   try {
-    print({
+    printSafely({
       printable,
       type: 'html',
       targetStyles: ['*'],

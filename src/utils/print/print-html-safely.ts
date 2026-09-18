@@ -1,15 +1,15 @@
 import printJS from 'print-js';
 
-type HtmlPrintConfiguration = Omit<printJS.Configuration, 'type'>;
+type SafePrintConfiguration = printJS.Configuration;
+
+type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
 
 /**
  * Opens HTML printing and restores focus to the application after the native
  * print dialog closes. PrintJS otherwise waits for a later window focus event,
  * which can leave the interface focused on its hidden iframe.
  */
-export const printHtmlSafely = (
-  configuration: HtmlPrintConfiguration
-): void => {
+export const printSafely = (configuration: SafePrintConfiguration): void => {
   const frameId = configuration.frameId ?? 'printJS';
   const previouslyFocusedElement =
     document.activeElement instanceof HTMLElement
@@ -44,7 +44,6 @@ export const printHtmlSafely = (
     printJS({
       ...configuration,
       frameId,
-      type: 'html',
       onLoadingEnd: (): void => {
         try {
           onLoadingEnd?.();
@@ -68,4 +67,14 @@ export const printHtmlSafely = (
     restoreInterface();
     throw error;
   }
+};
+
+/** Prints an HTML element using the common safe print lifecycle. */
+export const printHtmlSafely = (
+  configuration: HtmlPrintConfiguration
+): void => {
+  printSafely({
+    ...configuration,
+    type: 'html'
+  });
 };

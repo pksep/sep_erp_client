@@ -587,7 +587,7 @@ import {
   OperationWorkStartCalcLabels
 } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -714,7 +714,7 @@ const handlePrint = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: contentRef.value,
     type: 'html',
     targetStyles: ['*'],

@@ -112,7 +112,7 @@ import {
   type CreateOnlineBoardMetalByAssemblyExcelExport
 } from '@pksep/zod-shared';
 import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -665,7 +665,7 @@ watch(isOpen, opened => {
 /** Печатает онлайн-табло металлообработки с прежним масштабом. */
 const printPage = (): void => {
   nextTick(() => {
-    print({
+    printSafely({
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],

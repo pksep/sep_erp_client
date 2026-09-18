@@ -478,7 +478,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
@@ -535,7 +535,7 @@ const handlePrint = (): void => {
   `;
   document.head.appendChild(style);
 
-  printJS({
+  printSafely({
     printable: 'company-content',
     type: 'html',
     targetStyles: ['*'],

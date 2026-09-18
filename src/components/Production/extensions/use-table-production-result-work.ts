@@ -12,7 +12,7 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 
@@ -145,7 +145,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
    * Печатает прежнее представление результатов работ.
    */
   const handlePrint = (): void => {
-    printJS({
+    printSafely({
       printable: 'body-production-result-work',
       type: 'html',
       targetStyles: ['*'],

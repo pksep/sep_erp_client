@@ -287,7 +287,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -458,7 +458,7 @@ const handlePrint = (id: string): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: id || 'metalloworking-sclad-table',
     type: 'html',
     targetStyles: ['*'],

@@ -98,7 +98,7 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import {
   ExpenditureTypeEnum,
   ExcelExportReportType,
@@ -113,7 +113,7 @@ const selectedExcelColumns = ref<Set<string>>(new Set());
  * Печатает прежнее представление журнала расходов.
  */
 const printPage = (): void => {
-  print({
+  printSafely({
     printable: 'consumption-sclad',
     type: 'html',
     targetStyles: ['*'],

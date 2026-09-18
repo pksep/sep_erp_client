@@ -188,7 +188,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -216,7 +216,7 @@ const unmountCloseModal = (): void => {
 };
 
 const printComplit = (): void => {
-  print({
+  printSafely({
     printable: 'komplect',
     type: 'html',
     targetStyles: ['*'],

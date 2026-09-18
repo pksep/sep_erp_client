@@ -135,7 +135,7 @@ import { areDatesEqual } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -271,7 +271,7 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
 
 /** Печатает результаты работы в прежнем формате. */
 const printPage = (): void => {
-  printJS({
+  printSafely({
     printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],

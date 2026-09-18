@@ -27,7 +27,7 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
@@ -822,7 +822,7 @@ const useMetalloworkinTable = (options?: {
       state.selectColumns.has(column.field)
     );
 
-    printJS({
+    printSafely({
       printable: items,
       properties: availableColumns.map(column => ({
         field: column.field,

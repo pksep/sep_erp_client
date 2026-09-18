@@ -2613,7 +2613,7 @@
 <script setup lang="ts">
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 /**
  * [TemplateDiscovery]:
  * Комплектация сборок на план
@@ -3176,7 +3176,7 @@ const printInit = (): void => {
   style.textContent = '.link { }';
   document.head.appendChild(style);
 
-  print({
+  printSafely({
     printable: tableId,
     type: 'html',
     targetStyles: ['*'],

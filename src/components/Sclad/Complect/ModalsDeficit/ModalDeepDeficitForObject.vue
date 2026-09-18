@@ -182,7 +182,7 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
@@ -282,7 +282,7 @@ const handleRefresh = async (): Promise<void> => {
  * Печатает прежнее представление полной страницы дефицита.
  */
 const handlePrintModal = (): void => {
-  printJS({
+  printSafely({
     printable: 'modal-deep-deficit-for-object-content',
     type: 'html',
     maxWidth: 2163,
@@ -353,7 +353,7 @@ const handlePrintComplectation = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: cloneTable.outerHTML,
     type: 'raw-html',
     documentTitle: 'Полный дефицит на комплектацию',

@@ -91,7 +91,7 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -165,7 +165,7 @@ const init = async (): Promise<void> => {
 onMounted(init);
 
 const printComplit = (): void => {
-  print({
+  printSafely({
     printable: 'table',
     type: 'html',
     targetStyles: ['*'],

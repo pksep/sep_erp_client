@@ -130,7 +130,7 @@ import {
   watch,
   onUnmounted
 } from 'vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
@@ -825,7 +825,7 @@ watch(isOpen, opened => {
 /** Печатает текущее онлайн-табло с прежним масштабом и без служебных элементов. */
 const printPage = (): void => {
   nextTick(() => {
-    print({
+    printSafely({
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],

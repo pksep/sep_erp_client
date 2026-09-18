@@ -140,7 +140,7 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
@@ -226,7 +226,7 @@ const handleClickPrint = (): void => {
     .map(node => node.outerHTML)
     .join('\n');
 
-  printJS({
+  printSafely({
     printable: contentRef.value.outerHTML,
     type: 'raw-html',
     documentTitle: 'Полный дефицит на комплектацию',

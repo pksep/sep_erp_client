@@ -163,7 +163,7 @@ import {
   type CreateShipmentExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -231,7 +231,7 @@ const createExcelExportRequest = (
  * Печатает прежнее представление задач на отгрузку.
  */
 const printPage = (): void => {
-  print({
+  printSafely({
     printable: 'issue-shipment',
     type: 'html',
     targetStyles: ['*'],

@@ -16,7 +16,9 @@ async function main() {
       route.fulfill({
         contentType: 'text/html',
         body: `
-          <button id="print-trigger">Печать</button>
+          <button id="print-html">Печать HTML</button>
+          <button id="print-raw-html">Печать raw HTML</button>
+          <button id="print-json">Печать JSON</button>
           <button id="after-print-action">Действие после печати</button>
           <div id="print-target">Производственное задание</div>
         `
@@ -24,18 +26,38 @@ async function main() {
     );
     await page.goto('http://127.0.0.1:8180/erp398-safe-print');
     await page.evaluate(async () => {
-      const { printHtmlSafely } = await import(
+      const { printHtmlSafely, printSafely } = await import(
         '/src/utils/print/print-html-safely.ts'
       );
-      const printButton = document.getElementById('print-trigger');
       const afterPrintButton = document.getElementById('after-print-action');
 
       window.printDialogClosed = 0;
       window.afterPrintActionCount = 0;
-      printButton.addEventListener('click', () => {
+      document.getElementById('print-html').addEventListener('click', () => {
         printHtmlSafely({
           printable: 'print-target',
           targetStyles: ['*'],
+          onPrintDialogClose: () => {
+            window.printDialogClosed += 1;
+          }
+        });
+      });
+      document
+        .getElementById('print-raw-html')
+        .addEventListener('click', () => {
+          printSafely({
+            printable: '<div>Печатная форма</div>',
+            type: 'raw-html',
+            onPrintDialogClose: () => {
+              window.printDialogClosed += 1;
+            }
+          });
+        });
+      document.getElementById('print-json').addEventListener('click', () => {
+        printSafely({
+          printable: [{ name: 'Производственное задание' }],
+          type: 'json',
+          properties: [{ field: 'name', displayName: 'Наименование' }],
           onPrintDialogClose: () => {
             window.printDialogClosed += 1;
           }
@@ -46,17 +68,24 @@ async function main() {
       });
     });
 
-    const printButton = page.locator('#print-trigger');
-    await printButton.click();
-    await page.waitForFunction(
-      () =>
-        !document.getElementById('printJS') && window.printDialogClosed === 1
-    );
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.id),
-      'print-trigger',
-      'Focus returns to the print button after the dialog closes'
-    );
+    for (const [index, printButtonId] of [
+      'print-html',
+      'print-raw-html',
+      'print-json'
+    ].entries()) {
+      await page.locator(`#${printButtonId}`).click();
+      await page.waitForFunction(
+        expectedCloseCount =>
+          !document.getElementById('printJS') &&
+          window.printDialogClosed === expectedCloseCount,
+        index + 1
+      );
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        printButtonId,
+        `${printButtonId}: focus returns after the dialog closes`
+      );
+    }
     await page.locator('#after-print-action').click();
     assert.equal(
       await page.evaluate(() => window.afterPrintActionCount),
@@ -65,7 +94,7 @@ async function main() {
     );
     assert.deepEqual(errors, []);
     console.log(
-      'PASS safe HTML print: frame removed, focus restored, interface interactive'
+      'PASS safe print: HTML, raw HTML and JSON restore the interface'
     );
   } finally {
     await browser.close();

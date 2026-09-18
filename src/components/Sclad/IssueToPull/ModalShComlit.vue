@@ -665,7 +665,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentDispatchExcelExportSchema,
@@ -1007,7 +1007,7 @@ watch(
  * Печатает прежнее представление позиций отгрузки.
  */
 const printModal = (): void => {
-  print({
+  printSafely({
     printable: 'modal-shComplit',
     type: 'html',
     targetStyles: ['*'],

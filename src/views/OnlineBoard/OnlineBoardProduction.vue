@@ -136,7 +136,7 @@ import {
   type CreateOnlineBoardProductionExcelExport
 } from '@pksep/zod-shared';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -952,7 +952,7 @@ watch(isOpen, opened => {
 /** Печатает производственное онлайн-табло с прежней версткой. */
 const printPage = (): void => {
   nextTick(() => {
-    print({
+    printSafely({
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],

@@ -101,7 +101,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -204,7 +204,7 @@ const unmountWarehouseReadinessDateFilter = (
  * Печатает прежнее представление задач на отгрузку.
  */
 const printPage = (): void => {
-  print({
+  printSafely({
     printable: 'issue-to-pull',
     type: 'html',
     targetStyles: ['*'],

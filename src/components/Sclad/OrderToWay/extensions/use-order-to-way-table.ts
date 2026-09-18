@@ -17,7 +17,7 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, nextTick, reactive, watch } from 'vue';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -335,7 +335,7 @@ const useOrderToWayTable = (
       createdAt: getLocalDate(String(order.createdAt))
     }));
 
-    printJS({
+    printSafely({
       printable: printedOrders,
       type: 'json',
       properties: [

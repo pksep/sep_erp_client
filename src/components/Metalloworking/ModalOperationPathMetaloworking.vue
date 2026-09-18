@@ -139,7 +139,7 @@ import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
 } from '@/components/Metalloworking/interfaces/interfaces';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
@@ -234,7 +234,7 @@ const printPage = (): void => {
   style.textContent = '.link { }';
   document.head.appendChild(style);
 
-  print({
+  printSafely({
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],
