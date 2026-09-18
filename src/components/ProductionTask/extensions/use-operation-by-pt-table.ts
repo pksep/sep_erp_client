@@ -2,13 +2,14 @@ import useProductionTask from '@/api/production-task';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IExecutiveTableItemAbstact,
+  IGetTaskByOperationsWithDelays,
   IOperationByPtTableItem,
-  IOperationTableByPtOperation
+  IOperationTableByPtOperation,
+  ITaskByOperationsWithDelays
 } from '@/components/ProductionTask/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   IgetTaskByOperations,
-  ITaskByOperations,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -26,6 +27,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     items: [],
     isFetchError: false
   });
+  let requestVersion = 0;
 
   /**
    * Загружает основную операцию и остальной технологический процесс по ПЗ.
@@ -40,16 +42,24 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     operationId: number,
     productionId?: number
   ): Promise<any | null> => {
+    // Фиксируем поколение запроса, чтобы поздний ответ не заменил новые данные.
+    const currentRequestVersion = ++requestVersion;
+
     // Скрываем предыдущую ошибку перед повторной попыткой загрузки.
     state.isFetchError = false;
 
     const func = async (): Promise<IgetTaskByOperations | null> => {
-      const res = await fetchTaskByOperationApi(
+      const res = (await fetchTaskByOperationApi(
         id,
         type,
         operationId,
         productionId
-      );
+      )) as IGetTaskByOperationsWithDelays;
+
+      if (currentRequestVersion !== requestVersion) {
+        // Игнорируем ответ запроса, сброшенного или замененного новым.
+        return null;
+      }
 
       if (!res) {
         // Показываем штатное уведомление при пустом ответе API.
@@ -58,7 +68,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         return null;
       }
 
-      const ptMap = new Map<number, ITaskByOperations[]>();
+      const ptMap = new Map<number, ITaskByOperationsWithDelays[]>();
 
       res.allOperationPositions.forEach(item => {
         if (!ptMap.has(item.productionTaskId)) {
@@ -90,6 +100,11 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
       return await func();
     } catch (error) {
+      if (currentRequestVersion !== requestVersion) {
+        // Ошибка устаревшего запроса не относится к текущему состоянию таблицы.
+        return null;
+      }
+
       // Отмененный запрос не должен отображаться как ошибка таблиц.
       if (isAbortError(error)) return null;
 
@@ -99,11 +114,27 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  /**
+   * Очищает таблицу и инвалидирует незавершенный запрос операций по ПЗ.
+   */
+  const resetOperationByPtTable = (): void => {
+    // Следующий ответ предыдущего поколения больше не сможет изменить таблицу.
+    requestVersion += 1;
+    state.items = [];
+    state.isFetchError = false;
+  };
+
   /** Собирает строку ПЗ вместе с глобальным приоритетом для равных дат. */
   const getItem = (
-    item: ITaskByOperations,
-    operations: ITaskByOperations[]
+    item: ITaskByOperationsWithDelays,
+    operations: ITaskByOperationsWithDelays[]
   ): IOperationByPtTableItem => {
+    // Остаток определяет доступность штатного разделения ПЗ в таблице.
+    const completedQuantity = Math.max(
+      0,
+      ...operations.map(operation => Number(operation.countCreated || 0))
+    );
+
     return {
       id: item.productionTaskId,
       // Старый ответ без индекса сохраняет исходный относительный порядок.
@@ -111,13 +142,18 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
         'globalOrderIndex' in item && item.globalOrderIndex != null
           ? Number(item.globalOrderIndex)
           : null,
+      parentProductionTaskId: item.parentProductionTaskId ?? null,
+      transferableQuantity: Math.max(
+        0,
+        Number(item.quantity || 0) - completedQuantity
+      ),
       orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };
   };
 
   const getOperation = (
-    item: ITaskByOperations
+    item: ITaskByOperationsWithDelays
   ): IOperationTableByPtOperation => {
     let executerEntity: IExecutiveTableItemAbstact | null = null;
     let executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user;
@@ -155,6 +191,10 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       timeToPrepare: worksHors(item),
       type: item.type,
       calculateStartTime: item.calculateStartTime?.toString(),
+      workStartReadinessDelay: item.workStartReadinessDelay,
+      startTimeDelay: item.startTimeDelay,
+      calculatedStartTimeDelay: item.calculatedStartTimeDelay,
+      productionDelay: item.productionDelay,
       equipmentId: item.equipmentId,
       userId: item.userId,
       mainTime: item.mainTime,
@@ -165,7 +205,8 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
   return {
     state,
-    fetchTaskByOperation
+    fetchTaskByOperation,
+    resetOperationByPtTable
   };
 };
 

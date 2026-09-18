@@ -74,13 +74,13 @@
       <template #head>
         <YHeadTableRow
           data-testid="OperationPathInfo-TableRow"
-          style="height: 50px"
+          style="height: 30px"
         >
           <YTableTh
             colspan="14"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
-            Принадлежность
+            Производственный путь
           </YTableTh>
 
           <YTableTh colspan="4" data-testid="OperationPathInfo-TableHead-Marks">
@@ -528,12 +528,12 @@ import {
   returnKolvoCreateWorking,
   leftToDoByMarks,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  ModelTechProcess
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
-import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import {
   IOperationPathInfoEmit,
@@ -554,8 +554,6 @@ type OperationPathDelayField =
 
 type OperationWithDelay = ModelOperation &
   Partial<Record<OperationPathDelayField, number | null>>;
-
-const usersStore = useUsersStore();
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
@@ -586,7 +584,6 @@ const state = reactive({
 
   loader: false,
   isTechProcessFetchError: false,
-  isUsersFetchError: false,
   openPopover: {},
   confirmBunId: null,
   maxByComplect: computed(() =>
@@ -595,17 +592,13 @@ const state = reactive({
       return prev;
     }, 0)
   ),
-  getUsers: computed(() => usersStore.getUsers),
 
   isShowMarkUpdateModal: false,
   isShowMarkModal: false
 });
 
 const isTableFetchError = computed(
-  () =>
-    props.isFetchError ||
-    state.isTechProcessFetchError ||
-    state.isUsersFetchError
+  () => props.isFetchError || state.isTechProcessFetchError
 );
 
 /**
@@ -786,6 +779,46 @@ const openPopover = (id: number): void => {
 };
 
 /**
+ * Подготавливает операции уже загруженного технологического процесса.
+ *
+ * @param techprocess Технологический процесс с операциями и отметками.
+ */
+const applyTechProcess = (techprocess: ModelTechProcess): boolean => {
+  // Пустой процесс не может сформировать строки производственного пути.
+  if (!techprocess) return false;
+
+  // Подготавливаем операции и строки отдельно от текущего состояния.
+  const operations = [...((techprocess as any)?.operations || [])];
+  const tableData = [];
+
+  // Формируем строки операций и связанных отметок.
+  operations.forEach((operation, index) => {
+    const object = operation;
+    object.number = index + 1;
+    object.rowSpan = operation.marks.length + 1;
+    const item = {
+      operation: object,
+      marks: []
+    };
+
+    operation.marks.forEach(mark => {
+      const object = mark;
+      object.idx = operation.idx;
+      item.marks.push(object);
+    });
+    tableData.push(item);
+  });
+
+  // Заменяем операции только после успешной подготовки данных.
+  state.operation_list = operations;
+  state.tableData = tableData.sort((a, b) => a.operation.idx - b.operation.idx);
+  state.complectOperation = props.isAssembly
+    ? operations.sort((a, b) => a?.idx - b?.idx)?.[0] || null
+    : null;
+  return true;
+};
+
+/**
  * Загружает операции активного технологического процесса.
  */
 const setTechProcess = async (): Promise<boolean> => {
@@ -806,37 +839,8 @@ const setTechProcess = async (): Promise<boolean> => {
       return false;
     }
 
-    // Подготавливаем операции и строки отдельно от текущего состояния.
-    const operations = [...((techprocess as any)?.operations || [])];
-    const tableData = [];
-
-    // Формируем строки операций и связанных отметок.
-    operations.forEach((operation, index) => {
-      const object = operation;
-      object.number = index + 1;
-      object.rowSpan = operation.marks.length + 1;
-      const item = {
-        operation: object,
-        marks: []
-      };
-
-      operation.marks.forEach(mark => {
-        const object = mark;
-        object.idx = operation.idx;
-        item.marks.push(object);
-      });
-      tableData.push(item);
-    });
-
-    // Заменяем операции только после успешной подготовки ответа.
-    state.operation_list = operations;
-    state.tableData = tableData.sort(
-      (a, b) => a.operation.idx - b.operation.idx
-    );
-    state.complectOperation = props.isAssembly
-      ? operations.sort((a, b) => a?.idx - b?.idx)?.[0] || null
-      : null;
-    return true;
+    // После явного обновления применяем ответ тем же общим преобразованием.
+    return applyTechProcess(techprocess);
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
     if (isAbortError(error)) return false;
@@ -858,43 +862,6 @@ const setTechProcess = async (): Promise<boolean> => {
 };
 
 /**
- * Загружает пользователей для отображения исполнителей операций.
- */
-const loadUsers = async (): Promise<boolean> => {
-  // Сбрасываем только ошибку запроса пользователей перед повтором.
-  state.isUsersFetchError = false;
-
-  try {
-    // Загружаем актуальный список пользователей без использования кеша.
-    const users = await usersStore.getAllUsers({
-      light: true,
-      checkedCache: false
-    });
-
-    // Пустой ответ считаем ошибкой текущего запроса таблицы.
-    if (!users) {
-      state.isUsersFetchError = true;
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    // Отмененный запрос пользователей не отображаем как ошибку.
-    if (isAbortError(error)) return false;
-
-    // Сохраняем отдельную ошибку запроса пользователей.
-    state.isUsersFetchError = true;
-
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return false;
-    }
-
-    throw error;
-  }
-};
-
-/**
  * Повторяет внешний или внутренний запрос таблицы операций.
  */
 const refreshTable = async (): Promise<void> => {
@@ -904,27 +871,18 @@ const refreshTable = async (): Promise<void> => {
     return;
   }
 
-  // Ошибка пользователей повторяет только запрос списка исполнителей.
-  if (state.isUsersFetchError) {
-    await loadUsers();
-    return;
-  }
-
   // Внутренняя ошибка повторяет загрузку текущего технологического процесса.
   await setTechProcess();
 };
 
-onMounted(async () => {
-  if (!props.tp) return 0;
+onMounted(() => {
+  if (!props.tp) return;
 
   if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
   else state.typeIzd = ProductionOperationType.metalworking;
 
-  // Загружаем операции и прекращаем инициализацию при ошибке таблицы.
-  if (!(await setTechProcess())) return;
-
-  // Независимо загружаем пользователей для отображения исполнителей.
-  await loadUsers();
+  // Начальную таблицу строим из данных родителя без повторного HTTP-запроса.
+  if (!applyTechProcess(props.tp)) return;
 });
 
 defineExpose({

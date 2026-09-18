@@ -1123,10 +1123,8 @@ import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
 import { usePermissionsStore } from '@/stores/permissions';
-import { useShipmentStore } from '@/stores/shipments';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import { useStockOrderStore } from '@/stores/stock-order';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -1232,8 +1230,6 @@ const cbedStore = useCbedStore();
 
 const permissionsStore = usePermissionsStore();
 const { fetchAssemblePagination, deleteAssemble } = useAssemble();
-const shipmentStore = useShipmentStore();
-const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
 const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const { exportDisabledReason, isExporting, startExcelExport } =
@@ -1282,8 +1278,6 @@ const state = reactive({
   filteringType: OrderTypeEnum.buyer,
   shipmentIds: null,
   stockIds: null,
-  cbedIds: [],
-  productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
   sortReadinesTypes: [
@@ -1636,22 +1630,25 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
+/**
+ * Применяет выбранные заказы к серверному фильтру таблицы сборки.
+ * @param ids Идентификаторы выбранных заказов покупателя или склада.
+ */
 const orderFiltering = async (ids: number[]): Promise<void> => {
+  // Сбрасываем идентификаторы заказов покупателя перед применением выбора.
   state.shipmentIds = null;
-  state.cbedIds = [];
-  state.productIds = [];
 
+  // Сохраняем выбранные ID в поле активного типа заказов.
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.shipmentIds = ids;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
     state.stockIds = ids;
   }
+
+  // Сервер самостоятельно определяет связанные сущности по переданным ID заказов.
   state.loader = true;
-  for (const id of ids) {
-    const entity = await getShipments(id);
-    state.cbedIds = [...state.cbedIds, ...entity.cbed];
-    state.productIds = [...state.productIds, ...entity.product];
-  }
+
+  // Загружаем таблицу один раз с актуальным фильтром заказов.
   clearPaginationData();
   await updateData();
 };
@@ -1735,44 +1732,6 @@ const selectTypeFilter = (
   } else {
     state.sortReadiness = value[0] as SortReadinesEnum;
   }
-};
-
-const getShipments = async (shipmentsId: number) => {
-  const entityIds = {
-    cbed: [],
-    product: []
-  };
-
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    state.loader = true;
-    const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
-    state.loader = false;
-
-    const cbedIds =
-      res.cbeds?.map((cbed: any) => cbed?.id).filter(Boolean) || [];
-    const productIds = res.product ? [res.product.id] : [];
-
-    entityIds.cbed = cbedIds;
-    entityIds.product = productIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    stockStore.getStockOrders
-      .filter(stock => shipmentsId === stock.id)
-      .flatMap(stock =>
-        stock.items
-          .map(item => {
-            const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
-            const productId =
-              item.product_id !== null ? item.product_id : undefined;
-            return { cbedId, productId };
-          })
-          .filter(Boolean)
-          .map(item => {
-            if (item.cbedId) entityIds.cbed.push(item.cbedId);
-            if (item.productId) entityIds.product.push(item.productId);
-          })
-      );
-  }
-  return entityIds;
 };
 
 const clearBaseFilter = (value: []): void => {
