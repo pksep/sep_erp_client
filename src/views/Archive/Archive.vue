@@ -48,7 +48,6 @@
         </div>
 
         <ModalConfirm
-          v-if="state.isRestoreConfirmOpen"
           data-testid="Archive-Content-RestoreConfirm"
           :open="state.isRestoreConfirmOpen"
           @unmount-close="closeRestoreConfirmModal"
