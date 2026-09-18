@@ -143,6 +143,26 @@
           </div>
 
           <div class="task-by-operation__export-actions no-print">
+            <YButton
+              id="task-by-operation-print"
+              class="task-by-operation__button"
+              data-testid="TaskByOperation-Content-ButtonPrint"
+              data-tour-id="TaskByTOperation-Print"
+              size="small"
+              @click="handlePrint"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="task-by-operation__icon"
+                  height="16"
+                  name="printer"
+                  width="16"
+                />
+              </template>
+
+              <template #default>Печать</template>
+            </YButton>
+
             <TableExcelExportControl
               ref="excelExport"
               data-testid="TaskByTOperation-ExcelExport"
@@ -176,6 +196,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -245,6 +266,37 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает производственные задания по технологической операции. */
+const handlePrint = (): void => {
+  printHtmlSafely({
+    printable: 'task-by-operation-content',
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: [
+      'task-by-operation-print',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
 
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -1176,6 +1228,7 @@ onMounted(async () => {
 .task-by-operation__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

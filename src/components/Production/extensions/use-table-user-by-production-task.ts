@@ -18,6 +18,7 @@ import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -149,6 +150,15 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     };
   };
 
+  /**
+   * Печатает прежнее представление пользователей по производственным заданиям.
+   */
+  const handlePrint = (): void => {
+    printFromHtml('#body-user-by-production-task', {
+      documentTitle: 'Пользователи по производственным заданиям'
+    });
+  };
+
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
     state.type = handleSwitch(choosed);
 
@@ -188,7 +198,8 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    createExcelExportRequest
+    createExcelExportRequest,
+    handlePrint
   };
 };
 

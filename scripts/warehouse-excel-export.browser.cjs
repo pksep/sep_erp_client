@@ -284,6 +284,10 @@ async function main() {
       const keys = Object.keys(
         shared[config.prefix + 'ExcelExportColumnDefinitions']
       );
+      // ERP-485 убирает готовность комплектации только из экранной таблицы;
+      // прежняя Excel-колонка остаётся доступной в панели и серверном запросе.
+      const exportOnlyColumnCount =
+        id === 'IssueToPull' && keys.includes('readiness') ? 1 : 0;
       const button = page.getByTestId(`${id}-ExcelExport-Button`);
       const panel = page.getByTestId(`${id}-ExcelExport-Aside`);
       const exportButton = page.getByTestId(`${id}-ExcelExport-ExportButton`);
@@ -619,7 +623,10 @@ async function main() {
       assert.equal(await all.isChecked(), false);
       await rows.nth(1).getByTestId('Checkbox-Element').click({ force: true });
       assert.equal(await all.isChecked(), true);
-      assert.equal(await highlighted.count(), keys.length);
+      assert.equal(
+        await highlighted.count(),
+        keys.length - exportOnlyColumnCount
+      );
       const fullDownload = page.waitForEvent('download');
       await exportButton.click();
       await fullDownload;

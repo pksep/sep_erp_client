@@ -30,6 +30,23 @@
           </div>
 
           <div class="order-complect__buttons">
+            <YButton
+              class="order-complect__button"
+              size="small"
+              @click="printOrder"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="order-complect__icon"
+                  height="16"
+                  name="printer"
+                  width="16"
+                />
+              </template>
+
+              <template #default> Печать </template>
+            </YButton>
+
             <TableExcelExportControl
               class="order-complect__button"
               data-testid="OrderComplit-ExcelExport"
@@ -78,6 +95,7 @@ const {
   range,
   handleRange,
   state: stateOrderComplitTable,
+  printOrder,
   unmountSearch
 } = useOrderComplitTable({
   decorators: {
@@ -187,6 +205,7 @@ onUnmounted(() => {
 .order-complect__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-complect__content:has(

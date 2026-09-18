@@ -363,6 +363,13 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
   },
   // Button
   {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка заданий.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="TaskByTOperationMetalloworking-ExcelExport"]'
     },
@@ -430,5 +437,6 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
 };
 
 export const taskByTOperationMetalloworkingFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]',
   '[data-tour-id="TaskByTOperationMetalloworking-ExcelExport"]'
 ];

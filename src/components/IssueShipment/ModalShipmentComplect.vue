@@ -40,6 +40,18 @@
     </div>
     <template #bottom>
       <div class="shipment-short-information__buttons">
+        <YButton
+          class="print-btn"
+          size="small"
+          :data-testid="`${props.dataTestid}-PrintComplit`"
+          @click="printComplit"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           button-size="medium"
           class="shipment-short-information__excel-button"
@@ -79,6 +91,7 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -151,6 +164,16 @@ const init = async (): Promise<void> => {
 
 onMounted(init);
 
+const printComplit = (): void => {
+  printSafely({
+    printable: 'table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: `Комплектация заказа ${props.shipment.product.articl}`,
+    font_size: '10pt'
+  });
+};
+
 const selectedExcelColumns = ref<Set<string>>(new Set());
 const createExcelRequest = (columns: string[]) =>
   CreateShipmentSpecificationExcelExportSchema.parse({
@@ -193,7 +216,13 @@ const closeModal = () => {
   .shipment-short-information__buttons {
     display: flex;
     justify-content: flex-end;
+    gap: 10px;
   }
+}
+
+.print-btn {
+  height: 40px;
+  padding-block: 5px;
 }
 
 :deep(.table-yui-kit thead.table-yui-kit__thead) {

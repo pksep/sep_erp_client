@@ -9,7 +9,11 @@
     @unmount-close="handleCloseModal"
     @unmount-refresh="loadData"
   >
-    <div v-if="state.getOneShipments" class="modal-shipments-component">
+    <div
+      v-if="state.getOneShipments"
+      id="print-content"
+      class="modal-shipments-component"
+    >
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
@@ -202,21 +206,37 @@
             @select="shipments => (state.selectedShipments = shipments)"
             @unmount-refresh="loadChildren"
           />
-          <TableExcelExportControl
-            disabled-reason="Сначала загрузите позиции заказа"
-            right-modal
-            :column-definitions="ShipmentExcelExportColumnDefinitions"
-            :create-request="createOrderExcelRequest"
-            :data-testid="`${props.dataTestid}-OrderExcelExport`"
-            :disabled="
-              state.loader ||
-              state.isMainFetchError ||
-              state.isChildrenFetchError ||
-              !orderTable ||
-              orderTable.isExcelExportDisabled
-            "
-            @selection-change="selectedOrderColumns = $event"
-          />
+          <div class="shipment-full-info__export-actions no-print">
+            <YButton
+              v-if="props.shipmentSclad"
+              class="print-button"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HandlePrint`"
+              @click="printShipments"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Печать
+            </YButton>
+
+            <TableExcelExportControl
+              disabled-reason="Сначала загрузите позиции заказа"
+              right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
+              :create-request="createOrderExcelRequest"
+              :data-testid="`${props.dataTestid}-OrderExcelExport`"
+              :disabled="
+                state.loader ||
+                state.isMainFetchError ||
+                state.isChildrenFetchError ||
+                !orderTable ||
+                orderTable.isExcelExportDisabled
+              "
+              @selection-change="selectedOrderColumns = $event"
+            />
+          </div>
         </div>
       </div>
 
@@ -236,6 +256,7 @@
 
       <div
         v-if="state.addedShipments.length"
+        id="selected-print-content"
         class="table-section selected"
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
@@ -259,20 +280,37 @@
             :shipments="state.addedShipments"
             @delete="handleDeleteShipment"
           />
-          <TableExcelExportControl
-            disabled-reason="Сначала загрузите выбранные позиции"
-            right-modal
-            :column-definitions="ShipmentExcelExportColumnDefinitions"
-            :create-request="createSelectedExcelRequest"
-            :data-testid="`${props.dataTestid}-SelectedExcelExport`"
-            :disabled="
-              state.loader ||
-              state.isMainFetchError ||
-              !selectedTable ||
-              selectedTable.isExcelExportDisabled
-            "
-            @selection-change="selectedShipmentColumns = $event"
-          />
+          <div class="shipment-full-info__export-actions no-print">
+            <YButton
+              v-if="props.shipmentSclad"
+              class="print-button"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-HandlePrintSelected`"
+              :disabled="!state.addedShipments.length"
+              @click="printSelectedShipments"
+            >
+              <template #left-icon>
+                <YIcon height="16" name="printer" width="16" />
+              </template>
+              Печать с выбранными
+            </YButton>
+
+            <TableExcelExportControl
+              disabled-reason="Сначала загрузите выбранные позиции"
+              right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
+              :create-request="createSelectedExcelRequest"
+              :data-testid="`${props.dataTestid}-SelectedExcelExport`"
+              :disabled="
+                state.loader ||
+                state.isMainFetchError ||
+                !selectedTable ||
+                selectedTable.isExcelExportDisabled
+              "
+              @selection-change="selectedShipmentColumns = $event"
+            />
+          </div>
         </div>
       </div>
 
@@ -347,6 +385,7 @@ import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentExcelExportColumnDefinitions,
@@ -657,6 +696,54 @@ const createSelectedExcelRequest = (
 };
 
 /**
+ * Печатает прежнее представление остальных позиций заказа.
+ */
+const printShipments = (): void => {
+  printSafely({
+    printable: 'print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Остальные позиции по заказу',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
+
+/**
+ * Печатает прежнее представление выбранных позиций отгрузки.
+ */
+const printSelectedShipments = (): void => {
+  printSafely({
+    printable: 'selected-print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Выбранные на отгрузку',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
+
+/**
  * Сбрасывает состояние модального окна
  */
 const reset = (): void => {
@@ -893,6 +980,13 @@ watch(
   margin-inline: 30px;
   border-radius: 10px;
   z-index: 9;
+}
+
+.shipment-full-info__export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .description-section__textearea {

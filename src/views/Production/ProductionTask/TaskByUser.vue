@@ -127,6 +127,26 @@
                       @unmount-sort="operationTable.handleSort"
                     />
                     <div class="task-by-user__export-actions no-print">
+                      <YButton
+                        id="task-by-user-print-operations"
+                        class="task-by-user__button"
+                        data-testid="TaskByUser-Content-List-OperationsExecutiveContent-PrintButton"
+                        data-tour-id="TaskByUser-PrintButton"
+                        size="small"
+                        @click="handlePrint"
+                      >
+                        <template #left-icon>
+                          <YIcon
+                            class="task-by-user__icon"
+                            height="16"
+                            name="printer"
+                            width="16"
+                          />
+                        </template>
+
+                        <template #default>Печать</template>
+                      </YButton>
+
                       <TableExcelExportControl
                         ref="operationExcelExport"
                         data-testid="TaskByUser-operations-ExcelExport"
@@ -223,6 +243,26 @@
                       @unmount-sort="automaticTable.handleSort"
                     />
                     <div class="task-by-user__export-actions no-print">
+                      <YButton
+                        id="task-by-user-print-automatic"
+                        class="task-by-user__button"
+                        data-testid="TaskByUser-Content-List-AutomaticExecutiveContent-PrintButton"
+                        data-tour-id="TaskByUser-PrintButton"
+                        size="small"
+                        @click="handlePrint"
+                      >
+                        <template #left-icon>
+                          <YIcon
+                            class="task-by-user__icon"
+                            height="16"
+                            name="printer"
+                            width="16"
+                          />
+                        </template>
+
+                        <template #default>Печать</template>
+                      </YButton>
+
                       <TableExcelExportControl
                         ref="automaticExcelExport"
                         data-testid="TaskByUser-automatic-ExcelExport"
@@ -303,6 +343,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
@@ -370,6 +411,38 @@ watch(isOpen, opened => {
     automaticExcelExport.value?.closeColumnSelection();
   }
 });
+
+/** Печатает страницу производственных заданий по сотруднику в прежнем формате. */
+const handlePrint = (): void => {
+  printHtmlSafely({
+    printable: 'task-by-user-content',
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: [
+      'task-by-user-print-operations',
+      'task-by-user-print-automatic',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
 
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -1438,6 +1511,7 @@ onUnmounted(() => {
 .task-by-user__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

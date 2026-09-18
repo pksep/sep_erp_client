@@ -86,10 +86,30 @@
           Обновить
         </YButton>
 
+        <YButton
+          class="modal-deficit-for-object__button"
+          data-tour-id="ModalDeficitForObject-PrintButton"
+          type="outline"
+          :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
+          @click="handleClickPrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="modal-deficit-for-object__icon"
+              height="16"
+              name="printer"
+              width="16"
+              :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
-          data-tour-id="ModalDeficitForObject-PrintButton"
+          data-tour-id="ModalDeficitForObject-ExcelExport"
           disabled-reason="Сначала загрузите таблицы дефицита"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -120,13 +140,14 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
   ExcelExportReportType,
   getDeficitModalExcelColumnDefinitions
 } from '@pksep/zod-shared';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
@@ -177,6 +198,8 @@ const state = reactive<{
   isComplectationFetchError: false
 });
 
+const contentRef = useTemplateRef('content');
+
 const unmountClose = () => emit('unmount-close');
 const unmountEndAnimation = () => emit('unmount-end-animation');
 const unmountUnmounted = () => emit('unmount-unmounted');
@@ -189,6 +212,48 @@ const unmountCloseModal = (): void => {
 const handleClickOnDeepDeficit = (): void => {
   if (!canViewDeficit.value) return;
   state.isShowDeepDeficitModal = true;
+};
+
+/**
+ * Печатает прежнее представление краткого дефицита.
+ */
+const handleClickPrint = (): void => {
+  if (!contentRef.value) return;
+
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printSafely({
+    printable: contentRef.value.outerHTML,
+    type: 'raw-html',
+    documentTitle: 'Полный дефицит на комплектацию',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        table {
+          max-width: 100% !important;
+        }
+
+        body {
+          padding: 2px !important;
+          zoom: 0.62 !important;
+        }
+      }
+    `
+  });
 };
 
 const selectedExcelColumns = ref<Set<string>>(new Set());

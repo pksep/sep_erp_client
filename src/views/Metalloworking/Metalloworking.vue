@@ -102,10 +102,20 @@
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
+              :columns="printedOptionsColumn"
+              @unmount-cancel="unmountCloseSelectTablePrint"
+              @unmount-print="handlePrint"
+              @unmount-select="unmountSelectColumn"
+            />
+
+            <ExportTable
+              v-if="isOpenSelectTableExcel"
+              class="metalloworking__select-print"
+              data-testid="Metalloworking-Content-WithFilters-Table-SelectTableExcel"
               :check-columns="stateMetalloworkinTable.selectColumns"
               :columns="printedOptionsColumn"
               :type="ExportTypesEnum.excel"
-              @unmount-cancel="unmountCloseSelectTablePrint"
+              @unmount-cancel="unmountCloseSelectTableExcel"
               @unmount-select="unmountSelectColumn"
             >
               <template #title> Выбор столбцов </template>
@@ -157,13 +167,44 @@
             class="metalloworking__buttons"
             data-testid="Metalloworking-Content-WithFilters-Buttons"
           >
+            <YTooltip
+              class="metalloworking__tooltip"
+              data-testid="Metalloworking-Content-WithFilters-Buttons-Tooltip"
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="isOpenSelectTablePrint || isOpenSelectTableExcel"
+            >
+              <YButton
+                class="metalloworking__button"
+                data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton"
+                data-tour-id="Metalloworking-ColumnButton"
+                size="small"
+                :disabled="isOpenSelectTablePrint || isOpenSelectTableExcel"
+                @click="handleOpenSelectTablePrint"
+              >
+                <template #left-icon>
+                  <YIcon
+                    class="metalloworking__icon"
+                    data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton-Icon"
+                    height="16"
+                    name="printer"
+                    width="16"
+                  />
+                </template>
+
+                <template #default> Столбцы для печати </template>
+              </YButton>
+            </YTooltip>
+
             <YButton
               class="metalloworking__button"
               data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
-              data-tour-id="Metalloworking-PrintButton"
+              data-tour-id="Metalloworking-ExcelExportButton"
               size="small"
-              :disabled="isOpenSelectTablePrint || isExporting"
-              @click="handleOpenSelectTablePrint"
+              :disabled="
+                isOpenSelectTablePrint || isOpenSelectTableExcel || isExporting
+              "
+              @click="handleOpenSelectTableExcel"
             >
               Экспорт в EXCEL
             </YButton>
@@ -289,6 +330,9 @@ const {
   isOpenSelectTablePrint,
   state: stateMetalloworkinTable,
   unmountCloseSelectTablePrint,
+  handleOpenSelectTableExcel,
+  isOpenSelectTableExcel,
+  unmountCloseSelectTableExcel,
   unmountSelectColumn,
   unmountSearch,
   unmountUpdateByDetalId,
@@ -298,6 +342,7 @@ const {
   clearPagination,
   fetchOrderPagination,
   handleExcelExport,
+  handlePrint,
   unmountCloseSelectTableVisible,
   isOpenSelectTableVisible,
   unmountOpenSelectTableVisible,

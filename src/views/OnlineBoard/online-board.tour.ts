@@ -264,6 +264,13 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущего табло.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OnlineBoard-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -310,5 +317,6 @@ export const onlineBoardColumnTourSelectors: Partial<
 };
 
 export const onlineBoardFooterTourSelectors = [
+  '[data-tour-id="OnlineBoard-PrintButton"]',
   '[data-tour-id="OnlineBoard-ExcelExport"]'
 ];

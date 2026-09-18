@@ -135,6 +135,32 @@
                       @unmount-sort="handleSortOperation"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <YButton
+                        id="task-by-equipment-print-operations"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Operations-Print"
+                        size="small"
+                        :disabled="isSending"
+                        @click="
+                          handlePrint(
+                            'task-by-equipment-operations-print-content'
+                          )
+                        "
+                      >
+                        <template #left-icon>
+                          <YIcon
+                            class="task-by-equipment__icon"
+                            data-testid="TaskByEquipment-Content-Operations-ButtonPrint-Icon"
+                            height="16"
+                            name="printer"
+                            width="16"
+                          />
+                        </template>
+
+                        <template #default>Печать</template>
+                      </YButton>
+
                       <TableExcelExportControl
                         ref="operationExcelExport"
                         data-testid="TaskByEquipment-operations-ExcelExport"
@@ -230,6 +256,32 @@
                       @unmount-sort="handleSortAutomatic"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <YButton
+                        id="task-by-equipment-print-automatic"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Automatic-Print"
+                        size="small"
+                        :disabled="isSending"
+                        @click="
+                          handlePrint(
+                            'task-by-equipment-automatic-print-content'
+                          )
+                        "
+                      >
+                        <template #left-icon>
+                          <YIcon
+                            class="task-by-equipment__icon"
+                            data-testid="TaskByEquipment-Content-Automatic-ButtonPrint-Icon"
+                            height="16"
+                            name="printer"
+                            width="16"
+                          />
+                        </template>
+
+                        <template #default>Печать</template>
+                      </YButton>
+
                       <TableExcelExportControl
                         ref="automaticExcelExport"
                         data-testid="TaskByEquipment-automatic-ExcelExport"
@@ -323,6 +375,30 @@
                       @unmount-sort="handleSortCbed"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <YButton
+                        id="task-by-equipment-print-cbed"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Cbed-Print"
+                        size="small"
+                        :disabled="isSending"
+                        @click="
+                          handlePrint('task-by-equipment-cbed-print-content')
+                        "
+                      >
+                        <template #left-icon>
+                          <YIcon
+                            class="task-by-equipment__icon"
+                            data-testid="TaskByEquipment-Content-Cbed-ButtonPrint-Icon"
+                            height="16"
+                            name="printer"
+                            width="16"
+                          />
+                        </template>
+
+                        <template #default>Печать</template>
+                      </YButton>
+
                       <TableExcelExportControl
                         ref="cbedExcelExport"
                         data-testid="TaskByEquipment-cbed-ExcelExport"
@@ -398,6 +474,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   ReorderProductionTasksDtoZodType,
@@ -506,6 +583,56 @@ watch(isOpen, opened => {
     cbedExcelExport.value?.closeColumnSelection();
   }
 });
+
+/**
+ * Печатает содержимое выбранного блока производственных заданий.
+ * @param printTargetId Идентификатор блока для печати.
+ */
+const handlePrint = (printTargetId: string): void => {
+  if (!document.getElementById(printTargetId)) {
+    showMessage('', 'Не удалось найти таблицу для печати', 'e');
+    return;
+  }
+
+  printHtmlSafely({
+    printable: printTargetId,
+    targetStyles: ['*'],
+    documentTitle: 'Производственное задание',
+    ignoreElements: [
+      'task-by-equipment-print-automatic',
+      'task-by-equipment-print-operations',
+      'task-by-equipment-print-cbed',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        div.table__image-div img.table__image {
+          object-fit: cover;
+          width: 86px !important;
+          height: 75px !important;
+        }
+        .executive-equipment__col_image,
+        .executive-table__th_image {
+          width: 140px !important;
+        }
+      }
+    `
+  });
+};
 
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -1729,6 +1856,7 @@ onUnmounted(() => {
 .task-by-equipment__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

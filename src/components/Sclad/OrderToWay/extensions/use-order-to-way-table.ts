@@ -17,6 +17,7 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, nextTick, reactive, watch } from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -312,6 +313,60 @@ const useOrderToWayTable = (
     };
   };
 
+  /**
+   * Печатает прежнее табличное представление выбранных заказов в пути.
+   */
+  const printOrders = (orders: ModelStockOrder[]): void => {
+    const ordersToWay =
+      state.type === 3
+        ? getAllDeliveries.value.map(getItemByDelivery)
+        : getStockOrdersToWay(orders);
+
+    const printedOrders = ordersToWay.map((order, index) => ({
+      ...order,
+      idx: index + 1,
+      type:
+        state.type !== 3
+          ? $tt(`orderToWay.table.body.providerType.${order.type}`)
+          : order.name,
+      dateOrder: order.dateOrder
+        ? getLocalDate(String(order.dateOrder))
+        : order.numberBill,
+      createdAt: getLocalDate(String(order.createdAt))
+    }));
+
+    printSafely({
+      printable: printedOrders,
+      type: 'json',
+      properties: [
+        { field: 'idx', displayName: '№' },
+        {
+          field: 'numberOrder',
+          displayName: $tt('orderToWay.table.headers.number')
+        },
+        {
+          field: 'createdAt',
+          displayName: $tt('orderToWay.table.headers.dataCreate')
+        },
+        {
+          field: 'type',
+          displayName: $tt('orderToWay.table.headers.provider')
+        },
+        {
+          field: 'dateOrder',
+          displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
+        },
+        {
+          field: 'sum',
+          displayName: $tt('orderToWay.table.headers.sum')
+        }
+      ],
+      header: 'Заказано/в пути',
+      style:
+        'td:last-child, td:first-child, td:nth-child(3), td:nth-child(5) { text-align: center }'
+    });
+  };
+
   const getNumberOrder = (item: ModelStockOrder): string => {
     let numberOrder = '-';
 
@@ -401,6 +456,8 @@ const useOrderToWayTable = (
     paginationFetch,
     resetFilter,
     clearPagination,
+    printOrders,
+    getStockOrders,
     getStockOrdersToWay,
     unmountSearch,
     switchType,

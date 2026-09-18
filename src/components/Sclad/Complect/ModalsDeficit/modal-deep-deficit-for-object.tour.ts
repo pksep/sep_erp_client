@@ -119,7 +119,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Фильтр по выбору позиций',
       description:
-        'Колонка выбора позволяет отметить строки для экспорта выбранных позиций комплектации в Excel.'
+        'Колонка выбора позволяет отметить строки для печати комплектации и экспорта выбранных позиций в Excel.'
     }
   },
   {
@@ -338,6 +338,16 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"]'
     },
     content: {
+      title: 'Печать комплектации',
+      description: 'Печатает только выбранные в таблице сущности комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"]'
+    },
+    content: {
       title: 'Экспорт выбранных позиций',
       description:
         'Открывает выбор столбцов для экспорта только отмеченных позиций комплектации.'
@@ -346,6 +356,15 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element: '[data-tour-id="ModalDeepDeficitForObject-PrintPageButton"]'
+    },
+    content: {
+      title: 'Печать страницы',
+      description: 'Печатает все содержимое модального окна.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeepDeficitForObject-PageExcelExport"]'
     },
     content: {
       title: 'Экспорт всего окна',

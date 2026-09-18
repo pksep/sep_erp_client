@@ -902,11 +902,37 @@
             class="assembly__buttons no-print"
             :data-testid="`Assembly-ButtonControl`"
           >
+            <YTooltip
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="state.choosePrint"
+            >
+              <YButton
+                class="assembly__button"
+                data-tour-id="Assembly-ColumnButton"
+                size="small"
+                :data-testid="`Assembly-Button-PrintColumns`"
+                :disabled="
+                  state.choosePrint || state.isExcelColumnSelectionOpen
+                "
+                @click="openChoosePrint"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="printer" width="16" />
+                </template>
+                Столбцы для печати
+              </YButton>
+            </YTooltip>
+
             <YButton
               data-tour-id="Assembly-ExcelExportButton"
               size="small"
               :data-testid="`Assembly-Button-ExportToExcel`"
-              :disabled="state.isExcelColumnSelectionOpen || isExporting"
+              :disabled="
+                state.choosePrint ||
+                state.isExcelColumnSelectionOpen ||
+                isExporting
+              "
               @click="openExcelColumnSelection"
             >
               Экспорт в EXCEL
@@ -929,6 +955,19 @@
           </div>
 
           <ShiftTransition>
+            <ExportTable
+              v-if="state.choosePrint"
+              class="assembly__print-choose no-print"
+              translation-prefix="assembleTable"
+              :columns="tableHeadersFiled"
+              :data-testid="`Assembly-Print`"
+              :elements="state.assemblyBodyItems"
+              :type="ExportTypesEnum.pdf"
+              @unmount-cancel="state.choosePrint = false"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountChooseColumns"
+            />
+
             <div
               v-if="state.isExcelColumnSelectionOpen"
               class="assembly__excel-column-selection no-print"
@@ -1118,6 +1157,7 @@ import {
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1274,6 +1314,7 @@ const state = reactive({
 
   showShipments: false,
   banDialog: false,
+  choosePrint: false,
   isExcelColumnSelectionOpen: false,
   openPopover: {},
   checkAss: new Set<number>(),
@@ -1457,10 +1498,18 @@ const openBanDialog = (): void => {
 };
 
 /**
+ * Открывает прежний выбор столбцов для печати.
+ */
+const openChoosePrint = (): void => {
+  state.isExcelColumnSelectionOpen = false;
+  state.choosePrint = true;
+};
+
+/**
  * Открывает блок выбора столбцов для нового Excel-экспорта.
  */
 const openExcelColumnSelection = (): void => {
-  // Кнопка Excel сразу открывает блок столбцов без промежуточного сценария печати.
+  state.choosePrint = false;
   state.isExcelColumnSelectionOpen = true;
 };
 
@@ -1991,6 +2040,51 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
   }
 };
 
+/**
+ * Печатает прежнее представление таблицы сборки с выбранными столбцами.
+ */
+const unmountPrint = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printHtmlSafely({
+    printable: 'assembly-template',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
+
 onMounted(async () => {
   state.loader = true;
   state.searchString = '';
@@ -2057,12 +2151,57 @@ onBeforeUnmount(async () => {
   min-width: 0;
 }
 
+.assembly__table-layout:has(> .assembly__print-choose),
 .assembly__table-layout:has(> .assembly__excel-column-selection) {
   grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
     'table .'
     'footer .';
   column-gap: 10px;
+}
+
+.assembly__print-choose {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 312px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.assembly__print-choose :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly__print-choose :deep(.export-table__table) {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__vertical-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__horizont-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 
 .assembly__excel-column-selection {

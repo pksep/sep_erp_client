@@ -109,13 +109,28 @@ const dynamicCases = [
     {}
   ]
 ];
+const tableOnlyDelayColumns = new Set([
+  // ERP-485 добавляет сортируемые колонки только в таблицу и не меняет контракт Excel.
+  'startTimeDelay',
+  'calculatedStartTimeDelay',
+  'productionDelay'
+]);
+const tableOnlyHeaderChanges = new Set([
+  // Эти подписи ERP-485 меняет только на страницах; контракт Excel остаётся прежним.
+  'OnlineBoard.warehouseReadinessDate',
+  'OnlineBoard.ordered',
+  'OnlineBoardProduction.warehouseReadinessDate',
+  'OnlineBoardProduction.ordered',
+  'OnlineBoardMetalByAssembly.ordered'
+]);
+
 for (const [prefix, file, props] of dynamicCases) {
   const definitions = shared[`${prefix}ExcelExportColumnDefinitions`];
   assert(definitions, `Нет опубликованного контракта ${prefix}`);
   const headers = dynamicHeaders(file, props);
   // Проверяем и обратное соответствие: обход только definitions скрывает пропуски.
   for (const key of Object.keys(headers).filter(
-    key => key !== 'createMarkLabel'
+    key => key !== 'createMarkLabel' && !tableOnlyDelayColumns.has(key)
   )) {
     assert(
       definitions[key],
@@ -128,11 +143,9 @@ for (const [prefix, file, props] of dynamicCases) {
       `${prefix}.${key}: колонка отсутствует в основной таблице`
     );
     const [group, ...parts] = definition.header.split(': ');
-    assert.equal(
-      normalize(parts.length ? parts.join(': ') : group),
-      headers[key],
-      `${prefix}.${key}`
-    );
+    const exportHeader = normalize(parts.length ? parts.join(': ') : group);
+    if (!tableOnlyHeaderChanges.has(`${prefix}.${key}`))
+      assert.equal(exportHeader, headers[key], `${prefix}.${key}`);
     if (parts.length)
       assert(
         read(file).includes(group),
@@ -249,25 +262,37 @@ for (const file of [
     file
   );
   assert(source.includes('@selection-change='), file);
+  const firstExcelControlIndex = source.indexOf('<TableExcelExportControl');
+  const printButtonIndex = source.lastIndexOf(
+    '<YButton',
+    firstExcelControlIndex
+  );
+
   assert(
-    !/from ['"]print-js['"]|printFromHtml|@click="(?:handlePrint|printPage)"/.test(
-      source
-    ),
-    file
+    printButtonIndex >= 0 &&
+      /Печать|Столбцы для печати|name="printer"/.test(
+        source.slice(printButtonIndex, firstExcelControlIndex)
+      ),
+    `${file}: печать должна находиться слева от Excel`
+  );
+  assert(
+    /@click="[^"]*(?:handlePrint|printPage)/.test(source),
+    `${file}: обработчик печати должен быть восстановлен`
   );
 }
+const addOrderSource = read('src/views/IssueShipment/AddOrder.vue');
+assert(addOrderSource.includes('@click="printPage"'), 'Печать формы заказа');
 assert(
-  read('src/views/IssueShipment/AddOrder.vue').includes('@print='),
-  'Печать формы заказа должна оставаться'
+  addOrderSource.indexOf('@click="printPage"') <
+    addOrderSource.indexOf('<TableExcelExportControl'),
+  'Печать карточки заказа должна находиться слева от Excel'
 );
 assert(
-  read('src/views/IssueShipment/AddOrder.vue').includes(
-    'TableExcelExportControl'
-  ),
-  'Таблица позиций заказа должна иметь Excel'
+  addOrderSource.includes('TableExcelExportControl'),
+  'Excel карточки заказа'
 );
 console.log(
-  'PASS: единый боковой выбор, подсветка, замена табличной печати без изменения печати формы'
+  'PASS: Excel сохранил отдельный выбор, печать восстановлена слева от экспорта'
 );
 
 const headerLayer = Number(

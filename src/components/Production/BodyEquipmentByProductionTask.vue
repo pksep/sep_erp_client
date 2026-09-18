@@ -44,6 +44,26 @@
       />
 
       <div class="body-equipment-by-production-task__export-actions no-print">
+        <YButton
+          class="body-equipment-by-production-task__button"
+          data-tour-id="EquipmentTask-Print"
+          size="small"
+          :data-testid="`${dataTestid}-ButtonPrint`"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="body-equipment-by-production-task__icon"
+              height="16"
+              name="printer"
+              width="16"
+              :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+
         <TableExcelExportControl
           data-tour-id="EquipmentTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
@@ -113,6 +133,7 @@ withDefaults(defineProps<IDataTestidProp>(), {
 const {
   state: stateTable,
   createExcelExportRequest,
+  handlePrint,
   stateTypeOperationFilter,
   fetchTasks: fetchEquipmentsByProductionTask
 } = useTableEquipmentByProductionTask({
@@ -217,6 +238,7 @@ const unmountSelectEquipment = async (id: number): Promise<void> => {
 .body-equipment-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

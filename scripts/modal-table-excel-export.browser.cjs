@@ -224,7 +224,11 @@ const cases = [
     isChild ? 'ProductionTaskCard-Child' : 'ProductionTaskCard',
     'Production/ModalOneProductionTaskNew',
     { id: isChild ? 8 : 7 },
-    Object.fromEntries(Object.entries(shared.ProductionTaskCardExcelColumnDefinitions).filter(([key]) => !isChild || key !== 'positions.transferable'))
+    Object.fromEntries(
+      Object.entries(shared.ProductionTaskCardExcelColumnDefinitions).filter(
+        ([key]) => !isChild || key !== 'positions.transferable'
+      )
+    )
   ]),
   [
     'OperationCard',
@@ -397,17 +401,69 @@ async function main() {
         if (id.startsWith('ProductionTaskCard')) {
           if (path.includes('/production-task/by-id/')) {
             const taskId = Number(path.split('/').pop());
-            return route.fulfill({ json: {
-              id: taskId, working_type: 'ass', parent_production_task_id: taskId === 8 ? 5 : null,
-              subtask_number: 2, due_data: date, description: 'Сохранённое ПЗ',
-              details_filters: { byOrder: { orderId: [11] } }, children: [],
-              workingPosition: [{ id: 9, idx: 0, cbed: child, myQuantity: 6, kolvo_shipments: 10, kolvo_create: 2, operationExecutionTime: 8, shipment: { number_order: '26-11', date_shipments: date } }],
-              production_operation_pos: [{ id: 1, ass_id: 9, type: 'ass', quantity: 6, idx: 0, countByProductionTask: 6, maxAvailable: 2, operation_positions: [{ operation_id: 7, user_id: 2, count_created: 2 }] }]
-            }});
+            return route.fulfill({
+              json: {
+                id: taskId,
+                working_type: 'ass',
+                parent_production_task_id: taskId === 8 ? 5 : null,
+                subtask_number: 2,
+                due_data: date,
+                description: 'Сохранённое ПЗ',
+                details_filters: { byOrder: { orderId: [11] } },
+                children: [],
+                workingPosition: [
+                  {
+                    id: 9,
+                    idx: 0,
+                    cbed: child,
+                    myQuantity: 6,
+                    kolvo_shipments: 10,
+                    kolvo_create: 2,
+                    operationExecutionTime: 8,
+                    shipment: { number_order: '26-11', date_shipments: date }
+                  }
+                ],
+                production_operation_pos: [
+                  {
+                    id: 1,
+                    ass_id: 9,
+                    type: 'ass',
+                    quantity: 6,
+                    idx: 0,
+                    countByProductionTask: 6,
+                    maxAvailable: 2,
+                    operation_positions: [
+                      { operation_id: 7, user_id: 2, count_created: 2 }
+                    ]
+                  }
+                ]
+              }
+            });
           }
-          if (path.endsWith('/production-task/display-numbers')) return route.fulfill({ json: [{ productionTaskId: props.id, displayNumber: props.id === 8 ? '5.2' : '7' }] });
-          if (/\/shipments\/attributes\/?$/.test(path)) return route.fulfill({ json: [{ id: 11, number_order: '26-11', date_shipments: date }] });
-          if (path.includes('/users/')) return route.fulfill({ json: [{ id: 2, login: 'Сотрудник QA', tabel: '0002', initial: 'Сотрудник QA' }] });
+          if (path.endsWith('/production-task/display-numbers'))
+            return route.fulfill({
+              json: [
+                {
+                  productionTaskId: props.id,
+                  displayNumber: props.id === 8 ? '5.2' : '7'
+                }
+              ]
+            });
+          if (/\/shipments\/attributes\/?$/.test(path))
+            return route.fulfill({
+              json: [{ id: 11, number_order: '26-11', date_shipments: date }]
+            });
+          if (path.includes('/users/'))
+            return route.fulfill({
+              json: [
+                {
+                  id: 2,
+                  login: 'Сотрудник QA',
+                  tabel: '0002',
+                  initial: 'Сотрудник QA'
+                }
+              ]
+            });
         }
         if (['PUT', 'DELETE', 'PATCH'].includes(method)) {
           forbidden.push(method + ' ' + path);
@@ -495,13 +551,23 @@ async function main() {
             }
           });
         if (path.includes('/assemble/deficit/components/'))
-          return route.fulfill({ json: {
-            cbeds: [child], detals: [detal], pokDets: [material(4)], materials: [material(5)]
-          } });
+          return route.fulfill({
+            json: {
+              cbeds: [child],
+              detals: [detal],
+              pokDets: [material(4)],
+              materials: [material(5)]
+            }
+          });
         if (/\/assemble\/(?:waybill\/)?8$/.test(path))
-          return route.fulfill({ json: {
-            ...assembly, materialPok: [material(4)], material: [material(5)], stockOrders: []
-          } });
+          return route.fulfill({
+            json: {
+              ...assembly,
+              materialPok: [material(4)],
+              material: [material(5)],
+              stockOrders: []
+            }
+          });
         if (/\/material\/material\/get\//.test(path))
           return route.fulfill({
             json: material(Number(path.split('/').at(-2)))
@@ -533,7 +599,9 @@ async function main() {
           return route.fulfill({
             json: { ...product, shipments: [], documents: [] }
           });
-        if (/\/shipments\/(light|oneships|getinclude|complectation)\//.test(path))
+        if (
+          /\/shipments\/(light|oneships|getinclude|complectation)\//.test(path)
+        )
           return route.fulfill({
             json: {
               ...shipment,
@@ -559,7 +627,9 @@ async function main() {
         return route.fulfill({ json: [] });
       });
       try {
-        await page.goto(`${process.env.EXCEL_EXPORT_BASE_URL || 'http://127.0.0.1:8180'}/erp398-modal-check`);
+        await page.goto(
+          `${process.env.EXCEL_EXPORT_BASE_URL || 'http://127.0.0.1:8180'}/erp398-modal-check`
+        );
         if (process.env.EXCEL_EXPORT_TRACE) console.log('MOUNT', id);
         await page.evaluate(
           async ({ component, props }) => {
@@ -583,8 +653,16 @@ async function main() {
             const router = createRouter({
               history: createMemoryHistory(),
               routes: [
-                { name: 'production-task-by-toperation', path: '/qa-assembly-operation', component: { render: () => null } },
-                { name: 'task-by-toperation-metalloworking', path: '/qa-metal-operation', component: { render: () => null } },
+                {
+                  name: 'production-task-by-toperation',
+                  path: '/qa-assembly-operation',
+                  component: { render: () => null }
+                },
+                {
+                  name: 'task-by-toperation-metalloworking',
+                  path: '/qa-metal-operation',
+                  component: { render: () => null }
+                },
                 { path: '/:pathMatch(.*)*', component: { render: () => null } }
               ]
             });
@@ -608,20 +686,30 @@ async function main() {
             app.component('Loader', Loader);
             const pinia = createPinia();
             app.use(pinia).use(i18n).use(yui).use(router);
-            const { usePermissionsStore } = await import('/src/stores/permissions.ts');
-            const policies = await import('/src/utils/permissions/permission-policies.ts');
-            const { default: permissionDisabled } = await import('/src/utils/directives/v-permission-disabled.ts');
+            const { usePermissionsStore } = await import(
+              '/src/stores/permissions.ts'
+            );
+            const policies = await import(
+              '/src/utils/permissions/permission-policies.ts'
+            );
+            const { default: permissionDisabled } = await import(
+              '/src/utils/directives/v-permission-disabled.ts'
+            );
             const permissionKeys = new Set();
             const collectPermissions = value => {
               if (!value || typeof value !== 'object') return;
-              if (value.resource && value.action) permissionKeys.add(`${value.resource}:${value.action}`);
+              if (value.resource && value.action)
+                permissionKeys.add(`${value.resource}:${value.action}`);
               Object.values(value).forEach(collectPermissions);
             };
             Object.values(policies).forEach(collectPermissions);
             // Проверка сохранённой карточки также открывает разрешённый режим редактирования.
             permissionKeys.add('catalog.companies:update');
             usePermissionsStore(pinia).$patch({
-              _permissionKeys: [...permissionKeys], _roleId: 1, _loaded: true, _available: true
+              _permissionKeys: [...permissionKeys],
+              _roleId: 1,
+              _loaded: true,
+              _available: true
             });
             app.directive('permission-disabled', permissionDisabled);
             app.mount('#check');
@@ -708,12 +796,17 @@ async function main() {
           )
           .all())
           await summary.click();
-        if (['TechProcess', 'OperationCard', 'CompanyCard'].includes(id) || id.startsWith('ProductionTaskCard')) {
+        if (
+          ['TechProcess', 'OperationCard', 'CompanyCard'].includes(id) ||
+          id.startsWith('ProductionTaskCard')
+        ) {
           const footer = button.locator(
             'xpath=ancestor::*[contains(@class,"modal-right__bottom")][1]'
           );
           const height = (await button.boundingBox()).height;
           for (const neighbor of await footer.locator('button:visible').all()) {
+            if ((await neighbor.textContent()).trim() === 'Печать') continue;
+
             assert(
               Math.abs((await neighbor.boundingBox()).height - height) < 1,
               id +
@@ -725,10 +818,37 @@ async function main() {
                 })
             );
           }
+          const printOrder = await footer
+            .locator('button:visible')
+            .evaluateAll(buttons => {
+              const printButton = buttons.find(
+                item => item.textContent.trim() === 'Печать'
+              );
+              const exportButton = buttons.find(item =>
+                item.closest('.table-excel-export-control')
+              );
+
+              return {
+                hasPrint: Boolean(printButton),
+                hasExport: Boolean(exportButton),
+                isPrintBeforeExport: Boolean(
+                  printButton &&
+                    exportButton &&
+                    printButton.compareDocumentPosition(exportButton) &
+                      Node.DOCUMENT_POSITION_FOLLOWING
+                )
+              };
+            });
+          assert.equal(printOrder.hasPrint, true, id + ': printing restored');
           assert.equal(
-            await footer.getByText('Печать', { exact: true }).count(),
-            0,
-            id + ': printing removed'
+            printOrder.hasExport,
+            true,
+            id + ': Excel export remains in footer'
+          );
+          assert.equal(
+            printOrder.isPrintBeforeExport,
+            true,
+            id + ': printing is placed before Excel export'
           );
         }
         if (id.startsWith('Complectation-')) {
@@ -791,15 +911,28 @@ async function main() {
             });
         }
         if (id.startsWith('ProductionTaskCard')) {
-          const description = page.locator('.modal-one-product-task__description textarea');
+          const description = page.locator(
+            '.modal-one-product-task__description textarea'
+          );
           await description.fill('Несохранённое описание');
           await description.press('Tab');
-          assert(await button.isDisabled(), 'Dirty production task cannot export saved values');
+          assert(
+            await button.isDisabled(),
+            'Dirty production task cannot export saved values'
+          );
           await description.fill('Сохранённое ПЗ');
           await description.press('Tab');
-          assert(!(await button.isDisabled()), 'Restoring task fields allows export without saving');
-          const headers = await page.locator('.production-task-family-position-table thead th').allTextContents();
-          assert.equal(headers.some(header => header.includes('Можно разделить ПЗ')), id === 'ProductionTaskCard');
+          assert(
+            !(await button.isDisabled()),
+            'Restoring task fields allows export without saving'
+          );
+          const headers = await page
+            .locator('.production-task-family-position-table thead th')
+            .allTextContents();
+          assert.equal(
+            headers.some(header => header.includes('Можно разделить ПЗ')),
+            id === 'ProductionTaskCard'
+          );
         }
         if (id === 'OperationCard') {
           const time = page
@@ -881,10 +1014,12 @@ async function main() {
           id === 'OperationCard'
             ? 4
             : id.startsWith('ProductionTaskCard')
-              ? (id === 'ProductionTaskCard' ? 22 : 21)
-            : id === 'CompanyCard'
-              ? 15
-              : Object.keys(definitions).length,
+              ? id === 'ProductionTaskCard'
+                ? 22
+                : 21
+              : id === 'CompanyCard'
+                ? 15
+                : Object.keys(definitions).length,
           id + ': highlighting'
         );
         // Ключ в начале списка не перемещается в конец после выключения/включения.
@@ -953,7 +1088,9 @@ async function main() {
             productionTaskId: id === 'ProductionTaskCard' ? 7 : 8
           });
           assert.deepEqual(Object.keys(requests[0]).sort(), [
-            'columns', 'filters', 'reportType'
+            'columns',
+            'filters',
+            'reportType'
           ]);
         }
         if (id === 'CompanyCard')

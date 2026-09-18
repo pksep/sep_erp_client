@@ -1,6 +1,6 @@
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { TPrinterChangesStyles } from '@/utils/print/interface';
-import printJS from 'print-js';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 /**
  * Вызывает печать переданного элемента
  * @param html печатуемый элемент
@@ -57,9 +57,8 @@ export const printFromHtml = (
     .join('\n');
 
   // Печатаем содержимое контейнера
-  printJS({
+  printHtmlSafely({
     printable: 'print-container',
-    type: 'html',
     targetStyles: ['*'],
     ignoreElements: options?.ignoreElements,
     onLoadingEnd: clearFunction,

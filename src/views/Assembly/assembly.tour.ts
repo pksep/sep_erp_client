@@ -231,6 +231,13 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
+    content: {
+      title: 'Столбцы для печати',
+      description: 'Настройка видимости столбцов для вывода таблицы на печать.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="Assembly-ExcelExportButton"]' },
     content: {
       title: 'Экспорт в Excel',

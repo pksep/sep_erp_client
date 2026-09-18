@@ -335,6 +335,13 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка заданий.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByTOperation-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -399,5 +406,6 @@ export const taskByTOperationColumnTourSelectors: Partial<
 };
 
 export const taskByTOperationFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]',
   '[data-tour-id="TaskByTOperation-ExcelExport"]'
 ];
