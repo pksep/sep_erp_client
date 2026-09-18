@@ -10,7 +10,11 @@ async function main() {
 
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
-      window.print = () => undefined;
+      window.print = () => {
+        window.top.printInvocationCount =
+          (window.top.printInvocationCount || 0) + 1;
+        setTimeout(() => window.dispatchEvent(new Event('afterprint')), 500);
+      };
     });
     await page.route('**/erp398-safe-print', route =>
       route.fulfill({
@@ -32,6 +36,7 @@ async function main() {
       const afterPrintButton = document.getElementById('after-print-action');
 
       window.printDialogClosed = 0;
+      window.printInvocationCount = 0;
       window.afterPrintActionCount = 0;
       document.getElementById('print-html').addEventListener('click', () => {
         printHtmlSafely({
@@ -74,6 +79,21 @@ async function main() {
       'print-json'
     ].entries()) {
       await page.locator(`#${printButtonId}`).click();
+      await page.waitForFunction(
+        expectedInvocationCount =>
+          window.printInvocationCount === expectedInvocationCount,
+        index + 1
+      );
+      assert.equal(
+        await page.locator('#printJS').count(),
+        1,
+        `${printButtonId}: print document stays available while the dialog is open`
+      );
+      assert.equal(
+        await page.evaluate(() => window.printDialogClosed),
+        index,
+        `${printButtonId}: close callback waits for afterprint`
+      );
       await page.waitForFunction(
         expectedCloseCount =>
           !document.getElementById('printJS') &&

@@ -18,11 +18,19 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
   const { onError, onLoadingEnd, onPrintDialogClose } = configuration;
   let isInterfaceRestored = false;
   let isDialogCloseHandled = false;
+  let didWindowLoseFocus = false;
+
+  const handleWindowBlur = (): void => {
+    didWindowLoseFocus = true;
+  };
 
   const restoreInterface = (): void => {
     if (isInterfaceRestored) return;
 
     isInterfaceRestored = true;
+    window.removeEventListener('blur', handleWindowBlur);
+    window.removeEventListener('focus', handleWindowFocus);
+    window.removeEventListener('afterprint', handleDialogClose);
     document.getElementById(frameId)?.remove();
     window.focus();
 
@@ -40,16 +48,20 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
     onPrintDialogClose?.();
   };
 
+  function handleWindowFocus(): void {
+    if (didWindowLoseFocus) handleDialogClose();
+  }
+
+  window.addEventListener('blur', handleWindowBlur);
+  window.addEventListener('focus', handleWindowFocus);
+  window.addEventListener('afterprint', handleDialogClose, { once: true });
+
   try {
     printJS({
       ...configuration,
       frameId,
       onLoadingEnd: (): void => {
-        try {
-          onLoadingEnd?.();
-        } finally {
-          handleDialogClose();
-        }
+        onLoadingEnd?.();
       },
       onPrintDialogClose: handleDialogClose,
       onError: (error: unknown, request?: XMLHttpRequest): void => {
@@ -63,6 +75,18 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
         throw error;
       }
     });
+
+    const printFrame = document.getElementById(frameId);
+
+    if (printFrame instanceof HTMLIFrameElement) {
+      printFrame.contentWindow?.addEventListener(
+        'afterprint',
+        handleDialogClose,
+        {
+          once: true
+        }
+      );
+    }
   } catch (error: unknown) {
     restoreInterface();
     throw error;

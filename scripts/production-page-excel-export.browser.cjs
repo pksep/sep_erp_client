@@ -138,7 +138,12 @@ async function main() {
       });
       if (process.env.EXCEL_EXPORT_PRINT_CHECK) {
         await page.addInitScript(() => {
-          window.print = () => undefined;
+          window.print = () => {
+            setTimeout(
+              () => window.dispatchEvent(new Event('afterprint')),
+              100
+            );
+          };
         });
       }
       const requests = [],
