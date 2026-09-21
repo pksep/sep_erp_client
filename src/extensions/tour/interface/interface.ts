@@ -12,3 +12,10 @@ export interface ICreateOrderedTourOptions<T extends string | number> {
   stepFilter?: (step: TourStep) => boolean;
   tour: TourStep[];
 }
+
+export interface ITourStepMarker {
+  index: number;
+  left: number;
+  title: string;
+  top: number;
+}
