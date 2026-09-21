@@ -648,14 +648,10 @@ const labelExecutiveType = computed<string>(() => {
   }
 });
 
-/** Возвращает причину, по которой выбранное ПЗ нельзя разделить повторно. */
+/** Возвращает причину, по которой выбранное ПЗ нельзя разделить. */
 const getSplitDisabledReason = (item: IOperationByPtTableItem): string => {
-  if (item.parentProductionTaskId !== null) {
-    return 'Разделённое ПЗ нельзя разделить повторно';
-  }
-
   if (item.transferableQuantity <= 0) {
-    return 'Нельзя разделить сущность с отметками';
+    return 'Нет доступного количества для разделения';
   }
 
   return '';

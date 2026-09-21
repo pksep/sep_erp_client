@@ -205,18 +205,18 @@ const useProductionTask = () => {
   };
 
   /**
-   * Создаёт разделённое ПЗ из доступной части позиции родительского ПЗ.
-   * @param parentProductionTaskId - идентификатор корневого ПЗ
+   * Создаёт разделённое ПЗ из доступной части позиции выбранного ПЗ.
+   * @param sourceProductionTaskId - идентификатор исходного ПЗ
    * @param data - позиции, количества и назначения ответственных
    * @returns созданное разделённое ПЗ
    */
   const fetchSplitProductionTask = async (
-    parentProductionTaskId: number,
+    sourceProductionTaskId: number,
     data: SplitProductionTaskDtoZodType
   ): Promise<ModelProductionTask> => {
-    // Сервер атомарно уменьшает родительскую позицию и создаёт ребёнка.
+    // Сервер атомарно уменьшает исходную позицию и прикрепляет ребёнка к .0.
     const response = await serverApi.post<ModelProductionTask>(
-      `/production-task/${parentProductionTaskId}/subtasks`,
+      `/production-task/${sourceProductionTaskId}/subtasks`,
       data,
       { parsed: true }
     );

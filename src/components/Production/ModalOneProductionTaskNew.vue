@@ -63,7 +63,7 @@
           </div>
           <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
-            :allow-split="!state.task?.parent_production_task_id"
+            allow-split
             :items="state.familyItems"
             :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
@@ -336,15 +336,9 @@ const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
 const emit = defineEmits<IModalProductionTaskOneEmit>();
 const selectedExcelColumns = ref(new Set<string>());
 
-/** Выбор повторяет видимую таблицу: разделённое ПЗ нельзя разделить повторно. */
-const excelColumnDefinitions = computed(() =>
-  Object.fromEntries(
-    Object.entries(ProductionTaskCardExcelColumnDefinitions).filter(
-      ([key]) =>
-        key !== 'positions.transferable' ||
-        !state.task?.parent_production_task_id
-    )
-  )
+/** Возвращает одинаковый набор Excel-колонок для корневого и разделённого ПЗ. */
+const excelColumnDefinitions = computed(
+  () => ProductionTaskCardExcelColumnDefinitions
 );
 
 /** Не допускает расхождения сохранённых данных Excel и несохранённой формы. */
@@ -653,11 +647,7 @@ const syncFamilyPosition = (
       currentItem.id,
       familyQuantity
     ),
-    transferableQuantity: Math.max(
-      0,
-      Number(currentItem.myQuantity) -
-        Number(currentItem.completedQuantity || 0)
-    )
+    transferableQuantity: Math.max(0, Number(currentItem.myQuantity) - 1)
   };
 };
 
@@ -1061,16 +1051,13 @@ const setCurrentTaskData = (): void => {
       item.id,
       item.myQuantity
     ),
-    transferableQuantity: Math.max(
-      0,
-      Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
-    ),
+    transferableQuantity: Math.max(0, Number(item.myQuantity || 0) - 1),
     children: []
   }));
 };
 
 /**
- * Формирует позиции родительского ПЗ для штатного мастера создания.
+ * Формирует позиции исходного ПЗ для штатного мастера создания.
  * @param selectedEntityId Сущность, из меню которой запущено разделение.
  * @returns Доступные остатки с исходными назначениями операций.
  */
@@ -1087,17 +1074,7 @@ const buildDecompositionPositions = (
   return [...state.task.production_operation_pos]
     .sort((left, right) => left.idx - right.idx)
     .map(operationPos => {
-      // Выполненное количество определяется наиболее продвинутой операцией.
-      const completedQuantity = Math.max(
-        0,
-        ...(operationPos.operation_positions || []).map(operation =>
-          Number(operation.count_created || 0)
-        )
-      );
-      const maxQuantity = Math.max(
-        0,
-        Number(operationPos.quantity || 0) - completedQuantity
-      );
+      const maxQuantity = Math.max(0, Number(operationPos.quantity || 0) - 1);
       const entityId = Number(operationPos[`${operationPos.type}_id`]);
       const workingPosition = workingPositionById.get(entityId);
       const entity =
@@ -1168,20 +1145,15 @@ const handleOpenSplit = (entityId: number): boolean => {
   // Без загруженного ПЗ проверять доступный остаток нельзя.
   if (!state.task) return false;
 
-  if (state.task.parent_production_task_id) {
-    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
-    return false;
-  }
-
   if (getHasUnsavedChanges()) {
-    showMessage('', 'Сначала сохраните изменения родительского ПЗ', 'w');
+    showMessage('', 'Сначала сохраните изменения ПЗ', 'w');
     return false;
   }
 
   state.decompositionPositions = buildDecompositionPositions(entityId);
 
   if (!state.decompositionPositions.some(position => position.isSelected)) {
-    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
+    showMessage('', 'Нет доступного количества для разделения', 'w');
     state.decompositionPositions = [];
     return false;
   }
