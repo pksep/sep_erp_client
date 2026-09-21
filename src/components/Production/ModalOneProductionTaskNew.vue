@@ -744,43 +744,6 @@ const unmountDeletePosition = (
 };
 
 /**
- * Ожидает фиксации архивирования позиции фоновой очередью.
- * @param operationPositionId - Идентификатор удаляемой позиции ПЗ.
- */
-const waitForProductionTaskPositionArchive = async (
-  operationPositionId: number
-): Promise<void> => {
-  // Интервалы дают очереди время на обычный запуск и одну повторную попытку.
-  const retryDelaysMs = [100, 200, 400, 800, 1600, 3200, 5000, 5000];
-
-  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
-    // Существующий семейный GET возвращает только неархивные позиции.
-    const productionTaskFamily =
-      await productionTaskStore.fetchProductionTaskById(props.id);
-    const familyTasks = productionTaskFamily
-      ? [productionTaskFamily, ...(productionTaskFamily.children || [])]
-      : [];
-    const isPositionActive = familyTasks.some(task =>
-      task.production_operation_pos.some(
-        operation => operation.id === operationPositionId
-      )
-    );
-
-    // Исчезновение позиции означает, что транзакция очереди с перерасчетами завершена.
-    if (!isPositionActive) return;
-
-    // После последней проверки дополнительное ожидание уже не требуется.
-    const retryDelayMs = retryDelaysMs[attempt];
-    if (retryDelayMs === undefined) return;
-
-    // Короткая пауза не блокирует интерфейс и дает worker время завершить транзакцию.
-    await new Promise<void>(resolve => {
-      window.setTimeout(resolve, retryDelayMs);
-    });
-  }
-};
-
-/**
  * Ожидает, пока фоновая очередь сохранит изменённые количество и порядок позиций.
  * @param operationPositionIds Идентификаторы отправленных на обновление позиций.
  */
@@ -861,11 +824,9 @@ const deletePosition = async (): Promise<void> => {
     return;
 
   const deletedOperationId = state.selectedDeleteOperation.id;
-  const isRootLastPosition =
-    state.selectedDeleteTask.id === state.task.id &&
-    state.task.workingPosition.length === 1;
+  const isLastPosition = state.selectedDeleteTask.workingPosition.length === 1;
 
-  // Отправляем запрос на удаление позиции
+  // Ответ приходит только после атомарного архивирования и возврата остатка родителю.
   await productionTaskStore.deleteProductionTaskPositions(deletedOperationId);
 
   // Закрываем подтверждение и очищаем выбранные ссылочные данные.
@@ -874,15 +835,13 @@ const deletePosition = async (): Promise<void> => {
   state.selectedDeletePosition = null;
   state.selectedDeleteTask = null;
 
-  // Ждем commit очереди: вместе с ban она пересчитывает start_time связанных строк.
-  await waitForProductionTaskPositionArchive(deletedOperationId);
-
-  // Повторный GET собирает модалку из уже зафиксированных серверных данных.
-  await init();
-
-  if (isRootLastPosition) {
-    // Сохраняем прежнее поведение удаления последней позиции.
+  if (isLastPosition) {
+    // Пустое ПЗ уже архивировано сервером, поэтому закрываем его модалку.
     emit('unmont-delete-last-position');
+    emit('unmount-close');
+  } else {
+    // Для непустого ПЗ одного GET достаточно, так как серверная транзакция завершена.
+    await init();
   }
 
   // Родительские таблицы перечитывают агрегаты одним пакетным обновлением.
