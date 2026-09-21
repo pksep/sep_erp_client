@@ -304,7 +304,8 @@ import {
   getProductionTaskCardOperations,
   getProductionTaskCardUsers,
   EntityTypes,
-  StockOrderType
+  StockOrderType,
+  worksHors
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -1220,6 +1221,7 @@ const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
     );
     const entity = item?.product || item?.detal || item?.cbed;
     const operations = entity?.techProcesses?.operations || [];
+    const countedUserOperations = new Set<string>();
 
     for (const assignment of position.operation_positions || []) {
       if (!assignment.user_id) continue;
@@ -1234,12 +1236,26 @@ const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
       const userOperations =
         operationsByUser.get(assignment.user_id) ||
         new Map<number, ITaskByUserOperation>();
-
-      // Один тип операции выводится сотруднику один раз независимо от позиций.
-      userOperations.set(operationId, {
+      const userOperation = userOperations.get(operationId) || {
         id: operationId,
-        name: String(operation.full_name || operation.name)
-      });
+        name: String(operation.full_name || operation.name),
+        positionLength: 0,
+        requiredTime: 0
+      };
+      const positionKey = `${assignment.user_id}:${operationId}`;
+
+      // Одна сущность учитывается в количестве типа операции только один раз.
+      if (!countedUserOperations.has(positionKey)) {
+        userOperation.positionLength++;
+        countedUserOperations.add(positionKey);
+      }
+
+      // Время строки содержит сумму назначений этого типа операции.
+      userOperation.requiredTime += worksHors(
+        operation,
+        Number(position.quantity)
+      );
+      userOperations.set(operationId, userOperation);
       operationsByUser.set(assignment.user_id, userOperations);
     }
   }
@@ -1602,11 +1618,14 @@ onUnmounted(() => {
 }
 
 .modal-one-product-task__accordion_operations {
-  flex: 1 1 52.7%;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .modal-one-product-task__accordion_workers {
-  flex: 1 1 42%;
+  width: 820px;
+  min-width: 0;
+  flex: 0 0 820px;
 }
 
 .modal-one-product-task__cards {

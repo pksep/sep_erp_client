@@ -4,6 +4,8 @@ import { StockOrderType } from '@pksep/zod-shared';
 export interface ITaskByUserOperation {
   id: number;
   name: string;
+  positionLength: number;
+  requiredTime: number;
 }
 
 export interface ITaskByUser {
@@ -13,6 +15,11 @@ export interface ITaskByUser {
   positionLength: number;
   requiredTime: number;
   operations?: ITaskByUserOperation[];
+}
+
+export interface ITaskByUserOperationGroup {
+  user: ITaskByUser;
+  operations: (ITaskByUserOperation | null)[];
 }
 
 export interface ITaskByUsersTableProps extends ITableLoadProps, ITableProps {
