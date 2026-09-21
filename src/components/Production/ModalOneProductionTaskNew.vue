@@ -10,7 +10,16 @@
     @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>
-      Производственное задание № {{ taskNumberLabel }}
+      <span class="modal-one-product-task__title">
+        Производственное задание №{{ taskNumberLabel }}
+        <YIcon
+          aria-hidden="true"
+          class="modal-one-product-task__title-icon"
+          height="20"
+          name="support"
+          width="20"
+        />
+      </span>
     </template>
 
     <template #default>
@@ -266,7 +275,6 @@ import { IGetOperarationListResponse } from '@/stores/interfaces/production-task
 import { useProductionTaskStore } from '@/stores/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useProductionTaskDisplayNumberStore } from '@/stores/production-task-display-number';
-import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
@@ -328,7 +336,6 @@ const productionTaskStore = useProductionTaskStore();
 const permissionsStore = usePermissionsStore();
 const productionTaskDisplayNumberStore = useProductionTaskDisplayNumberStore();
 const userStore = useUsersStore();
-const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
@@ -952,27 +959,25 @@ const setTypeOperation = (): void => {
     : [];
 };
 
-/**
- * Формирует массив заказов покупателей
- */
-const setOrders = async (): Promise<void> => {
+/** Формирует по одной строке заказа для каждой сущности со связанным shipment. */
+const setOrders = (): void => {
   if (!state.task) return;
 
-  const shipmentIds = Array.isArray(state.task.details_filters.byOrder.orderId)
-    ? state.task.details_filters.byOrder.orderId
-    : [state.task.details_filters.byOrder.orderId];
+  // Повторы shipment сохраняются: в макете строка относится к сущности ПЗ.
+  state.orders = state.task.workingPosition.flatMap(position => {
+    const shipment = position.shipment;
+    const shipmentId = shipment?.id || position.shipment_id;
 
-  const shipments = await shipmentsStore.fetchAttributes({
-    shipmentIds,
-    attributes: ['id', 'number_order', 'date_shipments']
+    return shipment && shipmentId
+      ? [
+          {
+            id: shipmentId,
+            name: shipment.number_order,
+            dateShipment: getLocalDate(shipment.date_shipments, '-')
+          }
+        ]
+      : [];
   });
-
-  if (!shipments) return;
-  state.orders = shipments.map(shipment => ({
-    id: shipment.id,
-    name: shipment.number_order,
-    dateShipment: getLocalDate(shipment.date_shipments, '-')
-  }));
 };
 
 /**
@@ -1482,7 +1487,7 @@ const init = async (): Promise<void> => {
   setInitialOperationEntityOrder();
   setUsers();
   setTypeOperation();
-  await setOrders();
+  setOrders();
 
   if (
     !state.isInitialSplitOpened &&
@@ -1569,6 +1574,18 @@ onUnmounted(() => {
   gap: 20px;
 }
 
+.modal-one-product-task__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.modal-one-product-task__title-icon {
+  flex: 0 0 auto;
+  color: var(--text-brand);
+}
+
 .modal-one-product-task__label {
   display: flex;
   align-items: center;
@@ -1599,12 +1616,14 @@ onUnmounted(() => {
   gap: 15px;
 }
 .modal-one-product-task__block_description {
+  width: 400px;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 0 0 400px;
 }
 .modal-one-product-task__block_customer {
+  width: 500px;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 0 0 500px;
 }
 
 .modal-one-product-task__block-title {
