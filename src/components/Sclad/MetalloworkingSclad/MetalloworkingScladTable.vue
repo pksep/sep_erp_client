@@ -525,7 +525,8 @@
             :class="{
               'metalloworking-sclad-table__td_selected':
                 props.selectedColumns.has('designation'),
-              'no-print': !props.selectedColumns.has('designation')
+              'no-print': !props.selectedColumns.has('designation'),
+              color_red: !item.shipmentId
             }"
             :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
           >

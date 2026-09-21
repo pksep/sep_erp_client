@@ -718,7 +718,8 @@
           <YTableTd
             class="complect-metalloworking-table__td"
             :class="{
-              'no-print': !selectedColumns.has('designation')
+              'no-print': !selectedColumns.has('designation'),
+              color_red: !item.shipmentId
             }"
             :data-testid="`${props.dataTestid}-TdDesignation-${item.id}`"
           >

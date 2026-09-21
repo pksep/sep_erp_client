@@ -70,6 +70,7 @@ export interface ITableComplectItem extends IComment {
   productionTaskNumber: number | string;
   orderedByProductionTask: number;
   remainingByProductionTask: number;
+  shipmentId?: number | null;
   entityId: number;
   image: string;
   discontinued: boolean;
