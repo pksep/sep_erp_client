@@ -113,6 +113,8 @@
           >
             <TaskByUsersTable
               v-if="state.task"
+              show-operations
+              :production-operation-type="state.task.working_type"
               :production-task-id="state.task.id"
               :selected-excel-columns="selectedExcelColumns"
               :user-positions="state.users"
@@ -283,6 +285,10 @@ import {
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
+import type {
+  ITaskByUser,
+  ITaskByUserOperation
+} from '@/views/Production/ProductionTask/interfaces/task-by-users-table';
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
@@ -291,7 +297,6 @@ import {
   ProductionTaskWorkingPositionZodType,
   ProductionTaskWithSubtasksZodType,
   SplitProductionTaskDtoZodType,
-  ModelUser,
   CreateProductionTaskCardExcelExportSchema,
   ExcelExportReportType,
   ProductionTaskCardExcelColumnDefinitions,
@@ -376,7 +381,7 @@ const state = reactive<{
     description: string;
     dueDate: string | null;
   };
-  users: (ModelUser & { positionLength: number; requiredTime: number })[];
+  users: ITaskByUser[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
   selectedDeleteTask: ProductionTaskWithSubtasksZodType | null;
   selectedDeletePosition: ProductionTaskWorkingPositionZodType | null;
@@ -1200,12 +1205,70 @@ const handleFamilyDelete = (
 };
 
 /**
- * Формиурет массив пользователей, связанных с производственной задачей
+ * Группирует типы операций открытого ПЗ по ответственным сотрудникам.
+ * @returns Уникальные операции каждого сотрудника для ссылок в таблице.
  */
+const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
+  const operationsByUser = new Map<number, Map<number, ITaskByUserOperation>>();
+
+  if (!state.task) return new Map();
+
+  // Сопоставляем назначения только с сущностями открытого ПЗ.
+  for (const position of state.task.production_operation_pos) {
+    const item = state.task.workingPosition.find(
+      item => item.id === (position.metall_id || position.ass_id)
+    );
+    const entity = item?.product || item?.detal || item?.cbed;
+    const operations = entity?.techProcesses?.operations || [];
+
+    for (const assignment of position.operation_positions || []) {
+      if (!assignment.user_id) continue;
+
+      const operation = operations.find(
+        operation => operation.id === assignment.operation_id
+      );
+      const operationId = Number(operation?.name);
+
+      if (!operation || !operationId) continue;
+
+      const userOperations =
+        operationsByUser.get(assignment.user_id) ||
+        new Map<number, ITaskByUserOperation>();
+
+      // Один тип операции выводится сотруднику один раз независимо от позиций.
+      userOperations.set(operationId, {
+        id: operationId,
+        name: String(operation.full_name || operation.name)
+      });
+      operationsByUser.set(assignment.user_id, userOperations);
+    }
+  }
+
+  return new Map(
+    Array.from(operationsByUser, ([userId, userOperations]) => [
+      userId,
+      Array.from(userOperations.values()).sort((left, right) =>
+        left.name.localeCompare(right.name)
+      )
+    ])
+  );
+};
+
+/** Формирует строки сотрудников и добавляет их ответственные операции. */
 const setUsers = (): void => {
-  state.users = state.task
-    ? getProductionTaskCardUsers(state.task, users.value)
-    : [];
+  if (!state.task) {
+    state.users = [];
+    return;
+  }
+
+  const operationsByUser = getUserOperations();
+
+  state.users = getProductionTaskCardUsers(state.task, users.value).map(
+    user => ({
+      ...user,
+      operations: operationsByUser.get(user.id) || []
+    })
+  );
 };
 
 /**

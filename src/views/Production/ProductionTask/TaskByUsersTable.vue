@@ -6,11 +6,22 @@
     @error-handler="unmountRefresh"
   >
     <template #colspan>
-      <col style="width: 28px" />
-      <col style="width: 190px" />
-      <col style="width: 225px" />
-      <col style="width: 180px" />
-      <col style="width: 149px" />
+      <template v-if="props.showOperations">
+        <col style="width: 28px" />
+        <col style="width: 102px" />
+        <col style="width: 200px" />
+        <col style="width: 142px" />
+        <col style="width: 78px" />
+        <col style="width: 68px" />
+      </template>
+
+      <template v-else>
+        <col style="width: 28px" />
+        <col style="width: 190px" />
+        <col style="width: 225px" />
+        <col style="width: 180px" />
+        <col style="width: 149px" />
+      </template>
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskByUsersTable-Headr-TableRow">
@@ -40,6 +51,14 @@
         </YTableTh>
 
         <YTableTh
+          v-if="props.showOperations"
+          data-testid="TaskByUsersTable-TableHeader-Operations"
+          data-tour-id="ModalProductionTask-Executors-thOperations"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
           data-testid="TaskByUsersTable-TableHeader-PositionLength"
           data-tour-id="ProductionTask-Executors-thCount"
           :class="{
@@ -64,7 +83,11 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="task-by-users-table__row">
-          <YTableTd v-for="i in 5" :key="i" class="task-by-users-table__td">
+          <YTableTd
+            v-for="i in props.showOperations ? 6 : 5"
+            :key="i"
+            class="task-by-users-table__td"
+          >
             <YSkeleton class="task-by-users-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -103,8 +126,38 @@
             {{ user.tabel }}
           </YTableTd>
 
-          <YTableTd class="center" data-testid="TaskByUsersTable-UserName">
-            {{ user.login }}
+          <YTableTd
+            data-testid="TaskByUsersTable-UserName"
+            :class="{ center: !props.showOperations }"
+          >
+            <button
+              v-if="props.showOperations"
+              class="task-by-users-table__link link"
+              type="button"
+              @click="handleOpenTask(props.productionTaskId, user.id)"
+            >
+              {{ user.login }}
+            </button>
+
+            <template v-else>{{ user.login }}</template>
+          </YTableTd>
+
+          <YTableTd
+            v-if="props.showOperations"
+            class="task-by-users-table__operations"
+            data-testid="TaskByUsersTable-Operations"
+          >
+            <button
+              v-for="operation of user.operations || []"
+              :key="operation.id"
+              class="task-by-users-table__link link"
+              type="button"
+              @click="handleOpenOperation(operation.id)"
+            >
+              {{ operation.name }}
+            </button>
+
+            <span v-if="!user.operations?.length">-</span>
           </YTableTd>
 
           <YTableTd
@@ -125,7 +178,7 @@
 
 <script setup lang="ts">
 import usePopover from '@/extensions/popover/use-popover';
-import { openInNewTab } from '@pksep/zod-shared';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import { useRouter } from 'vue-router';
 import {
@@ -144,7 +197,8 @@ const router = useRouter();
 const props = withDefaults(defineProps<ITaskByUsersTableProps>(), {
   isErrorFetch: false,
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  showOperations: false
 });
 
 const emits = defineEmits<ITaskByUsersTableEmits>();
@@ -173,6 +227,28 @@ const handleOpenTask = (
   });
   openInNewTab(route.fullPath);
 };
+
+/**
+ * Открывает ПЗ по выбранному типу операции в новой вкладке.
+ * @param operationId Идентификатор типа операции из технологического процесса.
+ */
+const handleOpenOperation = (operationId: number): void => {
+  if (!props.productionOperationType) return;
+
+  const route = router.resolve({
+    name:
+      props.productionOperationType === StockOrderType.metall
+        ? 'task-by-toperation-metalloworking'
+        : 'production-task-by-toperation',
+    query: {
+      productionTaskIds: props.productionTaskId,
+      tOperationId: operationId,
+      productionOperationType: props.productionOperationType
+    }
+  });
+
+  openInNewTab(route.fullPath);
+};
 </script>
 
 <style scoped>
@@ -191,5 +267,22 @@ const handleOpenTask = (
 
 .task-by-users-table td {
   height: 40px;
+}
+
+.task-by-users-table__operations {
+  text-align: left;
+}
+
+.task-by-users-table__link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.task-by-users-table__link + .task-by-users-table__link {
+  margin-top: 4px;
 }
 </style>
