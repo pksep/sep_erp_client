@@ -131,6 +131,18 @@ export const PRODUCTION_BOARD_METALWORKING_VIEW_PERMISSION = {
     'Раздел заблокирован: у текущей роли нет разрешения на просмотр онлайн-табло МО по ПЗ сборки'
 } as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
+/** Изменение начала работ доступно из любого управляющего раздела производства. */
+export const PRODUCTION_TASK_START_TIME_UPDATE_POLICY = {
+  anyOf: [
+    { resource: 'production.tasks', action: 'update' },
+    { resource: 'production.board', action: 'update' },
+    { resource: 'production.board-metalworking', action: 'update' },
+    { resource: 'production.operation-metalworking', action: 'update' }
+  ],
+  reason:
+    'Действие заблокировано: у текущей роли нет разрешения на изменение начала работ'
+} as const satisfies TPermissionPolicy & Readonly<{ reason: string }>;
+
 /** Разрешения раздела календаря по поддерживаемым действиям. */
 export const CALENDAR_PERMISSIONS = {
   view: { resource: 'general.calendar', action: 'view' },

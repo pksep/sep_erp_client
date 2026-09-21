@@ -902,11 +902,37 @@
             class="assembly__buttons no-print"
             :data-testid="`Assembly-ButtonControl`"
           >
+            <YTooltip
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="state.choosePrint"
+            >
+              <YButton
+                class="assembly__button"
+                data-tour-id="Assembly-ColumnButton"
+                size="small"
+                :data-testid="`Assembly-Button-PrintColumns`"
+                :disabled="
+                  state.choosePrint || state.isExcelColumnSelectionOpen
+                "
+                @click="openChoosePrint"
+              >
+                <template #left-icon>
+                  <YIcon height="16" name="printer" width="16" />
+                </template>
+                Столбцы для печати
+              </YButton>
+            </YTooltip>
+
             <YButton
               data-tour-id="Assembly-ExcelExportButton"
               size="small"
               :data-testid="`Assembly-Button-ExportToExcel`"
-              :disabled="state.isExcelColumnSelectionOpen || isExporting"
+              :disabled="
+                state.choosePrint ||
+                state.isExcelColumnSelectionOpen ||
+                isExporting
+              "
               @click="openExcelColumnSelection"
             >
               Экспорт в EXCEL
@@ -929,6 +955,19 @@
           </div>
 
           <ShiftTransition>
+            <ExportTable
+              v-if="state.choosePrint"
+              class="assembly__print-choose no-print"
+              translation-prefix="assembleTable"
+              :columns="tableHeadersFiled"
+              :data-testid="`Assembly-Print`"
+              :elements="state.assemblyBodyItems"
+              :type="ExportTypesEnum.pdf"
+              @unmount-cancel="state.choosePrint = false"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountChooseColumns"
+            />
+
             <div
               v-if="state.isExcelColumnSelectionOpen"
               class="assembly__excel-column-selection no-print"
@@ -1084,10 +1123,8 @@ import { useTour } from '@/extensions/use-tour';
 import { assemblyTour } from './assembly.tour';
 
 import { usePermissionsStore } from '@/stores/permissions';
-import { useShipmentStore } from '@/stores/shipments';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import { useStockOrderStore } from '@/stores/stock-order';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -1120,6 +1157,7 @@ import {
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
+import { printHtmlSafely } from '@/utils/print/print-html-safely';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1192,8 +1230,6 @@ const cbedStore = useCbedStore();
 
 const permissionsStore = usePermissionsStore();
 const { fetchAssemblePagination, deleteAssemble } = useAssemble();
-const shipmentStore = useShipmentStore();
-const stockStore = useStockOrderStore();
 const { signal, createUpdateDataSignal } = useSignal();
 const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const { exportDisabledReason, isExporting, startExcelExport } =
@@ -1242,8 +1278,6 @@ const state = reactive({
   filteringType: OrderTypeEnum.buyer,
   shipmentIds: null,
   stockIds: null,
-  cbedIds: [],
-  productIds: [],
 
   sortReadiness: SortReadinesEnum.any,
   sortReadinesTypes: [
@@ -1280,6 +1314,7 @@ const state = reactive({
 
   showShipments: false,
   banDialog: false,
+  choosePrint: false,
   isExcelColumnSelectionOpen: false,
   openPopover: {},
   checkAss: new Set<number>(),
@@ -1463,10 +1498,18 @@ const openBanDialog = (): void => {
 };
 
 /**
+ * Открывает прежний выбор столбцов для печати.
+ */
+const openChoosePrint = (): void => {
+  state.isExcelColumnSelectionOpen = false;
+  state.choosePrint = true;
+};
+
+/**
  * Открывает блок выбора столбцов для нового Excel-экспорта.
  */
 const openExcelColumnSelection = (): void => {
-  // Кнопка Excel сразу открывает блок столбцов без промежуточного сценария печати.
+  state.choosePrint = false;
   state.isExcelColumnSelectionOpen = true;
 };
 
@@ -1587,22 +1630,25 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
+/**
+ * Применяет выбранные заказы к серверному фильтру таблицы сборки.
+ * @param ids Идентификаторы выбранных заказов покупателя или склада.
+ */
 const orderFiltering = async (ids: number[]): Promise<void> => {
+  // Сбрасываем идентификаторы заказов покупателя перед применением выбора.
   state.shipmentIds = null;
-  state.cbedIds = [];
-  state.productIds = [];
 
+  // Сохраняем выбранные ID в поле активного типа заказов.
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.shipmentIds = ids;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
     state.stockIds = ids;
   }
+
+  // Сервер самостоятельно определяет связанные сущности по переданным ID заказов.
   state.loader = true;
-  for (const id of ids) {
-    const entity = await getShipments(id);
-    state.cbedIds = [...state.cbedIds, ...entity.cbed];
-    state.productIds = [...state.productIds, ...entity.product];
-  }
+
+  // Загружаем таблицу один раз с актуальным фильтром заказов.
   clearPaginationData();
   await updateData();
 };
@@ -1686,44 +1732,6 @@ const selectTypeFilter = (
   } else {
     state.sortReadiness = value[0] as SortReadinesEnum;
   }
-};
-
-const getShipments = async (shipmentsId: number) => {
-  const entityIds = {
-    cbed: [],
-    product: []
-  };
-
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    state.loader = true;
-    const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
-    state.loader = false;
-
-    const cbedIds =
-      res.cbeds?.map((cbed: any) => cbed?.id).filter(Boolean) || [];
-    const productIds = res.product ? [res.product.id] : [];
-
-    entityIds.cbed = cbedIds;
-    entityIds.product = productIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    stockStore.getStockOrders
-      .filter(stock => shipmentsId === stock.id)
-      .flatMap(stock =>
-        stock.items
-          .map(item => {
-            const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
-            const productId =
-              item.product_id !== null ? item.product_id : undefined;
-            return { cbedId, productId };
-          })
-          .filter(Boolean)
-          .map(item => {
-            if (item.cbedId) entityIds.cbed.push(item.cbedId);
-            if (item.productId) entityIds.product.push(item.productId);
-          })
-      );
-  }
-  return entityIds;
 };
 
 const clearBaseFilter = (value: []): void => {
@@ -2032,6 +2040,51 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
   }
 };
 
+/**
+ * Печатает прежнее представление таблицы сборки с выбранными столбцами.
+ */
+const unmountPrint = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printHtmlSafely({
+    printable: 'assembly-template',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
+
 onMounted(async () => {
   state.loader = true;
   state.searchString = '';
@@ -2098,12 +2151,57 @@ onBeforeUnmount(async () => {
   min-width: 0;
 }
 
+.assembly__table-layout:has(> .assembly__print-choose),
 .assembly__table-layout:has(> .assembly__excel-column-selection) {
   grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
     'table .'
     'footer .';
   column-gap: 10px;
+}
+
+.assembly__print-choose {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 312px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.assembly__print-choose :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.assembly__print-choose :deep(.export-table__table) {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__vertical-wrapper),
+.assembly__print-choose :deep(.scroll-wrapper__horizont-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.assembly__print-choose :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 
 .assembly__excel-column-selection {

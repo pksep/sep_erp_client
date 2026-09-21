@@ -556,6 +556,18 @@
         </YButton>
       </YTooltip>
 
+      <YButton
+        class="print-button"
+        type="outline"
+        :data-testid="`${props.dataTestid}-Button-Print`"
+        @click="printModal"
+      >
+        <template #left-icon>
+          <YIcon height="16" name="printer" width="16" />
+        </template>
+        Печать
+      </YButton>
+
       <TableExcelExportControl
         v-if="props.open"
         right-modal
@@ -653,6 +665,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentDispatchExcelExportSchema,
@@ -989,6 +1002,30 @@ watch(
   },
   { immediate: true }
 );
+
+/**
+ * Печатает прежнее представление позиций отгрузки.
+ */
+const printModal = (): void => {
+  printSafely({
+    printable: 'modal-shComplit',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Отгрузка',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
 const excelDisabledReason = computed(() => {

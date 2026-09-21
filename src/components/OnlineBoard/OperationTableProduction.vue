@@ -230,6 +230,7 @@
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       :metaloworking-id="state.metaloworkingId"
       :open="state.showOperationPathModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-change-operations="unmountChangeOperations"
       @unmount-close="closeOperationModal"
       @unmount-mark-ban="unmountBanMark"
@@ -239,6 +240,7 @@
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
       :open="state.isShowAssembleOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-change-options="unmountChangeOperations"
       @unmount-close="closeOperationModal"
     />
@@ -2225,10 +2227,11 @@ const getPopoverId = (
 /**
  * Закрывает модальное окно маршрута операций.
  */
-const closeOperationModal = () => {
+const closeOperationModal = (): void => {
   // Сбрасываем id, чтобы следующее открытие не использовало старый маршрут.
   state.metaloworkingId = null;
   state.assembleId = null;
+  state.selectProductionTaskId = null;
   state.keyOperationPathModal = null;
   state.showOperationPathModal = false;
   state.isShowAssembleOperationModal = false;
@@ -2247,16 +2250,22 @@ const dbClick = (item: IOnlineBoardProductionItem): void => {
  * @param entity - Строка таблицы.
  * @returns Сообщение, если операций нет.
  */
-const openOperationPath = entity => {
+const openOperationPath = (entity: IOnlineBoardProductionItem): void => {
   // Без операций открывать маршрут нечего.
-  if (!entity.operations || !entity.operations?.length)
-    return showMessage('', 'Нет Технологической операции!', 'w');
+  if (!entity.operations?.length) {
+    showMessage('', 'Нет Технологической операции!', 'w');
+    return;
+  }
+
+  // Фиксируем ПЗ строки до открытия, чтобы маршрут и остальные операции
+  // загружались относительно выбранного производственного задания.
+  state.selectProductionTaskId = entity.productionTaskId;
 
   if (props.workingType === StockOrderType.ass) {
-    state.assembleId = entity?.id;
+    state.assembleId = entity.id;
     state.isShowAssembleOperationModal = true;
   } else if (props.workingType === StockOrderType.metall) {
-    state.metaloworkingId = entity?.id;
+    state.metaloworkingId = entity.id;
     state.showOperationPathModal = true;
   }
 

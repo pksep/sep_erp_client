@@ -141,6 +141,19 @@
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
+        <YButton class="modal-one-product-task__button" type="outline" disabled>
+          <template #left-icon>
+            <YIcon
+              class="modal-one-product-task__icon"
+              height="16"
+              name="printer"
+              width="16"
+            />
+          </template>
+
+          <template #default>Печать</template>
+        </YButton>
+
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
@@ -1607,6 +1620,11 @@ onUnmounted(() => {
   grid-template-columns: repeat(3, 1fr);
   gap: 15px 10px;
   flex-wrap: wrap;
+}
+
+.modal-one-product-task__buttons {
+  display: flex;
+  gap: 10px;
 }
 
 .modal-one-product-task__card {

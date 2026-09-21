@@ -7,6 +7,13 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const taskByUserTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TaskByUser-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка задач.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByUser-operations-ExcelExport"]' },
     content: {
       title: 'Экспорт остальных типов расчёта',
@@ -434,6 +441,7 @@ export const taskByUserColumnTourSelectors: Partial<
 };
 
 export const taskByUserFooterTourSelectors = [
+  '[data-tour-id="TaskByUser-PrintButton"]',
   '[data-tour-id="TaskByUser-operations-ExcelExport"]',
   '[data-tour-id="TaskByUser-automatic-ExcelExport"]',
   '[data-tour-id="TaskByUser-Filter-Date"]',

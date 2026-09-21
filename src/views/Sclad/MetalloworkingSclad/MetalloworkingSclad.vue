@@ -121,7 +121,7 @@
               :is-loading="stateMetalloworkinTable.loader"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
-              :selected-columns="selectedExcelColumns"
+              :selected-columns="activeSelectedColumns"
               @unmount-delete-all="unmountDeleteMetalloworking"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="unmountScroll"
@@ -132,10 +132,50 @@
             />
           </div>
 
+          <ShiftTransition>
+            <ExportTable
+              v-if="isPrintColumnsOpen"
+              class="metalloworking-sclad__select-print no-print"
+              data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
+              :check-columns="selectedPrintColumns"
+              :columns="printColumnDefinitions"
+              @unmount-cancel="closePrintColumns"
+              @unmount-print="handlePrint('metalloworking-sclad-table')"
+              @unmount-select="handlePrintColumnSelection"
+            />
+          </ShiftTransition>
+
           <div
             class="metalloworking-sclad__buttons no-print"
             data-testid="MetalloworkingSclad-Content-WithFilters-Buttons"
           >
+            <YTooltip
+              class="metalloworking-sclad__tooltip"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-Tooltip"
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="isPrintColumnsOpen"
+            >
+              <YButton
+                class="metalloworking-sclad__button"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ColumnButton"
+                size="small"
+                :disabled="isPrintColumnsOpen"
+                @click="isPrintColumnsOpen = true"
+              >
+                <template #left-icon>
+                  <YIcon
+                    class="metalloworking__icon"
+                    height="16"
+                    name="printer"
+                    width="16"
+                  />
+                </template>
+
+                <template #default> Столбцы для печати </template>
+              </YButton>
+            </YTooltip>
+
             <TableExcelExportControl
               class="metalloworking-sclad__button"
               data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
@@ -244,6 +284,10 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
 import type { IMetalloworkingScladTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { printSafely } from '@/utils/print/print-html-safely';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -296,6 +340,17 @@ const { setQueries } = useFilters();
 const selectedExcelColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
   new Set()
 );
+const selectedPrintColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
+  new Set()
+);
+const isPrintColumnsOpen = ref(false);
+const activeSelectedColumns = computed<
+  Set<keyof IMetalloworkingScladTableItem>
+>(() =>
+  isPrintColumnsOpen.value
+    ? selectedPrintColumns.value
+    : selectedExcelColumns.value
+);
 const removedMetalloworkingScladColumn = 'complectataionReadiness';
 
 /**
@@ -309,6 +364,14 @@ const metalloworkingScladExcelColumnDefinitions = computed(() => {
 
   return definitions;
 });
+const printColumnDefinitions: IExportTableItems<
+  keyof IMetalloworkingScladTableItem
+>[] = Object.entries(metalloworkingScladExcelColumnDefinitions.value).map(
+  ([field, definition]) => ({
+    field: field as keyof IMetalloworkingScladTableItem,
+    label: definition.header
+  })
+);
 
 const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
@@ -364,6 +427,71 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
   selectedExcelColumns.value = columns as Set<
     keyof IMetalloworkingScladTableItem
   >;
+};
+
+/**
+ * Передаёт выбранные столбцы прежнему сценарию печати.
+ */
+const handlePrintColumnSelection = (columns: Set<string | number>): void => {
+  selectedPrintColumns.value = new Set(
+    Array.from(columns, column =>
+      String(column)
+    ) as (keyof IMetalloworkingScladTableItem)[]
+  );
+};
+
+/**
+ * Закрывает прежнюю панель печати и снимает подсветку столбцов.
+ */
+const closePrintColumns = (): void => {
+  selectedPrintColumns.value.clear();
+  isPrintColumnsOpen.value = false;
+};
+
+/**
+ * Печатает прежнее представление заказа склада на металлообработку.
+ */
+const handlePrint = (id: string): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printSafely({
+    printable: id || 'metalloworking-sclad-table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Заказ склада на металлобработку',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 const responsibleUserId = computed(() =>

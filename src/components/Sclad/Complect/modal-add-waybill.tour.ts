@@ -790,6 +790,13 @@ export const modalAddWaybillTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ModalAddWaybill-PrintButton"]' },
     content: {
+      title: 'Печать',
+      description: 'Запускает печать текущего содержимого модального окна.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalAddWaybill-ExcelExport"]' },
+    content: {
       title: 'Экспорт в Excel',
       description:
         'Открывает выбор столбцов для экспорта расчёта комплектации. Накладная при этом не создаётся.'

@@ -136,6 +136,16 @@ async function main() {
           height: Number(process.env.EXCEL_EXPORT_VIEWPORT_HEIGHT || 900)
         }
       });
+      if (process.env.EXCEL_EXPORT_PRINT_CHECK) {
+        await page.addInitScript(() => {
+          window.print = () => {
+            setTimeout(
+              () => window.dispatchEvent(new Event('afterprint')),
+              100
+            );
+          };
+        });
+      }
       const requests = [],
         sourceRequests = [],
         errors = [],
@@ -405,9 +415,27 @@ async function main() {
             app.component('Loader', Loader);
             const pinia = createPinia();
             app.use(pinia).use(i18n).use(yui).use(router);
-            const { useAuthStore } = await import('/src/stores/auth.ts');
-            useAuthStore(pinia).setRoleAccesses({
-              accesses: { issueShipments: { changeEverything: true } }
+            const { usePermissionsStore } = await import(
+              '/src/stores/permissions.ts'
+            );
+            const permissionPolicies = await import(
+              '/src/utils/permissions/permission-policies.ts'
+            );
+            const permissionKeys = new Set();
+            const collectPermissions = value => {
+              if (!value || typeof value !== 'object') return;
+              if (
+                typeof value.resource === 'string' &&
+                typeof value.action === 'string'
+              )
+                permissionKeys.add(`${value.resource}:${value.action}`);
+              Object.values(value).forEach(collectPermissions);
+            };
+            Object.values(permissionPolicies).forEach(collectPermissions);
+            usePermissionsStore(pinia).$patch({
+              _permissionKeys: [...permissionKeys],
+              _loaded: true,
+              _available: true
             });
             app.mount('#check');
             const stylesheet = document.createElement('link');
@@ -506,6 +534,68 @@ async function main() {
           [],
           id + ' component errors'
         );
+        const actionGaps = await scope
+          .locator('.table-excel-export-control')
+          .evaluateAll(elements =>
+            elements.map(element => {
+              const previousAction = element.previousElementSibling;
+              if (!previousAction) return null;
+
+              const previousBox = previousAction.getBoundingClientRect();
+              const exportBox = element.getBoundingClientRect();
+
+              return exportBox.left - previousBox.right;
+            })
+          );
+        assert(
+          actionGaps.length > 0 &&
+            actionGaps.every(
+              actionGap => actionGap !== null && Math.abs(actionGap - 10) <= 1
+            ),
+          `${id}: print and Excel actions use the standard 10 px gap, got ${actionGaps.join(', ')}`
+        );
+        console.log('PASS', id, 'print and Excel actions use a 10 px gap');
+        if (id === 'TaskByEquipment' && process.env.EXCEL_EXPORT_PRINT_CHECK) {
+          const printButton = scope.getByTestId(
+            'TaskByEquipment-Content-Operations-ButtonPrint'
+          );
+          await printButton.click();
+          await page.waitForFunction(() => !document.getElementById('printJS'));
+          assert.equal(
+            await page.evaluate(() =>
+              document.activeElement?.getAttribute('data-testid')
+            ),
+            'TaskByEquipment-Content-Operations-ButtonPrint',
+            'TaskByEquipment: focus returns to the print button'
+          );
+          const excelButton = scope
+            .locator('.table-excel-export-control [data-testid$="-Button"]')
+            .first();
+          const excelTestId = (
+            await excelButton.getAttribute('data-testid')
+          ).replace(/-Button$/, '');
+          await excelButton.click();
+          const excelPanel = page.getByTestId(`${excelTestId}-Aside`);
+          await excelPanel.waitFor();
+          await page.getByTestId(`${excelTestId}-Buttons-Cancel`).click();
+          await excelPanel.waitFor({ state: 'hidden' });
+          console.log(
+            'PASS',
+            id,
+            'print closes without blocking the following Excel action'
+          );
+        }
+        if (process.env.EXCEL_EXPORT_SPACING_ONLY) {
+          if (process.env.EXCEL_EXPORT_SCREENSHOT_DIR)
+            await page.screenshot({
+              path: require('node:path').join(
+                process.env.EXCEL_EXPORT_SCREENSHOT_DIR,
+                `${id}-${page.viewportSize().width}-action-spacing.png`
+              ),
+              fullPage: !bodyIds[id]
+            });
+          continue;
+        }
         if (id.startsWith('TaskBy') && !process.env.EXCEL_EXPORT_EMPTY_TASKS) {
           assert(
             (await scope
@@ -598,12 +688,24 @@ async function main() {
                 '[data-testid="AddOrder-Card-ExcelExport-Button"]'
               )?.disabled
           );
+          const printButton = page.getByTestId(
+            'AddOrder-ButtonSaveAndCancel-ButtonsRight-Print'
+          );
+          assert.equal(await printButton.count(), 1, 'editor print restored');
           assert.equal(
-            await page
-              .getByTestId('AddOrder-ButtonSaveAndCancel-ButtonsRight-Print')
-              .count(),
-            0,
-            'editor print replaced'
+            await printButton.evaluate(
+              (print, exportButtonTestId) =>
+                Boolean(
+                  print.compareDocumentPosition(
+                    document.querySelector(
+                      `[data-testid="${exportButtonTestId}"]`
+                    )
+                  ) & Node.DOCUMENT_POSITION_FOLLOWING
+                ),
+              'AddOrder-Card-ExcelExport-Button'
+            ),
+            true,
+            'editor print is placed before Excel export'
           );
           await card.click();
           const modal = page.getByTestId('AddOrder-Card-ExcelExport-Modal');
@@ -1088,7 +1190,7 @@ async function main() {
           await page.mouse.move(0, 0);
           const rows = page.locator(`[data-testid^="${testId}-TbodyRow"]`);
           const labels = await rows.allTextContents();
-          if (id.startsWith('TaskByTOperation')) {
+          if (id === 'TaskByTOperationMetalloworking') {
             // Не выводим ожидаемый набор из export definitions: так пропуски незаметны.
             const workpieceHeaders = ['Заготовка', 'Параметры заготовки'];
             const mainHeaders = await table.locator('th').allTextContents();
@@ -1118,38 +1220,30 @@ async function main() {
               const parametersCell = table
                 .locator('td[data-testid$="-WorkpieceParameters"]')
                 .first();
-              const isMetal = id === 'TaskByTOperationMetalloworking';
+              assert.equal((await materialCell.textContent()).trim(), 'Сталь');
               assert.equal(
-                (await materialCell.textContent()).trim(),
-                isMetal ? 'Сталь' : '-'
-              );
-              if (isMetal) {
-                assert.equal(
-                  (
-                    await parametersCell
-                      .getByTestId('TableZag-length-Value')
-                      .textContent()
-                  ).trim(),
-                  '120'
-                );
-                assert.equal(
-                  (
-                    await parametersCell
-                      .getByTestId('TableZag-length-Unit')
-                      .textContent()
-                  ).trim(),
-                  'мм'
-                );
-                assert.equal(
+                (
                   await parametersCell
-                    .getByTestId('TableZag-width-Value')
-                    .count(),
-                  0,
-                  'unused workpiece characteristics are not shown'
-                );
-              } else {
-                assert.equal((await parametersCell.textContent()).trim(), '-');
-              }
+                    .getByTestId('TableZag-length-Value')
+                    .textContent()
+                ).trim(),
+                '120'
+              );
+              assert.equal(
+                (
+                  await parametersCell
+                    .getByTestId('TableZag-length-Unit')
+                    .textContent()
+                ).trim(),
+                'мм'
+              );
+              assert.equal(
+                await parametersCell
+                  .getByTestId('TableZag-width-Value')
+                  .count(),
+                0,
+                'unused workpiece characteristics are not shown'
+              );
             }
             assert.equal(
               Math.sign(

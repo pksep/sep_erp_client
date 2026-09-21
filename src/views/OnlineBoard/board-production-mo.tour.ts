@@ -284,6 +284,15 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+    },
+    content: {
+      title: 'Печать',
+      description: 'Вывод текущего состояния табло на печать.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
     },
     content: {
@@ -333,5 +342,6 @@ export const boardProductionMOColumnTourSelectors: Partial<
 };
 
 export const boardProductionMOFooterTourSelectors = [
+  '[data-tour-id="OnlineBoardProductionMO-PrintButton"]',
   '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
 ];

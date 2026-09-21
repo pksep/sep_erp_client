@@ -1,5 +1,8 @@
 import { IOptionWithHint } from '@/components/interface';
-import { IMetalloworkingExtensionTableItem } from '@/components/Metalloworking/interfaces/interfaces';
+import {
+  IMetalloworkingExtensionTableItem,
+  IMetalloworkingTableItem
+} from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
@@ -24,6 +27,8 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
+import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import useTablesStore from '@/stores/tables';
@@ -58,6 +63,12 @@ const useMetalloworkinTable = (options?: {
     isOpen: isOpenSelectTablePrint,
     handleClose: handleCloseSelectTablePrint,
     handleOpen: handleOpenSelectTablePrint
+  } = useExportTable();
+
+  const {
+    isOpen: isOpenSelectTableExcel,
+    handleClose: handleCloseSelectTableExcel,
+    handleOpen: handleOpenSelectTableExcel
   } = useExportTable();
 
   const {
@@ -658,6 +669,11 @@ const useMetalloworkinTable = (options?: {
     handleCloseSelectTablePrint();
   };
 
+  const unmountCloseSelectTableExcel = (): void => {
+    state.selectColumns.clear();
+    handleCloseSelectTableExcel();
+  };
+
   const unmountCloseSelectTableVisible = (): void => {
     state.selectColumns.clear();
     handleCloseSelectTableVisible();
@@ -786,7 +802,36 @@ const useMetalloworkinTable = (options?: {
       filters: getMetalloworkingFilters()
     });
 
-    if (isQueued) unmountCloseSelectTablePrint();
+    if (isQueued) unmountCloseSelectTableExcel();
+  };
+
+  /**
+   * Печатает прежнее представление металлообработки с выбранными столбцами.
+   */
+  const handlePrint = (): void => {
+    let items: Partial<IMetalloworkingTableItem>[] = state.items;
+
+    if (state.selectColumns.has(tablesEnumConfig.number)) {
+      items = items.map((item, index) => ({
+        ...item,
+        number: index + 1
+      }));
+    }
+
+    const availableColumns = state.optionsSelectColumn.filter(column =>
+      state.selectColumns.has(column.field)
+    );
+
+    printSafely({
+      printable: items,
+      properties: availableColumns.map(column => ({
+        field: column.field,
+        displayName: $tt(`metalloworkingTable.${column.label}`)
+      })),
+      type: 'json',
+      documentTitle: 'Металлобработка',
+      onPrintDialogClose: (): void => unmountCloseSelectTablePrint()
+    });
   };
 
   const handleSaveConfig = async (
@@ -820,6 +865,9 @@ const useMetalloworkinTable = (options?: {
     unmountSearch,
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
+    isOpenSelectTableExcel,
+    unmountCloseSelectTableExcel,
+    handleOpenSelectTableExcel,
     unmountChangePrantData,
     callPagination,
     clearPagination,
@@ -827,6 +875,7 @@ const useMetalloworkinTable = (options?: {
     paginationFetch,
     unmountArchive,
     handleExcelExport,
+    handlePrint,
     unmountCloseSelectTableVisible,
     isOpenSelectTableVisible,
     unmountOpenSelectTableVisible,

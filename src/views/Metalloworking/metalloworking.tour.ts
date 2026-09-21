@@ -215,9 +215,16 @@ export const metalloworkingColumnTourByField: Partial<
 
 export const metalloworkingFooterTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="Metalloworking-PrintButton"]' },
+    attachTo: { element: '[data-tour-id="Metalloworking-ColumnButton"]' },
     content: {
-      title: 'Экспорт',
+      title: 'Столбцы для печати',
+      description: 'Выбор столбцов и запуск печати текущей таблицы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Metalloworking-ExcelExportButton"]' },
+    content: {
+      title: 'Экспорт в Excel',
       description: 'Выгрузка данных в Excel.'
     }
   },

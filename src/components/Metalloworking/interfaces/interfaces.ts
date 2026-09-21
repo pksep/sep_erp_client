@@ -42,6 +42,8 @@ export interface IModalOperationPathMetaloworkingProps
     IDataTestidProp {
   metaloworkingId: number | null | undefined;
   detal?: ModelDetal;
+  operationId?: number | null;
+  productionTaskId?: number | null;
 }
 
 export interface IModalOperationPathMetaloworkingEmit extends IYModalEmit {

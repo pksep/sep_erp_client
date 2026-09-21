@@ -102,6 +102,26 @@
           class="modal-up-coming__buttons-block"
           :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight`"
         >
+          <YButton
+            class="modal-up-coming__button modal-up-coming__button_printer"
+            type="outline"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
+            :disabled="state.loader || !state.waybill?.id"
+            @click="handlePrint"
+          >
+            <template #left-icon>
+              <YIcon
+                class="modal-up-coming__icon"
+                height="16"
+                name="printer"
+                width="16"
+                :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print-Icon`"
+              />
+            </template>
+
+            <template #default> Печать </template>
+          </YButton>
+
           <TableExcelExportControl
             v-if="props.open"
             disabled-reason="Сначала загрузите сохранённую накладную"
@@ -140,6 +160,8 @@ import {
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
+import type { TPrinterChangesStyles } from '@/utils/print/interface';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateWaybillPositionsExcelExportSchema,
@@ -191,6 +213,44 @@ const unmountDescription = (value: string): void => {
 
 const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
+};
+
+/** Вызывает прежнюю печать открытой накладной. */
+const handlePrint = (): void => {
+  const changesStyles: TPrinterChangesStyles = {
+    '.up-coming-table__th_designation': {
+      width: '14%'
+    },
+    '.up-coming-table__th_count': {
+      width: '9%'
+    },
+    '.up-coming-table__row_total': {
+      position: 'static'
+    }
+  };
+
+  switch (state.waybill?.type_сoming) {
+    case WaybilTypeComingEnums.provider:
+      changesStyles['.up-coming-table__th_type'] = { width: '10%' };
+      changesStyles['.up-coming-table__th_ez'] = { width: '10%' };
+      changesStyles['.up-coming-table__th_sum'] = { width: '9%' };
+      changesStyles['.up-coming-table__th_note'] = { width: '24%' };
+      changesStyles['.up-coming-table__th_name'] = { width: '24%' };
+      break;
+
+    case WaybilTypeComingEnums.cbed:
+      changesStyles['.up-coming-table__th_type'] = { width: '6%' };
+      changesStyles['.up-coming-table__th_name'] = { width: '71%' };
+      break;
+
+    default:
+      changesStyles['.up-coming-table__th_name'] = { width: '77%' };
+      break;
+  }
+
+  printFromHtml('#waybill-template-modal__content', {
+    changesStyles
+  });
 };
 
 const selectedExcelColumns = ref<Set<string>>(new Set());

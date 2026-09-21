@@ -131,6 +131,18 @@
     </div>
     <template v-if="state.komplect.length" #bottom>
       <div class="btn-control" data-testid="ModalKomplect-Button-Control">
+        <YButton
+          class="no-print"
+          data-testid="ModalKomplect-Button-Print"
+          size="small"
+          @click="printComplit"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           button-size="medium"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
@@ -176,6 +188,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -200,6 +213,23 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowDetalModal = false;
+};
+
+const printComplit = (): void => {
+  printSafely({
+    printable: 'komplect',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Комплектация заказа',
+    font_size: '10pt',
+    style: `
+      @media print {
+        #komplect {
+          max-width: 100% !important;
+        }
+      }
+    `
+  });
 };
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
@@ -269,5 +299,9 @@ watchEffect(async () => {
 textarea {
   height: 130px;
   width: 99%;
+}
+
+.btn-control {
+  gap: 10px;
 }
 </style>

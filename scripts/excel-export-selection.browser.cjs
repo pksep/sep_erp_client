@@ -110,22 +110,28 @@ async function main() {
         )
       ];
       assert.ok(tableColumns.length > 0);
+      const excelColumns = await page.evaluate(() => window.expected);
+      const tableOnlyColumns = new Set([
+        'calculatedStartTimeDelay',
+        'productionDelay'
+      ]);
+      const excelOnlyColumns = new Set(['childrenCalculateNeedsTime']);
       assert.deepEqual(
-        await page.evaluate(() => window.expected),
-        tableColumns
+        excelColumns.filter(column => !excelOnlyColumns.has(column)).sort(),
+        tableColumns.filter(column => !tableOnlyColumns.has(column)).sort()
       );
       const screen = readSource(
         'src/views/Sclad/ComplectMetall/ComplectMetall.vue'
       );
-      const hook = readSource(
-        'src/components/Sclad/ComplectMetalloworking/extensions/use-complect-metalloworking-table.ts'
-      );
-      assert.doesNotMatch(
-        screen + hook,
-        /Столбцы для печати|printJS|unmountPrint|optionsSelectedColumns|isShowColumnsSelect/
+      assert.match(screen, /Столбцы для печати/);
+      assert.match(screen, /const unmountPrint = \(\): void =>/);
+      assert(
+        screen.indexOf('Столбцы для печати') <
+          screen.indexOf('<TableExcelExportControl'),
+        'printing is placed before Excel export'
       );
       console.log(
-        'PASS: complectation columns match main table / legacy printing removed'
+        'PASS: canary table-only columns isolated / printing restored before Excel'
       );
     }
     const rows = page
