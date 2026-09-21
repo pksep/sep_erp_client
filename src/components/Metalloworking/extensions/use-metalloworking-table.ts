@@ -636,6 +636,7 @@ const useMetalloworkinTable = (options?: {
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
+      shipment: item?.shipment,
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
       calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,

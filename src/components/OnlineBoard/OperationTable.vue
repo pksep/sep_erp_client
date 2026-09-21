@@ -1139,7 +1139,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           width: 140,
           render: (data: OperationRenderData) =>
             renderTextCell(
-              '',
+              data.item.shipment ? '' : 'color_red',
               'OperationTable-tdDesignation',
               data.item.entity?.designation || ''
             )
