@@ -90,7 +90,7 @@
     </template>
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 6" :key="l" class="operation-table__row">
+        <YTableRow v-for="l in 10" :key="l" class="operation-table__row">
           <!-- popover -->
           <YTableTd class="operation-table__td">
             <YSkeleton class="operation-table__skeleton" />
