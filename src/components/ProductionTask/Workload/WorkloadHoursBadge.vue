@@ -1,32 +1,46 @@
 <template>
   <span
     class="workload-hours-badge"
-    title="Загрузка по дате начала, ч"
     :class="{
-      'workload-hours-badge_full': minutes === 480
+      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES,
+      'workload-hours-badge_overloaded': totalMinutes > WORKDAY_MINUTES
     }"
+    :title="workloadTitle"
   >
-    {{ formatWorkloadHours(minutes) }}
+    {{ formatWorkloadHours(totalMinutes) }}
   </span>
 </template>
 
 <script setup lang="ts">
 import { IWorkloadHoursBadgeProps } from '@/components/ProductionTask/Workload/interface';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'WorkloadHoursBadge'
 });
 
-withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
+const WORKDAY_MINUTES = 8 * 60;
+
+const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
   minutes: 0
+});
+
+const totalMinutes = computed<number>(() => Math.round(props.minutes));
+
+const workloadTitle = computed<string>(() => {
+  // Красный цвет предупреждает только о превышении длительности рабочей смены.
+  if (totalMinutes.value > WORKDAY_MINUTES) {
+    return 'Перегрузка по дате начала: более 8 часов';
+  }
+
+  return 'Загрузка по дате начала, ч';
 });
 
 /** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
 const formatWorkloadHours = (minutes: number): string => {
-  // Округляем общую сумму до минуты до выделения часов, учитывая перенос часа.
-  const totalMinutes = Math.round(minutes);
-  const hours = Math.floor(totalMinutes / 60);
-  const remainingMinutes = String(totalMinutes % 60).padStart(2, '0');
+  // Выделяем часы и оставшиеся минуты из заранее округлённой суммы.
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = String(minutes % 60).padStart(2, '0');
 
   return `${hours}:${remainingMinutes} ч`;
 };
@@ -38,7 +52,7 @@ const formatWorkloadHours = (minutes: number): string => {
   padding: 5px;
   border-radius: 5px;
   background-color: var(--surface-main-modal);
-  color: var(--tag-redLight-text);
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -47,8 +61,7 @@ const formatWorkloadHours = (minutes: number): string => {
   color: var(--status-success);
 }
 
-:is([data-theme='dark'], .theme-dark)
-  .workload-hours-badge:not(.workload-hours-badge_full) {
+.workload-hours-badge_overloaded {
   color: var(--status-error);
 }
 </style>

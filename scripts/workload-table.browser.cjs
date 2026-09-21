@@ -72,7 +72,11 @@ async function main() {
             }
           ],
           days: [
-            { startWorkloadMinutes: 210, deltaTime: -90, normHours: 30 },
+            {
+              startWorkloadMinutes: 210,
+              deltaTime: -6140,
+              normHours: 1650
+            },
             { startWorkloadMinutes: 0, deltaTime: 120, normHours: 60 },
             { startWorkloadMinutes: 95, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 0, deltaTime: 0, normHours: 0 },
@@ -205,7 +209,7 @@ async function main() {
             await cells.locator('.workload-table__timing').allTextContents()
           ).map(text => text.replace(/\s+/g, ' ').trim()),
           [
-            '0.50 / -1.50',
+            '27.50 / -102.33',
             '1.00 / 2.00',
             '-',
             '-',
@@ -243,6 +247,24 @@ async function main() {
             };
           })
         );
+        const semanticColors = await page.evaluate(() => {
+          /** Возвращает вычисленный цвет семантической CSS-переменной. @param {string} variable @returns {string} */
+          const resolveColor = variable => {
+            const probe = document.createElement('span');
+            probe.style.color = `var(${variable})`;
+            document.body.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+
+            return color;
+          };
+
+          return {
+            neutral: resolveColor('--text-primary'),
+            full: resolveColor('--status-success'),
+            overloaded: resolveColor('--status-error')
+          };
+        });
 
         for (const [index, badge] of appearance.entries()) {
           assert.equal(
@@ -252,10 +274,10 @@ async function main() {
           assert.equal(
             badge.color,
             index === 5
-              ? theme === 'light'
-                ? 'rgb(15, 190, 63)'
-                : 'rgb(87, 210, 120)'
-              : 'rgb(255, 104, 104)'
+              ? semanticColors.full
+              : [6, 11].includes(index)
+                ? semanticColors.overloaded
+                : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -368,7 +390,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; original values and badge styles are preserved; only 480 minutes is green; no API requests or page errors.'
+      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; underload is neutral, 480 minutes is green, overload is red; no API requests or page errors.'
     );
   } finally {
     await browser.close();
