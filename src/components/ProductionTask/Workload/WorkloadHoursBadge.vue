@@ -19,7 +19,7 @@ defineOptions({
   name: 'WorkloadHoursBadge'
 });
 
-const WORKDAY_MINUTES = 8 * 60;
+const WORKDAY_MINUTES = 8 * 60 + 30;
 
 const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
   minutes: 0
@@ -30,7 +30,7 @@ const totalMinutes = computed<number>(() => Math.round(props.minutes));
 const workloadTitle = computed<string>(() => {
   // Красный цвет предупреждает только о превышении длительности рабочей смены.
   if (totalMinutes.value > WORKDAY_MINUTES) {
-    return 'Перегрузка по дате начала: более 8 часов';
+    return 'Перегрузка по дате начала: более 8 часов 30 минут';
   }
 
   return 'Загрузка по дате начала, ч';
