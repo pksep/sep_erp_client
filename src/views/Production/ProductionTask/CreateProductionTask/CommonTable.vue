@@ -449,6 +449,7 @@
 
     <template #search v-if="!props.deletePosition">
       <YSearch
+        v-model="state.searchValue"
         class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
@@ -997,6 +998,7 @@ const state = reactive({
 
   typeForShipment: null,
   isShowOrders: false,
+  searchValue: props.searchValue || '',
   selectedDocuments: [],
   selectDescription: '',
   watchUsersPosition: computed(() =>
@@ -1147,6 +1149,14 @@ watch(
   () => props.items,
   () => {
     setCheckAll();
+  }
+);
+
+watch(
+  () => props.searchValue,
+  (): void => {
+    // Восстанавливаем значение поиска после инициализации фильтров из query.
+    state.searchValue = props.searchValue || '';
   }
 );
 

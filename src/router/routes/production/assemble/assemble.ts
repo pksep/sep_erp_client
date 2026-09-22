@@ -9,7 +9,15 @@ const assembleChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Assembly/Assembly.vue'),
     meta: {
       permission: { resource: 'production.assembly', action: 'view' }
-    }
+    },
+    props: route => ({
+      q: route.query.q,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType,
+      sortType: route.query.sortType,
+      userId: route.query.userId
+    })
   },
   getMultyRoute(
     operationAssemblyRoute,

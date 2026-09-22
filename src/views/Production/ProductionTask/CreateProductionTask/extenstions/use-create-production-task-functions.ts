@@ -18,7 +18,8 @@ import {
   EntityTypes,
   PlanForProductionTaskDtoZodType,
   ModelProductionOperationPos,
-  ProductionTaskDeficitFilterEnum
+  ProductionTaskDeficitFilterEnum,
+  SortReadinesEnum
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -29,6 +30,13 @@ import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
 import { CreateProductionTaskMode } from '../interfaces/interface';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -42,6 +50,7 @@ export const useCreateProductionTaskFunctions = (
   const { state, props, emits } = options;
 
   const { fetchAddingProductionTaskPosition } = useProductionTask();
+  const { setQueries } = useFilters();
 
   // Массив для элементов свитча
   const switchItem: ISwtichItem<ProductionTaskDeficitFilterEnum>[] = [
@@ -83,6 +92,99 @@ export const useCreateProductionTaskFunctions = (
       ? productionTaskStore.getProductionTaskMoCount
       : productionTaskStore.getProductionTaskAssCount
   );
+
+  /**
+   * Возвращает массив выбранных заказов из объекта фильтра.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   * @returns Массив числовых идентификаторов заказов.
+   */
+  const getOrderIds = (filters: IFilterObjectProdTask): number[] => {
+    // В фильтре заказ может храниться одиночным значением или массивом.
+    const orderIds = filters.byOrder?.orderId;
+
+    // Пустое значение означает отсутствие фильтра по заказам.
+    if (!orderIds) return [];
+
+    // Нормализуем значение к массиву для единой сериализации query.
+    return (Array.isArray(orderIds) ? orderIds : [orderIds]).filter(
+      (orderId): orderId is number => typeof orderId === 'number'
+    );
+  };
+
+  /**
+   * Возвращает query-значение даты из фильтра периода.
+   * @param value Значение границы периода из календаря или подготовленного DTO.
+   * @returns ISO-строка даты или undefined для очистки query.
+   */
+  const getRangeDateQueryValue = (value: unknown): string | undefined => {
+    // Пустую границу периода не сохраняем в URL.
+    if (!value) return undefined;
+
+    // Date сериализуем стабильно, чтобы восстановление работало после reload.
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
+    }
+
+    // Подготовленный DTO может содержать уже сериализованную строку даты.
+    if (typeof value === 'string') return value || undefined;
+
+    // Остальные форматы в query не пишем.
+    return undefined;
+  };
+
+  /**
+   * Сохраняет активные фильтры создания ПЗ в query-параметры URL.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   */
+  const setPath = (filters: IFilterObjectProdTask): void => {
+    // Модальные сценарии не должны переписывать URL основной страницы.
+    if (
+      props.mode === CreateProductionTaskMode.decomposition ||
+      state.inModal
+    ) {
+      return;
+    }
+
+    // Родительские объекты сохраняются в формате, который понимает ParentFilter.
+    const parentIds: IParentItems[] = [
+      ...(filters.byParents?.cbedIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.cbed
+      })),
+      ...(filters.byParents?.productIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.product
+      })),
+      ...(filters.byParents?.detalIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.detal
+      }))
+    ];
+
+    // Выбранные заказы сериализуются отдельно от типа заказа.
+    const ordersIds = getOrderIds(filters);
+
+    // Query хранит только активные фильтры, чтобы очистка UI очищала URL.
+    setQueries({
+      q: setQueryString(state.searchStr),
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds: setQueryNumberArray(ordersIds),
+      orderType: ordersIds.length ? filters.byOrder?.customer : undefined,
+      typeOperationIds: setQueryNumberArray(filters.typeOperationIds),
+      productionTaskIds: setQueryNumberArray(
+        filters.childrenByProductionTaskIds
+      ),
+      rangeStart: getRangeDateQueryValue(filters.range?.start),
+      rangeEnd: getRangeDateQueryValue(filters.range?.end),
+      sortReadiness:
+        filters.sortReadiness && filters.sortReadiness !== SortReadinesEnum.any
+          ? filters.sortReadiness
+          : undefined,
+      shouldReadinessToComplectation: setQueryBoolean(
+        Boolean(filters.shouldReadinessToComplectation)
+      )
+    });
+  };
 
   const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
@@ -154,6 +256,9 @@ export const useCreateProductionTaskFunctions = (
       requestedQuantityRecommendationFilterKey;
 
     try {
+      // Поиск приходит из HeadFilter при инициализации query и из таблицы при вводе.
+      state.searchStr = filters.searchStr ?? state.searchStr;
+
       state.filterObject = {
         byParents: filters?.byParents,
         byOrder: filters?.byOrder,
@@ -176,6 +281,12 @@ export const useCreateProductionTaskFunctions = (
           state.filterObject?.sort ??
           getDefaultProductionTaskPlanSort(state.productionOperationType)
       };
+
+      setPath({
+        ...filters,
+        range: state.filterObject.range,
+        searchStr: state.searchStr
+      });
 
       const detailSorting: IDescriptionFilters = {
         byOrder: filters.byOrder,
@@ -250,7 +361,12 @@ export const useCreateProductionTaskFunctions = (
     }
   };
 
+  /**
+   * Перезагружает список доступных позиций по строке поиска.
+   * @param searchStr Строка поиска из таблицы.
+   */
   const handleSearch = async (searchStr: string): Promise<void> => {
+    // Строка поиска хранится отдельно, потому что серверный DTO собирается ниже.
     state.searchStr = searchStr;
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };

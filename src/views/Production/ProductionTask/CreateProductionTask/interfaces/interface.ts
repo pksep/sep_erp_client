@@ -10,10 +10,15 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import { ITagOption } from '@/components/interface';
 import type { IProductionTaskPlanSortItem } from './common-table';
+import type { LocationQueryValue } from 'vue-router';
+
+export type CreateProductionTaskQueryValue =
+  | LocationQueryValue
+  | LocationQueryValue[];
 
 export type IFilterObjectProdTask = Omit<
   PlanForProductionTaskDtoZodType,
-  'range' | 'assembleIds' | 'deficitFilteringType'
+  'range' | 'assembleIds' | 'deficitFilteringType' | 'sort'
 > & {
   range: IRangeForDatePicker | PlanForProductionTaskDtoZodType['range'] | null;
   assembleIds?: number[] | null;
@@ -50,6 +55,16 @@ export interface IDescriptionFilters {
 
 export interface ICreateProductionTask extends IDataTestidProp {
   productionOperationType?: StockOrderType;
+  q?: CreateProductionTaskQueryValue;
+  parentIds?: CreateProductionTaskQueryValue;
+  ordersIds?: CreateProductionTaskQueryValue;
+  orderType?: CreateProductionTaskQueryValue;
+  typeOperationIds?: CreateProductionTaskQueryValue;
+  productionTaskIds?: CreateProductionTaskQueryValue;
+  rangeStart?: CreateProductionTaskQueryValue;
+  rangeEnd?: CreateProductionTaskQueryValue;
+  sortReadiness?: CreateProductionTaskQueryValue;
+  shouldReadinessToComplectation?: CreateProductionTaskQueryValue;
   productionTaskId?: number;
   excludeIds?: number[];
   mode?: CreateProductionTaskMode;
