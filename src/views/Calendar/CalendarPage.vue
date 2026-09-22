@@ -1318,8 +1318,7 @@ function isSameDay(left: Date, right: Date): boolean {
 }
 
 .calendar-workspace--month .calendar-toolbar {
-  padding-right: 18px;
-  padding-left: 18px;
+  padding: 0 12px;
   border-bottom: none;
 }
 

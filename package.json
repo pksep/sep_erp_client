@@ -19,7 +19,7 @@
     "@hocuspocus/provider": "^3.4.4",
     "@pksep/reqi": "^0.0.26",
     "@pksep/zod-shared": "0.0.585",
-    "@pksep/yui": "0.1.320",
+    "@pksep/yui": "file:./../sep_yui/",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",
@@ -90,9 +90,6 @@
     "plugins": [
       "@babel/plugin-transform-private-methods"
     ]
-  },
-  "patchedDependencies": {
-    "@pksep/yui@0.1.295": "patches/@pksep%2Fyui@0.1.295.patch"
   },
   "overrides": {
     "prosemirror-model": "1.25.11"
