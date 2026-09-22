@@ -1,11 +1,10 @@
 <template>
   <span
     class="workload-hours-badge"
+    title="Загрузка по дате начала, ч"
     :class="{
-      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES,
-      'workload-hours-badge_overloaded': totalMinutes > WORKDAY_MINUTES
+      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES
     }"
-    :title="workloadTitle"
   >
     {{ formatWorkloadHours(totalMinutes) }}
   </span>
@@ -26,15 +25,6 @@ const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
 });
 
 const totalMinutes = computed<number>(() => Math.round(props.minutes));
-
-const workloadTitle = computed<string>(() => {
-  // Красный цвет предупреждает только о превышении длительности рабочей смены.
-  if (totalMinutes.value > WORKDAY_MINUTES) {
-    return 'Перегрузка по дате начала: более 8 часов 30 минут';
-  }
-
-  return 'Загрузка по дате начала, ч';
-});
 
 /** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
 const formatWorkloadHours = (minutes: number): string => {
@@ -59,9 +49,5 @@ const formatWorkloadHours = (minutes: number): string => {
 
 .workload-hours-badge_full {
   color: var(--status-success);
-}
-
-.workload-hours-badge_overloaded {
-  color: var(--status-error);
 }
 </style>

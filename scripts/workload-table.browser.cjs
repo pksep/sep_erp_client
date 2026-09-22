@@ -261,8 +261,7 @@ async function main() {
 
           return {
             neutral: resolveColor('--text-primary'),
-            full: resolveColor('--status-success'),
-            overloaded: resolveColor('--status-error')
+            full: resolveColor('--status-success')
           };
         });
 
@@ -273,11 +272,7 @@ async function main() {
           );
           assert.equal(
             badge.color,
-            index === 5
-              ? semanticColors.full
-              : [6, 11].includes(index)
-                ? semanticColors.overloaded
-                : semanticColors.neutral
+            index === 5 ? semanticColors.full : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -390,7 +385,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; underload is neutral, 510 minutes is green, overload is red; no API requests or page errors.'
+      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; 510 minutes is green and every other duration is neutral; no API requests or page errors.'
     );
   } finally {
     await browser.close();
