@@ -13,9 +13,19 @@ export interface ICreateOrderedTourOptions<T extends string | number> {
   tour: TourStep[];
 }
 
-export interface ITourStepMarker {
+export interface ITourStepHighlight {
+  borderRadius: string;
+  height: number;
   index: number;
   left: number;
   title: string;
+  top: number;
+  width: number;
+}
+
+export interface ITourTargetVisibleBounds {
+  bottom: number;
+  left: number;
+  right: number;
   top: number;
 }

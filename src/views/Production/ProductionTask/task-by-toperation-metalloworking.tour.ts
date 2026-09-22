@@ -204,6 +204,16 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
@@ -263,6 +273,15 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
       title: 'Дельта по времени',
       description:
         'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]'
+    },
+    content: {
+      title: 'Расчётное время',
+      description: 'Расчётное время выполнения задачи.'
     }
   },
   {
@@ -402,6 +421,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
   [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
   [tablesEnumConfig.workpieceParameters]:
     '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -414,6 +435,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.calculateAssembleTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
   [tablesEnumConfig.productionDelay]:
     '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:

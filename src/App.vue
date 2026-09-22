@@ -31,22 +31,29 @@
     >
       <template #default="{ step, exit, index }">
         <div
-          v-if="tourStepMarkers.length"
+          v-if="tourStepHighlights.length"
           aria-label="Быстрый переход по шагам тура"
-          class="tour-step-markers"
+          class="tour-step-highlights"
+          :style="{
+            clipPath: `inset(${tourHighlightTopBoundary}px 0 0 0)`
+          }"
         >
           <button
-            v-for="marker in tourStepMarkers"
-            :key="marker.index"
-            class="tour-step-marker"
+            v-for="highlight in tourStepHighlights"
+            :key="highlight.index"
+            class="tour-step-highlight"
             type="button"
-            :aria-label="`Перейти к шагу «${marker.title}»`"
-            :style="{ left: `${marker.left}px`, top: `${marker.top}px` }"
-            :title="marker.title"
-            @click.stop="goToMarkedTourStep(marker.index)"
-          >
-            ?
-          </button>
+            :aria-label="`Перейти к шагу «${highlight.title}»`"
+            :style="{
+              borderRadius: highlight.borderRadius,
+              height: `${highlight.height}px`,
+              left: `${highlight.left}px`,
+              top: `${highlight.top}px`,
+              width: `${highlight.width}px`
+            }"
+            :title="highlight.title"
+            @click.stop="goToHighlightedTourStep(highlight.index)"
+          />
         </div>
 
         <VOnboardingStep class="base-tour-step">
@@ -108,45 +115,154 @@ import { useThemeStore } from '@/stores/theme';
 import 'v-onboarding/dist/style.css';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { restoreShowMessages } from '@/utils';
-import type { ITourStepMarker } from '@/extensions/tour/interface/interface';
+import type {
+  ITourStepHighlight,
+  ITourTargetVisibleBounds
+} from '@/extensions/tour/interface/interface';
 
 const onboardingStore = useOnboardingStore();
 const themeStore = useThemeStore();
 const wrapper = ref(null);
 const tourDialog = ref<HTMLDialogElement | null>(null);
-const tourStepMarkers = ref<ITourStepMarker[]>([]);
+const tourStepHighlights = ref<ITourStepHighlight[]>([]);
+const tourHighlightTopBoundary = ref(0);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
-const TOUR_STEP_MARKER_SIZE = 16;
-let tourStepMarkerAnimationFrame: number | null = null;
+const TOUR_TARGET_VISIBILITY_TOLERANCE = 1;
+const TOUR_HEADER_SELECTOR = '[data-tour-id="AppHeader"]';
+const CLIPPING_OVERFLOW_VALUES = new Set([
+  'auto',
+  'clip',
+  'hidden',
+  'overlay',
+  'scroll'
+]);
+let tourStepHighlightAnimationFrame: number | null = null;
 
 // Инициализируем тему на уровне приложения, чтобы восстановить ее до загрузки вложенных компонентов.
 themeStore.initTheme();
 
 /**
- * Проверяет, что цель шага видима в текущей области браузера.
- * @param element - Найденная DOM-цель шага тура.
- * @returns true для отображаемого элемента в пределах окна браузера.
+ * Проверяет, ограничивает ли overflow видимую область по оси.
+ * @param overflow - Вычисленное CSS-значение overflow по оси.
+ * @returns true, если содержимое обрезается границами элемента.
  */
-const isVisibleTourTarget = (element: Element): boolean => {
+const isClippingOverflow = (overflow: string): boolean => {
+  // Набор включает стандартные значения и устаревший overlay.
+  return CLIPPING_OVERFLOW_VALUES.has(overflow);
+};
+
+/**
+ * Возвращает нижнюю границу фиксированного хедера приложения.
+ * @returns Координата, выше которой рамки тура должны быть обрезаны.
+ */
+const getTourHeaderBottom = (): number => {
+  // На экранах без основного layout хедер может отсутствовать.
+  const header = document.querySelector(TOUR_HEADER_SELECTOR);
+
+  // При отсутствии хедера доступна вся высота viewport.
+  if (!header) return 0;
+
+  // Ограничиваем границу размером viewport на случай переходного layout.
+  const headerRect = header.getBoundingClientRect();
+
+  return Math.min(window.innerHeight, Math.max(0, headerRect.bottom));
+};
+
+/**
+ * Вычисляет пересечение viewport и всех обрезающих родительских контейнеров.
+ * @param element - Найденная DOM-цель шага тура.
+ * @returns Видимые границы цели или null, если цель полностью скрыта.
+ */
+const getTourTargetVisibleBounds = (
+  element: Element
+): ITourTargetVisibleBounds | null => {
   // Нулевой прямоугольник означает, что цель скрыта текущим состоянием страницы.
   const rect = element.getBoundingClientRect();
 
-  // За пределами viewport маркер появится после прокрутки страницы или контейнера.
+  // Скрытые через display или пустые цели не участвуют в навигации тура.
+  if (rect.width <= 0 || rect.height <= 0) return null;
+
+  // Начальная видимая область совпадает с viewport браузера.
+  const bounds: ITourTargetVisibleBounds = {
+    bottom: window.innerHeight,
+    left: 0,
+    right: window.innerWidth,
+    top: getTourHeaderBottom()
+  };
+  let parent = element.parentElement;
+
+  // Каждый scroll/overflow-контейнер дополнительно обрезает доступную область.
+  while (parent) {
+    // Вычисленные стили учитывают классы и глобальные правила страницы.
+    const style = window.getComputedStyle(parent);
+    const parentRect = parent.getBoundingClientRect();
+
+    // Горизонтальное пересечение скрывает цели за пределами таблицы или панели.
+    if (isClippingOverflow(style.overflowX)) {
+      bounds.left = Math.max(bounds.left, parentRect.left);
+      bounds.right = Math.min(bounds.right, parentRect.right);
+    }
+
+    // Вертикальное пересечение скрывает цели за пределами прокручиваемого блока.
+    if (isClippingOverflow(style.overflowY)) {
+      bounds.top = Math.max(bounds.top, parentRect.top);
+      bounds.bottom = Math.min(bounds.bottom, parentRect.bottom);
+    }
+
+    // Продолжаем до корня, так как контейнеры могут быть вложенными.
+    parent = parent.parentElement;
+  }
+
+  // Финальное пересечение определяет реально видимую часть цели.
+  const visibleLeft = Math.max(rect.left, bounds.left);
+  const visibleRight = Math.min(rect.right, bounds.right);
+  const visibleTop = Math.max(rect.top, bounds.top);
+  const visibleBottom = Math.min(rect.bottom, bounds.bottom);
+
+  // Полностью обрезанная цель не должна оставлять рамку у границы контейнера.
+  if (visibleRight <= visibleLeft || visibleBottom <= visibleTop) {
+    return null;
+  }
+
+  return {
+    bottom: visibleBottom,
+    left: visibleLeft,
+    right: visibleRight,
+    top: visibleTop
+  };
+};
+
+/**
+ * Проверяет полную видимость заголовка таблицы внутри доступной области.
+ * @param element - Цель шага тура.
+ * @param bounds - Реально видимая часть цели.
+ * @returns true для полностью видимого столбца.
+ */
+const isTableHeaderFullyVisible = (
+  element: Element,
+  bounds: ITourTargetVisibleBounds
+): boolean => {
+  // Для остальных элементов достаточно наличия видимой области.
+  if (!(element instanceof HTMLTableCellElement) || element.tagName !== 'TH') {
+    return true;
+  }
+
+  // Частично обрезанный по любой оси столбец не получает рамку перехода.
+  const rect = element.getBoundingClientRect();
+
   return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.right > 0 &&
-    rect.bottom > 0 &&
-    rect.left < window.innerWidth &&
-    rect.top < window.innerHeight
+    rect.left >= bounds.left - TOUR_TARGET_VISIBILITY_TOLERANCE &&
+    rect.right <= bounds.right + TOUR_TARGET_VISIBILITY_TOLERANCE &&
+    rect.top >= bounds.top - TOUR_TARGET_VISIBILITY_TOLERANCE &&
+    rect.bottom <= bounds.bottom + TOUR_TARGET_VISIBILITY_TOLERANCE
   );
 };
 
 /**
- * Собирает позиции быстрых переходов для видимых целей активного тура.
- * @returns Маркеры, привязанные к индексам существующих шагов тура.
+ * Собирает кликабельные рамки для видимых целей активного тура.
+ * @returns Выделения, привязанные к индексам существующих шагов тура.
  */
-const createTourStepMarkers = (): ITourStepMarker[] => {
+const createTourStepHighlights = (): ITourStepHighlight[] => {
   // Один проход сохраняет тот же порядок и индексы, что использует v-onboarding.
   return onboardingStore.activeTour.flatMap((step, index) => {
     // Все туры проекта используют стабильные data-tour-id селекторы.
@@ -158,65 +274,73 @@ const createTourStepMarkers = (): ITourStepMarker[] => {
     // На странице может присутствовать только часть шагов динамического тура.
     const target = document.querySelector(selector);
 
-    // Отсутствующие и скрытые цели не получают микро-маркер.
-    if (!target || !isVisibleTourTarget(target)) return [];
+    // Отсутствующая цель не получает рамку быстрого перехода.
+    if (!target) return [];
 
-    // Позиция рассчитывается после проверки фактической видимости th.
-    const rect = target.getBoundingClientRect();
-    const halfMarkerSize = TOUR_STEP_MARKER_SIZE / 2;
+    // Видимая область учитывает viewport и вложенные scroll-контейнеры.
+    const visibleBounds = getTourTargetVisibleBounds(target);
 
-    // Ограничения удерживают кнопку целиком внутри viewport у крайних целей.
-    const left = Math.min(
-      window.innerWidth - halfMarkerSize,
-      Math.max(halfMarkerSize, rect.right - halfMarkerSize)
-    );
-    const top = Math.min(
-      window.innerHeight - halfMarkerSize,
-      Math.max(halfMarkerSize, rect.top + halfMarkerSize)
-    );
+    // Невидимые цели и частично скрытые столбцы не оставляют рамку на границе.
+    if (!visibleBounds || !isTableHeaderFullyVisible(target, visibleBounds)) {
+      return [];
+    }
+
+    // Радиус повторяет форму исходной цели, а у заголовков остается прямым.
+    const targetStyle = window.getComputedStyle(target);
+    const borderRadius =
+      target instanceof HTMLTableCellElement && target.tagName === 'TH'
+        ? '0px'
+        : targetStyle.borderRadius;
 
     // Заголовок шага используется в tooltip и доступном имени кнопки.
     return [
       {
+        borderRadius,
+        height: visibleBounds.bottom - visibleBounds.top,
         index,
-        left,
+        left: visibleBounds.left,
         title: step.content.title,
-        top
+        top: visibleBounds.top,
+        width: visibleBounds.right - visibleBounds.left
       }
     ];
   });
 };
 
 /**
- * Синхронизирует микро-маркеры с текущими координатами целей тура.
+ * Синхронизирует рамки переходов с текущими координатами целей тура.
  * @returns Ничего не возвращает.
  */
-const refreshTourStepMarkers = (): void => {
+const refreshTourStepHighlights = (): void => {
   // Текущий animation frame завершен и может быть запланирован снова.
-  tourStepMarkerAnimationFrame = null;
+  tourStepHighlightAnimationFrame = null;
 
   // После закрытия тура вспомогательный слой должен исчезнуть сразу.
   if (!onboardingStore.isTourRunning) {
-    tourStepMarkers.value = [];
+    tourStepHighlights.value = [];
+    tourHighlightTopBoundary.value = 0;
 
     return;
   }
 
+  // Верхняя маска не позволяет рамкам попасть в область хедера top-layer диалога.
+  tourHighlightTopBoundary.value = getTourHeaderBottom();
+
   // Координаты пересчитываются из актуального DOM после scroll или resize.
-  tourStepMarkers.value = createTourStepMarkers();
+  tourStepHighlights.value = createTourStepHighlights();
 };
 
 /**
- * Планирует один пересчет маркеров на ближайший кадр браузера.
+ * Планирует один пересчет рамок на ближайший кадр браузера.
  * @returns Ничего не возвращает.
  */
-const scheduleTourStepMarkersRefresh = (): void => {
+const scheduleTourStepHighlightsRefresh = (): void => {
   // Частые scroll-события объединяются в один расчет на кадр.
-  if (tourStepMarkerAnimationFrame !== null) return;
+  if (tourStepHighlightAnimationFrame !== null) return;
 
   // requestAnimationFrame выполняет чтение layout перед следующей отрисовкой.
-  tourStepMarkerAnimationFrame = window.requestAnimationFrame(
-    refreshTourStepMarkers
+  tourStepHighlightAnimationFrame = window.requestAnimationFrame(
+    refreshTourStepHighlights
   );
 };
 
@@ -312,10 +436,10 @@ const setVisibleTourStep = async (targetIndex: number, direction: 1 | -1) => {
 
 /**
  * Перематывает активный тур прямо к выбранному элементу интерфейса.
- * @param targetIndex - Индекс шага, сохраненный в микро-маркере.
+ * @param targetIndex - Индекс шага, сохраненный в кликабельной рамке.
  * @returns Promise, завершающийся после выбора доступного шага.
  */
-const goToMarkedTourStep = async (targetIndex: number): Promise<void> => {
+const goToHighlightedTourStep = async (targetIndex: number): Promise<void> => {
   // Направление нужно для корректного поиска соседнего шага при изменении DOM.
   const direction =
     targetIndex >= onboardingStore.currentStep ? (1 as const) : (-1 as const);
@@ -323,8 +447,8 @@ const goToMarkedTourStep = async (targetIndex: number): Promise<void> => {
   // Используем общую проверку видимости, как у кнопок «Назад» и «Далее».
   await setVisibleTourStep(targetIndex, direction);
 
-  // После возможной прокрутки Popper координаты маркеров уточняются на кадре.
-  scheduleTourStepMarkersRefresh();
+  // После возможной прокрутки Popper координаты рамок уточняются на кадре.
+  scheduleTourStepHighlightsRefresh();
 };
 
 const hasPreviousVisibleTourStep = (index: number) =>
@@ -425,8 +549,12 @@ watch(
   async val => {
     if (val) {
       window.addEventListener('keydown', handleGlobalKeydown, true);
-      window.addEventListener('resize', scheduleTourStepMarkersRefresh);
-      document.addEventListener('scroll', scheduleTourStepMarkersRefresh, true);
+      window.addEventListener('resize', scheduleTourStepHighlightsRefresh);
+      document.addEventListener(
+        'scroll',
+        scheduleTourStepHighlightsRefresh,
+        true
+      );
       await nextTick();
       // Открываем туровый диалог в верхнем слое, чтобы он отображался поверх всех других диалогов
       if (tourDialog.value && !tourDialog.value.open) {
@@ -435,16 +563,17 @@ watch(
       start();
       onboardingStore.currentStep = 0;
       await setVisibleTourStep(0, 1);
-      scheduleTourStepMarkersRefresh();
+      scheduleTourStepHighlightsRefresh();
     } else {
       window.removeEventListener('keydown', handleGlobalKeydown, true);
-      window.removeEventListener('resize', scheduleTourStepMarkersRefresh);
+      window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
       document.removeEventListener(
         'scroll',
-        scheduleTourStepMarkersRefresh,
+        scheduleTourStepHighlightsRefresh,
         true
       );
-      tourStepMarkers.value = [];
+      tourStepHighlights.value = [];
+      tourHighlightTopBoundary.value = 0;
       finish();
       // Закрываем туровый диалог при завершении тура, чтобы разблокировать интерфейс
       if (tourDialog.value?.open) {
@@ -463,14 +592,18 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  window.removeEventListener('resize', scheduleTourStepMarkersRefresh);
-  document.removeEventListener('scroll', scheduleTourStepMarkersRefresh, true);
+  window.removeEventListener('resize', scheduleTourStepHighlightsRefresh);
+  document.removeEventListener(
+    'scroll',
+    scheduleTourStepHighlightsRefresh,
+    true
+  );
   document.removeEventListener('click', handleTourClick, true);
   document.removeEventListener('mousedown', handleTourClick, true);
   document.removeEventListener('pointerdown', handleTourClick, true);
 
-  if (tourStepMarkerAnimationFrame !== null) {
-    window.cancelAnimationFrame(tourStepMarkerAnimationFrame);
+  if (tourStepHighlightAnimationFrame !== null) {
+    window.cancelAnimationFrame(tourStepHighlightAnimationFrame);
   }
 });
 </script>
@@ -561,42 +694,32 @@ input[type='checkbox'] {
   display: block;
 }
 
-.tour-step-markers {
+.tour-step-highlights {
   position: fixed;
   inset: 0;
-  z-index: var(--v-onboarding-marker-z, 15);
+  z-index: 15;
   pointer-events: none;
 }
 
-.tour-step-marker {
+.tour-step-highlight {
   position: fixed;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
+  box-sizing: border-box;
   padding: 0;
   border: 1px solid var(--text-brand);
-  border-radius: 50%;
-  color: var(--text-brand);
-  background-color: var(--surface-overlay);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
+  background-color: transparent;
   pointer-events: auto;
   cursor: pointer;
   transition:
-    color 0.2s ease,
     background-color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.tour-step-marker:hover,
-.tour-step-marker:focus-visible {
+.tour-step-highlight:hover,
+.tour-step-highlight:focus-visible {
   border-color: var(--text-link);
-  color: var(--surface-overlay);
-  background-color: var(--text-link);
+  background-color: color-mix(in srgb, var(--text-link) 6%, transparent);
+  box-shadow: 0 0 0 1px var(--text-link);
   outline: none;
 }
 

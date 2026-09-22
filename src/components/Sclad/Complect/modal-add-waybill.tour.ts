@@ -234,6 +234,16 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedOnScladColumns"]'
+    },
+    content: {
+      title: 'Сборки на складе',
+      description:
+        'Группа столбцов с доступным и общим количеством сборок, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-CbedFreeQuantityColumn"]'
     },
     content: {
@@ -273,6 +283,16 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Статус сборок',
       description: 'Показывает, заказаны ли сбороки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-CbedAssemblyColumns"]'
+    },
+    content: {
+      title: 'Сборка',
+      description:
+        'Группа данных о количестве сборок, заказанных в производство, и проценте их готовности.'
     }
   },
   {
@@ -400,6 +420,16 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsOnScladColumns"]'
+    },
+    content: {
+      title: 'Детали на складе',
+      description:
+        'Группа столбцов с доступным и общим количеством деталей, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-DetailsFreeQuantityColumn"]'
     },
     content: {
@@ -443,6 +473,16 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Статус деталей',
       description: 'Показывает, заказаны ли детали.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-DetailsMetalworkColumns"]'
+    },
+    content: {
+      title: 'Металлообработка',
+      description:
+        'Группа данных о количестве деталей, заказанных в металлообработку, и проценте их готовности.'
     }
   },
   {
@@ -555,6 +595,16 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-PurchasedDetailsOnScladColumns"]'
+    },
+    content: {
+      title: 'Покупные детали на складе',
+      description:
+        'Группа столбцов с доступным и общим количеством покупных деталей и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="ModalAddWaybill-PurchasedDetailsFreeQuantityColumn"]'
     },
@@ -590,6 +640,17 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Статус покупных деталей',
       description: 'Показывает, заказаны ли покупные детали у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalAddWaybill-PurchasedDetailsSupplierOrdersColumns"]'
+    },
+    content: {
+      title: 'Заказано у поставщиков',
+      description:
+        'Группа данных о заказанном количестве покупных деталей, планируемой дате прихода и связанных заказах поставщикам.'
     }
   },
   {
@@ -709,6 +770,16 @@ export const modalAddWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsOnScladColumns"]'
+    },
+    content: {
+      title: 'Материалы на складе',
+      description:
+        'Группа столбцов с доступным и общим количеством материалов и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddWaybill-MaterialsFreeQuantityColumn"]'
     },
     content: {
@@ -743,6 +814,16 @@ export const modalAddWaybillTour: TourStep[] = [
     content: {
       title: 'Статус материалов',
       description: 'Показывает, заказаны ли материалы у поставщика.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalAddWaybill-MaterialsSupplierOrdersColumns"]'
+    },
+    content: {
+      title: 'Материалы, заказанные у поставщиков',
+      description:
+        'Группа данных о заказанном количестве материалов, планируемой дате прихода и связанных заказах поставщикам.'
     }
   },
   {
