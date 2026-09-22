@@ -36,6 +36,7 @@ import useProductionTask from '@/api/production-task';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
 import {
+  IOperationPathAdditionalProcessEmit,
   IOperationPathAdditionalProcessExpose,
   IOperationPathAdditionalProcessProps
 } from '@/components/ProductionTask/interface';
@@ -57,6 +58,7 @@ const props = withDefaults(
     dataTestid: 'OperationPathAdditionalProcess'
   }
 );
+const emit = defineEmits<IOperationPathAdditionalProcessEmit>();
 
 const {
   fetchProductionTasksByEntity,
@@ -90,6 +92,7 @@ const reset = (): void => {
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
   resetOperationByPtTable();
+  emit('unmount-active-operation-position', null, null);
 };
 
 /**
@@ -114,6 +117,8 @@ const loadProcess = async (force = false): Promise<void> => {
 
   // Фиксируем поколение запроса, чтобы не вернуть данные закрытой сущности.
   const requestVersion = ++localState.requestVersion;
+  const targetProductionTaskId =
+    props.productionTaskId || localState.activeProductionTaskId || undefined;
   localState.isLoading = true;
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
@@ -138,6 +143,7 @@ const loadProcess = async (force = false): Promise<void> => {
       processState.items = [];
       localState.isNoProductionTask = true;
       localState.isLoaded = true;
+      emit('unmount-active-operation-position', null, null);
       return;
     }
 
@@ -146,7 +152,7 @@ const loadProcess = async (force = false): Promise<void> => {
       props.entityId,
       props.entityType,
       props.operationId,
-      props.productionTaskId || undefined
+      targetProductionTaskId
     );
 
     if (requestVersion !== localState.requestVersion) {
@@ -156,7 +162,22 @@ const loadProcess = async (force = false): Promise<void> => {
 
     // Подсвечиваем ПЗ, которое сервер сопоставил с открытой сущностью.
     localState.activeProductionTaskId =
-      props.productionTaskId || result?.mainEntity?.productionTaskId || null;
+      targetProductionTaskId || result?.mainEntity?.productionTaskId || null;
+
+    const activeProductionTask = processState.items.find(
+      item => item.id === localState.activeProductionTaskId
+    );
+    const activeOperation =
+      activeProductionTask?.operations.find(
+        operation => operation.id === props.operationId
+      ) || activeProductionTask?.operations[0];
+
+    // Шапка изменяет только позицию операции подсвеченного ПЗ.
+    emit(
+      'unmount-active-operation-position',
+      activeOperation?.operationPosId || null,
+      localState.activeProductionTaskId
+    );
 
     // Успешный результат кешируем до закрытия текущей модалки.
     localState.isLoaded = Boolean(result);
@@ -212,10 +233,12 @@ const refreshIfOpen = async (): Promise<void> => {
  *
  * @param operationPosId Идентификатор позиции операции ПЗ.
  * @param executerId Идентификатор пользователя или оборудования.
+ * @param executerLabel Отображаемое имя выбранного исполнителя.
  */
 const handleChangeExecuter = async (
   operationPosId: number,
-  executerId: number
+  executerId: number,
+  executerLabel: string
 ): Promise<void> => {
   // Находим изменяемую строку в данных общей таблицы ПЗ.
   const operation = processState.items
@@ -236,8 +259,29 @@ const handleChangeExecuter = async (
       });
     }
 
-    // Перечитываем рассчитанные даты, просрочки и очереди после изменения.
+    // Перечитываем расчётные данные всех ПЗ после серверного изменения.
     await loadProcess(true);
+
+    const refreshedOperation = processState.items
+      .flatMap(item => item.operations)
+      .find(item => item.operationPosId === operationPosId);
+
+    if (refreshedOperation) {
+      // Серверное назначение уже сохранено; фиксируем его в изменённой строке.
+      refreshedOperation.executerEntity = {
+        id: executerId,
+        label: executerLabel
+      };
+
+      if (refreshedOperation.executerType === ExecutiveTypeEnum.equipment) {
+        refreshedOperation.equipmentId = executerId;
+      } else {
+        refreshedOperation.userId = executerId;
+      }
+    }
+
+    // Шапка должна перечитать назначение именно подсвеченного ПЗ.
+    emit('unmount-refresh', localState.activeProductionTaskId);
   } catch (error) {
     if (isClientError(error)) {
       // Оставляем прежнего исполнителя и показываем причину отказа API.

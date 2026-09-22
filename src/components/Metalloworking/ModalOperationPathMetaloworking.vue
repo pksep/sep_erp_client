@@ -61,6 +61,8 @@
         :modal-open="props.open"
         :operation-id="displayedOperation?.id"
         :production-task-id="props.productionTaskId"
+        @unmount-active-operation-position="handleActiveOperationPosition"
+        @unmount-refresh="handleAdditionalProcessExecuterRefresh"
       />
 
       <Accordion
@@ -163,7 +165,10 @@
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { TOperationPathComplectationTable } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IOperationPathHeaderOperation,
+  TOperationPathComplectationTable
+} from '@/components/Assembly/interfaces/interfaces';
 import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
@@ -218,6 +223,8 @@ const state = reactive({
   mass_detal: 0,
   markSelected: null,
   selectedOperation: null,
+  activeOperationPositionId: null as number | null,
+  activeProductionTaskId: null as number | null,
 
   loader: false,
   isEntityFetchError: false,
@@ -245,19 +252,46 @@ const additionalProcess = ref<InstanceType<
 /**
  * Возвращает операцию для информационного блока и связанного процесса ПЗ.
  */
-const displayedOperation = computed<ModelOperation | null>(() => {
-  const operations = state.fetchedMetaloworkingProcess?.operations || [];
+const displayedOperation = computed<IOperationPathHeaderOperation | null>(
+  () => {
+    const operations = state.fetchedMetaloworkingProcess?.operations || [];
+    let displayedOperation: ModelOperation | null = null;
 
-  // При открытии из ячейки операции показываем именно нажатую операцию.
-  if (props.operationId) {
-    return (
-      operations.find(operation => operation.id === props.operationId) || null
-    );
+    // При открытии из ячейки операции показываем именно нажатую операцию.
+    if (props.operationId) {
+      displayedOperation =
+        operations.find(operation => operation.id === props.operationId) ||
+        null;
+    } else {
+      // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+      displayedOperation = operations[0] || null;
+    }
+
+    if (!displayedOperation || !state.activeOperationPositionId) {
+      return displayedOperation;
+    }
+
+    // Для изменения оборудования используем позицию подсвеченного ПЗ.
+    return {
+      ...displayedOperation,
+      operationPositionId: state.activeOperationPositionId
+    };
   }
+);
 
-  // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
-  return operations[0] || null;
-});
+/**
+ * Синхронизирует шапку с позицией операции подсвеченного ПЗ.
+ *
+ * @param operationPositionId Идентификатор позиции операции или его отсутствие.
+ * @param productionTaskId Идентификатор подсвеченного ПЗ или его отсутствие.
+ */
+const handleActiveOperationPosition = (
+  operationPositionId: number | null,
+  productionTaskId: number | null
+): void => {
+  state.activeOperationPositionId = operationPositionId;
+  state.activeProductionTaskId = productionTaskId;
+};
 
 /**
  * Показывает краткую подсказку для заголовка производственного пути.
@@ -353,8 +387,12 @@ const printPage = (): void => {
 
 /**
  * Загружает основную сущность металлообработки для модального окна.
+ *
+ * @param productionTaskId ПЗ, относительно которого обогащаются операции.
  */
-const loadMetalworking = async (): Promise<boolean> => {
+const loadMetalworking = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<boolean> => {
   // Сохраняем основные данные до повторного запроса.
   const snapshot = {
     fetchedMetaloworkingProcess: state.fetchedMetaloworkingProcess,
@@ -375,7 +413,7 @@ const loadMetalworking = async (): Promise<boolean> => {
     // Выполняем основной запрос, необходимый для отображения модального окна.
     const work = await metalworkingStore.fetchMetaloworkingById(
       props.metaloworkingId,
-      props.productionTaskId
+      productionTaskId
     );
 
     if (!work) {
@@ -475,13 +513,15 @@ const loadComplectation = async (): Promise<boolean> => {
 /**
  * Загружает основную сущность без преждевременной загрузки аккордеонов.
  */
-const initialize = async (): Promise<void> => {
+const initialize = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<void> => {
   // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
   try {
     // Не подготавливаем локальные данные после ошибки основной сущности.
-    if (!(await loadMetalworking())) return;
+    if (!(await loadMetalworking(productionTaskId))) return;
 
     // Подготавливаем дополнительные данные переданной детали локально.
     if (props.detal) {
@@ -514,13 +554,31 @@ const initialize = async (): Promise<void> => {
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
  */
-const handleHeaderExecuterRefresh = async (): Promise<void> => {
+const handleHeaderExecuterRefresh = async (
+  productionTaskId?: number | null
+): Promise<void> => {
   // Основной запрос возвращает актуальное назначение и рассчитанные даты.
-  await initialize();
+  await initialize(
+    productionTaskId || state.activeProductionTaskId || props.productionTaskId
+  );
 
   // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
   await additionalProcess.value?.refreshIfOpen();
+};
+
+/**
+ * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
+  await initialize(productionTaskId || props.productionTaskId);
 };
 
 /**
@@ -565,6 +623,8 @@ watch(
       state.openedTables.materials = false;
       state.fetchedMetaloworking = null;
       state.fetchedMetaloworkingProcess = null;
+      state.activeOperationPositionId = null;
+      state.activeProductionTaskId = null;
       state.komplect = [];
       state.mass_detal = 0;
       state.isEntityFetchError = false;
