@@ -456,3 +456,7 @@ export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
   operationId?: number | null;
   productionTaskId?: number | null;
 }
+
+export interface IOperationPathAdditionalProcessExpose {
+  refreshIfOpen: () => Promise<void>;
+}

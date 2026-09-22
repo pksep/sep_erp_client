@@ -35,7 +35,10 @@
 import useProductionTask from '@/api/production-task';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import useOperationByPtTable from '@/components/ProductionTask/extensions/use-operation-by-pt-table';
-import { IOperationPathAdditionalProcessProps } from '@/components/ProductionTask/interface';
+import {
+  IOperationPathAdditionalProcessExpose,
+  IOperationPathAdditionalProcessProps
+} from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
@@ -195,6 +198,16 @@ const handleToggle = (isOpen: boolean): void => {
 };
 
 /**
+ * Повторно загружает таблицу только тогда, когда пользователь её раскрыл.
+ */
+const refreshIfOpen = async (): Promise<void> => {
+  // Закрытый аккордеон сохраняет ленивое поведение без лишнего запроса.
+  if (!localState.isOpen) return;
+
+  await loadProcess(true);
+};
+
+/**
  * Сохраняет нового исполнителя операции тем же API, что и модалка ПЗ.
  *
  * @param operationPosId Идентификатор позиции операции ПЗ.
@@ -260,6 +273,10 @@ watch(
     reset();
   }
 );
+
+defineExpose<IOperationPathAdditionalProcessExpose>({
+  refreshIfOpen
+});
 </script>
 
 <style scoped>

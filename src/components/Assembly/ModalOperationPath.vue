@@ -14,13 +14,14 @@
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
       <Information
-        v-if="!!state.fetchedAssemble?.cbed"
+        v-if="state.fetchedAssemble?.cbed || state.fetchedAssemble?.product"
         ref="information"
         data-testid="ModalOperationPath-InformationCbed"
         :assemble="state.fetchedAssemble"
-        :entity="state.fetchedAssemble.cbed"
+        :entity="state.fetchedAssemble.cbed || state.fetchedAssemble.product"
         :entity-type="state.typeIzd"
         :operation="displayedOperation"
+        @unmount-refresh="handleHeaderExecuterRefresh"
       />
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
@@ -40,7 +41,10 @@
       </div>
 
       <OperationPathAdditionalProcess
-        :catalog-entity-id="state.fetchedAssemble?.cbed?.id"
+        ref="additionalProcess"
+        :catalog-entity-id="
+          state.fetchedAssemble?.cbed?.id || state.fetchedAssemble?.product?.id
+        "
         :catalog-entity-type="productionTaskEntityType"
         :entity-id="props.assembleId"
         :entity-type="StockOrderType.ass"
@@ -235,6 +239,9 @@ const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
 
 const refsOperationTable = ref(null);
 const information = ref<InstanceType<typeof Information> | null>(null);
+const additionalProcess = ref<InstanceType<
+  typeof OperationPathAdditionalProcess
+> | null>(null);
 
 const state = reactive({
   tp: null,
@@ -536,6 +543,17 @@ const initialize = async (): Promise<void> => {
     // Гарантированно скрываем loader после завершения инициализации.
     state.loader = false;
   }
+};
+
+/**
+ * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
+ */
+const handleHeaderExecuterRefresh = async (): Promise<void> => {
+  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
+  await initialize();
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  await additionalProcess.value?.refreshIfOpen();
 };
 
 /**

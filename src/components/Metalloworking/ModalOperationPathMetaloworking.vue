@@ -25,6 +25,7 @@
         :entity-type="ActionEntityTypes.detal"
         :metalloworkin="state.fetchedMetaloworking"
         :operation="displayedOperation"
+        @unmount-refresh="handleHeaderExecuterRefresh"
       />
 
       <div
@@ -52,6 +53,7 @@
       </div>
 
       <OperationPathAdditionalProcess
+        ref="additionalProcess"
         :catalog-entity-id="state.fetchedMetaloworking?.detal?.id"
         :catalog-entity-type="EntityTypes.detal"
         :entity-id="props.metaloworkingId"
@@ -236,6 +238,9 @@ const state = reactive({
 
 const operationTable = ref();
 const information = ref<InstanceType<typeof Information> | null>(null);
+const additionalProcess = ref<InstanceType<
+  typeof OperationPathAdditionalProcess
+> | null>(null);
 
 /**
  * Возвращает операцию для информационного блока и связанного процесса ПЗ.
@@ -505,6 +510,17 @@ const initialize = async (): Promise<void> => {
     // Гарантированно скрываем loader после завершения загрузки.
     state.loader = false;
   }
+};
+
+/**
+ * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
+ */
+const handleHeaderExecuterRefresh = async (): Promise<void> => {
+  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
+  await initialize();
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  await additionalProcess.value?.refreshIfOpen();
 };
 
 /**
