@@ -273,8 +273,8 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table_start-workload .workload-executer-table__th_date {
-  width: 150px;
-  min-width: 150px;
+  width: 170px;
+  min-width: 170px;
 }
 
 .workload-executer-table__th_past {
