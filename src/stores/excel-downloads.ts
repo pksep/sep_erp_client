@@ -6,6 +6,7 @@ import {
   ExcelExportReportType,
   ExcelExportStatus,
   type CreateExcelExportDtoZodType,
+  type ExcelExportCreated,
   type ExcelExportHistoryEntry
 } from '@pksep/zod-shared';
 import useExcelExportApi from '@/api/excel-export';
@@ -254,14 +255,14 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
   };
 
   /** Сообщает о принятии задания сразу; затем продолжает ожидание и автоматическое скачивание. */
-  const start = async (
-    request: CreateExcelExportDtoZodType,
+  const startCreated = async (
+    createJob: () => Promise<ExcelExportCreated>,
+    fileType: DownloadFileType,
     onQueued?: () => void
   ): Promise<boolean> => {
     const session = generation;
-    const fileType = requestFileType(request);
     try {
-      const created = await api.createExcelExport(request);
+      const created = await createJob();
       if (session !== generation) return false;
       activeCount.value++;
       showMessage('', 'Файл поставлен в общую очередь', 'i');
@@ -295,7 +296,9 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       if (saved)
         showMessage(
           '',
-          `${fileType === DownloadFileType.print ? 'PDF' : 'Excel'}-файл готов: ${state.rowCount || 0} строк`,
+          fileType === DownloadFileType.print
+            ? 'PDF-файл готов'
+            : `Excel-файл готов: ${state.rowCount || 0} строк`,
           's'
         );
       return saved;
@@ -306,6 +309,21 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       if (session === generation) void refresh();
     }
   };
+
+  /** Запускает обычный отчёт по его типизированному контракту. */
+  const start = async (
+    request: CreateExcelExportDtoZodType,
+    onQueued?: () => void
+  ): Promise<boolean> =>
+    startCreated(
+      () => api.createExcelExport(request),
+      requestFileType(request),
+      onQueued
+    );
+
+  /** Ставит сохранение прежнего печатного представления в ту же очередь. */
+  const startPrint = async (snapshot: Blob): Promise<boolean> =>
+    startCreated(() => api.createPrintExport(snapshot), DownloadFileType.print);
 
   return {
     entries,
@@ -327,6 +345,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     download,
     cancel,
     remove,
-    start
+    start,
+    startPrint
   };
 });

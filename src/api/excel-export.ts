@@ -33,6 +33,24 @@ const useExcelExportApi = () => {
     return response as ExcelExportCreated;
   };
 
+  /** Загружает сжатый снимок прежней печати и сразу создаёт задание PDF. */
+  const createPrintExport = async (
+    snapshot: Blob
+  ): Promise<ExcelExportCreated> => {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const form = new FormData();
+
+    form.append('snapshot', snapshot, 'warehouse-shipment-print.html.gz');
+    const response = await serverApi.post('/excel-exports/print', form, {
+      parsed: true,
+      requset: {
+        headers: timeZone ? { 'X-Time-Zone': timeZone } : undefined
+      }
+    });
+
+    return response as ExcelExportCreated;
+  };
+
   /**
    * Получает текущее состояние задания экспорта.
    * @param id - Идентификатор задания.
@@ -94,6 +112,7 @@ const useExcelExportApi = () => {
 
   return {
     createExcelExport,
+    createPrintExport,
     fetchExcelExportState,
     downloadExcelExport,
     fetchHistory,

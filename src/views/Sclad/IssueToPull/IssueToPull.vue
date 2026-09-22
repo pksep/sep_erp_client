@@ -97,10 +97,8 @@ import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.
 import {
   ModelShipments,
   statusShipment,
-  ExcelExportReportType,
   WarehouseShipmentExcelExportColumnDefinitions,
-  type CreateWarehouseShipmentExcelExport,
-  type CreateWarehouseShipmentPrint
+  type CreateWarehouseShipmentExcelExport
 } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -113,8 +111,14 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  compressPrintSnapshot,
+  createPrintSnapshot
+} from '@/utils/print/create-print-snapshot';
+import { showMessage } from '@/utils';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
+const isPreparingPrint = ref(false);
 const downloads = useExcelDownloadsStore();
 
 const props = defineProps<{
@@ -208,23 +212,55 @@ const unmountWarehouseReadinessDateFilter = (
 const isPrintDisabled = computed<boolean>(() => {
   // Используем тот же признак готовности таблицы, что и Excel-экспорт.
   return (
+    isPreparingPrint.value ||
     downloads.isBusy ||
     (shipmentsTableBlockRef.value?.isExcelExportDisabled ?? true)
   );
 });
 
-/** Ставит серверное формирование PDF в общую очередь сохранённых загрузок. */
+/** Сохраняет в PDF ровно тот блок, который использовала прежняя печать. */
 const printPage = async (): Promise<void> => {
-  // Текущие фильтры и сортировка берутся из того же контракта, что и Excel.
-  const excelRequest = createExcelExportRequest(
-    Object.keys(WarehouseShipmentExcelExportColumnDefinitions)
-  );
-  const printRequest: CreateWarehouseShipmentPrint = {
-    reportType: ExcelExportReportType.warehouseShipmentPrint,
-    filters: excelRequest.filters
-  };
+  isPreparingPrint.value = true;
 
-  await downloads.start(printRequest);
+  try {
+    const html = createPrintSnapshot({
+      printable: 'issue-to-pull',
+      documentTitle: 'Склад: Задачи на отгрузку',
+      fontSize: '10pt',
+      ignoreElements: ['action-buttons'],
+      maxWidth: 800,
+      targetStyles: ['*'],
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            max-width: 100% !important;
+          }
+          body {
+            zoom: 0.74;
+          }
+
+          .static {
+            position: static !important;
+          }
+        }
+      `
+    });
+    const snapshot = await compressPrintSnapshot(html);
+
+    await downloads.startPrint(snapshot);
+  } catch (error) {
+    showMessage(
+      '',
+      error instanceof Error
+        ? error.message
+        : 'Не удалось подготовить страницу к печати.',
+      'e'
+    );
+  } finally {
+    isPreparingPrint.value = false;
+  }
 };
 
 /** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
