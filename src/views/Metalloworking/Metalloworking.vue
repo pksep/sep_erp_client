@@ -36,7 +36,9 @@
             class="metalloworking__order"
             data-testid="Metalloworking-Content-WithFilters-OrderFilter"
             data-tour-id="Metalloworking-OrderFilter"
+            :selected-ids="staticOrderIds"
             :subtype-entity="[IzdType.detal]"
+            :type-entity="stateMetalloworkinTable.typeEntity"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
@@ -50,6 +52,7 @@
               data-testid="Metalloworking-Content-WithFilters-Filters-ParentFilter"
               data-tour-id="Metalloworking-ParentFilter"
               multiple
+              :initial-ids="initialParentIds"
               @unmount-select="unmountChangePrantData"
             />
 
@@ -86,6 +89,7 @@
               :is-loading="stateMetalloworkinTable.isLoading"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
+              :search-value="stateMetalloworkinTable.searchString"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :sort-arr="visibleColumns"
               @unmount-refresh="unmountRefresh"
@@ -290,6 +294,7 @@ import {
 } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useMetalloworkinTable from '@/components/Metalloworking/extensions/use-metalloworking-table';
+import type { IMetalloworkingRouteProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -325,6 +330,8 @@ const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 
+const props = defineProps<IMetalloworkingRouteProps>();
+
 const {
   handleOpenSelectTablePrint,
   isOpenSelectTablePrint,
@@ -352,7 +359,10 @@ const {
   isSending,
   exportDisabledReason,
   isExporting,
-  unmountChangeSortTh
+  unmountChangeSortTh,
+  initialParentIds,
+  staticOrderIds,
+  fetchInitialUserOption
 } = useMetalloworkinTable({
   decorators: {
     archive: calle => {
@@ -365,6 +375,17 @@ const {
         }
       };
     }
+  },
+  filters: {
+    q: props.q,
+    parentIds: props.parentIds,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType,
+    userId: props.userId
   }
 });
 
@@ -514,6 +535,7 @@ watch(
 
 onMounted(async () => {
   clearPagination();
+  await fetchInitialUserOption();
   await fetchOrderPagination();
 });
 

@@ -57,6 +57,7 @@
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
+        :search_data="props.searchValue"
         @choosed="unmountSearch"
         @enter="unmountSearch"
       />
