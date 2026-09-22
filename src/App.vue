@@ -128,6 +128,8 @@ const tourStepHighlights = ref<ITourStepHighlight[]>([]);
 const tourHighlightTopBoundary = ref(0);
 const { start, finish, goToStep } = useVOnboarding(wrapper);
 const TOUR_TARGET_VISIBILITY_TOLERANCE = 1;
+const TOUR_TABLE_HEADER_HIGHLIGHT_INSET = 1;
+const TOUR_STEP_HIGHLIGHT_GAP = 1;
 const TOUR_HEADER_SELECTOR = '[data-tour-id="AppHeader"]';
 const CLIPPING_OVERFLOW_VALUES = new Set([
   'auto',
@@ -259,12 +261,47 @@ const isTableHeaderFullyVisible = (
 };
 
 /**
+ * Разделяет рамки соседних целей, которые пересекаются из-за sticky-колонок.
+ * @param highlights - Рамки, рассчитанные по текущему положению DOM-целей.
+ * @returns Рамки без горизонтального наложения друг на друга.
+ */
+const separateOverlappingTourStepHighlights = (
+  highlights: ITourStepHighlight[]
+): ITourStepHighlight[] => {
+  // Копии позволяют безопасно корректировать ширину после общего расчета целей.
+  const separatedHighlights = highlights.map(highlight => ({ ...highlight }));
+
+  for (const highlight of separatedHighlights) {
+    let right = highlight.left + highlight.width;
+
+    for (const neighbor of separatedHighlights) {
+      // Нас интересуют только цели справа, занимающие ту же вертикальную область.
+      if (neighbor.left <= highlight.left) continue;
+
+      const hasVerticalOverlap =
+        highlight.top < neighbor.top + neighbor.height &&
+        highlight.top + highlight.height > neighbor.top;
+
+      if (!hasVerticalOverlap) continue;
+
+      // Sticky-заголовок получает приоритет, а рамка слева заканчивается до него.
+      right = Math.min(right, neighbor.left - TOUR_STEP_HIGHLIGHT_GAP);
+    }
+
+    highlight.width = Math.max(0, right - highlight.left);
+  }
+
+  // Полностью перекрытые sticky-колонкой цели не должны оставлять кликабельную полосу.
+  return separatedHighlights.filter(highlight => highlight.width > 0);
+};
+
+/**
  * Собирает кликабельные рамки для видимых целей активного тура.
  * @returns Выделения, привязанные к индексам существующих шагов тура.
  */
 const createTourStepHighlights = (): ITourStepHighlight[] => {
   // Один проход сохраняет тот же порядок и индексы, что использует v-onboarding.
-  return onboardingStore.activeTour.flatMap((step, index) => {
+  const highlights = onboardingStore.activeTour.flatMap((step, index) => {
     // Все туры проекта используют стабильные data-tour-id селекторы.
     const selector = step.attachTo?.element;
 
@@ -285,26 +322,33 @@ const createTourStepHighlights = (): ITourStepHighlight[] => {
       return [];
     }
 
+    // Табличные заголовки получают внутренний отступ, чтобы рамка не заходила на соседние ячейки.
+    const isTableHeader =
+      target instanceof HTMLTableCellElement && target.tagName === 'TH';
+    const highlightInset = isTableHeader
+      ? TOUR_TABLE_HEADER_HIGHLIGHT_INSET
+      : 0;
+
     // Радиус повторяет форму исходной цели, а у заголовков остается прямым.
     const targetStyle = window.getComputedStyle(target);
-    const borderRadius =
-      target instanceof HTMLTableCellElement && target.tagName === 'TH'
-        ? '0px'
-        : targetStyle.borderRadius;
+    const borderRadius = isTableHeader ? '0px' : targetStyle.borderRadius;
 
     // Заголовок шага используется в tooltip и доступном имени кнопки.
     return [
       {
         borderRadius,
-        height: visibleBounds.bottom - visibleBounds.top,
+        height: visibleBounds.bottom - visibleBounds.top - highlightInset * 2,
         index,
-        left: visibleBounds.left,
+        left: visibleBounds.left + highlightInset,
         title: step.content.title,
-        top: visibleBounds.top,
-        width: visibleBounds.right - visibleBounds.left
+        top: visibleBounds.top + highlightInset,
+        width: visibleBounds.right - visibleBounds.left - highlightInset * 2
       }
     ];
   });
+
+  // Соседние и sticky-заголовки получают независимые, не пересекающиеся области.
+  return separateOverlappingTourStepHighlights(highlights);
 };
 
 /**
@@ -719,7 +763,7 @@ input[type='checkbox'] {
 .tour-step-highlight:focus-visible {
   border-color: var(--text-link);
   background-color: color-mix(in srgb, var(--text-link) 6%, transparent);
-  box-shadow: 0 0 0 1px var(--text-link);
+  box-shadow: inset 0 0 0 1px var(--text-link);
   outline: none;
 }
 
