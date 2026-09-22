@@ -261,15 +261,25 @@ const isTableHeaderFullyVisible = (
 };
 
 /**
- * Разделяет рамки соседних целей, которые пересекаются из-за sticky-колонок.
+ * Убирает охватывающие рамки и разделяет соседние цели со sticky-позиционированием.
  * @param highlights - Рамки, рассчитанные по текущему положению DOM-целей.
- * @returns Рамки без горизонтального наложения друг на друга.
+ * @returns Независимые рамки без вложения и горизонтального наложения.
  */
 const separateOverlappingTourStepHighlights = (
   highlights: ITourStepHighlight[]
 ): ITourStepHighlight[] => {
+  // Рамка страницы или секции перекрывает вложенные цели и после обрезки превращается в боковую полосу.
+  const independentHighlights = highlights.filter(highlight => {
+    return !highlights.some(
+      neighbor =>
+        neighbor !== highlight && highlight.target.contains(neighbor.target)
+    );
+  });
+
   // Копии позволяют безопасно корректировать ширину после общего расчета целей.
-  const separatedHighlights = highlights.map(highlight => ({ ...highlight }));
+  const separatedHighlights = independentHighlights.map(highlight => ({
+    ...highlight
+  }));
 
   for (const highlight of separatedHighlights) {
     let right = highlight.left + highlight.width;
@@ -340,6 +350,7 @@ const createTourStepHighlights = (): ITourStepHighlight[] => {
         height: visibleBounds.bottom - visibleBounds.top - highlightInset * 2,
         index,
         left: visibleBounds.left + highlightInset,
+        target,
         title: step.content.title,
         top: visibleBounds.top + highlightInset,
         width: visibleBounds.right - visibleBounds.left - highlightInset * 2

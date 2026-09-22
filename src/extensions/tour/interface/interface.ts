@@ -18,6 +18,7 @@ export interface ITourStepHighlight {
   height: number;
   index: number;
   left: number;
+  target: Element;
   title: string;
   top: number;
   width: number;
