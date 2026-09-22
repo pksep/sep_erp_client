@@ -25,6 +25,7 @@ const reportTitles: Record<ExcelExportReportType, string> = {
   [ExcelExportReportType.detalDeficitList]: 'Дефицит деталей',
   [ExcelExportReportType.materialDeficitList]: 'Дефицит материалов',
   [ExcelExportReportType.warehouseShipmentList]: 'Склад: задачи на отгрузку',
+  [ExcelExportReportType.warehouseShipmentPrint]: 'Печать: задачи на отгрузку',
   [ExcelExportReportType.shipmentList]: 'Задачи на отгрузку',
   [ExcelExportReportType.shipmentOrderPositions]: 'Все позиции по заказу',
   [ExcelExportReportType.shipmentSpecification]: 'Комплектация заказа',

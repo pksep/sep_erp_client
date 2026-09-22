@@ -2,6 +2,8 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { isClientError } from '@pksep/reqi';
 import {
+  DownloadFileType,
+  ExcelExportReportType,
   ExcelExportStatus,
   type CreateExcelExportDtoZodType,
   type ExcelExportHistoryEntry
@@ -22,7 +24,17 @@ const downloadName = (response: Response): string => {
   const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   return encoded
     ? decodeURIComponent(encoded)
-    : disposition.match(/filename="?([^";]+)"?/i)?.[1] || 'export.xlsx';
+    : disposition.match(/filename="?([^";]+)"?/i)?.[1] || 'download';
+};
+
+/** Определяет пользовательский раздел загрузки по типу задания очереди. */
+const requestFileType = (
+  request: CreateExcelExportDtoZodType
+): DownloadFileType => {
+  // Пока печать поддержана одним отчётом; остальные задания формируют Excel.
+  return request.reportType === ExcelExportReportType.warehouseShipmentPrint
+    ? DownloadFileType.print
+    : DownloadFileType.excel;
 };
 
 /** История общая для страниц; сами файлы и Blob в ней не сохраняются. */
@@ -247,11 +259,12 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     onQueued?: () => void
   ): Promise<boolean> => {
     const session = generation;
+    const fileType = requestFileType(request);
     try {
       const created = await api.createExcelExport(request);
       if (session !== generation) return false;
       activeCount.value++;
-      showMessage('', 'Экспорт поставлен в общую очередь', 'i');
+      showMessage('', 'Файл поставлен в общую очередь', 'i');
       onQueued?.();
       void refresh();
       let state = await api.fetchExcelExportState(created.id);
@@ -280,7 +293,11 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       if (session !== generation || deleted.has(created.id)) return false;
       const saved = downloaded.has(created.id) || (await download(created.id));
       if (saved)
-        showMessage('', `Excel-файл готов: ${state.rowCount || 0} строк`, 's');
+        showMessage(
+          '',
+          `${fileType === DownloadFileType.print ? 'PDF' : 'Excel'}-файл готов: ${state.rowCount || 0} строк`,
+          's'
+        );
       return saved;
     } catch (error) {
       if (session === generation) showMessage('', errorMessage(error), 'e');

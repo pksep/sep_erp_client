@@ -8,14 +8,30 @@
     @unmount-close="downloads.isOpen = false"
   >
     <template #title>Загрузки</template>
+    <YSwitch
+      class="downloads-panel__switch"
+      data-testid="DownloadsPanel-Type-Switch"
+      theme="contrast"
+      :default-value="EXCEL_LABEL"
+      :items="DOWNLOAD_TYPE_LABELS"
+      @change="handleTypeChange"
+    />
     <div v-if="downloads.loadError" class="downloads-panel__empty" role="alert">
       {{ downloads.loadError }}
       <YButton size="small" type="outline" @click="downloads.refresh()"
         >Повторить</YButton
       >
     </div>
-    <div v-else-if="!downloads.entries.length" class="downloads-panel__empty">
-      Загрузок пока нет
+    <div v-else-if="!filteredEntries.length" class="downloads-panel__empty">
+      {{ emptyLabel }}
+      <YButton
+        v-if="downloads.nextCursor"
+        size="small"
+        type="outline"
+        :disabled="downloads.isLoading"
+        @click="downloads.refresh(true)"
+        >Показать ещё</YButton
+      >
     </div>
     <div v-else class="downloads-panel__list">
       <section v-for="group in groups" :key="group.key">
@@ -46,21 +62,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import {
+  DownloadFileType,
+  type ExcelExportHistoryEntry
+} from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
+import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import DownloadFileCard from './DownloadFileCard.vue';
 import type { DownloadDayGroup } from './interface/interfaces';
 
+const EXCEL_LABEL = 'Экспорт в Excel';
+const PRINT_LABEL = 'Печать';
+const DOWNLOAD_TYPE_LABELS = [EXCEL_LABEL, PRINT_LABEL];
+
 const downloads = useExcelDownloadsStore();
+const activeType = ref<DownloadFileType>(DownloadFileType.excel);
 const dayFormat = new Intl.DateTimeFormat('ru-RU', {
   day: 'numeric',
   month: 'long'
 });
-const groups = computed(() => {
+/** Возвращает только записи выбранного раздела модалки. */
+const filteredEntries = computed<ExcelExportHistoryEntry[]>(() => {
+  // Тип приходит из серверной истории и одинаков для активных и готовых файлов.
+  return downloads.entries.filter(entry => entry.fileType === activeType.value);
+});
+
+/** Показывает отдельное пустое состояние для Excel и печати. */
+const emptyLabel = computed<string>(() => {
+  // Подпись объясняет отсутствие файлов именно в открытом разделе.
+  return activeType.value === DownloadFileType.print
+    ? 'Печатных файлов пока нет'
+    : 'Экспортов в Excel пока нет';
+});
+
+/** Группирует отфильтрованные загрузки по локальному календарному дню. */
+const groups = computed<DownloadDayGroup[]>(() => {
   // Ключ дня учитывает год; подпись соответствует «12 сентября» в локальном времени пользователя.
   const grouped = new Map<string, DownloadDayGroup>();
-  for (const entry of downloads.entries) {
+  for (const entry of filteredEntries.value) {
     const date = new Date(entry.createdAt);
     const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
     if (!grouped.has(key))
@@ -69,6 +110,15 @@ const groups = computed(() => {
   }
   return [...grouped.values()];
 });
+
+/** Переключает список между сохранёнными Excel-файлами и печатными PDF. */
+const handleTypeChange = (item: ISwitchEmitItem<string>): void => {
+  // YSwitch возвращает подпись выбранного раздела.
+  activeType.value =
+    item.value === PRINT_LABEL
+      ? DownloadFileType.print
+      : DownloadFileType.excel;
+};
 </script>
 
 <style scoped>
@@ -111,6 +161,11 @@ const groups = computed(() => {
   /* Стандартный отступ задаёт content; sticky не должен добавлять его второй раз. */
   bottom: 0;
   flex-shrink: 0;
+}
+.downloads-panel__switch {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-bottom: 10px;
 }
 .downloads-panel__list {
   flex: 1;

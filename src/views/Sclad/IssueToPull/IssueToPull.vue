@@ -53,6 +53,7 @@
           data-testid="IssueToPull-Button-Print"
           size="small"
           type="primary"
+          :disabled="isPrintDisabled"
           @click="printPage"
         >
           <template #left-icon>
@@ -96,12 +97,14 @@ import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.
 import {
   ModelShipments,
   statusShipment,
+  ExcelExportReportType,
   WarehouseShipmentExcelExportColumnDefinitions,
-  type CreateWarehouseShipmentExcelExport
+  type CreateWarehouseShipmentExcelExport,
+  type CreateWarehouseShipmentPrint
 } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -112,6 +115,7 @@ import {
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
+const downloads = useExcelDownloadsStore();
 
 const props = defineProps<{
   q?: string;
@@ -200,34 +204,27 @@ const unmountWarehouseReadinessDateFilter = (
   syncQueries();
 };
 
-/**
- * Печатает прежнее представление задач на отгрузку.
- */
-const printPage = (): void => {
-  printSafely({
-    printable: 'issue-to-pull',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Склад: Задачи на отгрузку',
-    font_size: '10pt',
-    ignoreElements: ['action-buttons'],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-          max-width: 100% !important;
-        }
-        body {
-          zoom: 0.74;
-        }
+/** Блокирует повторную печать, пока таблица или общая очередь занята. */
+const isPrintDisabled = computed<boolean>(() => {
+  // Используем тот же признак готовности таблицы, что и Excel-экспорт.
+  return (
+    downloads.isBusy ||
+    (shipmentsTableBlockRef.value?.isExcelExportDisabled ?? true)
+  );
+});
 
-        .static {
-          position: static !important;
-        }
-      }
-    `
-  });
+/** Ставит серверное формирование PDF в общую очередь сохранённых загрузок. */
+const printPage = async (): Promise<void> => {
+  // Текущие фильтры и сортировка берутся из того же контракта, что и Excel.
+  const excelRequest = createExcelExportRequest(
+    Object.keys(WarehouseShipmentExcelExportColumnDefinitions)
+  );
+  const printRequest: CreateWarehouseShipmentPrint = {
+    reportType: ExcelExportReportType.warehouseShipmentPrint,
+    filters: excelRequest.filters
+  };
+
+  await downloads.start(printRequest);
 };
 
 /** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
