@@ -74,13 +74,8 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
 
         totalCount.value = res.count;
 
-        if (res.rows.length === 0) {
-          // Успешный пустой ответ должен очистить таблицу, а не оставить старые строки.
-          users.value = [];
-        } else if (isArrayFullUser(getUsersPaginate.value)) {
-          // Заменяем отображаемый список только после успешного ответа с валидными строками.
-          users.value = getUsersPaginate.value;
-        }
+        // Заменяем отображаемый список только после успешного ответа с валидными строками.
+        users.value = getUsersPaginate.value;
         return res;
       } catch {
         // Показываем ошибку таблицы, сохраняя ранее загруженных сотрудников.
