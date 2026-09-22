@@ -2,11 +2,8 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { isClientError } from '@pksep/reqi';
 import {
-  DownloadFileType,
-  ExcelExportReportType,
   ExcelExportStatus,
   type CreateExcelExportDtoZodType,
-  type ExcelExportCreated,
   type ExcelExportHistoryEntry
 } from '@pksep/zod-shared';
 import useExcelExportApi from '@/api/excel-export';
@@ -25,17 +22,7 @@ const downloadName = (response: Response): string => {
   const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   return encoded
     ? decodeURIComponent(encoded)
-    : disposition.match(/filename="?([^";]+)"?/i)?.[1] || 'download';
-};
-
-/** Определяет пользовательский раздел загрузки по типу задания очереди. */
-const requestFileType = (
-  request: CreateExcelExportDtoZodType
-): DownloadFileType => {
-  // Пока печать поддержана одним отчётом; остальные задания формируют Excel.
-  return request.reportType === ExcelExportReportType.warehouseShipmentPrint
-    ? DownloadFileType.print
-    : DownloadFileType.excel;
+    : disposition.match(/filename="?([^";]+)"?/i)?.[1] || 'export.xlsx';
 };
 
 /** История общая для страниц; сами файлы и Blob в ней не сохраняются. */
@@ -255,17 +242,16 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
   };
 
   /** Сообщает о принятии задания сразу; затем продолжает ожидание и автоматическое скачивание. */
-  const startCreated = async (
-    createJob: () => Promise<ExcelExportCreated>,
-    fileType: DownloadFileType,
+  const start = async (
+    request: CreateExcelExportDtoZodType,
     onQueued?: () => void
   ): Promise<boolean> => {
     const session = generation;
     try {
-      const created = await createJob();
+      const created = await api.createExcelExport(request);
       if (session !== generation) return false;
       activeCount.value++;
-      showMessage('', 'Файл поставлен в общую очередь', 'i');
+      showMessage('', 'Экспорт поставлен в общую очередь', 'i');
       onQueued?.();
       void refresh();
       let state = await api.fetchExcelExportState(created.id);
@@ -294,13 +280,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       if (session !== generation || deleted.has(created.id)) return false;
       const saved = downloaded.has(created.id) || (await download(created.id));
       if (saved)
-        showMessage(
-          '',
-          fileType === DownloadFileType.print
-            ? 'PDF-файл готов'
-            : `Excel-файл готов: ${state.rowCount || 0} строк`,
-          's'
-        );
+        showMessage('', `Excel-файл готов: ${state.rowCount || 0} строк`, 's');
       return saved;
     } catch (error) {
       if (session === generation) showMessage('', errorMessage(error), 'e');
@@ -309,21 +289,6 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
       if (session === generation) void refresh();
     }
   };
-
-  /** Запускает обычный отчёт по его типизированному контракту. */
-  const start = async (
-    request: CreateExcelExportDtoZodType,
-    onQueued?: () => void
-  ): Promise<boolean> =>
-    startCreated(
-      () => api.createExcelExport(request),
-      requestFileType(request),
-      onQueued
-    );
-
-  /** Ставит сохранение прежнего печатного представления в ту же очередь. */
-  const startPrint = async (snapshot: Blob): Promise<boolean> =>
-    startCreated(() => api.createPrintExport(snapshot), DownloadFileType.print);
 
   return {
     entries,
@@ -345,7 +310,6 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     download,
     cancel,
     remove,
-    start,
-    startPrint
+    start
   };
 });

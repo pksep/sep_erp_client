@@ -53,7 +53,6 @@
           data-testid="IssueToPull-Button-Print"
           size="small"
           type="primary"
-          :disabled="isPrintDisabled"
           @click="printPage"
         >
           <template #left-icon>
@@ -102,7 +101,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import { useExcelDownloadsStore } from '@/stores/excel-downloads';
+import { printSafely } from '@/utils/print/print-html-safely';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -111,15 +110,8 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import {
-  compressPrintSnapshot,
-  createPrintSnapshot
-} from '@/utils/print/create-print-snapshot';
-import { showMessage } from '@/utils';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
-const isPreparingPrint = ref(false);
-const downloads = useExcelDownloadsStore();
 
 const props = defineProps<{
   q?: string;
@@ -208,59 +200,34 @@ const unmountWarehouseReadinessDateFilter = (
   syncQueries();
 };
 
-/** Блокирует повторную печать, пока таблица или общая очередь занята. */
-const isPrintDisabled = computed<boolean>(() => {
-  // Используем тот же признак готовности таблицы, что и Excel-экспорт.
-  return (
-    isPreparingPrint.value ||
-    downloads.isBusy ||
-    (shipmentsTableBlockRef.value?.isExcelExportDisabled ?? true)
-  );
-});
-
-/** Сохраняет в PDF ровно тот блок, который использовала прежняя печать. */
-const printPage = async (): Promise<void> => {
-  isPreparingPrint.value = true;
-
-  try {
-    const html = createPrintSnapshot({
-      printable: 'issue-to-pull',
-      documentTitle: 'Склад: Задачи на отгрузку',
-      fontSize: '10pt',
-      ignoreElements: ['action-buttons'],
-      maxWidth: 800,
-      targetStyles: ['*'],
-      style: `
-        @media print {
-          * {
-            overflow: visible !important;
-            height: auto !important;
-            max-width: 100% !important;
-          }
-          body {
-            zoom: 0.74;
-          }
-
-          .static {
-            position: static !important;
-          }
+/**
+ * Печатает прежнее представление задач на отгрузку.
+ */
+const printPage = (): void => {
+  printSafely({
+    printable: 'issue-to-pull',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Склад: Задачи на отгрузку',
+    font_size: '10pt',
+    ignoreElements: ['action-buttons'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
         }
-      `
-    });
-    const snapshot = await compressPrintSnapshot(html);
+        body {
+          zoom: 0.74;
+        }
 
-    await downloads.startPrint(snapshot);
-  } catch (error) {
-    showMessage(
-      '',
-      error instanceof Error
-        ? error.message
-        : 'Не удалось подготовить страницу к печати.',
-      'e'
-    );
-  } finally {
-    isPreparingPrint.value = false;
-  }
+        .static {
+          position: static !important;
+        }
+      }
+    `
+  });
 };
 
 /** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
