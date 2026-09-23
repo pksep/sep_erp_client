@@ -18,6 +18,7 @@ import {
 import { debounce } from 'lodash';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import useCbed from '@/api/cbed';
+import type { CbedPaginationApplyGuard } from '@/stores/interfaces/cbed';
 
 const defaultState = {
   _cbed: [],
@@ -59,10 +60,14 @@ export const useCbedStore = defineStore('cbed', {
     },
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: CbedPaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelCbed> | null> {
       const res = await useCbed().fetchCbedWithPagination(data);
       if (!res) return null;
+
+      // Не записываем ответ, если после его отправки параметры поиска изменились.
+      if (shouldApply && !shouldApply()) return res;
 
       if (deleteOlds || data.page === 0) {
         this.setCbedPagination(res);
@@ -76,13 +81,15 @@ export const useCbedStore = defineStore('cbed', {
      * Загружает страницу сборочных единиц без debounce и возвращает результат запроса.
      * @param data Параметры пагинации и фильтрации сборочных единиц.
      * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     * @param shouldApply Проверка актуальности ответа перед записью в store.
      */
     async fetchAllCbedPagination(
       data: CbedPaginationDtoZodType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: CbedPaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelCbed> | null> {
       // Используем существующую реализацию записи результата в стор без задержки debounce.
-      return await this._getAllCbedPagination(data, deleteOlds);
+      return await this._getAllCbedPagination(data, deleteOlds, shouldApply);
     },
 
     getAllCbedPagination(data, deleteOlds = false) {

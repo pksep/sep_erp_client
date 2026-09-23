@@ -323,7 +323,12 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
   if (fetchId !== currentFetchId.value) return;
 
-  await cbedStore.fetchAllCbedPagination(parametrs, deleteOlds);
+  await cbedStore.fetchAllCbedPagination(
+    parametrs,
+    deleteOlds,
+    // Ответ применим, только пока это последний запрос таблицы СБ.
+    () => fetchId === currentFetchId.value
+  );
 };
 
 onMounted(async () => {
