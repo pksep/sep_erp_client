@@ -129,12 +129,6 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     item: ITaskByOperationsWithDelays,
     operations: ITaskByOperationsWithDelays[]
   ): IOperationByPtTableItem => {
-    // Остаток определяет доступность штатного разделения ПЗ в таблице.
-    const completedQuantity = Math.max(
-      0,
-      ...operations.map(operation => Number(operation.countCreated || 0))
-    );
-
     return {
       id: item.productionTaskId,
       // Старый ответ без индекса сохраняет исходный относительный порядок.
@@ -143,10 +137,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
           ? Number(item.globalOrderIndex)
           : null,
       parentProductionTaskId: item.parentProductionTaskId ?? null,
-      transferableQuantity: Math.max(
-        0,
-        Number(item.quantity || 0) - completedQuantity
-      ),
+      transferableQuantity: Math.max(0, Number(item.quantity || 0) - 1),
       orderedByPt: item.quantity,
       operations: operations.map(operation => getOperation(operation))
     };

@@ -36,7 +36,7 @@
     <template #body>
       <YTableRow
         v-for="(order, idx) in orders"
-        :key="order.id"
+        :key="`${order.id}-${idx}`"
         class="customer-order-table__row"
         @click="handleClickRow(order.id)"
       >
@@ -47,7 +47,13 @@
 
         <!-- Выбранные заказы покупателя -->
         <YTableTd class="customer-order-table__td">
-          {{ order.name }}
+          <button
+            class="customer-order-table__order-link"
+            type="button"
+            @click.stop="handleClickRow(order.id)"
+          >
+            {{ order.name }}
+          </button>
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
@@ -131,5 +137,15 @@ th.customer-order-table__th {
 
 .customer-order-table__td {
   height: 40px;
+}
+
+.customer-order-table__order-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 </style>

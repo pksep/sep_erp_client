@@ -210,6 +210,24 @@ const useCbed = () => {
   };
 
   /**
+   * Восстанавливает сборочную единицу из архива.
+   * @param id идентификатор сборочной единицы
+   */
+  const fetchUnarchiveCbed = async (id: number): Promise<ModelCbed> => {
+    // Сервер снимает архивный признак у выбранной сборочной единицы.
+    const res = await serverApi.put(
+      `/cbed/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленную сборочную единицу вызывающему слою.
+    return res;
+  };
+
+  /**
    * Получить операции по сборочной единице
    * @param dto
    * @returns
@@ -282,6 +300,7 @@ const useCbed = () => {
     fetchCbedBelongs,
     updateCbed,
     deleteCbedById,
+    fetchUnarchiveCbed,
     fetchCbedOperations,
     fetchCbedRecursiveChildren,
     fetchCbedDeficits,

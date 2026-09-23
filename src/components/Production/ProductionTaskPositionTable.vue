@@ -91,7 +91,7 @@
         >
           <YTooltip
             class="production-task-position-table__tooltip"
-            hint="Невыполненное количество, доступное для разделения ПЗ"
+            hint="Количество, доступное для разделения ПЗ"
             position="top-center"
           >
             Можно разделить ПЗ
@@ -525,15 +525,12 @@ const handleInputQuantity = (id: number, value: number | null): void => {
 };
 
 /**
- * Возвращает невыполненный объём позиции, доступный для разделения ПЗ.
+ * Возвращает объём позиции, доступный для разделения ПЗ.
  * @param item Строка позиции текущего производственного задания.
  */
 const getTransferableQuantity = (item: IProductionTaskPosition): number => {
-  // Backend применяет то же правило: объём позиции минус максимум выполнения операций.
-  return Math.max(
-    0,
-    Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
-  );
+  // Backend применяет то же правило: отметки перераспределяются после разделения.
+  return Math.max(0, Number(item.myQuantity || 0) - 1);
 };
 
 const init = (): void => {
@@ -568,7 +565,7 @@ const getItemWithAction = (
                   {
                     value: 'Разделить ПЗ',
                     disabled: getTransferableQuantity(item) <= 0,
-                    disabledReason: 'Нельзя разделить сущность с отметками',
+                    disabledReason: 'Нет доступного количества для разделения',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);

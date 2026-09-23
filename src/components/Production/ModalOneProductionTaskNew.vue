@@ -10,7 +10,16 @@
     @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>
-      Производственное задание № {{ taskNumberLabel }}
+      <span class="modal-one-product-task__title">
+        Производственное задание №{{ taskNumberLabel }}
+        <YIcon
+          aria-hidden="true"
+          class="modal-one-product-task__title-icon"
+          height="20"
+          name="support"
+          width="20"
+        />
+      </span>
     </template>
 
     <template #default>
@@ -63,7 +72,7 @@
           </div>
           <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
-            :allow-split="!state.task?.parent_production_task_id"
+            allow-split
             :items="state.familyItems"
             :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
@@ -113,6 +122,8 @@
           >
             <TaskByUsersTable
               v-if="state.task"
+              show-operations
+              :production-operation-type="state.task.working_type"
               :production-task-id="state.task.id"
               :selected-excel-columns="selectedExcelColumns"
               :user-positions="state.users"
@@ -264,7 +275,6 @@ import { IGetOperarationListResponse } from '@/stores/interfaces/production-task
 import { useProductionTaskStore } from '@/stores/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useProductionTaskDisplayNumberStore } from '@/stores/production-task-display-number';
-import { useShipmentStore } from '@/stores/shipments';
 import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
@@ -283,6 +293,10 @@ import {
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
+import type {
+  ITaskByUser,
+  ITaskByUserOperation
+} from '@/views/Production/ProductionTask/interfaces/task-by-users-table';
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
@@ -291,7 +305,6 @@ import {
   ProductionTaskWorkingPositionZodType,
   ProductionTaskWithSubtasksZodType,
   SplitProductionTaskDtoZodType,
-  ModelUser,
   CreateProductionTaskCardExcelExportSchema,
   ExcelExportReportType,
   ProductionTaskCardExcelColumnDefinitions,
@@ -299,7 +312,8 @@ import {
   getProductionTaskCardOperations,
   getProductionTaskCardUsers,
   EntityTypes,
-  StockOrderType
+  StockOrderType,
+  worksHors
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -322,7 +336,6 @@ const productionTaskStore = useProductionTaskStore();
 const permissionsStore = usePermissionsStore();
 const productionTaskDisplayNumberStore = useProductionTaskDisplayNumberStore();
 const userStore = useUsersStore();
-const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
@@ -336,15 +349,9 @@ const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
 const emit = defineEmits<IModalProductionTaskOneEmit>();
 const selectedExcelColumns = ref(new Set<string>());
 
-/** Выбор повторяет видимую таблицу: разделённое ПЗ нельзя разделить повторно. */
-const excelColumnDefinitions = computed(() =>
-  Object.fromEntries(
-    Object.entries(ProductionTaskCardExcelColumnDefinitions).filter(
-      ([key]) =>
-        key !== 'positions.transferable' ||
-        !state.task?.parent_production_task_id
-    )
-  )
+/** Возвращает одинаковый набор Excel-колонок для корневого и разделённого ПЗ. */
+const excelColumnDefinitions = computed(
+  () => ProductionTaskCardExcelColumnDefinitions
 );
 
 /** Не допускает расхождения сохранённых данных Excel и несохранённой формы. */
@@ -382,7 +389,7 @@ const state = reactive<{
     description: string;
     dueDate: string | null;
   };
-  users: (ModelUser & { positionLength: number; requiredTime: number })[];
+  users: ITaskByUser[];
   selectedDeleteOperation: ModelProductionOperationPos | null;
   selectedDeleteTask: ProductionTaskWithSubtasksZodType | null;
   selectedDeletePosition: ProductionTaskWorkingPositionZodType | null;
@@ -653,11 +660,7 @@ const syncFamilyPosition = (
       currentItem.id,
       familyQuantity
     ),
-    transferableQuantity: Math.max(
-      0,
-      Number(currentItem.myQuantity) -
-        Number(currentItem.completedQuantity || 0)
-    )
+    transferableQuantity: Math.max(0, Number(currentItem.myQuantity) - 1)
   };
 };
 
@@ -754,43 +757,6 @@ const unmountDeletePosition = (
 };
 
 /**
- * Ожидает фиксации архивирования позиции фоновой очередью.
- * @param operationPositionId - Идентификатор удаляемой позиции ПЗ.
- */
-const waitForProductionTaskPositionArchive = async (
-  operationPositionId: number
-): Promise<void> => {
-  // Интервалы дают очереди время на обычный запуск и одну повторную попытку.
-  const retryDelaysMs = [100, 200, 400, 800, 1600, 3200, 5000, 5000];
-
-  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
-    // Существующий семейный GET возвращает только неархивные позиции.
-    const productionTaskFamily =
-      await productionTaskStore.fetchProductionTaskById(props.id);
-    const familyTasks = productionTaskFamily
-      ? [productionTaskFamily, ...(productionTaskFamily.children || [])]
-      : [];
-    const isPositionActive = familyTasks.some(task =>
-      task.production_operation_pos.some(
-        operation => operation.id === operationPositionId
-      )
-    );
-
-    // Исчезновение позиции означает, что транзакция очереди с перерасчетами завершена.
-    if (!isPositionActive) return;
-
-    // После последней проверки дополнительное ожидание уже не требуется.
-    const retryDelayMs = retryDelaysMs[attempt];
-    if (retryDelayMs === undefined) return;
-
-    // Короткая пауза не блокирует интерфейс и дает worker время завершить транзакцию.
-    await new Promise<void>(resolve => {
-      window.setTimeout(resolve, retryDelayMs);
-    });
-  }
-};
-
-/**
  * Ожидает, пока фоновая очередь сохранит изменённые количество и порядок позиций.
  * @param operationPositionIds Идентификаторы отправленных на обновление позиций.
  */
@@ -871,11 +837,9 @@ const deletePosition = async (): Promise<void> => {
     return;
 
   const deletedOperationId = state.selectedDeleteOperation.id;
-  const isRootLastPosition =
-    state.selectedDeleteTask.id === state.task.id &&
-    state.task.workingPosition.length === 1;
+  const isLastPosition = state.selectedDeleteTask.workingPosition.length === 1;
 
-  // Отправляем запрос на удаление позиции
+  // Ответ приходит только после атомарного архивирования и возврата остатка родителю.
   await productionTaskStore.deleteProductionTaskPositions(deletedOperationId);
 
   // Закрываем подтверждение и очищаем выбранные ссылочные данные.
@@ -884,15 +848,13 @@ const deletePosition = async (): Promise<void> => {
   state.selectedDeletePosition = null;
   state.selectedDeleteTask = null;
 
-  // Ждем commit очереди: вместе с ban она пересчитывает start_time связанных строк.
-  await waitForProductionTaskPositionArchive(deletedOperationId);
-
-  // Повторный GET собирает модалку из уже зафиксированных серверных данных.
-  await init();
-
-  if (isRootLastPosition) {
-    // Сохраняем прежнее поведение удаления последней позиции.
+  if (isLastPosition) {
+    // Пустое ПЗ уже архивировано сервером, поэтому закрываем его модалку.
     emit('unmont-delete-last-position');
+    emit('unmount-close');
+  } else {
+    // Для непустого ПЗ одного GET достаточно, так как серверная транзакция завершена.
+    await init();
   }
 
   // Родительские таблицы перечитывают агрегаты одним пакетным обновлением.
@@ -997,27 +959,25 @@ const setTypeOperation = (): void => {
     : [];
 };
 
-/**
- * Формирует массив заказов покупателей
- */
-const setOrders = async (): Promise<void> => {
+/** Формирует по одной строке заказа для каждой сущности со связанным shipment. */
+const setOrders = (): void => {
   if (!state.task) return;
 
-  const shipmentIds = Array.isArray(state.task.details_filters.byOrder.orderId)
-    ? state.task.details_filters.byOrder.orderId
-    : [state.task.details_filters.byOrder.orderId];
+  // Повторы shipment сохраняются: в макете строка относится к сущности ПЗ.
+  state.orders = state.task.workingPosition.flatMap(position => {
+    const shipment = position.shipment;
+    const shipmentId = shipment?.id || position.shipment_id;
 
-  const shipments = await shipmentsStore.fetchAttributes({
-    shipmentIds,
-    attributes: ['id', 'number_order', 'date_shipments']
+    return shipment && shipmentId
+      ? [
+          {
+            id: shipmentId,
+            name: shipment.number_order,
+            dateShipment: getLocalDate(shipment.date_shipments, '-')
+          }
+        ]
+      : [];
   });
-
-  if (!shipments) return;
-  state.orders = shipments.map(shipment => ({
-    id: shipment.id,
-    name: shipment.number_order,
-    dateShipment: getLocalDate(shipment.date_shipments, '-')
-  }));
 };
 
 /**
@@ -1061,16 +1021,13 @@ const setCurrentTaskData = (): void => {
       item.id,
       item.myQuantity
     ),
-    transferableQuantity: Math.max(
-      0,
-      Number(item.myQuantity || 0) - Number(item.completedQuantity || 0)
-    ),
+    transferableQuantity: Math.max(0, Number(item.myQuantity || 0) - 1),
     children: []
   }));
 };
 
 /**
- * Формирует позиции родительского ПЗ для штатного мастера создания.
+ * Формирует позиции исходного ПЗ для штатного мастера создания.
  * @param selectedEntityId Сущность, из меню которой запущено разделение.
  * @returns Доступные остатки с исходными назначениями операций.
  */
@@ -1087,17 +1044,7 @@ const buildDecompositionPositions = (
   return [...state.task.production_operation_pos]
     .sort((left, right) => left.idx - right.idx)
     .map(operationPos => {
-      // Выполненное количество определяется наиболее продвинутой операцией.
-      const completedQuantity = Math.max(
-        0,
-        ...(operationPos.operation_positions || []).map(operation =>
-          Number(operation.count_created || 0)
-        )
-      );
-      const maxQuantity = Math.max(
-        0,
-        Number(operationPos.quantity || 0) - completedQuantity
-      );
+      const maxQuantity = Math.max(0, Number(operationPos.quantity || 0) - 1);
       const entityId = Number(operationPos[`${operationPos.type}_id`]);
       const workingPosition = workingPositionById.get(entityId);
       const entity =
@@ -1168,20 +1115,15 @@ const handleOpenSplit = (entityId: number): boolean => {
   // Без загруженного ПЗ проверять доступный остаток нельзя.
   if (!state.task) return false;
 
-  if (state.task.parent_production_task_id) {
-    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
-    return false;
-  }
-
   if (getHasUnsavedChanges()) {
-    showMessage('', 'Сначала сохраните изменения родительского ПЗ', 'w');
+    showMessage('', 'Сначала сохраните изменения ПЗ', 'w');
     return false;
   }
 
   state.decompositionPositions = buildDecompositionPositions(entityId);
 
   if (!state.decompositionPositions.some(position => position.isSelected)) {
-    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
+    showMessage('', 'Нет доступного количества для разделения', 'w');
     state.decompositionPositions = [];
     return false;
   }
@@ -1269,12 +1211,85 @@ const handleFamilyDelete = (
 };
 
 /**
- * Формиурет массив пользователей, связанных с производственной задачей
+ * Группирует типы операций открытого ПЗ по ответственным сотрудникам.
+ * @returns Уникальные операции каждого сотрудника для ссылок в таблице.
  */
+const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
+  const operationsByUser = new Map<number, Map<number, ITaskByUserOperation>>();
+
+  if (!state.task) return new Map();
+
+  // Сопоставляем назначения только с сущностями открытого ПЗ.
+  for (const position of state.task.production_operation_pos) {
+    const item = state.task.workingPosition.find(
+      item => item.id === (position.metall_id || position.ass_id)
+    );
+    const entity = item?.product || item?.detal || item?.cbed;
+    const operations = entity?.techProcesses?.operations || [];
+    const countedUserOperations = new Set<string>();
+
+    for (const assignment of position.operation_positions || []) {
+      if (!assignment.user_id) continue;
+
+      const operation = operations.find(
+        operation => operation.id === assignment.operation_id
+      );
+      const operationId = Number(operation?.name);
+
+      if (!operation || !operationId) continue;
+
+      const userOperations =
+        operationsByUser.get(assignment.user_id) ||
+        new Map<number, ITaskByUserOperation>();
+      const userOperation = userOperations.get(operationId) || {
+        id: operationId,
+        name: String(operation.full_name || operation.name),
+        positionLength: 0,
+        requiredTime: 0
+      };
+      const positionKey = `${assignment.user_id}:${operationId}`;
+
+      // Одна сущность учитывается в количестве типа операции только один раз.
+      if (!countedUserOperations.has(positionKey)) {
+        userOperation.positionLength++;
+        countedUserOperations.add(positionKey);
+      }
+
+      // Время строки содержит сумму назначений этого типа операции.
+      userOperation.requiredTime += worksHors(
+        operation,
+        Number(position.quantity)
+      );
+      userOperations.set(operationId, userOperation);
+      operationsByUser.set(assignment.user_id, userOperations);
+    }
+  }
+
+  return new Map(
+    Array.from(operationsByUser, ([userId, userOperations]) => [
+      userId,
+      Array.from(userOperations.values()).sort((left, right) =>
+        left.name.localeCompare(right.name)
+      )
+    ])
+  );
+};
+
+/** Формирует строки сотрудников и добавляет их ответственные операции. */
 const setUsers = (): void => {
-  state.users = state.task
-    ? getProductionTaskCardUsers(state.task, users.value)
-    : [];
+  if (!state.task) {
+    state.users = [];
+    return;
+  }
+
+  const operationsByUser = getUserOperations();
+
+  state.users = getProductionTaskCardUsers(state.task, users.value).map(
+    user => ({
+      ...user,
+      operations: operationsByUser.get(user.id) || []
+    })
+  );
 };
 
 /**
@@ -1472,7 +1487,7 @@ const init = async (): Promise<void> => {
   setInitialOperationEntityOrder();
   setUsers();
   setTypeOperation();
-  await setOrders();
+  setOrders();
 
   if (
     !state.isInitialSplitOpened &&
@@ -1559,6 +1574,18 @@ onUnmounted(() => {
   gap: 20px;
 }
 
+.modal-one-product-task__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.modal-one-product-task__title-icon {
+  flex: 0 0 auto;
+  color: var(--text-brand);
+}
+
 .modal-one-product-task__label {
   display: flex;
   align-items: center;
@@ -1589,12 +1616,14 @@ onUnmounted(() => {
   gap: 15px;
 }
 .modal-one-product-task__block_description {
+  width: 400px;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 0 0 400px;
 }
 .modal-one-product-task__block_customer {
+  width: 500px;
   min-width: 0;
-  flex: 1 1 0;
+  flex: 0 0 500px;
 }
 
 .modal-one-product-task__block-title {
@@ -1608,11 +1637,14 @@ onUnmounted(() => {
 }
 
 .modal-one-product-task__accordion_operations {
-  flex: 1 1 52.7%;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 .modal-one-product-task__accordion_workers {
-  flex: 1 1 42%;
+  width: 820px;
+  min-width: 0;
+  flex: 0 0 820px;
 }
 
 .modal-one-product-task__cards {

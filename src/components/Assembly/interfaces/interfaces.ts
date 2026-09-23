@@ -31,6 +31,7 @@ export interface IComplectationTableProps extends IDataTestidProp {
 }
 
 export interface IOperationPathHeaderOperation extends ModelOperation {
+  operationPositionId?: number | null;
   equipmentId?: number | null;
   equipmentName?: string | null;
   userId?: number | null;
@@ -38,6 +39,13 @@ export interface IOperationPathHeaderOperation extends ModelOperation {
   equipment?: { id: number; name: string } | null;
   user?: { id: number; login: string } | null;
 }
+
+export interface ILegacyOperationEquipment {
+  id: number;
+  name: string;
+}
+
+export interface IInformationEmit extends ITableRefreshEmit {}
 
 export interface IComplectationTableItem
   extends IAttentionState,

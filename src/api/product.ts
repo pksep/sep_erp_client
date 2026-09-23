@@ -140,6 +140,24 @@ const useProduct = () => {
     return res;
   };
 
+  /**
+   * Восстанавливает изделие из архива.
+   * @param id идентификатор изделия
+   */
+  const fetchUnarchiveProduct = async (id: number): Promise<ModelProduct> => {
+    // Сервер снимает архивный признак у выбранного изделия.
+    const res = await serverApi.put(
+      `/product/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленное изделие вызывающему слою.
+    return res;
+  };
+
   const fetchAllProductOperation = async (
     dto: ProductPaginationDtoZodType
   ): Promise<ModelProduct[]> => {
@@ -214,6 +232,7 @@ const useProduct = () => {
     fetchShipmentsAndOrders,
     updateProduct,
     deleteProduct,
+    fetchUnarchiveProduct,
     fetchAllProductOperation,
     fetchAllChildrensListProduct,
     fetchAllProductPagination,
