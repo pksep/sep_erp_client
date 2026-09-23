@@ -635,7 +635,7 @@ const save = async (): Promise<void> => {
       parametr => ({
         ez: parametr.ez,
         name: parametr.name,
-        znach: parametr.znach
+        znach: +parametr.znach
       })
     );
     state.formData.append('parametrs', JSON.stringify(correctedParamters));
