@@ -44,6 +44,7 @@
       <YSwitch
         v-if="!isDecomposition"
         class="create-production-task__switch"
+        :default-value="selectedSwitchLabel"
         :disabled="isDisabledTableControls"
         :items="types"
         @change="handleSwitch"
@@ -114,6 +115,7 @@ const {
   unmountRefreshFilter,
   handleSearch,
   handleSwitch,
+  selectedSwitchLabel,
   types
 } = useCreateProductionTaskFunctions({
   state: state.value,

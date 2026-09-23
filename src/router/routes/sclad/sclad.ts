@@ -75,7 +75,11 @@ const scaldChildren: RouteRecordRaw[] = [
     meta: {
       title: 'Комплектация металлообработки',
       permission: PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
-    }
+    },
+    props: route => ({
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType
+    })
   },
 
   {

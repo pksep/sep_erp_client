@@ -74,7 +74,20 @@ export const useCreateProductionTaskFunctions = (
   }
 
   // Инициализация функционала switch
-  const { types, handleSwitch: switchAction } = useSwitch(switchItem);
+  const {
+    types,
+    handleSwitch: switchAction,
+    getLabelByValue
+  } = useSwitch(switchItem);
+
+  /**
+   * Возвращает подпись активного фильтра дефицитов для YSwitch.
+   * @returns Label текущего фильтра дефицитов.
+   */
+  const selectedSwitchLabel = computed((): string => {
+    // YSwitch ожидает отображаемую подпись, а не enum-значение.
+    return getLabelByValue(state.deficitFilter);
+  });
 
   const productionTaskStore = useProductionTaskStore();
 
@@ -179,6 +192,10 @@ export const useCreateProductionTaskFunctions = (
       sortReadiness:
         filters.sortReadiness && filters.sortReadiness !== SortReadinesEnum.any
           ? filters.sortReadiness
+          : undefined,
+      deficitFilter:
+        state.deficitFilter !== ProductionTaskDeficitFilterEnum.all
+          ? state.deficitFilter
           : undefined,
       shouldReadinessToComplectation: setQueryBoolean(
         Boolean(filters.shouldReadinessToComplectation)
@@ -544,7 +561,12 @@ export const useCreateProductionTaskFunctions = (
     item: ISwitchEmitItem<ProductionTaskDeficitFilterEnum>
   ): Promise<void> => {
     const value = switchAction(item);
+
+    if (!value) return;
+
     state.deficitFilter = value;
+
+    if (!state.filterObject) return;
 
     await unmountRefreshFilter(state.filterObject);
   };
@@ -562,6 +584,7 @@ export const useCreateProductionTaskFunctions = (
     updateOperationList,
     clearAllState,
     handleSwitch,
+    selectedSwitchLabel,
     arrayByWorkType,
     types
   };

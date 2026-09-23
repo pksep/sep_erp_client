@@ -40,6 +40,7 @@ const productionTaskChildren: RouteRecordRaw[] = [
       rangeStart: route.query.rangeStart,
       rangeEnd: route.query.rangeEnd,
       sortReadiness: route.query.sortReadiness,
+      deficitFilter: route.query.deficitFilter,
       shouldReadinessToComplectation: route.query.shouldReadinessToComplectation
     })
   },

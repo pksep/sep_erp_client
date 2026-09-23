@@ -64,6 +64,7 @@ export interface ICreateProductionTask extends IDataTestidProp {
   rangeStart?: CreateProductionTaskQueryValue;
   rangeEnd?: CreateProductionTaskQueryValue;
   sortReadiness?: CreateProductionTaskQueryValue;
+  deficitFilter?: CreateProductionTaskQueryValue;
   shouldReadinessToComplectation?: CreateProductionTaskQueryValue;
   productionTaskId?: number;
   excludeIds?: number[];

@@ -16,6 +16,7 @@ const assembleChildren: RouteRecordRaw[] = [
       ordersIds: route.query.ordersIds,
       orderType: route.query.orderType,
       sortType: route.query.sortType,
+      sortReadiness: route.query.sortReadiness,
       userId: route.query.userId
     })
   },

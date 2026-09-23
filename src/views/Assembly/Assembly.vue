@@ -1192,6 +1192,7 @@ import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import useUsers from '@/api/users';
+import { getQueryString } from '@/extensions/filters/query-filter-utils';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1256,6 +1257,7 @@ const props = withDefaults(
     ordersIds?: string[] | string;
     orderType?: OrderTypeEnum;
     sortType?: AssembleIzdEnum;
+    sortReadiness?: SortReadinesEnum;
     userId?: string;
   }>(),
   {
@@ -1272,6 +1274,22 @@ const initialOrdersIds = props.ordersIds
   : undefined;
 
 const initialParentIds = parseInitialParentIds(props.parentIds || '');
+
+/**
+ * Возвращает начальный фильтр готовности к сборке из query-параметра.
+ * @returns Валидное значение фильтра готовности или дефолт "Все".
+ */
+const getInitialSortReadiness = (): SortReadinesEnum => {
+  // Нормализуем query к одиночной строке перед сравнением с enum.
+  const sortReadiness = getQueryString(props.sortReadiness);
+
+  // Разрешаем только значения, которые есть в вариантах фильтра.
+  if (sortReadiness === SortReadinesEnum.yes) return SortReadinesEnum.yes;
+  if (sortReadiness === SortReadinesEnum.no) return SortReadinesEnum.no;
+
+  // Пустой или неизвестный query сохраняет прежний дефолт страницы.
+  return SortReadinesEnum.any;
+};
 
 const state = reactive({
   description: '',
@@ -1314,7 +1332,7 @@ const state = reactive({
     props.orderType === OrderTypeEnum.buyer ? initialOrdersIds : null,
   stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
 
-  sortReadiness: SortReadinesEnum.any,
+  sortReadiness: getInitialSortReadiness(),
   sortReadinesTypes: [
     {
       label: 'Нет',
@@ -1927,6 +1945,10 @@ const setPath = (): void => {
       : undefined,
     orderType: ordersIds?.length ? state.filteringType : undefined,
     sortType: state.sortTypeValue,
+    sortReadiness:
+      state.sortReadiness && state.sortReadiness !== SortReadinesEnum.any
+        ? state.sortReadiness
+        : undefined,
     userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
   });
 };
