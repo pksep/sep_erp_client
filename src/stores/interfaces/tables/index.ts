@@ -5,3 +5,6 @@ export interface ITableConfigItem {
   isShow: boolean | undefined;
   position?: number;
 }
+
+/** Проверяет, можно ли применить полученный результат пагинации. */
+export type PaginationApplyGuard = () => boolean;

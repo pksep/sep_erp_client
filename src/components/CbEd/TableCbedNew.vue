@@ -276,6 +276,10 @@ const filterNoOperationCbedByParent = (items: any[]): any[] => {
   });
 };
 
+/**
+ * Загружает актуальную страницу СБ и независимо обновляет счётчик без операций.
+ * @param deleteOlds Нужно ли заменить ранее загруженные строки.
+ */
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
@@ -304,25 +308,28 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     idsToIgnore: props.idsToIgnore || [],
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
-  try {
-    const withOperationsCbedCount =
-      await cbedStore.getCbEdOperations(parametrs);
+  // Вспомогательный счётчик не должен задерживать основной поиск.
+  void cbedStore
+    .getCbEdOperations(parametrs)
+    .then(withOperationsCbedCount => {
+      // Применяем счётчик только для последнего набора параметров.
+      if (fetchId !== currentFetchId.value) return;
 
-    if (fetchId !== currentFetchId.value) return;
+      state.withOperationsCbedCount = filterNoOperationCbedByParent(
+        withOperationsCbedCount
+      );
+    })
+    .catch((error: unknown) => {
+      // Ошибка устаревшего счётчика не относится к текущему поиску.
+      if (fetchId !== currentFetchId.value || isAbortError(error)) return;
 
-    state.withOperationsCbedCount = filterNoOperationCbedByParent(
-      withOperationsCbedCount
-    );
-  } catch (error) {
-    if (isClientError(error)) {
-      console.error('Ошибка при получении данных на клиенте', error);
-      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
-    }
-    throw error;
-  }
+      if (isClientError(error)) {
+        console.error('Ошибка при получении данных на клиенте', error);
+        showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+      }
+    });
 
-  if (fetchId !== currentFetchId.value) return;
-
+  // Основная страница отправляется сразу при каждом поиске.
   await cbedStore.fetchAllCbedPagination(
     parametrs,
     deleteOlds,
