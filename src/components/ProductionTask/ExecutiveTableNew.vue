@@ -496,14 +496,10 @@ const decompositionModal = reactive({
   isOpen: false
 });
 
-/** Открывает штатный мастер, который проверяет остаток и родительское ПЗ. */
+/** Открывает штатный мастер, который проверяет остаток исходного ПЗ. */
 const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
   // Сохраняем ограничения и при программном открытии мастера.
-  if (
-    position.parentProductionTaskId !== null ||
-    position.transferableQuantity <= 0
-  )
-    return;
+  if (position.transferableQuantity <= 0) return;
 
   // Мастеру нужен id ass/metall, а не id операции или изделия справочника.
   const entityId = getOperationEntityId(position);
@@ -1092,11 +1088,9 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
     ProductionTaskExecuterCell,
     {
       splitDisabledReason:
-        data.position.parentProductionTaskId !== null
-          ? 'Разделённое ПЗ нельзя разделить повторно'
-          : data.position.transferableQuantity <= 0
-            ? 'Нельзя разделить сущность с отметками'
-            : '',
+        data.position.transferableQuantity <= 0
+          ? 'Нет доступного количества для разделения'
+          : '',
       /** Передаёт выбранную строку существующему мастеру разделения. */
       onSplit: () => {
         // Проверки выполняются мастером по актуальным данным полного ПЗ.

@@ -6,11 +6,22 @@
     @error-handler="unmountRefresh"
   >
     <template #colspan>
-      <col style="width: 28px" />
-      <col style="width: 190px" />
-      <col style="width: 225px" />
-      <col style="width: 180px" />
-      <col style="width: 149px" />
+      <template v-if="props.showOperations">
+        <col style="width: 28px" />
+        <col style="width: 120px" />
+        <col style="width: 180px" />
+        <col style="width: 205px" />
+        <col style="width: 105px" />
+        <col style="width: 150px" />
+      </template>
+
+      <template v-else>
+        <col style="width: 28px" />
+        <col style="width: 190px" />
+        <col style="width: 225px" />
+        <col style="width: 180px" />
+        <col style="width: 149px" />
+      </template>
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskByUsersTable-Headr-TableRow">
@@ -40,6 +51,14 @@
         </YTableTh>
 
         <YTableTh
+          v-if="props.showOperations"
+          data-testid="TaskByUsersTable-TableHeader-Operations"
+          data-tour-id="ModalProductionTask-Executors-thOperations"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
           data-testid="TaskByUsersTable-TableHeader-PositionLength"
           data-tour-id="ProductionTask-Executors-thCount"
           :class="{
@@ -53,6 +72,7 @@
           data-testid="TaskByUsersTable-TableHeader-RequiredTime"
           data-tour-id="ProductionTask-Executors-thTime"
           :class="{
+            'task-by-users-table__time-header': props.showOperations,
             'selected-th': props.selectedExcelColumns?.has('users.time')
           }"
         >
@@ -64,60 +84,161 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="task-by-users-table__row">
-          <YTableTd v-for="i in 5" :key="i" class="task-by-users-table__td">
+          <YTableTd
+            v-for="i in props.showOperations ? 6 : 5"
+            :key="i"
+            class="task-by-users-table__td"
+          >
             <YSkeleton class="task-by-users-table__skeleton" />
           </YTableTd>
         </YTableRow>
       </template>
 
       <template v-else>
-        <YTableRow
-          v-for="(user, inx) of props.userPositions"
-          :key="inx"
-          :data-testid="`TaskByUsersTable-Row${user.id}`"
-        >
-          <YTableTd
-            data-testid="TaskByUsersTable-Popover"
-            @click.stop="toggleShipmentPopover(user.id, $event)"
+        <template v-for="group of operationRows" :key="group.user.id">
+          <template v-if="props.showOperations">
+            <YTableRow
+              v-for="(operation, operationIndex) of group.operations"
+              :key="`${group.user.id}-${operation?.id || 'empty'}`"
+              :data-testid="
+                operationIndex === 0
+                  ? `TaskByUsersTable-Row${group.user.id}`
+                  : `TaskByUsersTable-OperationRow${group.user.id}-${operation?.id}`
+              "
+            >
+              <YTableTd
+                v-if="operationIndex === 0"
+                data-testid="TaskByUsersTable-Popover"
+                :rowspan="group.operations.length"
+                @click.stop="toggleShipmentPopover(group.user.id, $event)"
+              >
+                <div class="center_block">
+                  <YPopover
+                    tooltip="Смотреть пз"
+                    :data-testid="`${props.dataTestid}-TableRow${group.user.id}-Popover-wrapper-Popover`"
+                    :is-show="stateShipmentPopover.popoverOpen[group.user.id]"
+                    :options="[
+                      {
+                        value: 'Смотреть ПЗ',
+                        function: () => {
+                          handleOpenTask(props.productionTaskId, group.user.id);
+                        }
+                      }
+                    ]"
+                    @click.stop="toggleShipmentPopover(group.user.id, $event)"
+                    @close="closeShipmentPopover(group.user.id)"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                v-if="operationIndex === 0"
+                data-testid="TaskByUsersTable-TableNumber"
+                :rowspan="group.operations.length"
+              >
+                {{ group.user.tabel }}
+              </YTableTd>
+
+              <YTableTd
+                v-if="operationIndex === 0"
+                data-testid="TaskByUsersTable-UserName"
+                :rowspan="group.operations.length"
+              >
+                <button
+                  class="task-by-users-table__link link"
+                  type="button"
+                  @click="handleOpenTask(props.productionTaskId, group.user.id)"
+                >
+                  {{ group.user.login }}
+                </button>
+              </YTableTd>
+
+              <YTableTd
+                class="task-by-users-table__operations"
+                data-testid="TaskByUsersTable-Operations"
+              >
+                <button
+                  v-if="operation"
+                  class="task-by-users-table__link link"
+                  type="button"
+                  @click="handleOpenOperation(operation.id)"
+                >
+                  {{ operation.name }}
+                </button>
+
+                <span v-else>-</span>
+              </YTableTd>
+
+              <YTableTd
+                class="center"
+                data-testid="TaskByUsersTable-PositionLength"
+              >
+                {{ operation?.positionLength ?? group.user.positionLength }}
+              </YTableTd>
+
+              <YTableTd
+                class="center"
+                data-testid="TaskByUsersTable-RequiredTime"
+              >
+                {{
+                  getTimeFromMinute(
+                    operation?.requiredTime ?? group.user.requiredTime
+                  )
+                }}
+              </YTableTd>
+            </YTableRow>
+          </template>
+
+          <YTableRow
+            v-else
+            :data-testid="`TaskByUsersTable-Row${group.user.id}`"
           >
-            <div class="center_block">
-              <YPopover
-                tooltip="Смотреть пз"
-                :data-testid="`${props.dataTestid}-TableRow${user.id}-Popover-wrapper-Popover`"
-                :is-show="stateShipmentPopover.popoverOpen[user.id]"
-                :options="[
-                  {
-                    value: 'Смотреть ПЗ',
-                    function: () => {
-                      handleOpenTask(props.productionTaskId, user.id);
+            <YTableTd
+              data-testid="TaskByUsersTable-Popover"
+              @click.stop="toggleShipmentPopover(group.user.id, $event)"
+            >
+              <div class="center_block">
+                <YPopover
+                  tooltip="Смотреть пз"
+                  :data-testid="`${props.dataTestid}-TableRow${group.user.id}-Popover-wrapper-Popover`"
+                  :is-show="stateShipmentPopover.popoverOpen[group.user.id]"
+                  :options="[
+                    {
+                      value: 'Смотреть ПЗ',
+                      function: () => {
+                        handleOpenTask(props.productionTaskId, group.user.id);
+                      }
                     }
-                  }
-                ]"
-                @click.stop="toggleShipmentPopover(user.id, $event)"
-                @close="closeShipmentPopover(user.id)"
-              />
-            </div>
-          </YTableTd>
+                  ]"
+                  @click.stop="toggleShipmentPopover(group.user.id, $event)"
+                  @close="closeShipmentPopover(group.user.id)"
+                />
+              </div>
+            </YTableTd>
 
-          <YTableTd data-testid="TaskByUsersTable-TableNumber">
-            {{ user.tabel }}
-          </YTableTd>
+            <YTableTd data-testid="TaskByUsersTable-TableNumber">
+              {{ group.user.tabel }}
+            </YTableTd>
 
-          <YTableTd class="center" data-testid="TaskByUsersTable-UserName">
-            {{ user.login }}
-          </YTableTd>
+            <YTableTd class="center" data-testid="TaskByUsersTable-UserName">
+              {{ group.user.login }}
+            </YTableTd>
 
-          <YTableTd
-            class="center"
-            data-testid="TaskByUsersTable-PositionLength"
-          >
-            {{ user.positionLength }}
-          </YTableTd>
+            <YTableTd
+              class="center"
+              data-testid="TaskByUsersTable-PositionLength"
+            >
+              {{ group.user.positionLength }}
+            </YTableTd>
 
-          <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime">
-            {{ getTimeFromMinute(user.requiredTime) }}
-          </YTableTd>
-        </YTableRow>
+            <YTableTd
+              class="center"
+              data-testid="TaskByUsersTable-RequiredTime"
+            >
+              {{ getTimeFromMinute(group.user.requiredTime) }}
+            </YTableTd>
+          </YTableRow>
+        </template>
       </template>
     </template>
   </YTable>
@@ -125,10 +246,12 @@
 
 <script setup lang="ts">
 import usePopover from '@/extensions/popover/use-popover';
-import { openInNewTab } from '@pksep/zod-shared';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+  ITaskByUserOperationGroup,
   ITaskByUsersTableEmits,
   ITaskByUsersTableProps
 } from './interfaces/task-by-users-table';
@@ -144,8 +267,21 @@ const router = useRouter();
 const props = withDefaults(defineProps<ITaskByUsersTableProps>(), {
   isErrorFetch: false,
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  showOperations: false
 });
+
+/**
+ * Подготавливает по одной строке на операцию и сохраняет строку-заглушку для
+ * сотрудника, если его назначение не удалось сопоставить с техпроцессом.
+ */
+const operationRows = computed<ITaskByUserOperationGroup[]>(
+  (): ITaskByUserOperationGroup[] =>
+    props.userPositions.map(user => ({
+      user,
+      operations: user.operations?.length ? user.operations : [null]
+    }))
+);
 
 const emits = defineEmits<ITaskByUsersTableEmits>();
 
@@ -173,6 +309,28 @@ const handleOpenTask = (
   });
   openInNewTab(route.fullPath);
 };
+
+/**
+ * Открывает ПЗ по выбранному типу операции в новой вкладке.
+ * @param operationId Идентификатор типа операции из технологического процесса.
+ */
+const handleOpenOperation = (operationId: number): void => {
+  if (!props.productionOperationType) return;
+
+  const route = router.resolve({
+    name:
+      props.productionOperationType === StockOrderType.metall
+        ? 'task-by-toperation-metalloworking'
+        : 'production-task-by-toperation',
+    query: {
+      productionTaskIds: props.productionTaskId,
+      tOperationId: operationId,
+      productionOperationType: props.productionOperationType
+    }
+  });
+
+  openInNewTab(route.fullPath);
+};
 </script>
 
 <style scoped>
@@ -191,5 +349,32 @@ const handleOpenTask = (
 
 .task-by-users-table td {
   height: 40px;
+}
+
+.task-by-users-table td[rowspan] {
+  vertical-align: middle;
+}
+
+.task-by-users-table__time-header {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+
+.task-by-users-table__operations {
+  text-align: left;
+}
+
+.task-by-users-table__link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.task-by-users-table__link + .task-by-users-table__link {
+  margin-top: 4px;
 }
 </style>
