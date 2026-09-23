@@ -9,7 +9,8 @@ export const baseEquipmentAddTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="BaseEquipmentAdd-Main"]' },
     content: {
       title: 'Создание оборудования',
-      description: 'Основные элементы страницы «Создание оборудования».'
+      description:
+        'Страница для заполнения основных данных оборудования, выбора типа и подтипа, параметров, поставщиков, связанного инструмента, описания и файлов.'
     }
   },
   {
@@ -17,8 +18,8 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="CreatorEquipment-Field-VvediteNaimenovanie-1"]'
     },
     content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
+      title: 'Наименование',
+      description: 'Наименование оборудования.'
     }
   },
   {
@@ -27,14 +28,74 @@ export const baseEquipmentAddTour: TourStep[] = [
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description:
+        'История станет доступна после создания оборудования и покажет изменения его данных.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"]'
+    },
+    content: {
+      title: 'Выделить в поиске',
+      description:
+        'Признак, который визуально выделяет оборудование в списках и поисковых результатах.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Type-Column-Naimenovanie-1"]'
+    },
+    content: {
+      title: 'Тип оборудования',
+      description:
+        'Выберите тип, к которому относится создаваемое оборудование. После выбора список подтипов будет отфильтрован.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreatorEquipment-Type-Filter-PoiskPoNaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск типа',
+      description: 'Найдите тип оборудования по его наименованию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Subtype-Column-Naimenovanie-1"]'
+    },
+    content: {
+      title: 'Подтип оборудования',
+      description:
+        'Выберите подтип оборудования. Без выбранного подтипа сохранить запись нельзя.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreatorEquipment-Subtype-Filter-PoiskPoNaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск подтипа',
+      description: 'Найдите подходящий подтип по его наименованию.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="CreatorEquipment-Button-Izmenit-2"]' },
     content: {
-      title: 'Изменить',
-      description: 'Выполняет действие «Изменить».'
+      title: 'Изменить тип и подтип',
+      description:
+        'Дает возможность изменить выбранный тип и подтип для оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorEquipment-Parameters"]' },
+    content: {
+      title: 'Параметры',
+      description:
+        'Блок для выбора ответственного, типов операций, срока поставки и инвентарного номера.'
     }
   },
   {
@@ -42,8 +103,9 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="CreatorEquipment-Filter-Otvetstvennyi-1"]'
     },
     content: {
-      title: 'Ответственный:',
-      description: 'Фильтрация данных по значению «Ответственный:».'
+      title: 'Ответственный',
+      description:
+        'Выберите сотрудника, ответственного за оборудование, или оставьте значение «Не выбран».'
     }
   },
   {
@@ -51,129 +113,27 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="CreatorEquipment-Filter-TipOperacii-2"]'
     },
     content: {
-      title: 'Тип операции:',
-      description: 'Фильтрация данных по значению «Тип операции:».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="CreatorEquipment-Field-VvediteOpisaniePrimechanie-2"]'
-    },
-    content: {
-      title: 'Введите описание / примечание',
-      description: 'Поле «Введите описание / примечание».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"]'
-    },
-    content: {
-      title: 'Отменить',
-      description: 'Закрытие без сохранения изменений.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"]'
-    },
-    content: {
-      title: 'Сохранить',
-      description: 'Сохранение внесённых изменений.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"]'
-    },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"]'
-    },
-    content: {
-      title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ButtonSaveAndCancel-Button-DobavitNovoeIzdelieKZakazu-5"]'
-    },
-    content: {
-      title: 'Добавить новое изделие к заказу',
-      description: 'Выполняет действие «Добавить новое изделие к заказу».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"]'
-    },
-    content: {
-      title: 'Архив',
-      description: 'Перемещение завершенных заданий в архив.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"]'
-    },
-    content: {
-      title: 'Создать копированием',
+      title: 'Типы операций',
       description:
-        'Создание новой позиции на основе выбранной с копированием параметров.'
+        'Укажите типы производственных операций, для которых может использоваться оборудование.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
+      element: '[data-tour-id="CreatorEquipment-Field-SrokPostavki-3"]'
     },
     content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      title: 'Срок поставки',
+      description: 'Укажите срок поставки оборудования в днях.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
+    attachTo: {
+      element: '[data-tour-id="CreatorEquipment-Field-InventarnyiNomer-4"]'
+    },
     content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
+      title: 'Инвентарный номер',
+      description: 'Укажите внутренний инвентарный номер оборудования.'
     }
   },
   {
@@ -181,8 +141,8 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="AttachProvidersComponent-Column-Inn-1"]'
     },
     content: {
-      title: 'ИНН',
-      description: 'Идентификационный номер налогоплательщика.'
+      title: 'ИНН поставщика',
+      description: 'В столбце отображается ИНН каждого привязанного поставщика.'
     }
   },
   {
@@ -190,8 +150,9 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="AttachProvidersComponent-Column-Naimenovanie-2"]'
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Наименование поставщика',
+      description:
+        'В столбце отображается наименование каждого привязанного поставщика.'
     }
   },
   {
@@ -199,9 +160,9 @@ export const baseEquipmentAddTour: TourStep[] = [
       element: '[data-tour-id="AttachProvidersComponent-Column-Stolbec3-3"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Удаление поставщика',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В этом столбце можно удалить поставщика из списка привязанных к оборудованию.'
     }
   },
   {
@@ -210,8 +171,9 @@ export const baseEquipmentAddTour: TourStep[] = [
         '[data-tour-id="AttachProvidersComponent-Button-DobavitIzBazy-1"]'
     },
     content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      title: 'Добавить поставщика',
+      description:
+        'Откройте базу поставщиков и выберите компании, которые поставляют оборудование.'
     }
   },
   {
@@ -220,8 +182,9 @@ export const baseEquipmentAddTour: TourStep[] = [
         '[data-tour-id="AttachInstrumentComponent-Column-Naimenovanie-1"]'
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
+      title: 'Привязанный инструмент или оснастка',
+      description:
+        'В таблице отображаются инструменты и оснастка, связанные с оборудованием.'
     }
   },
   {
@@ -230,8 +193,99 @@ export const baseEquipmentAddTour: TourStep[] = [
         '[data-tour-id="AttachInstrumentComponent-Button-DobavitIzBazy-1"]'
     },
     content: {
+      title: 'Добавить инструмент или оснастку',
+      description:
+        'Откройте базу и выберите инструмент или оснастку, которые нужно связать с оборудованием.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreatorEquipment-Field-VvediteOpisaniePrimechanie-2"]'
+    },
+    content: {
+      title: 'Описание и примечание',
+      description: 'Описание оборудования или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorEquipment-Media"]' },
+    content: {
+      title: 'Медиа файлы',
+      description:
+        'Изображения, документы и другие вложения, связанные с сущностью.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
+    content: {
+      title: 'Номер файла',
+      description: 'Порядковый номер файла в списке вложений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
+    content: {
+      title: 'Файлы',
+      description: 'Наименования файлов, прикреплённых к оборудованию.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
+    content: {
+      title: 'Выбор файлов',
+      description:
+        'Отметьте все файлы или отдельные вложения для печати либо удаления.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
+    content: {
+      title: 'Печать файлов',
+      description: 'Отправьте выбранные изображения или PDF-файлы на печать.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
+    content: {
+      title: 'В архив',
+      description: 'Исключите выбранные вложения из создаваемой записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AttachFileComponent-DragAndDrop"]' },
+    content: {
+      title: 'Загрузка файлов',
+      description: 'Добавляет файл с компьютера к сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
+    },
+    content: {
       title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      description: 'Открывает базу файлов для привязки документов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"]'
+    },
+    content: {
+      title: 'Отменить',
+      description:
+        'Вернитесь к базе оборудования без сохранения введённых данных.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"]'
+    },
+    content: {
+      title: 'Сохранить',
+      description:
+        'Проверьте обязательные поля и создайте оборудование. После сохранения откроется страница его редактирования.'
     }
   }
 ];

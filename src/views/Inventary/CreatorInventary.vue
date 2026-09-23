@@ -35,6 +35,7 @@
                   id="attention"
                   v-model="state.entity.attention"
                   size="big"
+                  data-tour-id="CreatorInventary-Checkbox-VydelitVPoiske-1"
                 />
               </div>
             </div>
@@ -55,6 +56,7 @@
             <div>
               <DynamicComponentTableNew
                 class="creator-inventary__table"
+                tour-id-prefix="CreatorInventary-Type"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -63,6 +65,7 @@
               />
               <DynamicComponentTableNew
                 class="creator-inventary__table"
+                tour-id-prefix="CreatorInventary-Subtype"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -72,7 +75,10 @@
             </div>
           </section>
           <section class="editor__additional">
-            <div class="editor__parameters">
+            <div
+              class="editor__parameters"
+              data-tour-id="CreatorInventary-Parameters"
+            >
               <h3 class="editor__headings">Параметры</h3>
               <div class="editor__row">
                 <span>Ответственный:</span>
@@ -93,6 +99,7 @@
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-SrokPostavki-2"
                   :min="0"
                 />
               </div>
@@ -101,6 +108,7 @@
                 <YInputNumber
                   v-model="state.entity.mountUsed"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-SrednemesyachnoePotreblenie-3"
                   :min="0"
                 />
               </div>
@@ -109,6 +117,7 @@
                 <YInputNumber
                   v-model="state.entity.minRemaining"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-MinimalnyiOstatok-4"
                   :min="0"
                 />
               </div>
@@ -135,7 +144,7 @@
               data-tour-id="CreatorInventary-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
-          <section class="editor__media">
+          <section class="editor__media" data-tour-id="CreatorInventary-Media">
             <h3 class="editor__description-headings">Медиа файлы</h3>
             <AttachFileComponent
               v-model="state.entity.documents"

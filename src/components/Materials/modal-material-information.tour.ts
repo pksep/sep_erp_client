@@ -38,7 +38,8 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description:
+        'При клике открывается модальное окно, в котором показана история изменения этого материала.'
     }
   },
   {
@@ -129,7 +130,8 @@ export const modalMaterialInformationTour: TourStep[] = [
     },
     content: {
       title: 'Принадлежность',
-      description: 'Выполняет действие «Принадлежность».'
+      description:
+        'При клике открывается модальное окно, в котором показаны родительские позиции, к которым относится материал.'
     }
   },
   {

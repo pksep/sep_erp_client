@@ -42,6 +42,7 @@
                   id="attention"
                   v-model="state.entity.attention"
                   size="big"
+                  data-tour-id="CreatorInstrument-Checkbox-VydelitVPoiske-1"
                 />
               </div>
             </div>
@@ -62,6 +63,7 @@
             <div>
               <DynamicComponentTableNew
                 class="creator-instrument__table"
+                tour-id-prefix="CreatorInstrument-Type"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -70,6 +72,7 @@
               />
               <DynamicComponentTableNew
                 class="creator-instrument__table"
+                tour-id-prefix="CreatorInstrument-Subtype"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -79,7 +82,10 @@
             </div>
           </section>
           <section class="editor__additional">
-            <div class="editor__parameters">
+            <div
+              class="editor__parameters"
+              data-tour-id="CreatorInstrument-Parameters"
+            >
               <h3 class="editor__headings">Параметры</h3>
               <div class="editor__rows">
                 <span>Ответственный:</span>
@@ -101,6 +107,7 @@
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-SrokPostavki-2"
                   :min="0"
                 />
               </div>
@@ -109,6 +116,7 @@
                 <YInputNumber
                   v-model="state.entity.mountUsed"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-SrednemesyachnoePotreblenie-3"
                   :min="0"
                 />
               </div>
@@ -117,6 +125,7 @@
                 <YInputNumber
                   v-model="state.entity.min_remaining"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-MinimalnyiOstatok-4"
                   :min="0"
                 />
               </div>
@@ -133,21 +142,21 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       width="193"
-                      data-tour-id="CreatorInstrument-Column-Inn-1"
+                      data-tour-id="CreatorInstrument-Providers-Column-Inn-1"
                     >
                       ИНН
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th"
                       width="275"
-                      data-tour-id="CreatorInstrument-Column-Naimenovanie-2"
+                      data-tour-id="CreatorInstrument-Providers-Column-Naimenovanie-2"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th"
                       width="50"
-                      data-tour-id="CreatorInstrument-Column-Stolbec3-3"
+                      data-tour-id="CreatorInstrument-Providers-Column-Udalit-3"
                     />
                   </YHeadTableRow>
                 </template>
@@ -180,7 +189,7 @@
                   v-permission-disabled="instrumentSavePermission"
                   size="small"
                   @click="addProvider"
-                  data-tour-id="CreatorInstrument-Button-DobavitIzBazy-4"
+                  data-tour-id="CreatorInstrument-Providers-Button-DobavitIzBazy-1"
                 >
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
@@ -203,7 +212,7 @@
               data-tour-id="CreatorInstrument-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
-          <section class="editor__media">
+          <section class="editor__media" data-tour-id="CreatorInstrument-Media">
             <h3 class="editor__description-headings">Медиа файлы</h3>
             <AttachFileComponent
               v-model="state.entity.documents"

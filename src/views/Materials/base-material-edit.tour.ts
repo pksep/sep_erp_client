@@ -18,8 +18,8 @@ export const baseMaterialEditTour: TourStep[] = [
         '[data-tour-id="CreatorMaterial-Field-VyberiteNaimenovanieVNaimenovaniyaAliasy-1"]'
     },
     content: {
-      title: 'Выберите наименование в “Наименования / Алиасы”',
-      description: 'Поле «Выберите наименование в “Наименования / Алиасы”».'
+      title: 'Наименование/Алиас материала',
+      description: 'Наименование материала'
     }
   },
   {
@@ -28,7 +28,8 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'Принадлежность',
-      description: 'Выполняет действие «Принадлежность».'
+      description:
+        'При клике открывается модальное окно, в котором показаны родительские позиции, к которым относится материал.'
     }
   },
   {
@@ -37,14 +38,150 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
+      description:
+        'При клике открывается модальное окно, в котором показана история изменения этого материала.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorMaterial-Attention"]' },
+    content: {
+      title: 'Выделить в поиске',
+      description:
+        'Признак, который визуально выделяет материал в списках и поисковых результатах.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialAliasesTable-Column-Naimenovanie-1"]'
+    },
+    content: {
+      title: 'Наименование/Алиас материала',
+      description: 'Наименование материала'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialAliasesTable-Column-PoUmolchaniyu-2"]'
+    },
+    content: {
+      title: 'По умолчанию',
+      description: 'Выбор наименования/алиаса по умолчанию для материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialAliasesTable-Column-Stolbec3-3"]'
+    },
+    content: {
+      title: 'Действия',
+      description: 'Удаление наименования/алиаса материала.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"]'
+    },
+    content: {
+      title: 'Введите наименование',
+      description: 'Поле для ввода наименования/алиаса.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="MaterialAliasesTable-Button-Dobavit-1"]'
+    },
+    content: {
+      title: 'Добавить',
+      description: 'Добавление новой записи.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="CreatorMaterial-Button-Izmenit-3"]' },
     content: {
       title: 'Изменить',
-      description: 'Выполняет действие «Изменить».'
+      description:
+        'Дает возможность изменить выбранный тип и подтип для материала.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorMaterial-Type-Column-Stolbec1-1"]'
+    },
+    content: {
+      title: 'Тип',
+      description: 'Выбор типа профиля заготовки.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreatorMaterial-Type-Filter-PoiskPoNaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по названию типа профиля.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CreatorMaterial-Subtype-Column-Stolbec1-1"]'
+    },
+    content: {
+      title: 'Подтип',
+      description: 'Выбор материала заготовки.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="CreatorMaterial-Subtype-Filter-PoiskPoNaimenovaniyu-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по названию материала заготовки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CharacteristicsMaterial-Column-Naimenovanie-1"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование детали'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CharacteristicsMaterial-Column-Ei-2"]'
+    },
+    content: {
+      title: 'ЕИ',
+      description: 'Единица измерения сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="CharacteristicsMaterial-Column-Znachenie-3"]'
+    },
+    content: {
+      title: 'Значение',
+      description: 'Значение для текущей записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorMaterial-Parameters"]' },
+    content: {
+      title: 'Параметры',
+      description:
+        'Блок с единицей измерения по умолчанию и параметрами материала.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorMaterial-DefaultUnit"]' },
+    content: {
+      title: 'Единица измерения по умолчанию',
+      description: 'Единица измерения по умолчанию для материала.'
     }
   },
   {
@@ -53,14 +190,14 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование параметра.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="CreatorMaterial-Column-Ei-2"]' },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения сущности.'
+      description: 'Единица измерения параметра.'
     }
   },
   {
@@ -69,15 +206,14 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'Значение',
-      description: 'Значение для текущей записи.'
+      description: 'Значение для текущего параметра.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="CreatorMaterial-Column-Stolbec4-4"]' },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Действия',
+      description: 'Удаление параметра.'
     }
   },
   {
@@ -117,7 +253,7 @@ export const baseMaterialEditTour: TourStep[] = [
     },
     content: {
       title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
+      description: 'При клике открывается модальное окно для выбора поставщика.'
     }
   },
   {
@@ -126,8 +262,68 @@ export const baseMaterialEditTour: TourStep[] = [
         '[data-tour-id="CreatorMaterial-Field-VvediteOpisaniePrimechanie-2"]'
     },
     content: {
-      title: 'Введите описание / примечание',
-      description: 'Поле «Введите описание / примечание».'
+      title: 'Описание / Примечание',
+      description: 'Описание материала или служебное примечание к нему.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CreatorMaterial-Media"]' },
+    content: {
+      title: 'Медиа файлы',
+      description:
+        'Изображения, документы и другие вложения, связанные с сущностью.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="AttachFileComponent-DragAndDrop"]' },
+    content: {
+      title: 'Загрузка файлов',
+      description: 'Добавляет файл с компьютера к сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
+    },
+    content: {
+      title: 'Добавить из базы',
+      description: 'Открывает базу файлов для привязки документов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер в списке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
+    content: {
+      title: 'Файлы',
+      description: 'Файлы, прикреплённые к текущей записи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
+    content: {
+      title: 'Служебный столбец',
+      description:
+        'Выбор записи или доступ к дополнительным действиям со строкой.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
+    content: {
+      title: 'Печать',
+      description: 'Вывод списка задач на печать.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
+    content: {
+      title: 'Удалить',
+      description: 'Удаление выбранной записи.'
     }
   },
   {
@@ -198,100 +394,6 @@ export const baseMaterialEditTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="SelectMaterialTypeTable-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="SelectMaterialTypeTable-Filter-PoiskPoNaimenovaniyu-1"]'
-    },
-    content: {
-      title: 'Поиск по наименованию',
-      description: 'Фильтрация данных по значению «Поиск по наименованию».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="CharacteristicsMaterial-Column-Naimenovanie-1"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="CharacteristicsMaterial-Column-Ei-2"]'
-    },
-    content: {
-      title: 'ЕИ',
-      description: 'Единица измерения сущности.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="CharacteristicsMaterial-Column-Znachenie-3"]'
-    },
-    content: {
-      title: 'Значение',
-      description: 'Значение для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="MaterialAliasesTable-Column-Naimenovanie-1"]'
-    },
-    content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="MaterialAliasesTable-Column-PoUmolchaniyu-2"]'
-    },
-    content: {
-      title: 'По умолчанию',
-      description: 'По умолчанию для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="MaterialAliasesTable-Column-Stolbec3-3"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"]'
-    },
-    content: {
-      title: 'Введите наименование',
-      description: 'Поле «Введите наименование».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="MaterialAliasesTable-Button-Dobavit-1"]'
-    },
-    content: {
-      title: 'Добавить',
-      description: 'Добавление новой записи.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="NodeTable-Button-SohranitVVideOtchetaExel-1"]'
     },
     content: {
@@ -312,51 +414,6 @@ export const baseMaterialEditTour: TourStep[] = [
       title: 'Служебный столбец',
       description:
         'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"]'
-    },
-    content: {
-      title: 'Добавить из базы',
-      description: 'Выполняет действие «Добавить из базы».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
-    content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
     }
   }
 ];
