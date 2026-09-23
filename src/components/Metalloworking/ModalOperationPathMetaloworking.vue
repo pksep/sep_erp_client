@@ -1,14 +1,15 @@
 <template>
   <ModalRight
-    width="1500px"
+    class="operation-path-modal"
+    width="1681px"
+    display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader"
+    :on-unmount-support="showProductionPathHelp"
     :open
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
-    data-tour-id="ModalOperationPathMetaloworking-Main"
-    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div
@@ -18,12 +19,13 @@
     >
       <Information
         v-if="state.fetchedMetaloworking?.detal"
+        ref="information"
         data-testid="ModalOperationPath-InformationDetal"
-        style="margin-bottom: 100px"
         :entity="state.fetchedMetaloworking.detal"
         :entity-type="ActionEntityTypes.detal"
         :metalloworkin="state.fetchedMetaloworking"
-        :tech-process-id="state.fetchedMetaloworkingProcess?.id"
+        :operation="displayedOperation"
+        @unmount-refresh="handleHeaderExecuterRefresh"
       />
 
       <div
@@ -50,12 +52,31 @@
         </h3>
       </div>
 
+      <OperationPathAdditionalProcess
+        ref="additionalProcess"
+        :catalog-entity-id="state.fetchedMetaloworking?.detal?.id"
+        :catalog-entity-type="EntityTypes.detal"
+        :entity-id="props.metaloworkingId"
+        :entity-type="StockOrderType.metall"
+        :modal-open="props.open"
+        :operation-id="displayedOperation?.id"
+        :production-task-id="props.productionTaskId"
+        @unmount-active-operation-position="handleActiveOperationPosition"
+        @unmount-refresh="handleAdditionalProcessExecuterRefresh"
+      />
+
       <Accordion
-        title="Расходные материалы"
-        open
+        data-testid="ModalOperationPathMetaloworking-Materials"
+        title="Материалы"
+        :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
+        @unmount-toggle="
+          isOpen => handleComplectationToggle('materials', isOpen)
+        "
       >
+        <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
+          v-else
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -73,11 +94,22 @@
         <YButton
           data-testid="ModalOperationPath-btn-Update"
           type="outline"
-          @click="initialize()"
-          data-tour-id="ModalOperationPathMetaloworking-Button-Obnovit-1"
+          @click="handleClickRefresh"
         >
           Обновить
         </YButton>
+
+        <YButton
+          data-testid="ModalOperationPathMetaloworking-Button-Print"
+          type="outline"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <YTooltip
           position="top-center"
           :hint="exportDisabledReason"
@@ -93,11 +125,17 @@
             "
             :disabled="isExporting"
             @click="exportOperationPathToExcel"
-            data-tour-id="ModalOperationPathMetaloworking-Button-Pechat-2"
           >
             Экспорт в EXCEL
           </YButton>
         </YTooltip>
+        <YButton
+          data-testid="ModalOperationPathMetaloworking-Button-History"
+          type="outline"
+          @click="information?.openHistory()"
+        >
+          История изменений
+        </YButton>
         <YTooltip
           hint="Сначала выберите операцию"
           position="top-right"
@@ -109,7 +147,6 @@
             type="outline"
             :disabled="!state.selectedOperation?.id"
             @click="addMarkChild"
-            data-tour-id="ModalOperationPathMetaloworking-Button-DobavitOtmetku-3"
           >
             Добавить отметку
           </YButton>
@@ -119,8 +156,6 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
-import { useTour } from '@/extensions/use-tour';
-import { modalOperationPathMetaloworkingTour } from './modal-operation-path-metaloworking.tour';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -131,17 +166,24 @@ import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import {
+  IOperationPathHeaderOperation,
+  TOperationPathComplectationTable
+} from '@/components/Assembly/interfaces/interfaces';
+import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
 } from '@/components/Metalloworking/interfaces/interfaces';
+import { printSafely } from '@/utils/print/print-html-safely';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
   ActionEntityTypes,
+  EntityTypes,
   IzdType,
   ModelMarks,
   ModelOperation,
-  OperationPathExcelExportSourceType
+  OperationPathExcelExportSourceType,
+  StockOrderType
 } from '@pksep/zod-shared';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
@@ -150,6 +192,8 @@ import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
+import MiniLoader from '@/UI/MiniLoader.vue';
+import OperationPathAdditionalProcess from '@/components/ProductionTask/OperationPathAdditionalProcess.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
@@ -179,9 +223,19 @@ const state = reactive({
   mass_detal: 0,
   markSelected: null,
   selectedOperation: null,
+  activeOperationPositionId: null as number | null,
+  activeProductionTaskId: null as number | null,
 
   loader: false,
   isEntityFetchError: false,
+  isComplectationLoading: false,
+  isComplectationLoaded: false,
+  complectationRequestVersion: 0,
+  openedTables: {
+    cbeds: false,
+    detals: false,
+    materials: false
+  },
   characteristic: computed(() => {
     if (!state.fetchedMetaloworking?.detal?.workpiece_characterization)
       return '';
@@ -190,6 +244,66 @@ const state = reactive({
 });
 
 const operationTable = ref();
+const information = ref<InstanceType<typeof Information> | null>(null);
+const additionalProcess = ref<InstanceType<
+  typeof OperationPathAdditionalProcess
+> | null>(null);
+
+/**
+ * Возвращает операцию для информационного блока и связанного процесса ПЗ.
+ */
+const displayedOperation = computed<IOperationPathHeaderOperation | null>(
+  () => {
+    const operations = state.fetchedMetaloworkingProcess?.operations || [];
+    let displayedOperation: ModelOperation | null = null;
+
+    // При открытии из ячейки операции показываем именно нажатую операцию.
+    if (props.operationId) {
+      displayedOperation =
+        operations.find(operation => operation.id === props.operationId) ||
+        null;
+    } else {
+      // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+      displayedOperation = operations[0] || null;
+    }
+
+    if (!displayedOperation || !state.activeOperationPositionId) {
+      return displayedOperation;
+    }
+
+    // Для изменения оборудования используем позицию подсвеченного ПЗ.
+    return {
+      ...displayedOperation,
+      operationPositionId: state.activeOperationPositionId
+    };
+  }
+);
+
+/**
+ * Синхронизирует шапку с позицией операции подсвеченного ПЗ.
+ *
+ * @param operationPositionId Идентификатор позиции операции или его отсутствие.
+ * @param productionTaskId Идентификатор подсвеченного ПЗ или его отсутствие.
+ */
+const handleActiveOperationPosition = (
+  operationPositionId: number | null,
+  productionTaskId: number | null
+): void => {
+  state.activeOperationPositionId = operationPositionId;
+  state.activeProductionTaskId = productionTaskId;
+};
+
+/**
+ * Показывает краткую подсказку для заголовка производственного пути.
+ */
+const showProductionPathHelp = (): void => {
+  // Иконка поддержки в заголовке соответствует состоянию из макета.
+  showMessage(
+    '',
+    'Здесь отображаются операции, отметки и комплектация производственной позиции',
+    'i'
+  );
+};
 
 const unmountSelectOperation = (operation: ModelOperation): void => {
   if (!operation.id) return;
@@ -221,9 +335,64 @@ const addMarkChild = () => {
 };
 
 /**
- * Загружает основную сущность металлообработки для модального окна.
+ * Синхронизирует состояние таблицы комплектации и запускает первую загрузку.
+ *
+ * @param table Ключ раскрываемой таблицы комплектации.
+ * @param isOpen Новое состояние аккордеона.
  */
-const loadMetalworking = async (): Promise<boolean> => {
+const handleComplectationToggle = (
+  table: TOperationPathComplectationTable,
+  isOpen: boolean
+): void => {
+  // Храним состояние явно, чтобы повторное открытие модалки было закрытым.
+  state.openedTables[table] = isOpen;
+
+  if (isOpen && !state.isComplectationLoaded && !state.isComplectationLoading) {
+    // Данные материалов загружаются только при первом раскрытии таблицы.
+    void loadComplectation();
+  }
+};
+
+/**
+ * Печатает прежнее представление производственного пути детали.
+ */
+const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = '.link { }';
+  document.head.appendChild(style);
+
+  printSafely({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button_control'],
+    documentTitle: 'Производственный путь детали',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+
+  style.remove();
+};
+
+/**
+ * Загружает основную сущность металлообработки для модального окна.
+ *
+ * @param productionTaskId ПЗ, относительно которого обогащаются операции.
+ */
+const loadMetalworking = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<boolean> => {
   // Сохраняем основные данные до повторного запроса.
   const snapshot = {
     fetchedMetaloworkingProcess: state.fetchedMetaloworkingProcess,
@@ -243,7 +412,8 @@ const loadMetalworking = async (): Promise<boolean> => {
 
     // Выполняем основной запрос, необходимый для отображения модального окна.
     const work = await metalworkingStore.fetchMetaloworkingById(
-      props.metaloworkingId
+      props.metaloworkingId,
+      productionTaskId
     );
 
     if (!work) {
@@ -284,21 +454,74 @@ const loadMetalworking = async (): Promise<boolean> => {
 };
 
 /**
- * Загружает основную сущность и независимую таблицу комплектации.
+ * Загружает материалы металлообработки для раскрытого аккордеона.
  */
-const initialize = async (): Promise<void> => {
+const loadComplectation = async (): Promise<boolean> => {
+  // Не запускаем второй одинаковый запрос во время текущей загрузки.
+  if (state.isComplectationLoading) return false;
+
+  // Сбрасываем ошибку только таблицы материалов перед повторной попыткой.
+  stateComplectTable.isFetchError = false;
+
+  if (!state.fetchedMetaloworking?.detal) {
+    // Отсутствие основной детали отображаем ошибкой внутри таблицы.
+    stateComplectTable.isFetchError = true;
+    return false;
+  }
+
+  // Не перекрываем loader-ом всю модалку при ленивой загрузке материалов.
+  const currentRequestVersion = ++state.complectationRequestVersion;
+  state.isComplectationLoading = true;
+
+  try {
+    // Переиспользуем существующую цепочку расчета комплектации детали.
+    const isLoaded = await initComplectationTable(
+      IzdType.detal,
+      state.fetchedMetaloworking.detal
+    );
+
+    if (currentRequestVersion !== state.complectationRequestVersion) {
+      // Не применяем результат загрузки, завершившейся после закрытия модалки.
+      return false;
+    }
+
+    // Успешные данные остаются в кеше до закрытия модального окна.
+    state.isComplectationLoaded = isLoaded;
+    return isLoaded;
+  } catch (error) {
+    // Отмененный запрос не отображаем как ошибку таблицы.
+    if (isAbortError(error)) return false;
+
+    // Неожиданная ошибка относится только к таблице материалов.
+    stateComplectTable.isFetchError = true;
+
+    if (isClientError(error)) {
+      // Показываем сообщение API через общий helper.
+      showMessage('', error.message, 'e');
+      return false;
+    }
+
+    throw error;
+  } finally {
+    if (currentRequestVersion === state.complectationRequestVersion) {
+      // Скрываем loader только для последней актуальной загрузки.
+      state.isComplectationLoading = false;
+    }
+  }
+};
+
+/**
+ * Загружает основную сущность без преждевременной загрузки аккордеонов.
+ */
+const initialize = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<void> => {
   // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
   try {
-    // Не загружаем дочерние таблицы после ошибки основного запроса.
-    if (!(await loadMetalworking())) return;
-
-    // Комплектация имеет собственный флаг ошибки внутри composable.
-    await initComplectationTable(
-      IzdType.detal,
-      state.fetchedMetaloworking.detal
-    );
+    // Не подготавливаем локальные данные после ошибки основной сущности.
+    if (!(await loadMetalworking(productionTaskId))) return;
 
     // Подготавливаем дополнительные данные переданной детали локально.
     if (props.detal) {
@@ -330,12 +553,53 @@ const initialize = async (): Promise<void> => {
 };
 
 /**
+ * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleHeaderExecuterRefresh = async (
+  productionTaskId?: number | null
+): Promise<void> => {
+  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
+  await initialize(
+    productionTaskId || state.activeProductionTaskId || props.productionTaskId
+  );
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  await additionalProcess.value?.refreshIfOpen();
+};
+
+/**
+ * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
+  await initialize(productionTaskId || props.productionTaskId);
+};
+
+/**
+ * Повторяет основную загрузку и уже раскрытую таблицу материалов.
+ */
+const handleClickRefresh = async (): Promise<void> => {
+  // Обновляем основную сущность прежним запросом модального окна.
+  await initialize();
+
+  if (Object.values(state.openedTables).some(Boolean)) {
+    // Раскрытые материалы обновляем и после предыдущей ошибки загрузки.
+    await loadComplectation();
+  }
+};
+
+/**
  * Повторяет только запросы таблицы комплектации.
  */
 const refreshComplectation = async (): Promise<void> => {
   // Повторяем только запросы комплектации для текущей детали.
-  if (!state.fetchedMetaloworking?.detal) return;
-  await initComplectationTable(IzdType.detal, state.fetchedMetaloworking.detal);
+  await loadComplectation();
 };
 
 const closeModal = (): void => {
@@ -351,8 +615,16 @@ watch(
     } else {
       // Полностью очищаем данные и ошибки после закрытия окна.
       resetComplectationTable();
+      state.complectationRequestVersion += 1;
+      state.isComplectationLoading = false;
+      state.isComplectationLoaded = false;
+      state.openedTables.cbeds = false;
+      state.openedTables.detals = false;
+      state.openedTables.materials = false;
       state.fetchedMetaloworking = null;
       state.fetchedMetaloworkingProcess = null;
+      state.activeOperationPositionId = null;
+      state.activeProductionTaskId = null;
       state.komplect = [];
       state.mass_detal = 0;
       state.isEntityFetchError = false;
@@ -362,16 +634,9 @@ watch(
     immediate: true
   }
 );
-const { startThisTour } = useTour(
-  'modal-operation-path-metaloworking-tour',
-  modalOperationPathMetaloworkingTour
-);
 </script>
 
 <style scoped>
-.operation_table {
-  margin-bottom: 100px;
-}
 .head_block {
   display: flex;
   justify-content: space-between;
@@ -462,7 +727,37 @@ table th {
   gap: 20px;
 }
 
+.modal-operation-path-metalloworking__main > * {
+  width: 100%;
+}
+
 .medium {
   height: 50px;
+}
+
+.operation-path-modal {
+  --modal-right-vertical-padding: 30px;
+  --modal-right-horizontal-padding: 30px;
+}
+
+.operation-path-modal :deep(.modal-right__title) {
+  --base-title-font-size: 20px;
+  font-weight: 700;
+}
+
+.operation-path-modal :deep(.modal-right__title .base-title__title) {
+  line-height: 120%;
+}
+
+.operation-path-modal :deep(.base-title__icon) {
+  width: 24px;
+  height: 24px;
+}
+
+.operation-path-modal :deep(.operation-path-info__table),
+.operation-path-modal :deep(.operation-by-pt-table),
+.operation-path-modal :deep(.complectation-table),
+.operation-path-modal :deep(.table__table) {
+  width: 100% !important;
 }
 </style>

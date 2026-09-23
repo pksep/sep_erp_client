@@ -1,3 +1,4 @@
+import excelExport from './excel-export/en';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -10,6 +11,7 @@ import {
 } from '@pksep/zod-shared';
 
 export default {
+  excelExport,
   views: {
     settings: {
       unitsOfMeasurement: 'Units of measurement',

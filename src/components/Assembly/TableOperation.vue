@@ -1100,7 +1100,6 @@ td.assembly__td--long-names {
 
 :deep(td.table-td[rowspan]) {
   position: relative;
-  height: auto;
   min-height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;

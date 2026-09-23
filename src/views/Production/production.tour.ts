@@ -115,14 +115,16 @@ export const productionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-0"]' },
     content: {
       title: 'Сегодня',
-      description: 'Загрузка ресурса на текущую дату.'
+      description:
+        'Слева сохранены прежние время и дельта сроков. В блоке справа — загрузка по позициям ПЗ с началом операции сегодня в формате часы:минуты ч, например 3:59 ч; без работ — 0:00 ч. Ровно 8 часов отмечены зелёным, меньше или больше — красным.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Date-1"]' },
     content: {
       title: 'Следующие дни',
-      description: 'Загрузка ресурса на следующую дату планирования.'
+      description:
+        'Слева сохранены прежние время и дельта сроков. В блоке справа — загрузка по позициям ПЗ с началом операции в дату столбца в формате часы:минуты ч, например 0:10 ч. Ровно 8 часов отмечены зелёным, меньше или больше — красным.'
     }
   },
   // Users Accordion
@@ -233,6 +235,13 @@ export const productionTour: TourStep[] = [
       title: 'Операции',
       description:
         'Группировка данных по типу операции, показывающая работу, доступную для выполнения прямо сейчас.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="UserTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы пользователей.'
     }
   },
   {
@@ -394,6 +403,13 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="EquipmentTask-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущей таблицы оборудования.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="EquipmentTask-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -464,6 +480,13 @@ export const productionTour: TourStep[] = [
       title: '	Затраченное время ч/мин',
       description:
         'Суммарное время, затраченное сотрудником за выбранный период.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Results-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущего отчета по результатам работ.'
     }
   },
   {

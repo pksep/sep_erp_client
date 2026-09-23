@@ -25,8 +25,8 @@
     <TableCbed
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
+      :is-parent-filter-active="state.status.product === 'active'"
       :list-cbed="state.oneProductListCbed"
-      :refetch-data="allowRefetch(state.oneProductListCbed, state.selected)"
       :status="state.status.cbed"
       @unmount-dbl-set="infoModalCbed"
       @unmount-set="setCbed"
@@ -35,8 +35,10 @@
       v-if="props.isShowDetal"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
+      :is-parent-filter-active="
+        state.status.product === 'active' || state.status.cbed === 'active'
+      "
       :list-detal="state.oneProductListDetal"
-      :refetch-data="allowRefetch(state.oneProductListDetal, state.selected)"
       :status="state.status.detal"
       @unmount-dbl-set="infoDetal"
       @unmount-set="setDetals"
@@ -103,7 +105,6 @@ import type {
 } from '@/components/BaseProduct/interfaces/interfaces';
 import ParentFilterTable from '@/UI/ParentFilterTable.vue';
 
-import { allowRefetch } from '@/utils/helpers/base-product.utils';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 

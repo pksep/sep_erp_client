@@ -69,6 +69,9 @@ export const useCreateProductionTaskFunctions = (
 
   const productionTaskStore = useProductionTaskStore();
 
+  // Храним независимый снимок фильтров, меняющих серверную рекомендацию.
+  let quantityRecommendationFilterKey: string | null = null;
+
   const getProductionTask = computed(() =>
     state.productionOperationType === StockOrderType.metall
       ? productionTaskStore.getProductionTaskMo
@@ -128,6 +131,27 @@ export const useCreateProductionTaskFunctions = (
             start: null,
             end: null
           };
+
+    // Порядок выбора ЗО не должен считаться изменением набора фильтров.
+    const orderIds = (
+      Array.isArray(filters.byOrder?.orderId)
+        ? [...filters.byOrder.orderId]
+        : [filters.byOrder?.orderId]
+    )
+      .filter((orderId): orderId is number => typeof orderId === 'number')
+      .sort((firstOrderId, secondOrderId) => firstOrderId - secondOrderId);
+
+    // Фиксируем только параметры, от которых зависит рекомендованное количество.
+    const requestedQuantityRecommendationFilterKey = JSON.stringify({
+      deficitFilteringType: state.deficitFilter,
+      orderCustomer: filters.byOrder?.customer ?? null,
+      orderIds
+    });
+
+    // Ручной ввод допустимо переносить только в том же контексте потребности.
+    const shouldPreserveManualQuantity =
+      quantityRecommendationFilterKey ===
+      requestedQuantityRecommendationFilterKey;
 
     try {
       state.filterObject = {
@@ -189,19 +213,31 @@ export const useCreateProductionTaskFunctions = (
         state.items = [];
       } else {
         if (getProductionTask?.value) {
-          const oldItems = JSON.parse(JSON.stringify(state.items));
+          // Индекс строки меняется после фильтрации и сортировки, поэтому ищем по id.
+          const previousItemsById = new Map(
+            state.items.map(item => [item.id, item])
+          );
 
-          state.items = getProductionTask.value.map((item, index) => ({
-            ...item,
-            isSelected: state.items[index]?.isSelected || false,
-            myQuantity:
-              oldItems.find(i => i.id === item.id)?.myQuantity ||
-              item.myQuantity,
-            typeIzd: item.type_izd || EntityTypes.detal
-          }));
+          state.items = getProductionTask.value.map(item => {
+            // Предыдущее состояние строки нужно для выделения и ручного количества.
+            const previousItem = previousItemsById.get(item.id);
+
+            return {
+              ...item,
+              isSelected: previousItem?.isSelected ?? false,
+              myQuantity: shouldPreserveManualQuantity
+                ? previousItem?.myQuantity ?? item.myQuantity
+                : item.myQuantity,
+              typeIzd: item.type_izd || EntityTypes.detal
+            };
+          });
           state.allCount = getProductionTaskCount.value;
         }
       }
+
+      // Обновляем снимок только после успешного ответа и применения новых строк.
+      quantityRecommendationFilterKey =
+        requestedQuantityRecommendationFilterKey;
     } catch (error) {
       // Отмененный запрос не должен отображаться как ошибка таблицы.
       if (!isAbortError(error)) {

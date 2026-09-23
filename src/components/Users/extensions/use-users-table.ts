@@ -1,6 +1,5 @@
 import { IFullUser } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
-import { isArrayFullUser } from '@/utils/guards/users/is-full-user';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationReturnData, ModelUser } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -74,10 +73,8 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
 
         totalCount.value = res.count;
 
-        if (isArrayFullUser(getUsersPaginate.value)) {
-          // Заменяем отображаемый список только после успешного ответа.
-          users.value = getUsersPaginate.value;
-        }
+        // Заменяем отображаемый список только после успешного ответа с валидными строками.
+        users.value = getUsersPaginate.value;
         return res;
       } catch {
         // Показываем ошибку таблицы, сохраняя ранее загруженных сотрудников.

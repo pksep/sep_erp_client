@@ -7,6 +7,13 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const taskByUserTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TaskByUser-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка задач.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByUser-operations-ExcelExport"]' },
     content: {
       title: 'Экспорт остальных типов расчёта',
@@ -192,6 +199,16 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
@@ -226,11 +243,41 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        'Разница между фактическим или текущим моментом и началом работ по операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчетного начала работ, ч',
+      description:
+        'Просрочка относительно расчетного времени начала работ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
       description:
         ' Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Отклонение расчетной даты изготовления от требуемой даты готовности.'
     }
   },
   {
@@ -367,6 +414,8 @@ export const taskByUserColumnTourSelectors: Partial<
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
   [tablesEnumConfig.deficitChildCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-Time"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -374,7 +423,13 @@ export const taskByUserColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -398,6 +453,7 @@ export const taskByUserColumnTourSelectors: Partial<
 };
 
 export const taskByUserFooterTourSelectors = [
+  '[data-tour-id="TaskByUser-PrintButton"]',
   '[data-tour-id="TaskByUser-operations-ExcelExport"]',
   '[data-tour-id="TaskByUser-automatic-ExcelExport"]',
   '[data-tour-id="TaskByUser-Filter-Date"]',

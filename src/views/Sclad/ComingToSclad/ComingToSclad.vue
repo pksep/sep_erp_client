@@ -67,6 +67,27 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
+            <YButton
+              class="coming-to-sclad__button"
+              data-testid="ComingToSclad-Main-Content-Buttons-Print"
+              size="small"
+              @click="handlePrint"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="coming-to-sclad__icon"
+                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
+                  height="16"
+                  name="printer"
+                  width="16"
+                />
+              </template>
+
+              <template #default>
+                {{ $t('comingToSclad.buttons.print') }}
+              </template>
+            </YButton>
+
             <TableExcelExportControl
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
@@ -110,6 +131,7 @@ import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
 import {
   WaybilTypeComingEnums,
   ExcelExportReportType,
@@ -193,6 +215,19 @@ const isDiabledFilters = computed(
 
 const unmountCloseComing = (): void => {
   state.isShowComingModal = false;
+};
+
+/**
+ * Печатает прежнее представление журнала приходов.
+ */
+const handlePrint = (): void => {
+  printFromHtml('#coming-to-sclad', {
+    changesStyles: {
+      '.coming-to-sclad__table': {
+        'max-height': 'none'
+      }
+    }
+  });
 };
 
 /** Выгружает приходы выбранного типа с текущими поиском и датами. */

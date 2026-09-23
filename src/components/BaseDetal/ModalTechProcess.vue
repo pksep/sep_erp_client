@@ -40,6 +40,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="40"
+              :class="{ 'selected-th': selectedExcelColumns.has('number') }"
               :data-testid="`${props.dataTestid}-Thead-Number`"
               data-tour-id="ModalTechProcess-Column-Element-2"
             >
@@ -48,6 +49,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="180"
+              :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
               :data-testid="`${props.dataTestid}-Thead-NameOperation`"
               data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
             >
@@ -56,6 +58,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
               :data-testid="`${props.dataTestid}-Thead-PreTime`"
               data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
             >
@@ -64,6 +67,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
               :data-testid="`${props.dataTestid}-Thead-HelperTime`"
               data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
             >
@@ -72,6 +76,7 @@
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
               width="80"
+              :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
               :data-testid="`${props.dataTestid}-Thead-MainTime`"
               data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
             >
@@ -80,6 +85,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
               data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
             >
@@ -88,6 +94,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
               data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
             >
@@ -96,6 +103,7 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
               data-tour-id="ModalTechProcess-Column-Osnastka-9"
             >
@@ -104,6 +112,9 @@
             <YTableTh
               class="table-yui-kit__th colored"
               width="100"
+              :class="{
+                'selected-th': selectedExcelColumns.has('measuringInstrument')
+              }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
               data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
             >
@@ -431,8 +442,20 @@
               <YIcon height="16" name="printer" width="16" />
             </template>
 
-            <template #default> Печать </template>
+            <template #default>Печать</template>
           </YButton>
+
+          <TableExcelExportControl
+            v-if="props.open"
+            button-size="medium"
+            right-modal
+            :column-definitions="TechProcessExcelExportColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="Boolean(excelDisabledReason)"
+            :disabled-reason="excelDisabledReason"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
     </template>
@@ -514,7 +537,7 @@ import {
   ModelTechProcess
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import {
   IModalTechProcessEmit,
   IModalTechProcessProps
@@ -523,7 +546,13 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateTechProcessExcelExportSchema,
+  ExcelExportReportType,
+  TechProcessExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { isClientError } from '@pksep/reqi';
@@ -777,8 +806,29 @@ const banned = async (): Promise<void> => {
   }
 };
 
-const printPage = () => {
-  print({
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelDisabledReason = computed(() => {
+  if (state.loader || state.isFetchError || !props.techProcessId)
+    return 'Сначала загрузите сохранённый технологический процесс';
+  if (
+    !isEqual(
+      state.operations,
+      [...state.initialOperations].sort((a, b) => a.idx - b.idx)
+    )
+  )
+    return 'Сохраните изменения операций перед экспортом';
+  return '';
+});
+const createExcelRequest = (columns: string[]) =>
+  CreateTechProcessExcelExportSchema.parse({
+    reportType: ExcelExportReportType.techProcessOperations,
+    columns,
+    filters: { techProcessId: props.techProcessId }
+  });
+
+/** Печатает таблицу технологического процесса в прежнем формате. */
+const printPage = (): void => {
+  printSafely({
     printable: 'operation-table',
     type: 'html',
     targetStyles: ['*'],

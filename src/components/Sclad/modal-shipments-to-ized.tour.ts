@@ -121,14 +121,14 @@ export const modalShipmentsToIzedTour: TourStep[] = [
       description: `Ближайшая <a class="link" href="${DOCUMENTATION_URL}/erp_docs/guide/formulas/0001-formulas.html#date-shipment" target="_blank">плановая дата отгрузки</a> по задачам на отгрузку.`
     }
   },
-  // 12. Столбец «Дата плановой готовности склада»
+  // 12. Столбец «Дата требуемой готовности склада»
   {
     attachTo: {
       element:
         '[data-tour-id="ModalShipmentsToIzed-Thead-WarehouseReadinessDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }
@@ -231,7 +231,7 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         '[data-tour-id="ModalShipmentsToIzed-TheadParentSclad-Warehouse"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }
@@ -331,13 +331,13 @@ export const modalShipmentsToIzedTour: TourStep[] = [
         'Требуемая дата на самое последнее производственное задание, дата требуемой готовности на операцию, самой последней операции.'
     }
   },
-  // 18. Столбец «Дата плановой готовности склада»
+  // 18. Столбец «Дата требуемой готовности склада»
   {
     attachTo: {
       element: '[data-tour-id="ModalShipmentsToIzed-TheadSclad-warehouse"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }

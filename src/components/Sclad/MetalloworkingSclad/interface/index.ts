@@ -26,7 +26,6 @@ export interface IMetalloworkingScladTableItem {
   designation: string;
   name: string;
   calculatedNeedTime: string;
-  complectataionReadiness: string;
   orderedByProduction: number;
   ordered: number;
   demand: number;

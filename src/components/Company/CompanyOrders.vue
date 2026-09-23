@@ -25,6 +25,10 @@
           <YTableTh
             class="table-yui-kit__th colored center"
             width="70"
+            :class="{
+              'selected-th':
+                props.selectedExcelColumns?.has('deliveries.number')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Index`"
             data-tour-id="CompanyOrders-Column-Element-1"
           >
@@ -34,6 +38,9 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="140"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('deliveries.order')
+            }"
             :data-testid="`${props.dataTestid}-Thead-NumberOrder`"
             data-tour-id="CompanyOrders-Column-NomerZakaza-2"
           >
@@ -42,6 +49,11 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="140"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has(
+                'deliveries.comingDate'
+              )
+            }"
             :data-testid="`${props.dataTestid}-Thead-DateComing`"
             data-tour-id="CompanyOrders-Column-PlaniruemayaDataPrihoda-3"
           >
@@ -50,6 +62,11 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="135"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has(
+                'deliveries.orderDate'
+              )
+            }"
             :data-testid="`${props.dataTestid}-Thead-DateOrder`"
             data-tour-id="CompanyOrders-Column-DataZakaza-4"
           >
@@ -58,6 +75,9 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="140"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('deliveries.sum')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Sum`"
             data-tour-id="CompanyOrders-Column-SummaRub-5"
           >
@@ -66,6 +86,10 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="100"
+            :class="{
+              'selected-th':
+                props.selectedExcelColumns?.has('deliveries.invoice')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Check`"
             data-tour-id="CompanyOrders-Column-Schet-6"
           >
@@ -74,6 +98,9 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="100"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('deliveries.count')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Count`"
             data-tour-id="CompanyOrders-Column-KolVoPozicii-7"
           >
@@ -82,6 +109,11 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="100"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has(
+                'deliveries.description'
+              )
+            }"
             :data-testid="`${props.dataTestid}-Thead-Description`"
             data-tour-id="CompanyOrders-Column-Primechanie-8"
           >
@@ -90,6 +122,10 @@
           <YTableTh
             class="table-yui-kit__th colored"
             width="105"
+            :class="{
+              'selected-th':
+                props.selectedExcelColumns?.has('deliveries.status')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Status`"
             data-tour-id="CompanyOrders-Column-Status-9"
           >
@@ -193,7 +229,13 @@ import FilterOrders from '@/components/Company/FilterOrders.vue';
 import { computed, reactive, watch } from 'vue';
 import type { ICompanyOrdersProps } from '@/components/Company/interfaces/interface';
 import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
-import { EnumCompanyType, EnumStatusOrder } from '@pksep/zod-shared';
+import {
+  EnumCompanyType,
+  EnumStatusOrder,
+  CompanyDeliveryFilters,
+  CompanyDeliveryFiltersSchema,
+  matchesCompanyDelivery
+} from '@pksep/zod-shared';
 import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
 import { deliveryStatusFilterOptions } from '@/utils/deliveries/delivery-status-filter-options.utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -214,6 +256,9 @@ const emit = defineEmits<{
 }>();
 
 const { fetchDeliveryOrdersByCompany } = useDelivery();
+const exportFilters = defineModel<CompanyDeliveryFilters>('exportFilters', {
+  default: () => CompanyDeliveryFiltersSchema.parse({})
+});
 
 const state = reactive({
   searchString: '',
@@ -271,49 +316,24 @@ const handleClickRow = (delivery: IModelDeliveriesExtended): void => {
   state.selectedDeliveryId = delivery.id;
 };
 
-/**
- * Проверяет, проходит ли поставка фильтр по статусам.
- */
-const isMatchedDeliveryStatus = (
-  delivery: IModelDeliveriesExtended
-): boolean => {
-  if (!state.statuses.length) {
-    return true;
-  }
-
-  return delivery.status_computed
-    ? state.statuses.includes(delivery.status_computed)
-    : false;
-};
-
-/**
- * Проверяет, подходит ли поставка под строку поиска
- * по частичному номеру счета и номеру заказа.
- */
-const isMatchedDelivery = (
-  delivery: IModelDeliveriesExtended,
-  searchString: string
-): boolean => {
-  if (!searchString.trim()) {
-    return true;
-  }
-
-  const normalizedSearchString = searchString.trim().toLowerCase();
-
-  return [delivery.number_check, delivery.number_order].some(value =>
-    String(value || '')
-      .toLowerCase()
-      .includes(normalizedSearchString)
-  );
-};
-
 const filteredDeliveries = computed(() => {
   const deliveries = [...state.deliveries];
-
-  return deliveries
-    .filter(delivery => isMatchedDeliveryStatus(delivery))
-    .filter(delivery => isMatchedDelivery(delivery, state.searchString));
+  return deliveries.filter(delivery =>
+    matchesCompanyDelivery(delivery, {
+      searchString: state.searchString,
+      statuses: state.statuses
+    })
+  );
 });
+
+// Экспорт использует те же фильтры; строки таблицы на сервер не отправляются.
+watch(
+  () => ({ searchString: state.searchString, statuses: [...state.statuses] }),
+  value => {
+    exportFilters.value = value;
+  },
+  { immediate: true }
+);
 
 const fetchDeliveries = async (): Promise<void> => {
   if (!props.companyId) {

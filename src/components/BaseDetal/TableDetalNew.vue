@@ -277,6 +277,10 @@ const filterNoOperationDetalByParent = (items: any[]): any[] => {
   });
 };
 
+/**
+ * Загружает актуальную страницу деталей и независимо обновляет счётчик без операций.
+ * @param deleteOlds Нужно ли заменить ранее загруженные строки.
+ */
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
@@ -305,26 +309,33 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
 
-  try {
-    const withOperationsDetalCount =
-      await detalStore.fetchAllDetalOperation(parametrs);
+  // Вспомогательный счётчик не должен задерживать основной поиск.
+  void detalStore
+    .fetchAllDetalOperation(parametrs)
+    .then(withOperationsDetalCount => {
+      // Применяем счётчик только для последнего набора параметров.
+      if (fetchId !== currentFetchId.value) return;
 
-    if (fetchId !== currentFetchId.value) return;
+      state.withOperationsDetalCount = filterNoOperationDetalByParent(
+        withOperationsDetalCount
+      );
+    })
+    .catch((error: unknown) => {
+      // Ошибка устаревшего счётчика не относится к текущему поиску.
+      if (fetchId !== currentFetchId.value || isAbortError(error)) return;
 
-    state.withOperationsDetalCount = filterNoOperationDetalByParent(
-      withOperationsDetalCount
-    );
-  } catch (error) {
-    if (isClientError(error)) {
-      console.error('Ошибка при получении данных на клиенте', error);
-      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
-    }
-    throw error;
-  }
+      if (isClientError(error)) {
+        console.error('Ошибка при получении данных на клиенте', error);
+        showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+      }
+    });
 
-  if (fetchId !== currentFetchId.value) return;
-
-  await detalStore.fetchAllDetalPagination(parametrs, deleteOlds);
+  // Основная страница отправляется сразу при каждом поиске.
+  await detalStore.fetchAllDetalPagination(
+    parametrs,
+    deleteOlds,
+    () => fetchId === currentFetchId.value
+  );
 };
 
 onMounted(async () => {

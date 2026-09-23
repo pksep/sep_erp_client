@@ -74,11 +74,11 @@
         >
           <YTooltip
             class="table-shipment-order-parent__tooltip"
-            hint="Дата плановой готовности склада"
+            hint="Дата требуемой готовности склада"
             position="top-right"
             :data-testid="`${props.dataTestid}-HeadRow-WarehouseReadinessDate-Tooltip`"
           >
-            Дата плановой готовности склада
+            Дата требуемой готовности склада
           </YTooltip>
         </TableThSort>
 
@@ -266,7 +266,7 @@
               {{ getLocalDate(item.plannedShipmentDate) }}
             </YTableTd>
 
-            <!-- Дата плановой готовности склада -->
+            <!-- Дата требуемой готовности склада -->
             <YTableTd
               class="table-shipment-order-parent__td center"
               :data-testid="`${props.dataTestid}-Row${item.id}-WarehouseReadinessDate`"

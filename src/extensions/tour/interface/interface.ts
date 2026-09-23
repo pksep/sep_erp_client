@@ -12,3 +12,21 @@ export interface ICreateOrderedTourOptions<T extends string | number> {
   stepFilter?: (step: TourStep) => boolean;
   tour: TourStep[];
 }
+
+export interface ITourStepHighlight {
+  borderRadius: string;
+  height: number;
+  index: number;
+  left: number;
+  target: Element;
+  title: string;
+  top: number;
+  width: number;
+}
+
+export interface ITourTargetVisibleBounds {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+}

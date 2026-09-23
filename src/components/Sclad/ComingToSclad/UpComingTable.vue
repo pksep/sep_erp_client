@@ -4,14 +4,14 @@
       <YHeadTableRow class="up-coming-table__head-row">
         <YTableTh
           class="up-coming-table__th up-coming-table__th_designation"
-          data-tour-id="UpComingTable-Column-Oboznachenie-1"
+          :class="{ 'selected-th': props.selectedColumns?.has('designation') }"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="up-coming-table__th up-coming-table__th_name"
-          data-tour-id="UpComingTable-Column-Naimenovanie-2"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
         >
           Наименование
         </YTableTh>
@@ -19,8 +19,10 @@
         <YTableTh
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
-          :class="{ 'up-coming-table__th_type-wide': isProvider }"
-          data-tour-id="UpComingTable-Column-Tip-3"
+          :class="{
+            'up-coming-table__th_type-wide': isProvider,
+            'selected-th': props.selectedColumns?.has('type')
+          }"
         >
           Тип
         </YTableTh>
@@ -28,14 +30,14 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
-          data-tour-id="UpComingTable-Column-Ei-4"
+          :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
         >
           ЕИ
         </YTableTh>
 
         <YTableTh
           class="up-coming-table__th up-coming-table__th_count"
-          data-tour-id="UpComingTable-Column-KolVo-5"
+          :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
         >
           Кол-во
         </YTableTh>
@@ -43,7 +45,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
-          data-tour-id="UpComingTable-Column-Primechanie-6"
+          :class="{ 'selected-th': props.selectedColumns?.has('description') }"
         >
           Примечание
         </YTableTh>
@@ -51,7 +53,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
-          data-tour-id="UpComingTable-Column-Summa-7"
+          :class="{ 'selected-th': props.selectedColumns?.has('sum') }"
         >
           Сумма
         </YTableTh>

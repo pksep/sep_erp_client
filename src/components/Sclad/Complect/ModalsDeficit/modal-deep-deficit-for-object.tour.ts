@@ -119,7 +119,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Фильтр по выбору позиций',
       description:
-        'Колонка выбора позволяет отметить строки, которые попадут в печать комплектации.'
+        'Колонка выбора позволяет отметить строки для печати комплектации и экспорта выбранных позиций в Excel.'
     }
   },
   {
@@ -131,6 +131,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
       title: 'Меню действий',
       description:
         'При клике по троеточию доступно открытие модального окна: производственный путь.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingColumns"]'
+    },
+    content: {
+      title: 'Принадлежность',
+      description:
+        'Группа колонок показывает родительскую позицию, к которой относится строка.'
     }
   },
   {
@@ -252,6 +263,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {
@@ -344,11 +366,32 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт выбранных позиций',
+      description:
+        'Открывает выбор столбцов для экспорта только отмеченных позиций комплектации.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalDeepDeficitForObject-PrintPageButton"]'
     },
     content: {
       title: 'Печать страницы',
       description: 'Печатает все содержимое модального окна.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeepDeficitForObject-PageExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт всего окна',
+      description:
+        'Открывает выбор столбцов для всех таблиц полного дефицита, независимо от выделенных позиций.'
     }
   }
 ];

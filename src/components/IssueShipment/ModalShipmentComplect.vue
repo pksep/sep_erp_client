@@ -34,10 +34,15 @@
           <TableSpecification
             ref="refTableSpecification"
             :data-testid="`${props.dataTestid}-TableSpecification`"
+            :selected-columns="selectedExcelColumns"
             :table-specification="state.tableSpecification"
             :type="ActionEntityTypes.cbed"
           />
         </div>
+      </div>
+    </div>
+    <template #bottom>
+      <div class="shipment-short-information__buttons">
         <YButton
           class="print-btn"
           size="small"
@@ -50,8 +55,22 @@
           </template>
           Печать
         </YButton>
+
+        <TableExcelExportControl
+          button-size="medium"
+          class="shipment-short-information__excel-button"
+          disabled-reason="Сначала загрузите сохранённый заказ"
+          right-modal
+          :column-definitions="
+            ShipmentSpecificationExcelExportColumnDefinitions
+          "
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="state.loader || state.isFetchError || !props.shipment?.id"
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
-    </div>
+    </template>
     <ModalComplect
       v-if="state.showComplectModal"
       :id="props.shipment.productId"
@@ -72,16 +91,19 @@ import { modalShipmentComplectTour } from './modal-shipment-complect.tour';
  */
 
 import { random } from 'lodash';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import {
-  ActionEntityTypes,
-  type EntityCommonSpecificationArray
-} from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import print from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateShipmentSpecificationExcelExportSchema,
+  ExcelExportReportType,
+  ShipmentSpecificationExcelExportColumnDefinitions
+} from '@pksep/zod-shared';
 import useShipments from '@/api/shipments';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
@@ -126,29 +148,18 @@ const init = async (): Promise<void> => {
       state.isFetchError = true;
       return;
     }
-
-    /** Сохраняет прежний пересчёт состава на количество в заказе. */
-    const getQuantity = (data: EntityCommonSpecificationArray = []) => {
-      const result = data
-        .map(item => {
-          return {
-            ...item,
-            quantity: item.quantity * (props.shipment?.kol || 1)
-          };
-        })
-        .filter(item => item.quantity);
-
-      return result;
-    };
-
     state.tableSpecification = useSpecificationItems({
       entity: {
-        cbed: getQuantity(product.listCbed),
-        detal: getQuantity(product.listDetal),
-        pokDet: getQuantity(product.listPokDet),
-        material: getQuantity(product.materialList)
-      }
-    });
+        cbed: product.listCbed,
+        detal: product.listDetal,
+        pokDet: product.listPokDet,
+        material: product.materialList
+      },
+      kol: props.shipment?.kol || 1
+    }).map(group => ({
+      ...group,
+      entities: group.entities.filter(item => item.quantity)
+    }));
   } catch {
     // Глобальный перехватчик сообщает об ошибке; окно остаётся для повторной загрузки.
     state.isFetchError = true;
@@ -159,8 +170,8 @@ const init = async (): Promise<void> => {
 
 onMounted(init);
 
-const printComplit = () => {
-  print({
+const printComplit = (): void => {
+  printSafely({
     printable: 'table',
     type: 'html',
     targetStyles: ['*'],
@@ -168,6 +179,14 @@ const printComplit = () => {
     font_size: '10pt'
   });
 };
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const createExcelRequest = (columns: string[]) =>
+  CreateShipmentSpecificationExcelExportSchema.parse({
+    reportType: ExcelExportReportType.shipmentSpecification,
+    columns,
+    filters: { shipmentId: props.shipment.id }
+  });
 
 /** Полная спецификация по-прежнему требует просмотра базы изделий. */
 const openModalComplect = (): void => {
@@ -204,12 +223,16 @@ const { startThisTour } = useTour(
     justify-content: center;
   }
 
-  .print-btn {
-    height: 40px;
-    margin-left: auto;
-    margin-top: 10px;
-    padding-block: 5px;
+  .shipment-short-information__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
   }
+}
+
+.print-btn {
+  height: 40px;
+  padding-block: 5px;
 }
 
 :deep(.table-yui-kit thead.table-yui-kit__thead) {

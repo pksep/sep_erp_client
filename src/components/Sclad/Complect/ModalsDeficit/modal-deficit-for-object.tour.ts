@@ -231,6 +231,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {
@@ -314,6 +325,15 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Печать',
       description: 'Печатает текущее содержимое модального окна.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeficitForObject-ExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description: 'Открывает выбор столбцов для экспорта таблиц дефицита.'
     }
   }
 ];

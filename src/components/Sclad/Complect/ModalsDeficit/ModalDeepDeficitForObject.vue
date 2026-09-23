@@ -27,6 +27,7 @@
               state.isOrdersFetchError || state.isComplectationFetchError
             "
             :item="state.izd"
+            :selected-columns="selectedExcelColumns"
             @unmount-refresh="init"
           />
 
@@ -34,6 +35,7 @@
             class="modal-deep-deficit-for-object__info"
             data-tour-prefix="ModalDeepDeficitForObject"
             :is-fetch-error="state.isOrdersFetchError"
+            :selected-columns="selectedExcelColumns"
             :shipemnt-orders="stateOrders.shipmentOrders"
             :storage-orders="stateOrders.storageOrders"
             :total-shipment-count="stateOrders.allKolvoLeftToDo"
@@ -70,6 +72,7 @@
               is-select
               :is-fetch-error="state.isComplectationFetchError"
               :items="stateComplectation.complectations"
+              :selected-columns="selectedExcelColumns"
               @unmount-refresh="refreshComplectations"
               @unmount-select="unmountSelectComplectation"
             />
@@ -109,6 +112,20 @@
           <template #default> Печать комплектации </template>
         </YButton>
 
+        <TableExcelExportControl
+          v-if="props.open"
+          button-label="Экспорт выбранных в EXCEL"
+          button-size="medium"
+          data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"
+          disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
+          right-modal
+          :column-definitions="selectedColumnDefinitions"
+          :create-request="createSelectedExcelRequest"
+          :data-testid="`${props.dataTestid}-ComplectationSelectionFilter-ExcelExport`"
+          :disabled="excelDisabled || isSelectedExportEmpty"
+          @selection-change="selectedComplectationColumns = $event"
+        />
+
         <YButton
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
@@ -126,6 +143,20 @@
 
           <template #default> Печать страницы </template>
         </YButton>
+
+        <TableExcelExportControl
+          v-if="props.open"
+          button-label="Экспорт в EXCEL"
+          button-size="medium"
+          data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
+          disabled-reason="Сначала загрузите таблицы дефицита"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-PrintPageButton-ExcelExport`"
+          :disabled="excelDisabled"
+          @selection-change="selectedPageColumns = $event"
+        />
       </div>
     </template>
   </ModalRight>
@@ -151,8 +182,15 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
-import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateAssemblyDeficitExcelExportSchema,
+  ExcelExportReportType,
+  getDeficitModalExcelColumnDefinitions,
+  DeficitComplectationGroups
+} from '@pksep/zod-shared';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { usePermissionsStore } from '@/stores/permissions';
 import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
@@ -205,8 +243,17 @@ const state = reactive<{
   isComplectationFetchError: false
 });
 
+const isSelectedExportEmpty = computed<boolean>(() => {
+  if (state?.selectedItems?.length === 0) return true;
+  return (
+    state.selectedItems?.map(categories => categories?.items).flat().length ===
+    0
+  );
+});
+
 const isDisabledComplectationPrintButton = computed<boolean>(() => {
   if (state?.selectedItems?.length === 0) return true;
+
   return (
     state.selectedItems?.map(categories => categories?.items).flat().length ===
     0
@@ -232,12 +279,10 @@ const handleRefresh = async (): Promise<void> => {
 };
 
 /**
- * Обрабатывает клик по кнопке печати страницы
- *
- * Печатает содержимое модального окна
+ * Печатает прежнее представление полной страницы дефицита.
  */
 const handlePrintModal = (): void => {
-  printJS({
+  printSafely({
     printable: 'modal-deep-deficit-for-object-content',
     type: 'html',
     maxWidth: 2163,
@@ -246,7 +291,7 @@ const handlePrintModal = (): void => {
     style: `
       @media print {
         * {
-        overflow: visible !important;
+          overflow: visible !important;
           height: auto !important;
         }
         body {
@@ -258,83 +303,67 @@ const handlePrintModal = (): void => {
 };
 
 /**
- * Обрабатывает клик по кнопке печати комплектации
- *
- * Печатает содержимое комплектации исключая не выбранные позиции,
- * убирает элемент интерактивности
+ * Печатает только выбранные пользователем позиции комплектации.
  */
 const handlePrintComplectation = (): void => {
-  if (!tableComplectationRef.value) return;
+  if (!tableComplectationRef.value || !state.selectedItems) return;
 
-  // Клонируем таблицу, чтобы не мутировать основную на странице
   const cloneTable = tableComplectationRef.value.$el.cloneNode(true);
-
-  // Получаем выбранные id в формате категория-id
   const selectedIds = state.selectedItems.flatMap(items =>
     items.items.map(id => `${items.label}-${id}`)
   );
+  const tableBody = cloneTable.querySelector('tbody');
 
-  // получаем tBody
-  const tBody = cloneTable.querySelector('tbody');
+  if (!tableBody) return;
 
-  if (!tBody) return;
-
-  // Получаем строки позиций
-  const rows: HTMLTableRowElement[] = tBody.querySelectorAll(
+  const rows: HTMLTableRowElement[] = tableBody.querySelectorAll(
     '.deficit-complectation-table__row_item'
   );
 
-  // Удаляем строки, которые не выбраны
   rows.forEach(row => {
-    if (!selectedIds.includes(row.id)) {
-      row.remove();
-    }
+    if (!selectedIds.includes(row.id)) row.remove();
   });
 
-  // Получаем длинные строки, чтобы сократить colspan из-за исчезновения интерактиных колонок (checkbox, popover)
-  const tdWithColspan: HTMLTableCellElement[] = tBody.querySelectorAll(
+  const cellsWithColspan: HTMLTableCellElement[] = tableBody.querySelectorAll(
     '.deficit-complectation-table__td[colspan]'
   );
+  const longCells = Array.from(cellsWithColspan).filter(
+    cell => cell.colSpan > 10
+  );
 
-  const longTd = Array.from(tdWithColspan).filter(td => td.colSpan > 10);
-
-  longTd.forEach(td => {
-    td.colSpan = td.colSpan - 2;
+  longCells.forEach(cell => {
+    cell.colSpan -= 2;
   });
 
-  // Получаем строки категорий
-  const rowTitle: HTMLTableRowElement[] = tBody.querySelectorAll(
+  const categoryRows: HTMLTableRowElement[] = tableBody.querySelectorAll(
     '.deficit-complectation-table__row_title'
   );
 
-  // Удаляем строки категорий, если не выбрана ни одна позиция из категории
-  for (const row of rowTitle) {
-    const isEmptyCategories =
-      state.selectedItems.find(items => items.label === row.id).items.length ===
-      0;
+  for (const row of categoryRows) {
+    const selectedCategory = state.selectedItems.find(
+      items => items.label === row.id
+    );
 
-    if (isEmptyCategories) row.remove();
+    if (!selectedCategory?.items.length) row.remove();
   }
 
-  // Получаем все исппользуемые стили
   const styles = Array.from(
     document.querySelectorAll('link[rel="stylesheet"], style')
   )
     .map(node => node.outerHTML)
     .join('\n');
 
-  // Печатаем
-  printJS({
+  printSafely({
     printable: cloneTable.outerHTML,
     type: 'raw-html',
     documentTitle: 'Полный дефицит на комплектацию',
     style: `
-     ${styles}
+      ${styles}
 
-     @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
 
       @media print {
         .no-print {
@@ -344,14 +373,60 @@ const handlePrintComplectation = (): void => {
         table {
           max-width: 100% !important;
         }
+
         body {
-        paddign: 2px !important;
+          padding: 2px !important;
           zoom: 0.5 !important;
         }
       }
     `
   });
 };
+
+const selectedPageColumns = ref<Set<string>>(new Set());
+const selectedComplectationColumns = ref<Set<string>>(new Set());
+const selectedExcelColumns = computed(
+  () =>
+    new Set([
+      ...selectedPageColumns.value,
+      ...selectedComplectationColumns.value
+    ])
+);
+const excelColumnDefinitions = getDeficitModalExcelColumnDefinitions(true);
+const selectedColumnDefinitions = getDeficitModalExcelColumnDefinitions(
+  true,
+  true
+);
+const excelDisabled = computed(
+  () =>
+    state.loader ||
+    state.isOrdersFetchError ||
+    state.isComplectationFetchError ||
+    !state.assembly?.id
+);
+const createExcelRequest = (columns: string[], selectedOnly = false) =>
+  CreateAssemblyDeficitExcelExportSchema.parse({
+    reportType: ExcelExportReportType.assemblyDeficit,
+    columns,
+    filters: {
+      assemblyId: state.assembly?.id,
+      deep: true,
+      ...(selectedOnly
+        ? {
+            selectedItems: Object.entries(DeficitComplectationGroups).map(
+              ([type, label]) => ({
+                type,
+                ids:
+                  state.selectedItems?.find(group => group.label === label)
+                    ?.items || []
+              })
+            )
+          }
+        : {})
+    }
+  });
+const createSelectedExcelRequest = (columns: string[]) =>
+  createExcelRequest(columns, true);
 
 /**
  * Получает, форматирует и устанавливает изделие

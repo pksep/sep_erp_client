@@ -1,5 +1,6 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import type { ColumnTourSelectors } from '@/extensions/tour/interface/interface';
 
 /**
  * @title Онлайн табло
@@ -148,16 +149,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
-    },
-    content: {
-      title: 'Начало работ по ПЗ сборки',
-      description:
-        'Дата начала первой операции ПЗ сборки. Просрочки начала работ рассчитываются по первой операции самой детали.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]'
     },
     content: {
@@ -184,17 +175,6 @@ export const boardProductionMOTour: TourStep[] = [
       title: 'Просрочка изготовления, ч',
       description:
         'Требуемая дата готовности минус расчётная дата изготовления по последней операции выбранного ПЗ детали.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -269,6 +249,16 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thExecutionTime"]'
+    },
+    content: {
+      title: 'Время выполнения',
+      description:
+        'Группа столбцов с временем выполнения на единицу, общим временем и оставшимся временем.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProductionMO-thOperations-allProductionTaskCount"]'
     },
@@ -306,6 +296,15 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+    },
+    content: {
+      title: 'Печать',
+      description: 'Вывод текущего состояния табло на печать.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
     },
     content: {
@@ -316,48 +315,49 @@ export const boardProductionMOTour: TourStep[] = [
   }
 ];
 
-export const boardProductionMOColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
-> = {
-  [tablesEnumConfig.number]:
-    '[data-tour-id="OperationTableProductionMO-thNumber"]',
-  [tablesEnumConfig.relativeProductionTaskId]:
-    '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]',
-  [tablesEnumConfig.productionTaskDueDate]:
-    '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]',
-  [tablesEnumConfig.image]:
-    '[data-tour-id="OperationTableProductionMO-thImage"]',
-  [tablesEnumConfig.designation]:
-    '[data-tour-id="OperationTableProductionMO-thDesignation"]',
-  [tablesEnumConfig.name]: '[data-tour-id="OperationTableProductionMO-thName"]',
-  [tablesEnumConfig.startTime]:
-    '[data-tour-id="OperationTableProductionMO-thStartDate"]',
-  [tablesEnumConfig.calculatedCreateTime]:
-    '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
-  [tablesEnumConfig.calculateNeedsTime]:
-    '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
-  [tablesEnumConfig.childrenCalculateNeedsTime]:
-    '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
-  [tablesEnumConfig.calculatedStartTimeDelay]:
-    '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
-  [tablesEnumConfig.productionDelay]:
-    '[data-tour-id="OperationTableProductionMO-thProductionDelay"]',
-  [tablesEnumConfig.deficitByProductionTask]:
-    '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
-  [tablesEnumConfig.orderedByProduction]:
-    '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
-  [tablesEnumConfig.ordered]:
-    '[data-tour-id="OperationTableProductionMO-thOrdered"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="OperationTableProductionMO-thItemTime"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="OperationTableProductionMO-thAllTime"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="OperationTableProductionMO-thLeftTime"]'
-};
+export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnumConfig> =
+  {
+    [tablesEnumConfig.number]:
+      '[data-tour-id="OperationTableProductionMO-thNumber"]',
+    [tablesEnumConfig.relativeProductionTaskId]:
+      '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]',
+    [tablesEnumConfig.productionTaskDueDate]:
+      '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]',
+    [tablesEnumConfig.image]:
+      '[data-tour-id="OperationTableProductionMO-thImage"]',
+    [tablesEnumConfig.designation]:
+      '[data-tour-id="OperationTableProductionMO-thDesignation"]',
+    [tablesEnumConfig.name]:
+      '[data-tour-id="OperationTableProductionMO-thName"]',
+    [tablesEnumConfig.calculatedCreateTime]:
+      '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
+    [tablesEnumConfig.calculateNeedsTime]:
+      '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
+    [tablesEnumConfig.startTimeDelay]:
+      '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
+    [tablesEnumConfig.calculatedStartTimeDelay]:
+      '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
+    [tablesEnumConfig.productionDelay]:
+      '[data-tour-id="OperationTableProductionMO-thProductionDelay"]',
+    [tablesEnumConfig.deficitByProductionTask]:
+      '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
+    [tablesEnumConfig.orderedByProduction]:
+      '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
+    [tablesEnumConfig.ordered]:
+      '[data-tour-id="OperationTableProductionMO-thOrdered"]',
+    [tablesEnumConfig.operationList]:
+      '[data-tour-id="OperationTableProductionMO-thOperations"]',
+    [tablesEnumConfig.totalTimePerItem]: [
+      '[data-tour-id="OperationTableProductionMO-thExecutionTime"]',
+      '[data-tour-id="OperationTableProductionMO-thItemTime"]'
+    ],
+    [tablesEnumConfig.totalTime]:
+      '[data-tour-id="OperationTableProductionMO-thAllTime"]',
+    [tablesEnumConfig.totalRemainingTime]:
+      '[data-tour-id="OperationTableProductionMO-thLeftTime"]'
+  };
 
 export const boardProductionMOFooterTourSelectors = [
+  '[data-tour-id="OnlineBoardProductionMO-PrintButton"]',
   '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
 ];

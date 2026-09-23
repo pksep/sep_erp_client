@@ -1199,7 +1199,7 @@
                   <!-- Требуемое время готовности -->
                   <col style="width: 160px" />
 
-                  <!-- Дата плановой готовности склада -->
+                  <!-- Дата требуемой готовности склада -->
                   <col style="width: 110px" />
 
                   <!-- Кол-во сущностей на заказ -->
@@ -1248,10 +1248,10 @@
                     >
                       <YTooltip
                         class="modal-shipments-to-ized__tooltip"
-                        hint="Дата плановой готовности склада"
+                        hint="Дата требуемой готовности склада"
                         position="top-right"
                       >
-                        Дата плановой готовности склада
+                        Дата требуемой готовности склада
                       </YTooltip>
                     </TableThSort>
 
@@ -4621,7 +4621,7 @@ const getProductionTaskPopoverKey = (task: IProductionTaskByEntity): string =>
 
 /**
  * Открывает штатный мастер разделения для сущности текущего модального окна.
- * @param task Родительское ПЗ, выбранное в таблице текущей сущности.
+ * @param task ПЗ, выбранное в таблице текущей сущности.
  */
 const openProductionTaskDecomposition = (
   task: IProductionTaskByEntity
@@ -4629,15 +4629,9 @@ const openProductionTaskDecomposition = (
   // Закрываем меню до открытия вложенного модального сценария.
   closeProductionTaskPopover(getProductionTaskPopoverKey(task));
 
-  // Разделённое ПЗ не может стать родителем следующего уровня.
-  if (task.parent_production_task_id) {
-    showMessage('', 'Разделённое ПЗ нельзя разделить повторно', 'w');
-    return;
-  }
-
-  // Серверный список использует то же правило: количество минус максимум отметок.
+  // Серверный список использует то же правило: у источника остаётся одна штука.
   if (!task.entityPositionId || task.transferableQuantity <= 0) {
-    showMessage('', 'Нельзя разделить сущность с отметками', 'w');
+    showMessage('', 'Нет доступного количества для разделения', 'w');
     return;
   }
 
@@ -4652,7 +4646,7 @@ const getProductionTaskPopoverOptions = (task: IProductionTaskByEntity) => [
   {
     value: 'Разделить ПЗ',
     disabled: !task.entityPositionId || task.transferableQuantity <= 0,
-    disabledReason: 'Нельзя разделить сущность с отметками',
+    disabledReason: 'Нет доступного количества для разделения',
     function: () => openProductionTaskDecomposition(task)
   }
 ];

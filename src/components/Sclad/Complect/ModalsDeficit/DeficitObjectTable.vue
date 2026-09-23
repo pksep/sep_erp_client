@@ -12,6 +12,7 @@
       >
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_image"
+          :class="{ 'selected-th': props.selectedColumns?.has('object.image') }"
           :data-testid="`${dataTestid}-HeadRow-Image`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectImageColumn`"
         >
@@ -20,6 +21,9 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_designation"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.designation')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectDesignationColumn`"
         >
@@ -28,6 +32,7 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_name"
+          :class="{ 'selected-th': props.selectedColumns?.has('object.name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectNameColumn`"
         >
@@ -36,15 +41,21 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_date-shipment"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-DateShipment`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectDateShipmentColumn`"
         >
-          Дата плановой отргузки
+          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_ordered"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.ordered')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Ordered`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectOrderedColumn`"
         >
@@ -54,6 +65,9 @@
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_completed-kits"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.collected')
+          }"
           :data-testid="`${dataTestid}-HeadRow-CompletedKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectCompletedKitsColumn`"
         >
@@ -62,6 +76,9 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_required-kits"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.required')
+          }"
           :data-testid="`${dataTestid}-HeadRow-RequiredKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectRequiredKitsColumn`"
         >

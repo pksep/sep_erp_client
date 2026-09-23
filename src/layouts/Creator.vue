@@ -624,7 +624,9 @@ const save = async (): Promise<void> => {
   state.formData = new FormData();
   state.formData.append(
     'techProcessID',
-    props.action === ActionsEnum.update ? state.entity.techProcesses?.id : null
+    props.action === ActionsEnum.update
+      ? state.entity.techProcesses?.id ?? null
+      : null
   );
 
   state.formData.append(
@@ -652,7 +654,7 @@ const save = async (): Promise<void> => {
       parametr => ({
         ez: parametr.ez,
         name: parametr.name,
-        znach: parametr.znach
+        znach: +parametr.znach
       })
     );
     state.formData.append('parametrs', JSON.stringify(correctedParamters));

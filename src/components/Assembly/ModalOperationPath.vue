@@ -1,9 +1,12 @@
 <template>
   <ModalRight
-    width="1580px"
+    class="operation-path-modal"
+    width="1681px"
+    display-close-btn
     :data-testid="props.dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader"
+    :on-unmount-support="showProductionPathHelp"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
@@ -13,13 +16,14 @@
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
       <Information
-        v-if="!!state.fetchedAssemble?.cbed"
+        v-if="state.fetchedAssemble?.cbed || state.fetchedAssemble?.product"
+        ref="information"
         data-testid="ModalOperationPath-InformationCbed"
-        style="margin-bottom: 100px"
         :assemble="state.fetchedAssemble"
-        :entity="state.fetchedAssemble.cbed"
+        :entity="state.fetchedAssemble.cbed || state.fetchedAssemble.product"
         :entity-type="state.typeIzd"
-        :tech-process-id="state.fetchedAssembleTechProcess?.id"
+        :operation="displayedOperation"
+        @unmount-refresh="handleHeaderExecuterRefresh"
       />
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
@@ -38,8 +42,31 @@
         </h3>
       </div>
 
-      <Accordion title="Сборки" open :type="AccordionTypeEnum.minor">
+      <OperationPathAdditionalProcess
+        ref="additionalProcess"
+        :catalog-entity-id="
+          state.fetchedAssemble?.cbed?.id || state.fetchedAssemble?.product?.id
+        "
+        :catalog-entity-type="productionTaskEntityType"
+        :entity-id="props.assembleId"
+        :entity-type="StockOrderType.ass"
+        :modal-open="props.open"
+        :operation-id="displayedOperation?.id"
+        :production-task-id="props.productionTaskId"
+        @unmount-active-operation-position="handleActiveOperationPosition"
+        @unmount-refresh="handleAdditionalProcessExecuterRefresh"
+      />
+
+      <Accordion
+        data-testid="ModalOperationPath-Cbeds"
+        title="Сборки"
+        :open="state.openedTables.cbeds"
+        :type="AccordionTypeEnum.minor"
+        @unmount-toggle="isOpen => handleComplectationToggle('cbeds', isOpen)"
+      >
+        <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
+          v-else
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
@@ -47,8 +74,16 @@
         />
       </Accordion>
 
-      <Accordion title="Детали" open :type="AccordionTypeEnum.minor">
+      <Accordion
+        data-testid="ModalOperationPath-Detals"
+        title="Детали"
+        :open="state.openedTables.detals"
+        :type="AccordionTypeEnum.minor"
+        @unmount-toggle="isOpen => handleComplectationToggle('detals', isOpen)"
+      >
+        <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
+          v-else
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
@@ -57,31 +92,26 @@
       </Accordion>
 
       <Accordion
-        title="Стандартные или покупные детали"
-        open
+        data-testid="ModalOperationPath-Materials"
+        title="Материалы"
+        :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
+        @unmount-toggle="
+          isOpen => handleComplectationToggle('materials', isOpen)
+        "
       >
+        <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
+          v-else
           :is-fetch-error="stateComplectTable.isFetchError"
-          :items="stateComplectTable.pokMaterials"
+          :items="materialItems"
           :type="IzdType.material"
           @unmount-refresh="refreshComplectation"
         />
       </Accordion>
+    </div>
 
-      <Accordion
-        title="Расходные материалы"
-        open
-        :type="AccordionTypeEnum.minor"
-      >
-        <ComplectationTableNew
-          :is-fetch-error="stateComplectTable.isFetchError"
-          :items="stateComplectTable.materials"
-          :type="IzdType.material"
-          @unmount-refresh="refreshComplectation"
-        />
-      </Accordion>
-
+    <template #bottom>
       <div
         id="button_control"
         class="action-buttons"
@@ -95,6 +125,18 @@
         >
           Обновить
         </YButton>
+
+        <YButton
+          data-testid="ModalOperationPath-btn-StatusPrint"
+          type="outline"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+          Печать
+        </YButton>
+
         <YTooltip
           position="top-center"
           :hint="exportDisabledReason"
@@ -115,6 +157,14 @@
             Экспорт в EXCEL
           </YButton>
         </YTooltip>
+
+        <YButton
+          data-testid="ModalOperationPath-btn-History"
+          type="outline"
+          @click="information?.openHistory()"
+        >
+          История изменений
+        </YButton>
 
         <YTooltip
           hint="Сначала выберите операцию"
@@ -137,7 +187,7 @@
           </YButton>
         </YTooltip>
       </div>
-    </div>
+    </template>
   </ModalRight>
 </template>
 
@@ -152,19 +202,24 @@ import { modalOperationPathTour } from './modal-operation-path.tour';
  */
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
-  IModalOperationPathProps
+  IModalOperationPathProps,
+  IOperationPathHeaderOperation,
+  TOperationPathComplectationTable
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
   ActionEntityTypes,
+  EntityTypes,
   IzdType,
   ModelOperation,
-  OperationPathExcelExportSourceType
+  OperationPathExcelExportSourceType,
+  StockOrderType
 } from '@pksep/zod-shared';
 import ComplectationTableNew from '@/components/Assembly/ComplectationTableNew.vue';
 import useComplectationTable from '@/components/Assembly/extenstions/use-complectation-table';
@@ -173,6 +228,8 @@ import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
+import MiniLoader from '@/UI/MiniLoader.vue';
+import OperationPathAdditionalProcess from '@/components/ProductionTask/OperationPathAdditionalProcess.vue';
 
 const assembleStore = useAssembleStore();
 const {
@@ -191,21 +248,114 @@ const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   );
 
 const refsOperationTable = ref(null);
+const information = ref<InstanceType<typeof Information> | null>(null);
+const additionalProcess = ref<InstanceType<
+  typeof OperationPathAdditionalProcess
+> | null>(null);
 
 const state = reactive({
   tp: null,
 
   loader: false,
   isEntityFetchError: false,
+  isComplectationLoading: false,
+  isComplectationLoaded: false,
+  complectationRequestVersion: 0,
   fetchedAssembleTechProcess: null,
   fetchedAssemble: null,
+
+  openedTables: {
+    cbeds: false,
+    detals: false,
+    materials: false
+  },
 
   typeOperation: null,
 
   markSelected: null,
   selectedOperation: null,
+  activeOperationPositionId: null as number | null,
+  activeProductionTaskId: null as number | null,
   typeIzd: ActionEntityTypes.cbed
 });
+
+/**
+ * Возвращает тип каталожной сущности для запроса списка ПЗ.
+ */
+const productionTaskEntityType = computed<EntityTypes | null>(() => {
+  // Все поддерживаемые типы производственного пути совпадают с EntityTypes.
+  if (state.typeIzd === ActionEntityTypes.product) return EntityTypes.product;
+  if (state.typeIzd === ActionEntityTypes.detal) return EntityTypes.detal;
+  if (state.typeIzd === ActionEntityTypes.cbed) return EntityTypes.cbed;
+
+  // Неизвестный тип не передаем в API списка ПЗ.
+  return null;
+});
+
+/**
+ * Возвращает операцию для информационного блока и связанного процесса ПЗ.
+ */
+const displayedOperation = computed<IOperationPathHeaderOperation | null>(
+  () => {
+    const operations = state.fetchedAssembleTechProcess?.operations || [];
+    let displayedOperation: ModelOperation | null = null;
+
+    // При открытии из ячейки операции показываем именно нажатую операцию.
+    if (props.operationId) {
+      displayedOperation =
+        operations.find(operation => operation.id === props.operationId) ||
+        null;
+    } else {
+      // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+      displayedOperation = operations[0] || null;
+    }
+
+    if (!displayedOperation || !state.activeOperationPositionId) {
+      return displayedOperation;
+    }
+
+    // Для изменения исполнителя используем позицию подсвеченного ПЗ.
+    return {
+      ...displayedOperation,
+      operationPositionId: state.activeOperationPositionId
+    };
+  }
+);
+
+/**
+ * Синхронизирует шапку с позицией операции подсвеченного ПЗ.
+ *
+ * @param operationPositionId Идентификатор позиции операции или его отсутствие.
+ * @param productionTaskId Идентификатор подсвеченного ПЗ или его отсутствие.
+ */
+const handleActiveOperationPosition = (
+  operationPositionId: number | null,
+  productionTaskId: number | null
+): void => {
+  state.activeOperationPositionId = operationPositionId;
+  state.activeProductionTaskId = productionTaskId;
+};
+
+/**
+ * Объединяет покупные и расходные позиции в таблицу «Материалы» из дизайна.
+ */
+const materialItems = computed(() => [
+  // Сохраняем исходный порядок: сначала покупные, затем расходные позиции.
+  ...stateComplectTable.pokMaterials,
+  ...stateComplectTable.materials
+]);
+
+/**
+ * Показывает краткую подсказку для заголовка производственного пути.
+ */
+const showProductionPathHelp = (): void => {
+  // Иконка поддержки в заголовке соответствует состоянию из макета.
+  showMessage(
+    '',
+    'Здесь отображаются операции, отметки и комплектация производственной позиции',
+    'i'
+  );
+};
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -226,14 +376,69 @@ const unmountSelectMark = mark => {
 };
 
 const handleClickRefresh = async (): Promise<void> => {
-  // Повторяем загрузку без предварительной очистки текущих таблиц.
+  // Сначала повторяем загрузку основной сущности модального окна.
   await initialize();
+
+  if (Object.values(state.openedTables).some(Boolean)) {
+    // Раскрытую комплектацию обновляем и после предыдущей ошибки загрузки.
+    await loadComplectation();
+  }
+};
+
+/**
+ * Синхронизирует состояние таблицы комплектации и запускает первую загрузку.
+ *
+ * @param table Ключ раскрываемой таблицы комплектации.
+ * @param isOpen Новое состояние аккордеона.
+ */
+const handleComplectationToggle = (
+  table: TOperationPathComplectationTable,
+  isOpen: boolean
+): void => {
+  // Храним состояние явно, чтобы повторное открытие модалки было закрытым.
+  state.openedTables[table] = isOpen;
+
+  if (isOpen && !state.isComplectationLoaded && !state.isComplectationLoading) {
+    // Единый endpoint комплектации загружается при первом раскрытии таблицы.
+    void loadComplectation();
+  }
 };
 
 const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
   state.selectedOperation = null;
+};
+
+/**
+ * Печатает прежнее представление производственного пути сборки.
+ */
+const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = '.link { }';
+  document.head.appendChild(style);
+
+  printSafely({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственный путь',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+
+  style.remove();
 };
 
 /**
@@ -253,8 +458,12 @@ const getComplectationEntityType = (
 
 /**
  * Загружает основную сборку для отображения модального окна.
+ *
+ * @param productionTaskId ПЗ, относительно которого обогащаются операции.
  */
-const loadAssemble = async (): Promise<boolean> => {
+const loadAssemble = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<boolean> => {
   // Сохраняем данные основной сущности до повторного запроса.
   const snapshot = {
     fetchedAssemble: state.fetchedAssemble,
@@ -267,7 +476,10 @@ const loadAssemble = async (): Promise<boolean> => {
 
   try {
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const assemble = await assembleStore.fetchAssembleById(props.assembleId);
+    const assemble = await assembleStore.fetchAssembleById(
+      props.assembleId,
+      productionTaskId
+    );
 
     if (!assemble) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
@@ -306,6 +518,9 @@ const loadAssemble = async (): Promise<boolean> => {
  * Загружает данные таблиц комплектации с отдельным состоянием ошибки.
  */
 const loadComplectation = async (): Promise<boolean> => {
+  // Не запускаем второй одинаковый запрос из соседнего аккордеона.
+  if (state.isComplectationLoading) return false;
+
   // Сбрасываем ошибку только таблиц перед проверкой основной сущности.
   stateComplectTable.isFetchError = false;
 
@@ -315,13 +530,26 @@ const loadComplectation = async (): Promise<boolean> => {
     return false;
   }
 
+  // Показываем loader только внутри раскрытой дополнительной таблицы.
+  const currentRequestVersion = ++state.complectationRequestVersion;
+  state.isComplectationLoading = true;
+
   try {
     // Повторяем полную цепочку комплектации с актуальными параметрами сборки.
-    return await initComplectationTable(
+    const isLoaded = await initComplectationTable(
       getComplectationEntityType(state.typeIzd),
       state.fetchedAssemble.cbed,
       state.fetchedAssemble.collected
     );
+
+    if (currentRequestVersion !== state.complectationRequestVersion) {
+      // Не применяем результат загрузки, завершившейся после закрытия модалки.
+      return false;
+    }
+
+    // Успешные данные переиспользуются при открытии соседних аккордеонов.
+    state.isComplectationLoaded = isLoaded;
+    return isLoaded;
   } catch (error) {
     // Отмененный запрос не отображаем как ошибку таблиц.
     if (isAbortError(error)) return false;
@@ -336,26 +564,59 @@ const loadComplectation = async (): Promise<boolean> => {
     }
 
     throw error;
+  } finally {
+    if (currentRequestVersion === state.complectationRequestVersion) {
+      // Скрываем loader только для последней актуальной загрузки.
+      state.isComplectationLoading = false;
+    }
   }
 };
 
 /**
- * Загружает основную сборку и независимые таблицы комплектации.
+ * Загружает основную сборку без преждевременной загрузки аккордеонов.
  */
-const initialize = async (): Promise<void> => {
+const initialize = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<void> => {
   // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
   try {
-    // Не загружаем дочерние таблицы после ошибки основного запроса.
-    if (!(await loadAssemble())) return;
-
-    // Комплектация загружается отдельным обработчиком табличной ошибки.
-    await loadComplectation();
+    // Дополнительные таблицы самостоятельно загрузятся при раскрытии.
+    await loadAssemble(productionTaskId);
   } finally {
     // Гарантированно скрываем loader после завершения инициализации.
     state.loader = false;
   }
+};
+
+/**
+ * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleHeaderExecuterRefresh = async (
+  productionTaskId?: number | null
+): Promise<void> => {
+  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
+  await initialize(
+    productionTaskId || state.activeProductionTaskId || props.productionTaskId
+  );
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  await additionalProcess.value?.refreshIfOpen();
+};
+
+/**
+ * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
+  await initialize(productionTaskId || props.productionTaskId);
 };
 
 /**
@@ -376,13 +637,25 @@ watch(
     if (!props.open) {
       // Полностью очищаем данные и ошибки после закрытия окна.
       resetComplectationTable();
+      state.complectationRequestVersion += 1;
+      state.isComplectationLoading = false;
+      state.isComplectationLoaded = false;
+      state.openedTables.cbeds = false;
+      state.openedTables.detals = false;
+      state.openedTables.materials = false;
       state.fetchedAssemble = null;
       state.fetchedAssembleTechProcess = null;
+      state.activeOperationPositionId = null;
+      state.activeProductionTaskId = null;
       state.isEntityFetchError = false;
       return;
     }
     if (!props.assembleId) return closeModal();
     await initialize();
+  },
+  {
+    // Адаптер операции может создать модалку уже с открытым состоянием.
+    immediate: true
   }
 );
 const { startThisTour } = useTour(
@@ -459,19 +732,10 @@ h4 {
 }
 
 .action-buttons {
-  position: sticky;
-  z-index: 9;
-  width: 100%;
-  height: 80px;
-  border-radius: 10px;
   display: flex;
   justify-content: end;
   align-items: center;
   gap: 15px;
-  padding: 15px;
-  bottom: 30px;
-  box-shadow: 0 0 22px 0 #00000012;
-  background-color: var(--surface-overlay);
 }
 
 :deep(.button-tooltip) {
@@ -490,5 +754,35 @@ h4 {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.modal-operatiin-path__main > * {
+  width: 100%;
+}
+
+.operation-path-modal {
+  --modal-right-vertical-padding: 30px;
+  --modal-right-horizontal-padding: 30px;
+}
+
+.operation-path-modal :deep(.modal-right__title) {
+  --base-title-font-size: 20px;
+  font-weight: 700;
+}
+
+.operation-path-modal :deep(.modal-right__title .base-title__title) {
+  line-height: 120%;
+}
+
+.operation-path-modal :deep(.base-title__icon) {
+  width: 24px;
+  height: 24px;
+}
+
+.operation-path-modal :deep(.operation-path-info__table),
+.operation-path-modal :deep(.operation-by-pt-table),
+.operation-path-modal :deep(.complectation-table),
+.operation-path-modal :deep(.table__table) {
+  width: 100% !important;
 }
 </style>

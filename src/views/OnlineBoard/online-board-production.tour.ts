@@ -1,5 +1,6 @@
 import { StockOrderType, tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import type { ColumnTourSelectors } from '@/extensions/tour/interface/interface';
 
 /**
  * @title Онлайн табло по ПЗ
@@ -186,17 +187,6 @@ export const onlineBoardProductionTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]'
     },
     content: {
@@ -220,7 +210,7 @@ export const onlineBoardProductionTour: TourStep[] = [
         '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
     }
@@ -277,6 +267,16 @@ export const onlineBoardProductionTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProduction-thExecutionTime"]'
+    },
+    content: {
+      title: 'Время выполнения',
+      description:
+        'Группа столбцов с временем выполнения на единицу, общим временем и оставшимся временем.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationTableProduction-thItemTime"]'
     },
     content: {
@@ -312,6 +312,13 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать текущего табло.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OnlineBoardProduction-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -321,52 +328,54 @@ export const onlineBoardProductionTour: TourStep[] = [
   }
 ];
 
-export const onlineBoardProductionColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
-> = {
-  [tablesEnumConfig.number]:
-    '[data-tour-id="OperationTableProduction-thNumber"]',
-  [tablesEnumConfig.productionTaskId]:
-    '[data-tour-id="OperationTableProduction-th-number-order"]',
-  [tablesEnumConfig.productionTaskDueDate]:
-    '[data-tour-id="OperationTableProduction-th-date"]',
-  [tablesEnumConfig.image]: '[data-tour-id="OperationTableProduction-thImage"]',
-  [tablesEnumConfig.designation]:
-    '[data-tour-id="OperationTableProduction-thDesignation"]',
-  [tablesEnumConfig.name]: '[data-tour-id="OperationTableProduction-thName"]',
-  [tablesEnumConfig.entityType]:
-    '[data-tour-id="OperationTableProduction-thType"]',
-  [tablesEnumConfig.startTime]:
-    '[data-tour-id="OperationTableProduction-startTime"]',
-  [tablesEnumConfig.calculatedCreateTime]:
-    '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
-  [tablesEnumConfig.calculateNeedsTime]:
-    '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
-  [tablesEnumConfig.childrenCalculateNeedsTime]:
-    '[data-tour-id="OperationTableProduction-thChildrenCalculateNeedsTime"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
-  [tablesEnumConfig.calculatedStartTimeDelay]:
-    '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]',
-  [tablesEnumConfig.productionDelay]:
-    '[data-tour-id="OperationTableProduction-thProductionDelay"]',
-  [tablesEnumConfig.warehouseReadinessDate]:
-    '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]',
-  [tablesEnumConfig.deficitByCurrentProductionTask]:
-    '[data-tour-id="OperationTableProduction-thOrderedByProduction"]',
-  [tablesEnumConfig.deficitByProductionTask]:
-    '[data-tour-id="OperationTableProduction-thOrderedByAllProduction"]',
-  [tablesEnumConfig.ordered]:
-    '[data-tour-id="OperationTableProduction-thOrderedTotal"]',
-  [tablesEnumConfig.readyToComplect]:
-    '[data-tour-id="OperationTableProduction-thRendessToComplectation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="OperationTableProduction-thItemTime"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="OperationTableProduction-thAllTime"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="OperationTableProduction-thLeftTime"]'
-};
+export const onlineBoardProductionColumnTourSelectors: ColumnTourSelectors<tablesEnumConfig> =
+  {
+    [tablesEnumConfig.number]:
+      '[data-tour-id="OperationTableProduction-thNumber"]',
+    [tablesEnumConfig.productionTaskId]:
+      '[data-tour-id="OperationTableProduction-th-number-order"]',
+    [tablesEnumConfig.productionTaskDueDate]:
+      '[data-tour-id="OperationTableProduction-th-date"]',
+    [tablesEnumConfig.image]:
+      '[data-tour-id="OperationTableProduction-thImage"]',
+    [tablesEnumConfig.designation]:
+      '[data-tour-id="OperationTableProduction-thDesignation"]',
+    [tablesEnumConfig.name]: '[data-tour-id="OperationTableProduction-thName"]',
+    [tablesEnumConfig.entityType]:
+      '[data-tour-id="OperationTableProduction-thType"]',
+    [tablesEnumConfig.startTime]:
+      '[data-tour-id="OperationTableProduction-startTime"]',
+    [tablesEnumConfig.calculatedCreateTime]:
+      '[data-tour-id="OperationTableProduction-calculateNeedsTime"]',
+    [tablesEnumConfig.calculateNeedsTime]:
+      '[data-tour-id="OperationTableProduction-calculatedCreateTime"]',
+    [tablesEnumConfig.startTimeDelay]:
+      '[data-tour-id="OperationTableProduction-thStartTimeDelay"]',
+    [tablesEnumConfig.calculatedStartTimeDelay]:
+      '[data-tour-id="OperationTableProduction-thCalculatedStartTimeDelay"]',
+    [tablesEnumConfig.productionDelay]:
+      '[data-tour-id="OperationTableProduction-thProductionDelay"]',
+    [tablesEnumConfig.warehouseReadinessDate]:
+      '[data-tour-id="OperationTableProduction-thWarehouseReadinessDate"]',
+    [tablesEnumConfig.deficitByCurrentProductionTask]:
+      '[data-tour-id="OperationTableProduction-thOrderedByProduction"]',
+    [tablesEnumConfig.deficitByProductionTask]:
+      '[data-tour-id="OperationTableProduction-thOrderedByAllProduction"]',
+    [tablesEnumConfig.ordered]:
+      '[data-tour-id="OperationTableProduction-thOrderedTotal"]',
+    [tablesEnumConfig.readyToComplect]:
+      '[data-tour-id="OperationTableProduction-thRendessToComplectation"]',
+    [tablesEnumConfig.operationList]:
+      '[data-tour-id="OperationTableProduction-thOperations"]',
+    [tablesEnumConfig.totalTimePerItem]: [
+      '[data-tour-id="OperationTableProduction-thExecutionTime"]',
+      '[data-tour-id="OperationTableProduction-thItemTime"]'
+    ],
+    [tablesEnumConfig.totalTime]:
+      '[data-tour-id="OperationTableProduction-thAllTime"]',
+    [tablesEnumConfig.totalRemainingTime]:
+      '[data-tour-id="OperationTableProduction-thLeftTime"]'
+  };
 
 export const onlineBoardProductionHeaderServiceTourSelector =
   '[data-tour-id="OperationTableProduction-Popover"]';
@@ -375,5 +384,6 @@ export const onlineBoardProductionSearchTourSelector =
   '[data-tour-id="OperationTable-SearchInput"]';
 
 export const onlineBoardProductionFooterTourSelectors = [
+  '[data-tour-id="OnlineBoard-PrintButton"]',
   '[data-tour-id="OnlineBoardProduction-ExcelExport"]'
 ];

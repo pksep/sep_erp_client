@@ -93,6 +93,15 @@ export const taskByEquipmentTour: TourStep[] = [
   ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
   {
     attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
+    },
+    content: {
+      title: 'Печать остальных типов',
+      description: 'Печать таблицы остальных типов расчета.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]'
     },
     content: {
@@ -121,6 +130,13 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-AutomaticTable'),
+  {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
+    content: {
+      title: 'Печать автоматического расчета',
+      description: 'Печать таблицы автоматического расчета.'
+    }
+  },
   {
     attachTo: {
       element: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]'
@@ -153,6 +169,13 @@ export const taskByEquipmentTour: TourStep[] = [
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
+    content: {
+      title: 'Печать сборок и изделий',
+      description: 'Печать таблицы сборочных единиц и изделий.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
@@ -168,6 +191,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
       ],
+      printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-OperationsTable'
     },
@@ -176,6 +200,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
       ],
+      printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-AutomaticTable'
     },
@@ -184,6 +209,7 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
       ],
+      printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-CbedTable'
     }
@@ -216,6 +242,8 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
   [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
   [tablesEnumConfig.workpieceParameters]:
     '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -223,9 +251,15 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.calculateAssembleTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -252,7 +286,7 @@ export const taskByEquipmentColumnTourSelectors =
 /**
  * Создает полный порядок шагов тура для табличных секций.
  * @param orderedColumns - Текущий порядок видимых колонок таблиц.
- * @returns Селекторы в порядке: календарь, поиск, заголовки, экспорт.
+ * @returns Селекторы в порядке: календарь, поиск, заголовки, печать, экспорт.
  */
 export const createTaskByEquipmentOrderedTourSelectors = (
   orderedColumns: tablesEnumConfig[]
@@ -294,8 +328,8 @@ export const createTaskByEquipmentOrderedTourSelectors = (
       orderedSelectors.push(selector);
     });
 
-    // Кнопка экспорта завершает блок текущей таблицы.
-    orderedSelectors.push(config.exportSelector);
+    // Печать и экспорт завершают блок текущей таблицы в экранном порядке.
+    orderedSelectors.push(config.printSelector, config.exportSelector);
   });
 
   return orderedSelectors;
@@ -419,6 +453,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       }
     },
     {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+      },
+      content: {
+        title: 'Требуемое время готовности',
+        description:
+          'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+      }
+    },
+    {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
       content: {
         title: 'Начало работ',
@@ -455,6 +499,26 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       }
     },
     {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+      },
+      content: {
+        title: 'Просрочка начала работ, ч',
+        description:
+          'Разница между фактическим или текущим моментом и началом работ по операции.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+      },
+      content: {
+        title: 'Просрочка расчетного начала работ, ч',
+        description:
+          'Просрочка относительно расчетного времени начала работ по операции.'
+      }
+    },
+    {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
       content: {
         title: 'Дельта по времени',
@@ -469,6 +533,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Расчетное время',
         description: 'Расчетное время выполнения задачи.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+      },
+      content: {
+        title: 'Просрочка изготовления, ч',
+        description:
+          'Отклонение расчетной даты изготовления от требуемой даты готовности.'
       }
     },
     {

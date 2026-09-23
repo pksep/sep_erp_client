@@ -2,83 +2,109 @@
   <YTable class="production-task-family-position-table">
     <template #head>
       <YHeadTableRow>
-        <YTableTh
-          class="production-task-family-position-table__th_handle"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec1-1"
-        />
-        <YTableTh
-          class="production-task-family-position-table__th_actions"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Stolbec2-2"
-        />
+        <YTableTh class="production-task-family-position-table__th_handle" />
+        <YTableTh class="production-task-family-position-table__th_actions" />
         <YTableTh
           class="production-task-family-position-table__th_number"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Element-3"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.number')
+          }"
         >
           №
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_image"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Izobrazhenie-4"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.image')
+          }"
         >
           Изображение
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_designation"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Oboznachenie-5"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.designation'
+            )
+          }"
         >
           Обозначение
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_name"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Naimenovanie-6"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.name')
+          }"
         >
           Наименование
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_order"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazaPokupatelya-7"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.order')
+          }"
         >
           № заказа покупателя
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_date"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-DataPlanovoiOtgruzki-8"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.shipmentDate'
+            )
+          }"
         >
           Дата плановой отгрузки
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Zakazano-9"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.ordered')
+          }"
         >
           Заказано
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZaplanirovanoPoPz-10"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.planned')
+          }"
         >
           Запланировано по ПЗ
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-DostupnoKPlanirovaniyuPoPz-11"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.available'
+            )
+          }"
         >
           Доступно к планированию по ПЗ
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-Deficit-12"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.deficit')
+          }"
         >
           Дефицит
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_time"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniya1ShtChMin-13"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.unitTime')
+          }"
         >
           Время изготовления 1 шт ч/мин
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-ObscheeZakazannoeKolVo-14"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.totalOrdered'
+            )
+          }"
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
@@ -90,18 +116,26 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-ZakazannoeKolVo-15"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.ownQuantity'
+            )
+          }"
         >
           Заказанное кол-во
         </YTableTh>
         <YTableTh
           v-if="props.allowSplit"
           class="production-task-family-position-table__th_count"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-MozhnoDekompozirovatPz-16"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'positions.transferable'
+            )
+          }"
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
-            hint="Невыполненное количество родительского ПЗ, доступное для разделения ПЗ"
+            hint="Количество текущего ПЗ, доступное для разделения"
             position="top-center"
           >
             Можно разделить ПЗ
@@ -109,7 +143,9 @@
         </YTableTh>
         <YTableTh
           class="production-task-family-position-table__th_time"
-          data-tour-id="ProductionTaskFamilyPositionTable-Column-VremyaIzgotovleniyaSvoegoChMin-17"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('positions.ownTime')
+          }"
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
@@ -246,7 +282,7 @@
           v-if="props.allowSplit"
           class="production-task-family-position-table__td center"
         >
-          {{ item.parentProductionTaskId ? 0 : item.transferableQuantity }}
+          {{ item.transferableQuantity }}
         </YTableTd>
         <YTableTd class="production-task-family-position-table__td center">
           {{ getDisplayedProductionTime(item) }}
@@ -535,12 +571,12 @@ const getItemWithAction = (
     children,
     ownQuantity,
     popover: [
-      ...(props.allowSplit && !item.parentProductionTaskId
+      ...(props.allowSplit
         ? [
             {
               value: 'Разделить ПЗ',
               disabled: item.transferableQuantity <= 0,
-              disabledReason: 'Нельзя разделить сущность с отметками',
+              disabledReason: 'Нет доступного количества для разделения',
               function: () => emit('unmount-split', item.entityPositionId)
             }
           ]
@@ -635,6 +671,10 @@ watch(() => props.items, init, { deep: true, immediate: true });
 </script>
 
 <style scoped>
+:deep(th.selected-th) {
+  background-color: var(--table-surface-accent);
+}
+
 .production-task-family-position-table {
   color: var(--text-primary);
 }

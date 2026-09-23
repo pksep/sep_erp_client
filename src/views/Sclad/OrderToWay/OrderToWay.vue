@@ -61,6 +61,26 @@
           </div>
 
           <div class="order-to-way__buttons">
+            <YButton
+              class="order-to-way__button"
+              data-testid="OrderToWay-Main-Content-Button"
+              size="small"
+              :disabled="!isCanPrint"
+              @click="handlePrint"
+            >
+              <template #default>Печать</template>
+
+              <template #left-icon>
+                <YIcon
+                  class="order-to-way__icon"
+                  data-testid="OrderToWay-Main-Content-Button-Icon"
+                  height="16"
+                  name="printer"
+                  width="16"
+                />
+              </template>
+            </YButton>
+
             <TableExcelExportControl
               class="order-to-way__button"
               data-tour-id="OrderToWay-Button-Pechat-1"
@@ -121,6 +141,8 @@ const {
   switchType,
   unmountSwitch,
   selecteSwitchLabel,
+  printOrders,
+  getStockOrders,
   state: stateTable
 } = useOrderToWayTable({
   decorators: {
@@ -175,6 +197,19 @@ const table = useTemplateRef<InstanceType<typeof OrderToWayTable>>('table');
 
 const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
+};
+
+const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
+
+/**
+ * Передаёт отмеченные заказы прежнему механизму печати.
+ */
+const handlePrint = (): void => {
+  const orders = getStockOrders.value.filter(order =>
+    state.selectedIds.includes(order.id)
+  );
+
+  printOrders(orders);
 };
 
 /** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */
@@ -288,6 +323,7 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 .order-to-way__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-to-way__content:has(

@@ -366,7 +366,6 @@ const useMetalloworkinScladTable = (options?: {
       precentCreated?: string;
       calculatedCreateTime?: string;
       calculateNeedsTime?: string;
-      childrenCalculateNeedsTime?: string;
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
@@ -386,7 +385,6 @@ const useMetalloworkinScladTable = (options?: {
       precentCreated?: string;
       calculatedCreateTime?: string;
       calculateNeedsTime?: string;
-      childrenCalculateNeedsTime?: string;
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
@@ -441,7 +439,6 @@ const useMetalloworkinScladTable = (options?: {
       readness: Number(item?.precentCreated || 0),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
       calculatedNeedTime: item.calculateNeedsTime || '',
-      complectataionReadiness: item.childrenCalculateNeedsTime || '',
       delayProduction: item.productionDelay || 0,
       calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       warehouseReadinessDateValue: item?.warehouseReadinessDate || null,

@@ -35,8 +35,11 @@
       <!-- Начало работ -->
       <col style="width: 90px" />
 
-      <!-- Готовность к комплектации -->
-      <col style="width: 110px" />
+      <!-- Просрочка начала работ,ч -->
+      <col style="width: 100px" />
+
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col style="width: 100px" />
 
       <!-- Требуемое время готовности -->
       <col style="width: 100px" />
@@ -44,15 +47,10 @@
       <!-- Расчётная дата изготовления -->
       <col style="width: 110px" />
 
+      <!-- Просрочка изготовления, ч -->
+      <col style="width: 100px" />
+
       <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
-
-      <!-- Готово к комплектации -->
-      <col style="width: 80px" />
-
-      <!-- Просрочка начала работ,ч -->
-      <col style="width: 100px" />
-      <!-- Просрочка расчётного начала работ, ч -->
       <col style="width: 100px" />
 
       <!-- Готово к комплектации -->
@@ -101,14 +99,12 @@
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
-          data-tour-id="TableComplect-Column-Stolbec1-1"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_number"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Number`"
-          data-tour-id="TableComplect-Column-Element-2"
         >
           №
         </YTableTh>
@@ -117,7 +113,6 @@
           class="table-complect__th table-complect__th_number-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-NumberPT`"
-          data-tour-id="TableComplect-Column-NomerPz-3"
         >
           Номер ПЗ
         </YTableTh>
@@ -126,7 +121,6 @@
           class="table-complect__th table-complect__th_image"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Image`"
-          data-tour-id="TableComplect-Column-Izobrazhenie-4"
         >
           Изображение
         </YTableTh>
@@ -135,7 +129,6 @@
           class="table-complect__th table-complect__th_designation"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Designation`"
-          data-tour-id="TableComplect-Column-Oboznachenie-5"
         >
           Обозначение
         </YTableTh>
@@ -144,7 +137,6 @@
           class="table-complect__th table-complect__th_name"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Name`"
-          data-tour-id="TableComplect-Column-Naimenovanie-6"
         >
           Наименование
         </YTableTh>
@@ -153,7 +145,6 @@
           class="table-complect__th table-complect__th_ordered"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Ordered`"
-          data-tour-id="TableComplect-Column-ZakazanoNaSklade-7"
         >
           Заказано на складе
         </YTableTh>
@@ -178,68 +169,8 @@
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-StartTime`"
-          data-tour-id="TableComplect-Column-NachaloRabot-8"
         >
           Начало работ
-        </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_readiness-to-complectation"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
-          data-tour-id="TableComplect-Column-GotovnostKKomplektacii-9"
-        >
-          Готовность к комплектации
-        </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
-              .sortDesc
-          "
-          class="table-complect__th table-complect__th_required-time"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
-          "
-        >
-          Требуемое время готовности
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortColumns[ProductionPlanSortField.calculateNeedsTime]
-              .sortDesc
-          "
-          class="table-complect__th table-complect__th_estimate-date"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
-          "
-        >
-          Расчётная дата изготовления
-        </TableThSort>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_date-shipment"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-DateShipment`"
-          data-tour-id="TableComplect-Column-DataPlanovoiOtgruzki-10"
-        >
-          Дата плановой отгрузки
-        </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_readness"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Readness`"
-          data-tour-id="TableComplect-Column-GotovoKKomplektacii-11"
-        >
-          Готово к комплектации
         </YTableTh>
 
         <TableThSort
@@ -274,11 +205,65 @@
           Просрочка расчётного начала работ, ч
         </TableThSort>
 
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculatedCreateTime]
+              .sortDesc
+          "
+          class="table-complect__th table-complect__th_required-time"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedCreateTime)
+          "
+        >
+          Требуемое время готовности
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculateNeedsTime]
+              .sortDesc
+          "
+          class="table-complect__th table-complect__th_estimate-date"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculateNeedsTime)
+          "
+        >
+          Расчётная дата изготовления
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.productionDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_production-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ProductionDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
+        </TableThSort>
+
+        <YTableTh
+          class="table-complect__th table-complect__th_date-shipment"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-DateShipment`"
+        >
+          Дата плановой отгрузки
+        </YTableTh>
+
         <YTableTh
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
-          data-tour-id="TableComplect-Column-GotovoKKomplektacii-12"
         >
           Готово к комплектации
         </YTableTh>
@@ -287,7 +272,6 @@
           class="table-complect__th table-complect__th_status"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Status`"
-          data-tour-id="TableComplect-Column-Status-13"
         >
           Статус
         </YTableTh>
@@ -297,7 +281,6 @@
           class="table-complect__th table-complect__th_deficit"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Deficit`"
-          data-tour-id="TableComplect-Column-Deficity-14"
         >
           Дефициты
         </YTableTh>
@@ -306,7 +289,6 @@
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
-          data-tour-id="TableComplect-Column-UrovenGotovnostiKKomplektacii-15"
         >
           <YTooltip
             class="table-complect__tooltip"
@@ -322,7 +304,6 @@
           class="table-complect__th table-complect__th_complited"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Complited`"
-          data-tour-id="TableComplect-Column-SdelanoSht-16"
         >
           Сделано, шт
         </YTableTh>
@@ -331,7 +312,6 @@
           class="table-complect__th table-complect__th_remaining"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Remaining`"
-          data-tour-id="TableComplect-Column-OstalosSht-17"
         >
           Осталось, шт
         </YTableTh>
@@ -340,7 +320,6 @@
           class="table-complect__th table-complect__th_remaining-pt"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-RemainingPT`"
-          data-tour-id="TableComplect-Column-OstalosSdelatPoPz-18"
         >
           Осталось сделать по ПЗ
         </YTableTh>
@@ -349,7 +328,6 @@
           class="table-complect__th table-complect__th_comment"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Comment`"
-          data-tour-id="TableComplect-Column-Kommentarii-19"
         >
           Комментарии
         </YTableTh>
@@ -358,14 +336,12 @@
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
-          data-tour-id="TableComplect-Column-Stolbec20-20"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_kits"
           colspan="3"
           :data-testid="`${props.dataTestid}-Thead-Kits`"
-          data-tour-id="TableComplect-Column-Nabory-21"
         >
           Наборы
         </YTableTh>
@@ -378,7 +354,6 @@
         <YTableTh
           class="table-complect__th table-complect__th_date-complite"
           :data-testid="`${props.dataTestid}-Thead-DateComplite`"
-          data-tour-id="TableComplect-Column-DataIspolneniya-22"
         >
           Дата исполнения
         </YTableTh>
@@ -386,7 +361,6 @@
         <YTableTh
           class="table-complect__th table-complect__th_coun-complite"
           :data-testid="`${props.dataTestid}-Thead-CounComplite`"
-          data-tour-id="TableComplect-Column-KolVoSobrano-23"
         >
           Кол-во, собрано
         </YTableTh>
@@ -394,7 +368,6 @@
         <YTableTh
           class="table-complect__th table-complect__th_executor"
           :data-testid="`${props.dataTestid}-Thead-Executor`"
-          data-tour-id="TableComplect-Column-Ispolnitel-24"
         >
           Исполнитель
         </YTableTh>
@@ -408,7 +381,6 @@
           class="table-complect__th table-complect__th_search"
           :colspan="countCol"
           :data-testid="`${props.dataTestid}-Thead-Search`"
-          data-tour-id="TableComplect-Column-Stolbec25-25"
         >
           <YSearch
             v-model="state.searchValue"
@@ -418,7 +390,6 @@
             :data-testid="`${props.dataTestid}-SearchInput`"
             @choosed="unmountSearch"
             @enter="unmountSearch"
-            data-tour-id="TableComplect-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
           />
         </YTableTh>
       </YHeadTableRow>
@@ -606,13 +577,27 @@
                 />
               </YTableTd>
 
-              <!-- Готовность к комплектации -->
+              <!-- Просрочка начала работ,ч -->
               <YTableTd
+                v-number-colored.isPositive
                 class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
+              </YTableTd>
+
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-CalculatedStartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{
+                  typeof item.calculatedStartTimeDelay === 'number'
+                    ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Требуемое время готовности -->
@@ -665,6 +650,16 @@
                 />
               </YTableTd>
 
+              <!-- Просрочка изготовления, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ProductionDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getTimeHoursFromMinutes(item.productionDelay) }}
+              </YTableTd>
+
               <!-- Дата плановой отгрузки -->
               <YTableTd
                 class="table-complect__td center"
@@ -672,38 +667,6 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ item.dataShipment }}
-              </YTableTd>
-
-              <!-- Готово к комплектации -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ item?.quantityToComplect }}
-              </YTableTd>
-
-              <!-- Просрочка начала работ,ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
-              </YTableTd>
-
-              <YTableTd
-                v-number-colored.isPositive
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-CalculatedStartTimeDelay`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{
-                  typeof item.calculatedStartTimeDelay === 'number'
-                    ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
-                    : '-'
-                }}
               </YTableTd>
 
               <!-- Готово к комплектации -->
@@ -1162,14 +1125,12 @@ const state = reactive<{
   sortColumns: Record<
     Exclude<
       ProductionPlanSortField,
-      | ProductionPlanSortField.warehouseReadinessDate
-      | ProductionPlanSortField.productionDelay
+      ProductionPlanSortField.warehouseReadinessDate
     >,
     ITableSortThItemWithNumber<
       Exclude<
         ProductionPlanSortField,
-        | ProductionPlanSortField.warehouseReadinessDate
-        | ProductionPlanSortField.productionDelay
+        ProductionPlanSortField.warehouseReadinessDate
       >
     >
   >;
@@ -1214,6 +1175,12 @@ const state = reactive<{
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }
@@ -1341,8 +1308,7 @@ const getItemsWithAction = (
 
 type TableComplectSortField = Exclude<
   ProductionPlanSortField,
-  | ProductionPlanSortField.warehouseReadinessDate
-  | ProductionPlanSortField.productionDelay
+  ProductionPlanSortField.warehouseReadinessDate
 >;
 
 /**

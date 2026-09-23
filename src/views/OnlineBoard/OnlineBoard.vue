@@ -82,6 +82,19 @@
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
+        <YButton
+          data-testid="OnlineBoard-PrintButton"
+          data-tour-id="OnlineBoard-PrintButton"
+          size="small"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon height="16" name="printer" width="16" />
+          </template>
+
+          Печать
+        </YButton>
+
         <TableExcelExportControl
           ref="excelExport"
           data-testid="OnlineBoard-ExcelExport"
@@ -109,11 +122,18 @@ import {
   ExcelExportReportType,
   type CreateOnlineBoardExcelExport
 } from '@pksep/zod-shared';
-import { computed, reactive, onMounted, watch, onUnmounted } from 'vue';
+import {
+  computed,
+  nextTick,
+  reactive,
+  onMounted,
+  watch,
+  onUnmounted
+} from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
-  onlineBoardTableConfig,
   ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
@@ -238,19 +258,13 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Готовность к комплектации',
-      field: tablesEnumConfig.childrenCalculateNeedsTime,
-      position: 7
-    },
-
-    {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
       position: 8
     },
 
     {
-      label: 'Дата плановой готовности склада',
+      label: 'Дата требуемой готовности склада',
       field: tablesEnumConfig.warehouseReadinessDate,
       position: 9
     },
@@ -262,7 +276,7 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Заказано на складе',
+      label: 'Заказано на производстве',
       field: tablesEnumConfig.ordered,
       position: 11
     },
@@ -347,6 +361,23 @@ const cloneDefaultExportColumns = (
 ): ITableSettingsItems<tablesEnumConfig>[] => {
   // Копия защищает дефолтный список от мутаций TableSettings.
   return createDefaultExportColumns(workingType).map(column => ({ ...column }));
+};
+
+/**
+ * Возвращает поля колонок, которые должны быть видимы по умолчанию.
+ * @param workingType - Текущий тип работ онлайн-доски.
+ * @returns Ключи дефолтно видимых колонок без служебных элементов.
+ */
+const getDefaultVisibleColumns = (
+  workingType: StockOrderType
+): tablesEnumConfig[] => {
+  return cloneDefaultExportColumns(workingType).flatMap(column => {
+    // Колонки без field не могут участвовать в видимости таблицы.
+    if (column.field === undefined) return [];
+
+    // Возвращаем тот же набор, который показан в настройках таблицы.
+    return [column.field];
+  });
 };
 
 /**
@@ -560,15 +591,21 @@ const getColumnVisibleState = (field: tablesEnumConfig): boolean => {
 
   if (configItem) {
     // Для сохраненных колонок источник видимости - пользовательский конфиг.
-    return configItem.isShow ?? onlineBoardTableConfig.includes(field);
+    return (
+      configItem.isShow ??
+      getDefaultVisibleColumns(state.workingType).includes(field)
+    );
   }
 
   // Для новых колонок без сохраненного конфига используем дефолтную видимость.
-  return onlineBoardTableConfig.includes(field);
+  return getDefaultVisibleColumns(state.workingType).includes(field);
 };
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
-  if (getOnlineBoardConfig().length === 0) return onlineBoardTableConfig;
+  if (getOnlineBoardConfig().length === 0) {
+    // Без пользовательского конфига показываем локальный дефолт страницы.
+    return getDefaultVisibleColumns(state.workingType);
+  }
 
   // В таблицу передаются колонки в том же порядке, что и в TableSettings.
   return state.exportColumns.flatMap(column => {
@@ -594,12 +631,12 @@ const orderedOnlineBoardTableTourSelectors = computed<string[]>(() => {
 
   visibleColumns.value.forEach(column => {
     // Для скрытых или неподдержанных колонок шаг тура не добавляется.
-    const selector = onlineBoardColumnTourSelectors[column];
+    const selectors = onlineBoardColumnTourSelectors[column];
 
-    if (!selector) return;
+    if (!selectors) return;
 
-    // Селектор колонки добавляется в пользовательском порядке таблицы.
-    tableSelectors.push(selector);
+    // Групповой заголовок и сама колонка добавляются в экранном порядке.
+    tableSelectors.push(...[selectors].flat());
   });
 
   return tableSelectors;
@@ -784,6 +821,39 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает текущее онлайн-табло с прежним масштабом и без служебных элементов. */
+const printPage = (): void => {
+  nextTick(() => {
+    printSafely({
+      printable: 'online-tablo',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+          }
+          body {
+            zoom: 0.7;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `
+    });
+  });
+};
 
 /** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
 const createExcelExportRequest = (
@@ -1082,7 +1152,9 @@ const createPreservedConfigItem = (
 
   return {
     columnName: column.field,
-    isShow: savedItem?.isShow ?? onlineBoardTableConfig.includes(column.field),
+    isShow:
+      savedItem?.isShow ??
+      getDefaultVisibleColumns(StockOrderType.ass).includes(column.field),
     position: savedItem?.position ?? column.position
   };
 };
@@ -1265,6 +1337,7 @@ onUnmounted(() => {
 .action-buttons {
   display: flex;
   justify-content: end;
+  gap: 10px;
   margin-top: 15px;
 }
 

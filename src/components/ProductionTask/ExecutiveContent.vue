@@ -184,7 +184,8 @@
                           function: () => {
                             openModalPTByParents(position);
                           }
-                        }
+                        },
+                        ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
                         togglePopover(position.operationPositionId, $event)
@@ -339,7 +340,10 @@
 </template>
 
 <script setup lang="ts">
-import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  ORDERS_LIST_VIEW_POLICY,
+  PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+} from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
@@ -371,16 +375,18 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
+  ProductionPlanSortField,
   ProductionOperationType,
-  productionTaskByUserTableConfig,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -408,8 +414,13 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
-  ITableSortItem
+  ITableItemPopoverOption,
+  ITableSortItem,
+  ITableSortThItem,
+  ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   Badges,
   BadgesTypeEnum,
@@ -439,6 +450,7 @@ const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
+  manageManualStartTime: false,
   searchValue: '',
   sortArr: () => [
     tablesEnumConfig.number,
@@ -468,6 +480,120 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   ]
 });
 
+/**
+ * Проверяет, доступно ли ручное начало для строки текущей страницы.
+ * @param position - Строка производственного задания.
+ * @returns true для automatic-операции на целевой странице.
+ */
+const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
+  // Общие потребители таблицы не получают новый управляющий элемент.
+  if (!props.manageManualStartTime) return false;
+
+  // Сервер принимает ручную дату только для automatic-типа.
+  return position.workStartCalcType === WorkStartCalcType.automatic;
+};
+
+/**
+ * Передаёт выбранную строку в модальное окно страницы.
+ * @param position - Строка производственного задания.
+ */
+const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
+  // Не отправляем событие для строки с неподдерживаемым типом расчёта.
+  if (!canManageManualStartTime(position)) return;
+
+  emit(
+    'unmount-edit-start-time',
+    position.operationPositionId,
+    position.startTimeValue || null,
+    Boolean(position.isManualStartTime)
+  );
+};
+
+/**
+ * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * @param position - Строка производственного задания.
+ * @returns Кнопка редактирования либо null для недоступной строки.
+ */
+const renderManualStartTimeButton = (
+  position: IExecutiveContentItem
+): VNodeChild => {
+  // Кнопка присутствует только на целевой странице и automatic-операциях.
+  if (!canManageManualStartTime(position)) return null;
+
+  const canUpdate = permissionsStore.canRequirement(
+    PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+  );
+  const actionLabel = position.isManualStartTime
+    ? 'Изменить или сбросить начало работ'
+    : 'Изменить начало работ';
+  const tooltipText = canUpdate
+    ? actionLabel
+    : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason;
+
+  return h(
+    YTooltip,
+    {
+      class: 'executive-table__start-time-tooltip',
+      dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTimeTooltip`,
+      hint: tooltipText,
+      position: 'top-center',
+      size: 'small'
+    },
+    {
+      default: (): VNodeChild =>
+        h(
+          Button,
+          {
+            class: 'executive-table__start-time-button',
+            dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTime`,
+            disabled: !canUpdate,
+            size: SizesEnum.little,
+            type: ButtonTypeEnum.ghost,
+            'aria-label': actionLabel,
+            onClick: (event: MouseEvent | KeyboardEvent): void => {
+              // Клик по календарю не должен запускать обработчики строки таблицы.
+              event.stopPropagation();
+              openManualStartTimeEditor(position);
+            }
+          },
+          {
+            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
+          }
+        )
+    }
+  );
+};
+
+/**
+ * Возвращает действие ручного начала только для automatic-операций страницы ПЗ.
+ * @param position - Строка производственного задания.
+ * @returns Дополнительные действия меню строки.
+ */
+const getManualStartTimeOptions = (
+  position: IExecutiveContentItem
+): ITableItemPopoverOption[] => {
+  // Скрываем действие по тем же правилам, что и видимую кнопку календаря.
+  if (!canManageManualStartTime(position)) return [];
+
+  return [
+    {
+      value: position.isManualStartTime
+        ? 'Изменить или сбросить начало работ'
+        : 'Изменить начало работ',
+      permission: PRODUCTION_TASK_START_TIME_UPDATE_POLICY,
+      function: (): void => {
+        // Оба входа используют один сценарий открытия модального окна.
+        openManualStartTimeEditor(position);
+      }
+    }
+  ];
+};
+
+type TaskDelaySortField =
+  | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.startTimeDelay
+  | ProductionPlanSortField.calculatedStartTimeDelay;
+
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
@@ -488,7 +614,27 @@ const state = reactive({
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
-  searchValue: props.searchValue
+  searchValue: props.searchValue,
+  sortThColumns: {
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      number: 0
+    }
+  } satisfies Record<
+    TaskDelaySortField,
+    ITableSortThItemWithNumber<TaskDelaySortField>
+  >
 });
 
 const markColumns = [
@@ -649,6 +795,44 @@ const renderExecutiveContentHeader = (
   );
 };
 
+/**
+ * Рендерит сортируемый th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов и тура.
+ * @param sortType - Поле сортировки API.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode сортируемого th заголовка.
+ */
+const renderSortableExecutiveContentHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  sortType: TaskDelaySortField,
+  withTooltip = true
+): VNodeChild => {
+  return h(
+    TableThSort,
+    {
+      class: ['executive-table__th', { 'selected-th': data.selected }],
+      disabled: false,
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTestId,
+      rowspan: 2,
+      'onUpdate:modelValue': (value: boolean | undefined) => {
+        // Синхронизируем направление сортировки с v-model TableThSort.
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: () => handleChangeThSort(sortType)
+    },
+    {
+      default: () =>
+        renderExecutiveContentHeaderLabel(label, dataTestId, withTooltip)
+    }
+  );
+};
+
 const markCountColumn = computed(() => {
   return markColumns.filter(item => visibleColumns.value.includes(item)).length;
 });
@@ -661,12 +845,31 @@ const dynamicCountColumn = computed<number>(() => {
   return count;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.production_task_by_user
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByUserTableConfig
-);
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  const savedColumns = configTables.value?.production_task_by_user;
+  const defaultColumns = props.sortArr as tablesEnumConfig[];
+
+  if (!savedColumns?.length) {
+    // Без сохраненных настроек используем актуальный порядок родителя или дефолт props.
+    return defaultColumns;
+  }
+
+  // Поля сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(savedColumns.map(item => item.columnName));
+
+  // Новые колонки из props.sortArr показываем до пересохранения configTable.
+  const missedDefaultColumns = defaultColumns.filter(
+    column => !savedColumnFields.has(column)
+  );
+
+  // Сохраненная видимость пользователя остается основной.
+  const visibleSavedColumns = savedColumns
+    .filter(item => item.isShow)
+    .map(item => item.columnName as tablesEnumConfig);
+
+  // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
+});
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 
@@ -715,6 +918,30 @@ function renderNameCell(data: {
           }
         )
     }
+  );
+}
+
+/**
+ * Рендерит ячейку просрочки с цветовой индикацией числа.
+ * @param position - Строка таблицы.
+ * @param field - Поле просрочки.
+ * @returns VNode ячейки просрочки.
+ */
+function renderDelayCell(
+  position: IExecutiveContentItem,
+  field:
+    | 'workStartReadinessDelay'
+    | 'startTimeDelay'
+    | 'calculatedStartTimeDelay'
+    | 'productionDelay'
+) {
+  // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
+  const value = position[field] ?? '-';
+
+  // Цветовая индикация совпадает с существующими колонками просрочки.
+  return withDirectives(
+    h(TableTd, { class: 'executive-table__td center' }, () => value),
+    [[vNumberColored, value, undefined, { isPositive: true }]]
   );
 }
 
@@ -885,19 +1112,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 ProductionTaskExecuterCell,
                 {
                   splitDisabledReason:
-                    data.position.parentProductionTaskId !== null
-                      ? 'Разделённое ПЗ нельзя разделить повторно'
-                      : data.position.transferableQuantity <= 0
-                        ? 'Нельзя разделить сущность с отметками'
-                        : '',
+                    data.position.transferableQuantity <= 0
+                      ? 'Нет доступного количества для разделения'
+                      : '',
                   /** Открывает прежний мастер для выбранной производственной сущности. */
                   onSplit: () => {
                     // Сохраняем запрет и при программном вызове обработчика.
-                    if (
-                      data.position.parentProductionTaskId !== null ||
-                      data.position.transferableQuantity <= 0
-                    )
-                      return;
+                    if (data.position.transferableQuantity <= 0) return;
 
                     // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
                     emit(
@@ -1114,7 +1335,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-StartTime',
               false
             ),
-          width: 90,
+          width: 100,
           dataTestId: 'ExecutiveTable-Th-StartTime',
           render: (data: { position: IExecutiveContentItem }) =>
             h(
@@ -1151,7 +1372,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                           ]
                         ])
                       })
-                    : ''
+                    : '',
+                  renderManualStartTimeButton(data.position)
                 ]
               }
             )
@@ -1255,22 +1477,60 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           width: 110,
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveContentItem }) =>
-            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
-            withDirectives(
-              h(
-                TableTd,
-                { class: 'executive-table__td center' },
-                () => data.position.workStartReadinessDelay ?? '-'
-              ),
-              [
-                [
-                  vNumberColored,
-                  data.position.workStartReadinessDelay ?? '-',
-                  undefined,
-                  { isPositive: true }
-                ]
-              ]
-            )
+            renderDelayCell(data.position, 'workStartReadinessDelay')
+        });
+        break;
+
+      case tablesEnumConfig.startTimeDelay:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveContentHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'ExecutiveTable-Th-StartTimeDelay',
+              ProductionPlanSortField.startTimeDelay,
+              false
+            ),
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
+          render: (data: { position: IExecutiveContentItem }) =>
+            renderDelayCell(data.position, 'startTimeDelay')
+        });
+        break;
+
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveContentHeader(
+              data,
+              'Просрочка расчетного начала работ, ч',
+              'ExecutiveTable-Th-CalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-CalculatedStartTimeDelay',
+          render: (data: { position: IExecutiveContentItem }) =>
+            renderDelayCell(data.position, 'calculatedStartTimeDelay')
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveContentHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'ExecutiveTable-Th-ProductionDelay',
+              ProductionPlanSortField.productionDelay,
+              false
+            ),
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-ProductionDelay',
+          render: (data: { position: IExecutiveContentItem }) =>
+            renderDelayCell(data.position, 'productionDelay')
         });
         break;
 
@@ -1859,6 +2119,96 @@ const sortedColumnItemsBody = computed(() => {
 });
 
 /**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TaskDelaySortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
+};
+
+/**
  * Возвращает colspan для ячейки итоговой строки по колонке.
  * @param key - Ключ колонки таблицы.
  * @returns Количество колонок, которое занимает итоговая ячейка.
@@ -2357,6 +2707,20 @@ button.executive-table__button {
   position: absolute;
   left: 8px;
   bottom: 8px;
+}
+
+.executive-table__start-time-tooltip {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+}
+
+button.executive-table__start-time-button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  color: var(--text-brand);
 }
 
 .executive-table__executer-wrapper {

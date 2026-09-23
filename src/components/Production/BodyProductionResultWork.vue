@@ -48,6 +48,26 @@
       />
 
       <div class="body-production-result-work__export-actions no-print">
+        <YButton
+          class="body-production-result-work__button no-print"
+          data-tour-id="Results-Print"
+          size="small"
+          :data-testid="`${dataTestid}-ButtonPrint`"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="body-production-result-work__icon"
+              height="16"
+              name="printer"
+              width="16"
+              :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
@@ -87,6 +107,7 @@ const {
   range,
   handleChange,
   createExcelExportRequest,
+  handlePrint,
   state: stateTable,
   fetchTasks: fetchResultWorks
 } = useTableProductionResultWork({
@@ -161,6 +182,7 @@ const state = reactive<{
 .body-production-result-work__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

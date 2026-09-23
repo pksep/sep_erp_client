@@ -7,8 +7,6 @@
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadCompany"
-    data-tour-id="ModalCompany-Main"
-    @unmount-support="startThisTour"
   >
     <template #title>
       <template v-if="!state.isEdit">
@@ -51,7 +49,6 @@
                 type="outline"
                 :data-testid="`${props.dataTestid}-ModalCompany-Button`"
                 @click="state.historyModal = true"
-                data-tour-id="ModalCompany-Button-IstoriyaIzmenenii-1"
                 >История изменений</YButton
               >
 
@@ -87,7 +84,6 @@
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea`"
               :readonly="!state.isEdit"
-              data-tour-id="ModalCompany-Field-VveditePrimechanie-1"
             />
 
             <section :data-testid="`${props.dataTestid}-MediaSlider`">
@@ -183,7 +179,6 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите Наименование"
                     :data-testid="`${props.dataTestid}-Name-Input`"
-                    data-tour-id="ModalCompany-Field-VvediteNaimenovanie-2"
                   />
                   <div
                     v-else
@@ -205,7 +200,6 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите ИНН"
                     :data-testid="`${props.dataTestid}-Inn-Input`"
-                    data-tour-id="ModalCompany-Field-VvediteInn-3"
                   />
                   <div
                     v-else
@@ -229,7 +223,6 @@
                     class="initial short-information__information-input minor"
                     placeholder="Введите КПП"
                     :data-testid="`${props.dataTestid}-Kpp-Input`"
-                    data-tour-id="ModalCompany-Field-VvediteKpp-4"
                   />
                   <div
                     v-else
@@ -252,6 +245,7 @@
                 v-model="state.entity.requisites"
                 :data-testid="`${props.dataTestid}-Requistes-Table`"
                 :editable="state.isEdit"
+                :selected-excel-columns="selectedExcelColumns"
               />
             </div>
 
@@ -263,6 +257,7 @@
                 v-model="state.entity.contacts"
                 :data-testid="`${props.dataTestid}-AttachContactComponent`"
                 :editable="state.isEdit"
+                :selected-excel-columns="selectedExcelColumns"
               />
             </div>
           </div>
@@ -275,9 +270,11 @@
         >
           <CompanyOrders
             :key="`company-orders-${props.id || 0}-${state.ordersRefreshKey}`"
+            v-model:export-filters="excelDeliveryFilters"
             :company-id="props.id || null"
             :data-testid="`${props.dataTestid}-CompanyOrders`"
             :refresh-key="state.ordersRefreshKey"
+            :selected-excel-columns="selectedExcelColumns"
             :type="state.entity.type"
             @unmount-select-delivery="unmountSelectDelivery"
           />
@@ -296,7 +293,6 @@
               :data-testid="`${props.dataTestid}-Buttons-ArchiveDelivery`"
               :disabled="isDisabledArchiveDelivery"
               @click="state.deliveryBanDialogOpen = true"
-              data-tour-id="ModalCompany-Button-Arhiv-2"
             >
               <template #left-icon>
                 <YIcon height="16" name="archive" width="16" />
@@ -312,8 +308,10 @@
         >
           <SelectAttachment
             v-model="state.entity"
+            v-model:export-filters="excelSuppliedFilters"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
             :editable="state.isEdit"
+            :selected-excel-columns="selectedExcelColumns"
             @unmount="unmountAttachment"
           />
         </div>
@@ -330,19 +328,30 @@
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
           @click="closeModal"
-          data-tour-id="ModalCompany-Button-Otmenit-3"
           >Отменить</YButton
         >
         <YButton
           :data-testid="`${props.dataTestid}-Buttons-Print`"
           @click="handlePrint"
-          data-tour-id="ModalCompany-Button-Pechat-4"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
           </template>
+
           Печать
         </YButton>
+
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
+          right-modal
+          :column-definitions="CompanyCardExcelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="Boolean(excelDisabledReason)"
+          :disabled-reason="excelDisabledReason"
+          @selection-change="selectedExcelColumns = $event"
+        />
         <YButton
           v-if="!props.viewOnly"
           v-permission-disabled="{
@@ -354,7 +363,6 @@
           :data-testid="`${props.dataTestid}-Buttons-Edit`"
           :disabled="!canUpdateCompany"
           @click="state.isEdit = true"
-          data-tour-id="ModalCompany-Button-Redaktirovat-5"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -372,7 +380,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
           @click="cancelEdit"
-          data-tour-id="ModalCompany-Button-Otmenit-6"
           >Отменить</YButton
         >
 
@@ -383,7 +390,6 @@
           }"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           @click="saveCompany"
-          data-tour-id="ModalCompany-Button-Sohranit-7"
           >Сохранить</YButton
         >
 
@@ -396,7 +402,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
           @click="state.banDialogOpen = true"
-          data-tour-id="ModalCompany-Button-Arhiv-8"
         >
           <template v-slot:left-icon>
             <YIcon height="18" name="archive" width="18" /> </template
@@ -441,9 +446,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTour } from '@/extensions/use-tour';
-import { modalCompanyTour } from './modal-company.tour';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import {
   IAttachmentList,
   IModalCompany,
@@ -459,6 +462,11 @@ import SelectAttachment from '@/components/Company/SelectAttachment.vue';
 import type { IModelDeliveriesExtended } from '@/api/interface/delivery.interface';
 import {
   EnumCompanyType,
+  CompanyCardExcelColumnDefinitions,
+  CompanyDeliveryFiltersSchema,
+  CompanySuppliedFiltersSchema,
+  CreateCompanyCardExcelExportSchema,
+  ExcelExportReportType,
   EnumRequisitesType,
   EnumStatusOrder,
   ModelCompany,
@@ -470,7 +478,8 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import printJS from 'print-js';
+import { printSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useDelivery from '@/api/delivery';
 import { isAbortError, showMessage } from '@/utils';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -493,6 +502,47 @@ const {
 } = useCompany();
 const permissionsStore = usePermissionsStore();
 const { fetchBannedDelivery } = useDelivery();
+const excelDeliveryFilters = ref(CompanyDeliveryFiltersSchema.parse({}));
+const excelSuppliedFilters = ref(CompanySuppliedFiltersSchema.parse({}));
+const isLoadingCompany = ref(false);
+const selectedExcelColumns = ref(new Set<string>());
+const excelDisabledReason = computed(() =>
+  isLoadingCompany.value ||
+  state.isFetchError ||
+  !state.company?.id ||
+  state.company.id !== props.id
+    ? 'Сначала загрузите сохранённую компанию'
+    : ''
+);
+
+/** Передаёт только ID компании и текущие фильтры, без содержимого формы. */
+const createExcelRequest = (columns: string[]) =>
+  CreateCompanyCardExcelExportSchema.parse({
+    reportType: ExcelExportReportType.companyCard,
+    columns,
+    filters: {
+      companyId: props.id,
+      deliveries: excelDeliveryFilters.value,
+      supplied: excelSuppliedFilters.value
+    }
+  });
+
+/** Печатает карточку компании в прежнем формате. */
+const handlePrint = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .no-print { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
+  printSafely({
+    printable: 'company-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Компания'
+  });
+  style.remove();
+};
 
 /** Определяет доступность перехода к редактированию компании. */
 const canUpdateCompany = computed<boolean>(() =>
@@ -561,6 +611,7 @@ const isDisabledArchiveDelivery = computed<boolean>(
 const loadCompany = async (): Promise<void> => {
   // Не выполняем загрузку в режиме создания.
   if (!props.id) return;
+  isLoadingCompany.value = true;
   // Сохраняем текущую сущность для восстановления после ошибки обновления.
   const previousEntity = state.entity;
   // Сохраняем исходную компанию для восстановления после ошибки обновления.
@@ -611,6 +662,8 @@ const loadCompany = async (): Promise<void> => {
       return;
     }
     throw error;
+  } finally {
+    isLoadingCompany.value = false;
   }
 };
 
@@ -893,27 +946,9 @@ const toggleType = (type: EnumCompanyType): void => {
   }
 };
 
-const handlePrint = (): void => {
-  const style = document.createElement('style');
-  style.textContent = `
-    .no-print { display: none !important; }
-  `;
-  document.head.appendChild(style);
-
-  printJS({
-    printable: 'company-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Компания'
-  });
-  style.remove();
-};
-
 onUnmounted(() => {
   closeModal();
 });
-
-const { startThisTour } = useTour('modal-company-tour', modalCompanyTour);
 </script>
 
 <style scoped>
@@ -1084,6 +1119,11 @@ h4 {
 
 :deep(button.medium.outline-you-kit) {
   height: 50px;
+}
+
+/* Видимая высота соседних кнопок: 50 px содержимого и 2 px рамки. */
+.company-modal__buttons :deep(.table-excel-export-control__button) {
+  height: 52px;
 }
 
 :deep(table fieldset.input-yui-kit) {

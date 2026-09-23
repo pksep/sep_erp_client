@@ -39,7 +39,6 @@ export const useAssembleScladTable = (): {
       selectionTranslationKey: 'calculatedCreateTime'
     },
     { label: 'warehouseReadyDate' },
-    { label: 'complectataionReadiness' },
     {
       label: 'calculatedCreateTime',
       selectionTranslationKey: 'calculateNeedsTime'
@@ -90,7 +89,6 @@ export const useAssembleScladTable = (): {
         .start_time,
       calculateNeedsTime: item?.calculateNeedsTime,
       productionDelay: item?.productionDelay,
-      complectataionReadiness: serverItem.childrenCalculateNeedsTime,
       startTimeDelay: serverItem.startTimeDelay,
       calculatedStartTimeDelay: serverItem.calculatedStartTimeDelay ?? null,
       prevStartTime: item.calculatedCreateTime,

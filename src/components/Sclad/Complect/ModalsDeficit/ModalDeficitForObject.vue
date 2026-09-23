@@ -40,6 +40,7 @@
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
           :is-fetch-error="state.isAssemblyFetchError"
           :item="state.izd"
+          :selected-columns="selectedExcelColumns"
           @unmount-refresh="init"
         />
 
@@ -57,6 +58,7 @@
               state.isAssemblyFetchError || state.isComplectationFetchError
             "
             :items="stateComplectation.complectations"
+            :selected-columns="selectedExcelColumns"
             @unmount-refresh="refreshComplectations"
           />
         </Accordion>
@@ -103,6 +105,19 @@
 
           <template #default> Печать </template>
         </YButton>
+
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
+          data-tour-id="ModalDeficitForObject-ExcelExport"
+          disabled-reason="Сначала загрузите таблицы дефицита"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="excelDisabled"
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
     </template>
   </ModalRight>
@@ -125,8 +140,14 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
-import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { printSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateAssemblyDeficitExcelExportSchema,
+  ExcelExportReportType,
+  getDeficitModalExcelColumnDefinitions
+} from '@pksep/zod-shared';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
@@ -176,6 +197,7 @@ const state = reactive<{
   isAssemblyFetchError: false,
   isComplectationFetchError: false
 });
+
 const contentRef = useTemplateRef('content');
 
 const unmountClose = () => emit('unmount-close');
@@ -192,28 +214,29 @@ const handleClickOnDeepDeficit = (): void => {
   state.isShowDeepDeficitModal = true;
 };
 
+/**
+ * Печатает прежнее представление краткого дефицита.
+ */
 const handleClickPrint = (): void => {
   if (!contentRef.value) return;
 
-  // Получаем все исппользуемые стили
   const styles = Array.from(
     document.querySelectorAll('link[rel="stylesheet"], style')
   )
     .map(node => node.outerHTML)
     .join('\n');
 
-  // Печатаем
-  printJS({
+  printSafely({
     printable: contentRef.value.outerHTML,
     type: 'raw-html',
     documentTitle: 'Полный дефицит на комплектацию',
     style: `
-    ${styles}
+      ${styles}
 
-     @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
 
       @media print {
         .no-print {
@@ -223,14 +246,31 @@ const handleClickPrint = (): void => {
         table {
           max-width: 100% !important;
         }
+
         body {
-        paddign: 2px !important;
+          padding: 2px !important;
           zoom: 0.62 !important;
         }
       }
     `
   });
 };
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions = getDeficitModalExcelColumnDefinitions(false);
+const excelDisabled = computed(
+  () =>
+    state.loader ||
+    state.isAssemblyFetchError ||
+    state.isComplectationFetchError ||
+    !state.assembly?.id
+);
+const createExcelRequest = (columns: string[]) =>
+  CreateAssemblyDeficitExcelExportSchema.parse({
+    reportType: ExcelExportReportType.assemblyDeficit,
+    columns,
+    filters: { assemblyId: state.assembly?.id, deep: false }
+  });
 
 /**
  * Получает, форматирует и устанавливает изделие

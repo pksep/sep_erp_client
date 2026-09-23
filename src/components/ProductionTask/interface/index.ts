@@ -9,6 +9,7 @@ import {
   ITableItemState,
   ITableProps,
   ITableSelectProps,
+  ITableSortEmit,
   ITableSortProps,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -16,11 +17,15 @@ import { ProductTypeEnum } from '@/utils/enums';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   DetalWorkpieceCharacteristics,
+  EntityTypes,
+  IgetTaskByOperations,
+  ITaskByOperations,
   IzdType,
   ModelOperation,
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -79,12 +84,18 @@ export interface IExecutiveTableItem {
   remainingByProductionTask?: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   operation: number;
   operationArr: ModelOperation[];
   productionTaskId: number;
   operationPosId?: number;
   startTime: string;
+  startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -129,6 +140,9 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   transferableQuantity: number;
   timeToPrepare: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   operations: number;
   calculateNeedsTime?: string;
@@ -162,6 +176,7 @@ export interface IExecutiveTableProps
   isTourEnabled?: boolean;
   tourIdPrefix?: string;
   totalInfo?: IExecutiveBodyTotalProps;
+  manageManualStartTime?: boolean;
 }
 
 export interface IExecutiveTableNewProps
@@ -187,7 +202,10 @@ export interface IExecuterEmit {
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
 
-export interface IExecutiveTableEmit extends IExecuterEmit, ITableEmit {
+export interface IExecutiveTableEmit
+  extends IExecuterEmit,
+    ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
 }
@@ -219,7 +237,13 @@ export interface IExecutiveContentItem
   productionTaskId: number;
   operationPosId: number;
   startTime: string;
+  startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   workStartReadinessDelay?: string;
+  startTimeDelay?: string;
+  calculatedStartTimeDelay?: string;
+  productionDelay?: string;
   deltaTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -253,6 +277,7 @@ export interface IExecutiveContentProps<
   isTourEnabled?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
+  manageManualStartTime?: boolean;
 }
 
 export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
@@ -268,8 +293,16 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
 }
 
-export interface IExecutiveContentEmit extends ITableEmit {
+export interface IExecutiveContentEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-edit-start-time',
+    operationPositionId: number,
+    startTime: Date | string | null,
+    isManualStartTime: boolean
+  ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
@@ -300,6 +333,8 @@ export interface ITablePTByEntityTask {
   id: number;
   calculateStartTime: string | undefined | null;
   startTime: string;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   dateExecution: string;
   equipmentId: number | null;
   userId: number | null;
@@ -319,8 +354,16 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
   (e: 'open-operation-by-pt', task: ITablePTByEntityTask): void;
 }
 
-export interface IExecutiveEquipmentEmit extends ITableEmit {
+export interface IExecutiveEquipmentEmit
+  extends ITableEmit,
+    ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
+  (
+    e: 'unmount-edit-start-time',
+    operationPositionId: number,
+    startTime: Date | string | null,
+    isManualStartTime: boolean
+  ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
     e: 'unmount-decompose',
@@ -357,6 +400,10 @@ export interface IOperationTableByPtOperation {
   requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
+  workStartReadinessDelay?: number | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
   type: StockOrderType;
   executerEntity: IExecutiveTableItemAbstact | null;
   executerType: ExecutiveTypeEnum;
@@ -364,8 +411,24 @@ export interface IOperationTableByPtOperation {
   firstPlanReadyDate?: string | null;
 }
 
+export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  parentProductionTaskId?: number | null;
+  workStartReadinessDelay?: number | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
+}
+
+export interface IGetTaskByOperationsWithDelays
+  extends Omit<IgetTaskByOperations, 'allOperationPositions'> {
+  allOperationPositions: ITaskByOperationsWithDelays[];
+}
+
 export interface IOperationByPtTableItem {
   id: number;
+  globalOrderIndex?: number | null;
+  parentProductionTaskId: number | null;
+  transferableQuantity: number;
   orderedByPt: number;
   operations: IOperationTableByPtOperation[];
 }
@@ -375,6 +438,7 @@ export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 export interface IOperationByPtTableProps extends IDataTestidProp {
   type: StockOrderType;
   items: IOperationByPtTableItem[];
+  entityId?: number | null;
   isFetchError?: boolean;
   productionTaskId?: number;
 }
@@ -382,3 +446,26 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
 export interface IOperationByPtTableEmit
   extends IExecuterEmit,
     ITableRefreshEmit {}
+
+export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
+  catalogEntityId?: number | null;
+  catalogEntityType?: EntityTypes | null;
+  entityId?: number | null;
+  entityType: StockOrderType;
+  modalOpen: boolean;
+  operationId?: number | null;
+  productionTaskId?: number | null;
+}
+
+export interface IOperationPathAdditionalProcessEmit {
+  (e: 'unmount-refresh', productionTaskId: number | null): void;
+  (
+    e: 'unmount-active-operation-position',
+    operationPositionId: number | null,
+    productionTaskId: number | null
+  ): void;
+}
+
+export interface IOperationPathAdditionalProcessExpose {
+  refreshIfOpen: () => Promise<void>;
+}

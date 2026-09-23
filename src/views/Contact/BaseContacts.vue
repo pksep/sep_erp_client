@@ -84,6 +84,7 @@
   </BasePage>
 
   <Loader v-if="state.loader" />
+  <ManagerContactEntry />
 </template>
 
 <script setup lang="ts">
@@ -91,6 +92,7 @@ import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import TableContacts from '@/views/Contact/TableContacts.vue';
+import ManagerContactEntry from '@/components/Contact/ManagerContactEntry.vue';
 import { useContactsStore } from '@/stores/contacts';
 import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';

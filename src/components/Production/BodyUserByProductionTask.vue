@@ -40,6 +40,26 @@
       />
 
       <div class="body-user-by-production-task__export-actions no-print">
+        <YButton
+          class="body-user-by-production-task__button"
+          data-tour-id="UserTask-Print"
+          size="small"
+          :data-testid="`${dataTestid}-ButtonPrint`"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="body-user-by-production-task__icon"
+              height="16"
+              name="printer"
+              width="16"
+              :data-testid="`${dataTestid}-ButtonPrint-Icon`"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
@@ -111,6 +131,7 @@ const {
   switchTypes,
   state: stateTable,
   createExcelExportRequest,
+  handlePrint,
   fetchTasks: fetchUsersByProductionTask
 } = useTableUserByProductionTask({
   decorators: {
@@ -225,6 +246,7 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 .body-user-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

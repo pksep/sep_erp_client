@@ -24,14 +24,20 @@
               <YTableTh
                 class="select-attachment__th"
                 width="70px"
-                data-tour-id="SelectAttachment-Column-Element-1"
+                :class="{
+                  'selected-th':
+                    props.selectedExcelColumns?.has('supplied.number')
+                }"
               >
                 №
               </YTableTh>
 
               <YTableTh
                 class="select-attachment__th"
-                data-tour-id="SelectAttachment-Column-Naimenovanie-2"
+                :class="{
+                  'selected-th':
+                    props.selectedExcelColumns?.has('supplied.name')
+                }"
               >
                 Наименование
               </YTableTh>
@@ -43,7 +49,6 @@
               v-model="state.searchData"
               placeholder="Поиск"
               show-history
-              data-tour-id="SelectAttachment-Filter-Poisk-1"
             />
           </template>
 
@@ -89,7 +94,6 @@
           class="attach-contact-component__btn"
           size="small"
           @click="state.showDialog = true"
-          data-tour-id="SelectAttachment-Button-DobavitIzBazy-1"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -141,7 +145,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { getAliases } from '@/utils/helpers/alias.utils';
+import {
+  CompanySuppliedFilters,
+  ActionEntityTypes,
+  CompanySuppliedFiltersSchema,
+  matchesCompanySuppliedPosition,
+  companySuppliedAliasesForDisplay
+} from '@pksep/zod-shared';
 import {
   ModelEquipment,
   ModelInstrument,
@@ -155,6 +165,9 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const emits = defineEmits(['unmount']);
+const exportFilters = defineModel<CompanySuppliedFilters>('exportFilters', {
+  default: () => CompanySuppliedFiltersSchema.parse({})
+});
 
 const props = withDefaults(defineProps<ISelectAttachmentComponent>(), {
   editable: false
@@ -213,33 +226,32 @@ const tableData = computed(() => {
 });
 
 const providedPostions = computed(() => {
-  const normalizedSearch = state.searchData.toLowerCase();
-
-  return tableData.value.filter(item => {
-    if (item.name.toLowerCase().includes(normalizedSearch)) return true;
-
-    if (state.is !== RecourcesEntityEnum.material) return false;
-
-    return getAliases(item).some(alias =>
-      alias.alias.toLowerCase().includes(normalizedSearch)
-    );
-  });
+  return tableData.value.filter(item =>
+    matchesCompanySuppliedPosition(item, {
+      category: ActionEntityTypes[state.is],
+      search: state.searchData
+    })
+  );
 });
 
+/** Единый отбор показанных псевдонимов для таблицы и Excel. */
 const getMaterialAliasesForDisplay = (item: ModelMaterial) => {
-  if (state.is !== RecourcesEntityEnum.material) return [];
-
-  const normalizedSearch = state.searchData.trim().toLowerCase();
-  if (!normalizedSearch) return [];
-
-  const materialName = item.name.trim().toLowerCase();
-
-  return getAliases(item).filter(
-    materialAlias =>
-      materialAlias.alias.trim().toLowerCase() !== materialName &&
-      materialAlias.alias.toLowerCase().includes(normalizedSearch)
-  );
+  return companySuppliedAliasesForDisplay(item, {
+    category: ActionEntityTypes[state.is],
+    search: state.searchData
+  });
 };
+
+watch(
+  (): CompanySuppliedFilters => ({
+    category: ActionEntityTypes[state.is],
+    search: state.searchData
+  }),
+  value => {
+    exportFilters.value = value;
+  },
+  { immediate: true }
+);
 
 const entity = defineModel<IAttachmentList>();
 

@@ -58,6 +58,25 @@
         </div>
 
         <div class="consumption-sclad__buttons">
+          <YButton
+            class="consumption-sclad__button"
+            data-testid="ConsumptionSclad-Content-Print"
+            size="small"
+            @click="printPage"
+          >
+            <template #left-icon>
+              <YIcon
+                class="consumption-sclad__icon"
+                data-testid="ConsumptionSclad-Content-Print-Icon"
+                height="16"
+                name="printer"
+                width="16"
+              />
+            </template>
+
+            <template #default> Печать </template>
+          </YButton>
+
           <TableExcelExportControl
             class="consumption-sclad__button"
             data-tour-id="ConsumptionSclad-Button-Pechat-1"
@@ -85,6 +104,7 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printSafely } from '@/utils/print/print-html-safely';
 import {
   ExpenditureTypeEnum,
   ExcelExportReportType,
@@ -94,6 +114,31 @@ import {
 import { getTimeForRequest } from '@/utils/date/default-date';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/**
+ * Печатает прежнее представление журнала расходов.
+ */
+const printPage = (): void => {
+  printSafely({
+    printable: 'consumption-sclad',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Расход со склада',
+    font_size: '10pt',
+    maxWidth: 100,
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
+};
 
 const props = defineProps<{
   q?: string;
@@ -223,6 +268,7 @@ const { startThisTour } = useTour(
 .consumption-sclad__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .consumption-sclad__content:has(

@@ -159,6 +159,10 @@ const useMetalloworkingTableOperation = (
       {
         sortField: ProductionPlanSortField.orderedByProduction,
         sortDesc: undefined
+      },
+      {
+        sortField: ProductionPlanSortField.productionDelay,
+        sortDesc: undefined
       }
     ]
   });
@@ -379,6 +383,7 @@ const useMetalloworkingTableOperation = (
       childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
       calculatedCreateTime: item.calculatedCreateTime,
       calculateNeedsTime: item.calculateNeedsTime,
+      productionDelay: item.productionDelay ?? null,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,

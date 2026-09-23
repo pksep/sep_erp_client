@@ -8,6 +8,9 @@
         <YHeadTableRow class="attach-contact-component__head-row">
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_number"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('contacts.number')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Number`"
             data-tour-id="AttachContactComponent-Column-Element-1"
           >
@@ -16,6 +19,9 @@
 
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_name"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('contacts.name')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Initial`"
             data-tour-id="AttachContactComponent-Column-Fio-2"
           >
@@ -24,6 +30,10 @@
 
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_job"
+            :class="{
+              'selected-th':
+                props.selectedExcelColumns?.has('contacts.position')
+            }"
             :data-testid="`${props.dataTestid}-Thead-JobTitle`"
             data-tour-id="AttachContactComponent-Column-Dolzhnost-3"
           >

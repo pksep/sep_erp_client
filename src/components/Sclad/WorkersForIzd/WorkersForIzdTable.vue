@@ -57,7 +57,7 @@
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReady`"
           data-tour-id="WorkersForIzdTable-Column-DataPlanovoiGotovnostiSklada-5"
         >
-          Дата плановой готовности склада
+          Дата требуемой готовности склада
         </YTableTh>
 
         <YTableTh

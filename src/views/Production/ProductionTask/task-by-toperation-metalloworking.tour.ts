@@ -204,6 +204,16 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
@@ -238,11 +248,50 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        'Разница между фактическим или текущим моментом и началом работ по операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчетного начала работ, ч',
+      description:
+        'Просрочка относительно расчетного времени начала работ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
       description:
         'Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]'
+    },
+    content: {
+      title: 'Расчётное время',
+      description: 'Расчётное время выполнения задачи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Отклонение расчетной даты изготовления от требуемой даты готовности.'
     }
   },
   {
@@ -333,6 +382,13 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
   },
   // Button
   {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
+    content: {
+      title: 'Печать',
+      description: 'Кнопка для печати списка заданий.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="TaskByTOperationMetalloworking-ExcelExport"]'
     },
@@ -365,6 +421,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
   [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
   [tablesEnumConfig.workpieceParameters]:
     '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -372,7 +430,15 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.calculateAssembleTime]:
+    '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -394,5 +460,6 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
 };
 
 export const taskByTOperationMetalloworkingFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]',
   '[data-tour-id="TaskByTOperationMetalloworking-ExcelExport"]'
 ];

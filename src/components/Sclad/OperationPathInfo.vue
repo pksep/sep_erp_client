@@ -25,6 +25,15 @@
         <!-- Начало работ по операции -->
         <col style="width: 90px" />
 
+        <!-- Просрочка готовности начала работ, ч -->
+        <col style="width: 90px" />
+
+        <!-- Просрочка начала работ, ч -->
+        <col style="width: 90px" />
+
+        <!-- Просрочка расчётного начала работ, ч -->
+        <col style="width: 90px" />
+
         <!-- Дата требуемой готовности на операцию -->
         <col style="width: 90px" />
 
@@ -65,21 +74,16 @@
       <template #head>
         <YHeadTableRow
           data-testid="OperationPathInfo-TableRow"
-          style="height: 50px"
+          style="height: 30px"
         >
           <YTableTh
-            colspan="11"
+            colspan="14"
             data-testid="OperationPathInfo-TableHead-Operations"
-            data-tour-id="OperationPathInfo-Column-Prinadlezhnost-1"
           >
-            Принадлежность
+            Производственный путь
           </YTableTh>
 
-          <YTableTh
-            colspan="4"
-            data-testid="OperationPathInfo-TableHead-Marks"
-            data-tour-id="OperationPathInfo-Column-Otmetki-2"
-          >
+          <YTableTh colspan="4" data-testid="OperationPathInfo-TableHead-Marks">
             Отметки
           </YTableTh>
         </YHeadTableRow>
@@ -88,31 +92,56 @@
           data-testid="OperationPathInfo-TheadTableRow"
           style="height: 56px; color: var(--text-brand)"
         >
-          <YTableTh
-            data-testid="OperationPathInfo-TheadTableRow-Number"
-            data-tour-id="OperationPathInfo-Column-Element-3"
-          >
+          <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number">
             №
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Operation"
-            data-tour-id="OperationPathInfo-Column-Operacii-4"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Operation">
             Операции
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-StartTime"
-            data-tour-id="OperationPathInfo-Column-NachaloRabotPoOperacii-5"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
             Начало работ по операции
           </YTableTh>
 
           <YTableTh
-            data-testid="OperationPathInfo-Thead-RequiredTime"
-            data-tour-id="OperationPathInfo-Column-DataTrebuemoiGotovnostiNaOperaciyu-6"
+            data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay"
           >
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay-Tooltip"
+              hint="Просрочка готовности начала работ, ч"
+              position="top-right"
+            >
+              Просрочка готовности начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-StartTimeDelay">
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-StartTimeDelay-Tooltip"
+              hint="Просрочка начала работ, ч"
+              position="top-right"
+            >
+              Просрочка начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
+          >
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay-Tooltip"
+              hint="Просрочка расчётного начала работ, ч"
+              position="top-right"
+            >
+              Просрочка расчётного начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-RequiredTime">
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-RequiredTime-Tooltip"
@@ -123,10 +152,7 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-PlanedTime"
-            data-tour-id="OperationPathInfo-Column-RaschetnayaDataIzgotovleniyaNaOperaciyu-7"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-PlanedTime">
             <YTooltip
               class="operation-path-info__tooltip"
               data-testid="OperationPathInfo-Thead-PlanedTime-Tooltip"
@@ -137,68 +163,41 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-TimeForm1"
-            data-tour-id="OperationPathInfo-Column-NormaVrNa1ShtChMin-8"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
             Норма вр., на 1 шт, ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-TimeNorm"
-            data-tour-id="OperationPathInfo-Column-NormaVrItogoChMin-9"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
             Норма вр., Итого ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Complete"
-            data-tour-id="OperationPathInfo-Column-OstalosVNormoChMin-10"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
             Осталось в нормо ч/мин
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Status"
-            data-tour-id="OperationPathInfo-Column-GotovnostV-11"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Status">
             Готовность в %
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Maked"
-            data-tour-id="OperationPathInfo-Column-SdelanoSht-12"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Maked">
             Сделано, шт
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-RemainsToDo"
-            data-tour-id="OperationPathInfo-Column-OstalosSdelatSht-13"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-RemainsToDo">
             Осталось сделать, шт.
           </YTableTh>
 
-          <YTableTh data-tour-id="OperationPathInfo-Column-Stolbec14-14" />
+          <YTableTh />
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-DateExucator"
-            data-tour-id="OperationPathInfo-Column-DataIspolneniya-15"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-DateExucator">
             Дата исполнения
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Make"
-            data-tour-id="OperationPathInfo-Column-KolVoSdelanoSht-16"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Make">
             Кол-во сделано, шт.
           </YTableTh>
 
-          <YTableTh
-            data-testid="OperationPathInfo-Thead-Exucator"
-            data-tour-id="OperationPathInfo-Column-Ispolnitel-17"
-          >
+          <YTableTh data-testid="OperationPathInfo-Thead-Exucator">
             Исполнитель
           </YTableTh>
         </YHeadTableRow>
@@ -273,6 +272,46 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+              </YTableTd>
+
+              <!-- Просрочка готовности начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-WorkStartReadinessDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'workStartReadinessDelay'
+                  )
+                }}
+              </YTableTd>
+
+              <!-- Просрочка начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-StartTimeDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{ getOperationDelayTime(obj.operation, 'startTimeDelay') }}
+              </YTableTd>
+
+              <!-- Просрочка расчётного начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-CalculatedStartTimeDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'calculatedStartTimeDelay'
+                  )
+                }}
               </YTableTd>
 
               <!-- Дата требуемой готовности на операцию -->
@@ -489,12 +528,12 @@ import {
   returnKolvoCreateWorking,
   leftToDoByMarks,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  ModelTechProcess
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
-import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import {
   IOperationPathInfoEmit,
@@ -503,11 +542,18 @@ import {
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { isClientError } from '@pksep/reqi';
 
-const usersStore = useUsersStore();
+type OperationPathDelayField =
+  | 'workStartReadinessDelay'
+  | 'startTimeDelay'
+  | 'calculatedStartTimeDelay';
+
+type OperationWithDelay = ModelOperation &
+  Partial<Record<OperationPathDelayField, number | null>>;
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
@@ -538,7 +584,6 @@ const state = reactive({
 
   loader: false,
   isTechProcessFetchError: false,
-  isUsersFetchError: false,
   openPopover: {},
   confirmBunId: null,
   maxByComplect: computed(() =>
@@ -547,18 +592,31 @@ const state = reactive({
       return prev;
     }, 0)
   ),
-  getUsers: computed(() => usersStore.getUsers),
 
   isShowMarkUpdateModal: false,
   isShowMarkModal: false
 });
 
 const isTableFetchError = computed(
-  () =>
-    props.isFetchError ||
-    state.isTechProcessFetchError ||
-    state.isUsersFetchError
+  () => props.isFetchError || state.isTechProcessFetchError
 );
+
+/**
+ * Возвращает отформатированную просрочку операции.
+ * @param operation - Операция технологического процесса.
+ * @param field - Поле просрочки.
+ * @returns Просрочка в часах/минутах или прочерк.
+ */
+const getOperationDelayTime = (
+  operation: OperationWithDelay,
+  field: OperationPathDelayField
+): string => {
+  // API может не вернуть новую просрочку для старых или неполных данных.
+  const value = operation[field];
+
+  // Нулевые и отрицательные значения тоже отображаем как валидное время.
+  return typeof value === 'number' ? getTimeHoursFromMinutes(value) : '-';
+};
 
 const unmountCloseModal = (): void => {
   state.isShowMarkModal = false;
@@ -721,6 +779,46 @@ const openPopover = (id: number): void => {
 };
 
 /**
+ * Подготавливает операции уже загруженного технологического процесса.
+ *
+ * @param techprocess Технологический процесс с операциями и отметками.
+ */
+const applyTechProcess = (techprocess: ModelTechProcess): boolean => {
+  // Пустой процесс не может сформировать строки производственного пути.
+  if (!techprocess) return false;
+
+  // Подготавливаем операции и строки отдельно от текущего состояния.
+  const operations = [...((techprocess as any)?.operations || [])];
+  const tableData = [];
+
+  // Формируем строки операций и связанных отметок.
+  operations.forEach((operation, index) => {
+    const object = operation;
+    object.number = index + 1;
+    object.rowSpan = operation.marks.length + 1;
+    const item = {
+      operation: object,
+      marks: []
+    };
+
+    operation.marks.forEach(mark => {
+      const object = mark;
+      object.idx = operation.idx;
+      item.marks.push(object);
+    });
+    tableData.push(item);
+  });
+
+  // Заменяем операции только после успешной подготовки данных.
+  state.operation_list = operations;
+  state.tableData = tableData.sort((a, b) => a.operation.idx - b.operation.idx);
+  state.complectOperation = props.isAssembly
+    ? operations.sort((a, b) => a?.idx - b?.idx)?.[0] || null
+    : null;
+  return true;
+};
+
+/**
  * Загружает операции активного технологического процесса.
  */
 const setTechProcess = async (): Promise<boolean> => {
@@ -741,37 +839,8 @@ const setTechProcess = async (): Promise<boolean> => {
       return false;
     }
 
-    // Подготавливаем операции и строки отдельно от текущего состояния.
-    const operations = [...((techprocess as any)?.operations || [])];
-    const tableData = [];
-
-    // Формируем строки операций и связанных отметок.
-    operations.forEach((operation, index) => {
-      const object = operation;
-      object.number = index + 1;
-      object.rowSpan = operation.marks.length + 1;
-      const item = {
-        operation: object,
-        marks: []
-      };
-
-      operation.marks.forEach(mark => {
-        const object = mark;
-        object.idx = operation.idx;
-        item.marks.push(object);
-      });
-      tableData.push(item);
-    });
-
-    // Заменяем операции только после успешной подготовки ответа.
-    state.operation_list = operations;
-    state.tableData = tableData.sort(
-      (a, b) => a.operation.idx - b.operation.idx
-    );
-    state.complectOperation = props.isAssembly
-      ? operations.sort((a, b) => a?.idx - b?.idx)?.[0] || null
-      : null;
-    return true;
+    // После явного обновления применяем ответ тем же общим преобразованием.
+    return applyTechProcess(techprocess);
   } catch (error) {
     // Отмененный запрос не должен отображаться как ошибка таблицы.
     if (isAbortError(error)) return false;
@@ -793,43 +862,6 @@ const setTechProcess = async (): Promise<boolean> => {
 };
 
 /**
- * Загружает пользователей для отображения исполнителей операций.
- */
-const loadUsers = async (): Promise<boolean> => {
-  // Сбрасываем только ошибку запроса пользователей перед повтором.
-  state.isUsersFetchError = false;
-
-  try {
-    // Загружаем актуальный список пользователей без использования кеша.
-    const users = await usersStore.getAllUsers({
-      light: true,
-      checkedCache: false
-    });
-
-    // Пустой ответ считаем ошибкой текущего запроса таблицы.
-    if (!users) {
-      state.isUsersFetchError = true;
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    // Отмененный запрос пользователей не отображаем как ошибку.
-    if (isAbortError(error)) return false;
-
-    // Сохраняем отдельную ошибку запроса пользователей.
-    state.isUsersFetchError = true;
-
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return false;
-    }
-
-    throw error;
-  }
-};
-
-/**
  * Повторяет внешний или внутренний запрос таблицы операций.
  */
 const refreshTable = async (): Promise<void> => {
@@ -839,27 +871,18 @@ const refreshTable = async (): Promise<void> => {
     return;
   }
 
-  // Ошибка пользователей повторяет только запрос списка исполнителей.
-  if (state.isUsersFetchError) {
-    await loadUsers();
-    return;
-  }
-
   // Внутренняя ошибка повторяет загрузку текущего технологического процесса.
   await setTechProcess();
 };
 
-onMounted(async () => {
-  if (!props.tp) return 0;
+onMounted(() => {
+  if (!props.tp) return;
 
   if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
   else state.typeIzd = ProductionOperationType.metalworking;
 
-  // Загружаем операции и прекращаем инициализацию при ошибке таблицы.
-  if (!(await setTechProcess())) return;
-
-  // Независимо загружаем пользователей для отображения исполнителей.
-  await loadUsers();
+  // Начальную таблицу строим из данных родителя без повторного HTTP-запроса.
+  if (!applyTechProcess(props.tp)) return;
 });
 
 defineExpose({

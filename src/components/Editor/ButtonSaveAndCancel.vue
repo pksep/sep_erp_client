@@ -18,7 +18,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
           @click="exit"
-          data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"
         >
           Отменить
         </YButton>
@@ -27,7 +26,6 @@
           size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
           @click="save"
-          data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -40,20 +38,21 @@
         class="editor-button__right"
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
-        <YButton
-          v-if="props.action === ActionsEnum.update"
-          class="editor-buttons__button"
-          size="medium"
-          type="outline"
-          :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
-          @click="emits('print')"
-          data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"
-        >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <slot name="print">
+          <YButton
+            v-if="props.action === ActionsEnum.update"
+            class="editor-buttons__button"
+            size="medium"
+            type="outline"
+            :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
+            @click="emits('print')"
+          >
+            <template v-slot:left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+            Печать
+          </YButton>
+        </slot>
         <YButton
           v-if="props.action === ActionsEnum.update"
           v-permission-disabled="archivePermission"
@@ -62,7 +61,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
           @click="openBan"
-          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -80,7 +78,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
           @click="addOrderInProduct"
-          data-tour-id="ButtonSaveAndCancel-Button-DobavitNovoeIzdelieKZakazu-5"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus16" width="16" />
@@ -104,7 +101,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
           @click="openBan"
-          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -118,7 +114,6 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
           @click="createCopy"
-          data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="plus16" width="16" />

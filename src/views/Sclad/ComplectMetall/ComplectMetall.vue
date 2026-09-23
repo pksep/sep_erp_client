@@ -77,6 +77,34 @@
             class="complect-metalloworking__buttons no-print"
             :data-testid="`${props.dataTestid}-Buttons`"
           >
+            <YTooltip
+              class="complect-metalloworking__tooltip"
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :data-testid="`${props.dataTestid}-Tooltip`"
+              :is-can-show="state.isShowColumnsSelect"
+            >
+              <YButton
+                class="complect-metalloworking__button"
+                size="small"
+                :data-testid="`${props.dataTestid}-Button-Columns`"
+                :disabled="state.isShowColumnsSelect"
+                @click="state.isShowColumnsSelect = true"
+              >
+                <template #left-icon>
+                  <YIcon
+                    class="complect-metalloworking__icon"
+                    height="16"
+                    name="printer"
+                    width="16"
+                    :data-testid="`${props.dataTestid}-Icon-Printer`"
+                  />
+                </template>
+
+                <template #default> Столбцы для печати </template>
+              </YButton>
+            </YTooltip>
+
             <TableExcelExportControl
               class="complect-metalloworking__button"
               disabled-reason="Дождитесь загрузки операции комплектации"
@@ -101,6 +129,19 @@
               Сформировать заявку
             </YButton>
           </div>
+
+          <ShiftTransition>
+            <ExportTable
+              v-if="state.isShowColumnsSelect"
+              class="complect-metalloworking__select-column no-print"
+              :check-columns="stateOperations.selectedColumns"
+              :columns="printColumnDefinitions"
+              :data-testid="`${props.dataTestid}-PrintExportTable`"
+              @unmount-cancel="unmountClosePrintColumnSelection"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountSelectColumns"
+            />
+          </ShiftTransition>
         </div>
       </div>
     </template>
@@ -119,6 +160,10 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { printSafely } from '@/utils/print/print-html-safely';
 
 import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
 import FilterType from '@/UI/Filters/FilterType.vue';
@@ -179,9 +224,23 @@ const {
 
 const state = reactive<{
   typeOperationId: number | null;
+  isShowColumnsSelect: boolean;
 }>({
-  typeOperationId: null
+  typeOperationId: null,
+  isShowColumnsSelect: false
 });
+
+const printColumnDefinitions: IExportTableItems<
+  keyof IComplectMetallTableOperationItem
+>[] = Object.entries(
+  MetalloworkingComplectationExcelExportColumnDefinitions
+).map(([field, definition]) => ({
+  field:
+    field === 'workpiece'
+      ? 'material'
+      : (field as keyof IComplectMetallTableOperationItem),
+  label: definition.header
+}));
 
 /** Создаёт запрос отчёта с текущими фильтрами комплектации и порядком колонок. */
 const createExcelExportRequest = (
@@ -203,6 +262,60 @@ const handleExcelColumnSelection = (columns: Set<string>): void => {
       )
     )
   );
+};
+
+/**
+ * Закрывает прежнюю панель печати и снимает подсветку её столбцов.
+ */
+const unmountClosePrintColumnSelection = (): void => {
+  stateOperations.selectedColumns.clear();
+  state.isShowColumnsSelect = false;
+};
+
+/**
+ * Печатает прежнее представление комплектации металлообработки.
+ */
+const unmountPrint = (): void => {
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printSafely({
+    printable: 'metalloworking-operation',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    style: `
+      ${styles}
+
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.65;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 const getTypeOperations = computed(() => operationStore.getTypeOperations);
@@ -272,6 +385,22 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
     'order buttons buttons';
 }
 
+.complect-metalloworking__content:has(.complect-metalloworking__select-column) {
+  grid-template-areas:
+    'order filter columns'
+    'table table columns'
+    'buttons buttons columns';
+}
+
+.complect-metalloworking__content:has(.order-filter_open):has(
+    .complect-metalloworking__select-column
+  ) {
+  grid-template-areas:
+    'order filter columns'
+    'order table columns'
+    'order buttons columns';
+}
+
 :global(
     .complect-metalloworking__content:has(
         .table-excel-export-control__column-selection_side-panel
@@ -323,6 +452,12 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 
 .complect-metalloworking__table {
   height: calc(100vh - 310px);
+}
+
+.complect-metalloworking__select-column {
+  --export-table-offset: 365px;
+  max-width: 312px;
+  grid-area: columns;
 }
 
 .complect-metalloworking__buttons {

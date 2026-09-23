@@ -151,10 +151,7 @@
           >
 
           <YButton
-            v-permission-disabled="{
-              resource: 'catalog.contacts',
-              action: 'update'
-            }"
+            v-permission-disabled="contactPermission('update')"
             :data-testid="`${props.dataTestid}-Button-Edit`"
             :disabled="!canUpdateContact"
             @click="state.isEdit = true"
@@ -184,10 +181,11 @@
             >Отменить</YButton
           >
           <YButton
-            v-permission-disabled="{
-              resource: 'catalog.contacts',
-              action: state.action === ActionsEnum.create ? 'create' : 'update'
-            }"
+            v-permission-disabled="
+              contactPermission(
+                state.action === ActionsEnum.create ? 'create' : 'update'
+              )
+            "
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
             data-tour-id="ModalContact-Button-Sozdat-5"
@@ -229,6 +227,7 @@ import {
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
 import { usePermissionsStore } from '@/stores/permissions';
+import { contactPermission } from '@/utils/permissions/contact-permissions';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
@@ -237,7 +236,7 @@ const permissionsStore = usePermissionsStore();
 
 /** Определяет доступность перехода к редактированию контакта. */
 const canUpdateContact = computed<boolean>(() =>
-  permissionsStore.can('catalog.contacts', 'update')
+  permissionsStore.canRequirement(contactPermission('update'))
 );
 
 const primetchPlaceholder = computed(() =>
@@ -288,7 +287,7 @@ const loadContact = async (): Promise<void> => {
 };
 
 watch(
-  () => props.open,
+  () => [props.open, props.id],
   async () => {
     if (!props.open) {
       // При закрытии сбрасываем состояние ошибки.
@@ -296,13 +295,16 @@ watch(
       return;
     }
     if (props.id) {
+      // Переход из обращения открывает редактирование; обычный просмотр сохраняется.
+      state.action = ActionsEnum.update;
+      state.isEdit = props.editOnOpen === true;
       // В режиме просмотра и редактирования загружаем контакт.
       await loadContact();
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;
       state.entity = {
-        initial: '',
+        initial: props.initialData?.name || '',
         position: '',
         description: '',
         attention: false,
@@ -317,7 +319,7 @@ watch(
             title: {
               type: 'phone'
             },
-            value: ''
+            value: props.initialData?.phone || ''
           },
           {
             title: {
@@ -329,13 +331,15 @@ watch(
             title: {
               type: 'email'
             },
-            value: ''
+            value: props.initialData?.email || ''
           }
         ],
         companies: []
       };
     }
-  }
+  },
+  // Прямая ссылка может открыть карточку до загрузки async-компонента.
+  { immediate: true }
 );
 
 onUnmounted(() => {

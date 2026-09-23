@@ -211,6 +211,13 @@
                 :attention="item.entityAttention"
                 :description="item.entityDescription"
                 :discontinued="item.entityDiscontinued"
+                :operations="item.operationsCount"
+                @unmount-click-operation="
+                  handleClickOnOperationCount(
+                    item.assembleId || item.metalloworkingId,
+                    item.entityType
+                  )
+                "
               >
                 <template #default>
                   {{ item.entityName }}
@@ -390,6 +397,18 @@
             :open="state.isShowProducionModal"
             @unmount-close="unmountCloseModal"
           />
+
+          <ModalOperationPath
+            :assemble-id="state.selectedId"
+            :open="state.isShowOperationPathModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalOperationPathMetaloworking
+            :metaloworking-id="state.selectedId"
+            :open="state.isShowOperationPathMetalloworkingModal"
+            @unmount-close="unmountCloseModal"
+          />
         </Teleport>
       </template>
     </template>
@@ -421,6 +440,9 @@ import { IzdType, PlanningOrderDocument } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { showMessage } from '@/utils';
 
 defineOptions({
   name: 'TableDemandOrder'
@@ -449,6 +471,8 @@ const state = reactive<{
   isShowStockOrderModal: boolean;
   isShowProducionModal: boolean;
   isShowMaterialInformationModal: boolean;
+  isShowOperationPathModal: boolean;
+  isShowOperationPathMetalloworkingModal: boolean;
   items: ITableDemandOrderTransformItem[];
 }>({
   selectedId: null,
@@ -459,6 +483,8 @@ const state = reactive<{
   isShowStockOrderModal: false,
   isShowProducionModal: false,
   isShowMaterialInformationModal: false,
+  isShowOperationPathModal: false,
+  isShowOperationPathMetalloworkingModal: false,
   items: []
 });
 
@@ -528,6 +554,12 @@ const unmountCloseModal = (): void => {
 
   // Скрываем модальное окно заказа на производство.
   state.isShowProducionModal = false;
+
+  // Скрываем модальное окно пути сборки.
+  state.isShowOperationPathModal = false;
+
+  // Скрываем модальное окно пути металлообработки.
+  state.isShowOperationPathMetalloworkingModal = false;
 
   // Очищаем выбранный идентификатор сущности.
   state.selectedId = null;
@@ -635,6 +667,17 @@ const getTransformItem = (
     stockOrders: Array.from(stockOrdersMap.values()),
     productionTasks: Array.from(productionTasksMap.values())
   };
+};
+
+const handleClickOnOperationCount = (id?: number, type?: IzdType): void => {
+  if (!id || !type) return showMessage('', 'Нет производственного пути', 'w');
+
+  state.selectedId = id;
+  if (type === IzdType.detal) {
+    state.isShowOperationPathMetalloworkingModal = true;
+  } else {
+    state.isShowOperationPathModal = true;
+  }
 };
 
 watch(

@@ -24,9 +24,9 @@ export const assemblyTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Assembly-OrderFilter"]' },
     content: {
-      title: 'Фильтр по заказу',
+      title: 'Фильтр по заказам',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
+        'Позволяет отфильтровать список сборок по конкретным заказам (СБЕД или ИЗД).'
     }
   },
   {
@@ -34,7 +34,7 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
+        'Фильтрация списка по родительским изделиям, в состав которых входят отображаемые сборки.'
     }
   },
   {
@@ -140,25 +140,30 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
-    content: {
-      title: 'Заказано по ПЗ',
-      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
-    content: {
-      title: 'Заказано на складе',
-      description: 'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-startTime"]' },
     content: {
       title: 'Начало работ',
       description:
         'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на второй операции этой сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description: 'Начало работ - готовность к комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
     }
   },
   {
@@ -183,25 +188,6 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка расчётного начала работ, ч',
-      description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description: 'Начало работ - готовность к комплектации.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
     },
 
@@ -211,13 +197,10 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {
@@ -245,6 +228,13 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
+    content: {
+      title: 'Столбцы для печати',
+      description: 'Настройка видимости столбцов для вывода таблицы на печать.'
     }
   },
   {
