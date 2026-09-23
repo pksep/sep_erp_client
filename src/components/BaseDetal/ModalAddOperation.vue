@@ -871,11 +871,10 @@ const init = async (): Promise<void> => {
     state.loader = true;
     state.isLoadingTypeOperation = true;
     const promises = [];
+    /** Загружает типы операций с нормативами времени для формы. */
     const promiseFuncGetType = async (): Promise<void> => {
-      // Если уже подгрузили операции, то не грузим снова
-      if (getTypeOperations.value.length) return;
-
-      await operationStore.getAllTypeOperations();
+      // Обновляем общий кэш: сокращённый список рабочих операций не содержит нормативов времени.
+      await operationStore.getAllTypeOperations(true);
     };
 
     const promiseFunctGetOperation = async (): Promise<void> => {

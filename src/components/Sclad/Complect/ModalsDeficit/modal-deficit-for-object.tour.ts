@@ -231,6 +231,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {

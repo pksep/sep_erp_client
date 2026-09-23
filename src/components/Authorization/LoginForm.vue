@@ -311,7 +311,7 @@ button.button-yui-kit.authorization__button--login {
   }
   &.disabled-yui-kit {
     color: var(--text-secondary);
-    background: var(--button-neutral-color);
+    background: var(--action-disabled-bg);
   }
 }
 

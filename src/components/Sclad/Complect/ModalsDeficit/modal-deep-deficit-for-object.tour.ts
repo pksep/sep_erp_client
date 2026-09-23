@@ -136,6 +136,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingColumns"]'
+    },
+    content: {
+      title: 'Принадлежность',
+      description:
+        'Группа колонок показывает родительскую позицию, к которой относится строка.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingDesignationColumn"]'
     },
     content: {
@@ -247,6 +258,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
       title: 'Общий дефицит',
       description:
         '"Кол-во на складе" - "Минимальный остаток" + "Потребность по ЗС"'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
     }
   },
   {

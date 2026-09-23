@@ -631,12 +631,12 @@ const orderedOnlineBoardTableTourSelectors = computed<string[]>(() => {
 
   visibleColumns.value.forEach(column => {
     // Для скрытых или неподдержанных колонок шаг тура не добавляется.
-    const selector = onlineBoardColumnTourSelectors[column];
+    const selectors = onlineBoardColumnTourSelectors[column];
 
-    if (!selector) return;
+    if (!selectors) return;
 
-    // Селектор колонки добавляется в пользовательском порядке таблицы.
-    tableSelectors.push(selector);
+    // Групповой заголовок и сама колонка добавляются в экранном порядке.
+    tableSelectors.push(...[selectors].flat());
   });
 
   return tableSelectors;

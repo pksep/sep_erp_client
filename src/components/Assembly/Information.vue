@@ -16,10 +16,71 @@
         </template>
       </RowLabel>
 
-      <RowLabel :data-testid="`${props.dataTestid}-OperationExecuter`">
+      <RowLabel
+        class="information__executer-row"
+        :data-testid="`${props.dataTestid}-OperationExecuter`"
+      >
         <template #title>{{ executerTitle }}:</template>
         <template #default>
-          <span class="link">{{ executerName }}</span>
+          <YBaseFilter
+            v-if="canChangeExecuter"
+            class="information__executer-filter"
+            is-search
+            is-use-anchor
+            :data-testid="`${props.dataTestid}-OperationExecuter-Filter`"
+            :options="executerOptions"
+            :title="executerTitle"
+            @change="handleChangeExecuter"
+            @unmount-open.once="loadExecuterOptions"
+            @unmount-pagination="handleExecuterPagination"
+          >
+            <template #body="{ closeOpenList }">
+              <div
+                v-if="executerName !== '-'"
+                class="information__executer-wrapper"
+              >
+                <button
+                  class="information__executer link"
+                  type="button"
+                  :aria-label="`Изменить: ${executerTitle.toLowerCase()}`"
+                  :disabled="state.isExecuterSaving"
+                  @click="closeOpenList"
+                >
+                  {{ executerName }}
+                </button>
+
+                <YButton
+                  class="information__executer-button"
+                  size="little"
+                  type="secondary"
+                  :aria-label="`Изменить: ${executerTitle.toLowerCase()}`"
+                  :data-testid="`${props.dataTestid}-OperationExecuter-Filter-Reset`"
+                  :disabled="state.isExecuterSaving"
+                  @click="closeOpenList"
+                >
+                  <YIcon
+                    height="16"
+                    name="reset"
+                    width="16"
+                    :data-testid="`${props.dataTestid}-OperationExecuter-Filter-Reset-Icon`"
+                  />
+                </YButton>
+              </div>
+
+              <YButton
+                v-else
+                class="information__executer-button"
+                size="little"
+                type="secondary"
+                :disabled="state.isExecuterSaving"
+                @click="closeOpenList"
+              >
+                Выбрать
+              </YButton>
+            </template>
+          </YBaseFilter>
+
+          <span v-else class="link">{{ executerName }}</span>
         </template>
       </RowLabel>
 
@@ -196,7 +257,11 @@
 </template>
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
-import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IComplectationTableProps,
+  IInformationEmit,
+  ILegacyOperationEquipment
+} from '@/components/Assembly/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
@@ -204,6 +269,12 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import useProductionTask from '@/api/production-task';
+import useUsersFilter from '@/extensions/users/use-users-filter';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import type { IOption } from '@/components/interface';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -227,10 +298,22 @@ const ModalHistoryAction = defineAsyncComponent(
 );
 
 const productionTaskStore = useProductionTaskStore();
+const {
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
+} = useProductionTask();
+const { state: stateUsers, getUserById, loadUsersForFilter } = useUsersFilter();
+const {
+  state: stateEquipment,
+  getEquipmentById,
+  loadEquipmentForFilter,
+  paginate: paginateEquipment
+} = useEquipemntesFilter();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
 });
+const emit = defineEmits<IInformationEmit>();
 
 const state = reactive({
   entityId: null,
@@ -244,6 +327,8 @@ const state = reactive({
   showedModalShipmentId: null,
   showedScladOrderId: null,
   loadingShipments: true,
+  isExecuterOptionsLoading: false,
+  isExecuterSaving: false,
   historyShow: false,
   perecentCreated: 0,
   historyActionName: computed(() => [
@@ -291,6 +376,63 @@ const executerTitle = computed(() => {
 });
 
 /**
+ * Определяет, меняется ли в заголовке оборудование, а не пользователь.
+ */
+const isEquipmentExecuter = computed<boolean>(() => {
+  // Деталь выполняется на оборудовании, сборки и изделия — пользователем.
+  return Boolean(props.metalloworkin);
+});
+
+/**
+ * Возвращает варианты исполнителей из общих кешей производственных таблиц.
+ */
+const executerOptions = computed<IOption<string>[]>(() => {
+  const typeOperationId = props.operation?.tOperationId;
+
+  // Без типа операции используем общий список соответствующего ресурса.
+  if (!typeOperationId) {
+    return isEquipmentExecuter.value
+      ? stateEquipment.options
+      : stateUsers.options;
+  }
+
+  // Профильный список сохраняет приоритет квалифицированных ресурсов.
+  return isEquipmentExecuter.value
+    ? stateEquipment.optionsByTypeOperationId[typeOperationId] || []
+    : stateUsers.optionsByTypeOperationId[typeOperationId] || [];
+});
+
+/**
+ * Разрешает выбор только для созданной позиции операции выбранного ПЗ.
+ */
+const canChangeExecuter = computed<boolean>(() => {
+  // Канонические endpoints назначения принимают id позиции операции.
+  return Boolean(props.operation?.operationPositionId);
+});
+
+/**
+ * Возвращает название назначенного оборудования из устаревшего JSON-поля.
+ */
+const getLegacyEquipmentName = (): string | null => {
+  try {
+    const equipmentList: ILegacyOperationEquipment[] = JSON.parse(
+      props.operation?.eqList || '[]'
+    );
+    const selectedEquipment = equipmentList.find(
+      equipment => equipment.id === props.operation?.equipmentId
+    );
+
+    // При наличии назначения не подменяем его первым допустимым станком.
+    if (props.operation?.equipmentId) return selectedEquipment?.name || null;
+
+    return equipmentList[0]?.name || null;
+  } catch {
+    // Некорректный старый список не должен ломать заголовок модалки.
+    return null;
+  }
+};
+
+/**
  * Возвращает имя назначенного исполнителя из уже загруженной операции.
  */
 const executerName = computed(() => {
@@ -299,24 +441,116 @@ const executerName = computed(() => {
     const executer =
       props.operation?.equipmentName ||
       props.operation?.equipment?.name ||
+      getEquipmentById(props.operation?.equipmentId || 0)?.name ||
       props.operation?.equipments?.find(
         equipment => equipment.id === props.operation?.equipmentId
       )?.name;
 
     if (executer) return executer;
 
-    try {
-      // Старый контракт операции хранит требуемое оборудование JSON-строкой.
-      const equipment = JSON.parse(props.operation?.eqList || '[]')?.[0];
-      return equipment?.name || '-';
-    } catch {
-      // Некорректный устаревший список не должен ломать всю шапку.
-      return '-';
-    }
+    return getLegacyEquipmentName() || '-';
   }
 
-  return props.operation?.userLogin || props.operation?.user?.login || '-';
+  const selectedUser =
+    props.operation?.userLogin ||
+    props.operation?.user?.login ||
+    getUserById(props.operation?.userId || 0)?.login ||
+    props.operation?.typeOperation?.users?.find(
+      user => user.id === props.operation?.userId
+    )?.login;
+
+  return selectedUser || '-';
 });
+
+/**
+ * Лениво загружает доступные ресурсы при первом открытии выбора.
+ */
+const loadExecuterOptions = async (): Promise<void> => {
+  // Не создаём повторный запрос до завершения текущей загрузки.
+  if (state.isExecuterOptionsLoading) return;
+
+  state.isExecuterOptionsLoading = true;
+
+  try {
+    const typeOperationId = props.operation?.tOperationId || undefined;
+
+    if (isEquipmentExecuter.value) {
+      // Оборудование фильтруется по типу выбранной операции.
+      await loadEquipmentForFilter(typeOperationId);
+      return;
+    }
+
+    // Пользователи сортируются с приоритетом квалификации по операции.
+    await loadUsersForFilter(typeOperationId);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.isExecuterOptionsLoading = false;
+  }
+};
+
+/**
+ * Подгружает следующую страницу оборудования в открытом списке.
+ */
+const handleExecuterPagination = (): void => {
+  // Пользовательский список загружается целиком и пагинации не требует.
+  if (!isEquipmentExecuter.value) return;
+
+  void paginateEquipment(props.operation?.tOperationId || undefined);
+};
+
+/**
+ * Сохраняет выбранного ответственного и обновляет данные модального окна.
+ *
+ * @param executerId Идентификатор пользователя или оборудования из фильтра.
+ */
+const handleChangeExecuter = async (executerId: string): Promise<void> => {
+  const operationPositionId = props.operation?.operationPositionId;
+  const normalizedExecuterId = Number(executerId);
+
+  // Защищаем API от неполных данных и повторного сохранения.
+  if (
+    !operationPositionId ||
+    !Number.isSafeInteger(normalizedExecuterId) ||
+    state.isExecuterSaving
+  )
+    return;
+
+  state.isExecuterSaving = true;
+
+  try {
+    if (isEquipmentExecuter.value) {
+      // Деталь сохраняет назначение через канонический equipment endpoint.
+      await fetchSetEquipmentToProductionTaskItem(
+        operationPositionId,
+        normalizedExecuterId
+      );
+    } else {
+      // Сборки и изделия используют канонический responsible endpoint.
+      await fetchSetResponsibleToProductionTaskItem({
+        productionPosId: operationPositionId,
+        userId: normalizedExecuterId
+      });
+    }
+
+    // Родитель перечитает основную сущность и уже открытый процесс ПЗ.
+    emit('unmount-refresh');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.isExecuterSaving = false;
+  }
+};
 
 const isStorageOrder = computed(() => {
   let isStorage = false;
@@ -431,6 +665,44 @@ h3 {
   gap: 5px;
   font-size: 18px;
   line-height: 24px;
+}
+
+.information__executer-filter {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.information__executer-row :deep(.row-label__label) {
+  align-self: center;
+}
+
+.information__executer-wrapper {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 5px;
+}
+
+.information__executer {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.information__executer:disabled {
+  cursor: wait;
+}
+
+.information__executer-button {
+  flex-shrink: 0;
+  padding: 0 4px;
 }
 
 .information__entity {

@@ -242,6 +242,8 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
   [tablesEnumConfig.material]: '[data-tour-id="ExecutiveTable-Th-Material"]',
   [tablesEnumConfig.workpieceParameters]:
     '[data-tour-id="ExecutiveTable-Th-WorkpieceParameters"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -448,6 +450,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Параметры заготовки',
         description: 'Размерные параметры заготовки, используемой для детали.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+      },
+      content: {
+        title: 'Требуемое время готовности',
+        description:
+          'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
       }
     },
     {

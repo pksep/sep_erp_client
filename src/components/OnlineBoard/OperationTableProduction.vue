@@ -43,6 +43,7 @@
               v-else
               class="operation-table__th operation-table__th_time"
               data-testid="OperationTableProduction-thExecutionTime"
+              data-tour-id="OperationTableProduction-thExecutionTime"
               style="height: 30px"
               :class="{
                 'selected-th': timeColumnItems.some(column =>

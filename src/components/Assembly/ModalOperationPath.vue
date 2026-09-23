@@ -14,13 +14,14 @@
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
       <Information
-        v-if="!!state.fetchedAssemble?.cbed"
+        v-if="state.fetchedAssemble?.cbed || state.fetchedAssemble?.product"
         ref="information"
         data-testid="ModalOperationPath-InformationCbed"
         :assemble="state.fetchedAssemble"
-        :entity="state.fetchedAssemble.cbed"
+        :entity="state.fetchedAssemble.cbed || state.fetchedAssemble.product"
         :entity-type="state.typeIzd"
         :operation="displayedOperation"
+        @unmount-refresh="handleHeaderExecuterRefresh"
       />
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
         <OperationTable
@@ -40,13 +41,18 @@
       </div>
 
       <OperationPathAdditionalProcess
-        :catalog-entity-id="state.fetchedAssemble?.cbed?.id"
+        ref="additionalProcess"
+        :catalog-entity-id="
+          state.fetchedAssemble?.cbed?.id || state.fetchedAssemble?.product?.id
+        "
         :catalog-entity-type="productionTaskEntityType"
         :entity-id="props.assembleId"
         :entity-type="StockOrderType.ass"
         :modal-open="props.open"
         :operation-id="displayedOperation?.id"
         :production-task-id="props.productionTaskId"
+        @unmount-active-operation-position="handleActiveOperationPosition"
+        @unmount-refresh="handleAdditionalProcessExecuterRefresh"
       />
 
       <Accordion
@@ -195,6 +201,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
   IModalOperationPathProps,
+  IOperationPathHeaderOperation,
   TOperationPathComplectationTable
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -235,6 +242,9 @@ const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
 
 const refsOperationTable = ref(null);
 const information = ref<InstanceType<typeof Information> | null>(null);
+const additionalProcess = ref<InstanceType<
+  typeof OperationPathAdditionalProcess
+> | null>(null);
 
 const state = reactive({
   tp: null,
@@ -257,6 +267,8 @@ const state = reactive({
 
   markSelected: null,
   selectedOperation: null,
+  activeOperationPositionId: null as number | null,
+  activeProductionTaskId: null as number | null,
   typeIzd: ActionEntityTypes.cbed
 });
 
@@ -276,19 +288,46 @@ const productionTaskEntityType = computed<EntityTypes | null>(() => {
 /**
  * Возвращает операцию для информационного блока и связанного процесса ПЗ.
  */
-const displayedOperation = computed<ModelOperation | null>(() => {
-  const operations = state.fetchedAssembleTechProcess?.operations || [];
+const displayedOperation = computed<IOperationPathHeaderOperation | null>(
+  () => {
+    const operations = state.fetchedAssembleTechProcess?.operations || [];
+    let displayedOperation: ModelOperation | null = null;
 
-  // При открытии из ячейки операции показываем именно нажатую операцию.
-  if (props.operationId) {
-    return (
-      operations.find(operation => operation.id === props.operationId) || null
-    );
+    // При открытии из ячейки операции показываем именно нажатую операцию.
+    if (props.operationId) {
+      displayedOperation =
+        operations.find(operation => operation.id === props.operationId) ||
+        null;
+    } else {
+      // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
+      displayedOperation = operations[0] || null;
+    }
+
+    if (!displayedOperation || !state.activeOperationPositionId) {
+      return displayedOperation;
+    }
+
+    // Для изменения исполнителя используем позицию подсвеченного ПЗ.
+    return {
+      ...displayedOperation,
+      operationPositionId: state.activeOperationPositionId
+    };
   }
+);
 
-  // Обычные точки входа сохраняют прежнюю первую операцию маршрута.
-  return operations[0] || null;
-});
+/**
+ * Синхронизирует шапку с позицией операции подсвеченного ПЗ.
+ *
+ * @param operationPositionId Идентификатор позиции операции или его отсутствие.
+ * @param productionTaskId Идентификатор подсвеченного ПЗ или его отсутствие.
+ */
+const handleActiveOperationPosition = (
+  operationPositionId: number | null,
+  productionTaskId: number | null
+): void => {
+  state.activeOperationPositionId = operationPositionId;
+  state.activeProductionTaskId = productionTaskId;
+};
 
 /**
  * Объединяет покупные и расходные позиции в таблицу «Материалы» из дизайна.
@@ -412,8 +451,12 @@ const getComplectationEntityType = (
 
 /**
  * Загружает основную сборку для отображения модального окна.
+ *
+ * @param productionTaskId ПЗ, относительно которого обогащаются операции.
  */
-const loadAssemble = async (): Promise<boolean> => {
+const loadAssemble = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<boolean> => {
   // Сохраняем данные основной сущности до повторного запроса.
   const snapshot = {
     fetchedAssemble: state.fetchedAssemble,
@@ -428,7 +471,7 @@ const loadAssemble = async (): Promise<boolean> => {
     // Выполняем основной запрос, необходимый для отображения модального окна.
     const assemble = await assembleStore.fetchAssembleById(
       props.assembleId,
-      props.productionTaskId
+      productionTaskId
     );
 
     if (!assemble) {
@@ -525,17 +568,48 @@ const loadComplectation = async (): Promise<boolean> => {
 /**
  * Загружает основную сборку без преждевременной загрузки аккордеонов.
  */
-const initialize = async (): Promise<void> => {
+const initialize = async (
+  productionTaskId: number | null | undefined = props.productionTaskId
+): Promise<void> => {
   // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
   try {
     // Дополнительные таблицы самостоятельно загрузятся при раскрытии.
-    await loadAssemble();
+    await loadAssemble(productionTaskId);
   } finally {
     // Гарантированно скрываем loader после завершения инициализации.
     state.loader = false;
   }
+};
+
+/**
+ * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleHeaderExecuterRefresh = async (
+  productionTaskId?: number | null
+): Promise<void> => {
+  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
+  await initialize(
+    productionTaskId || state.activeProductionTaskId || props.productionTaskId
+  );
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  await additionalProcess.value?.refreshIfOpen();
+};
+
+/**
+ * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ *
+ * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ */
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
+  await initialize(productionTaskId || props.productionTaskId);
 };
 
 /**
@@ -564,6 +638,8 @@ watch(
       state.openedTables.materials = false;
       state.fetchedAssemble = null;
       state.fetchedAssembleTechProcess = null;
+      state.activeOperationPositionId = null;
+      state.activeProductionTaskId = null;
       state.isEntityFetchError = false;
       return;
     }

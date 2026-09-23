@@ -7,6 +7,7 @@ import {
   InstrumentPaginationDtoType,
   IPaginationReturnData,
   ModelInstrument,
+  ModelNameInstrument,
   ModelPInstrument,
   UpdatePTInstrumentDtoType,
   UpdateTInstrumentDtoType
@@ -181,6 +182,23 @@ const useInstrument = () => {
     return response;
   };
 
+  /** Восстанавливает инструмент или оснастку из архива. */
+  const fetchUnarchiveInstrument = async (
+    id: number
+  ): Promise<ModelNameInstrument> => {
+    // Сервер снимает архивный признак у выбранного инструмента или оснастки.
+    const response = await serverApi.put(
+      `/instrument/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленный инструмент вызывающему слою.
+    return response;
+  };
+
   return {
     fetchTypeInstrumentPagination,
     fetchSubtypeInstrumentPagination,
@@ -192,7 +210,8 @@ const useInstrument = () => {
     fetchUpdateInstrumentSubtype,
     fetchDeleteInstrumentType,
     fetchDeleteInstrumentSubtype,
-    fetchCheckInstrumentNameExisting
+    fetchCheckInstrumentNameExisting,
+    fetchUnarchiveInstrument
   };
 };
 
