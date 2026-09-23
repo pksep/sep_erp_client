@@ -77,6 +77,9 @@ const scaldChildren: RouteRecordRaw[] = [
       permission: PRODUCTION_OPERATION_METALWORKING_PERMISSIONS.view
     },
     props: route => ({
+      q: route.query.q,
+      status: route.query.status,
+      parentIds: route.query.parentIds,
       ordersIds: route.query.ordersIds,
       orderType: route.query.orderType
     })
