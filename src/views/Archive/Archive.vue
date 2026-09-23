@@ -21,7 +21,43 @@
           @unmount-refresh="unmountRefresh"
           @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
+          @unmount-select="handleSelectArchiveItem"
         />
+
+        <div class="archive__actions" data-testid="Archive-Content-Actions">
+          <YTooltip
+            position="top-right"
+            :hint="restoreUnavailableTypeTooltip"
+            :is-can-show="isRestoreTypeUnavailable"
+          >
+            <YButton
+              data-testid="Archive-Content-Actions-Restore"
+              size="small"
+              :disabled="
+                !isCanRestoreSelectedArchiveItem || state.isRestoreLoading
+              "
+              @click="openRestoreConfirmModal"
+            >
+              <template #left-icon>
+                <YIcon height="20" name="reset" width="20" />
+              </template>
+
+              <template #default> Восстановить </template>
+            </YButton>
+          </YTooltip>
+        </div>
+
+        <ModalConfirm
+          data-testid="Archive-Content-RestoreConfirm"
+          :open="state.isRestoreConfirmOpen"
+          @unmount-close="closeRestoreConfirmModal"
+          @unmount-confirm="handleConfirmRestoreArchiveItem"
+        >
+          <template #title>Восстановить из архива</template>
+          <template #default>
+            Вы уверены, что хотите восстановить «{{ selectedArchiveItemName }}»?
+          </template>
+        </ModalConfirm>
       </section>
     </template>
   </BasePage>
@@ -47,6 +83,15 @@ import useFilters from '@/extensions/filters/use-filter';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import useProductApi from '@/api/product';
+import useCbedApi from '@/api/cbed';
+import useDetalApi from '@/api/detal';
+import useMaterialsApi from '@/api/materials';
+import useUsersApi from '@/api/users';
+import useInstrumentApi from '@/api/instrument';
+import useEquipmentApi from '@/api/equipment';
+import useInventaryApi from '@/api/inventary';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -57,6 +102,14 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const { fetchArchiveFiles } = useDocuments();
+const { fetchUnarchiveProduct } = useProductApi();
+const { fetchUnarchiveCbed } = useCbedApi();
+const { fetchUnarchiveDetal } = useDetalApi();
+const { fetchUnarchiveMaterial } = useMaterialsApi();
+const { fetchUnarchiveUser } = useUsersApi();
+const { fetchUnarchiveInstrument } = useInstrumentApi();
+const { fetchUnarchiveEquipment } = useEquipmentApi();
+const { fetchUnarchiveInventary } = useInventaryApi();
 
 const { setQueries } = useFilters();
 
@@ -84,7 +137,10 @@ const state = reactive({
   chooseOptions: props.type,
   searchString: props.q,
   documentParams: [],
-  documentParamsCount: 0
+  documentParamsCount: 0,
+  selectedId: null as number | null,
+  isRestoreConfirmOpen: false,
+  isRestoreLoading: false
 });
 
 const includeCategory = computed(() => [
@@ -98,6 +154,95 @@ const includeCategory = computed(() => [
   ActionEntityTypes.inventary,
   ActionEntityTypes.document
 ]);
+
+const restorableArchiveTypes = new Set<ActionEntityTypes>([
+  ActionEntityTypes.product,
+  ActionEntityTypes.cbed,
+  ActionEntityTypes.detal,
+  ActionEntityTypes.material,
+  ActionEntityTypes.user,
+  ActionEntityTypes.instrument,
+  ActionEntityTypes.equipment,
+  ActionEntityTypes.inventary
+]);
+
+/**
+ * Определяет, поддерживает ли текущий тип архива восстановление через кнопку.
+ */
+const isRestorableArchiveType = computed<boolean>(() => {
+  // Тип берём из фильтра, потому что кнопка относится к текущей категории архива.
+  return restorableArchiveTypes.has(state.chooseOptions);
+});
+
+/**
+ * Определяет, нужно ли показывать подсказку о невозможности восстановления.
+ */
+const isRestoreTypeUnavailable = computed<boolean>(() => {
+  // Подсказка нужна только для типов, которые не входят в разрешённый список.
+  return !isRestorableArchiveType.value;
+});
+
+/**
+ * Определяет, может ли пользователь нажать кнопку восстановления.
+ */
+const isCanRestoreSelectedArchiveItem = computed<boolean>(() => {
+  // Кнопка активна только для поддержанного типа и выбранной строки.
+  return isRestorableArchiveType.value && state.selectedId !== null;
+});
+
+const restoreUnavailableTypeTooltip =
+  'Данный тип нельзя восстановить из архива';
+
+const restoreSuccessMessages: Partial<Record<ActionEntityTypes, string>> = {
+  [ActionEntityTypes.product]: 'Изделие восстановлено из архива',
+  [ActionEntityTypes.cbed]: 'Сборка восстановлена из архива',
+  [ActionEntityTypes.detal]: 'Деталь восстановлена из архива',
+  [ActionEntityTypes.material]: 'Материал восстановлен из архива',
+  [ActionEntityTypes.user]: 'Пользователь восстановлен из архива',
+  [ActionEntityTypes.instrument]: 'Инструмент восстановлен из архива',
+  [ActionEntityTypes.equipment]: 'Оборудование восстановлено из архива',
+  [ActionEntityTypes.inventary]: 'Инвентарь восстановлен из архива'
+};
+
+/**
+ * Возвращает выбранную архивную сущность из текущей таблицы.
+ */
+const selectedArchiveItem = computed<Record<string, unknown> | null>(() => {
+  // Без выбранного id нельзя определить строку для подтверждения.
+  if (state.selectedId === null) return null;
+
+  // Ищем выбранную строку в текущих данных, чтобы показать имя в модалке.
+  return (
+    (state.data.body as Record<string, unknown>[]).find(
+      (item: Record<string, unknown>): boolean => item.id === state.selectedId
+    ) ?? null
+  );
+});
+
+/**
+ * Возвращает читаемое название выбранной архивной сущности.
+ */
+const selectedArchiveItemName = computed<string>(() => {
+  // Для большинства типов используется поле name.
+  const name = selectedArchiveItem.value?.name;
+
+  // У пользователей в архивной таблице отображается initial вместо name.
+  const initial = selectedArchiveItem.value?.initial;
+
+  // Возвращаем найденное строковое значение или id как резервный вариант.
+  return String(name || initial || state.selectedId || '');
+});
+
+/**
+ * Возвращает сообщение успешного восстановления для текущего типа архива.
+ */
+const getRestoreSuccessMessage = (): string => {
+  // Для поддержанных типов показываем конкретный тип вместо общего слова "сущность".
+  return (
+    restoreSuccessMessages[state.chooseOptions] ||
+    'Запись восстановлена из архива'
+  );
+};
 
 /**
  * Загружает данные выбранной категории архива.
@@ -220,7 +365,12 @@ const loadData = async (): Promise<void> => {
   }
 };
 
+/**
+ * Передаёт scroll-событие пагинации архивных документов.
+ * @param event событие прокрутки таблицы
+ */
 const callPagination = (event: Event | null): void => {
+  // Пагинация нужна только документам и только после инициализации параметров.
   if (
     !event ||
     state.parametrs === null ||
@@ -230,6 +380,10 @@ const callPagination = (event: Event | null): void => {
   state.parametrs.callPagination(event);
 };
 
+/**
+ * Загружает архивные документы с серверной пагинацией.
+ * @param searchString поисковая строка для фильтрации документов
+ */
 const fetchDocuments = async (searchString: string = ''): Promise<void> => {
   // Новую выборку документов собираем отдельно от отображаемых строк.
   let loadedDocuments = [];
@@ -294,22 +448,167 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
  */
 const unmountRefresh = async (): Promise<void> => {
   // Повторяем запрос с текущей категорией и поисковой строкой.
+  resetSelectedArchiveItem();
   await loadData();
 };
 
+/**
+ * Открывает модальное окно подтверждения восстановления.
+ */
+const openRestoreConfirmModal = (): void => {
+  // Модалка открывается только для выбранной строки поддержанного типа.
+  if (!isCanRestoreSelectedArchiveItem.value) return;
+
+  // Показываем подтверждение перед фактическим запросом разархивации.
+  state.isRestoreConfirmOpen = true;
+};
+
+/**
+ * Закрывает модальное окно подтверждения восстановления.
+ */
+const closeRestoreConfirmModal = (): void => {
+  // Скрываем confirm-модалку без изменения выбранной строки.
+  state.isRestoreConfirmOpen = false;
+};
+
+/**
+ * Отправляет запрос разархивации для текущего типа и выбранного id.
+ * @param id идентификатор выбранной архивной сущности
+ */
+const restoreArchiveItemByType = async (id: number): Promise<void> => {
+  // Выбор endpoint зависит от текущего фильтра архива.
+  switch (state.chooseOptions) {
+    case ActionEntityTypes.product:
+      await fetchUnarchiveProduct(id);
+      break;
+    case ActionEntityTypes.cbed:
+      await fetchUnarchiveCbed(id);
+      break;
+    case ActionEntityTypes.detal:
+      await fetchUnarchiveDetal(id);
+      break;
+    case ActionEntityTypes.material:
+      await fetchUnarchiveMaterial(id);
+      break;
+    case ActionEntityTypes.user:
+      await fetchUnarchiveUser(id);
+      break;
+    case ActionEntityTypes.instrument:
+      await fetchUnarchiveInstrument(id);
+      break;
+    case ActionEntityTypes.equipment:
+      await fetchUnarchiveEquipment(id);
+      break;
+    case ActionEntityTypes.inventary:
+      await fetchUnarchiveInventary(id);
+      break;
+    default:
+      // Неподдержанные типы не должны доходить до запроса.
+      throw new Error(restoreUnavailableTypeTooltip);
+  }
+};
+
+/**
+ * Выполняет восстановление выбранной архивной сущности после подтверждения.
+ */
+const handleConfirmRestoreArchiveItem = async (): Promise<void> => {
+  // Запрос возможен только при выбранном id и поддержанном типе архива.
+  if (!isCanRestoreSelectedArchiveItem.value || state.selectedId === null) {
+    return;
+  }
+
+  // Запоминаем id до await, потому что состояние может измениться после событий модалки.
+  const selectedId = state.selectedId;
+
+  // Блокируем повторное нажатие на время запроса.
+  state.isRestoreLoading = true;
+
+  try {
+    // Отправляем запрос в API-слой по текущему типу.
+    await restoreArchiveItemByType(selectedId);
+
+    // Сообщаем пользователю об успешном восстановлении.
+    showMessage('', getRestoreSuccessMessage(), 's');
+
+    // Удаляем восстановленную запись из уже загруженного массива без повторного запроса.
+    removeArchiveItemFromLoadedData(selectedId);
+
+    // После успешного восстановления выбранная строка больше не должна быть активной.
+    resetSelectedArchiveItem();
+  } catch (error) {
+    // Серверные клиентские ошибки показываем сообщением из API.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+
+      return;
+    }
+
+    // Для остальных ошибок оставляем единый пользовательский текст.
+    showMessage('', 'Не удалось восстановить сущность из архива', 'e');
+  } finally {
+    // Возвращаем кнопку в рабочее состояние после завершения запроса.
+    state.isRestoreLoading = false;
+  }
+};
+
+/**
+ * Удаляет восстановленную сущность из текущих данных таблицы архива.
+ * @param id идентификатор восстановленной сущности
+ */
+const removeArchiveItemFromLoadedData = (id: number): void => {
+  // Фильтруем текущий загруженный массив, чтобы не делать повторную загрузку архива.
+  const filteredBody = state.data.body.filter(
+    (item: { id?: number }): boolean => item.id !== id
+  );
+
+  // Заменяем объект data целиком, чтобы ArchiveTable получил новый prop и перестроил строки.
+  state.data = {
+    ...state.data,
+    body: filteredBody
+  };
+};
+
+/**
+ * Сохраняет выбранный в таблице архива идентификатор.
+ */
+const handleSelectArchiveItem = (id: number | null): void => {
+  // Значение приходит из ArchiveTable после клика по строке.
+  state.selectedId = id;
+};
+
+/**
+ * Сбрасывает выбранную строку архива.
+ */
+const resetSelectedArchiveItem = (): void => {
+  // Сброс нужен при смене категории, поиске и повторной загрузке данных.
+  state.selectedId = null;
+};
+
+/**
+ * Обновляет поисковую строку архива и перезагружает выбранную категорию.
+ * @param searchString новая поисковая строка из таблицы
+ */
 const handleSearch = (searchString: string): void => {
+  // Новая выборка сбрасывает выбранную строку, чтобы id не ссылался на старые данные.
+  resetSelectedArchiveItem();
+
+  // В запрос и query-параметр передаём строку без крайних пробелов.
   state.searchString = searchString.trim();
 
+  // Сохраняем поиск в адресной строке для восстановления состояния страницы.
   setQueries({
     q: state.searchString
   });
 
+  // Перезагружаем текущий тип архива с новой строкой поиска.
   loadData();
 };
 
 watch(
   () => state.chooseOptions,
   async () => {
+    resetSelectedArchiveItem();
+
     setQueries({
       type: state.chooseOptions
     });
@@ -333,6 +632,11 @@ onMounted(async () => {
 
 .archive__categories {
   height: max-content;
+}
+
+.archive__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 :deep(.archive-table),
