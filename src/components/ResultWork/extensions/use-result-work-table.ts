@@ -178,12 +178,17 @@ const useResultWorkTable = (
     // Переключаем отдельный флаг пагинации, чтобы таблица показывала нижний скелетон.
     state.isPaginating = true;
 
+    const oldResultTime = state.resultTime;
+
     // Перед запросом увеличиваем номер страницы для получения следующей порции данных.
     state.page += 1;
 
     try {
       // Запрашиваем и добавляем новые строки к уже загруженным результатам работы.
       await fetchMarks();
+
+      // Увеличиваем суммарное время для итоговой строки таблицы.
+      state.resultTime = state.resultTime + oldResultTime;
     } finally {
       // Снимаем флаг пагинации даже при ошибке запроса.
       state.isPaginating = false;

@@ -135,19 +135,21 @@
                     class="assembly__table-th assemble__table-th__checkbox no-print"
                     :data-testid="`Assembly-TableHead-Checkbox`"
                   >
-                    <YCheckbox
-                      class="assembly-table__checkbox"
-                      data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
-                      size="small"
-                      :data-testid="`Assembly-TableHeader-CheckboxSelectAll`"
-                      :disabled="state.assemblyBodyItems.length === 0"
-                      :model-value="
-                        state.checkAss.size ===
-                          state.assemblyBodyItems.length &&
-                        state.assemblyBodyItems.length > 0
-                      "
-                      @change="checkAll"
-                    />
+                    <div class="assembly__wrapper">
+                      <YCheckbox
+                        class="assembly-table__checkbox"
+                        data-tour-id="AssemblyTable-HeadRow-TotalCheckbox"
+                        size="small"
+                        :data-testid="`Assembly-TableHeader-CheckboxSelectAll`"
+                        :disabled="state.assemblyBodyItems.length === 0"
+                        :model-value="
+                          state.checkAss.size ===
+                            state.assemblyBodyItems.length &&
+                          state.assemblyBodyItems.length > 0
+                        "
+                        @change="checkAll"
+                      />
+                    </div>
                   </YTableTh>
 
                   <YTableTh
@@ -532,14 +534,16 @@
                       class="center no-print"
                       :data-testid="`Assembly-TableHead-TableTd`"
                     >
-                      <YCheckbox
-                        class="assembly-table__checkbox"
-                        data-testid="DeficitCbed-TableData-Checkbox"
-                        size="small"
-                        :model-value="state.checkAss.has(assemble.id)"
-                        @mousedown.stop
-                        @update:modelValue="() => getCheck(assemble)"
-                      />
+                      <div class="assembly__wrapper">
+                        <YCheckbox
+                          class="assembly-table__checkbox"
+                          data-testid="DeficitCbed-TableData-Checkbox"
+                          size="small"
+                          :model-value="state.checkAss.has(assemble.id)"
+                          @mousedown.stop
+                          @update:modelValue="() => getCheck(assemble)"
+                        />
+                      </div>
                     </YTableTd>
 
                     <!-- Действия -->
@@ -2476,6 +2480,11 @@ button.assembly__button {
   position: absolute;
   right: 8px;
   bottom: 8px;
+}
+
+.assembly__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .assembly-template__icon_time {
