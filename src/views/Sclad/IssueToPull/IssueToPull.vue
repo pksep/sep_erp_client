@@ -1,7 +1,12 @@
 <template>
   <BasePage id="issue-to-pull" data-testid="IssueToPull">
     <template #title> Склад: Задачи на отгрузку </template>
-    <div class="issue-to-pull__export-layout">
+    <div
+      class="issue-to-pull__export-layout"
+      :class="{
+        'issue-to-pull__export-layout_print-selection': isPrintSelectionOpen
+      }"
+    >
       <ShipmentsTableBlock
         ref="shipmentsTableBlockRef"
         data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
@@ -11,7 +16,6 @@
         :is-show-plus="true"
         :range="state.range"
         :search-string="state.q"
-        :selected-columns="selectedExcelColumns"
         :shipment-status="state.status"
         :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
         @unmount-buyer-id="unmountBuyerId"
@@ -53,24 +57,32 @@
           data-testid="IssueToPull-Button-Print"
           size="small"
           type="primary"
-          @click="printPage"
+          :disabled="
+            isPrintSelectionOpen ||
+            (shipmentsTableBlockRef?.isExcelExportDisabled ?? true)
+          "
+          @click="openPrintSelection"
         >
           <template #left-icon>
             <YIcon name="printer" :height="16" :width="16" />
           </template>
           Печать
         </YButton>
-
-        <TableExcelExportControl
-          data-testid="IssueToPull-ExcelExport"
-          side-panel-target=".shipments-table-block__table-wrapper"
-          side-panel
-          :column-definitions="WarehouseShipmentExcelExportColumnDefinitions"
-          :create-request="createExcelExportRequest"
-          :disabled="shipmentsTableBlockRef?.isExcelExportDisabled ?? true"
-          @selection-change="selectedExcelColumns = $event"
-        />
       </div>
+      <ExportTable
+        v-if="isPrintSelectionOpen"
+        class="issue-to-pull__print-column-selection no-print"
+        data-testid="IssueToPull-PrintColumns"
+        :check-columns="selectedPrintColumns"
+        :columns="printColumns"
+        :show-description="false"
+        :style="{ top: `${printPanelTop}px` }"
+        @unmount-cancel="closePrintSelection"
+        @unmount-print="printPage"
+        @unmount-select="selectPrintColumns"
+      >
+        <template #title>Выбор столбцов для печати</template>
+      </ExportTable>
     </div>
     <Loader v-if="state.loader" data-testid="IssueToPull-Loader-Loading" />
     <ModalShComlit
@@ -89,19 +101,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import {
-  ModelShipments,
-  statusShipment,
-  WarehouseShipmentExcelExportColumnDefinitions,
-  type CreateWarehouseShipmentExcelExport
-} from '@pksep/zod-shared';
+import { ModelShipments, statusShipment } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
-import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { printSafely } from '@/utils/print/print-html-safely';
+import { createSelectedShipmentPrint } from '@/utils/print/create-selected-shipment-print';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -111,7 +120,11 @@ import {
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const selectedExcelColumns = ref<Set<string>>(new Set());
+const isPrintSelectionOpen = ref(false);
+const selectedPrintColumns = ref<Set<string>>(new Set());
+const printColumns = ref<IExportTableItems<string>[]>([]);
+const printPanelTop = ref(0);
+let printPanelObserver: ResizeObserver | null = null;
 
 const props = defineProps<{
   q?: string;
@@ -200,13 +213,85 @@ const unmountWarehouseReadinessDateFilter = (
   syncQueries();
 };
 
-/**
- * Печатает прежнее представление задач на отгрузку.
- */
-const printPage = (): void => {
+const updatePrintPanelPosition = (): void => {
+  const layout = document.querySelector<HTMLElement>(
+    '.issue-to-pull__export-layout'
+  );
+  const table = layout?.querySelector<HTMLElement>(
+    '.shipments-table-block__table-wrapper'
+  );
+
+  if (!layout || !table) return;
+
+  printPanelTop.value = Math.max(
+    Math.round(
+      table.getBoundingClientRect().top - layout.getBoundingClientRect().top
+    ),
+    0
+  );
+};
+
+/** Opens the choices for the columns that are actually visible in this table. */
+const openPrintSelection = async (): Promise<void> => {
+  const headers = document.querySelectorAll<HTMLElement>(
+    '#tableshipments thead tr [data-excel-column]'
+  );
+
+  printColumns.value = Array.from(headers, header => ({
+    field: header.dataset.excelColumn || '',
+    label: header.innerText.trim()
+  })).filter(column => column.field);
+
+  if (!printColumns.value.length) return;
+
+  selectedPrintColumns.value = new Set(
+    printColumns.value.map(column => column.field || '')
+  );
+  isPrintSelectionOpen.value = true;
+
+  await nextTick();
+  updatePrintPanelPosition();
+
+  const layout = document.querySelector<HTMLElement>(
+    '.issue-to-pull__export-layout'
+  );
+  const table = layout?.querySelector<HTMLElement>(
+    '.shipments-table-block__table-wrapper'
+  );
+
+  if (!layout || !table) return;
+
+  printPanelObserver = new ResizeObserver(updatePrintPanelPosition);
+  printPanelObserver.observe(layout);
+  printPanelObserver.observe(table);
+  window.addEventListener('resize', updatePrintPanelPosition);
+};
+
+const selectPrintColumns = (columns: Set<string | number>): void => {
+  selectedPrintColumns.value = new Set(Array.from(columns, String));
+};
+
+const closePrintSelection = (): void => {
+  printPanelObserver?.disconnect();
+  printPanelObserver = null;
+  window.removeEventListener('resize', updatePrintPanelPosition);
+  isPrintSelectionOpen.value = false;
+  selectedPrintColumns.value = new Set();
+};
+
+/** Prints the existing layout with only the chosen table columns. */
+const printPage = async (): Promise<void> => {
+  if (!selectedPrintColumns.value.size) return;
+
+  const selectedColumns = new Set(selectedPrintColumns.value);
+
+  closePrintSelection();
+  await nextTick();
+
   printSafely({
-    printable: 'issue-to-pull',
+    printable: createSelectedShipmentPrint(selectedColumns),
     type: 'html',
+    scanStyles: false,
     targetStyles: ['*'],
     documentTitle: 'Склад: Задачи на отгрузку',
     font_size: '10pt',
@@ -230,15 +315,7 @@ const printPage = (): void => {
   });
 };
 
-/** Берёт фильтры вместе с сортировкой непосредственно у основной таблицы. */
-const createExcelExportRequest = (
-  columns: string[]
-): CreateWarehouseShipmentExcelExport => {
-  // Кнопка недоступна до подключения таблицы, поэтому устаревшие параметры не используются.
-  return shipmentsTableBlockRef.value.createExcelExportRequest(
-    columns as CreateWarehouseShipmentExcelExport['columns']
-  );
-};
+onBeforeUnmount(closePrintSelection);
 
 const openShComplit = () => {
   state.showShComplitModal = true;
@@ -279,13 +356,57 @@ const openShipment = () => {
 }
 
 :global(
-    .issue-to-pull__export-layout:has(
-        .table-excel-export-control__column-selection_side-panel
-      )
+    .issue-to-pull__export-layout_print-selection
       :is(.shipments_block, .action-btns)
   ) {
   margin-right: 322px;
   min-width: 0;
   width: auto;
+}
+
+.issue-to-pull__print-column-selection {
+  position: absolute;
+  z-index: 9;
+  right: 0;
+  bottom: 0;
+  width: 312px;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.issue-to-pull__print-column-selection :deep(.export-table__table-wrapper) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.issue-to-pull__print-column-selection :deep(.export-table__table) {
+  height: 100%;
+  min-height: 0 !important;
+  --scroll-wrapper-min-height: 0px !important;
+  --scroll-wrapper-height: 100% !important;
+  --scroll-wrapper-max-height: 100% !important;
+}
+
+.issue-to-pull__print-column-selection
+  :deep(
+    :is(
+        .scroll-wrapper,
+        .scroll-wrapper__vertical-wrapper,
+        .scroll-wrapper__horizont-wrapper
+      )
+  ) {
+  height: 100%;
+  min-height: 0;
+}
+
+.issue-to-pull__print-column-selection :deep(.scroll-wrapper__slot) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto;
 }
 </style>
