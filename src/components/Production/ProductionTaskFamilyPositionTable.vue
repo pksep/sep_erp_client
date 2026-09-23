@@ -135,7 +135,7 @@
         >
           <YTooltip
             class="production-task-family-position-table__tooltip"
-            hint="Невыполненное количество родительского ПЗ, доступное для разделения ПЗ"
+            hint="Количество текущего ПЗ, доступное для разделения"
             position="top-center"
           >
             Можно разделить ПЗ
@@ -282,7 +282,7 @@
           v-if="props.allowSplit"
           class="production-task-family-position-table__td center"
         >
-          {{ item.parentProductionTaskId ? 0 : item.transferableQuantity }}
+          {{ item.transferableQuantity }}
         </YTableTd>
         <YTableTd class="production-task-family-position-table__td center">
           {{ getDisplayedProductionTime(item) }}
@@ -571,12 +571,12 @@ const getItemWithAction = (
     children,
     ownQuantity,
     popover: [
-      ...(props.allowSplit && !item.parentProductionTaskId
+      ...(props.allowSplit
         ? [
             {
               value: 'Разделить ПЗ',
               disabled: item.transferableQuantity <= 0,
-              disabledReason: 'Нельзя разделить сущность с отметками',
+              disabledReason: 'Нет доступного количества для разделения',
               function: () => emit('unmount-split', item.entityPositionId)
             }
           ]

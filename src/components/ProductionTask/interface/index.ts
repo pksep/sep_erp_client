@@ -456,3 +456,16 @@ export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
   operationId?: number | null;
   productionTaskId?: number | null;
 }
+
+export interface IOperationPathAdditionalProcessEmit {
+  (e: 'unmount-refresh', productionTaskId: number | null): void;
+  (
+    e: 'unmount-active-operation-position',
+    operationPositionId: number | null,
+    productionTaskId: number | null
+  ): void;
+}
+
+export interface IOperationPathAdditionalProcessExpose {
+  refreshIfOpen: () => Promise<void>;
+}

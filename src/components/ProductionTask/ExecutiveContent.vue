@@ -1112,19 +1112,13 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 ProductionTaskExecuterCell,
                 {
                   splitDisabledReason:
-                    data.position.parentProductionTaskId !== null
-                      ? 'Разделённое ПЗ нельзя разделить повторно'
-                      : data.position.transferableQuantity <= 0
-                        ? 'Нельзя разделить сущность с отметками'
-                        : '',
+                    data.position.transferableQuantity <= 0
+                      ? 'Нет доступного количества для разделения'
+                      : '',
                   /** Открывает прежний мастер для выбранной производственной сущности. */
                   onSplit: () => {
                     // Сохраняем запрет и при программном вызове обработчика.
-                    if (
-                      data.position.parentProductionTaskId !== null ||
-                      data.position.transferableQuantity <= 0
-                    )
-                      return;
+                    if (data.position.transferableQuantity <= 0) return;
 
                     // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
                     emit(

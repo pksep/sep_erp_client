@@ -940,11 +940,9 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
       class: 'executive-table__td center',
       'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
       splitDisabledReason:
-        data.item.parentProductionTaskId !== null
-          ? 'Разделённое ПЗ нельзя разделить повторно'
-          : data.item.transferableQuantity <= 0
-            ? 'Нельзя разделить сущность с отметками'
-            : '',
+        data.item.transferableQuantity <= 0
+          ? 'Нет доступного количества для разделения'
+          : '',
       /** Открывает прежний мастер для выбранной производственной сущности. */
       onSplit: () => {
         // Сохраняем идентификаторы из прежнего пункта меню.

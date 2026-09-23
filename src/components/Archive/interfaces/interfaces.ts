@@ -31,4 +31,5 @@ export interface IArchiveTableProps<T>
 export interface IArchiveTableEmits extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', str: string): void;
+  (e: 'unmount-select', id: number | null): void;
 }

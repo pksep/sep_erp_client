@@ -107,13 +107,32 @@ const useUsers = () => {
     return result;
   };
 
+  /**
+   * Восстанавливает пользователя из архива.
+   * @param id идентификатор пользователя
+   */
+  const fetchUnarchiveUser = async (id: number): Promise<ModelUser> => {
+    // Сервер снимает архивный признак у выбранного пользователя.
+    const result = await serverApi.put(
+      `/users/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленного пользователя вызывающему слою.
+    return result;
+  };
+
   return {
     fetchGetAllUsers,
     fetchGetAllUsersPagination,
     fetchGetTableConfigByUserId,
     fetchSetTableConfig,
     fetchGetUserById,
-    fetchGetUsersByTypeOperation
+    fetchGetUsersByTypeOperation,
+    fetchUnarchiveUser
   };
 };
 
