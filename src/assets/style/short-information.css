@@ -18,6 +18,10 @@
   font-weight: bold;
 }
 
+.short-information__value {
+  background-color: var(--table-surface);
+}
+
 .short-information__information {
   display: grid;
   grid-auto-flow: column;
@@ -75,6 +79,7 @@
   display: grid;
   grid-template-columns: 0.5fr 0.5fr;
   align-items: center;
+  background-color: var(--table-surface);
 
   &:first-child .short-information__characteristic-title {
     border-top-left-radius: 15px;
