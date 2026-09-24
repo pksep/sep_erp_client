@@ -16,6 +16,7 @@
         :is-show-plus="true"
         :range="state.range"
         :search-string="state.q"
+        :selected-columns="selectedExcelColumns"
         :shipment-status="state.status"
         :warehouse-readiness-date-filter="state.warehouseReadinessDateFilter"
         @unmount-buyer-id="unmountBuyerId"
@@ -68,6 +69,20 @@
           </template>
           Печать
         </YButton>
+
+        <TableExcelExportControl
+          ref="excelExportControlRef"
+          data-testid="IssueToPull-ExcelExport"
+          side-panel-target=".shipments-table-block__table-wrapper"
+          side-panel
+          :column-definitions="WarehouseShipmentExcelExportColumnDefinitions"
+          :create-request="createExcelExportRequest"
+          :disabled="
+            isPrintSelectionOpen ||
+            (shipmentsTableBlockRef?.isExcelExportDisabled ?? true)
+          "
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
       <ExportTable
         v-if="isPrintSelectionOpen"
@@ -105,8 +120,14 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { ModelShipments, statusShipment } from '@pksep/zod-shared';
+import {
+  ModelShipments,
+  statusShipment,
+  WarehouseShipmentExcelExportColumnDefinitions,
+  type CreateWarehouseShipmentExcelExport
+} from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { printSafely } from '@/utils/print/print-html-safely';
@@ -121,10 +142,14 @@ import {
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const isPrintSelectionOpen = ref(false);
+const selectedExcelColumns = ref<Set<string>>(new Set());
 const selectedPrintColumns = ref<Set<string>>(new Set());
 const printColumns = ref<IExportTableItems<string>[]>([]);
 const printPanelTop = ref(0);
 let printPanelObserver: ResizeObserver | null = null;
+const excelExportControlRef = ref<InstanceType<
+  typeof TableExcelExportControl
+> | null>(null);
 
 const props = defineProps<{
   q?: string;
@@ -233,6 +258,8 @@ const updatePrintPanelPosition = (): void => {
 
 /** Opens the choices for the columns that are actually visible in this table. */
 const openPrintSelection = async (): Promise<void> => {
+  excelExportControlRef.value?.closeColumnSelection();
+
   const headers = document.querySelectorAll<HTMLElement>(
     '#tableshipments thead tr [data-excel-column]'
   );
@@ -317,6 +344,15 @@ const printPage = async (): Promise<void> => {
 
 onBeforeUnmount(closePrintSelection);
 
+/** Uses the filters and sorting of the current table for the Excel request. */
+const createExcelExportRequest = (
+  columns: string[]
+): CreateWarehouseShipmentExcelExport => {
+  return shipmentsTableBlockRef.value.createExcelExportRequest(
+    columns as CreateWarehouseShipmentExcelExport['columns']
+  );
+};
+
 const openShComplit = () => {
   state.showShComplitModal = true;
 };
@@ -357,6 +393,10 @@ const openShipment = () => {
 
 :global(
     .issue-to-pull__export-layout_print-selection
+      :is(.shipments_block, .action-btns),
+    .issue-to-pull__export-layout:has(
+        .table-excel-export-control__column-selection_side-panel
+      )
       :is(.shipments_block, .action-btns)
   ) {
   margin-right: 322px;
