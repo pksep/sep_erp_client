@@ -796,7 +796,7 @@ input[type='checkbox'] {
   background-color: color-mix(
     in srgb,
     var(--text-link) 6%,
-    transparent
+    var(--surface-overlay)
   ) !important;
   box-shadow: inset 0 0 0 2px var(--text-link) !important;
   outline: none;
@@ -806,7 +806,7 @@ input[type='checkbox'] {
   background-color: color-mix(
     in srgb,
     var(--text-link) 6%,
-    transparent
+    var(--surface-overlay)
   ) !important;
   outline: none;
 }
