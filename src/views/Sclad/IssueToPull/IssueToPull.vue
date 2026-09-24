@@ -132,6 +132,10 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { printSafely } from '@/utils/print/print-html-safely';
 import { createSelectedShipmentPrint } from '@/utils/print/create-selected-shipment-print';
+import {
+  attachColumnHeaderSelection,
+  type ColumnHeaderSelection
+} from '@/utils/table/attach-column-header-selection';
 import useFilters from '@/extensions/filters/use-filter';
 import { IRangeForDatePicker } from '@pksep/yui';
 import {
@@ -147,6 +151,7 @@ const selectedPrintColumns = ref<Set<string>>(new Set());
 const printColumns = ref<IExportTableItems<string>[]>([]);
 const printPanelTop = ref(0);
 let printPanelObserver: ResizeObserver | null = null;
+let printHeaderSelection: ColumnHeaderSelection | null = null;
 const excelExportControlRef = ref<InstanceType<
   typeof TableExcelExportControl
 > | null>(null);
@@ -277,6 +282,9 @@ const openPrintSelection = async (): Promise<void> => {
   isPrintSelectionOpen.value = true;
 
   await nextTick();
+
+  if (!isPrintSelectionOpen.value) return;
+
   updatePrintPanelPosition();
 
   const layout = document.querySelector<HTMLElement>(
@@ -288,6 +296,20 @@ const openPrintSelection = async (): Promise<void> => {
 
   if (!layout || !table) return;
 
+  printHeaderSelection = attachColumnHeaderSelection({
+    root: table,
+    getColumns: () => printColumns.value,
+    getSelected: () => selectedPrintColumns.value,
+    onToggle: (field: string): void => {
+      const nextSelection = new Set(selectedPrintColumns.value);
+
+      if (nextSelection.has(field)) nextSelection.delete(field);
+      else nextSelection.add(field);
+
+      selectedPrintColumns.value = nextSelection;
+    }
+  });
+
   printPanelObserver = new ResizeObserver(updatePrintPanelPosition);
   printPanelObserver.observe(layout);
   printPanelObserver.observe(table);
@@ -296,9 +318,12 @@ const openPrintSelection = async (): Promise<void> => {
 
 const selectPrintColumns = (columns: Set<string | number>): void => {
   selectedPrintColumns.value = new Set(Array.from(columns, String));
+  printHeaderSelection?.refresh();
 };
 
 const closePrintSelection = (): void => {
+  printHeaderSelection?.dispose();
+  printHeaderSelection = null;
   printPanelObserver?.disconnect();
   printPanelObserver = null;
   window.removeEventListener('resize', updatePrintPanelPosition);

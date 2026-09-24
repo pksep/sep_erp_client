@@ -194,10 +194,8 @@ const totalChecked = computed(
 watch(
   () => props.checkColumns,
   columns => {
-    // Родитель может сбросить или заменить выбор после скачивания либо отмены.
-    if (props.type === ExportTypesEnum.excel) {
-      state.checkColumns = new Set(columns ?? []);
-    }
+    // Выбор может измениться как в панели, так и по клику на заголовок таблицы.
+    state.checkColumns = new Set(columns ?? []);
   },
   { deep: true, immediate: true }
 );

@@ -108,6 +108,10 @@ import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import {
+  attachColumnHeaderSelection,
+  type ColumnHeaderSelection
+} from '@/utils/table/attach-column-header-selection';
 
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
@@ -130,6 +134,7 @@ const isColumnSelectionOpen = ref(false);
 const sidePanelTop = ref<number | null>(null);
 const sidePanelHeight = ref<number | null>(null);
 let sidePanelResizeObserver: ResizeObserver | null = null;
+let headerSelection: ColumnHeaderSelection | null = null;
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 
@@ -244,6 +249,39 @@ const startSidePanelAlignment = async (): Promise<void> => {
   window.addEventListener('resize', updateSidePanelAlignment);
 };
 
+const startHeaderSelection = async (): Promise<void> => {
+  if (!props.sidePanel) return;
+
+  await nextTick();
+
+  if (!isColumnSelectionOpen.value) return;
+
+  const scope = props.sidePanelContainer
+    ? control.value?.closest<HTMLElement>(props.sidePanelContainer)
+    : (control.value?.offsetParent as HTMLElement | null);
+  const target = props.sidePanelTarget
+    ? scope?.querySelector<HTMLElement>(props.sidePanelTarget)
+    : scope;
+
+  if (!target) return;
+
+  headerSelection?.dispose();
+  headerSelection = attachColumnHeaderSelection({
+    root: target,
+    getColumns: () => columns.value,
+    getSelected: () => selectedColumns.value,
+    onToggle: (field: string): void => {
+      const nextSelection = new Set(selectedColumns.value);
+
+      if (nextSelection.has(field)) nextSelection.delete(field);
+      else nextSelection.add(field);
+
+      selectedColumns.value = nextSelection;
+      emit('selectionChange', new Set(nextSelection));
+    }
+  });
+};
+
 /** Выносит выбор рядом с аккордеоном, если экран задал внешний контейнер. */
 const openColumnSelection = (): void => {
   // Поиск от своей кнопки изолирует панели нескольких аккордеонов на одной странице.
@@ -253,15 +291,19 @@ const openColumnSelection = (): void => {
       : null;
   isColumnSelectionOpen.value = true;
   void startSidePanelAlignment();
+  void startHeaderSelection();
 };
 
 const handleSelectColumns = (columns: Set<string | number>): void => {
   selectedColumns.value = new Set(Array.from(columns, String));
   emit('selectionChange', new Set(selectedColumns.value));
+  headerSelection?.refresh();
 };
 
 const closeColumnSelection = (): void => {
   stopSidePanelAlignment();
+  headerSelection?.dispose();
+  headerSelection = null;
   sidePanelTop.value = null;
   sidePanelHeight.value = null;
   selectedColumns.value = new Set();
@@ -284,7 +326,10 @@ const handleExport = async (): Promise<void> => {
   if (isQueued) closeColumnSelection();
 };
 
-onBeforeUnmount(stopSidePanelAlignment);
+onBeforeUnmount((): void => {
+  stopSidePanelAlignment();
+  headerSelection?.dispose();
+});
 
 /** Скрытая в основной таблице колонка не должна остаться выбранной для Excel. */
 watch(columns, () => {
@@ -293,6 +338,7 @@ watch(columns, () => {
     [...selectedColumns.value].filter(key => available.has(key))
   );
   emit('selectionChange', new Set(selectedColumns.value));
+  headerSelection?.refresh();
 });
 
 defineExpose({ closeColumnSelection });
