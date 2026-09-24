@@ -4,7 +4,8 @@
     <div
       class="issue-to-pull__export-layout"
       :class="{
-        'issue-to-pull__export-layout_print-selection': isPrintSelectionOpen
+        'issue-to-pull__export-layout_column-selection':
+          isPrintSelectionOpen || isExcelSelectionOpen
       }"
     >
       <ShipmentsTableBlock
@@ -82,6 +83,7 @@
             (shipmentsTableBlockRef?.isExcelExportDisabled ?? true)
           "
           @selection-change="selectedExcelColumns = $event"
+          @selection-visibility-change="isExcelSelectionOpen = $event"
         />
       </div>
       <ExportTable
@@ -149,6 +151,7 @@ import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permis
 const isPrintSelectionOpen = ref(false);
 const selectedExcelColumns = ref<Set<string>>(new Set());
 const selectedPrintColumns = ref<Set<string>>(new Set());
+const isExcelSelectionOpen = ref(false);
 const printColumns = ref<IExportTableItems<string>[]>([]);
 const printPanelTop = ref(0);
 let printPanelObserver: ResizeObserver | null = null;
@@ -422,11 +425,7 @@ const openShipment = () => {
 }
 
 :global(
-    .issue-to-pull__export-layout_print-selection
-      :is(.shipments_block, .action-btns),
-    .issue-to-pull__export-layout:has(
-        .table-excel-export-control__column-selection_side-panel
-      )
+    .issue-to-pull__export-layout_column-selection
       :is(.shipments_block, .action-btns)
   ) {
   margin-right: 322px;

@@ -126,6 +126,7 @@ const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
 });
 const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
+  selectionVisibilityChange: [isOpen: boolean];
 }>();
 const control = ref<HTMLElement | null>(null);
 const modalButtonsContainer = ref<HTMLElement | null>(null);
@@ -291,6 +292,7 @@ const openColumnSelection = (): void => {
       ? control.value?.closest<HTMLElement>(props.sidePanelContainer) ?? null
       : null;
   isColumnSelectionOpen.value = true;
+  emit('selectionVisibilityChange', true);
   void startSidePanelAlignment();
   void startHeaderSelection();
 };
@@ -310,6 +312,7 @@ const closeColumnSelection = (): void => {
   selectedColumns.value = new Set();
   emit('selectionChange', new Set());
   isColumnSelectionOpen.value = false;
+  emit('selectionVisibilityChange', false);
 };
 
 const handleExport = async (): Promise<void> => {
