@@ -780,24 +780,34 @@ input[type='checkbox'] {
 
 [data-column-choice] {
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px var(--text-brand) !important;
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background-color 0.2s ease;
+}
+
+[data-column-choice-selected='false'] {
+  box-shadow: none !important;
 }
 
 [data-column-choice-selected='true'] {
   box-shadow: inset 0 0 0 2px var(--text-brand) !important;
 }
 
-[data-column-choice]:hover,
-[data-column-choice]:focus-visible {
+[data-column-choice-selected='true']:hover,
+[data-column-choice-selected='true']:focus-visible {
   background-color: color-mix(
     in srgb,
     var(--text-link) 6%,
     transparent
   ) !important;
   box-shadow: inset 0 0 0 2px var(--text-link) !important;
+  outline: none;
+}
+
+[data-column-choice-selected='false']:focus-visible {
+  background-color: color-mix(
+    in srgb,
+    var(--text-link) 6%,
+    transparent
+  ) !important;
   outline: none;
 }
 
