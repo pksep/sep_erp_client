@@ -449,6 +449,8 @@ const openShipment = () => {
 }
 
 .issue-to-pull__print-column-selection :deep(.export-table__table-wrapper) {
+  height: auto;
+  max-height: none;
   min-height: 0;
   overflow: hidden;
 }
