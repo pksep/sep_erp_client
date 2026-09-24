@@ -19,6 +19,52 @@ const normalizeLabel = (label: string): string => {
   return label.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 };
 
+/** Finds the closest surrounding data table with headings represented in the panel. */
+export const findColumnSelectionTable = (
+  panel: HTMLElement,
+  columns: ReadonlyArray<ColumnHeaderChoice>
+): HTMLElement | null => {
+  const fields = new Set(columns.map(column => column.field));
+  const labels = new Set(
+    columns.map(column => normalizeLabel(column.label)).filter(Boolean)
+  );
+
+  for (
+    let ancestor = panel.parentElement;
+    ancestor;
+    ancestor = ancestor.parentElement
+  ) {
+    let bestTable: HTMLElement | null = null;
+    let bestScore = 0;
+
+    for (const table of ancestor.querySelectorAll<HTMLElement>('table')) {
+      if (panel.contains(table)) continue;
+
+      let score = 0;
+
+      for (const header of table.querySelectorAll<HTMLElement>('thead th')) {
+        const markedField =
+          header.dataset.columnSelectKey || header.dataset.excelColumn;
+        const label = normalizeLabel(
+          header.innerText || header.textContent || ''
+        );
+
+        if ((markedField && fields.has(markedField)) || labels.has(label))
+          score += 1;
+      }
+
+      if (score > bestScore) {
+        bestTable = table;
+        bestScore = score;
+      }
+    }
+
+    if (bestTable) return bestTable;
+  }
+
+  return null;
+};
+
 /** Makes matching table headings control the same selection as the side panel. */
 export const attachColumnHeaderSelection = (
   options: ColumnHeaderSelectionOptions

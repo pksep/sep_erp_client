@@ -1,5 +1,9 @@
 <template>
-  <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
+  <aside
+    ref="panel"
+    class="export-table"
+    :data-testid="`${props.dataTestid}-Aside`"
+  >
     <div class="export-table__block">
       <h4
         class="export-table__title"
@@ -191,9 +195,22 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { nextTick, reactive, watch } from 'vue';
+import {
+  nextTick,
+  reactive,
+  watch,
+  ref,
+  onMounted,
+  onBeforeUnmount
+} from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
+import {
+  attachColumnHeaderSelection,
+  findColumnSelectionTable,
+  type ColumnHeaderSelection,
+  type ColumnHeaderChoice
+} from '@/utils/table/attach-column-header-selection';
 import {
   ITableSettingsEmits,
   ITableSettingsItems,
@@ -206,6 +223,8 @@ const props = withDefaults(defineProps<ITableSettingsProps<T, ExportData>>(), {
 });
 
 const emits = defineEmits<ITableSettingsEmits<T>>();
+const panel = ref<HTMLElement | null>(null);
+let headerSelection: ColumnHeaderSelection | null = null;
 
 type TableSettingsDragItem<T extends string | number> = {
   columns: ITableSettingsItems<T>[];
@@ -271,6 +290,7 @@ const handleCheckAll = (isSelected: boolean | null): void => {
 
   // Пересчитываем состояние общего чекбокса.
   setTotalCheck();
+  headerSelection?.refresh();
 };
 
 /**
@@ -297,7 +317,42 @@ const handleSelect = (id?: T): void => {
 
   // Сообщаем родителю об актуальном выборе.
   emits('unmount-select', state.checkColumns);
+  headerSelection?.refresh();
 };
+
+const getHeaderChoices = (): ColumnHeaderChoice[] => {
+  return (props.columns ?? [])
+    .filter(column => column.field !== undefined)
+    .map(column => ({
+      field: String(column.field),
+      label: column.label
+    }));
+};
+
+onMounted(async (): Promise<void> => {
+  await nextTick();
+
+  if (!panel.value) return;
+
+  const table = findColumnSelectionTable(panel.value, getHeaderChoices());
+
+  if (!table) return;
+
+  headerSelection = attachColumnHeaderSelection({
+    root: table,
+    getColumns: getHeaderChoices,
+    getSelected: () => new Set(Array.from(state.checkColumns, String)),
+    onToggle: (field: string): void => {
+      const column = props.columns?.find(item => String(item.field) === field);
+
+      if (column?.field !== undefined) handleSelect(column.field);
+    }
+  });
+});
+
+onBeforeUnmount((): void => {
+  headerSelection?.dispose();
+});
 
 /**
  * Проверяет, выбрана ли колонка.
@@ -572,6 +627,7 @@ watch(
   checkColumns => {
     // Родитель может заменить Set при смене типа таблицы или открытии настроек.
     state.checkColumns = checkColumns ?? new Set<T>();
+    headerSelection?.refresh();
 
     // Общий чекбокс должен соответствовать новому внешнему выбору.
     setTotalCheck();

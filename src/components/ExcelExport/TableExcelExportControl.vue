@@ -60,6 +60,7 @@
             :check-columns="selectedColumns"
             :columns="columns"
             :data-testid="props.dataTestid"
+            :interactive-headers="false"
             :show-description="false"
             :type="ExportTypesEnum.excel"
             @unmount-cancel="closeColumnSelection"

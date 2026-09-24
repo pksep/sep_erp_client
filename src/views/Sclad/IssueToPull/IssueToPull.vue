@@ -90,6 +90,7 @@
         data-testid="IssueToPull-PrintColumns"
         :check-columns="selectedPrintColumns"
         :columns="printColumns"
+        :interactive-headers="false"
         :show-description="false"
         :style="{ top: `${printPanelTop}px` }"
         @unmount-cancel="closePrintSelection"
@@ -298,7 +299,11 @@ const openPrintSelection = async (): Promise<void> => {
 
   printHeaderSelection = attachColumnHeaderSelection({
     root: table,
-    getColumns: () => printColumns.value,
+    getColumns: () =>
+      printColumns.value.map(column => ({
+        field: column.field || '',
+        label: column.label
+      })),
     getSelected: () => selectedPrintColumns.value,
     onToggle: (field: string): void => {
       const nextSelection = new Set(selectedPrintColumns.value);
