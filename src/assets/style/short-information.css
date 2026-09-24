@@ -1,6 +1,9 @@
 .short-information {
   display: grid;
   gap: 20px;
+
+  --specification-background: transparent;
+  --specification-padding: 0;
 }
 
 .short-information__modal {
