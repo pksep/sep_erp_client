@@ -14,10 +14,12 @@ export const usePermissionsStore = defineStore('permissions', {
     _roleId: null as number | null,
     _permissionsVersion: null as number | null,
     _loaded: false,
+    _loadError: false,
     _available: false
   }),
   getters: {
     isLoaded: state => state._loaded,
+    hasLoadError: state => state._loadError,
     can:
       state =>
       (resource: string, action: TPermissionAction): boolean => {
@@ -67,6 +69,9 @@ export const usePermissionsStore = defineStore('permissions', {
     async loadPermissions(force = false): Promise<void> {
       if (this._loaded && !force) return;
 
+      // При первом входе ждём матрицу; повторная синхронизация не скрывает экран.
+      this._loadError = false;
+
       try {
         const response: IUserPermissionsResponse = await getMyPermissions();
         this._permissionKeys = response.permissions.map(
@@ -75,15 +80,16 @@ export const usePermissionsStore = defineStore('permissions', {
         this._roleId = response.roleId;
         this._permissionsVersion = response.permissionsVersion;
         this._available = true;
+        this._loaded = true;
       } catch (error) {
-        // Ошибка очищает права и оставляет зарегистрированные действия закрытыми.
+        // Ошибка очищает права, но не считается успешно загруженной матрицей.
         console.error('Не удалось загрузить разрешения пользователя', error);
         this._permissionKeys = [];
         this._roleId = null;
         this._permissionsVersion = null;
+        this._loaded = false;
         this._available = false;
-      } finally {
-        this._loaded = true;
+        this._loadError = true;
       }
     },
     clearPermissions(): void {
@@ -91,6 +97,7 @@ export const usePermissionsStore = defineStore('permissions', {
       this._roleId = null;
       this._permissionsVersion = null;
       this._loaded = false;
+      this._loadError = false;
       this._available = false;
     }
   }

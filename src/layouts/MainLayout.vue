@@ -3,7 +3,7 @@
     <div class="main-layout__page-loader" :class="classPageLoader"></div>
 
     <PushNotification :is-not-app="state.renderApplication" />
-    <div v-if="state.renderApplication" id="nav">
+    <div v-if="state.renderApplication && permissionsStore.isLoaded" id="nav">
       <HeadersNav @exit="unAuth" />
       <MenuItem :active-menu="activeMenu" />
       <UserActionNotificationsVue />
@@ -19,6 +19,19 @@
         />
         <router-view />
       </div>
+    </div>
+    <div
+      v-else-if="state.renderApplication"
+      class="main-layout__permissions-status"
+      role="status"
+    >
+      <template v-if="permissionsStore.hasLoadError">
+        <span>Не удалось загрузить права доступа.</span>
+        <button type="button" @click="retryPermissions">
+          Повторить попытку
+        </button>
+      </template>
+      <span v-else>Загружаем права доступа…</span>
     </div>
     <template v-if="!state.renderApplication">
       <Authorization />
@@ -41,12 +54,14 @@ import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import usePageLoader from '@/extensions/loader/use-page-loader';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+const permissionsStore = usePermissionsStore();
 
 const { isLoaded, isLoading } = usePageLoader();
 
@@ -102,9 +117,29 @@ const routesSelect = item => {
 };
 
 const unAuth = () => authStore.logout();
+
+/** Повторно запрашивает права после ошибки загрузки. */
+const retryPermissions = async (): Promise<void> => {
+  // Успешный ответ сам откроет основной интерфейс через реактивное состояние.
+  await permissionsStore.loadPermissions();
+};
 </script>
 
 <style scoped>
+.main-layout__permissions-status {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.main-layout__permissions-status button {
+  color: var(--text-brand);
+  cursor: pointer;
+}
+
 .main-layout__content {
   margin-left: 230px;
   min-width: 0;

@@ -12,6 +12,12 @@ const permissionAccess = async (
   // Права загружаются один раз и повторно используются в текущей сессии.
   await permissionsStore.loadPermissions();
 
+  // Сбой запроса не является отказом роли: отправляем на экран повторной попытки.
+  if (!permissionsStore.isLoaded) {
+    next(to.name === 'main' ? undefined : { name: 'main', replace: true });
+    return;
+  }
+
   // Главная страница всегда доступна и служит безопасной точкой возврата.
   if (to.name === 'main') {
     next();
