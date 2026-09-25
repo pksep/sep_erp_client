@@ -1,6 +1,6 @@
 import PATH_TO_SERVER from '@/utils/path';
 
-const DEPLOY_PATH = '/deploy';
+const SERVER_UNAVAILABLE_PATH = '/500';
 const RETURN_PATH_KEY = 'erp-return-after-deploy';
 const API_URL = new URL(`${PATH_TO_SERVER}api/`, window.location.href);
 const READY_URL = new URL('health/ready', API_URL);
@@ -11,7 +11,7 @@ let isInstalled = false;
 let isUnavailable = false;
 let readinessProbe: Promise<boolean> | null = null;
 
-/** Показывает, что запросы ERP API перенаправлены на экран деплоя. */
+/** Показывает, что запросы ERP API перенаправлены на экран недоступности. */
 export const isServerUnavailable = (): boolean => isUnavailable;
 
 /** Определяет запросы ERP API, исключая проверку готовности. */
@@ -28,9 +28,10 @@ const isErpRequest = (input: RequestInfo | URL): boolean => {
 };
 
 /** Сохраняет текущий адрес и открывает экран ожидания сервера один раз. */
-const openDeployPage = (): void => {
+const openServerUnavailablePage = (): void => {
   // Повторные ошибки запросов не создают несколько переходов.
-  if (isUnavailable || window.location.pathname === DEPLOY_PATH) return;
+  if (isUnavailable || window.location.pathname === SERVER_UNAVAILABLE_PATH)
+    return;
 
   isUnavailable = true;
   sessionStorage.setItem(
@@ -40,7 +41,7 @@ const openDeployPage = (): void => {
 
   // Отложенный импорт избегает цикла между роутером и API-клиентом.
   void import('@/router/index').then(({ default: router }) => {
-    void router.replace({ name: 'deploy' });
+    void router.replace({ name: 'server-unavailable' });
   });
 };
 
@@ -69,7 +70,7 @@ export const installServerAvailabilityInterceptor = (): void => {
     const probeTimer = erpRequest
       ? window.setTimeout(() => {
           void probeServerReady().then(ready => {
-            if (!requestSettled && !ready) openDeployPage();
+            if (!requestSettled && !ready) openServerUnavailablePage();
           });
         }, PENDING_REQUEST_PROBE_DELAY_MS)
       : null;
@@ -79,14 +80,14 @@ export const installServerAvailabilityInterceptor = (): void => {
 
       // Gateway-ошибки означают, что ERP не готов обслуживать запросы.
       if (erpRequest && UNAVAILABLE_STATUSES.has(response.status)) {
-        openDeployPage();
+        openServerUnavailablePage();
       }
 
       return response;
     } catch (error) {
       // Отмена запроса пользователем не означает падение сервера.
       if (erpRequest && error instanceof TypeError) {
-        openDeployPage();
+        openServerUnavailablePage();
       }
 
       throw error;
@@ -136,7 +137,7 @@ export const restoreAfterServerReady = (): void => {
   const returnPath =
     savedPath?.startsWith('/') &&
     !savedPath.startsWith('//') &&
-    !savedPath.startsWith(DEPLOY_PATH)
+    !savedPath.startsWith(SERVER_UNAVAILABLE_PATH)
       ? savedPath
       : '/';
 

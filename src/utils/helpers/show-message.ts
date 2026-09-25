@@ -133,7 +133,7 @@ const showMessage = (
   id = v4(),
   isNeedPersist = true
 ): void => {
-  // На экране деплоя уведомления о следствии недоступности ERP не показываются.
+  // На экране недоступности уведомления об ошибках ERP не показываются.
   if (isServerUnavailable()) return;
 
   const notificationStore = useNotificationsStore();

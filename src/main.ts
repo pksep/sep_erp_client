@@ -65,7 +65,7 @@ app.config.warnHandler = (msg, instance, trace) => {
 };
 
 const handleGlobalError = (err: unknown): boolean => {
-  // Во время недоступности ERP экран деплоя заменяет уведомления об ошибках.
+  // Во время недоступности ERP отдельный экран заменяет уведомления об ошибках.
   if (isServerUnavailable()) return true;
 
   if (isForbiddenError(err)) {

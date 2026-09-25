@@ -19,7 +19,7 @@ import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation'
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
-import Deploy from '@/views/UI/Deploy.vue';
+import ServerUnavailable from '@/views/UI/ServerUnavailable.vue';
 
 /**
  * Объект со всеми роутами
@@ -278,13 +278,18 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/deploy',
-    name: 'deploy',
-    component: Deploy,
+    path: '/500',
+    name: 'server-unavailable',
+    component: ServerUnavailable,
     meta: {
-      title: 'Обновление сервиса',
+      title: 'Сервис временно недоступен',
       public: true
     }
+  },
+
+  {
+    path: '/deploy',
+    redirect: { name: 'server-unavailable' }
   },
 
   {

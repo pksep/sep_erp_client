@@ -15,7 +15,7 @@ const permissionAccess = async (
 
   // Не выдаём сбой ERP API за отсутствие прав роли.
   if (isServerUnavailable()) {
-    next({ name: 'deploy', replace: true });
+    next({ name: 'server-unavailable', replace: true });
     return;
   }
 

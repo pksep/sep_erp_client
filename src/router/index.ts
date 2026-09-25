@@ -44,8 +44,8 @@ router.beforeEach(
   ) => {
     const authStore = useAuthStore();
     try {
-      // Экран деплоя доступен без загрузки профиля и матрицы разрешений.
-      if (to.name === 'deploy') {
+      // Экран недоступности доступен без профиля и матрицы разрешений.
+      if (to.name === 'server-unavailable') {
         next();
         return;
       }
@@ -78,7 +78,7 @@ router.afterEach(async (to: RouteLocationNormalized) => {
 
 router.isReady().then(async () => {
   // Во время недоступности ERP конфигурация таблиц не нужна.
-  if (router.currentRoute.value.name === 'deploy') return;
+  if (router.currentRoute.value.name === 'server-unavailable') return;
 
   const tablesStore = useTablesStore();
   try {

@@ -1,13 +1,15 @@
 <template>
-  <main aria-live="polite" class="deploy" role="status">
-    <img alt="Сервис обновляется" :src="deployBackground" />
-    <span class="deploy__status">Ожидаем восстановления сервера…</span>
+  <main aria-live="polite" class="server-unavailable" role="status">
+    <img
+      alt="Что-то пошло не так. Пожалуйста, подождите: соединение с сервером восстанавливается."
+      :src="serverUnavailableImage"
+    />
   </main>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue';
-import deployBackground from '../../../production-space/views/deploy/deploy-bg.svg';
+import serverUnavailableImage from '../../../production-space/views/deploy/500.svg';
 import {
   checkServerReady,
   restoreAfterServerReady
@@ -55,25 +57,20 @@ onBeforeUnmount(stopHealthChecks);
 </script>
 
 <style scoped>
-.deploy {
+.server-unavailable {
   position: fixed;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   background-color: #fff;
   overflow: hidden;
 }
 
-.deploy img {
-  max-width: 100%;
-  max-height: 90vh;
-}
-
-.deploy__status {
-  color: #5f6b7a;
-  font-size: 14px;
+.server-unavailable img {
+  display: block;
+  width: min(100%, 1500px);
+  max-height: 100dvh;
+  object-fit: contain;
 }
 </style>
