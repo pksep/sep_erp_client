@@ -19,6 +19,7 @@ import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation'
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
+import Deploy from '@/views/UI/Deploy.vue';
 
 /**
  * Объект со всеми роутами
@@ -272,6 +273,16 @@ export const routes: RouteRecordRaw[] = [
     component: NotFound,
     meta: {
       title: 'Страница не найдена',
+      public: true
+    }
+  },
+
+  {
+    path: '/deploy',
+    name: 'deploy',
+    component: Deploy,
+    meta: {
+      title: 'Обновление сервиса',
       public: true
     }
   },

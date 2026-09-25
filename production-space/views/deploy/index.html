@@ -33,7 +33,42 @@
   </head>
   <body>
     <div class="wrapper">
-      <img src="./deploy-bg.svg" alt="" />
+      <img src="/deploy-bg.svg" alt="Сервис обновляется" />
     </div>
+    <script>
+      const healthCheckIntervalMs = 2000;
+
+      /** @returns {Promise<boolean>} Проверяет готовность ERP и его зависимостей. */
+      async function checkServerReady() {
+        try {
+          const response = await fetch('/api/health/ready', {
+            cache: 'no-store',
+            credentials: 'include',
+            signal: AbortSignal.timeout(8000)
+          });
+
+          if (!response.ok) return false;
+
+          const data = await response.json();
+
+          return data?.status === 'ok';
+        } catch {
+          return false;
+        }
+      }
+
+      /** @returns {Promise<void>} Повторяет проверку без параллельных запросов. */
+      async function waitForServer() {
+        // При восстановлении перечитываем страницу, чтобы получить новый клиент.
+        if (await checkServerReady()) {
+          window.location.reload();
+          return;
+        }
+
+        window.setTimeout(waitForServer, healthCheckIntervalMs);
+      }
+
+      void waitForServer();
+    </script>
   </body>
 </html>

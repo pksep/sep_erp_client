@@ -1,6 +1,7 @@
 import { showMessage } from '@/utils';
 import { usePermissionsStore } from '@/stores/permissions';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
+import { isServerUnavailable } from '@/utils/api/server-availability';
 
 /** Проверяет право перехода по маршруту через нормализованную матрицу. */
 const permissionAccess = async (
@@ -11,6 +12,12 @@ const permissionAccess = async (
   const permissionsStore = usePermissionsStore();
   // Права загружаются один раз и повторно используются в текущей сессии.
   await permissionsStore.loadPermissions();
+
+  // Не выдаём сбой ERP API за отсутствие прав роли.
+  if (isServerUnavailable()) {
+    next({ name: 'deploy', replace: true });
+    return;
+  }
 
   // Главная страница всегда доступна и служит безопасной точкой возврата.
   if (to.name === 'main') {
