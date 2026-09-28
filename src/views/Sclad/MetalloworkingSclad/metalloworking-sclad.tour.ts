@@ -57,7 +57,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   }
 ];

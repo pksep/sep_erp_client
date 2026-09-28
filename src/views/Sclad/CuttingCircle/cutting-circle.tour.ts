@@ -150,7 +150,8 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Количество часов просрочки изготовления по текущей позиции.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {

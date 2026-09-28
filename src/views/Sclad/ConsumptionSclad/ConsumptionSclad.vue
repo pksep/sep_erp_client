@@ -20,6 +20,7 @@
           <YCalendar
             class="consumption-sclad__calendar"
             data-testid="ConsumptionSclad-Content-Filters-Calendar"
+            data-tour-id="ConsumptionSclad-Filter-DateRange"
             is-range
             :range
             @change="handleRange"
@@ -61,6 +62,7 @@
           <YButton
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-Content-Print"
+            data-tour-id="ConsumptionSclad-Button-Pechat-1"
             size="small"
             @click="printPage"
           >
@@ -79,7 +81,7 @@
 
           <TableExcelExportControl
             class="consumption-sclad__button"
-            data-tour-id="ConsumptionSclad-Button-Pechat-1"
+            data-tour-id="ConsumptionSclad-Button-ExcelExport"
             data-testid="ConsumptionSclad-ExcelExport"
             side-panel-target=".consumption-sclad__table-wrapper"
             side-panel

@@ -175,7 +175,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        'Требуемая дата готовности минус расчётная дата изготовления по последней операции выбранного ПЗ детали.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -186,7 +186,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Расчётное начало первой операции детали минус начало работ той же операции выбранного ПЗ детали, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -196,7 +196,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ',
       description:
-        'Начало первой операции выбранного ПЗ детали минус готовность к комплектации, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {

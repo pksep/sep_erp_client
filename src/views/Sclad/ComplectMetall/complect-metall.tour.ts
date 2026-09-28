@@ -140,7 +140,7 @@ export const complectMetallTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ, ч',
       description:
-        'Количество часов просрочки относительно планового начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -150,7 +150,7 @@ export const complectMetallTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Количество часов просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -179,7 +179,8 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Количество часов просрочки изготовления по текущей позиции.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {

@@ -13,19 +13,31 @@ export const consumptionScladTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ConsumptionSclad-Filter-DateRange"]' },
+    content: {
+      title: 'Фильтр по дате',
+      description:
+        'Выбор диапазона дат. Позволяет просмотреть расходы со склада за конкретный период.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"]'
     },
     content: {
-      title: 'Заказчик:',
-      description: 'Компания-покупатель или склад.'
+      title: 'Фильтр по заказчику',
+      description:
+        'Позволяет просмотреть расходы по заказчику: склад или покупатель.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ConsumptionSclad-Button-Pechat-1"]' },
+    attachTo: {
+      element:
+        '[data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+    },
     content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию.'
     }
   },
   {
@@ -62,7 +74,7 @@ export const consumptionScladTour: TourStep[] = [
     },
     content: {
       title: 'Дата',
-      description: 'Дата и время загрузки файла в систему.'
+      description: 'Дата формирования накладной.'
     }
   },
   {
@@ -79,9 +91,9 @@ export const consumptionScladTour: TourStep[] = [
       element: '[data-tour-id="ConsumptionScladTable-Column-Stolbec6-6"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'При клике по троеточию доступно открытие «Расход со склада, заказ».'
     }
   },
   {
@@ -108,7 +120,7 @@ export const consumptionScladTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -116,8 +128,8 @@ export const consumptionScladTour: TourStep[] = [
       element: '[data-tour-id="ConsumptionScladTable-Column-KolVo-10"]'
     },
     content: {
-      title: 'Кол-во',
-      description: 'отгруженно на склад по ЗП кол-во'
+      title: 'Количество',
+      description: 'Отгружено на склад или по задаче на отгрузку.'
     }
   },
   {
@@ -130,14 +142,20 @@ export const consumptionScladTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ConsumptionSclad-Button-Pechat-1"]' },
+    content: {
+      title: 'Печать',
+      description: 'Вывод журнала расходов со склада на печать.'
+    }
+  },
+  {
     attachTo: {
-      element:
-        '[data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"]'
+      element: '[data-tour-id="ConsumptionSclad-Button-ExcelExport"]'
     },
     content: {
-      title: 'Поиск по обозначению и наименованию',
+      title: 'Экспорт в Excel',
       description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+        'Выгружает расходы со склада в Excel с выбранными столбцами и фильтрами.'
     }
   }
 ];
