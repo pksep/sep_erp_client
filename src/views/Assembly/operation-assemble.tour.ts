@@ -44,20 +44,20 @@ export const operationAssembleTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationAssemble-Content-Table"]' },
-    content: {
-      title: 'Таблица операций',
-      description:
-        'Список позиций по выбранной операции с данными по сущности, количеству, нормам времени и отметкам выполнения.'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="OperationAssemble-Content-Table-Search"]'
     },
     content: {
       title: 'Поиск',
       description: 'Поиск по обозначению и наименованию сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationAssemble-Content-Table"]' },
+    content: {
+      title: 'Таблица операций',
+      description:
+        'Список позиций по выбранной операции с данными по сущности, количеству, нормам времени и отметкам выполнения.'
     }
   },
   {

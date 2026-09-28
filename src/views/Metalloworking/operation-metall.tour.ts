@@ -126,16 +126,6 @@ export const operationMetallTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableOperation-Column-GotovnostKKomplektacii-9"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%BD%D0%BE%D1%81%D1%82%D1%8C-%D0%BA-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%B0%D1%86%D0%B8%D0%B8-kitting-readiness" target="_blank" rel="noopener noreferrer">Готовность</a> к комплектации для текущей позиции.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="TableOperation-ThCalculatedCreateTime"]'
     },
     content: {
@@ -152,6 +142,15 @@ export const operationMetallTour: TourStep[] = [
       title: 'Расчетная дата изготовления',
       description:
         'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Количество часов просрочки изготовления по текущей позиции.'
     }
   },
   {
@@ -256,6 +255,35 @@ export const operationMetallTour: TourStep[] = [
   },
   {
     attachTo: {
+      element:
+        '[data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]'
+    },
+    content: {
+      title: 'Полная информация',
+      description: 'Выполняет действие «Полная информация».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]'
+    },
+    content: {
+      title: 'Отсутствует',
+      description: 'Поле «Отсутствует».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]'
+    },
+    content: {
+      title: 'История изменений',
+      description: 'Выполняет действие «История изменений».'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"]'
     },
     content: {
@@ -282,35 +310,6 @@ export const operationMetallTour: TourStep[] = [
       title: 'Сформировать заявку',
       description:
         'Кнопка предназначена для формирования заявки по выбранным операциям, когда действие доступно.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]'
-    },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
     }
   }
 ];

@@ -136,11 +136,10 @@ export const editDetalTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="EditDetal-Characteristic-Section"]' },
+    attachTo: { element: '[data-tour-id="EditDetal-Characteristic"]' },
     content: {
       title: 'Характеристики детали',
-      description:
-        'Блок для редактирования характеристик детали, характеристик заготовки и параметров детали.'
+      description: 'Блок для редактирования характеристик детали.'
     }
   },
   {

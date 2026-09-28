@@ -88,6 +88,7 @@
                 class="complect-metalloworking__button"
                 size="small"
                 :data-testid="`${props.dataTestid}-Button-Columns`"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 :disabled="state.isShowColumnsSelect"
                 @click="state.isShowColumnsSelect = true"
               >
@@ -115,6 +116,7 @@
               "
               :create-request="createExcelExportRequest"
               :data-testid="`${props.dataTestid}-ExcelExport`"
+              data-tour-id="ComplectMetall-Button-EksportVExcel-2"
               :disabled="stateOperations.loader || !state.typeOperationId"
               @selection-change="handleExcelColumnSelection"
             />

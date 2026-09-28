@@ -15,22 +15,30 @@ export const comingToScladTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"]'
+      element: '[data-tour-id="ComingToSclad-Filter-ArrivalDate"]'
     },
     content: {
-      title: 'Печать',
-      description: 'Печать данных о приходе на склад.'
+      title: 'Дата прихода',
+      description: 'Фильтрует список приходов по выбранному периоду дат.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"]'
+      element: '[data-tour-id="ComingToSclad-Switch-ReceiptType"]'
     },
     content: {
-      title: 'Создать приход',
-      description: 'Создание нового прихода на склад.'
+      title: 'Тип прихода',
+      description:
+        'Переключает список приходов по типу: Сборка, Металлообработка и Компании.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComingToScladTable-Filter-Filtr1-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению и наименованию сущности.'
     }
   },
   {
@@ -38,9 +46,9 @@ export const comingToScladTour: TourStep[] = [
       element: '[data-tour-id="ComingToScladTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Действия',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'При клике по троеточию доступно открытие модального окна «Примечание».'
     }
   },
   {
@@ -114,15 +122,6 @@ export const comingToScladTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComingToScladTable-Filter-Filtr1-1"]'
-    },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OrderTooltip-Column-Oboznachenie-1"]'
     },
     content: {
@@ -172,6 +171,36 @@ export const comingToScladTour: TourStep[] = [
     content: {
       title: 'Сумма',
       description: 'не реализовано'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"]'
+    },
+    content: {
+      title: 'Печать',
+      description: 'Печать данных о приходе на склад.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComingToSclad-Button-ExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description:
+        'Открывает выбор столбцов для выгрузки списка приходов в файл Excel.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"]'
+    },
+    content: {
+      title: 'Создать приход',
+      description: 'Создание нового прихода на склад.'
     }
   }
 ];

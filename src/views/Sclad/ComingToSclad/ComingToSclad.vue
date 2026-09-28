@@ -24,6 +24,7 @@
             <YCalendar
               class="coming-to-sclad__calendar"
               data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
+              data-tour-id="ComingToSclad-Filter-ArrivalDate"
               is-range
               :range
               @change="handleRange"
@@ -42,6 +43,7 @@
             <YSwitch
               class="coming-to-sclad__switch"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
+              data-tour-id="ComingToSclad-Switch-ReceiptType"
               theme="contrast"
               :default-value="selecteSwitchLabel"
               :disabled="isDiabledFilters"
@@ -70,6 +72,7 @@
             <YButton
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
               size="small"
               @click="handlePrint"
             >
@@ -91,6 +94,7 @@
             <TableExcelExportControl
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
+              data-tour-id="ComingToSclad-Button-ExcelExport"
               side-panel-target=".coming-to-sclad__table-wrapper"
               side-panel
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"

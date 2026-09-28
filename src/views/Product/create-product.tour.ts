@@ -142,11 +142,17 @@ export const createProductTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Creator-Characteristic-Section"]' },
+    attachTo: { element: '[data-tour-id="Creator-Characteristic"]' },
     content: {
-      title: 'Характеристики и параметры',
-      description:
-        'Блок для заполнения характеристик изделия и расчетных параметров.'
+      title: 'Характеристики',
+      description: 'Блок для заполнения характеристик изделия.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Creator-Detail-Characteristics"]' },
+    content: {
+      title: 'Параметры',
+      description: 'Расчетные параметры изделия.'
     }
   },
   {

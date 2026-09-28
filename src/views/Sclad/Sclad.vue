@@ -25,8 +25,8 @@
                 }
               ]"
               :data-testid="group.dataTestid"
+              :data-tour-id="`Sclad-Menu-${group.key}`"
               @click="selectMenuGroup(group.key)"
-              data-tour-id="Sclad-Button-Deistvie1-1"
             >
               <YIcon
                 class="sclad-page__menu-icon"
@@ -68,6 +68,7 @@
                     }
                   ]"
                   :data-testid="item.dataTestid"
+                  :data-tour-id="`Sclad-MenuItem-${item.key}`"
                   :href="hasMenuItemAccess(item) ? href : undefined"
                   :tabindex="hasMenuItemAccess(item) ? 0 : -1"
                   @click="event => handleMenuItemClick(event, navigate, item)"

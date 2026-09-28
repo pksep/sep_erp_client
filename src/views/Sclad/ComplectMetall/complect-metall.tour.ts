@@ -9,11 +9,14 @@ export const complectMetallTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectMetall-Main"]' },
     content: {
       title: 'Комплектация металлообработки',
-      description: 'Основные элементы страницы «Комплектация металлообработки».'
+      description:
+        'На странице отображаются позиции, которые нужно укомплектовать для операций металлообработки.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ComplectMetall-Filter-Filtr1-1"]' },
+    attachTo: {
+      element: '[data-tour-id="ComplectMetall-Filter-Filtr1-1"]'
+    },
     content: {
       title: 'Фильтр по заказу',
       description:
@@ -21,7 +24,9 @@ export const complectMetallTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ComplectMetall-Filter-Filtr2-2"]' },
+    attachTo: {
+      element: '[data-tour-id="ComplectMetall-Filter-Filtr2-2"]'
+    },
     content: {
       title: 'Фильтр по родителям',
       description:
@@ -29,48 +34,23 @@ export const complectMetallTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ComplectMetall-Filter-Status-3"]' },
+    attachTo: {
+      element: '[data-tour-id="ComplectMetall-Filter-Status-3"]'
+    },
     content: {
-      title: 'Статус:',
+      title: 'Фильтр по статусу',
       description:
-        '`(кол-во сделанных по текущей операции отметок / "Заказано на складе") * 100%`'
+        'Фильтр показывает позиции по состоянию операции: в очереди, выполняется или все доступные записи.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"]'
+      element:
+        '[data-tour-id="ComplectMetalloworkingTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"]'
     },
     content: {
-      title: 'Столбцы для печати',
-      description: 'Выполняет действие «Столбцы для печати».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectMetall-Button-EksportVExcel-2"]'
-    },
-    content: {
-      title: 'Экспорт в EXCEL',
-      description: 'Выполняет действие «Экспорт в EXCEL».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"]'
-    },
-    content: {
-      title: 'Сформировать заявку',
-      description: 'Выполняет действие «Сформировать заявку».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectMetalloworkingTable-Column-Stolbec1-1"]'
-    },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Поиск',
+      description: 'Поиск по обозначению, наименованию и заготовке.'
     }
   },
   {
@@ -78,9 +58,9 @@ export const complectMetallTour: TourStep[] = [
       element: '[data-tour-id="ComplectMetalloworkingTable-Column-Stolbec2-2"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'При клике по троеточию доступно открытие модального окна Список заказов, Принадлежность, Библиотека документов, Примечание.'
     }
   },
   {
@@ -109,7 +89,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Превью детали.'
     }
   },
   {
@@ -119,7 +99,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -129,7 +109,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -145,12 +125,61 @@ export const complectMetallTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ComplectMetalloworkingTable-Column-GotovnostKKomplektacii-9"]'
+      element: '[data-tour-id="TableOperation-ThOrderedByProduction"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description: 'Готовность к комплектации для текущей записи.'
+      title: 'Заказано по ПЗ',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-po-pz" target="_blank" rel="noopener noreferrer">Количество</a>, заказанное по производственным заданиям.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        'Количество часов просрочки относительно планового начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThCalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        'Количество часов просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/backward-planning/required-readiness-date-detal-operation.html" target="_blank" rel="noopener noreferrer">Время</a>, к которому позиция должна быть готова для выполнения следующей операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Расчетная дата изготовления',
+      description:
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Количество часов просрочки изготовления по текущей позиции.'
     }
   },
   {
@@ -160,7 +189,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Параметры заготовки',
-      description: 'Параметры заготовки для текущей записи.'
+      description: 'Параметры заготовки для текущей позиции.'
     }
   },
   {
@@ -170,7 +199,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Заготовка',
-      description: 'Параметры используемой заготовки.'
+      description: 'Наименование заготовки.'
     }
   },
   {
@@ -180,7 +209,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Предыдущая операция',
-      description: 'Предыдущая операция для текущей записи.'
+      description: 'Предыдущая операция для текущей позиции.'
     }
   },
   {
@@ -189,8 +218,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description:
-        '`(кол-во сделанных по текущей операции отметок / "Заказано на складе") * 100%`'
+      description: 'Статус выполнения операции по позиции.'
     }
   },
   {
@@ -200,7 +228,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'сделаное кол-во отметок по текущей операции'
+      description: 'Количество выполненных отметок по текущей операции.'
     }
   },
   {
@@ -210,7 +238,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: 'оставшееся кол-во отметок по текущей операции'
+      description: 'Осталось сделать отметок по текущей операции.'
     }
   },
   {
@@ -231,7 +259,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Фактическая дата отметки.'
     }
   },
   {
@@ -241,7 +269,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
+      description: 'ФИО исполнителя.'
     }
   },
   {
@@ -262,44 +290,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Следующая операция',
-      description:
-        'Информация о следующей операции в ТП: название и кол-во сделанных по ней отметок.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ComplectMetalloworkingTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"]'
-    },
-    content: {
-      title: 'Поиск по обозначению, наименованию и заготовке',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению, наименованию и заготовке».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectMetalloworkingTable-Button-Deistvie1-1"]'
-    },
-    content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableZag-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableZag-Column-Stolbec2-2"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      description: 'Информация о следующей операции технологического процесса.'
     }
   },
   {
@@ -332,70 +323,33 @@ export const complectMetallTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="GeneralTableProvider-Column-Inn-1"]' },
+    attachTo: {
+      element: '[data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"]'
+    },
     content: {
-      title: 'ИНН',
-      description: 'Идентификационный номер налогоплательщика.'
+      title: 'Столбцы для печати',
+      description:
+        'Открывает выбор колонок, которые будут включены в печатную форму таблицы.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"]'
+      element: '[data-tour-id="ComplectMetall-Button-EksportVExcel-2"]'
     },
     content: {
-      title: 'Наименование',
-      description: 'Наименование детали'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Faily-2"]' },
-    content: {
-      title: 'Файлы',
-      description: 'Файлы, прикреплённые к текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Column-Stolbec3-3"]' },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Экспорт в EXCEL',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Pechat-1"]' },
+    attachTo: {
+      element: '[data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"]'
+    },
     content: {
-      title: 'Печать',
-      description: 'Вывод списка задач на печать.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableDocument-Button-Udalit-2"]' },
-    content: {
-      title: 'Удалить',
-      description: 'Удаление выбранной записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Element-1"]' },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Accessory-Column-Stolbec2-2"]' },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Сформировать заявку',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Кнопка предназначена для формирования заявки по выбранным операциям, когда действие доступно.'
     }
   }
 ];

@@ -192,6 +192,7 @@
             <CharacteristicTable
               v-model="state.entity.characteristic"
               :data-testid="`${props.dataTestid}-Characteristic`"
+              :data-tour-id="`${props.dataTestid}-Characteristic`"
               :entity-type="props.is"
               :style="props.style?.characteristics"
               :title="

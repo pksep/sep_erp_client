@@ -127,11 +127,17 @@ export const createCbedTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Creator-Characteristic-Section"]' },
+    attachTo: { element: '[data-tour-id="Creator-Characteristic"]' },
     content: {
-      title: 'Характеристики и параметры',
-      description:
-        'Блок для заполнения характеристик сборочной единицы и расчетных параметров.'
+      title: 'Характеристики',
+      description: 'Блок для заполнения характеристик сборочной единицы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Creator-Detail-Characteristics"]' },
+    content: {
+      title: 'Параметры',
+      description: 'Расчетные параметры сборочной единицы.'
     }
   },
   {

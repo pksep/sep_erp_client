@@ -79,6 +79,7 @@
             class="table-operation-body__button"
             size="small"
             :data-testid="`${props.dataTestid}-Button-Columns`"
+            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             :disabled="isPrintColumnSelectionOpen"
             @click="handleClickShowColumnsSelect"
           >
@@ -106,6 +107,7 @@
           "
           :create-request="createExcelExportRequest"
           :data-testid="`${props.dataTestid}-ExcelExport`"
+          data-tour-id="TableOperationBody-Button-EksportVExcel-2"
           :disabled="stateOperations.loader || !props.typeOperationId"
           @selection-change="handleExcelColumnSelection"
         />

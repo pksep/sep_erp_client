@@ -9,7 +9,8 @@ export const cuttingCircleTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="CuttingCircle-Main"]' },
     content: {
       title: 'Резка круга профиля',
-      description: 'Основные элементы страницы «Резка круга профиля».'
+      description:
+        'На странице отображаются позиции операции резки круга профиля: что нужно выполнить, сколько уже сделано и какие отметки о выполнении созданы.'
     }
   },
   {
@@ -17,8 +18,9 @@ export const cuttingCircleTour: TourStep[] = [
       element: '[data-tour-id="TableOperationBody-Filter-Filtr1-1"]'
     },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Фильтр по заказу',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
     }
   },
   {
@@ -36,51 +38,27 @@ export const cuttingCircleTour: TourStep[] = [
       element: '[data-tour-id="TableOperationBody-Filter-Status-3"]'
     },
     content: {
-      title: 'Статус:',
-      description: 'Фильтрация списка изделий по статусу.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"]'
-    },
-    content: {
-      title: 'Столбцы для печати',
-      description: 'Выполняет действие «Столбцы для печати».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableOperationBody-Button-EksportVExcel-2"]'
-    },
-    content: {
-      title: 'Экспорт в EXCEL',
-      description: 'Выполняет действие «Экспорт в EXCEL».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"]'
-    },
-    content: {
-      title: 'Сформировать заявку',
-      description: 'Выполняет действие «Сформировать заявку».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableOperation-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
+      title: 'Фильтр по статусу',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Фильтр показывает позиции по состоянию операции: в очереди, выполняется или все доступные записи.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по обозначению, наименованию и заготовке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableOperation-Column-Stolbec2-2"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Меню действий',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'При клике по троеточию доступно открытие модального окна Список заказов, Принадлежность, Библиотека документов, Примечание.'
     }
   },
   {
@@ -105,7 +83,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Превью детали.'
     }
   },
   {
@@ -114,7 +92,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -123,7 +101,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -138,11 +116,41 @@ export const cuttingCircleTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableOperation-Column-GotovnostKKomplektacii-9"]'
+      element: '[data-tour-id="TableOperation-ThOrderedByProduction"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description: 'Готовность к комплектации для текущей записи.'
+      title: 'Заказано по ПЗ',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-po-pz" target="_blank" rel="noopener noreferrer">Количество</a>, заказанное по производственным заданиям.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/backward-planning/required-readiness-date-detal-operation.html" target="_blank" rel="noopener noreferrer">Время</a>, к которому позиция должна быть готова для выполнения следующей операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThCalculateNeedsTime"]'
+    },
+    content: {
+      title: 'Расчетная дата изготовления',
+      description:
+        'Расчетная дата берется из самого крайнего ПЗ этой сущности, самой последней операции из поля дата плановой готовности на операцию.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperation-ThProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description: 'Количество часов просрочки изготовления по текущей позиции.'
     }
   },
   {
@@ -151,7 +159,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Параметры заготовки',
-      description: 'Параметры заготовки для текущей записи.'
+      description: 'Параметры заготовки для текущей позиции.'
     }
   },
   {
@@ -160,7 +168,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Заготовка',
-      description: 'Параметры используемой заготовки.'
+      description: 'Наименование заготовки.'
     }
   },
   {
@@ -170,14 +178,14 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Предыдущая операция',
-      description: 'Предыдущая операция для текущей записи.'
+      description: 'Предыдущая операция для текущей позиции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TableOperation-Column-Status-13"]' },
     content: {
       title: 'Статус',
-      description: 'Фильтрация списка изделий по статусу.'
+      description: 'Статус выполнения операции по позиции.'
     }
   },
   {
@@ -186,7 +194,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'созданное кол-во отметок по текущей операции'
+      description: 'Количество выполненных отметок по текущей операции.'
     }
   },
   {
@@ -195,7 +203,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: 'оставшееся к работе кол-во отметок по текущей операции'
+      description: 'Осталось сделать отметок по текущей операции.'
     }
   },
   {
@@ -205,7 +213,7 @@ export const cuttingCircleTour: TourStep[] = [
     content: {
       title: 'Норма времени ч/мин',
       description:
-        'Стандартная формула времени для текущей операции ТП сущности. `Кол-во = "Заказано на складе"`.'
+        'стандартная формула расчета времени, где за время берем текущую операцию, а за кол-во "заказано на складе"'
     }
   },
   {
@@ -214,7 +222,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
+      description: 'Фактическая дата отметки.'
     }
   },
   {
@@ -223,7 +231,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
+      description: 'ФИО исполнителя.'
     }
   },
   {
@@ -233,7 +241,7 @@ export const cuttingCircleTour: TourStep[] = [
     content: {
       title: 'Отработано ч/мин',
       description:
-        'Стандартная формула времени для текущей операции ТП сущности. `Кол-во = кол-во сделанных по текущей операции отметок`.'
+        'сумма времен, считающихся по стандартной формуле расчета времени, где за время берем текущую операцию, а за кол-во кол-во по отметке'
     }
   },
   {
@@ -242,42 +250,7 @@ export const cuttingCircleTour: TourStep[] = [
     },
     content: {
       title: 'Следующая операция',
-      description:
-        'Информация о следующей операции в ТП: название и кол-во сделанных по ней отметок.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"]'
-    },
-    content: {
-      title: 'Поиск по обозначению, наименованию и заготовке',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению, наименованию и заготовке».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableOperation-Button-Deistvie1-1"]' },
-    content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableZag-Column-Stolbec1-1"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TableZag-Column-Stolbec2-2"]' },
-    content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      description: 'Информация о следующей операции технологического процесса.'
     }
   },
   {
@@ -307,6 +280,36 @@ export const cuttingCircleTour: TourStep[] = [
     content: {
       title: 'История изменений',
       description: 'Выполняет действие «История изменений».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"]'
+    },
+    content: {
+      title: 'Столбцы для печати',
+      description:
+        'Открывает выбор колонок, которые будут включены в печатную форму таблицы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperationBody-Button-EksportVExcel-2"]'
+    },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description:
+        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"]'
+    },
+    content: {
+      title: 'Сформировать заявку',
+      description:
+        'Кнопка предназначена для формирования заявки по выбранным операциям, когда действие доступно.'
     }
   }
 ];

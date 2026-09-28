@@ -37,6 +37,13 @@ export const archiveTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ArchiveTable-Number"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер записи в таблице архива.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ArchiveTable-Designation"]' },
     content: {
       title: 'Обозначение',
@@ -99,6 +106,14 @@ export const archiveTour: TourStep[] = [
       title: 'Примечание',
       description: 'Дополнительное описание содержимого файла.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Archive-RestoreButton"]' },
+    content: {
+      title: 'Восстановить',
+      description:
+        'Восстанавливает выбранную запись из архива после подтверждения. Для документов восстановление недоступно.'
+    }
   }
 ];
 
@@ -108,6 +123,7 @@ export const archiveColumnTourSelectors: Record<string, string> = {
   designation: '[data-tour-id="ArchiveTable-Designation"]',
   initial: '[data-tour-id="ArchiveTable-Initial"]',
   name: '[data-tour-id="ArchiveTable-Name"]',
+  number: '[data-tour-id="ArchiveTable-Number"]',
   roleName: '[data-tour-id="ArchiveTable-Rolename"]',
   tabel: '[data-tour-id="ArchiveTable-Tabel"]',
   type: '[data-tour-id="ArchiveTable-Type"]',

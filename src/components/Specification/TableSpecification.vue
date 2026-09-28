@@ -31,6 +31,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Number"
+            data-tour-id="TableSpecification-Column-Element-1"
             :class="{ 'selected-th': props.selectedColumns?.has('number') }"
           >
             №
@@ -39,6 +40,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Designation"
+            data-tour-id="TableSpecification-Column-Oboznachenie-2"
             :class="{
               'selected-th': props.selectedColumns?.has('designation')
             }"
@@ -49,6 +51,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Name"
+            data-tour-id="TableSpecification-Column-Naimenovanie-3"
             :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           >
             Наименование
@@ -57,6 +60,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Ez"
+            data-tour-id="TableSpecification-Column-Ei-4"
             :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
           >
             ЕИ
@@ -65,6 +69,7 @@
           <YTableTh
             class="table-specification__th"
             data-testid="TableSpecification-Thead-Quantity"
+            data-tour-id="TableSpecification-Column-KolVo-5"
             :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
           >
             Кол-во
