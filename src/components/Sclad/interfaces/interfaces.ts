@@ -135,6 +135,28 @@ export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   actionPermission?: IPermissionDisabledDirectiveValue;
 }
 
+export interface IStartProductionCurrentRow {
+  id: number;
+  name: string;
+  designation: string;
+  description?: string | null;
+  attention?: boolean;
+  discontinues?: boolean;
+  myQuantity: number;
+  shipmentsCount: number;
+  shipments_kolvo: number;
+  minRemaining: number;
+  signature: string;
+}
+
+export interface IStartProductionModalRow extends Omit<
+  IStartProductionCurrentRow,
+  'signature'
+> {
+  my_kolvo?: string | number;
+  requiredDate: Date | null;
+}
+
 export type TModalStartProductionSave<T> = T & { myQuantity: string };
 
 export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
