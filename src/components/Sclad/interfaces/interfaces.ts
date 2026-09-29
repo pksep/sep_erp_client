@@ -149,10 +149,8 @@ export interface IStartProductionCurrentRow {
   signature: string;
 }
 
-export interface IStartProductionModalRow extends Omit<
-  IStartProductionCurrentRow,
-  'signature'
-> {
+export interface IStartProductionModalRow
+  extends Omit<IStartProductionCurrentRow, 'signature'> {
   my_kolvo?: string | number;
   requiredDate: Date | null;
 }
