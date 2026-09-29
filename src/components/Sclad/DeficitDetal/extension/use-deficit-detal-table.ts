@@ -397,6 +397,7 @@ export const useDeficitDetalTable = (options?: IDeficitDetalTableOptions) => {
       techProcess: originDetal.techProcesses,
       attention: originDetal.attention,
       shipment: originDetal.shipment,
+      actualShipmentId: originDetal.actual_shipment_id,
       discontinued: originDetal.discontinued,
       isOrderedByStockOrder: originDetal.isOrderedByStockOrder,
       shipmentsCount: originDetal.shipments_kolvo || 0,

@@ -65,6 +65,7 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   parametrs: detalParametrsField;
   shipmentsCount: number;
   shipment: ModelShipments | undefined | null;
+  actualShipmentId: number | null;
   warehouseReadinessDate: string;
 }
 

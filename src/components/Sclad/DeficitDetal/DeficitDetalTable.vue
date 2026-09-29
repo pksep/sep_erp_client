@@ -353,7 +353,7 @@
           <YTableTd
             class="deficit-detal-table__td"
             :class="{
-              color_red: !detal.shipment
+              color_red: !detal.actualShipmentId
             }"
             :data-testid="`DeficitIzdTable-Row-Designation-${detal.id}`"
           >
