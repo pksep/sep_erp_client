@@ -9,7 +9,14 @@ const metalloworkingChildren: RouteRecordRaw[] = [
     component: () => import('@/views/Metalloworking/Metalloworking.vue'),
     meta: {
       permission: { resource: 'production.metalworking', action: 'view' }
-    }
+    },
+    props: route => ({
+      q: route.query.q,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType,
+      userId: route.query.userId
+    })
   },
   getMultyRoute(
     operationMetallRoute,
