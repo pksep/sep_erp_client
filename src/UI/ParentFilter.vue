@@ -219,7 +219,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 }
 
 .parent-filter :deep(.select-list-yui-kit__list) {
-  border: 1px solid var(--border-primary-color);
+  border: 1px solid var(--border-hover);
   border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
