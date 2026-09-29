@@ -1176,8 +1176,11 @@ const unmountCloseModal = (): void => {
   state.metalloworkingId = null;
 };
 
+/** Обновляет техпроцесс только у строки открытой карточки сущности. */
 const unmountChangeTechprocess = (techProcess: ModelTechProcess): void => {
-  const item = state.items.find(item => item.entity.id);
+  const item = state.items.find(
+    item => item.entity?.id === state.selectEntityId
+  );
 
   if (!item) return;
 
