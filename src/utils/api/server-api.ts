@@ -18,8 +18,9 @@ serverApi.on('error', async error => {
     }
     const { useAuthStore } = await import('@/stores/auth');
     const authStore = useAuthStore();
-    authStore.unAuth();
-    window.location.replace('/');
+
+    // Ошибка входа без сессии не вызывает переход; активную сессию завершаем один раз.
+    authStore.handleUnauthorized();
   }
 });
 
