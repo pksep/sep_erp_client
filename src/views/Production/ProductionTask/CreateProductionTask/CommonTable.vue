@@ -449,6 +449,7 @@
 
     <template #search v-if="!props.deletePosition">
       <YSearch
+        v-model="state.searchValue"
         class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
@@ -997,6 +998,7 @@ const state = reactive({
 
   typeForShipment: null,
   isShowOrders: false,
+  searchValue: props.searchValue || '',
   selectedDocuments: [],
   selectDescription: '',
   watchUsersPosition: computed(() =>
@@ -1150,6 +1152,14 @@ watch(
   }
 );
 
+watch(
+  () => props.searchValue,
+  (): void => {
+    // Восстанавливаем значение поиска после инициализации фильтров из query.
+    state.searchValue = props.searchValue || '';
+  }
+);
+
 const setCheckAll = (): void => {
   const isExistActiveItems = state.items.some(isItemSelectable);
 
@@ -1176,8 +1186,11 @@ const unmountCloseModal = (): void => {
   state.metalloworkingId = null;
 };
 
+/** Обновляет техпроцесс только у строки открытой карточки сущности. */
 const unmountChangeTechprocess = (techProcess: ModelTechProcess): void => {
-  const item = state.items.find(item => item.entity.id);
+  const item = state.items.find(
+    item => item.entity?.id === state.selectEntityId
+  );
 
   if (!item) return;
 

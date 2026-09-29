@@ -412,6 +412,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="metalloworking-sclad-table__search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
@@ -874,6 +875,7 @@ const state = reactive<{
     designation?: string;
   } | null;
   selectedMetalloworkingId: number | null;
+  searchValue: string;
   sortThColumns: Record<
     TMetalloworkingScladSortField,
     ITableSortThItemWithNumber<TMetalloworkingScladSortField>
@@ -889,6 +891,7 @@ const state = reactive<{
   selectedDetalId: null,
   selectedDetal: null,
   selectedMetalloworkingId: null,
+  searchValue: props.searchValue || '',
   sortThColumns: {
     [ProductionPlanSortField.warehouseReadinessDate]: {
       sortField: ProductionPlanSortField.warehouseReadinessDate,
@@ -923,9 +926,22 @@ const state = reactive<{
   }
 });
 
+/**
+ * Передает родителю новую строку поиска из таблицы.
+ * @param value Строка поиска.
+ */
 const unmountSearch = (value: string): void => {
+  // Родитель сохраняет строку в фильтрах и перезагружает таблицу.
   emit('unmount-search', value);
 };
+
+watch(
+  () => props.searchValue,
+  (): void => {
+    // Восстанавливаем строку поиска после инициализации фильтров из query.
+    state.searchValue = props.searchValue || '';
+  }
+);
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);

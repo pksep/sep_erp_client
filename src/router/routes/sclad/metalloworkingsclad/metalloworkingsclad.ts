@@ -12,6 +12,11 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
       permission: { resource: 'warehouse.metalworking-orders', action: 'view' }
     },
     props: route => ({
+      q: route.query.q,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType,
+      userId: route.query.userId,
       isDiscontinued: route.query.isDiscontinued,
       warehouseReadinessDateFilter: route.query.warehouseReadinessDateFilter
     })

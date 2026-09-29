@@ -38,6 +38,7 @@
             :key="state.keyModal"
             class="metalloworking-sclad__order"
             data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
+            :selected-ids="state.keyModal ? [] : initialOrdersIds"
             :subtype-entity="[IzdType.detal]"
             :type-entity="
               stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer
@@ -55,6 +56,7 @@
               class="metalloworking-sclad__objects"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
               multiple
+              :initial-ids="state.keyModal ? [] : initialParentIds"
               @unmount-select="unmountChangePrantData"
             />
 
@@ -121,6 +123,7 @@
               :is-loading="stateMetalloworkinTable.loader"
               :is-paginating="stateMetalloworkinTable.isPaginating"
               :items="stateMetalloworkinTable.items"
+              :search-value="stateMetalloworkinTable.searchString"
               :selected-columns="activeSelectedColumns"
               @unmount-delete-all="unmountDeleteMetalloworking"
               @unmount-refresh="unmountRefresh"
@@ -295,6 +298,11 @@ import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
 import {
+  getQueryNumberArray,
+  getQueryString
+} from '@/extensions/filters/query-filter-utils';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
@@ -308,6 +316,7 @@ import {
   PRODUCTION_OPERATION_METALWORKING_PERMISSIONS,
   WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
+import useUsers from '@/api/users';
 
 const defaultSortedThColumns = [
   {
@@ -374,9 +383,20 @@ const printColumnDefinitions: IExportTableItems<
 );
 
 const props = defineProps<{
+  q?: LocationQueryValue | LocationQueryValue[];
+  parentIds?: LocationQueryValue | LocationQueryValue[];
+  ordersIds?: LocationQueryValue | LocationQueryValue[];
+  orderType?: LocationQueryValue | LocationQueryValue[];
+  userId?: LocationQueryValue | LocationQueryValue[];
   isDiscontinued?: LocationQueryValue;
   warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
+
+const { fetchGetUserById } = useUsers();
+
+const initialOrdersIds = getQueryNumberArray(props.ordersIds);
+
+const initialParentIds = parseInitialParentIds(getQueryString(props.parentIds));
 
 const {
   state: stateMetalloworkinTable,
@@ -391,6 +411,11 @@ const {
   clearPagination
 } = useMetalloworkinScladTable({
   filters: {
+    q: props.q,
+    parentIds: props.parentIds,
+    ordersIds: props.ordersIds,
+    orderType: props.orderType,
+    userId: props.userId,
     isDiscontinued: props.isDiscontinued,
     warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   },
@@ -614,6 +639,33 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
   );
 };
 
+/**
+ * Восстанавливает выбранного исполнителя из query-параметра userId.
+ */
+const initUser = async (): Promise<void> => {
+  // Без userId нечего восстанавливать.
+  const userId = getQueryString(props.userId);
+
+  // Пустой query не требует загрузки пользователя.
+  if (!userId) return;
+
+  // Загружаем минимальные поля пользователя для отображения в YBaseFilter.
+  const user = await fetchGetUserById({
+    id: Number(userId),
+    attributes: ['id', 'login', 'initial'],
+    includes: []
+  });
+
+  // Компонент фильтра отображает выбранного исполнителя через options.
+  stateMetalloworkinTable.usersOptions = [
+    {
+      hint: user.initial,
+      key: String(user.id),
+      value: user.login
+    }
+  ];
+};
+
 const handleClickDetalByOperation = (): void => {
   state.isShowDetalByOperation = true;
 };
@@ -671,6 +723,11 @@ const resetFilters = async (): Promise<void> => {
   state.keyModal += 1;
   // Удаляем фильтры страницы из query-параметров маршрута.
   setQueries({
+    q: undefined,
+    parentIds: undefined,
+    ordersIds: undefined,
+    orderType: undefined,
+    userId: undefined,
     isDiscontinued: undefined,
     warehouseReadinessDateFilter: undefined
   });
@@ -693,6 +750,7 @@ const resetFilters = async (): Promise<void> => {
 onMounted(async () => {
   clearPagination();
   stateMetalloworkinTable.loader = true;
+  await initUser();
   await fetchOrderPagination();
 });
 
