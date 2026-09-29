@@ -182,6 +182,19 @@
 
         <router-link
           v-permission-disabled="{
+            resource: 'settings.chat-access',
+            action: 'view'
+          }"
+          data-testid="SettingsPage-Link-ChatAccess"
+          :to="{ name: 'chat-access' }"
+        >
+          <Card class="setting-card">
+            <template #default>Доступ к Чату и AI</template>
+          </Card>
+        </router-link>
+
+        <router-link
+          v-permission-disabled="{
             resource: 'settings.positions',
             action: 'view'
           }"
