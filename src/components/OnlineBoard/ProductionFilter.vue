@@ -5,13 +5,6 @@
     :class="filterClass"
   >
     <div class="production-filter__header" @click="handleClick">
-      <YIcon
-        class="production-filter__icon"
-        name="filter"
-        :height="24"
-        :width="24"
-      />
-
       <div class="production-filter__label">Фильтр по ПЗ</div>
 
       <YIcon
@@ -167,7 +160,7 @@ onMounted(async () => {
 }
 
 .production-filter__header {
-  padding: 0 10px;
+  padding: 3.5px 10px;
   width: 100%;
   display: flex;
   gap: 5px;

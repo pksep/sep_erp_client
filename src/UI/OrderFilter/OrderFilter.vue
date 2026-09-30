@@ -9,13 +9,6 @@
       :data-testid="`${props.dataTestid}-Header`"
       @click="handleClick"
     >
-      <YIcon
-        class="order-filter__icon"
-        name="filter"
-        :height="24"
-        :width="24"
-      />
-
       <div
         class="order-filter__label"
         :data-testid="`${props.dataTestid}-Label`"
@@ -125,7 +118,7 @@ watch(
 }
 
 .order-filter__header {
-  padding: 0 10px;
+  padding: 3.5px 10px;
   width: 100%;
   display: flex;
   gap: 5px;

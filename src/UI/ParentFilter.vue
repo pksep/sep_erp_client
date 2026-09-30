@@ -198,6 +198,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 <style scoped>
 .parent-filter {
   --width: initial;
+  --radius: 10px;
 
   &:deep(.select-list-yui-kit__current) {
     gap: 10px;

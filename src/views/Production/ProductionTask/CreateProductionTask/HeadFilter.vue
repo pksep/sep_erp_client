@@ -285,7 +285,6 @@ onMounted(async () => {
 :deep(.parent-filter) {
   --width: 400px;
   --background: var(--surface-input-secondary);
-  border-radius: 5px;
 }
 
 :deep(.parent-filter .select-list-yui-kit__list) {
@@ -295,7 +294,6 @@ onMounted(async () => {
 :deep(.production-filter) {
   --surface-overlay: var(--surface-input-secondary);
   border-color: transparent;
-  border-radius: 5px;
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
