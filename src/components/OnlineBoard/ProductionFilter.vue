@@ -1,47 +1,4 @@
 <template>
-  <!-- <div
-    class="production-filter"
-    data-tour-id="ProductionFilter"
-    :class="filterClass"
-  >
-    <div class="production-filter__header" @click="handleClick">
-      <div class="production-filter__label">Фильтр по ПЗ</div>
-
-      <YIcon
-        class="production-filter__icon production-filter__arrow"
-        name="chevronDown"
-        :height="16"
-        :width="16"
-      />
-    </div>
-
-    <div v-show="state.isOpen" class="production-filter__delimitr"></div>
-
-    <div v-show="state.isOpen" class="production-filter__content">
-      <div class="buttons">
-        <YButton size="small" @click="state.productionTaskModal = true"
-          >Выбрать</YButton
-        >
-        <YButton
-          size="small"
-          type="outline"
-          :disabled="!state.selectProductionTasks?.length"
-          @click="selectProductionTask()"
-          >Сбросить</YButton
-        >
-      </div>
-      <SmalProductionTable
-        v-if="state.selectProductionTasks?.length"
-        style="margin-top: 7px"
-        :items="state.selectProductionTasks"
-        @unmount-remove="handleRemoveTask"
-      />
-      <p v-else>
-        <span>*</span>Ничего не выбрано. Нажмите «Выбрать», чтобы добавить.
-      </p>
-    </div>
-  </div> -->
-
   <div class="production-filter" :class="filterClass">
     <div class="production-filter__header" @click="handleClick">
       <div class="production-filter__label">Фильтр по ПЗ</div>
