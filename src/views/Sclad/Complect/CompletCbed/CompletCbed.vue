@@ -185,12 +185,6 @@ onMounted(async () => {
   gap: 15px 10px;
 }
 
-.complect-cbed__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter'
-    'order table';
-}
-
 .complect-cbed__order {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 280px);
@@ -236,12 +230,6 @@ onMounted(async () => {
       'order order'
       'filter filter'
       'table table';
-  }
-  .complect-cbed__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order filter'
-      'order filter'
-      'order table';
   }
 }
 </style>

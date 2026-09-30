@@ -28,13 +28,6 @@
   }
 }
 
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'filter filters'
-    'filter table'
-    'filter footer';
-}
-
 .order-filter__with-filters {
   --order-filter-size: 450px;
   display: grid;

@@ -570,13 +570,6 @@ onBeforeUnmount(() => {
   margin-right: 322px;
 }
 
-.deficit-izd:has(.order-filter_open) .deficit-izd__content {
-  grid-template-areas:
-    'order filter'
-    'order table'
-    'footer footer';
-}
-
 .deficit-izd__order-filter {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 338px);
@@ -613,10 +606,6 @@ onBeforeUnmount(() => {
 }
 
 .deficit-izd__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {
-  padding: 10px;
-}
-
-.deficit-izd:has(.order-filter_open) .deficit-izd__table-wrapper {
   padding: 10px;
 }
 

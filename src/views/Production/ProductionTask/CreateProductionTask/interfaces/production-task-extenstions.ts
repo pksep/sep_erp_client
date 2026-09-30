@@ -50,7 +50,6 @@ export interface ICreateProductionTaskState {
   isErrorFetch: boolean;
   isFectching: boolean;
   items: IProductionTaskItem[];
-  openOrderFilter: boolean;
   allCount: number;
   userPositions: IProductionTaskItem[];
   uniqueOperationsMo: IUniqueOperation[];
@@ -92,7 +91,6 @@ export interface IMainCreateProductionTaskReturn {
   unmountPosition: (selectedItems: IProductionTaskItem[]) => void;
   handleAddPositions: () => void;
   deletePosition: (selectedItems: IProductionTaskItem[]) => void;
-  unmountOpenOrderFilter: (open: boolean) => void;
   unmountRefreshFilter: (
     filters: IFilterObjectProdTask,
     newPage?: number

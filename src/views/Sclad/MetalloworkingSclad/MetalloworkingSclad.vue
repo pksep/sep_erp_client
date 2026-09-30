@@ -745,27 +745,11 @@ onUnmounted(() => {
   margin-right: 322px;
 }
 
-.metalloworking-sclad__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order footer footer';
-}
-
 .metalloworking-sclad__with-filters:has(.metalloworking-sclad__select-print) {
   grid-template-areas:
     'order filter filter'
     'table table select'
     'footer footer select';
-}
-
-.metalloworking-sclad__with-filters:has(
-    .metalloworking-sclad__select-print
-  ).metalloworking-sclad__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table select'
-    'order footer select';
 }
 
 .metalloworking-sclad__select-print {

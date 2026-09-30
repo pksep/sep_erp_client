@@ -51,7 +51,6 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
-          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
@@ -102,7 +101,7 @@ const props = withDefaults(
   }
 );
 
-const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
+const emit = defineEmits(['unmount']);
 
 const state = reactive<IProdTaskState>({
   filterObject: {
@@ -202,10 +201,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
     state.filterObject.byOrder.customer = OrderTypeEnum.buyer;
   }
   emit('unmount', state.filterObject);
-};
-
-const unmountOpenOrderFilter = (open: boolean): void => {
-  emit('unmount-open-order-filter', open);
 };
 
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {

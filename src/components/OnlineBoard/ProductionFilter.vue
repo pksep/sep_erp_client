@@ -171,6 +171,9 @@ onMounted(async () => {
   padding: 10px;
   transition: all 0.3s ease;
   cursor: pointer;
+  gap: 5px;
+
+  font-size: 14px;
 }
 
 .production-filter__header:hover,

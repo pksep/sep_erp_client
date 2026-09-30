@@ -544,12 +544,6 @@ onUnmounted(() => {
     'table table';
 }
 
-.deficit-material:has(.order-filter_open) .deficit-material__body {
-  grid-template-areas:
-    'order filter'
-    'order table';
-}
-
 .deficit-material__order {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 326px);

@@ -459,13 +459,6 @@ th {
   margin-right: 322px;
 }
 
-.deficit-detal:has(.order-filter_open) .deficit-detal__content {
-  grid-template-areas:
-    'order filter'
-    'order table'
-    'footer footer';
-}
-
 .deficit-detal__order-filter {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 326px);

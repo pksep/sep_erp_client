@@ -371,27 +371,11 @@ watch(
   align-items: start;
 }
 
-.table-operation-body__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order buttons buttons';
-}
-
 .table-operation-body__content:has(.export-table) {
   grid-template-areas:
     'order filter columns'
     'table table columns'
     'buttons buttons columns';
-}
-
-.table-operation-body__content:has(
-    .order-filter_open
-  ).table-operation-body__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
 }
 
 :global(
@@ -469,14 +453,6 @@ watch(
       'table table table'
       'buttons buttons buttons';
   }
-  .table-operation-body__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order order order'
-      'order filter filter'
-      'order table table'
-      'order buttons buttons';
-  }
-
   .table-operation-body__content:has(.export-table) {
     grid-template-areas:
       'order order columns'

@@ -27,7 +27,6 @@ export const useCreateProductionTaskState = (
     items: isDecomposition
       ? copyObject(options.props.decompositionPositions || [])
       : [],
-    openOrderFilter: false,
     allCount: 0,
     userPositions: [],
     uniqueOperationsMo: [],

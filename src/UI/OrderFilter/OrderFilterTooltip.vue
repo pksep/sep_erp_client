@@ -2,6 +2,7 @@
   <BaseTooltip
     ref="tooltip"
     data-testid="OrderFilterTooltip-Tooltip"
+    align-to-anchor
     :is-teleport="Boolean(product) && Boolean(buyer)"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">

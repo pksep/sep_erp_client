@@ -371,27 +371,11 @@ onMounted(async () => {
   align-items: start;
 }
 
-.complect-metalloworking__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order buttons buttons';
-}
-
 .complect-metalloworking__content:has(.complect-metalloworking__select-column) {
   grid-template-areas:
     'order filter columns'
     'table table columns'
     'buttons buttons columns';
-}
-
-.complect-metalloworking__content:has(.order-filter_open):has(
-    .complect-metalloworking__select-column
-  ) {
-  grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
 }
 
 :global(
@@ -471,13 +455,6 @@ onMounted(async () => {
       'filter filter filter'
       'table table table'
       'buttons buttons buttons';
-  }
-  .complect-metalloworking__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order order order'
-      'order filter filter'
-      'order table table'
-      'order buttons buttons';
   }
 }
 </style>

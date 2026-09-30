@@ -169,10 +169,6 @@ onMounted(async () => {
   gap: 15px 10px;
 }
 
-.complect-idz__content:has(.order-filter_open) {
-  grid-template-areas: 'order filter' 'order table';
-}
-
 .complect-idz__order {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 280px);

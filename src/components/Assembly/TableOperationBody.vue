@@ -861,12 +861,6 @@ onUnmounted(async () => {
     'table-layout table-layout';
 }
 
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'filter filters'
-    'filter table-layout';
-}
-
 .assembly-operation__table-layout {
   position: relative;
   grid-area: table-layout;

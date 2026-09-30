@@ -44,6 +44,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<IBaseTooltipProps>(), {
   isTeleport: true,
+  alignToAnchor: false,
   dataTestid: 'BaseTooltip'
 });
 
@@ -255,7 +256,10 @@ const setPosition = (): void => {
 
     // Если элемент находится в теле прокручиваемого элемента,
     // то учитываем позицию относительно прокручиваемого элемента
-    const scrolledElement = getScrolledParent(state.element);
+    // Для подсказки строки считаем центр по самой строке, а не по контейнеру.
+    const scrolledElement = props.alignToAnchor
+      ? null
+      : getScrolledParent(state.element);
     const scrolledElementRect = scrolledElement
       ? scrolledElement.getBoundingClientRect()
       : null;

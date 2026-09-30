@@ -10,7 +10,6 @@
           is-single
           :access-type-entity="[]"
           :selected-ids="state.shipmentId ? [state.shipmentId] : []"
-          @unmount-open="open => (state.openOrderFilter = open)"
           @unmount-select="toSetOrders"
         />
 
@@ -911,7 +910,6 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   listType: props.listType,
   openPopover: {},
-  openOrderFilter: false,
   selectedEntityId: null
 });
 
@@ -1498,13 +1496,6 @@ onUnmounted(() => {
   grid-template-areas:
     'order filter'
     'table table'
-    'footer footer';
-}
-
-.complect-kit:has(.order-filter_open) .complect-kit__area {
-  grid-template-areas:
-    'order filter'
-    'order table'
     'footer footer';
 }
 

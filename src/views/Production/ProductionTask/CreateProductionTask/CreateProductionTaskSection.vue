@@ -20,14 +20,12 @@
         :count-readiness-to-complectation="state.countReadinessToComplectation"
         :type="state.productionOperationType"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
-        @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"
       />
     </div>
 
     <div
       class="create-production-task__content"
       data-testid="CreateProductionTask-Content"
-      :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
     >
       <YSwitch
         v-if="!isDecomposition"
@@ -97,7 +95,6 @@ const dummyEmits = () => {};
 const {
   unmountPosition,
   handleAddPositions,
-  unmountOpenOrderFilter,
   unmountRefreshFilter,
   handleSearch,
   handleSwitch,

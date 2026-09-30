@@ -2693,13 +2693,6 @@ onBeforeUnmount(async () => {
   }
 }
 
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'build build'
-    'filter filters'
-    'filter table-layout';
-}
-
 .assembly-order {
   display: grid;
   gap: 10px;

@@ -19,16 +19,12 @@
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="handleFilters"
-          @unmount-open-order-filter="unmountOpenOrderFilter"
         />
       </div>
 
       <div class="online-tablo__excel-layout">
         <div class="online-tablo__row">
-          <div
-            class="content-block"
-            :class="{ 'content-block-small': state.openOrderFilter }"
-          >
+          <div class="content-block">
             <YSwitch
               class="switch"
               data-tour-id="OnlineBoard-SwitchType"
@@ -457,7 +453,6 @@ const state = reactive({
   selectProductionTaskId: null,
   isShowProductionModal: false,
   filters: null,
-  openOrderFilter: false,
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
@@ -1121,10 +1116,6 @@ const clearPagination = (): void => {
   state.totalRemainingTime = 0;
 };
 
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
-
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
@@ -1452,11 +1443,6 @@ onMounted(() => {
   border-radius: 5px;
   /* height: calc(100vh - 340px); */
   overflow: auto;
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .switch {

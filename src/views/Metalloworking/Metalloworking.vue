@@ -549,27 +549,11 @@ onBeforeUnmount(async () => {
     'footer footer footer';
 }
 
-.metalloworking__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order footer footer';
-}
-
 .metalloworking__with-filters:has(.metalloworking__select-print) {
   grid-template-areas:
     'order filter filter'
     'table table select'
     'footer footer select';
-}
-
-.metalloworking__with-filters:has(
-    .metalloworking__select-print
-  ).metalloworking__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table select'
-    'order footer select';
 }
 
 .metalloworking__select-print {

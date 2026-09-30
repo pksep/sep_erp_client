@@ -440,13 +440,6 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.deficit-cbed__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'filter filters'
-    'filter table'
-    'filter footer';
-}
-
 .deficit-cbed__table {
   --table-background: var(--surface-overlay);
   color: var(--text-primary);
