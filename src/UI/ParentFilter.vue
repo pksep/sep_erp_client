@@ -1,5 +1,5 @@
 <template>
-  <YSelectList
+  <!-- <YSelectList
     class="parent-filter"
     :data-testid="`${props.dataTestid}`"
     :is-opened="state.isParentFilterOpened || props.isPrint"
@@ -64,7 +64,75 @@
         <span class="red">*</span>{{ $tt('parentFilter.description') }}
       </span>
     </template>
-  </YSelectList>
+  </YSelectList> -->
+
+  <div
+    class="parent-filter"
+    :class="{
+      'parent-filter_active': state.isParentFilterOpened
+    }"
+  >
+    <div class="parent-filter__header" @click="handleClickHeader">
+      <div class="parent-filter__buttons">
+        <YButton
+          size="little"
+          type="primary"
+          :data-testid="`${props.dataTestid}-Button-Choose`"
+          @click.stop="handleBaseProduct"
+        >
+          {{ $tt('parentFilter.buttons.chooseObject') }}
+        </YButton>
+
+        <YButton
+          size="little"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Button-Clear`"
+          :disabled="state.items?.length === 0"
+          @click.stop="removeAllItems"
+        >
+          {{ $tt('parentFilter.buttons.clear') }}
+        </YButton>
+      </div>
+
+      <div class="parent-filter__icon">
+        <YIcon
+          class="parent-filter__close-icon"
+          height="16"
+          name="chevron-down"
+          width="16"
+          :data-testid="`${props.dataTestid}-ArrowDown`"
+        />
+      </div>
+
+      <Teleport to="body">
+        <ModalBaseProduct
+          :data-testid="`${props.dataTestid}Modal`"
+          :is-show-detal="props.isShowDetal"
+          :list="state.items"
+          :open="state.openBaseProduct"
+          :select-is-many="props.multiple"
+          @close="state.openBaseProduct = false"
+          @unmount="unmountBaseProduct"
+        />
+      </Teleport>
+    </div>
+
+    <div class="parent-filter__options">
+      <ParentFilterTable
+        v-if="state.items?.length"
+        :items="state.items"
+        :multiple="props.multiple"
+        @unmount-remove="deleteItem"
+      />
+      <span
+        v-else
+        class="parent-filter__description"
+        :data-testid="`${props.dataTestid}-Empty`"
+      >
+        <span class="color_red">*</span>{{ $tt('parentFilter.description') }}
+      </span>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -161,6 +229,12 @@ watch(
   { deep: true, immediate: true }
 );
 
+const handleClickHeader = (): void => {
+  state.isParentFilterOpened = !state.isParentFilterOpened;
+
+  console.log(state.isParentFilterOpened);
+};
+
 const handleBaseProduct = (): void => {
   state.openBaseProduct = true;
 };
@@ -196,7 +270,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 </script>
 
 <style scoped>
-.parent-filter {
+/* .parent-filter {
   --width: initial;
   --radius: 10px;
 
@@ -282,5 +356,81 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   margin-bottom: 7px;
   height: 1px;
   width: calc(inherit - 2px);
+} */
+
+.parent-filter {
+  position: relative;
+}
+.parent-filter__header,
+.parent-filter__buttons {
+  display: flex;
+
+  gap: 5px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.parent-filter__header {
+  padding: 7px 10px;
+  background-color: var(--surface-overlay);
+
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.parent-filter__header:hover {
+  border: 1px solid var(--border-hover);
+}
+
+.parent-filter__icon {
+  --w: 24px;
+  width: var(--w);
+  height: var(--w);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.parent-filter__close-icon {
+  transition: all 0.3s ease;
+}
+
+.parent-filter__options {
+  position: absolute;
+
+  top: calc(100% + 5px);
+  left: 0;
+
+  z-index: 10;
+
+  width: 400px;
+
+  padding: 7px 5px;
+
+  opacity: 0;
+  visibility: hidden;
+
+  background-color: var(--surface-overlay);
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+
+  transition: all 0.3s ease;
+}
+
+.parent-filter_active .parent-filter__options {
+  opacity: 1;
+  visibility: visible;
+}
+
+.parent-filter_active .parent-filter__close-icon {
+  transform: rotatex(180deg);
+}
+
+.parent-filter__description {
+  font-size: 12px;
 }
 </style>
