@@ -276,8 +276,6 @@ onMounted(async () => {
 }
 
 .board-filters__production-filter {
-  min-width: 410px;
-  width: 410px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
 }

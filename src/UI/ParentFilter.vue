@@ -203,94 +203,6 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 </script>
 
 <style scoped>
-/* .parent-filter {
-  --width: initial;
-  --radius: 10px;
-
-  &:deep(.select-list-yui-kit__current) {
-    gap: 10px;
-    justify-content: start;
-    padding: 6px 5px;
-
-    &.active-yui-kit {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-
-      border-bottom: 0;
-    }
-
-    & .parent-filter__close-icon {
-      margin-left: auto;
-      font-size: 16px;
-    }
-  }
-}
-
-.parent-filter :deep(.select-list-yui-kit__list) {
-  border: 1px solid var(--border-hover);
-  border-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  margin-top: -1px;
-  padding: 5px;
-  width: inherit;
-  max-width: inherit;
-  overflow-x: hidden;
-}
-
-.parent-filter :deep(.select-list-yui-kit__list .parent-filter__table) {
-  width: 100%;
-  max-width: 100%;
-}
-
-.parent-filter
-  :deep(
-    .select-list-yui-kit__list
-      .parent-filter__table
-      th.parent-filter-table__header-designation
-  ) {
-  width: 40%;
-}
-
-.parent-filter
-  :deep(
-    .select-list-yui-kit__list
-      .parent-filter__table
-      .parent-filter-table__header-name
-  ) {
-  width: auto;
-}
-
-.parent-filter :deep(.select-list-yui-kit__list .table__table) {
-  width: 100%;
-  max-width: 100%;
-}
-
-.parent-filter
-  :deep(.select-list-yui-kit__list .table-name-cell__wrapper-name) {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.parent-filter__description {
-  font-size: 12px;
-  cursor: pointer;
-
-  & .red {
-    color: var(--status-error);
-  }
-}
-
-.parent-filter__hr {
-  border: 0.5px solid var(--border-table);
-  margin: 0;
-  margin-top: 2px;
-  margin-bottom: 7px;
-  height: 1px;
-  width: calc(inherit - 2px);
-} */
-
 .parent-filter {
   position: relative;
   align-self: flex-start;
@@ -316,7 +228,8 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   transition: all 0.3s ease;
 }
 
-.parent-filter__header:hover {
+.parent-filter__header:hover,
+.parent-filter_active .parent-filter__header {
   border: 1px solid var(--border-hover);
 }
 
