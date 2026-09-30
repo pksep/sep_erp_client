@@ -304,10 +304,6 @@ const handleAddPositionsWithEmit = (): void => {
   height: calc(var(--height) - 295px);
 }
 
-.create-production-task__table {
-  --table-background-color: var(--surface-input-secondary);
-}
-
 :deep(.create-production-task__table-wrapper .table-th) {
   height: 66px;
 }

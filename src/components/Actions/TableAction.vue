@@ -671,11 +671,6 @@ const parseActionsHtml = (actions?: string[] | null): string => {
   height: 66px;
 }
 
-.table-action__th:first-child {
-  --th-horizontal-padding: 0px;
-  --th-vertical-padding: 0px;
-}
-
 .table-action__cell {
   word-wrap: break-word;
 }

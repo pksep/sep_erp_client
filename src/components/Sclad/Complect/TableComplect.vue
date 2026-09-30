@@ -1485,9 +1485,6 @@ th.table-complect__th {
 }
 
 .table-complect .table-complect__th_search {
-  --th-vertical-padding: 5px;
-  --th-horizontal-padding: 5px;
-
   background-color: var(--surface-overlay);
 }
 .table-complect__th_required-time,
