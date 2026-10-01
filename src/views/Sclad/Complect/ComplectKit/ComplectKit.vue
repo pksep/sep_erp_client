@@ -4,46 +4,48 @@
 
     <template #default>
       <div class="complect-kit__area">
-        <OrderFilter
-          class="complect-kit__order-filter"
-          data-testid="ComplectKit-Filters-OrderFilter"
-          is-single
-          :access-type-entity="[]"
-          :selected-ids="state.shipmentId ? [state.shipmentId] : []"
-          @unmount-select="toSetOrders"
-        />
-
-        <div
-          class="complect-kit__filters"
-          data-testid="ComplectKit-Block-Filter"
-        >
-          <FilterSelect
-            data-testid="ComplectKit-Filters-FilterResponsible"
-            title="Сборщик: "
-            :selected-label="state.responsibleUser?.login"
-            @clear="unmountUser(null)"
-            @click="selectUser('filter_responsible')"
+        <div class="order-filter-controls">
+          <OrderFilter
+            class="complect-kit__order-filter"
+            data-testid="ComplectKit-Filters-OrderFilter"
+            is-single
+            :access-type-entity="[]"
+            :selected-ids="state.shipmentId ? [state.shipmentId] : []"
+            @unmount-select="toSetOrders"
           />
 
-          <YFilterTag
-            data-testid="ComplectKit-Filters-Status"
-            title="По наборам: "
-            :multiply="false"
-            :options="[
-              {
-                label: 'Не переданы на производство',
-                value: 'no_transfer',
-                type: 'blue'
-              },
-              {
-                label: 'Не отгружены полностью',
-                value: 'no_ship',
-                type: 'blue'
-              }
-            ]"
-            :selected-values="[state.sortKitCount]"
-            @change="values => (state.sortKitCount = values[0])"
-          />
+          <div
+            class="complect-kit__filters"
+            data-testid="ComplectKit-Block-Filter"
+          >
+            <FilterSelect
+              data-testid="ComplectKit-Filters-FilterResponsible"
+              title="Сборщик: "
+              :selected-label="state.responsibleUser?.login"
+              @clear="unmountUser(null)"
+              @click="selectUser('filter_responsible')"
+            />
+
+            <YFilterTag
+              data-testid="ComplectKit-Filters-Status"
+              title="По наборам: "
+              :multiply="false"
+              :options="[
+                {
+                  label: 'Не переданы на производство',
+                  value: 'no_transfer',
+                  type: 'blue'
+                },
+                {
+                  label: 'Не отгружены полностью',
+                  value: 'no_ship',
+                  type: 'blue'
+                }
+              ]"
+              :selected-values="[state.sortKitCount]"
+              @change="values => (state.sortKitCount = values[0])"
+            />
+          </div>
         </div>
 
         <div
@@ -1487,16 +1489,10 @@ onUnmounted(() => {
 }
 
 .complect-kit__area {
-  display: grid;
-  gap: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
   width: 100%;
-  grid-template-columns: 382px auto;
-  grid-template-rows: 44px auto;
-
-  grid-template-areas:
-    'order filter'
-    'table table'
-    'footer footer';
 }
 
 .complect-kit__filters {
@@ -1524,7 +1520,6 @@ onUnmounted(() => {
 }
 
 .complect-kit__order-filter {
-  width: 383px;
   overflow: hidden;
   padding-block: 9px;
   --order-filter-table-height: calc(100vh - 290px);

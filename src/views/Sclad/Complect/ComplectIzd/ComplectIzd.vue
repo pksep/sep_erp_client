@@ -163,10 +163,9 @@ onMounted(async () => {
 
 <style scoped>
 .complect-idz__content {
-  display: grid;
-  grid-template-areas: 'order filter' 'table table';
-  grid-template-columns: 380px auto;
-  gap: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .complect-idz__order {

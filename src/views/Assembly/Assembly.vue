@@ -27,19 +27,18 @@
           Сборка по операциям
         </YButton>
 
-        <OrderFilter
-          class="order-filter"
-          data-tour-id="Assembly-OrderFilter"
-          :data-testid="`Assembly-Filters-OrderFilter`"
-          :subtype-entity="[IzdType.cbed, IzdType.product]"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
-        />
-
         <div
           class="order-filter-wrapper__filters"
           :data-testid="`Assembly-Filters`"
         >
+          <OrderFilter
+            class="order-filter"
+            data-tour-id="Assembly-OrderFilter"
+            :data-testid="`Assembly-Filters-OrderFilter`"
+            :subtype-entity="[IzdType.cbed, IzdType.product]"
+            @unmount-select="orderFiltering"
+            @unmount-type="typeOrderFiltering"
+          />
           <ParentFilter
             class="assembly_parent-filter"
             data-tour-id="Assembly-ParentFilter"
@@ -2104,21 +2103,10 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 400px;
-  display: grid;
-  grid-template-columns: var(--order-filter-size) minmax(0, 1fr);
-  row-gap: 15px;
-  column-gap: 10px;
-  grid-template-areas:
-    'build build'
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter-wrapper__filters {
-  &:deep(.select-list-yui-kit.parent-filter) {
-    --width: 400px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
 
 .assembly-order {
@@ -2135,6 +2123,7 @@ onBeforeUnmount(async () => {
 .assembly__table-layout {
   position: relative;
   grid-area: table-layout;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -2262,11 +2251,14 @@ td.assembly__td-type {
 }
 
 .order-filter-wrapper__filters {
-  display: grid;
-  grid-auto-flow: column dense;
-  grid-area: filters;
-  justify-content: start;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
+
+  --width: auto;
 }
 
 .order-filter__section {
@@ -2309,7 +2301,6 @@ td.assembly__td-type {
 .order-filter__build {
   justify-self: start;
   grid-area: build;
-  margin-bottom: -5px;
 }
 
 .assembly__buttons {
@@ -2490,21 +2481,5 @@ button.assembly__button {
   min-height: 76px;
   width: 85px;
   margin: 0 auto;
-}
-
-@media (width <=1646px) {
-  .assembly-order {
-    & :deep(.assembly__readines.filter-yui-kit) {
-      grid-row: 1 / span 2;
-    }
-
-    & .assembly__filter-type {
-      grid-row-start: 1;
-    }
-
-    & .assembly__select-margin {
-      margin-left: calc(0px - var(--order-filter-size) - 10px);
-    }
-  }
 }
 </style>

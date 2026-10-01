@@ -13,63 +13,65 @@
         class="deficit-cbed__with-filters"
         data-testid="DeficitCbed-Filters-Wrapper"
       >
-        <OrderFilter
-          :key="state.filterResetKey"
-          class="deficit-cbed__order-filter"
-          data-testid="DeficitCbed-Filters-OrderFilter"
-          data-tour-id="DeficitCbed-Filters-OrderFilter"
-          :selected-ids="state.filterResetKey ? [] : staticOrderIds"
-          :subtype-entity="[IzdType.cbed]"
-          :type-entity="stateTable.typeEntity"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="unmountChangeTypeOrderFilter"
-        />
-        <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
-          <YFilterTag
-            data-testid="DeficitCbed-Filters-Status"
-            data-tour-id="DeficitCbed-Filters-Status"
-            title="Статус: "
-            :multiply="false"
-            :options="stateTable.optionsWorking"
-            :selected-values="[stateTable.statusWorking]"
-            @change="unmountChangeStatusWorking"
+        <div class="order-filter-controls">
+          <OrderFilter
+            :key="state.filterResetKey"
+            class="deficit-cbed__order-filter"
+            data-testid="DeficitCbed-Filters-OrderFilter"
+            data-tour-id="DeficitCbed-Filters-OrderFilter"
+            :selected-ids="state.filterResetKey ? [] : staticOrderIds"
+            :subtype-entity="[IzdType.cbed]"
+            :type-entity="stateTable.typeEntity"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
           />
+          <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
+            <YFilterTag
+              data-testid="DeficitCbed-Filters-Status"
+              data-tour-id="DeficitCbed-Filters-Status"
+              title="Статус: "
+              :multiply="false"
+              :options="stateTable.optionsWorking"
+              :selected-values="[stateTable.statusWorking]"
+              @change="unmountChangeStatusWorking"
+            />
 
-          <Chip
-            class="deficit-cbed__warehouse-readiness"
-            data-testid="DeficitCbed-Filters-WarehouseReadinessDate"
-            name="warehouseReadinessDateFilter"
-            :model-value="
-              stateTable.warehouseReadinessDateFilter ===
-              WarehouseReadinessDateFilterEnum.requiredDateMismatch
-            "
-            :value="true"
-            @update:model-value="unmountWarehouseReadinessDateFilter"
-          >
-            Несоответствие требуемой дате
-          </Chip>
+            <Chip
+              class="deficit-cbed__warehouse-readiness"
+              data-testid="DeficitCbed-Filters-WarehouseReadinessDate"
+              name="warehouseReadinessDateFilter"
+              :model-value="
+                stateTable.warehouseReadinessDateFilter ===
+                WarehouseReadinessDateFilterEnum.requiredDateMismatch
+              "
+              :value="true"
+              @update:model-value="unmountWarehouseReadinessDateFilter"
+            >
+              Несоответствие требуемой дате
+            </Chip>
 
-          <Chip
-            v-model="stateTable.isDiscontinued"
-            class="deficit-cbed__filter-discontinued"
-            data-testid="DeficitCbed-Filters-Discontinued"
-            data-tour-id="DeficitCbed-Filters-Discontinued"
-            name="isDiscontinued"
-            :value="true"
-          >
-            Снято с производства
-          </Chip>
+            <Chip
+              v-model="stateTable.isDiscontinued"
+              class="deficit-cbed__filter-discontinued"
+              data-testid="DeficitCbed-Filters-Discontinued"
+              data-tour-id="DeficitCbed-Filters-Discontinued"
+              name="isDiscontinued"
+              :value="true"
+            >
+              Снято с производства
+            </Chip>
 
-          <YButton
-            class="deficit-cbed__reset-button"
-            data-testid="DeficitCbed-Filters-ResetButton"
-            size="small"
-            pill
-            :disabled="isResetFiltersDisabled"
-            @click="handleResetFilters"
-          >
-            Сбросить
-          </YButton>
+            <YButton
+              class="deficit-cbed__reset-button"
+              data-testid="DeficitCbed-Filters-ResetButton"
+              size="small"
+              pill
+              :disabled="isResetFiltersDisabled"
+              @click="handleResetFilters"
+            >
+              Сбросить
+            </YButton>
+          </div>
         </div>
         <section
           class="deficit-cbed__section"
@@ -383,16 +385,11 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__with-filters {
-  --order-filter-size: 382px;
   position: relative;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: var(--order-filter-size) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 10px;
-  grid-template-areas:
-    'filter filters'
-    'table table'
-    'footer footer';
 }
 
 :global(

@@ -9,68 +9,70 @@
 
     <template #default>
       <main class="deficit-detal__content" data-testid="DeficitIzd-Main">
-        <OrderFilter
-          :key="state.filterResetKey"
-          class="deficit-detal__order-filter"
-          data-testid="DeficitIzd-Main-OrderFilter"
-          data-tour-id="DeficitDetal-Filters-OrderFilter"
-          :selected-ids="state.filterResetKey ? [] : staticOrderIds"
-          :subtype-entity="[IzdType.detal]"
-          :type-entity="stateDeficitDetalTable.typeEntity"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="unmountChangeTypeOrderFilter"
-        />
-
-        <div
-          class="deficit-detal__filters"
-          data-testid="DeficitIzd-Main-Filters"
-        >
-          <YFilterTag
-            class="deficit-detal__filter-tag"
-            data-testid="DeficitIzd-Main-Filters-Status"
-            data-tour-id="DeficitDetal-Filters-Status"
-            :multiply="false"
-            :options="state.statusWorkings"
-            :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
-            :title="`${$t('deficit.detal.filters.titles.status')}:`"
-            @change="value => unmountSelectFilter('selectEnumStatus', value)"
+        <div class="order-filter-controls">
+          <OrderFilter
+            :key="state.filterResetKey"
+            class="deficit-detal__order-filter"
+            data-testid="DeficitIzd-Main-OrderFilter"
+            data-tour-id="DeficitDetal-Filters-OrderFilter"
+            :selected-ids="state.filterResetKey ? [] : staticOrderIds"
+            :subtype-entity="[IzdType.detal]"
+            :type-entity="stateDeficitDetalTable.typeEntity"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
           />
 
-          <Chip
-            class="deficit-detal__warehouse-readiness"
-            data-testid="DeficitDetal-Filters-WarehouseReadinessDate"
-            name="warehouseReadinessDateFilter"
-            :model-value="
-              stateDeficitDetalTable.warehouseReadinessDateFilter ===
-              WarehouseReadinessDateFilterEnum.requiredDateMismatch
-            "
-            :value="true"
-            @update:model-value="unmountWarehouseReadinessDateFilter"
+          <div
+            class="deficit-detal__filters"
+            data-testid="DeficitIzd-Main-Filters"
           >
-            Несоответствие требуемой дате
-          </Chip>
+            <YFilterTag
+              class="deficit-detal__filter-tag"
+              data-testid="DeficitIzd-Main-Filters-Status"
+              data-tour-id="DeficitDetal-Filters-Status"
+              :multiply="false"
+              :options="state.statusWorkings"
+              :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
+              :title="`${$t('deficit.detal.filters.titles.status')}:`"
+              @change="value => unmountSelectFilter('selectEnumStatus', value)"
+            />
 
-          <Chip
-            v-model="stateDeficitDetalTable.isDiscontinued"
-            class="deficit-detal__filter-discontinued"
-            data-testid="DeficitDetal-Filters-Discontinued"
-            data-tour-id="DeficitDetal-Filters-Discontinued"
-            name="isDiscontinued"
-            :value="true"
-          >
-            Снято с производства
-          </Chip>
+            <Chip
+              class="deficit-detal__warehouse-readiness"
+              data-testid="DeficitDetal-Filters-WarehouseReadinessDate"
+              name="warehouseReadinessDateFilter"
+              :model-value="
+                stateDeficitDetalTable.warehouseReadinessDateFilter ===
+                WarehouseReadinessDateFilterEnum.requiredDateMismatch
+              "
+              :value="true"
+              @update:model-value="unmountWarehouseReadinessDateFilter"
+            >
+              Несоответствие требуемой дате
+            </Chip>
 
-          <YButton
-            class="deficit-detal__reset-button"
-            data-testid="DeficitDetal-Filters-ResetButton"
-            size="small"
-            pill
-            :disabled="isResetFiltersDisabled"
-            @click="handleResetFilters"
-          >
-            Сбросить
-          </YButton>
+            <Chip
+              v-model="stateDeficitDetalTable.isDiscontinued"
+              class="deficit-detal__filter-discontinued"
+              data-testid="DeficitDetal-Filters-Discontinued"
+              data-tour-id="DeficitDetal-Filters-Discontinued"
+              name="isDiscontinued"
+              :value="true"
+            >
+              Снято с производства
+            </Chip>
+
+            <YButton
+              class="deficit-detal__reset-button"
+              data-testid="DeficitDetal-Filters-ResetButton"
+              size="small"
+              pill
+              :disabled="isResetFiltersDisabled"
+              @click="handleResetFilters"
+            >
+              Сбросить
+            </YButton>
+          </div>
         </div>
 
         <DeficitDetalTable
@@ -431,14 +433,9 @@ th {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  display: grid;
-  gap: 15px 10px;
-  grid-template-columns: 382px auto;
-  grid-template-rows: 44px auto;
-  grid-template-areas:
-    'order filter'
-    'table table'
-    'footer footer';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 :global(

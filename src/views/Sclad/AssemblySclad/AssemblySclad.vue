@@ -27,22 +27,22 @@
           Сборка по операциям
         </YButton>
 
-        <OrderFilter
-          :key="state.filterResetKey"
-          class="order-filter"
-          data-tour-id="Assembly-OrderFilter"
-          :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
-          :selected-ids="state.filterResetKey ? [] : initialOrdersIds"
-          :subtype-entity="[IzdType.cbed, IzdType.product]"
-          :type-entity="state.filteringType"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
-        />
-
         <div
           class="order-filter-wrapper__filters"
           :data-testid="`${'AssemblySclad'}-Filters`"
         >
+          <OrderFilter
+            :key="state.filterResetKey"
+            class="order-filter"
+            data-tour-id="Assembly-OrderFilter"
+            :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
+            :selected-ids="state.filterResetKey ? [] : initialOrdersIds"
+            :subtype-entity="[IzdType.cbed, IzdType.product]"
+            :type-entity="state.filteringType"
+            @unmount-select="orderFiltering"
+            @unmount-type="typeOrderFiltering"
+          />
+
           <ParentFilter
             :key="state.filterResetKey"
             class="assembly_parent-filter"
@@ -65,20 +65,6 @@
             :selected-values="[state.sortTypeValue]"
             @change="value => selectTypeFilter('selectType', value)"
           />
-
-          <Chip
-            class="assembly__warehouse-readiness"
-            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
-            name="warehouseReadinessDateFilter"
-            :model-value="
-              state.warehouseReadinessDateFilter ===
-              WarehouseReadinessDateFilterEnum.requiredDateMismatch
-            "
-            :value="true"
-            @update:model-value="selectWarehouseReadinessDateFilter"
-          >
-            Несоответствие требуемой дате
-          </Chip>
 
           <YBaseFilter
             v-model="state.choosenUsers"
@@ -105,6 +91,20 @@
             :value="true"
           >
             Снято с производства
+          </Chip>
+
+          <Chip
+            class="assembly__warehouse-readiness"
+            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              state.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="selectWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
           </Chip>
 
           <YButton
@@ -2676,21 +2676,10 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 400px;
-  display: grid;
-  grid-template-columns: var(--order-filter-size) auto;
-  row-gap: 15px;
-  column-gap: 10px;
-  grid-template-areas:
-    'build  build'
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter-wrapper__filters {
-  &:deep(.select-list-yui-kit.parent-filter) {
-    --width: 400px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
 
 .assembly-order {
@@ -2707,6 +2696,7 @@ onBeforeUnmount(async () => {
 .assembly-sclad__table-layout {
   position: relative;
   grid-area: table-layout;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -2845,11 +2835,10 @@ td.assembly__td-type {
 }
 
 .order-filter-wrapper__filters {
-  grid-area: filters;
   display: flex;
-  align-items: center;
+  flex-direction: row;
   flex-wrap: wrap;
-  justify-content: start;
+  align-items: flex-start;
   gap: 10px;
 }
 
@@ -2891,7 +2880,6 @@ td.assembly__td-type {
 .order-filter__build {
   justify-self: start;
   grid-area: build;
-  margin-bottom: -5px;
 }
 
 .assembly__buttons {

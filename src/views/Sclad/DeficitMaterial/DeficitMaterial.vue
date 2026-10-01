@@ -16,58 +16,60 @@
           class="deficit-material__body"
           data-testid="DeficitMaterial-Content-Body"
         >
-          <OrderFilter
-            :key="state.filterResetKey"
-            class="deficit-material__order"
-            data-testid="DeficitMaterial-Content-Body-OrderFilter"
-            data-tour-id="DeficitMaterial-Filters-OrderFilter"
-            :access-type-entity="[OrderTypeEnum.buyer]"
-            :selected-ids="state.filterResetKey ? [] : staticOrderIds"
-            :subtype-entity="[IzdType.material]"
-            :type-entity="stateTable.selectedTypeOrder"
-            @unmount-select="unmountSelectOrderFilter"
-            @unmount-type="unmountChangeTypeOrderFilter"
-          />
-
-          <div
-            class="deficit-material__filters"
-            data-testid="DeficitMaterial-Content-Body-Filters"
-          >
-            <YFilterTag
-              class="deficit-material__filter deficit-material__filter_status"
-              data-testid="DeficitMaterial-Content-Body-Filters-Status"
-              data-tour-id="DeficitMaterial-Filters-Status"
-              :multiply="false"
-              :options="stateTable.statusWorkings"
-              :selected-values="[stateTable.selectedStatusWorking]"
-              :title="`${$t('deficit.izd.filters.titles.status')}:`"
-              @change="unmountChangeStatusWorking"
+          <div class="order-filter-controls">
+            <OrderFilter
+              :key="state.filterResetKey"
+              class="deficit-material__order"
+              data-testid="DeficitMaterial-Content-Body-OrderFilter"
+              data-tour-id="DeficitMaterial-Filters-OrderFilter"
+              :access-type-entity="[OrderTypeEnum.buyer]"
+              :selected-ids="state.filterResetKey ? [] : staticOrderIds"
+              :subtype-entity="[IzdType.material]"
+              :type-entity="stateTable.selectedTypeOrder"
+              @unmount-select="unmountSelectOrderFilter"
+              @unmount-type="unmountChangeTypeOrderFilter"
             />
 
-            <Chip
-              class="deficit-material__warehouse-readiness"
-              data-testid="DeficitMaterial-Filters-WarehouseReadinessDate"
-              name="warehouseReadinessDateFilter"
-              :model-value="
-                stateTable.warehouseReadinessDateFilter ===
-                WarehouseReadinessDateFilterEnum.requiredDateMismatch
-              "
-              :value="true"
-              @update:model-value="unmountWarehouseReadinessDateFilter"
+            <div
+              class="deficit-material__filters"
+              data-testid="DeficitMaterial-Content-Body-Filters"
             >
-              Несоответствие требуемой дате
-            </Chip>
+              <YFilterTag
+                class="deficit-material__filter deficit-material__filter_status"
+                data-testid="DeficitMaterial-Content-Body-Filters-Status"
+                data-tour-id="DeficitMaterial-Filters-Status"
+                :multiply="false"
+                :options="stateTable.statusWorkings"
+                :selected-values="[stateTable.selectedStatusWorking]"
+                :title="`${$t('deficit.izd.filters.titles.status')}:`"
+                @change="unmountChangeStatusWorking"
+              />
 
-            <YButton
-              class="deficit-material__reset-button"
-              data-testid="DeficitMaterial-Filters-ResetButton"
-              size="small"
-              pill
-              :disabled="isResetFiltersDisabled"
-              @click="handleResetFilters"
-            >
-              Сбросить
-            </YButton>
+              <Chip
+                class="deficit-material__warehouse-readiness"
+                data-testid="DeficitMaterial-Filters-WarehouseReadinessDate"
+                name="warehouseReadinessDateFilter"
+                :model-value="
+                  stateTable.warehouseReadinessDateFilter ===
+                  WarehouseReadinessDateFilterEnum.requiredDateMismatch
+                "
+                :value="true"
+                @update:model-value="unmountWarehouseReadinessDateFilter"
+              >
+                Несоответствие требуемой дате
+              </Chip>
+
+              <YButton
+                class="deficit-material__reset-button"
+                data-testid="DeficitMaterial-Filters-ResetButton"
+                size="small"
+                pill
+                :disabled="isResetFiltersDisabled"
+                @click="handleResetFilters"
+              >
+                Сбросить
+              </YButton>
+            </div>
           </div>
 
           <div
@@ -533,15 +535,9 @@ onUnmounted(() => {
 }
 
 .deficit-material__body {
-  display: grid;
-
-  gap: 15px var(--horizontal-gap, 10px);
-
-  grid-template-columns: 380px auto;
-
-  grid-template-areas:
-    'order filter'
-    'table table';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .deficit-material__order {

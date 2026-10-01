@@ -97,6 +97,7 @@ watch(
 .order-filter_dropdown {
   position: relative;
   align-self: flex-start;
+  justify-self: start;
 }
 
 /* У экранов фильтр может наследовать обрезание и отступы от старой панели. */
@@ -110,6 +111,7 @@ watch(
   padding: 10px;
   display: flex;
   align-items: center;
+  gap: 5px;
   justify-content: space-between;
   background-color: var(--surface-overlay);
   border: 1px solid var(--border-table);

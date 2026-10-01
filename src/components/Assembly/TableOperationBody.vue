@@ -8,37 +8,39 @@
       class="order-filter__with-filters"
       :data-testid="`${props.dataTestid}-WithFilters`"
     >
-      <OrderFilter
-        class="order-filter"
-        data-testid="DeficitCbed-Filters-OrderFilter"
-        :selected-ids="selectedOrderIds"
-        :subtype-entity="[IzdType.cbed, IzdType.product]"
-        :type-entity="state.filteringType"
-        @unmount-select="orderFiltering"
-        @unmount-type="typeOrderFiltering"
-      />
-
-      <div
-        class="order-filter-wrapper__filters"
-        :data-testid="`${props.dataTestid}-Filters`"
-      >
-        <ParentFilter
-          is-one
-          multiple
-          :data-testid="`${props.dataTestid}-ParentFilter`"
-          :initial-ids="state.initialParentIds"
-          :is-show-detal="false"
-          @unmount-select="unmountParentFilter"
+      <div class="order-filter-controls">
+        <OrderFilter
+          class="order-filter"
+          data-testid="DeficitCbed-Filters-OrderFilter"
+          :selected-ids="selectedOrderIds"
+          :subtype-entity="[IzdType.cbed, IzdType.product]"
+          :type-entity="state.filteringType"
+          @unmount-select="orderFiltering"
+          @unmount-type="typeOrderFiltering"
         />
 
-        <YFilterTag
-          data-testid="DeficitCbed-Filters-Status"
-          title="Статус: "
-          :multiply="false"
-          :options="state.statusOperation"
-          :selected-values="[state.selectStatusOperation]"
-          @change="handleFilterTag"
-        />
+        <div
+          class="order-filter-wrapper__filters"
+          :data-testid="`${props.dataTestid}-Filters`"
+        >
+          <ParentFilter
+            is-one
+            multiple
+            :data-testid="`${props.dataTestid}-ParentFilter`"
+            :initial-ids="state.initialParentIds"
+            :is-show-detal="false"
+            @unmount-select="unmountParentFilter"
+          />
+
+          <YFilterTag
+            data-testid="DeficitCbed-Filters-Status"
+            title="Статус: "
+            :multiply="false"
+            :options="state.statusOperation"
+            :selected-values="[state.selectStatusOperation]"
+            @change="handleFilterTag"
+          />
+        </div>
       </div>
 
       <div class="assembly-operation__table-layout">
@@ -853,12 +855,6 @@ onUnmounted(async () => {
   display: flex;
   justify-content: start;
   gap: 10px;
-}
-
-.order-filter__with-filters {
-  grid-template-areas:
-    'filter filters'
-    'table-layout table-layout';
 }
 
 .assembly-operation__table-layout {
