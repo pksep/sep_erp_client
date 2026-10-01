@@ -7,6 +7,8 @@
     :open
     :position
     @unmount-close="unmountClose"
+    data-tour-id="ModalKitsList-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Скомплектованные наборы </template>
 
@@ -46,6 +48,7 @@
           type="outline"
           :data-testid="`${dataTestid}-Buttons-Cancel`"
           @click="unmountClose"
+          data-tour-id="ModalKitsList-Button-Otmenit-1"
         >
           Отменить
         </YButton>
@@ -54,6 +57,7 @@
           class="modal-kits-list__button"
           :data-testid="`${dataTestid}-Buttons-Save`"
           @click="unmountSave"
+          data-tour-id="ModalKitsList-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -64,6 +68,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalKitsListTour } from './modal-kits-list.tour';
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -191,6 +197,8 @@ watch(
 onUnmounted(() => {
   reset();
 });
+
+const { startThisTour } = useTour('modal-kits-list-tour', modalKitsListTour);
 </script>
 
 <style scoped>

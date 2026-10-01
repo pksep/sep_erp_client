@@ -2,11 +2,13 @@
   <UserContactInfo
     class="requisits-contact-info"
     data-testid="UsersBlock-Block-2-ContactInfo-2"
+    :data-tour-id="props.dataTourId"
     :can-create="(isEdit || isCreated) && hasAccess"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Phone` : undefined"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -24,6 +26,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
             placeholder="Введите номер"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNomer-1"
           />
         </template>
       </template>
@@ -31,6 +34,9 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-AddressProps` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -48,6 +54,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
             placeholder="Введите адрес"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-2"
           />
         </template>
       </template>
@@ -55,6 +62,9 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Address` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -72,6 +82,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
             placeholder="Введите адрес"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-3"
           />
         </template>
       </template>
@@ -79,6 +90,7 @@
 
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Email` : undefined"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -96,6 +108,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
             placeholder="Введите почту"
+            data-tour-id="RequisitsContactInfo-Field-VveditePochtu-4"
           />
         </template>
       </template>
@@ -104,6 +117,9 @@
     <UserRowInfo
       ref="userRowInfoRef"
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Telegram` : undefined
+      "
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -121,6 +137,7 @@
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
             placeholder="Введите ник"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNik-5"
           />
         </template>
       </template>
@@ -133,6 +150,9 @@
       can-delete
       :can-edit="!isShow && hasAccess"
       :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Additional` : undefined
+      "
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
     >
       <template #title>
@@ -162,6 +182,7 @@
             class="requisits-contact-info__row-input minor"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
             :placeholder="getPlaceholderType(info.title.type)"
+            data-tour-id="RequisitsContactInfo-Field-Pole6-6"
           />
         </template>
       </template>

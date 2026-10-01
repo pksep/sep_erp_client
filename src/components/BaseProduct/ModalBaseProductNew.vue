@@ -12,6 +12,8 @@
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
+    data-tour-id="ModalBaseProductNew-Main"
+    @unmount-support="startThisTour"
   >
     <TableProduct
       enable-discontinued-view
@@ -48,6 +50,7 @@
         :items="state.list"
         :multiple="props.selectIsMany"
         @unmount-remove="deleteList"
+        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
       />
     </template>
   </BaseModal>
@@ -69,6 +72,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseProductNewTour } from './modal-base-product-new.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0  Прикрепить к заказу
@@ -395,6 +400,11 @@ const response = (list: unknown[]): void => {
 onMounted(() => {
   watchList(props.list);
 });
+
+const { startThisTour } = useTour(
+  'modal-base-product-new-tour',
+  modalBaseProductNewTour
+);
 </script>
 
 <style scoped>

@@ -3,7 +3,8 @@
     id="metalloworking-sclad"
     class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="MetalloworkingSclad-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title>Заказ склада на металлообработку</template>
 
@@ -757,6 +758,10 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+const { startThisTour } = useTour(
+  'metalloworking-sclad-tour',
+  metalloworkingScladTour
+);
 </script>
 <style scoped>
 .metalloworking-sclad__main,

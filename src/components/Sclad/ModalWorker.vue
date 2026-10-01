@@ -7,6 +7,8 @@
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-refresh="loadStockOrder"
+    data-tour-id="ModalWorker-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Заказ (редактирование)</template>
 
@@ -94,6 +96,7 @@
             placeholder="Введите описание/примечание"
             type="minor"
             :data-testid="`${props.dataTestid}-Content-BlockDescription-Textarea`"
+            data-tour-id="ModalWorker-Field-VvediteOpisaniePrimechanie-1"
           />
         </div>
       </div>
@@ -110,6 +113,7 @@
           autofocus
           :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
           @click="unmountClose"
+          data-tour-id="ModalWorker-Button-Otmenit-1"
         >
           Отменить
         </YButton>
@@ -118,6 +122,7 @@
           class="modal-worker__button"
           :data-testid="`${props.dataTestid}-Buttons-ButtonSave`"
           @click="handleSave"
+          data-tour-id="ModalWorker-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -129,6 +134,7 @@
           :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"
           :disabled="!isSelectedItems"
           @click="handleArchive"
+          data-tour-id="ModalWorker-Button-Arhiv-3"
         >
           <template #left-icon>
             <YIcon name="archive" :height="16" :width="16" />
@@ -163,6 +169,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalWorkerTour } from './modal-worker.tour';
 /**
  * [TemplateDiscovery]:
  * Сборка => Левый сайдбар с задачами на отгрузку => задача с прочерком в графе дата
@@ -520,6 +528,8 @@ watch(
     }
   }
 );
+
+const { startThisTour } = useTour('modal-worker-tour', modalWorkerTour);
 </script>
 
 <style scoped>

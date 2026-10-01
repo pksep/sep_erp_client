@@ -3,6 +3,8 @@
     v-bind="props"
     class="modal-attachment-company-entity"
     @unmount-close="unmountClose"
+    data-tour-id="ModalAttachmentCompanyEntity-Main"
+    @unmount-support="startThisTour"
   >
     <DefaultTransition>
       <div
@@ -49,6 +51,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAttachmentCompanyEntityTour } from './modal-attachment-company-entity.tour';
 import {
   IFilterAttachmentList,
   IModalAttachmentCompanyEntityEmit,
@@ -168,6 +172,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-attachment-company-entity-tour',
+  modalAttachmentCompanyEntityTour
 );
 </script>
 

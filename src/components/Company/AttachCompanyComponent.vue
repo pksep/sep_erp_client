@@ -8,11 +8,13 @@
         <YHeadTableRow class="attach-company-component__head-row">
           <YTableTh
             class="attach-company-component__th attach-company-component__th__number"
+            data-tour-id="AttachCompanyComponent-Column-Element-1"
             >№</YTableTh
           >
 
           <YTableTh
             class="attach-company-component__th attach-company-component__th__name"
+            data-tour-id="AttachCompanyComponent-Column-Naimenovanie-2"
             >Наименование</YTableTh
           >
 
@@ -20,6 +22,7 @@
             v-if="state.isEdit"
             class="attach-company-component__th"
             width="50"
+            data-tour-id="AttachCompanyComponent-Column-Stolbec3-3"
           />
         </YHeadTableRow>
       </template>
@@ -52,6 +55,7 @@
               size="small"
               type="ghost"
               @click="deleteCompany(i)"
+              data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"
             >
               <YIcon name="delete-small" />
             </YButton>
@@ -72,6 +76,7 @@
         'no-empty': state.entity.companies?.length
       }"
       @click="state.showSelectCompanyModal = true"
+      data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus16" width="16" />

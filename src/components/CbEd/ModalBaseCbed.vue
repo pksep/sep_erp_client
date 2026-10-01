@@ -12,6 +12,8 @@
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
+    data-tour-id="ModalBaseCbed-Main"
+    @unmount-support="startThisTour"
   >
     <TableProduct
       light
@@ -44,6 +46,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseCbedTour } from './modal-base-cbed.tour';
 /**
  * [TemplateDiscovery]:
  * /cbed/create Создать сборочную единицу
@@ -127,6 +131,8 @@ const closeMainModal = (): void => {
 
   emits('unmount');
 };
+
+const { startThisTour } = useTour('modal-base-cbed-tour', modalBaseCbedTour);
 </script>
 
 <style scoped>

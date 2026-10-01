@@ -57,6 +57,7 @@
           type="file"
           disabled
           hidden
+          data-tour-id="PrintComplect-Field-Pole1-1"
         />
         <span
           class="active"
@@ -103,24 +104,28 @@
           <th
             class="center"
             data-testid="PrintComplect-order-complectation-table-header-number"
+            data-tour-id="PrintComplect-Column-Element-1"
           >
             №
           </th>
           <th
             class="center"
             data-testid="PrintComplect-order-complectation-table-header-designation"
+            data-tour-id="PrintComplect-Column-Oboznachenie-2"
           >
             Обозначение
           </th>
           <th
             class="center"
             data-testid="PrintComplect-order-complectation-table-header-name"
+            data-tour-id="PrintComplect-Column-NaimenovanieSbIliDetali-3"
           >
             Наименование СБ или Детали
           </th>
           <th
             class="center"
             data-testid="PrintComplect-order-complectation-table-header-quantity"
+            data-tour-id="PrintComplect-Column-KolVo-4"
           >
             Кол-во
           </th>

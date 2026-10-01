@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
+    data-tour-id="ModalTag-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <section
@@ -23,6 +25,7 @@
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите название'"
+            data-tour-id="ModalTag-Field-Pole1-1"
           />
         </div>
 
@@ -39,6 +42,7 @@
               }"
               :style="{ backgroundColor: c.var }"
               @click="state.form.color = c.var"
+              data-tour-id="ModalTag-Button-Deistvie1-1"
             >
               <YIcon
                 v-if="state.form.color === c.var"
@@ -60,6 +64,7 @@
             placeholder="Введите описание"
             type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
+            data-tour-id="ModalTag-Field-VvediteOpisanie-2"
           />
         </div>
       </section>
@@ -72,6 +77,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
+            data-tour-id="ModalTag-Button-Otmenit-2"
           >
             Отменить
           </YButton>
@@ -81,6 +87,7 @@
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="state.isSubmitted || !state.form.label.trim()"
             @click="handleSave"
+            data-tour-id="ModalTag-Button-Sohranit-3"
           >
             Сохранить
           </YButton>
@@ -92,6 +99,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           @click="state.isConfirmOpen = true"
+          data-tour-id="ModalTag-Button-Udalit-4"
         >
           В Архив
         </YButton>
@@ -111,6 +119,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalTagTour } from './modal-tag.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -219,6 +229,8 @@ const handleDelete = (): void => {
     emit('unmount-delete', props.tag.value);
   }
 };
+
+const { startThisTour } = useTour('modal-tag-tour', modalTagTour);
 </script>
 
 <style scoped>

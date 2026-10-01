@@ -6,10 +6,14 @@
     :action="ActionsEnum.create"
     :store="cbedStore"
     @save="saveCbed"
+    data-tour-id="CreateCbed-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { createCbedTour } from './create-cbed.tour';
 import Creator from '@/layouts/Creator.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -42,4 +46,6 @@ const saveCbed = async (
     }, 1000);
   }
 };
+
+const { startThisTour } = useTour('create-cbed-tour', createCbedTour);
 </script>

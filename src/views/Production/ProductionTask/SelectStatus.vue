@@ -9,6 +9,7 @@
     :options="state.options"
     :selected-values="[modelValue]"
     @change="handleChange"
+    data-tour-id="SelectStatus-Filter-Filtr1-1"
   />
 </template>
 

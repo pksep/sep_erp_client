@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="archive" data-testid="Archive">
+  <BasePage
+    class="archive"
+    data-testid="Archive"
+    data-tour-id="Archive-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Архив</template>
 
     <template #default>
@@ -7,6 +12,7 @@
         <FilterActionType
           v-model="state.chooseOptions"
           class="actions__select actions__select_type"
+          data-tour-id="Archive-EntityTypeFilter"
           :include-category="includeCategory"
           :is-posible-to-clear="false"
         />
@@ -32,6 +38,7 @@
           >
             <YButton
               data-testid="Archive-Content-Actions-Restore"
+              data-tour-id="Archive-RestoreButton"
               size="small"
               :disabled="
                 !isCanRestoreSelectedArchiveItem || state.isRestoreLoading
@@ -92,6 +99,13 @@ import useUsersApi from '@/api/users';
 import useInstrumentApi from '@/api/instrument';
 import useEquipmentApi from '@/api/equipment';
 import useInventaryApi from '@/api/inventary';
+import { useTour } from '@/extensions/use-tour';
+import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
+import {
+  archiveColumnTourSelectors,
+  archiveTour
+} from '@/views/Archive/archive.tour';
+import type { TourStep } from '@/stores/onboarding';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -142,6 +156,25 @@ const state = reactive({
   isRestoreConfirmOpen: false,
   isRestoreLoading: false
 });
+
+/** Собирает шаги тура в порядке колонок выбранной категории архива. */
+const currentArchiveTour = computed<TourStep[]>((): TourStep[] => {
+  // Номер строки отображается в каждой категории перед её собственными колонками.
+  const orderedColumns = [
+    'number',
+    ...state.data.header.map(column => column.label)
+  ];
+
+  // Готовый helper оставляет общие шаги перед таблицей, а восстановление — после неё.
+  return createOrderedTour({
+    tour: archiveTour,
+    columnSelectors: archiveColumnTourSelectors,
+    orderedColumns,
+    footerSelectors: ['[data-tour-id="Archive-RestoreButton"]']
+  });
+});
+
+const { startThisTour } = useTour('archive-tour', currentArchiveTour);
 
 const includeCategory = computed(() => [
   ActionEntityTypes.product,

@@ -9,9 +9,13 @@
     :store="detalStore"
     :style="styleObject"
     @save="saveDetal"
+    data-tour-id="AddDetal-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { addDetalTour } from './add-detal.tour';
 import { onBeforeMount, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -91,4 +95,6 @@ const saveDetal = async (
 onBeforeMount(() => {
   detalStore.addOneSelectDetal(null);
 });
+
+const { startThisTour } = useTour('add-detal-tour', addDetalTour);
 </script>

@@ -7,6 +7,8 @@
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-refresh="init"
+    data-tour-id="ModalNeedShipmentsToSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Принадлежность</template>
 
@@ -70,6 +72,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_number"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Element-1"
                 >
                   №
                 </YTableTh>
@@ -77,11 +80,13 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_popover"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Stolbec2-2"
                 />
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_type"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Tip-3"
                 >
                   Тип
                 </YTableTh>
@@ -89,6 +94,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_designation"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Oboznachenie-4"
                 >
                   Обозначение
                 </YTableTh>
@@ -96,6 +102,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_name"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Naimenovanie-5"
                 >
                   Наименование
                 </YTableTh>
@@ -103,6 +110,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_count"
                   colspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"
                 >
                   Кол-во
                 </YTableTh>
@@ -110,6 +118,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_demand"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-PotrebnostNa1Sht-7"
                 >
                   Потребность на 1 шт
                 </YTableTh>
@@ -117,6 +126,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_result"
                   rowspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-ItogoPoZakazamSklada-8"
                 >
                   Итого по заказам склада
                 </YTableTh>
@@ -125,12 +135,14 @@
               <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zp"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"
                 >
                   ЗП
                 </YTableTh>
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zs"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"
                 >
                   ЗС
                 </YTableTh>
@@ -253,6 +265,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalNeedShipmentsToScladTour } from './modal-need-shipments-to-sclad.tour';
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
@@ -505,6 +519,10 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+const { startThisTour } = useTour(
+  'modal-need-shipments-to-sclad-tour',
+  modalNeedShipmentsToScladTour
 );
 </script>
 

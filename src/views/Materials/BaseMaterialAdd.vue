@@ -5,10 +5,14 @@
     title="Создание материала"
     :action="ActionsEnum.create"
     @save="saveMaterial"
+    data-tour-id="BaseMaterialAdd-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseMaterialAddTour } from './base-material-add.tour';
 import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
@@ -73,4 +77,9 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
     );
   }
 };
+
+const { startThisTour } = useTour(
+  'base-material-add-tour',
+  baseMaterialAddTour
+);
 </script>

@@ -15,6 +15,7 @@
         <YTableTh
           class="resources-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-Title`"
+          data-tour-id="RecourcesTable-Column-Stolbec1-1"
         >
           {{ headerTitle }}
         </YTableTh>
@@ -30,6 +31,7 @@
         :placeholder="searchPlaceholder"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="RecourcesTable-Filter-Filtr1-1"
       />
     </template>
 

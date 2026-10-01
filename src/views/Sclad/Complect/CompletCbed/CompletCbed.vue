@@ -2,7 +2,8 @@
   <BasePage
     class="complect-cbed"
     data-testid="CompletCbed"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="CompletCbed-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация сборок на план </template>
 
@@ -16,6 +17,7 @@
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
+          data-tour-id="CompletCbed-Filter-Filtr1-1"
         />
 
         <ParentFilter
@@ -25,6 +27,7 @@
           :initial-ids="initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParent"
+          data-tour-id="CompletCbed-Filter-Filtr2-2"
         />
 
         <div
@@ -79,6 +82,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { completCbedTour } from './complet-cbed.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -173,6 +177,7 @@ onMounted(async () => {
   stateTable.loader = true;
   await fetchComplects();
 });
+const { startThisTour } = useTour('complet-cbed-tour', completCbedTour);
 </script>
 
 <style scoped>

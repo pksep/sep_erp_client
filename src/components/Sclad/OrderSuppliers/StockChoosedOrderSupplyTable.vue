@@ -11,6 +11,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_designation"
           :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Oboznachenie-1"
         >
           Обозначение
         </YTableTh>
@@ -18,6 +19,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_name"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Naimenovanie-2"
         >
           Наименование
         </YTableTh>
@@ -25,6 +27,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_count-by-ordere-company"
           :data-testid="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"
         >
           Кол-во по заказам покупателя
         </YTableTh>
@@ -32,6 +35,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_recommendation"
           :data-testid="`${props.dataTestid}-HeadRow-ThRecommendation`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-RekomendaciyaKZakazu-4"
         >
           Рекомендация к заказу
         </YTableTh>
@@ -39,6 +43,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_quantity"
           :data-testid="`${props.dataTestid}-HeadRow-ThQuantity`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-SvoeKolVo-5"
         >
           Свое кол-во
         </YTableTh>
@@ -46,6 +51,7 @@
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_delete"
           :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Stolbec6-6"
         />
       </YHeadTableRow>
     </template>

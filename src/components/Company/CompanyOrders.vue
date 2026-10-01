@@ -4,6 +4,7 @@
     <FilterOrders
       :data-testid="`${props.dataTestid}-FilterOrders`"
       :type="props.type"
+      data-tour-id="CompanyOrders-Filter-Filtr1-1"
     />
     <YFilterTag
       class="company_orders__filter"
@@ -12,6 +13,7 @@
       :options="deliveryStatusFilterOptions"
       :selected-values="state.statuses"
       @change="handleChangeStatus"
+      data-tour-id="CompanyOrders-Filter-Status-2"
     />
 
     <YTable
@@ -28,6 +30,7 @@
                 props.selectedExcelColumns?.has('deliveries.number')
             }"
             :data-testid="`${props.dataTestid}-Thead-Index`"
+            data-tour-id="CompanyOrders-Column-Element-1"
           >
             №
           </YTableTh>
@@ -39,6 +42,7 @@
               'selected-th': props.selectedExcelColumns?.has('deliveries.order')
             }"
             :data-testid="`${props.dataTestid}-Thead-NumberOrder`"
+            data-tour-id="CompanyOrders-Column-NomerZakaza-2"
           >
             Номер заказа
           </YTableTh>
@@ -51,6 +55,7 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-DateComing`"
+            data-tour-id="CompanyOrders-Column-PlaniruemayaDataPrihoda-3"
           >
             Планируемая дата прихода
           </YTableTh>
@@ -63,6 +68,7 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-DateOrder`"
+            data-tour-id="CompanyOrders-Column-DataZakaza-4"
           >
             Дата заказа
           </YTableTh>
@@ -73,6 +79,7 @@
               'selected-th': props.selectedExcelColumns?.has('deliveries.sum')
             }"
             :data-testid="`${props.dataTestid}-Thead-Sum`"
+            data-tour-id="CompanyOrders-Column-SummaRub-5"
           >
             Сумма, руб
           </YTableTh>
@@ -84,6 +91,7 @@
                 props.selectedExcelColumns?.has('deliveries.invoice')
             }"
             :data-testid="`${props.dataTestid}-Thead-Check`"
+            data-tour-id="CompanyOrders-Column-Schet-6"
           >
             Счет
           </YTableTh>
@@ -94,6 +102,7 @@
               'selected-th': props.selectedExcelColumns?.has('deliveries.count')
             }"
             :data-testid="`${props.dataTestid}-Thead-Count`"
+            data-tour-id="CompanyOrders-Column-KolVoPozicii-7"
           >
             Кол-во позиций
           </YTableTh>
@@ -106,6 +115,7 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-Description`"
+            data-tour-id="CompanyOrders-Column-Primechanie-8"
           >
             Примечание
           </YTableTh>
@@ -117,6 +127,7 @@
                 props.selectedExcelColumns?.has('deliveries.status')
             }"
             :data-testid="`${props.dataTestid}-Thead-Status`"
+            data-tour-id="CompanyOrders-Column-Status-9"
           >
             Статус
           </YTableTh>
@@ -129,6 +140,7 @@
           class="company-orders__search"
           placeholder="Поиск по номеру счета и заказа"
           show-history
+          data-tour-id="CompanyOrders-Filter-PoiskPoNomeruSchetaIZakaza-3"
         />
       </template>
 

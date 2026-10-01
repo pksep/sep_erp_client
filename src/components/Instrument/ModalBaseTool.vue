@@ -9,6 +9,8 @@
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
+    data-tour-id="ModalBaseTool-Main"
+    @unmount-support="startThisTour"
   >
     <TableInstrumentList
       no-filter
@@ -18,6 +20,8 @@
   </BaseModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseToolTour } from './modal-base-tool.tour';
 import { watch, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import TableInstrumentList from './TableInstrumentList.vue';
@@ -66,6 +70,8 @@ watch(
     }
   }
 );
+
+const { startThisTour } = useTour('modal-base-tool-tour', modalBaseToolTour);
 </script>
 
 <style scoped>

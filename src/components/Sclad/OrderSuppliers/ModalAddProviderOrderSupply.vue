@@ -16,6 +16,8 @@
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="handleCreateSupply"
     @unmount-unmounted="unmountUnmounted"
+    data-tour-id="ModalAddProviderOrderSupply-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Создание заказа поставщика </template>
 
@@ -42,6 +44,7 @@
             v-model="stateForm.numberAccount"
             class="modal-add-provider-order-supply__input initial"
             :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
+            data-tour-id="ModalAddProviderOrderSupply-Field-Pole1-1"
           />
         </div>
 
@@ -115,6 +118,7 @@
           :selected-label="stateForm.company?.name"
           @clear="unmountClearProvider"
           @click="handleClickProviders"
+          data-tour-id="ModalAddProviderOrderSupply-Filter-Postavschik-1"
         />
       </div>
     </ContrastBlock>
@@ -152,6 +156,7 @@
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
             :disabled="!isCanChoose"
             @click="handleChoose"
+            data-tour-id="ModalAddProviderOrderSupply-Button-Vybrat-1"
           >
             Выбрать
           </YButton>
@@ -192,6 +197,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddProviderOrderSupplyTour } from './modal-add-provider-order-supply.tour';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
@@ -346,6 +353,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-add-provider-order-supply-tour',
+  modalAddProviderOrderSupplyTour
 );
 </script>
 

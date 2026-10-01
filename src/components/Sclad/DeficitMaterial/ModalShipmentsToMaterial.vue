@@ -1,5 +1,10 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <div
+    class="right-menu-modal"
+    :data-testid="props.dataTestid"
+    data-tour-id="ModalShipmentsToMaterial-Main"
+    @unmount-support="startThisTour"
+  >
     <div
       data-testid="ModalShipmentsToMaterial-DestroyModalLeft"
       :class="destroyModalLeft"
@@ -10,7 +15,12 @@
       :class="destroyModalRight"
     >
       <div data-testid="ModalShipmentsToMaterial-Hiddens" :style="hiddens">
-        <h3 data-testid="ModalShipmentsToMaterial-Title">Список заказов</h3>
+        <BaseTitle
+          data-testid="ModalShipmentsToMaterial-Title"
+          @unmount-support="startThisTour"
+        >
+          Список заказов
+        </BaseTitle>
         <p v-if="props.izd">
           Для
           <strong>Материала:</strong>
@@ -32,18 +42,26 @@
               <tr data-testid="ModalShipmentsToMaterial-TableRow">
                 <th
                   data-testid="ModalShipmentsToMaterial-TableHeadOrder-Number"
+                  data-tour-id="ModalShipmentsToMaterial-Column-Zakaza-1"
                 >
                   № Заказа
                 </th>
-                <th data-testid="ModalShipmentsToMaterial-TableHeadOrder-Date">
+                <th
+                  data-testid="ModalShipmentsToMaterial-TableHeadOrder-Date"
+                  data-tour-id="ModalShipmentsToMaterial-Column-DataZakaza-2"
+                >
                   Дата Заказа
                 </th>
                 <th
                   data-testid="ModalShipmentsToMaterial-TableHead-Shipment-DateShipments"
+                  data-tour-id="ModalShipmentsToMaterial-Column-DataPlanOtgruzki-3"
                 >
                   Дата план. отгрузки
                 </th>
-                <th data-testid="ModalShipmentsToMaterial-TableHead-Quantity">
+                <th
+                  data-testid="ModalShipmentsToMaterial-TableHead-Quantity"
+                  data-tour-id="ModalShipmentsToMaterial-Column-KolVoIzdeliiNaZakaz-4"
+                >
                   Кол-во Изделий на Заказ
                 </th>
               </tr>
@@ -109,6 +127,9 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentsToMaterialTour } from './modal-shipments-to-material.tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useModal } from '@/extensions/use-modal';
@@ -161,6 +182,11 @@ onMounted(async () => {
     );
   }
 });
+
+const { startThisTour } = useTour(
+  'modal-shipments-to-material-tour',
+  modalShipmentsToMaterialTour
+);
 </script>
 
 <style scoped>

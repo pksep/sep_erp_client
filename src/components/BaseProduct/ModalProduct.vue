@@ -7,6 +7,8 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateProductForModal"
+    data-tour-id="ModalProduct-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация об изделии </template>
 
@@ -117,6 +119,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
               @click="openInNewTabHandle"
+              data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"
             >
               Полная информация
             </YButton>
@@ -126,6 +129,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-TechProcessButton`"
               @click="showTechProcess"
+              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"
             >
               Технологический процесс ({{ countOperation }})
             </YButton>
@@ -135,6 +139,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-AddTechProcessButton`"
               @click="createTechProcess"
+              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"
             >
               Технологический процесс
             </YButton>
@@ -144,6 +149,7 @@
               type="outline"
               disabled
               :data-testid="`${props.dataTestid}-ExternalLinkButton`"
+              data-tour-id="ModalProduct-Button-Deistvie4-4"
             >
               <YIcon name="external-link" />
             </YButton>
@@ -375,6 +381,7 @@
               title="Описание"
               readonly
               :data-testid="`${props.dataTestid}-DescriptionTextarea`"
+              data-tour-id="ModalProduct-Field-Otsutstvuet-1"
             />
           </div>
 
@@ -385,6 +392,7 @@
               type="outline"
               disabled
               :data-testid="`${props.dataTestid}-CostButton`"
+              data-tour-id="ModalProduct-Button-Sebestoimost-5"
               >Себестоимость</YButton
             >
 
@@ -394,6 +402,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-HistoryButton`"
               @click="state.historyShow = true"
+              data-tour-id="ModalProduct-Button-IstoriyaIzmenenii-6"
               >История изменений</YButton
             >
 
@@ -403,6 +412,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-HistoryButton`"
               @click="handleClickOnComplectation"
+              data-tour-id="ModalProduct-Button-Komplektaciya-7"
             >
               Комплектация
             </YButton>
@@ -444,6 +454,7 @@
           class="short-information__button"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalProduct-Button-Zakryt-8"
         >
           Закрыть
         </YButton>
@@ -452,6 +463,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalProductTour } from './modal-product.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -674,6 +687,8 @@ watch(
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
+
+const { startThisTour } = useTour('modal-product-tour', modalProductTour);
 </script>
 
 <style scoped>

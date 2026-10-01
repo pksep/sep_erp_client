@@ -155,7 +155,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'При клике открывается модальное окно Отметка о выполнении.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -254,7 +254,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ, ч',
       description:
-        'Разница между фактическим или текущим моментом и началом работ по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -264,7 +264,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка расчетного начала работ, ч',
       description:
-        'Просрочка относительно расчетного времени начала работ по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -291,7 +291,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        'Отклонение расчетной даты изготовления от требуемой даты готовности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {

@@ -111,6 +111,7 @@ export interface ITableOperationProps
   selected?: Set<number | string>;
   isAssembly?: boolean;
   searchValue?: string;
+  tourIdPrefix?: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
@@ -122,6 +123,7 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   parentIds?: string;
   ordersIds?: string[] | string;
   orderType?: OrderTypeEnum;
+  dataTourId?: string;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {

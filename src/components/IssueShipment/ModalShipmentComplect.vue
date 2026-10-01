@@ -7,6 +7,8 @@
     :open="state.openModal"
     @unmount-close="closeModal"
     @unmount-refresh="init"
+    data-tour-id="ModalShipmentComplect-Main"
+    @unmount-support="startThisTour"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -21,6 +23,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-Complectation-FullSpecification`"
           @click="openModalComplect"
+          data-tour-id="ModalShipmentComplect-Button-PolnayaSpecifikaciya-1"
         >
           Полная спецификация
         </YButton>
@@ -45,6 +48,7 @@
           size="small"
           :data-testid="`${props.dataTestid}-PrintComplit`"
           @click="printComplit"
+          data-tour-id="ModalShipmentComplect-Button-Pechat-2"
         >
           <template #left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -77,6 +81,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentComplectTour } from './modal-shipment-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка далее модальное окно ShipmentsModal
@@ -193,6 +199,10 @@ const closeModal = () => {
 
   emits('close');
 };
+const { startThisTour } = useTour(
+  'modal-shipment-complect-tour',
+  modalShipmentComplectTour
+);
 </script>
 
 <style scoped>

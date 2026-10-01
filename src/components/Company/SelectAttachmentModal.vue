@@ -4,6 +4,8 @@
     :open
     @close="closeModal"
     @end-animation="unmountEndAnimation"
+    data-tour-id="SelectAttachmentModal-Main"
+    @unmount-support="startThisTour"
   >
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">
@@ -46,6 +48,7 @@
         size="small"
         :disabled="!state.selectedItem"
         @click="addItem"
+        data-tour-id="SelectAttachmentModal-Button-Vybrat-1"
       >
         Выбрать
       </YButton>
@@ -55,11 +58,19 @@
       >
         <template #head>
           <YHeadTableRow>
-            <YTableTh class="select-attachment-modal__th" width="480">
+            <YTableTh
+              class="select-attachment-modal__th"
+              width="480"
+              data-tour-id="SelectAttachmentModal-Column-Stolbec1-1"
+            >
               {{ selectTitleLabel }}
             </YTableTh>
 
-            <YTableTh class="select-attachment-modal__th" width="34" />
+            <YTableTh
+              class="select-attachment-modal__th"
+              width="34"
+              data-tour-id="SelectAttachmentModal-Column-Stolbec2-2"
+            />
           </YHeadTableRow>
         </template>
 
@@ -79,12 +90,25 @@
       </YTable>
     </section>
     <div class="base-modal__section-button-return">
-      <YButton type="outline" @click="closeModal"> Отменить </YButton>
-      <YButton @click="returnList"> Добавить </YButton>
+      <YButton
+        type="outline"
+        @click="closeModal"
+        data-tour-id="SelectAttachmentModal-Button-Otmenit-2"
+      >
+        Отменить
+      </YButton>
+      <YButton
+        @click="returnList"
+        data-tour-id="SelectAttachmentModal-Button-Dobavit-3"
+      >
+        Добавить
+      </YButton>
     </div>
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { selectAttachmentModalTour } from './select-attachment-modal.tour';
 import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
@@ -177,6 +201,11 @@ watch(
     state.list = structuredClone(toRaw(props.list));
   },
   { immediate: true }
+);
+
+const { startThisTour } = useTour(
+  'select-attachment-modal-tour',
+  selectAttachmentModalTour
 );
 </script>
 

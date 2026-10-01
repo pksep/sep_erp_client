@@ -3,6 +3,8 @@
     id="consumption-sclad"
     class="consumption-sclad"
     data-testid="ConsumptionSclad"
+    data-tour-id="ConsumptionSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Расход со склада</template>
 
@@ -18,6 +20,7 @@
           <YCalendar
             class="consumption-sclad__calendar"
             data-testid="ConsumptionSclad-Content-Filters-Calendar"
+            data-tour-id="ConsumptionSclad-Filter-DateRange"
             is-range
             :range
             @change="handleRange"
@@ -31,6 +34,7 @@
             show-clear-button
             :multipy="false"
             :options="stateTable.optionsType"
+            data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"
           />
         </div>
 
@@ -58,6 +62,7 @@
           <YButton
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-Content-Print"
+            data-tour-id="ConsumptionSclad-Button-Pechat-1"
             size="small"
             @click="printPage"
           >
@@ -76,6 +81,7 @@
 
           <TableExcelExportControl
             class="consumption-sclad__button"
+            data-tour-id="ConsumptionSclad-Button-ExcelExport"
             data-testid="ConsumptionSclad-ExcelExport"
             side-panel-target=".consumption-sclad__table-wrapper"
             side-panel
@@ -92,6 +98,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { consumptionScladTour } from './consumption-sclad.tour';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
@@ -207,6 +215,10 @@ onMounted(async () => {
 onUnmounted(() => {
   resetFilters();
 });
+const { startThisTour } = useTour(
+  'consumption-sclad-tour',
+  consumptionScladTour
+);
 </script>
 
 <style scoped>

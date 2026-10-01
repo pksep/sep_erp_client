@@ -8,6 +8,8 @@
     :open="isProductionTaskModalOpen"
     @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
+    data-tour-id="ModalOneProductionTaskNew-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       <span class="modal-one-product-task__title">
@@ -62,6 +64,7 @@
               v-if="state.task"
               v-model="state.task.description"
               class="modal-one-product-task__description minor"
+              data-tour-id="ModalOneProductionTaskNew-Field-Pole1-1"
             />
           </div>
         </div>
@@ -140,11 +143,16 @@
           class="modal-one-product-task__button"
           type="outline"
           @click="handleTryClose"
+          data-tour-id="ModalOneProductionTaskNew-Button-Otmenit-1"
         >
           Отменить
         </YButton>
 
-        <YButton class="modal-one-product-task__button" @click="handleRefresh">
+        <YButton
+          class="modal-one-product-task__button"
+          @click="handleRefresh"
+          data-tour-id="ModalOneProductionTaskNew-Button-Sohranit-2"
+        >
           Сохранить
         </YButton>
       </div>
@@ -152,7 +160,12 @@
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
-        <YButton class="modal-one-product-task__button" type="outline" disabled>
+        <YButton
+          class="modal-one-product-task__button"
+          type="outline"
+          disabled
+          data-tour-id="ModalOneProductionTaskNew-Button-Pechat-3"
+        >
           <template #left-icon>
             <YIcon
               class="modal-one-product-task__icon"
@@ -188,6 +201,7 @@
             type="outline"
             :disabled="Boolean(state.task?.parent_production_task_id)"
             @click="handleOpenNewProduction"
+            data-tour-id="ModalOneProductionTaskNew-Button-DobavitPozicii-4"
           >
             Добавить позиции
           </YButton>
@@ -259,6 +273,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
 import useProductionTask from '@/api/production-task';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
@@ -1565,6 +1581,11 @@ watch(
 onUnmounted(() => {
   reset();
 });
+
+const { startThisTour } = useTour(
+  'modal-one-production-task-new-tour',
+  modalOneProductionTaskNewTour
+);
 </script>
 
 <style scoped>

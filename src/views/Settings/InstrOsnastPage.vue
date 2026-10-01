@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="instr-osnast-page">
+  <BasePage
+    class="instr-osnast-page"
+    data-tour-id="InstrOsnastPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База инструмента и оснастки</template>
 
     <template #default>
@@ -57,6 +61,7 @@
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
+            data-tour-id="InstrOsnastPage-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -83,6 +88,7 @@
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
+              data-tour-id="InstrOsnastPage-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -104,6 +110,7 @@
             size="small"
             :disabled="isActionDisabled"
             @click="edit()"
+            data-tour-id="InstrOsnastPage-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -124,6 +131,7 @@
             size="small"
             :disabled="isActionDisabled"
             @click="unmountsShowConfirmRemove"
+            data-tour-id="InstrOsnastPage-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon
@@ -164,6 +172,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { instrOsnastPageTour } from './instr-osnast-page.tour';
 import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -792,6 +802,11 @@ onMounted(async () => {
     throw error;
   }
 });
+
+const { startThisTour } = useTour(
+  'instr-osnast-page-tour',
+  instrOsnastPageTour
+);
 </script>
 
 <style scoped>

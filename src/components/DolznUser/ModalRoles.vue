@@ -4,6 +4,8 @@
     width="587px"
     :open
     @unmount-close="handleCancel"
+    data-tour-id="ModalRoles-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ titleLabel }} должности</template>
 
@@ -16,6 +18,7 @@
           class="modal-roles__input minor"
           placeholder="Например: Слесарь"
           @change="checkNameExistingHandle"
+          data-tour-id="ModalRoles-Field-NaprimerSlesar-1"
         />
       </div>
 
@@ -26,6 +29,7 @@
           v-model="state.form.description"
           class="modal-roles__textarea minor"
           placeholder="Введите описание"
+          data-tour-id="ModalRoles-Field-VvediteOpisanie-2"
         />
       </div>
     </template>
@@ -40,6 +44,7 @@
           type="outline"
           autofocus
           @click="handleCancel"
+          data-tour-id="ModalRoles-Button-Otmenit-1"
         >
           Отменить
         </YButton>
@@ -47,6 +52,7 @@
           v-permission-disabled="savePermission"
           data-testid="modalRoles-Content-Button-2"
           @click="handleAction"
+          data-tour-id="ModalRoles-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -56,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalRolesTour } from './modal-roles.tour';
 /**
  * [TemplateDiscovery]:
  * /settings/dolznuser Должности сотрудников
@@ -157,6 +165,8 @@ const handleAction = async (): Promise<void> => {
     emit('unmount-cancel');
   }
 };
+
+const { startThisTour } = useTour('modal-roles-tour', modalRolesTour);
 </script>
 
 <style scoped>

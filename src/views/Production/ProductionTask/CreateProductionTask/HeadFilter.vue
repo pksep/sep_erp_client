@@ -52,6 +52,7 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          data-tour-id="CreateProductionTask-OrderFilter"
           :selected-ids="initialOrdersIds"
           :type-entity="state.filterObject.byOrder.customer"
           @unmount-open="unmountOpenOrderFilter"
@@ -60,6 +61,7 @@
         />
         <ParentFilter
           class="board-filters__parent-filter"
+          data-tour-id="CreateProductionTask-ParentFilter"
           multiple
           :initial-ids="initialParentIds"
           @unmount-select="unmountParentFilter"

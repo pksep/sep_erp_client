@@ -2,7 +2,8 @@
   <BasePage
     class="complect-metall"
     data-testid="CuttingMetall"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="ComplectMetall-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация Металлообработки </template>
 
@@ -24,6 +25,7 @@
             :type-entity="stateOperations.orderTypeEntity"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
+            data-tour-id="ComplectMetall-Filter-Filtr1-1"
           />
 
           <div
@@ -36,6 +38,7 @@
               :data-testid="`${props.dataTestid}-ParentFilter`"
               :initial-ids="stateOperations.initialParentIds"
               @unmount-select="unmountChangePrantData"
+              data-tour-id="ComplectMetall-Filter-Filtr2-2"
             />
 
             <FilterType
@@ -46,6 +49,7 @@
               :data-testid="`${props.dataTestid}-FilterType`"
               :multiply="false"
               :options="stateOperations.typeOptions"
+              data-tour-id="ComplectMetall-Filter-Status-3"
             />
           </div>
 
@@ -84,6 +88,7 @@
                 class="complect-metalloworking__button"
                 size="small"
                 :data-testid="`${props.dataTestid}-Button-Columns`"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 :disabled="state.isShowColumnsSelect"
                 @click="state.isShowColumnsSelect = true"
               >
@@ -111,6 +116,7 @@
               "
               :create-request="createExcelExportRequest"
               :data-testid="`${props.dataTestid}-ExcelExport`"
+              data-tour-id="ComplectMetall-Button-EksportVExcel-2"
               :disabled="stateOperations.loader || !state.typeOperationId"
               @selection-change="handleExcelColumnSelection"
             />
@@ -120,6 +126,7 @@
               size="small"
               disabled
               :data-testid="`${props.dataTestid}-Button-Request`"
+              data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
             >
               Сформировать заявку
             </YButton>
@@ -144,6 +151,7 @@
 </template>
 
 <script setup lang="ts">
+import { complectMetallTour } from './complect-metall.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -350,6 +358,7 @@ onMounted(async () => {
 
   init();
 });
+const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 </script>
 
 <style scoped>

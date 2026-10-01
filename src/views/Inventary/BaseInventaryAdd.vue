@@ -4,9 +4,13 @@
     title="Создание техники и инвентаря"
     :action="ActionsEnum.create"
     @save="saveInventary"
+    data-tour-id="BaseInventaryAdd-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseInventaryAddTour } from './base-inventary-add.tour';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';
@@ -34,4 +38,9 @@ const saveInventary = async (formData: FormData): Promise<void> => {
     }, 1000);
   }
 };
+
+const { startThisTour } = useTour(
+  'base-inventary-add-tour',
+  baseInventaryAddTour
+);
 </script>

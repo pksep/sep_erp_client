@@ -9,6 +9,8 @@
     ]"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
+    data-tour-id="ModalAddOrder-Main"
+    @unmount-support="startThisTour"
   >
     <DefaultTransition>
       <div
@@ -110,6 +112,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddOrderTour } from './modal-add-order.tour';
 import { EnumOrderSuppliersItem } from '@/components/Sclad/OrderSuppliers/enum';
 import { IModalCreateOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
@@ -238,6 +242,8 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour('modal-add-order-tour', modalAddOrderTour);
 </script>
 
 <style scoped>

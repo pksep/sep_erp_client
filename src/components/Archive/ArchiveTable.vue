@@ -6,6 +6,7 @@
     <div
       class="archive-table__data-items"
       :data-testid="`${props.dataTestid}-Count`"
+      data-tour-id="ArchiveTable-Count"
     >
       <span> Кол-во: </span>
       <span class="data-items__count">
@@ -34,6 +35,7 @@
               :key="item.label"
               :class="`uni-table__th uni-table__${item.label}`"
               :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
+              :data-tour-id="`ArchiveTable-${toPascalCase(item.label)}`"
             >
               {{ $tt(`archiveTable.${item.label}`) }}
             </YTableTh>
@@ -44,6 +46,7 @@
           <YSearch
             v-model="state.searchString"
             class="large-table__search"
+            data-tour-id="ArchiveTable-Search"
             show-history
             :placeholder="props.data?.placeholder"
             @enter="unmountSearch"

@@ -25,16 +25,17 @@ export const metalloworkingBaseTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="Metalloworking-OrderFilter"]' },
     content: {
-      title: 'Заказы',
+      title: 'Фильтр по заказу',
       description:
-        'Фильтр по заказам для отображения связанных производственных заданий.'
+        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="Metalloworking-ParentFilter"]' },
     content: {
-      title: 'Родитель',
-      description: 'Фильтрация по изделию или узлу.'
+      title: 'Фильтр по родителям',
+      description:
+        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
     }
   },
   {
@@ -127,7 +128,7 @@ export const metalloworkingColumnTourByField: Partial<
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   [tablesEnumConfig.calculatedCreateTime]: {
@@ -157,7 +158,8 @@ export const metalloworkingColumnTourByField: Partial<
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   [tablesEnumConfig.orderedByProduction]: {

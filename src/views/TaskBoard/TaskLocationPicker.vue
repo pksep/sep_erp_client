@@ -17,6 +17,7 @@
       "
       :options="props.projectOptions"
       @change="emit('select-project', $event)"
+      data-tour-id="TaskLocationPicker-Filter-Filtr1-1"
     />
 
     <YIcon
@@ -42,6 +43,7 @@
       "
       :options="props.boardOptions"
       @change="emit('select-board', $event)"
+      data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
     />
 
     <YIcon
@@ -66,6 +68,7 @@
         props.isColumnsLoading
       "
       :options="props.columnOptions"
+      data-tour-id="TaskLocationPicker-Filter-Filtr3-3"
     />
   </div>
 </template>

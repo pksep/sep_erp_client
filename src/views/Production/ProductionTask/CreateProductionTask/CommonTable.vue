@@ -92,11 +92,13 @@
           v-if="props.changePrioryIdx"
           class="common-table__th"
           data-testid="CommonTable-Header-Drag"
+          data-tour-id="CommonTable-Column-Stolbec1-1"
         />
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Delete"
           style="cursor: pointer"
+          data-tour-id="CommonTable-Column-Stolbec2-2"
         >
           <div
             class="center_block checkbox_parent"
@@ -120,11 +122,13 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Popover"
+          data-tour-id="CommonTable-Column-Stolbec3-3"
         />
 
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Number"
+          data-tour-id="CommonTable-Column-Element-4"
           >№</YTableTh
         >
 
@@ -132,12 +136,14 @@
           v-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-NumberPT"
+          data-tour-id="CommonTable-Column-NomerPzSborki-5"
           >Номер ПЗ сборки</YTableTh
         >
 
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Image"
+          data-tour-id="CommonTable-Column-Izobrazhenie-6"
           >Изображение</YTableTh
         >
 
@@ -145,6 +151,7 @@
           v-if="props.typeWorking === StockOrderType.ass"
           class="common-table__th"
           data-testid="CommonTable-Header-Product"
+          data-tour-id="CommonTable-Column-Tip-7"
         >
           Тип
         </YTableTh>
@@ -152,17 +159,22 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Article"
+          data-tour-id="CommonTable-Column-Oboznachenie-8"
         >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="common-table__th" data-testid="CommonTable-Header-Name"
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Name"
+          data-tour-id="CommonTable-Column-Naimenovanie-9"
           >Наименование</YTableTh
         >
 
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-OrderNumber"
+          data-tour-id="CommonTable-Column-ZakazaPokupatelya-10"
         >
           № Заказа покупателя
         </YTableTh>
@@ -194,6 +206,7 @@
           v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-RequiredTimeToReady"
+          data-tour-id="CommonTable-Column-TrebuemoeVremyaGotovnosti-11"
         >
           <YTooltip
             class="common-table__tooltip"
@@ -223,6 +236,7 @@
           v-else
           class="common-table__th"
           data-testid="CommonTable-Header-Ordered"
+          data-tour-id="CommonTable-Column-ZakazanoNaSklade-12"
         >
           Заказано на складе
         </YTableTh>
@@ -247,6 +261,7 @@
           v-else
           class="common-table__th"
           data-testid="CommonTable-Header-PlannedByPZ"
+          data-tour-id="CommonTable-Column-ZaplanirovanoPoPz-13"
         >
           Запланировано по ПЗ
         </YTableTh>
@@ -277,6 +292,7 @@
           v-else
           class="common-table__th"
           data-testid="CommonTable-Header-AvailableForPZ"
+          data-tour-id="CommonTable-Column-DostupnoKPlanirovaniyuPoPz-14"
         >
           <YTooltip
             class="common-table__tooltip"
@@ -306,6 +322,7 @@
           v-else
           class="common-table__th"
           data-testid="CommonTable-Header-Deficit"
+          data-tour-id="CommonTable-Column-Deficit-15"
         >
           Дефицит
         </YTableTh>
@@ -336,6 +353,7 @@
           v-else
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitBySO"
+          data-tour-id="CommonTable-Column-DeficitPoZo-16"
         >
           <YTooltip
             class="common-table__tooltip"
@@ -367,6 +385,7 @@
           v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-DeficitByPT"
+          data-tour-id="CommonTable-Column-DeficitPoPz-17"
         >
           Дефицит по ПЗ
         </YTableTh>
@@ -394,6 +413,7 @@
           v-else-if="typeWorking === StockOrderType.metall"
           class="common-table__th"
           data-testid="CommonTable-Header-TotalDeficit"
+          data-tour-id="CommonTable-Column-ObschiiDeficitPoPz-18"
         >
           Общий дефицит по ПЗ
         </YTableTh>
@@ -401,6 +421,7 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-ProductionTime"
+          data-tour-id="CommonTable-Column-VremyaIzgotovleniya1ShtChMin-19"
         >
           <YTooltip
             class="common-table__tooltip"
@@ -414,6 +435,7 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-DemandBySO"
+          data-tour-id="CommonTable-Column-PotrebnostPoZo-20"
         >
           Потребность по ЗО
         </YTableTh>
@@ -421,6 +443,7 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-FreeQauntity"
+          data-tour-id="CommonTable-Column-SvobodnoeKolVo-21"
         >
           Свободное кол-во
         </YTableTh>
@@ -428,6 +451,7 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-MyQuantity"
+          data-tour-id="CommonTable-Column-SvoeKolVo-22"
         >
           СВОЕ кол-во
         </YTableTh>
@@ -435,6 +459,7 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-MyProductionTime"
+          data-tour-id="CommonTable-Column-VremyaIzgotovleniyaSvoeChMin-23"
         >
           <YTooltip
             class="common-table__tooltip"
@@ -457,6 +482,7 @@
         show-history
         @choosed="handleSearch"
         @enter="handleSearch"
+        data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
     <template #body>
