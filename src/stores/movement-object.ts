@@ -1,6 +1,6 @@
 import { Reqi } from '@/utils/req';
-import { defineStore } from 'pinia';
 import { GetOneObjectHistorySchemaType } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 export const useMovementObjectStore = defineStore('movement_object', {
   state: () => ({
@@ -28,12 +28,6 @@ export const useMovementObjectStore = defineStore('movement_object', {
           this.addMovementObjectHistory(res);
         }
       }
-      return res;
-    },
-
-    async getOneMovementObject(object_id: number) {
-      const res = await Reqi(`api/movement-object/one/${object_id}`);
-      if (!res?.ok) false;
       return res;
     },
     setMovementObjectHistory(history) {
