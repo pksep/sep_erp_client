@@ -2,11 +2,11 @@
   <TemplateItemModal
     class="modal-add-provider-order-supply"
     v-bind="props"
+    data-tour-id="ModalAddProviderOrderSupply-Main"
     width="1255px"
     is-edit
     :action-permission="props.actionPermission"
     :data-testid="`${props.dataTestid}`"
-    data-tour-id="ModalAddProviderOrderSupply-Main"
     :description="stateForm.description"
     :documents="stateForm.documents"
     :is-action-disabled="!isCanSave"

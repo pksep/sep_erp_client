@@ -3,8 +3,8 @@
     v-model="state.material"
     class="modal-base-material"
     data-testid="ModalBaseMaterial"
-    is-designation-possible-to-edit
     data-tour-id="ModalBaseMaterial-Main"
+    is-designation-possible-to-edit
     :get-one="props.getOneMaterial"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
