@@ -46,8 +46,6 @@
         >
           Готовность к комплектации ({{ countReadinessToComplectation }})
         </Chip>
-      </div>
-      <div>
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
@@ -280,11 +278,6 @@ onMounted(async () => {
 
 :deep(.parent-filter .select-list-yui-kit__list) {
   background-color: var(--surface-input-secondary);
-}
-
-:deep(.production-filter) {
-  --surface-overlay: var(--surface-input-secondary);
-  border-color: transparent;
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {

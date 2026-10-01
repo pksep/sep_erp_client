@@ -243,7 +243,6 @@ const handleAddPositionsWithEmit = (): void => {
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;

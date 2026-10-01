@@ -416,11 +416,10 @@ const handleModalSubmit = async (): Promise<void> => {
 
 <style scoped>
 .create-production-task {
-  --height: calc(100vh - 170px);
+  --height: calc(100vh - 105px);
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
