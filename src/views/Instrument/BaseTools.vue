@@ -3,7 +3,10 @@
     <template #title>База инструмента и оснастки</template>
 
     <template #default>
-      <TableInstrumentList />
+      <TableInstrumentList
+        ref="tableInstrument"
+        @unmount-set="selectInstrument"
+      />
       <div class="action-btns">
         <YButton
           v-permission-disabled="{
@@ -26,13 +29,13 @@
           }"
           data-tour-id="BaseTools-CreateCopyBtn"
           size="small"
-          :disabled="!state.getOneNameInstrument"
+          :disabled="!selectedInstrument"
           @click="
             $router.push({
               name: 'instrument-edit',
               params: {
                 copy: 'true',
-                id: state.getOneNameInstrument.id
+                id: selectedInstrument.id
               }
             })
           "
@@ -49,13 +52,13 @@
           }"
           data-tour-id="BaseTools-EditBtn"
           size="small"
-          :disabled="!state.getOneNameInstrument"
+          :disabled="!selectedInstrument"
           @click="
             $router.push({
               name: 'instrument-edit',
               params: {
                 copy: 'false',
-                id: state.getOneNameInstrument.id
+                id: selectedInstrument.id
               }
             })
           "
@@ -72,7 +75,7 @@
           }"
           data-tour-id="BaseTools-ArchiveBtn"
           size="small"
-          :disabled="!state.getOneNameInstrument"
+          :disabled="!selectedInstrument"
           @click="openBan"
         >
           <template v-slot:left-icon>
@@ -91,18 +94,18 @@
     <template #title>Архив</template>
 
     <template #default>
-      Вы уверены, что хотите перенести в архив “{{
-        state.getOneNameInstrument?.name
-      }}”?
+      Вы уверены, что хотите перенести в архив “{{ selectedInstrument?.name }}”?
     </template>
   </ModalConfirm>
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive } from 'vue';
+import { defineAsyncComponent, reactive, ref } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
+import type { ModelNameInstrument } from '@pksep/zod-shared';
 import { useInstrumentStore } from '@/stores/instrument';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
+import type { ITableInstrumentListRef } from '@/components/Instrument/interfaces/interfaces';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseToolsTour } from './base-tools.tour';
@@ -124,6 +127,8 @@ defineProps<{
 }>();
 
 const instrumentStore = useInstrumentStore();
+const tableInstrument = ref<ITableInstrumentListRef | null>(null);
+const selectedInstrument = ref<ModelNameInstrument | null>(null);
 const { startThisTour } = useTour('base-tools-tour', baseToolsTour);
 const state = reactive({
   itemFiles: null,
@@ -133,18 +138,37 @@ const state = reactive({
   banDialogOpen: false,
   showProviders: false,
   span: null,
-  loader: false,
-
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
+  loader: false
 });
+
+/** Сохраняет найденную по id запись локально для действий страницы. */
+const selectInstrument = (id: number | null): void => {
+  // Повторный клик сохраняет доступность действий с текущим инструментом.
+  if (id === null) return;
+
+  // Запись берём из таблицы без чтения выбранного объекта из store.
+  selectedInstrument.value =
+    tableInstrument.value?.getInstrumentById(id) ?? null;
+};
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
+/** Архивирует выбранный инструмент и сбрасывает локальный выбор после успеха. */
 const banned = async (): Promise<void> => {
-  if (!state.getOneNameInstrument) return;
-  await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
+  // Без выбранного инструмента запрос не выполняется.
+  if (!selectedInstrument.value) return;
+
+  // Существующее действие архивации сообщает результат операции.
+  const isArchived = await instrumentStore.banNameInstrument(
+    selectedInstrument.value.id
+  );
+
+  // После успешного ответа очищаем локальный выбор страницы.
+  if (isArchived) selectedInstrument.value = null;
+
+  // Закрываем прежнее окно подтверждения.
   state.banDialogOpen = false;
 };
 </script>
