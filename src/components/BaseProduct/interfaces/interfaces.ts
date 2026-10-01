@@ -2,6 +2,8 @@ import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes, ModelTechProcess } from '@pksep/zod-shared';
+import type { ModelProduct } from '@pksep/zod-shared';
+import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   selectIsMany?: boolean;
@@ -53,6 +55,15 @@ export interface ITableProductNewProps extends IDataTestidProp {
   enableDiscontinuedView?: boolean;
   idsToIgnore?: number[];
   searchString?: string;
+}
+
+export interface ITableProductNewEmits
+  extends IBasePaginationTableNewEmits<ModelProduct> {
+  (e: 'unmount-select-id', id: number): void;
+}
+
+export interface ITableProductNewRef {
+  getProductById(id: number): ModelProduct | undefined;
 }
 
 export interface IStateFilterProduct extends IFilterBaseDetal {}

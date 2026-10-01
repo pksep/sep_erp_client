@@ -2,6 +2,8 @@ import { IzdType, ModelOperation, ModelTechProcess } from '@pksep/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import type { ModelDetal } from '@pksep/zod-shared';
 
 export interface IListDetalType extends IListType {}
 
@@ -57,6 +59,15 @@ export interface ITableDetalProps extends IDataTestidProp {
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
   searchString?: string;
+}
+
+export interface ITableDetalNewEmits
+  extends IBasePaginationTableNewEmits<ModelDetal> {
+  (e: 'unmount-select-id', id: number): void;
+}
+
+export interface ITableDetalNewRef {
+  getDetalById(id: number): ModelDetal | undefined;
 }
 
 export interface IFilterBaseDetal {

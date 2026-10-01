@@ -123,10 +123,12 @@ import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 
-import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import type {
+  ITableDetalNewEmits,
+  ITableDetalProps
+} from '@/components/BaseDetal/interfaces/interfaces';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ModelDetal } from '@pksep/zod-shared';
-import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -143,7 +145,7 @@ const props = withDefaults(defineProps<ITableDetalProps>(), {
   refetchData: true
 });
 
-const emits = defineEmits<IBasePaginationTableNewEmits<ModelDetal>>();
+const emits = defineEmits<ITableDetalNewEmits>();
 
 const SKELETON_ROWS_COUNT = 25;
 const TABLE_DETAL_COLUMNS_COUNT = 2;
@@ -254,10 +256,23 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   }
 };
 
+/** Передаёт выбранную деталь прежним потребителям и её id странице базы. */
 const umountSetElements = (detal: ModelDetal): void => {
+  // Сохраняем прежнее выделение строки и событие с моделью.
   entity.id = detal.id;
   emits('unmount-set', detal);
+
+  // Страница базы использует только id уже загруженной строки.
+  emits('unmount-select-id', detal.id);
 };
+
+/** Возвращает уже загруженную деталь по id. */
+const getDetalById = (id: number): ModelDetal | undefined => {
+  // Ищем в той же коллекции, которая отображается таблицей.
+  return state.allDetal.find(detal => detal.id === id);
+};
+
+defineExpose({ getDetalById });
 
 const unmountDbClick = (detal: ModelDetal): void => {
   emits('unmount-dbl-set', detal);

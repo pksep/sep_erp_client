@@ -6,42 +6,25 @@ import {
   type ModelCbed,
   type ModelProduct
 } from '@pksep/zod-shared';
+import type {
+  IDetalsSelectionState,
+  IUseDetalsSelectionOptions,
+  IUseDetalsSelectionResult
+} from '@/extensions/interface/use-detals-selection';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 
-export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
+/** Управляет выбором изделия, сборки и детали и их дочерними таблицами. */
+export const useDetalsSelection = (
+  selectedType?: EntityTypes[],
+  options: IUseDetalsSelectionOptions = {}
+): IUseDetalsSelectionResult => {
   const detalStore = useDetalStore();
   const cbedStore = useCbedStore();
   const productStore = useProductStore();
 
-  type EntityStatus = 'active' | 'passive';
-  type SelectedType =
-    | (ModelDetal & { type: EntityTypes })
-    | (ModelCbed & { type: EntityTypes })
-    | (ModelProduct & { type: EntityTypes });
-
-  const state = reactive<{
-    status: {
-      product: EntityStatus | null;
-      cbed: EntityStatus | null;
-      detal: EntityStatus | null;
-    };
-    parametrs: {
-      cbed: number | null;
-      detal: number | null;
-      product: number | null;
-    };
-    showModal: {
-      cbed: boolean;
-      product: boolean;
-      detal: boolean;
-    };
-    selected: SelectedType | null;
-    isDisabled: boolean;
-    oneProductListDetal: any;
-    oneProductListCbed: any;
-  }>({
+  const state = reactive<IDetalsSelectionState>({
     status: {
       product: null,
       cbed: null,
@@ -63,7 +46,9 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
     }
   });
 
+  /** Выбирает деталь и обновляет связанные статусы таблиц. */
   const setDetals = async (detal: ModelDetal): Promise<void> => {
+    // Повторный выбор снимает выделение без дополнительной загрузки.
     if (state.selected && state.selected?.id === detal.id) {
       if (
         state.status.product === 'passive' &&
@@ -80,13 +65,19 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
-    const res = await detalStore.getOneDetal({
-      id: detal.id,
-      modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-    });
+    // Страница базы использует загруженную строку; модальные окна сохраняют запрос.
+    const res = options.useLoadedRows
+      ? detal
+      : await detalStore.getOneDetal({
+          id: detal.id,
+          modelsInclude: [ModuleInclude.material, ModuleInclude.document]
+        });
     if (!res) return;
 
-    detalStore.addOneSelectDetal(res);
+    // Запись в store нужна только прежнему сценарию с полной моделью.
+    if (!options.useLoadedRows) detalStore.addOneSelectDetal(res);
+
+    // Страница использует тип и id строки для действий над деталью.
     state.selected = { ...detal, type: EntityTypes.detal };
 
     if (state.status.cbed === 'active') {
@@ -96,6 +87,7 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
     state.isDisabled = false;
   };
 
+  /** Выбирает сборку и передаёт её детали в соседнюю таблицу. */
   const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
     if (state.status.cbed !== null) {
       state.status.cbed = 'passive';
@@ -114,11 +106,17 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
-    const res = await cbedStore.getOneCbEdById({ id: cbed.id });
+    // Страница базы использует загруженную строку; модальные окна сохраняют запрос.
+    const res = options.useLoadedRows
+      ? cbed
+      : await cbedStore.getOneCbEdById({ id: cbed.id });
     if (!res) return false;
 
-    cbedStore.setOneCbed(res);
-    state.oneProductListDetal = res.listDetal;
+    // Полная модель сохраняется в store только в прежнем режиме модальных окон.
+    if (!options.useLoadedRows) cbedStore.setOneCbed(res);
+
+    // Связи из модели определяют фильтр таблицы деталей.
+    state.oneProductListDetal = res.listDetal ?? [];
 
     if (selectedType) {
       if (selectedType.includes(EntityTypes.cbed)) {
@@ -140,6 +138,7 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
     state.status.cbed = 'active';
   };
 
+  /** Выбирает изделие и передаёт его сборки и детали в соседние таблицы. */
   const setProduct = async (product: ModelProduct): Promise<void | false> => {
     if (state.status.product !== null) {
       state.status.product = 'passive';
@@ -161,10 +160,16 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       return;
     }
 
-    const res = await productStore.getAllProductById({ id: product.id });
+    // Страница базы использует загруженную строку; модальные окна сохраняют запрос.
+    const res = options.useLoadedRows
+      ? product
+      : await productStore.getAllProductById({ id: product.id });
     if (!res) return false;
 
-    productStore.setOneProduct(res);
+    // Полная модель сохраняется в store только в прежнем режиме модальных окон.
+    if (!options.useLoadedRows) productStore.setOneProduct(res);
+
+    // Связи из модели определяют фильтры дочерних таблиц.
     state.oneProductListCbed = res.listCbed;
     state.oneProductListDetal = res.listDetal;
 
