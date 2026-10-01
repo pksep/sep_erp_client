@@ -2,10 +2,10 @@
   <ModalRight
     class="modal-operation__create"
     v-bind="props"
+    data-tour-id="ModalOperation-Main"
     width="940px"
     :data-testid="props.dataTestid"
     @unmount-close="unmountCancel"
-    data-tour-id="ModalOperation-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
@@ -23,16 +23,16 @@
     <template #bottom>
       <div class="modal-operation__buttons center_block">
         <YButton
+          data-tour-id="ModalOperation-Button-Otmenit-1"
           type="outline"
           @click="unmountCancel"
-          data-tour-id="ModalOperation-Button-Otmenit-1"
           >Отменить</YButton
         >
 
         <YButton
+          data-tour-id="ModalOperation-Button-Dobavit-2"
           :disabled="isDisableSave"
           @click="unmountClose"
-          data-tour-id="ModalOperation-Button-Dobavit-2"
         >
           Добавить
         </YButton>

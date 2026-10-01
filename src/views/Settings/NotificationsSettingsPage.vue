@@ -13,10 +13,10 @@
         <div class="notifications-settings-page__header">
           <YButton
             class="notifications-settings-page__button"
+            data-tour-id="NotificationsSettingsPage-Button-NotificationsUpdate-1"
             size="small"
             :disabled="!canChangeNotificationsSettings || !currentUserId"
             @click="saveSettings"
-            data-tour-id="NotificationsSettingsPage-Button-NotificationsUpdate-1"
           >
             {{ $tt('notifications.update') }}
           </YButton>

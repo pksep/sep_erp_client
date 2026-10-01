@@ -27,54 +27,54 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number"
+          data-tour-id="TableStockOrderParent-Column-Element-1"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
-          data-tour-id="TableStockOrderParent-Column-Element-1"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_designation"
+          data-tour-id="TableStockOrderParent-Column-Oboznachenie-2"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
-          data-tour-id="TableStockOrderParent-Column-Oboznachenie-2"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_name"
+          data-tour-id="TableStockOrderParent-Column-Naimenovanie-3"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
-          data-tour-id="TableStockOrderParent-Column-Naimenovanie-3"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_image"
+          data-tour-id="TableStockOrderParent-Column-Foto-4"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
-          data-tour-id="TableStockOrderParent-Column-Foto-4"
         >
           Фото
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number-order"
+          data-tour-id="TableStockOrderParent-Column-ZakazaSkladaZs-5"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStorageOrder`"
-          data-tour-id="TableStockOrderParent-Column-ZakazaSkladaZs-5"
         >
           № Заказа склада (ЗС)
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_date-order"
+          data-tour-id="TableStockOrderParent-Column-DataZakaza-6"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
-          data-tour-id="TableStockOrderParent-Column-DataZakaza-6"
         >
           Дата заказа
         </YTableTh>
@@ -98,9 +98,9 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
+          data-tour-id="TableStockOrderParent-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-7"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
-          data-tour-id="TableStockOrderParent-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-7"
         >
           <YTooltip
             class="table-stock-order-parent__tooltip"
@@ -114,9 +114,9 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_count"
+          data-tour-id="TableStockOrderParent-Column-KolVoNaZakaz-8"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
-          data-tour-id="TableStockOrderParent-Column-KolVoNaZakaz-8"
         >
           Кол-во на заказ
         </YTableTh>
@@ -124,8 +124,8 @@
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_group"
           colspan="3"
-          :data-testid="`${props.dataTestid}-HeadRow-CurrentEntity`"
           data-tour-id="TableStockOrderParent-Column-TekuschayaSuschnost-9"
+          :data-testid="`${props.dataTestid}-HeadRow-CurrentEntity`"
         >
           Текущая сущность
         </YTableTh>
@@ -137,24 +137,24 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_demand"
-          :data-testid="`${props.dataTestid}-HeadRow-Demand`"
           data-tour-id="TableStockOrderParent-Column-PotrebNostNaZakaz-10"
+          :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_coming-order"
-          :data-testid="`${props.dataTestid}-HeadRow-ComingOrder`"
           data-tour-id="TableStockOrderParent-Column-OprihodoVanoPoZakazu-11"
+          :data-testid="`${props.dataTestid}-HeadRow-ComingOrder`"
         >
           Оприходо-вано по заказу
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_deficit"
-          :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
           data-tour-id="TableStockOrderParent-Column-DeficitNaZakaz-12"
+          :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ
         </YTableTh>

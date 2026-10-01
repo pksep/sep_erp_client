@@ -68,9 +68,9 @@
             v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.create"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-1"
+            data-tour-id="BaseOborud-Button-SozdatTip-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
-            data-tour-id="BaseOborud-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -94,10 +94,10 @@
               v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.create"
               class="base-oborud__button"
               data-testid="BaseOborud-Content-Buttons-Button-2"
+              data-tour-id="BaseOborud-Button-SozdatPodtip-2"
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
-              data-tour-id="BaseOborud-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -116,10 +116,10 @@
             v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.update"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-3"
+            data-tour-id="BaseOborud-Button-Redaktirovat-3"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="edit()"
-            data-tour-id="BaseOborud-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -137,10 +137,10 @@
             v-permission-disabled="SETTINGS_EQUIPMENT_PERMISSIONS.archive"
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-4"
+            data-tour-id="BaseOborud-Button-Arhiv-4"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="showConfirmRemove"
-            data-tour-id="BaseOborud-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon

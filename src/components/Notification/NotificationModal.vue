@@ -2,10 +2,10 @@
   <ModalRight
     class="notification-modal"
     data-testid="NotificationModal"
+    data-tour-id="NotificationModal-Main"
     display-close-btn
     :open="props.open"
     @unmount-close="close"
-    data-tour-id="NotificationModal-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Уведомления</template>
@@ -78,9 +78,9 @@
         <YButton
           class="short-information__button"
           data-testid="NotificationModal-Buttons-Close"
+          data-tour-id="NotificationModal-Button-Zakryt-1"
           type="outline"
           @click="close"
-          data-tour-id="NotificationModal-Button-Zakryt-1"
         >
           Закрыть
         </YButton>

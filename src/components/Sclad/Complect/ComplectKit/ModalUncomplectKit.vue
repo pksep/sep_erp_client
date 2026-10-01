@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     v-bind="filteredProps"
+    data-tour-id="ModalUncomplectKit-Main"
     width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    data-tour-id="ModalUncomplectKit-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Раскомплектовка</template>
@@ -68,26 +68,26 @@
                   :data-testid="`ModalUncomplectKit-AssemblyTableHeader`"
                 >
                   <YTableTh
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
                     data-tour-id="ModalUncomplectKit-Column-Nabora-1"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
                   >
                     № набора
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
                     data-tour-id="ModalUncomplectKit-Column-KolVoVNabore-2"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
                   >
                     Кол-во в наборе
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred`"
                     data-tour-id="ModalUncomplectKit-Column-PeredanoNaSborku-3"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred`"
                   >
                     Передано на сборку
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
                     data-tour-id="ModalUncomplectKit-Column-KRaskomplektovke-4"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
                   >
                     К раскомплектовке
                   </YTableTh>
@@ -154,11 +154,11 @@
         >
           <YButton
             class="template-item-modal__button"
+            data-tour-id="ModalUncomplectKit-Button-Otmenit-1"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalUncomplectKit-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -166,13 +166,13 @@
           <YButton
             v-permission-disabled="WAREHOUSE_COMPLETED_KITS_PERMISSIONS.archive"
             class="template-item-modal__button"
+            data-tour-id="ModalUncomplectKit-Button-Raskomplektovat-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
               state.loader ||
               state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
             "
             @click="startToWokring()"
-            data-tour-id="ModalUncomplectKit-Button-Raskomplektovat-2"
           >
             Раскомплектовать
           </YButton>

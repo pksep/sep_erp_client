@@ -14,9 +14,9 @@
         :data-testid="`${props.dataTestid}-ButtonsCenter`"
       >
         <YButton
+          data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"
           size="medium"
           type="outline"
-          data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
           @click="exit"
         >
@@ -24,8 +24,8 @@
         </YButton>
         <YButton
           v-permission-disabled="savePermission"
-          size="medium"
           data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"
+          size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
           @click="save"
         >
@@ -44,9 +44,9 @@
           <YButton
             v-if="props.action === ActionsEnum.update"
             class="editor-buttons__button"
+            data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"
             size="medium"
             type="outline"
-            data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"
             :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
             @click="emits('print')"
           >
@@ -60,9 +60,9 @@
           v-if="props.action === ActionsEnum.update"
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"
           size="medium"
           type="outline"
-          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
           @click="openBan"
         >
@@ -101,9 +101,9 @@
         <YButton
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"
           size="medium"
           type="outline"
-          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
           @click="openBan"
         >
@@ -115,9 +115,9 @@
         <YButton
           v-permission-disabled="createPermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"
           size="medium"
           type="outline"
-          data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
           @click="createCopy"
         >

@@ -7,22 +7,22 @@
       >
         <YTableTh
           class="price-hors-table__th price-hors-table__cell"
-          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-1`"
           data-tour-id="PriceHorsTable-Column-Naimenovanie-1"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-1`"
           >Наименование</YTableTh
         >
 
         <YTableTh
           class="price-hors-table__th price-hors-table__cell"
-          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-2`"
           data-tour-id="PriceHorsTable-Column-Ed-2"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-2`"
           >Ед</YTableTh
         >
 
         <YTableTh
           class="price-hors-table__th price-hors-table__cell"
-          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-3`"
           data-tour-id="PriceHorsTable-Column-Znachenie-3"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-3`"
           >Значение</YTableTh
         >
       </YHeadTableRow>

@@ -3,6 +3,7 @@
     v-bind="props"
     id="modal-up-coming"
     class="modal-up-coming"
+    data-tour-id="ModalUpComing-Main"
     width="940px"
     is-edit
     :description="state.description"
@@ -10,7 +11,6 @@
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
-    data-tour-id="ModalUpComing-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Накладная {{ state.waybill?.name }} </template>
@@ -84,19 +84,19 @@
         >
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Cancel`"
             @click="unmountClose"
-            data-tour-id="ModalUpComing-Button-Otmenit-1"
           >
             Отменить
           </YButton>
 
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Sohranit-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Save`"
             @click="handleSave"
-            data-tour-id="ModalUpComing-Button-Sohranit-2"
           >
             Сохранить
           </YButton>
@@ -108,11 +108,11 @@
         >
           <YButton
             class="modal-up-coming__button modal-up-coming__button_printer"
+            data-tour-id="ModalUpComing-Button-Pechat-3"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
             :disabled="state.loader || !state.waybill?.id"
             @click="handlePrint"
-            data-tour-id="ModalUpComing-Button-Pechat-3"
           >
             <template #left-icon>
               <YIcon

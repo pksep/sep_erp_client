@@ -37,8 +37,8 @@
             <YInput
               v-model="materialAlias.alias"
               class="editor_aliases__input"
-              placeholder="Введите наименование"
               data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"
+              placeholder="Введите наименование"
             />
           </YTableTd>
           <YTableTd class="table-yui-kit__td text-center">
@@ -71,10 +71,10 @@
               <YButton
                 class="editor_aliases__button_add"
                 data-testid="CreatorMaterial-Layout-Right-Aliases-YButton-AddAlias"
+                data-tour-id="MaterialAliasesTable-Button-Dobavit-1"
                 size="small"
                 type="ghost"
                 @click="addMaterialAlias"
-                data-tour-id="MaterialAliasesTable-Button-Dobavit-1"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus" width="16" />

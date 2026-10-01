@@ -1,10 +1,10 @@
 <template>
   <BaseModal
     class="select-production-type-dialog"
+    data-tour-id="ModalSelectProductionType-Main"
     open
     :data-testid="props.dataTestid"
     @close="emits('close')"
-    data-tour-id="ModalSelectProductionType-Main"
     @unmount-support="startThisTour"
   >
     <div class="select-production-type-dialog__content">

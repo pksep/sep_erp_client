@@ -13,15 +13,15 @@
                 <YInput
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
-                  placeholder="Введите наименование"
                   data-tour-id="CreatorInventary-Field-VvediteNaimenovanie-1"
+                  placeholder="Введите наименование"
                 />
               </div>
               <YButton
+                data-tour-id="CreatorInventary-Button-IstoriyaIzmenenii-1"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
-                data-tour-id="CreatorInventary-Button-IstoriyaIzmenenii-1"
               >
                 История изменений
               </YButton>
@@ -34,8 +34,8 @@
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
-                  size="big"
                   data-tour-id="CreatorInventary-Checkbox-VydelitVPoiske-1"
+                  size="big"
                 />
               </div>
             </div>
@@ -44,11 +44,11 @@
             <div class="editor__specification__header">
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
               <YButton
+                data-tour-id="CreatorInventary-Button-Izmenit-2"
                 size="small"
                 type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
-                data-tour-id="CreatorInventary-Button-Izmenit-2"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -85,13 +85,13 @@
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
+                  data-tour-id="CreatorInventary-Filter-Otvetstvennyi-1"
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-posible-to-clear
                   is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
-                  data-tour-id="CreatorInventary-Filter-Otvetstvennyi-1"
                 />
               </div>
               <div>
@@ -139,9 +139,9 @@
             <YTextarea
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
+              data-tour-id="CreatorInventary-Field-VvediteOpisaniePrimechanie-2"
               maxlength="250"
               placeholder="Введите описание / примечание"
-              data-tour-id="CreatorInventary-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
           <section class="editor__media" data-tour-id="CreatorInventary-Media">

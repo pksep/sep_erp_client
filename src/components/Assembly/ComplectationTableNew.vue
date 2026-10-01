@@ -12,24 +12,24 @@
       >
         <YTableTh
           class="complectation-table__th complectation-table__th_image"
-          :data-testid="`${dataTestid}-HeadRow-ThImage`"
           data-tour-id="ComplectationTableNew-Column-Izobrazhenie-1"
+          :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_designation"
-          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
           data-tour-id="ComplectationTableNew-Column-Oboznachenie-2"
+          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_name"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="ComplectationTableNew-Column-Naimenovanie-3"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
@@ -37,8 +37,8 @@
         <YTableTh
           v-if="type !== IzdType.material"
           class="complectation-table__th complectation-table__th_percent"
-          :data-testid="`${dataTestid}-HeadRow-ThPercent`"
           data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"
+          :data-testid="`${dataTestid}-HeadRow-ThPercent`"
         >
           Процент выполнения
         </YTableTh>
@@ -46,16 +46,16 @@
         <YTableTh
           v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_measure"
-          :data-testid="`${dataTestid}-HeadRow-ThMeasure`"
           data-tour-id="ComplectationTableNew-Column-Ei-5"
+          :data-testid="`${dataTestid}-HeadRow-ThMeasure`"
         >
           ЕИ
         </YTableTh>
         <YTableTh
           v-if="type === IzdType.material"
           class="complectation-table__th complectation-table__th_calc-date-supply"
-          :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
           data-tour-id="ComplectationTableNew-Column-PlaniruemayaDataPrihoda-6"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDateSupply`"
         >
           Планируемая дата прихода
         </YTableTh>
@@ -87,8 +87,8 @@
         <YTableTh
           v-if="type === IzdType.cbed"
           class="complectation-table__th complectation-table__th_calc-date-complect"
-          :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
           data-tour-id="ComplectationTableNew-Column-RaschetnayaDataKomplektacii-7"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
         >
           Расчётная дата комплектации
         </YTableTh>
@@ -96,48 +96,48 @@
         <YTableTh
           v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__th complectation-table__th_calc-date-prepare"
-          :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
           data-tour-id="ComplectationTableNew-Column-TrebuemoeDataIzgotovleniya-8"
+          :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
           Требуемое дата изготовления
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_count-per-sb"
-          :data-testid="`${dataTestid}-HeadRow-ThCountPerSb`"
           data-tour-id="ComplectationTableNew-Column-KolVoNa1Sb-9"
+          :data-testid="`${dataTestid}-HeadRow-ThCountPerSb`"
         >
           Кол-во на 1 СБ
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_free-count"
-          :data-testid="`${dataTestid}-HeadRow-ThFreeCount`"
           data-tour-id="ComplectationTableNew-Column-SvobodnoeKolVo-10"
+          :data-testid="`${dataTestid}-HeadRow-ThFreeCount`"
         >
           Свободное кол-во
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_demand-by-pt"
-          :data-testid="`${dataTestid}-HeadRow-ThDemandByPt`"
           data-tour-id="ComplectationTableNew-Column-PotrebnostPoPz-11"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandByPt`"
         >
           Потребность по ПЗ
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_deficit-by-pt"
-          :data-testid="`${dataTestid}-HeadRow-ThDeficitByPt`"
           data-tour-id="ComplectationTableNew-Column-DeficitPoPz-12"
+          :data-testid="`${dataTestid}-HeadRow-ThDeficitByPt`"
         >
           Дефицит по ПЗ
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_demand-by-sclad"
-          :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad`"
           data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamSklada-13"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandBySclad`"
         >
           <YTooltip
             class="complectation-table__tooltip"
@@ -151,16 +151,16 @@
 
         <YTableTh
           class="complectation-table__th complectation-table__th_total-deficit"
-          :data-testid="`${dataTestid}-HeadRow-ThTotalDeficit`"
           data-tour-id="ComplectationTableNew-Column-DeficitVsego-14"
+          :data-testid="`${dataTestid}-HeadRow-ThTotalDeficit`"
         >
           Дефицит всего
         </YTableTh>
 
         <YTableTh
           class="complectation-table__th complectation-table__th_demand-by-shipment"
-          :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment`"
           data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamPokupatelya-15"
+          :data-testid="`${dataTestid}-HeadRow-ThDemandByShipment`"
         >
           <YTooltip
             class="complectation-table__tooltip"

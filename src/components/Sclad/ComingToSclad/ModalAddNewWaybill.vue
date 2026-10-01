@@ -2,6 +2,7 @@
   <WaybillTemplateModal
     v-bind="props"
     height="auto"
+    data-tour-id="ModalAddNewWaybill-Main"
     is-edit
     :class="classes"
     :description="state.description"
@@ -11,9 +12,8 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-unmounted="unmountUnmounted"
-    data-tour-id="ModalAddNewWaybill-Main"
     @unmount-support="startThisTour"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #default>
       <div
@@ -43,6 +43,7 @@
         <FilterSelect
           v-else
           class="modal-add-new-waybill__provider-filter"
+          data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
           default-value="Не выбрано"
           title="Поставщик:"
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
@@ -50,7 +51,6 @@
           :selected-label="stateProvider.selectedProvider?.name"
           @clear="unmountClearProvider"
           @click="state.isShowProvidersModal = true"
-          data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
         />
 
         <ContrastBlock
@@ -182,11 +182,11 @@
           <div class="modal-add-new-waybill__actions-buttons">
             <YButton
               class="modal-add-new-waybill__button"
+              data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
               size="small"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add`"
               :disabled="!isDisabled"
               @click="handleChoseComings"
-              data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
             >
               <template #left-icon>
                 <YIcon
@@ -242,21 +242,21 @@
       >
         <YButton
           class="modal-add-new-waybill__button"
+          data-tour-id="ModalAddNewWaybill-Button-Otmenit-2"
           type="outline"
           autofocus
           :data-testid="`${dataTestid}-Buttons-Cancel`"
           @click="unmountClose"
-          data-tour-id="ModalAddNewWaybill-Button-Otmenit-2"
         >
           Отменить
         </YButton>
 
         <YButton
           class="modal-add-new-waybill__button"
+          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
           :data-testid="`${dataTestid}-Buttons-Create`"
           :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
-          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
         >
           Создать
         </YButton>

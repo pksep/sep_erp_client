@@ -1,12 +1,12 @@
 <template>
   <ModalRight
     v-bind="props"
+    data-tour-id="ModalListWaybillForStock-Main"
     width="600px"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadWaybills"
-    data-tour-id="ModalListWaybillForStock-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Список отгрузок </template>

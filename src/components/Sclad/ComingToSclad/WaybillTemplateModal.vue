@@ -2,11 +2,11 @@
   <ModalRight
     v-bind="props"
     class="waybill-template-modal"
+    data-tour-id="WaybillTemplateModal-Main"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-unmounted="unmountUnmounted"
-    data-tour-id="WaybillTemplateModal-Main"
     @unmount-support="startThisTour"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
       <slot name="title"> Создать приход. {{ titleLable }} </slot>
@@ -45,9 +45,9 @@
             <YTextarea
               v-model="state.description"
               class="waybill-template-modal__description minor"
+              data-tour-id="WaybillTemplateModal-Field-Pole1-1"
               :placeholder
               :readonly="!isEdit"
-              data-tour-id="WaybillTemplateModal-Field-Pole1-1"
             />
           </div>
         </div>

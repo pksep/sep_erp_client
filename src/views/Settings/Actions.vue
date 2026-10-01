@@ -20,6 +20,7 @@
           <YBaseFilter
             v-model="state.choosenUser"
             class="actions__select actions__select_user"
+            data-tour-id="Actions-Filter-Sotrudniki-1"
             default-option="Все"
             title="Сотрудники:"
             is-posible-to-clear
@@ -27,7 +28,6 @@
             is-show-mini-options
             :options="state.optionsUser"
             @click="unmountClickUserFilter"
-            data-tour-id="Actions-Filter-Sotrudniki-1"
           />
 
           <FilterActionType
@@ -38,10 +38,10 @@
 
           <YButton
             class="actions__button"
+            data-tour-id="Actions-Button-Sbrosit-1"
             size="small"
             :disabled="state.isDefaultValue"
             @click="resetFilters"
-            data-tour-id="Actions-Button-Sbrosit-1"
           >
             Сбросить
           </YButton>

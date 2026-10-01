@@ -2,9 +2,9 @@
   <ModalRight
     v-bind="props"
     class="modal-start-production"
+    data-tour-id="ModalStartProduction-Main"
     width="870px"
     @unmount-close="unmountCloseModal"
-    data-tour-id="ModalStartProduction-Main"
     @unmount-support="startThisTour"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
@@ -215,8 +215,8 @@
             v-model="state.description"
             class="modal-start-production__textarea minor"
             data-testid="ModalStartProduction-NoteTextarea"
-            :placeholder="$t('startProduction.textarea.placeholder')"
             data-tour-id="ModalStartProduction-Field-Pole1-1"
+            :placeholder="$t('startProduction.textarea.placeholder')"
           />
         </div>
       </section>
@@ -236,10 +236,10 @@
         <YButton
           class="modal-start-production__button"
           data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsCancel-1"
           type="outline"
           autofocus
           @click="unmountCloseModal"
-          data-tour-id="ModalStartProduction-Button-StartproductionButtonsCancel-1"
         >
           {{ $t('startProduction.buttons.cancel') }}
         </YButton>
@@ -248,9 +248,9 @@
           v-permission-disabled="props.actionPermission"
           class="modal-start-production__button"
           data-testid="ModalStartProduction-ComplectationTable-InProduction"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsIntoproduction-2"
           :disabled="state.loader || !state.ready || !state.komplect.length"
           @click="start"
-          data-tour-id="ModalStartProduction-Button-StartproductionButtonsIntoproduction-2"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
         </YButton>

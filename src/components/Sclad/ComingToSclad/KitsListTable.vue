@@ -7,8 +7,8 @@
       >
         <YTableTh
           class="kits-list-table__th kits-list-table__th_checkbox"
-          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
           data-tour-id="KitsListTable-Column-Stolbec1-1"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
           <div
             class="kits-list-table__wrapper"
@@ -26,40 +26,40 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_queue"
-          :data-testid="`${dataTestid}-HeadRow-ThQueue`"
           data-tour-id="KitsListTable-Column-Element-2"
+          :data-testid="`${dataTestid}-HeadRow-ThQueue`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_number"
-          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
           data-tour-id="KitsListTable-Column-Zakaza-3"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           № заказа
         </YTableTh>
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_complited"
-          :data-testid="`${dataTestid}-HeadRow-ThComplited`"
           data-tour-id="KitsListTable-Column-Sobrano-4"
+          :data-testid="`${dataTestid}-HeadRow-ThComplited`"
         >
           Собрано
         </YTableTh>
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_employee"
-          :data-testid="`${dataTestid}-HeadRow-ThEmployee`"
           data-tour-id="KitsListTable-Column-Sotrudnik-5"
+          :data-testid="`${dataTestid}-HeadRow-ThEmployee`"
         >
           Сотрудник
         </YTableTh>
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_count"
-          :data-testid="`${dataTestid}-HeadRow-ThCount`"
           data-tour-id="KitsListTable-Column-KolVoNaOtgruzku-6"
+          :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во на отгрузку
         </YTableTh>

@@ -5,8 +5,8 @@
   >
     <div
       class="archive-table__data-items"
-      :data-testid="`${props.dataTestid}-Count`"
       data-tour-id="ArchiveTable-Count"
+      :data-testid="`${props.dataTestid}-Count`"
     >
       <span> Кол-во: </span>
       <span class="data-items__count">
