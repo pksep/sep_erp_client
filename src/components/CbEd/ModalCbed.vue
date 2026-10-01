@@ -228,13 +228,13 @@
                 {{ har?.name }}
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 {{ har.ez }}
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{ har?.znach }}
               </span>
@@ -250,13 +250,13 @@
                 Общее время на металлообработку
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
                   calculateProducitonTime(
@@ -276,13 +276,13 @@
                 Общее время на сборку
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >
                 {{
@@ -303,13 +303,13 @@
                 Общая трудоемкость
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
                   Number(
@@ -725,7 +725,7 @@ const { startThisTour } = useTour('modal-cbed-tour', modalCbedTour);
   border-bottom: 0.5px solid var(--border-table);
 }
 
-.short-information__value {
+short-information__value {
   width: 100%;
   height: 100%;
   display: flex;

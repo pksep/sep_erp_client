@@ -34,6 +34,7 @@
           title="Готовность к сборке: "
           :multiply="false"
           :options="state.readinessOptions"
+          :selected-values="[state.filterObject.sortReadiness]"
           @change="unmountChangeReadniess"
         />
 
@@ -52,6 +53,8 @@
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
           data-tour-id="CreateProductionTask-OrderFilter"
+          :selected-ids="initialOrdersIds"
+          :type-entity="state.filterObject.byOrder.customer"
           @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
@@ -60,11 +63,13 @@
           class="board-filters__parent-filter"
           data-tour-id="CreateProductionTask-ParentFilter"
           multiple
+          :initial-ids="initialParentIds"
           @unmount-select="unmountParentFilter"
         />
         <ProductionFilter
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
+          :selected-ids="initialProductionTaskIds"
           @unmount-select="selectProductionTask"
         />
       </div>
@@ -91,6 +96,15 @@ import type { IRangeForDatePicker } from '@pksep/yui';
 import Chip from '@/UI/Chips/Chip.vue';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
+import {
+  getQueryBoolean,
+  getQueryNumberArray,
+  getQueryString
+} from '@/extensions/filters/query-filter-utils';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import type { CreateProductionTaskQueryValue } from './interfaces/interface';
+import { getDefaultProductionTaskPlanSort } from './interfaces/common-table';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -98,6 +112,16 @@ const props = withDefaults(
   defineProps<{
     type: StockOrderType;
     countReadinessToComplectation?: number;
+    q?: CreateProductionTaskQueryValue;
+    parentIds?: CreateProductionTaskQueryValue;
+    ordersIds?: CreateProductionTaskQueryValue;
+    orderType?: CreateProductionTaskQueryValue;
+    typeOperationIds?: CreateProductionTaskQueryValue;
+    productionTaskIds?: CreateProductionTaskQueryValue;
+    rangeStart?: CreateProductionTaskQueryValue;
+    rangeEnd?: CreateProductionTaskQueryValue;
+    sortReadiness?: CreateProductionTaskQueryValue;
+    shouldReadinessToComplectation?: CreateProductionTaskQueryValue;
   }>(),
   {
     countReadinessToComplectation: 0
@@ -106,27 +130,97 @@ const props = withDefaults(
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
+const initialSearchString = getQueryString(props.q);
+
+const initialParentIds = parseInitialParentIds(getQueryString(props.parentIds));
+
+const initialOrdersIds = getQueryNumberArray(props.ordersIds);
+
+const initialTypeOperationIds = getQueryNumberArray(props.typeOperationIds);
+
+const initialProductionTaskIds = getQueryNumberArray(props.productionTaskIds);
+
+/**
+ * Возвращает тип заказов из query или стандартный тип покупателя.
+ * @returns Тип заказов для начального состояния фильтра.
+ */
+const getInitialOrderType = (): OrderTypeEnum => {
+  // Query хранит строку, поэтому явно допускаем только известные значения.
+  const orderType = getQueryString(props.orderType);
+
+  // Складской тип восстанавливается только по точному значению enum.
+  if (orderType === OrderTypeEnum.sclad) return OrderTypeEnum.sclad;
+
+  // Покупатель остается дефолтом для пустого и некорректного query.
+  return OrderTypeEnum.buyer;
+};
+
+/**
+ * Возвращает режим готовности из query или стандартное значение.
+ * @returns Начальный фильтр готовности к сборке.
+ */
+const getInitialSortReadiness = (): SortReadinesEnum => {
+  // Query хранит строку, поэтому сравниваем только с допустимыми значениями.
+  const sortReadiness = getQueryString(props.sortReadiness);
+
+  // Восстанавливаем активный фильтр готовности, если он был сохранен.
+  if (sortReadiness === SortReadinesEnum.yes) return SortReadinesEnum.yes;
+  if (sortReadiness === SortReadinesEnum.no) return SortReadinesEnum.no;
+
+  // Пустое и некорректное значение не ограничивает выборку.
+  return SortReadinesEnum.any;
+};
+
+/**
+ * Возвращает дату из query для компонента выбора периода.
+ * @param value Значение query-параметра даты.
+ * @returns Дата или null для пустого и некорректного значения.
+ */
+const getInitialRangeDate = (
+  value: CreateProductionTaskQueryValue | undefined
+): Date | null => {
+  // Берем нормализованную строку, так как vue-router может отдать массив.
+  const dateString = getQueryString(value);
+
+  // Пустой query означает отсутствие границы периода.
+  if (!dateString) return null;
+
+  // Компонент календаря ожидает Date/null в локальном состоянии.
+  const date = new Date(dateString);
+
+  // Некорректная дата не должна ломать начальную загрузку страницы.
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 const state = reactive<IProdTaskState>({
   filterObject: {
-    range: { start: null, end: null },
-    typeOperationIds: [],
-    searchStr: '',
-    byParents: {
-      productIds: [],
-      cbedIds: [],
-      detalIds: []
+    range: {
+      start: getInitialRangeDate(props.rangeStart),
+      end: getInitialRangeDate(props.rangeEnd)
     },
+    typeOperationIds: initialTypeOperationIds,
+    searchStr: initialSearchString,
+    byParents: props.parentIds
+      ? getInitialByParents(getQueryString(props.parentIds))
+      : {
+          productIds: [],
+          cbedIds: [],
+          detalIds: []
+        },
     byOrder: {
-      customer: OrderTypeEnum.buyer,
-      orderId: []
+      customer: getInitialOrderType(),
+      orderId: initialOrdersIds
     },
-    childrenByProductionTaskIds: [],
+    childrenByProductionTaskIds: initialProductionTaskIds,
     excludeIds: [],
     onlyDeficit: false,
     page: 1,
     workingType: props.type,
-    sortReadiness: SortReadinesEnum.any,
-    shouldReadinessToComplectation: false
+    sort: getDefaultProductionTaskPlanSort(props.type),
+    sortReadiness: getInitialSortReadiness(),
+    shouldReadinessToComplectation: getQueryBoolean(
+      props.shouldReadinessToComplectation
+    )
   },
   readinessOptions: [
     {
@@ -143,7 +237,7 @@ const state = reactive<IProdTaskState>({
   operations: []
 });
 
-const dateTooltip = computed(() => {
+const dateTooltip = computed((): string => {
   return 'Дата плановой отгрузки';
 });
 
@@ -165,9 +259,14 @@ watch(
   }
 );
 
+/**
+ * Загружает доступные типы операций для фильтра.
+ */
 const fetchOperations = async (): Promise<void> => {
+  // Типы операций нужны только для отображения списка значений фильтра.
   const operationResult = await operationStore.getAllTypeOperations(true);
 
+  // YBaseFilter ожидает пары key/value.
   state.operations = operationResult.map(operation => ({
     key: operation.id,
     value: operation.name
@@ -179,44 +278,80 @@ const fetchOperations = async (): Promise<void> => {
  * @param value
  */
 const unmountChangeReadniess = (value: SortReadinesEnum[]): void => {
+  // Пустой выбор возвращает фильтр в состояние "любой".
   state.filterObject.sortReadiness = value[0] || SortReadinesEnum.any;
   emit('unmount', state.filterObject);
 };
 
-const unmountWorkingOperation = () => {
+/**
+ * Сообщает родителю об изменении выбранных типов операций.
+ */
+const unmountWorkingOperation = (): void => {
+  // Родитель перезагружает таблицу через общий обработчик фильтров.
   emit('unmount', state.filterObject);
 };
 
+/**
+ * Обновляет фильтр по дочерним производственным заданиям.
+ * @param ids Идентификаторы выбранных ПЗ.
+ */
 const selectProductionTask = (ids: number[]): void => {
+  // Пустой вызов от компонента выбора игнорируется.
   if (!ids) return;
+
+  // Сохраняем только ids, так как серверный фильтр не требует полных моделей.
   state.filterObject.childrenByProductionTaskIds = ids;
   return emit('unmount', state.filterObject);
 };
 
+/**
+ * Обновляет фильтр периода плановой отгрузки.
+ * @param range Выбранный диапазон дат.
+ */
 const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
+  // Календарь возвращает готовый объект диапазона для серверного DTO.
   state.filterObject.range = range;
   emit('unmount', state.filterObject);
 };
 
+/**
+ * Обновляет фильтр по заказам.
+ * @param ids Идентификаторы выбранных заказов.
+ */
 const unmountSelectOrderFilter = (ids: number[]): void => {
+  // Пустой список очищает фильтр по заказам.
   state.filterObject.byOrder.orderId = ids.length ? ids : [];
+
+  // Тип покупателя остается дефолтом, если компонент не прислал тип.
   if (!state.filterObject.byOrder.customer) {
     state.filterObject.byOrder.customer = OrderTypeEnum.buyer;
   }
+
   emit('unmount', state.filterObject);
 };
 
+/**
+ * Передает родителю состояние раскрытия фильтра заказов.
+ * @param open Открыт ли фильтр заказов.
+ */
 const unmountOpenOrderFilter = (open: boolean): void => {
+  // Родитель меняет отступ таблицы, когда панель заказов раскрыта.
   emit('unmount-open-order-filter', open);
 };
 
+/**
+ * Обновляет фильтр по родительским изделиям, сборкам и деталям.
+ * @param data Выбранные родительские сущности.
+ */
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
+  // Перед заполнением полностью очищаем предыдущие группы ids.
   state.filterObject.byParents = {
     productIds: [],
     cbedIds: [],
     detalIds: []
   };
 
+  // Серверный DTO ожидает отдельные массивы ids по типам сущностей.
   data.forEach(item => {
     if (item.type === EntityTypes.product) {
       state.filterObject.byParents.productIds.push(item.id);
@@ -230,7 +365,12 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
   emit('unmount', state.filterObject);
 };
 
+/**
+ * Меняет тип заказов и очищает выбранные ids несовместимого типа.
+ * @param filter Новый тип заказов.
+ */
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  // При смене типа старые ids относятся к другой сущности и должны быть сброшены.
   state.filterObject.byOrder.customer = filter;
   state.filterObject.byOrder.orderId = [];
   emit('unmount', state.filterObject);

@@ -889,7 +889,7 @@
                         class="table-yui-kit__td modal-complect-table__td center"
                         :data-testid="`${props.dataTestid}-Tbody-Count${material.id}`"
                       >
-                        {{ material.count_to_obj }}
+                        {{ material.needs }}
                       </YTableTd>
                     </YTableRow>
                   </template>
@@ -1141,7 +1141,7 @@
                         class="table-yui-kit__td modal-complect-table__td"
                         :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-Count${material.id}`"
                       >
-                        {{ material.count_to_obj }}
+                        {{ material.needs }}
                       </YTableTd>
                     </YTableRow>
                   </template>

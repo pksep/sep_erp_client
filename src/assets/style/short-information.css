@@ -1,6 +1,9 @@
 .short-information {
   display: grid;
   gap: 20px;
+
+  --specification-background: transparent;
+  --specification-padding: 0;
 }
 
 .short-information__modal {
@@ -13,6 +16,10 @@
   margin: 0;
   margin-bottom: 5px;
   font-weight: bold;
+}
+
+.short-information__value {
+  background-color: var(--table-surface);
 }
 
 .short-information__information {
@@ -72,6 +79,7 @@
   display: grid;
   grid-template-columns: 0.5fr 0.5fr;
   align-items: center;
+  background-color: var(--table-surface);
 
   &:first-child .short-information__characteristic-title {
     border-top-left-radius: 15px;

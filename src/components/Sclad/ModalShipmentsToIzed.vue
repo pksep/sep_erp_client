@@ -1905,7 +1905,7 @@
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
                   >
-                    {{ 0 }}
+                    {{ task.countCreated }}
                   </YTableTd>
                 </YTableRow>
               </template>

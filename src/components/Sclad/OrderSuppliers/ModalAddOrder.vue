@@ -2,6 +2,11 @@
   <BaseModal
     v-bind="props"
     class="modal-create-order-supliers"
+    :class="[
+      {
+        'modal-create-order-supliers_hide': !state.isShowCard
+      }
+    ]"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     data-tour-id="ModalAddOrder-Main"
@@ -263,5 +268,10 @@ const { startThisTour } = useTour('modal-add-order-tour', modalAddOrderTour);
   height: 140px;
 
   flex: 1 1 45%;
+}
+
+dialog.modal-create-order-supliers_hide.modal-yui-kit {
+  border: 1px solid transparent;
+  background-color: transparent;
 }
 </style>

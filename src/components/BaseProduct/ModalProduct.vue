@@ -604,7 +604,12 @@ watchEffect(() => {
   });
 });
 
+/** Загружает карточку и техпроцесс только для открытого изделия. */
 const updateProductForModal = async (): Promise<void> => {
+  // Фиксируем id на весь цикл загрузки, чтобы закрытие окна не подменило его на null.
+  const productId = props.id;
+  if (!productId || !props.open) return;
+
   // Сохраняем текущую сущность для восстановления после ошибки обновления.
   const previousProduct = state.selectedProduct;
   // Сбрасываем ошибку перед повторной загрузкой.
@@ -614,19 +619,24 @@ const updateProductForModal = async (): Promise<void> => {
   try {
     // Выполняем основной запрос модального окна.
     const product = await productStore.getAllProductById({
-      id: props.id,
+      id: productId,
       modelsInclude: [ModuleInclude.document]
     });
+    // После закрытия или смены изделия больше не загружаем связанные данные.
+    if (!props.open || props.id !== productId) return;
+
     if (!product) {
       state.isFetchError = true;
       return;
     }
+
     state.selectedProduct = product;
 
     // Дополняем основную сущность технологическим процессом.
-    const { techProcesses } = await productStore.getOneProductTechProcess(
-      props.id
-    );
+    const { techProcesses } =
+      await productStore.getOneProductTechProcess(productId);
+    if (!props.open || props.id !== productId) return;
+
     if (techProcesses) {
       state.selectedProduct.techProcesses = techProcesses;
     }
