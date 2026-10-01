@@ -93,6 +93,15 @@ export interface IFilterByCompanyProps extends IFilterProps {
   initialCompanyIds?: number[];
 }
 
+export interface IFilterByAttachmentProps extends IFilterProps {
+  initialAttachmentIds?: {
+    equipmentIds?: number[];
+    instrumentIds?: number[];
+    inventaryIds?: number[];
+    materialIds?: number[];
+  };
+}
+
 export interface IModalAttachmentCompanyEntityProps
   extends IDataTestidProp,
     IYModal {

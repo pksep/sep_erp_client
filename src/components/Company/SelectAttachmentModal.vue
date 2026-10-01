@@ -240,6 +240,7 @@ watch(
   position: sticky;
   bottom: 30px;
   height: 80px;
+  z-index: 100;
 }
 
 .select-attachment-modal__table {
