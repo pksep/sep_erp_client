@@ -2301,6 +2301,8 @@ const newState = reactive<{
   demandItems: []
 });
 
+const shipmentDeficitByOrderId = new Map<number, number>();
+
 // const countShipment = computed(() => {
 //   return newState.shipmentItems.reduce(
 //     (acc, item) => acc + item.countOnOrder,
@@ -3593,19 +3595,23 @@ const startTour = () => {
   onboardingStore.runTour('modal-shipments-to-ized');
 };
 
+/** Преобразует заказ покупателя в строку с общим дефицитом текущей сущности. */
 const getShipmentParentItem = (
   item: any,
   isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[],
   parentLoadedId?: string | number
 ): ITableShipmentOrderParentItem => {
+  // Для текущей сущности показываем дефицит с учетом всех ее заказов.
+  const globalDeficit = shipmentDeficitByOrderId.get(item.id);
+
   return {
     id: item.id,
     loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}`,
     calculatedCreateTime: item.calculatedCreateTime,
     countOnOrder: item.countPerShipment,
     dateOrderd: item.shipmentOrderDate,
-    deficitOnOrder: item.deficitForOrder,
+    deficitOnOrder: globalDeficit ?? item.deficitForOrder,
     demand: item.needForOrder,
     designation: item.designation,
     image: item.avatar,
@@ -3859,6 +3865,27 @@ const loadParentOrderItems = async (
     if (table !== 'demand' && !state.isRelativesStairsLoaded) {
       // Дерево родителей запрашивается только при первом открытии одной из таблиц заказов.
       await getRelativesStairs();
+    }
+
+    if (table === 'shipments') {
+      shipmentDeficitByOrderId.clear();
+
+      if (
+        props.type !== IzdType.product &&
+        newState.neo4jItems.shipments.length
+      ) {
+        // Один общий расчет сохраняет расход остатков между заказами разных родителей.
+        const shipments = await fetchGetShipmentItemsByEntity({
+          entityType: props.type as IzdType,
+          entityId: props.id,
+          childId: props.id,
+          childType: props.type as IzdType
+        });
+
+        for (const shipment of shipments) {
+          shipmentDeficitByOrderId.set(shipment.id, shipment.deficitForOrder);
+        }
+      }
     }
 
     if (table === 'demand') {
@@ -4799,6 +4826,7 @@ const reset = (): void => {
 
   // Очищаем родительские заказы покупателя.
   newState.shipmentItems = [];
+  shipmentDeficitByOrderId.clear();
 
   // Очищаем родительские заказы склада.
   newState.stockOrderParentItems = [];
