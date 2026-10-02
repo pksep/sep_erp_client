@@ -3,7 +3,6 @@ import { IListType } from '@/layouts/interfaces/interfaces';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { ModelCbed, ModelTechProcess } from '@pksep/zod-shared';
-import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 
 export interface IListCbedType extends IListType {}
 
@@ -33,15 +32,6 @@ export interface ITableCbedProps extends IDataTestidProp {
   enableDiscontinuedView?: boolean;
   refetchData?: boolean;
   searchString?: string;
-}
-
-export interface ITableCbedNewEmits
-  extends IBasePaginationTableNewEmits<ModelCbed> {
-  (e: 'unmount-select-id', id: number): void;
-}
-
-export interface ITableCbedNewRef {
-  getCbedById(id: number): ModelCbed | undefined;
 }
 
 export interface IEditModals extends IDataTestidProp {}

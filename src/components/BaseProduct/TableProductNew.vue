@@ -137,10 +137,8 @@ import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import type { ModelProduct } from '@pksep/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
-import type {
-  ITableProductNewEmits,
-  ITableProductNewProps
-} from '@/components/BaseProduct/interfaces/interfaces';
+import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
+import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -156,7 +154,7 @@ const canView = computed(() =>
 
 const props = withDefaults(defineProps<ITableProductNewProps>(), {});
 
-const emits = defineEmits<ITableProductNewEmits>();
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelProduct>>();
 
 const SKELETON_ROWS_COUNT = 25;
 const TABLE_PRODUCT_COLUMNS_COUNT = 3;
@@ -267,25 +265,10 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   }
 };
 
-/** Передаёт выбранное изделие прежним потребителям и его id странице базы. */
 const umountSetElements = (product: ModelProduct): void => {
-  // Сохраняем прежнее выделение строки и событие с моделью.
   entity.id = product.id;
   emits('unmount-set', product);
-
-  // Страница базы использует только id уже загруженной строки.
-  if (product.id !== null && product.id !== undefined) {
-    emits('unmount-select-id', product.id);
-  }
 };
-
-/** Возвращает уже загруженное изделие по id. */
-const getProductById = (id: number): ModelProduct | undefined => {
-  // Ищем в той же коллекции, которая отображается таблицей.
-  return state.allProduct.find(product => product.id === id);
-};
-
-defineExpose({ getProductById });
 
 const unmountDbClick = (product: ModelProduct): void =>
   emits('unmount-dbl-set', product);

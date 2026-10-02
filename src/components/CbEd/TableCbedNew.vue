@@ -121,12 +121,10 @@ import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import { computed, reactive, onMounted, ref, watch } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import { useCbedStore } from '@/stores/cbed';
-import {
-  ITableCbedNewEmits,
-  ITableCbedProps
-} from '@/components/CbEd/interfaces/interfaces';
+import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import { ModelCbed } from '@pksep/zod-shared';
+import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -144,7 +142,7 @@ const props = withDefaults(defineProps<ITableCbedProps>(), {
   refetchData: true
 });
 
-const emits = defineEmits<ITableCbedNewEmits>();
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelCbed>>();
 
 const SKELETON_ROWS_COUNT = 25;
 const TABLE_CBED_COLUMNS_COUNT = 2;
@@ -255,23 +253,10 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   }
 };
 
-/** Передаёт выбранную сборку прежним потребителям и её id странице базы. */
 const umountSetElements = (cb: ModelCbed): void => {
-  // Сохраняем прежнее выделение строки и событие с моделью.
   entity.id = cb.id;
   emits('unmount-set', cb);
-
-  // Страница базы использует только id уже загруженной строки.
-  emits('unmount-select-id', cb.id);
 };
-
-/** Возвращает уже загруженную сборку по id. */
-const getCbedById = (id: number): ModelCbed | undefined => {
-  // Ищем в той же коллекции, которая отображается таблицей.
-  return state.allCbed.find(cbed => cbed.id === id);
-};
-
-defineExpose({ getCbedById });
 
 const unmountDbClick = (cb: ModelCbed): void => {
   emits('unmount-dbl-set', cb);
