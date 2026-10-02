@@ -24,7 +24,7 @@
 
           <YDropdown
             ref="dropdownRef"
-            class="exception-modal__dropdown minor"
+            class="exception-modal__dropdown"
             data-tour-id="ModalException-FieldDropdown"
             :default-option="selectedExceptionTypeLabel"
             :disabled="isExceptionTypeDropdownDisabled"
@@ -507,5 +507,10 @@ onMounted(() => {
   display: flex;
   justify-content: center;
   gap: 20px;
+}
+
+.exception-modal__dropdown {
+  --background: var(--surface-input-secondary);
+  --border-table: transparent;
 }
 </style>
