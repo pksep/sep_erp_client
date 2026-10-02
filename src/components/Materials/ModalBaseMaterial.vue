@@ -14,6 +14,8 @@
     @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
+    data-tour-id="ModalBaseMaterial-Main"
+    @unmount-support="startThisTour"
   >
     <MaterialTableList
       data-testid="ModalBaseMaterial-TableList"
@@ -26,6 +28,8 @@
   </BaseModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseMaterialTour } from './modal-base-material.tour';
 /**
  * [TemplateDiscovery]:
  * Создать изделие
@@ -162,6 +166,11 @@ onMounted(async () => {
   state.idsToIgnore = [...selectedIds].filter(id => id);
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-base-material-tour',
+  modalBaseMaterialTour
+);
 </script>
 
 <style scoped>

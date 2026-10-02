@@ -9,6 +9,8 @@
     :loader="state.loader"
     @unmount-action="unmountSave"
     @unmount-close="unmountClose"
+    data-tour-id="ModalWorkersForIzd-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Редактирование заказа</template>
 
@@ -135,6 +137,7 @@
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
           :disabled="!isCanArchive"
           @click="unmountOpenDialog"
+          data-tour-id="ModalWorkersForIzd-Button-Arhiv-1"
         >
           <template #left-icon>
             <YIcon
@@ -165,6 +168,8 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalWorkersForIzdTour } from './modal-workers-for-izd.tour';
 /**
  * [TemplateDiscovery]:
  * Сборка Склад => Сборки
@@ -343,6 +348,11 @@ watch(
       state.designation = '';
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-workers-for-izd-tour',
+  modalWorkersForIzdTour
 );
 </script>
 

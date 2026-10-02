@@ -17,6 +17,7 @@
         placeholder="Поиск"
         :data-testid="`${props.dataTestid}-Search`"
         :show-history="false"
+        data-tour-id="TaskBoardFilters-Filter-Poisk-1"
       />
     </div>
     <div
@@ -30,6 +31,7 @@
         type="ghost"
         :data-testid="`${props.dataTestid}-Settings`"
         @click="emit('open-project-settings')"
+        data-tour-id="TaskBoardFilters-Button-OtkrytNastroikiProekta-1"
       >
         <YIcon height="24" name="settings" width="24" />
       </YButton>
@@ -56,6 +58,7 @@
               :aria-controls="addFilterOptionsId"
               :aria-expanded="state.isAddFilterOpened"
               @click="closeOpenList"
+              data-tour-id="TaskBoardFilters-Button-DobavitFiltr-2"
             >
               <YIcon height="16" name="plus" width="16" />
               <span>Добавить фильтр</span>
@@ -73,6 +76,7 @@
                 class="task-board-filters__add-option"
                 type="button"
                 @click.stop="addFilter(filter.key)"
+                data-tour-id="TaskBoardFilters-Button-Deistvie3-3"
               >
                 {{ filter.label }}
               </button>
@@ -95,6 +99,7 @@
           :data-testid="`${props.dataTestid}-Project`"
           :options="props.projectOptions"
           @change="handleProjectChange"
+          data-tour-id="TaskBoardFilters-Filter-Proekt-2"
         />
 
         <template
@@ -114,12 +119,14 @@
               :data-testid="`${props.dataTestid}-Assignee`"
               :is-posible-to-clear="false"
               :options="props.users"
+              data-tour-id="TaskBoardFilters-Filter-Ispolniteli-3"
             />
             <button
               aria-label="Убрать фильтр «Исполнители»"
               class="task-board-filters__remove-filter"
               type="button"
               @click="removeFilter('assignee')"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrIspolniteli-4"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -136,12 +143,14 @@
               title="Приоритет:"
               :data-testid="`${props.dataTestid}-Priority`"
               :options="priorityOptions"
+              data-tour-id="TaskBoardFilters-Filter-Prioritet-4"
             />
             <button
               aria-label="Убрать фильтр «Приоритет»"
               class="task-board-filters__remove-filter"
               type="button"
               @click="removeFilter('priority')"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPrioritet-5"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -159,12 +168,14 @@
               is-search
               :data-testid="`${props.dataTestid}-Tag`"
               :options="tagOptions"
+              data-tour-id="TaskBoardFilters-Filter-Teg-5"
             />
             <button
               aria-label="Убрать фильтр «Тег»"
               class="task-board-filters__remove-filter"
               type="button"
               @click="removeFilter('tag')"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrTeg-6"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -178,12 +189,14 @@
               title="Подзадачи:"
               :data-testid="`${props.dataTestid}-Subtasks`"
               :options="subtaskVisibilityOptions"
+              data-tour-id="TaskBoardFilters-Filter-Podzadachi-6"
             />
             <button
               aria-label="Убрать фильтр «Подзадачи»"
               class="task-board-filters__remove-filter"
               type="button"
               @click="removeFilter('subtasks')"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPodzadachi-7"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>

@@ -12,6 +12,7 @@
         type="outline"
         :disabled="props.isDemonstration"
         @click="openModalComplect"
+        data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"
       >
         Полная спецификация
       </YButton>
@@ -21,6 +22,7 @@
         data-testid="Specification-Buttons-addingSpecification"
         size="small"
         @click="handleClickAddButton"
+        data-tour-id="Specification-Button-Dobavit-2"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить
@@ -545,9 +547,9 @@ onMounted(async () => {
   display: grid;
   place-content: start;
   border-radius: 5px;
-  background: var(--surface-overlay);
+  background: var(--specification-background, var(--surface-overlay));
   justify-content: var(--justify, start);
-  padding: var(--padding, 0 15px);
+  padding: var(--specification-padding, 15px);
   gap: 15px;
   transition: all 0.2s ease;
 }

@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
+    data-tour-id="ModalListBuyer-Main"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-buyers-content"
@@ -18,6 +20,7 @@
         :data-testid="`${props.dataTestid}-FilterType`"
         :selected-values="state.params.filterByTypes"
         @change="unmountFilterTypes"
+        data-tour-id="ModalListBuyer-Filter-PoTipu-1"
       />
 
       <FilterByFeatures
@@ -27,6 +30,7 @@
         is-visible-inbound-supplier
         :data-testid="`${props.dataTestid}-FilterByFeatures`"
         @unmount="unmountFilterParams"
+        data-tour-id="ModalListBuyer-Filter-PoOsobennostyam-2"
       />
 
       <BuyersTable
@@ -53,6 +57,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalListBuyer-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -60,6 +65,7 @@
             :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
             :disabled="!state.selectedBuyer"
             @click="selectBuyer"
+            data-tour-id="ModalListBuyer-Button-Dobavit-2"
           >
             Добавить
           </YButton>
@@ -69,6 +75,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListBuyerTour } from './modal-list-buyer.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -171,6 +179,8 @@ onMounted(async () => {
   state.selectedBuyer = props.defaultBuyer;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour('modal-list-buyer-tour', modalListBuyerTour);
 </script>
 
 <style scoped>

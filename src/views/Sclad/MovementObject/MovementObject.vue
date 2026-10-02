@@ -3,6 +3,8 @@
     id="movement-object"
     class="movement-object"
     data-testid="MovementObject"
+    data-tour-id="MovementObject-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $tt('views.movement.title') }}
@@ -16,6 +18,7 @@
             multiple
             :initial-ids="initialParentIds"
             @unmount-select="unmountParentFilter"
+            data-tour-id="MovementObject-Filter-Filtr1-1"
           />
 
           <YCalendar
@@ -47,6 +50,7 @@
                       'excel-export-column-selected':
                         selectedExcelColumns.has('number')
                     }"
+                    data-tour-id="MovementObject-Column-Element-1"
                   >
                     №
                   </YTableTh>
@@ -59,6 +63,7 @@
                         selectedExcelColumns.has('date')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Date`"
+                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
                   >
                     Дата и время создания
                   </YTableTh>
@@ -71,6 +76,7 @@
                         selectedExcelColumns.has('name')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Name`"
+                    data-tour-id="MovementObject-Column-Naimenovanie-3"
                   >
                     Наименование
                   </YTableTh>
@@ -83,6 +89,7 @@
                         selectedExcelColumns.has('user')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Responseble`"
+                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
                   >
                     Ответственный
                   </YTableTh>
@@ -95,6 +102,7 @@
                         selectedExcelColumns.has('type')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Type`"
+                    data-tour-id="MovementObject-Column-Tip-5"
                   >
                     Тип
                   </YTableTh>
@@ -107,6 +115,7 @@
                         selectedExcelColumns.has('before')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
                   >
                     Начальный остаток
                   </YTableTh>
@@ -119,6 +128,7 @@
                         selectedExcelColumns.has('movement')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Income`"
+                    data-tour-id="MovementObject-Column-PrihodRashod-7"
                   >
                     Приход / Расход
                   </YTableTh>
@@ -131,6 +141,7 @@
                         selectedExcelColumns.has('remainder')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
                   >
                     Конечный остаток
                   </YTableTh>
@@ -143,6 +154,7 @@
                         selectedExcelColumns.has('base')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Base`"
+                    data-tour-id="MovementObject-Column-Osnovanie-9"
                   >
                     Основание
                   </YTableTh>
@@ -382,6 +394,7 @@
               data-testid="MovementObject-ExcelExport"
               side-panel-target=".movement-object__section"
               type="primary"
+              data-tour-id="MovementObject-Button-Pechat-1"
               side-panel
               :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :create-request="createExcelExportRequest"
@@ -438,6 +451,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { movementObjectTour } from './movement-object.tour';
 import { showMessage } from '@/utils';
 import {
   ref,
@@ -798,6 +813,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearHistory();
 });
+const { startThisTour } = useTour('movement-object-tour', movementObjectTour);
 </script>
 
 <style scoped>

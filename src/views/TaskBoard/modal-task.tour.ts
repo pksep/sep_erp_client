@@ -1,0 +1,208 @@
+import type { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Задача
+ * @type Modal
+ */
+export const modalTaskTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Main"]' },
+    content: {
+      title: 'Задача',
+      description: 'Основные элементы модального окна «Задача».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Button-Deistvie1-1"]' },
+    content: {
+      title: 'Действие 1',
+      description: 'Выполняет действие «Действие 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Button-Deistvie2-2"]' },
+    content: {
+      title: 'Действие 2',
+      description: 'Выполняет действие «Действие 2».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Button-Deistvie3-3"]' },
+    content: {
+      title: 'Действие 3',
+      description: 'Выполняет действие «Действие 3».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"]'
+    },
+    content: {
+      title: 'Наименование задачи',
+      description: 'Поле «Наименование задачи».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Filter-Filtr1-1"]' },
+    content: {
+      title: 'Фильтр 1',
+      description: 'Фильтрация данных по значению «Фильтр 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Filter-NeVybran-2"]' },
+    content: {
+      title: 'Не выбран',
+      description: 'Фильтрация данных по значению «Не выбран».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Filter-Filtr3-3"]' },
+    content: {
+      title: 'Фильтр 3',
+      description: 'Фильтрация данных по значению «Фильтр 3».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalTask-Button-DobavitPodzadachu-4"]'
+    },
+    content: {
+      title: 'Добавить подзадачу',
+      description: 'Выполняет действие «Добавить подзадачу».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Filter-Filtr4-4"]' },
+    content: {
+      title: 'Фильтр 4',
+      description: 'Фильтрация данных по значению «Фильтр 4».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Button-Otmenit-5"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие без сохранения изменений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Button-Sohranit-6"]' },
+    content: {
+      title: 'Сохранить',
+      description: 'Сохранение внесённых изменений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TiptapEditor-Button-Deistvie1-1"]' },
+    content: {
+      title: 'Действие 1',
+      description: 'Выполняет действие «Действие 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TiptapEditor-Field-Pole1-1"]' },
+    content: {
+      title: 'Поле 1',
+      description: 'Поле «Поле 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskHistory-Button-Povtorit-1"]' },
+    content: {
+      title: 'Повторить',
+      description: 'Выполняет действие «Повторить».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskHistory-Button-Zagruzka-2"]' },
+    content: {
+      title: 'Загрузка…',
+      description: 'Выполняет действие «Загрузка…».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskPrioritySelect-Button-Deistvie1-1"]'
+    },
+    content: {
+      title: 'Действие 1',
+      description: 'Выполняет действие «Действие 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskTagsSelect-Button-NeVybran-1"]' },
+    content: {
+      title: '+ Не выбран',
+      description: 'Выполняет действие «+ Не выбран».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardUserFilter-Filter-Filtr1-1"]' },
+    content: {
+      title: 'Фильтр 1',
+      description: 'Фильтрация данных по значению «Фильтр 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BoardUserFilter-Button-Element-1"]' },
+    content: {
+      title: '+',
+      description: 'Выполняет действие «+».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="BoardUserFilter-Filter-PoiskPoFioLoginuIliTabelnomuNomeru-2"]'
+    },
+    content: {
+      title: 'Поиск по ФИО, логину или табельному номеру',
+      description:
+        'Фильтрация данных по значению «Поиск по ФИО, логину или табельному номеру».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="BoardUserFilter-Button-Deistvie2-2"]'
+    },
+    content: {
+      title: 'Действие 2',
+      description: 'Выполняет действие «Действие 2».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskLocationPicker-Filter-Filtr1-1"]'
+    },
+    content: {
+      title: 'Фильтр 1',
+      description: 'Фильтрация данных по значению «Фильтр 1».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskLocationPicker-Filter-Filtr2-2"]'
+    },
+    content: {
+      title: 'Фильтр 2',
+      description: 'Фильтрация данных по значению «Фильтр 2».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskLocationPicker-Filter-Filtr3-3"]'
+    },
+    content: {
+      title: 'Фильтр 3',
+      description: 'Фильтрация данных по значению «Фильтр 3».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="TaskCard-Filter-Filtr1-1"]' },
+    content: {
+      title: 'Фильтр 1',
+      description: 'Фильтрация данных по значению «Фильтр 1».'
+    }
+  }
+];

@@ -91,7 +91,7 @@
 
       <RowLabel :data-testid="`${props.dataTestid}-OrderedByProductionTask`">
         <template #title>Заказано по ПЗ:</template>
-        <template #default>{{ orderedByProductionTask }}</template>
+        <template #default>{{ orderedByProductionTask ?? '—' }}</template>
       </RowLabel>
     </div>
 
@@ -360,11 +360,11 @@ const ordered = computed(() => {
 });
 
 /**
- * Возвращает количество, заказанное по производственным заданиям.
+ * Возвращает количество по ПЗ из основного ответа производственной позиции.
  */
-const orderedByProductionTask = computed(() => {
-  // Поле уже входит в основную каталожную сущность производственной позиции.
-  return Number(props.entity?.production_ordered || 0);
+const orderedByProductionTask = computed<number | null>(() => {
+  // Отсутствующее поле старого ответа не подменяем складским количеством.
+  return productionSource.value?.orderedByProductionTask ?? null;
 });
 
 /**

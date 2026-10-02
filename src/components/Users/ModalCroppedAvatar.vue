@@ -4,6 +4,8 @@
     class="modal-cropped-avatar"
     :data-testid="`ModalCroppedAvatar-${id}`"
     @unmount-close="closeModal"
+    data-tour-id="ModalCroppedAvatar-Main"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-cropped-avatar__content"
@@ -70,6 +72,7 @@
             type="outline"
             :data-testid="`ModalCroppedAvatar-${id}-content-ButtonCancel`"
             @click="closeModal"
+            data-tour-id="ModalCroppedAvatar-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -78,6 +81,7 @@
             class="modal-cropped-avatar__button"
             :data-testid="`ModalCroppedAvatar-${id}-content-buttonSave`"
             @click="croppedImage"
+            data-tour-id="ModalCroppedAvatar-Button-Sohranit-2"
           >
             Сохранить
           </YButton>
@@ -88,6 +92,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalCroppedAvatarTour } from './modal-cropped-avatar.tour';
 import BaseCropper from '@/components/BaseCropper/BaseCropper.vue';
 import { IModalCropperdAvatar } from '@/components/Users/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
@@ -176,6 +182,11 @@ onUnmounted(() => {
 onMounted(() => {
   state.openModal = props.open;
 });
+
+const { startThisTour } = useTour(
+  'modal-cropped-avatar-tour',
+  modalCroppedAvatarTour
+);
 </script>
 
 <style scoped>

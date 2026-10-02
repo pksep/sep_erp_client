@@ -6,6 +6,8 @@
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadMaterial"
+    data-tour-id="ModalMaterialInformation-Main"
+    @unmount-support="startThisTour"
   >
     <section class="short-information">
       <h3 class="short-information__headings">
@@ -106,7 +108,11 @@
         Медиа файлы
       </h4>
       <div v-if="state.getOneMaterial" class="short-information__btns">
-        <YButton type="outline" @click="handleClickFullInformation">
+        <YButton
+          type="outline"
+          @click="handleClickFullInformation"
+          data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"
+        >
           Полная информация
         </YButton>
       </div>
@@ -138,6 +144,7 @@
           placeholder="Отсутствует"
           title="Описание"
           readonly
+          data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"
         />
       </div>
       <Accessory
@@ -151,6 +158,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
         @click="state.historyShow = true"
+        data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"
         >История изменений</YButton
       >
     </section>
@@ -166,6 +174,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalMaterialInformationTour } from './modal-material-information.tour';
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -304,6 +314,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-material-information-tour',
+  modalMaterialInformationTour
 );
 </script>
 

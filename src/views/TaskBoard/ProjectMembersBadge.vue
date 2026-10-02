@@ -6,6 +6,7 @@
       :aria-label="`Показать участников проекта: ${props.count}`"
       :data-testid="props.dataTestid"
       @click.stop
+      data-tour-id="ProjectMembersBadge-Button-Uchastnikov-1"
     >
       {{ props.count }} участников
     </button>

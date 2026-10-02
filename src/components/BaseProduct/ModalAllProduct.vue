@@ -5,6 +5,8 @@
     :data-testid="props.dataTestid"
     :loader="state.loader"
     @close="closeModal"
+    data-tour-id="ModalAllProduct-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Выбрать изделие</template>
 
@@ -28,6 +30,7 @@
           data-testid="ModalAllProducts-Button-Cancel"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalAllProduct-Button-Otmenit-1"
         >
           Отменить
         </YButton>
@@ -35,6 +38,7 @@
           data-testid="ModalAllProducts-Button-Select"
           :disabled="state.status !== 'active'"
           @click="responseProduct"
+          data-tour-id="ModalAllProduct-Button-Vybrat-2"
         >
           Выбрать
         </YButton>
@@ -50,6 +54,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAllProductTour } from './modal-all-product.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0 Прикрепить к заказу
@@ -124,6 +130,11 @@ const responseProduct = (): void => {
   closeModal();
   emits('unmount', state.selecteProduct);
 };
+
+const { startThisTour } = useTour(
+  'modal-all-product-tour',
+  modalAllProductTour
+);
 </script>
 
 <style scoped>

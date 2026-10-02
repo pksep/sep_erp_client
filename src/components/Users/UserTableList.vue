@@ -21,6 +21,7 @@
         <YTableTh
           class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
           data-testid="UserTableList-Thead-Checkbox"
+          data-tour-id="UserTableList-Column-Stolbec1-1"
         >
           <div class="user-table-list__wrapper">
             <YCheckbox
@@ -36,6 +37,7 @@
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_number"
           data-testid="UserTableList-Thead-TabelNumber"
+          data-tour-id="UserTableList-Column-TabelnyiNomer-2"
         >
           Табельный номер
         </YTableTh>
@@ -43,6 +45,7 @@
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_job-title"
           data-testid="UserTableList-Thead-JobTitle"
+          data-tour-id="UserTableList-Column-Dolzhnost-3"
         >
           Должность
         </YTableTh>
@@ -50,6 +53,7 @@
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_job-full-name"
           data-testid="UserTableList-Thead-FullName"
+          data-tour-id="UserTableList-Column-Fio-4"
         >
           ФИО
         </YTableTh>
@@ -64,6 +68,7 @@
         show-history
         @choosed="handleSearch"
         @enter="handleSearch"
+        data-tour-id="UserTableList-Filter-PoiskPoInicialamITabelyu-1"
       />
     </template>
     <template #body>
@@ -120,6 +125,7 @@
     size="small"
     :disabled="!state.checkUserList.size"
     @click="returnUsers"
+    data-tour-id="UserTableList-Button-Dobavit-1"
   >
     <YIcon
       data-testid="ModalListUser-AddButton-Icon"

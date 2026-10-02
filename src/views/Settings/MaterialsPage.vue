@@ -1,5 +1,10 @@
 ﻿<template>
-  <BasePage class="materials-page" data-testid="MaterialsPage">
+  <BasePage
+    class="materials-page"
+    data-testid="MaterialsPage"
+    data-tour-id="MaterialsPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ state.titlePage }}
     </template>
@@ -70,6 +75,7 @@
             data-testid="MaterialsPage-Content-Buttons-Button-1"
             size="small"
             @click="createMat(MaterialTypeEnity.TYPE)"
+            data-tour-id="MaterialsPage-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -96,6 +102,7 @@
               size="small"
               :disabled="isTypeMaterialId"
               @click="createMat(MaterialTypeEnity.SUBTYPE)"
+              data-tour-id="MaterialsPage-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -117,6 +124,7 @@
             size="small"
             :disabled="isEditDisabled"
             @click="editMat()"
+            data-tour-id="MaterialsPage-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -137,6 +145,7 @@
             size="small"
             :disabled="isEditDisabled"
             @click="showConfirmRemove"
+            data-tour-id="MaterialsPage-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon
@@ -206,6 +215,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { materialsPageTour } from './materials-page.tour';
 import { isEqual, random } from 'lodash';
 import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -989,6 +1000,8 @@ onMounted(async () => {
     throw error;
   }
 });
+
+const { startThisTour } = useTour('materials-page-tour', materialsPageTour);
 </script>
 
 <style scoped>

@@ -7,6 +7,8 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateCbedForModal"
+    data-tour-id="ModalCbed-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о Cборочной единице </template>
 
@@ -114,6 +116,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-FullInfoButton`"
             @click="openInNewTabHandle"
+            data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"
           >
             Полная информация
           </YButton>
@@ -123,6 +126,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-TechProcessButton`"
             @click="showTechProcess"
+            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"
           >
             Технологический процесс ({{ countOperation }})
           </YButton>
@@ -132,6 +136,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-AddTechProcessButton`"
             @click="createTechProcess"
+            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"
           >
             Технологический процесс
           </YButton>
@@ -141,6 +146,7 @@
             type="outline"
             disabled
             @click="openDrafts"
+            data-tour-id="ModalCbed-Button-Deistvie4-4"
           >
             <YIcon name="external-link" />
           </YButton>
@@ -222,13 +228,13 @@
                 {{ har?.name }}
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 {{ har.ez }}
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{ har?.znach }}
               </span>
@@ -244,13 +250,13 @@
                 Общее время на металлообработку
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
                   calculateProducitonTime(
@@ -270,13 +276,13 @@
                 Общее время на сборку
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >
                 {{
@@ -297,13 +303,13 @@
                 Общая трудоемкость
               </span>
               <span
-                class="short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
               >
                 ч
               </span>
               <span
-                class="short-information__characteristic-items short-information__characteristic-title .short-information__value"
+                class="short-information__characteristic-items short-information__characteristic-title short-information__value"
                 :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
                 >{{
                   Number(
@@ -370,6 +376,7 @@
             title="Описание"
             readonly
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
+            data-tour-id="ModalCbed-Field-Otsutstvuet-1"
           />
         </div>
         <Accessory
@@ -384,6 +391,7 @@
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-CostButton`"
+            data-tour-id="ModalCbed-Button-Sebestoimost-5"
           >
             Себестоимость
           </YButton>
@@ -394,6 +402,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="state.historyShow = true"
+            data-tour-id="ModalCbed-Button-IstoriyaIzmenenii-6"
           >
             История изменений
           </YButton>
@@ -404,6 +413,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="handleClickOnComplectation"
+            data-tour-id="ModalCbed-Button-Komplektaciya-7"
           >
             Комплектация
           </YButton>
@@ -444,6 +454,7 @@
           class="short-information__button"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalCbed-Button-Zakryt-8"
         >
           Закрыть
         </YButton>
@@ -452,6 +463,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalCbedTour } from './modal-cbed.tour';
 /**
  * [TemplateDiscovery]:
  * /product/edit/false/17 Обновление Изделия
@@ -674,6 +687,8 @@ const updateCbedForModal = async (): Promise<void> => {
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
+
+const { startThisTour } = useTour('modal-cbed-tour', modalCbedTour);
 </script>
 
 <style scoped>
@@ -710,7 +725,7 @@ const changeSlide = (id: number): void => {
   border-bottom: 0.5px solid var(--border-table);
 }
 
-.short-information__value {
+short-information__value {
   width: 100%;
   height: 100%;
   display: flex;

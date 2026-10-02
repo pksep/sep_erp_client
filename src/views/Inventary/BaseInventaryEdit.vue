@@ -4,14 +4,18 @@
     :is="ActionEntityTypes.inventary"
     v-else
     v-model="state.entity"
+    data-tour-id="BaseInventaryEdit-Main"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} техники и инвентаря`"
     @save="saveInventary"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseInventaryEditTour } from './base-inventary-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -108,4 +112,9 @@ onMounted(async () => {
 onBeforeRouteUpdate(async to => {
   getInventory(Number(to.params?.id));
 });
+
+const { startThisTour } = useTour(
+  'base-inventary-edit-tour',
+  baseInventaryEditTour
+);
 </script>

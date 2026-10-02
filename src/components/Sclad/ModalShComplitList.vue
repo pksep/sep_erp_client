@@ -7,6 +7,8 @@
     :loader="state.loader"
     @close="closeModal"
     @unmount-refresh="loadShipment"
+    data-tour-id="ModalShComplitList-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Список отгрузок</template>
     <div data-testid="ModalShComplitList-Hiddens">
@@ -39,6 +41,7 @@
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
+                data-tour-id="ModalShComplitList-Column-Otgruzki-1"
               >
                 № отгрузки
               </YTableTh>
@@ -47,6 +50,7 @@
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
                 rowspan="2"
+                data-tour-id="ModalShComplitList-Column-DataOtgruzki-2"
               >
                 Дата отгрузки
               </YTableTh>
@@ -55,6 +59,7 @@
                 class="modal-sh-complit-list__th"
                 colspan="2"
                 rowspan="1"
+                data-tour-id="ModalShComplitList-Column-OtgruzhennyeZakazy-3"
                 >Отгруженные заказы</YTableTh
               >
             </YHeadTableRowNew>
@@ -64,6 +69,7 @@
                 class="border-left blue-title modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
+                data-tour-id="ModalShComplitList-Column-Zakaza-4"
               >
                 № заказа
               </YTableTh>
@@ -72,6 +78,7 @@
                 class="blue-title modal-sh-complit-list__th"
                 colspan="1"
                 data-testid="ModalShComplitList-TableHeader-Shipped"
+                data-tour-id="ModalShComplitList-Column-OtgruzhenoPoZakazu-5"
               >
                 Отгружено по заказу
               </YTableTh>
@@ -134,6 +141,7 @@
           class="modal-sh-complit-list__button"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalShComplitList-Button-Zakryt-1"
         >
           Закрыть
         </YButton>
@@ -157,6 +165,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShComplitListTour } from './modal-sh-complit-list.tour';
 /**
  * [TemplateDiscovery]:
  * Склад: Задачи на отгрузку
@@ -294,6 +304,11 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-sh-complit-list-tour',
+  modalShComplitListTour
 );
 </script>
 

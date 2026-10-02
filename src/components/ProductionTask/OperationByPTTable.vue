@@ -13,6 +13,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="OperationByPTTable-Column-Pz-1"
         >
           № ПЗ
         </YTableTh>
@@ -29,6 +30,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="OperationByPTTable-Column-NaimenovanieOperacii-2"
         >
           Наименование операции
         </YTableTh>
@@ -36,6 +38,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_executer"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="OperationByPTTable-Column-Stolbec3-3"
         >
           {{ labelExecutiveType }}
         </YTableTh>
@@ -43,6 +46,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_time-per-item"
           :data-testid="`${dataTestid}-HeadRow-ThTimePerItem`"
+          data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"
         >
           Время выполнения 1 шт ч/мин
         </YTableTh>
@@ -50,6 +54,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_complited"
           :data-testid="`${dataTestid}-HeadRow-ThComplited`"
+          data-tour-id="OperationByPTTable-Column-SdelanoPoPz-5"
         >
           Сделано по ПЗ
         </YTableTh>
@@ -57,6 +62,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_calculated-start-time"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
+          data-tour-id="OperationByPTTable-Column-RaschetnoeNachaloRabot-6"
         >
           Расчетное начало работ
         </YTableTh>
@@ -64,6 +70,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_start-time"
           :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
+          data-tour-id="OperationByPTTable-Column-NachaloRabotPoOperacii-7"
         >
           Начало работ по операции
         </YTableTh>
@@ -108,6 +115,7 @@
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
           :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
+          data-tour-id="OperationByPTTable-Column-RaschetnayaDataIzgotovleniyaNaOperaciyuNaOperaciyu-8"
         >
           <YTooltip
             class="operation-by-pt-table__tooltip"
@@ -206,6 +214,7 @@
                 handleLoadOptionsEquipment(operation.typeOperationId)
               "
               @unmount-pagination="paginate(operation.typeOperationId)"
+              data-tour-id="OperationByPTTable-Filter-Vybrat-1"
             >
               <template #body="slotBodyProps">
                 <div
@@ -232,6 +241,7 @@
                         slotBodyProps.closeOpenList();
                       }
                     "
+                    data-tour-id="OperationByPTTable-Button-Deistvie1-1"
                   >
                     <YIcon
                       class="operation-by-pt-table__executer-icon"
@@ -254,6 +264,7 @@
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
+                    data-tour-id="OperationByPTTable-Button-Vybrat-2"
                   >
                     Выбрать
                   </YButton>
@@ -278,6 +289,7 @@
               @unmount-open.once="
                 handleLoadOptionsUsers(operation.typeOperationId)
               "
+              data-tour-id="OperationByPTTable-Filter-Vybrat-2"
             >
               <template #body="slotBodyProps">
                 <div
@@ -304,6 +316,7 @@
                         slotBodyProps.closeOpenList();
                       }
                     "
+                    data-tour-id="OperationByPTTable-Button-Deistvie3-3"
                   >
                     <YIcon
                       class="operation-by-pt-table__executer-icon"
@@ -326,6 +339,7 @@
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
+                    data-tour-id="OperationByPTTable-Button-Vybrat-4"
                   >
                     Выбрать
                   </YButton>

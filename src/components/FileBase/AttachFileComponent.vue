@@ -34,6 +34,7 @@
         v-permission-disabled="attachPermission"
         class="attach-file-component__dnd"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
+        data-tour-id="AttachFileComponent-DragAndDrop"
       >
         <FileLoader
           :attachment-entity-type="attachmentEntityType"
@@ -50,6 +51,7 @@
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
         @click="addFileModal"
+        data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить из базы

@@ -2,14 +2,26 @@
   <YTable class="base-table">
     <template #head>
       <YHeadTableRowNew class="base-table__head-row">
-        <YTableTh class="base-table__th base-table__cell">№</YTableTh>
-        <YTableTh class="base-table__th base-table__cell"
+        <YTableTh
+          class="base-table__th base-table__cell"
+          data-tour-id="BaseTable-Column-Element-1"
+          >№</YTableTh
+        >
+        <YTableTh
+          class="base-table__th base-table__cell"
+          data-tour-id="BaseTable-Column-DataIVremya-2"
           >Дата и время</YTableTh
         >
-        <YTableTh class="base-table__th base-table__cell"
+        <YTableTh
+          class="base-table__th base-table__cell"
+          data-tour-id="BaseTable-Column-PolnoeNazvanie-3"
           >Полное название</YTableTh
         >
-        <YTableTh class="base-table__th base-table__cell">Размер</YTableTh>
+        <YTableTh
+          class="base-table__th base-table__cell"
+          data-tour-id="BaseTable-Column-Razmer-4"
+          >Размер</YTableTh
+        >
       </YHeadTableRowNew>
     </template>
 

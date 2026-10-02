@@ -4,6 +4,8 @@
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
+    data-tour-id="ModalListProduct-Main"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-products-content"
@@ -17,6 +19,7 @@
         disable-sort-by-own
         :data-testid="`${props.dataTestid}-Filter`"
         @unmount="unmountFilterParams"
+        data-tour-id="ModalListProduct-Filter-Filtr1-1"
       />
 
       <div
@@ -42,6 +45,7 @@
                   class="table-yui-kit__th colored center"
                   width="52"
                   :data-testid="`${props.dataTestid}-HeaderCheckbox`"
+                  data-tour-id="ModalListProduct-Column-Stolbec1-1"
                 >
                   <YCheckbox
                     size="small"
@@ -53,6 +57,7 @@
                   class="table-yui-kit__th colored"
                   width="112"
                   :data-testid="`${props.dataTestid}-HeaderDesignation`"
+                  data-tour-id="ModalListProduct-Column-Oboznachenie-2"
                 >
                   Обозначение
                 </th>
@@ -60,6 +65,7 @@
                   class="table-yui-kit__th colored"
                   width="112"
                   :data-testid="`${props.dataTestid}-HeaderArticle`"
+                  data-tour-id="ModalListProduct-Column-Artikul-3"
                 >
                   Артикул
                 </th>
@@ -67,6 +73,7 @@
                   class="table-yui-kit__th colored"
                   width="398"
                   :data-testid="`${props.dataTestid}-HeaderName`"
+                  data-tour-id="ModalListProduct-Column-Naimenovanie-4"
                 >
                   Наименование
                 </th>
@@ -86,6 +93,7 @@
                     show-history
                     :data-testid="`${props.dataTestid}-Search`"
                     @enter="keySearch"
+                    data-tour-id="ModalListProduct-Filter-PoiskPoOboznacheniyuArtikuluINaimenovaniyu-2"
                   />
                 </td>
               </tr>
@@ -179,6 +187,7 @@
               type="outline"
               :data-testid="`${props.dataTestid}-CancelButton`"
               @click="closeModal"
+              data-tour-id="ModalListProduct-Button-Otmenit-1"
             >
               Отменить
             </YButton>
@@ -186,6 +195,7 @@
               :data-testid="`${props.dataTestid}-AddButton`"
               :disabled="!state.selectedProducts"
               @click="selectProduct"
+              data-tour-id="ModalListProduct-Button-Dobavit-2"
             >
               Добавить
             </YButton>
@@ -196,6 +206,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListProductTour } from './modal-list-product.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -310,6 +322,11 @@ onMounted(async () => {
   state.selectedProducts = props.defaultProduct;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-product-tour',
+  modalListProductTour
+);
 </script>
 
 <style scoped>

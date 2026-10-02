@@ -9,6 +9,8 @@
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="unmountStartProduction"
+    data-tour-id="ModalAddStockOrderSupply-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ titleLabel }} </template>
 
@@ -47,6 +49,7 @@
               :data-testid="`${props.dataTestid}-Main-Content-Block-Button`"
               :disabled="!isSelectedItems"
               @click="handleClickChoose"
+              data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"
             >
               Выбрать
             </YButton>
@@ -91,6 +94,7 @@
             class="modal-add-stock-order-supply__textarea minor"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-Main-Content-Block-Textarea3`"
+            data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"
           />
         </div>
       </div>
@@ -99,6 +103,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddStockOrderSupplyTour } from './modal-add-stock-order-supply.tour';
 import useStartProduction from '@/components/Sclad/Complect/extensions/use-start-production';
 import useStockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/extensions/use-stock-order-supply-table';
 import {
@@ -353,6 +359,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-add-stock-order-supply-tour',
+  modalAddStockOrderSupplyTour
 );
 </script>
 

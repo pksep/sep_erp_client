@@ -8,6 +8,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_article"
           :data-testid="`${dataTestid}-HeadRow-ThArticle`"
+          data-tour-id="ComingSelectedTable-Column-Oboznachenie-1"
         >
           Обозначение
         </YTableTh>
@@ -15,6 +16,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="ComingSelectedTable-Column-Naimenovanie-2"
         >
           Наименование
         </YTableTh>
@@ -22,6 +24,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_count-parish"
           :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
+          data-tour-id="ComingSelectedTable-Column-KolVoNaPrihod-3"
         >
           Кол-во на приход
         </YTableTh>
@@ -29,6 +32,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_max"
           :data-testid="`${dataTestid}-HeadRow-ThMax`"
+          data-tour-id="ComingSelectedTable-Column-MaksDostupnoePoOtmetkam-4"
         >
           Макс.доступное по отметкам
         </YTableTh>
@@ -36,6 +40,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_plane"
           :data-testid="`${dataTestid}-HeadRow-ThPlane`"
+          data-tour-id="ComingSelectedTable-Column-PlanDataPrihoda-5"
         >
           План. дата прихода
         </YTableTh>
@@ -43,6 +48,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_delete"
           :data-testid="`${dataTestid}-HeadRow-ThDelete`"
+          data-tour-id="ComingSelectedTable-Column-Stolbec6-6"
         />
       </YHeadTableRow>
     </template>

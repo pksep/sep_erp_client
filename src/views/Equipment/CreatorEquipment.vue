@@ -27,12 +27,14 @@
                 <YInput
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
+                  data-tour-id="CreatorEquipment-Field-VvediteNaimenovanie-1"
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
               </div>
 
               <YButton
+                data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
                 type="outline"
                 :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
                 :disabled="props.action !== ActionsEnum.update"
@@ -56,6 +58,7 @@
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
+                  data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"
                   size="big"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
                 />
@@ -79,6 +82,7 @@
               </h3>
 
               <YButton
+                data-tour-id="CreatorEquipment-Button-Izmenit-2"
                 size="small"
                 type="secondary"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-Header-Button`"
@@ -92,6 +96,7 @@
             <div>
               <DynamicComponentTableNew
                 class="creator-equipment__table"
+                tour-id-prefix="CreatorEquipment-Type"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewType`"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
@@ -102,6 +107,7 @@
 
               <DynamicComponentTableNew
                 class="creator-equipment__table"
+                tour-id-prefix="CreatorEquipment-Subtype"
                 :data-testid="`${dataTestid}-Layout-Left-Specification-DynamicComponentTableNewSubtype`"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
@@ -118,6 +124,7 @@
           >
             <div
               class="editor__parameters"
+              data-tour-id="CreatorEquipment-Parameters"
               :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters`"
             >
               <h3
@@ -140,6 +147,7 @@
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
+                  data-tour-id="CreatorEquipment-Filter-Otvetstvennyi-1"
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-posible-to-clear
@@ -163,6 +171,7 @@
                 <YBaseFilter
                   v-model="defaultOptionOperation"
                   class="editor__information-responsible"
+                  data-tour-id="CreatorEquipment-Filter-TipOperacii-2"
                   default-option="Не выбран"
                   title="Тип операции:"
                   is-posible-to-clear
@@ -186,6 +195,7 @@
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorEquipment-Field-SrokPostavki-3"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-DeliveryTime-Input`"
                   :min="0"
                 />
@@ -204,6 +214,7 @@
                 <YInputNumber
                   v-model="state.entity.invNymber"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorEquipment-Field-InventarnyiNomer-4"
                   :data-testid="`${dataTestid}-Layout-Left-Additional-Parameters-InvNymber-Input`"
                   :min="0"
                 />
@@ -263,6 +274,7 @@
             <YTextarea
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
+              data-tour-id="CreatorEquipment-Field-VvediteOpisaniePrimechanie-2"
               maxlength="250"
               placeholder="Введите описание / примечание"
               :data-testid="`${dataTestid}-Layout-Right-Description-Textarea`"
@@ -271,6 +283,7 @@
 
           <section
             class="editor__media"
+            data-tour-id="CreatorEquipment-Media"
             :data-testid="`${dataTestid}-Layout-Right-Media`"
           >
             <h3

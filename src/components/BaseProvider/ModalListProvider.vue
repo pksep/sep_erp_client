@@ -1,5 +1,11 @@
 <template>
-  <YModal class="modal-providers" :open="state.openModal" @close="closeModal">
+  <YModal
+    class="modal-providers"
+    :open="state.openModal"
+    @close="closeModal"
+    data-tour-id="ModalListProvider-Main"
+    @unmount-support="startThisTour"
+  >
     <div class="modal-providers-content">
       <h3>Добавить поставщика</h3>
       <h4>База поставщиков</h4>
@@ -18,13 +24,28 @@
 
         <template #head>
           <YHeadTableRow>
-            <YTableTh class="modal-list-provider__th">№</YTableTh>
+            <YTableTh
+              class="modal-list-provider__th"
+              data-tour-id="ModalListProvider-Column-Element-1"
+              >№</YTableTh
+            >
 
-            <YTableTh class="modal-list-provider__th">ИНН</YTableTh>
+            <YTableTh
+              class="modal-list-provider__th"
+              data-tour-id="ModalListProvider-Column-Inn-2"
+              >ИНН</YTableTh
+            >
 
-            <YTableTh class="modal-list-provider__th">Выбранное</YTableTh>
+            <YTableTh
+              class="modal-list-provider__th"
+              data-tour-id="ModalListProvider-Column-Vybrannoe-3"
+              >Выбранное</YTableTh
+            >
 
-            <YTableTh class="modal-list-provider__th" />
+            <YTableTh
+              class="modal-list-provider__th"
+              data-tour-id="ModalListProvider-Column-Stolbec4-4"
+            />
           </YHeadTableRow>
         </template>
 
@@ -60,13 +81,20 @@
     </div>
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
-        <YButton type="outline" @click="closeModal"> Отменить </YButton>
+        <YButton
+          type="outline"
+          @click="closeModal"
+          data-tour-id="ModalListProvider-Button-Otmenit-1"
+        >
+          Отменить
+        </YButton>
         <YButton
           :disabled="
             JSON.stringify(state.selectedProviders) ===
             JSON.stringify(props.defaultProviders)
           "
           @click="unmountProviders"
+          data-tour-id="ModalListProvider-Button-Dobavit-2"
         >
           Добавить
         </YButton>
@@ -75,6 +103,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListProviderTour } from './modal-list-provider.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -123,6 +153,11 @@ onMounted(async () => {
   state.selectedProviders = props.defaultProviders;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-provider-tour',
+  modalListProviderTour
+);
 </script>
 
 <style scoped>

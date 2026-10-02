@@ -6,9 +6,13 @@
     :action="ActionsEnum.create"
     :store="productStore"
     @save="saveProduct"
+    data-tour-id="CreateProduct-Main"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { createProductTour } from './create-product.tour';
 import { useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -41,4 +45,6 @@ const saveProduct = async (
     }, 1000);
   }
 };
+
+const { startThisTour } = useTour('create-product-tour', createProductTour);
 </script>

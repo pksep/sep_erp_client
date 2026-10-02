@@ -16,6 +16,7 @@
       :options="props.options"
       :title="props.title"
       @unmount-open="handleOpenChange"
+      data-tour-id="BoardUserFilter-Filter-Filtr1-1"
     />
 
     <button
@@ -34,6 +35,7 @@
       @keydown.esc.stop.prevent="closeTaskCardOverlays(true)"
       @mouseenter="scheduleSummaryOpen"
       @mouseleave="scheduleSummaryClose"
+      data-tour-id="BoardUserFilter-Button-Element-1"
     >
       <BoardUserAvatar
         v-for="user in visibleUsers"
@@ -71,6 +73,7 @@
             placeholder="Поиск по ФИО, логину или табельному номеру"
             :data-testid="`${props.dataTestid}-Search`"
             :show-history="false"
+            data-tour-id="BoardUserFilter-Filter-PoiskPoFioLoginuIliTabelnomuNomeru-2"
           />
         </li>
 
@@ -84,6 +87,7 @@
             type="button"
             :aria-pressed="isSelected(user.key)"
             @click.stop="toggleUser(user.key)"
+            data-tour-id="BoardUserFilter-Button-Deistvie2-2"
           >
             <BoardUserAvatar
               :image="user.image"

@@ -5,6 +5,7 @@
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-waybill-providers-content"
@@ -58,6 +59,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListWayBillProvidersTour } from './modal-list-way-bill-providers.tour';
 import { reactive, computed, onMounted } from 'vue';
 import { useCompanyStore } from '@/stores/company';
 import BuyersTable from '@/components/BaseBuyer/BuyersTable.vue';
@@ -132,6 +135,11 @@ onMounted(async () => {
   state.selectedBuyer = props.defaultBuyer;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-way-bill-providers-tour',
+  modalListWayBillProvidersTour
+);
 </script>
 
 <style scoped>

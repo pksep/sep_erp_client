@@ -9,6 +9,8 @@
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
+    data-tour-id="ModalBaseInventary-Main"
+    @unmount-support="startThisTour"
   >
     <TableInventaryList
       :is-filter="false"
@@ -18,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseInventaryTour } from './modal-base-inventary.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase База Файлов
@@ -61,4 +65,9 @@ const closeModal = (): void => {
   state.isDisabled = true;
   emits('unmount-close');
 };
+
+const { startThisTour } = useTour(
+  'modal-base-inventary-tour',
+  modalBaseInventaryTour
+);
 </script>

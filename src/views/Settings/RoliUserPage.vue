@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="roli-user-page">
+  <BasePage
+    class="roli-user-page"
+    data-tour-id="RoliUserPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Роли пользователей</template>
 
     <template #default>
@@ -12,6 +16,7 @@
             is-search
             :options="state.roles"
             @change="loadSelectedRole"
+            data-tour-id="RoliUserPage-Filter-Rol-1"
           />
           <YButton
             class="roli-user-page__button"
@@ -20,6 +25,7 @@
             :disabled="saveDisabled"
             :title="saveDisabledReason"
             @click="savePermissions"
+            data-tour-id="RoliUserPage-Button-Sohranit-1"
           >
             Сохранить
           </YButton>
@@ -62,6 +68,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { roliUserPageTour } from './roli-user-page.tour';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PermissionGroup from '@/components/RoliUser/PermissionGroup.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -318,6 +326,7 @@ onBeforeUnmount(() => {
   // При уходе со страницы выбранная роль не должна влиять на следующее открытие.
   rolePermissionsStore.clearSelectedRole();
 });
+const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 </script>
 
 <style scoped>

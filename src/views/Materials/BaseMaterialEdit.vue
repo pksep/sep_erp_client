@@ -5,12 +5,16 @@
     v-else
     ref="materialRef"
     v-model="state.entity"
+    data-tour-id="BaseMaterialEdit-Main"
     :action
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
     @save="saveMaterial"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseMaterialEditTour } from './base-material-edit.tour';
 import { reactive, computed, onMounted, useTemplateRef } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
@@ -165,4 +169,9 @@ onMounted(async () => {
 onBeforeRouteUpdate(async to => {
   await getMaterial(Number(to.params?.id));
 });
+
+const { startThisTour } = useTour(
+  'base-material-edit-tour',
+  baseMaterialEditTour
+);
 </script>

@@ -9,6 +9,8 @@
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="setState"
     @unmount-unmounted="$emit('unmount-unmounted')"
+    data-tour-id="ModalOpenFile-Main"
+    @unmount-support="startThisTour"
   >
     <section
       class="file-modal__content"
@@ -29,6 +31,7 @@
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
           @click="handleOpen(state.urlImg)"
+          data-tour-id="ModalOpenFile-Button-Otkryt-1"
         >
           Открыть
         </YButton>
@@ -37,6 +40,7 @@
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
           @click="handleDownload(state.fileName)"
+          data-tour-id="ModalOpenFile-Button-Skachat-2"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="upload-cloud" width="16" />
@@ -49,6 +53,7 @@
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
           :disabled="isCanPrint"
           @click="printDocument(state.urlImg)"
+          data-tour-id="ModalOpenFile-Button-Pechat-3"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -95,6 +100,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ContentBtns-HistoryAction`"
           @click="state.historyModal = true"
+          data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"
           >История изменений</YButton
         >
         <YButton
@@ -102,6 +108,7 @@
           type="outline"
           :data-testid="`${props.dataTestid}-ContentBtns-Accessory`"
           @click="state.accessoryModal = true"
+          data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"
           >Принадлежность</YButton
         >
         <YButton
@@ -109,6 +116,7 @@
           type="outline"
           disabled
           :data-testid="`${props.dataTestid}-ContentBtns-SeeVersion`"
+          data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"
           >Просмотреть другие версии документа
         </YButton>
       </div>
@@ -135,6 +143,7 @@
             type="secondary"
             :data-testid="`${props.dataTestid}-FileModalInfo-Editor`"
             @click="state.isEdit = true"
+            data-tour-id="ModalOpenFile-Button-Redaktirovat-7"
           >
             Редактировать
             <template v-slot:right-icon>
@@ -166,6 +175,7 @@
               :disabled="!state.isEdit"
               :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
               :readonly="!state.isEdit"
+              data-tour-id="ModalOpenFile-Field-Pole1-1"
             />
           </div>
 
@@ -241,6 +251,7 @@
               :data-testid="`${props.dataTestid}-SelectFilter`"
               :options="unwrapTitle(state.getUsers)"
               @change="selectUser"
+              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
             />
           </div>
           <div
@@ -276,6 +287,7 @@
                   : 'Введите наименование'
               "
               @update:model-value="checkUniqueName"
+              data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
             />
           </div>
           <div
@@ -313,12 +325,14 @@
               type="secondary"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Cancel`"
               @click="handleCancelEdit"
+              data-tour-id="ModalOpenFile-Button-Otmena-8"
               >Отмена
             </YButton>
             <YButton
               size="little"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Save`"
               @click="update"
+              data-tour-id="ModalOpenFile-Button-Sohranit-9"
               >Сохранить</YButton
             >
           </div>
@@ -356,6 +370,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOpenFileTour } from './modal-open-file.tour';
 /**
  * [TemplateDiscovery]:
  * /basebuyer База покупателей
@@ -729,6 +745,8 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour('modal-open-file-tour', modalOpenFileTour);
 </script>
 <style scoped>
 section.file-modal__content {

@@ -8,6 +8,8 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initializeModal"
+    data-tour-id="ModalTechProcess-Main"
+    @unmount-support="startThisTour"
   >
     <h3
       class="modal-tech-process__title"
@@ -33,12 +35,14 @@
               class="table-yui-kit__th colored"
               width="34"
               :data-testid="`${props.dataTestid}-Thead-DragAndDrop`"
+              data-tour-id="ModalTechProcess-Column-Stolbec1-1"
             />
             <YTableTh
               class="table-yui-kit__th colored"
               width="40"
               :class="{ 'selected-th': selectedExcelColumns.has('number') }"
               :data-testid="`${props.dataTestid}-Thead-Number`"
+              data-tour-id="ModalTechProcess-Column-Element-2"
             >
               №
             </YTableTh>
@@ -47,6 +51,7 @@
               width="180"
               :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
               :data-testid="`${props.dataTestid}-Thead-NameOperation`"
+              data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
             >
               Наименование операции
             </YTableTh>
@@ -55,6 +60,7 @@
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
               :data-testid="`${props.dataTestid}-Thead-PreTime`"
+              data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
             >
               Подготовительное время, н.м.
             </YTableTh>
@@ -63,6 +69,7 @@
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
               :data-testid="`${props.dataTestid}-Thead-HelperTime`"
+              data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
             >
               Вспомогательное время, н.м.
             </YTableTh>
@@ -71,6 +78,7 @@
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
               :data-testid="`${props.dataTestid}-Thead-MainTime`"
+              data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
             >
               Основное время, н.м.
             </YTableTh>
@@ -79,6 +87,7 @@
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
+              data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
             >
               Требуемое оборудование
             </YTableTh>
@@ -87,6 +96,7 @@
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
+              data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
             >
               Требуемый инструмент
             </YTableTh>
@@ -95,6 +105,7 @@
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
+              data-tour-id="ModalTechProcess-Column-Osnastka-9"
             >
               Оснастка
             </YTableTh>
@@ -105,6 +116,7 @@
                 'selected-th': selectedExcelColumns.has('measuringInstrument')
               }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
+              data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
             >
               Мерительный инструмент
             </YTableTh>
@@ -290,6 +302,7 @@
           :data-testid="`${props.dataTestid}-Buttons-ButtonCreate`"
           :disabled="!state.isCanUpdatedTechProcess"
           @click="openCreateInformation"
+          data-tour-id="ModalTechProcess-Button-DobavitOperaciyu-1"
         >
           <template #left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -302,6 +315,7 @@
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="!state.selectedOperation?.id"
           @click="openUpdateInformation"
+          data-tour-id="ModalTechProcess-Button-Redaktirovat-2"
         >
           <template #left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -320,6 +334,7 @@
               props.entityType !== IzdType.detal)
           "
           @click="state.banDialogOpen = true"
+          data-tour-id="ModalTechProcess-Button-Arhiv-3"
         >
           <template #left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -373,12 +388,14 @@
           maxlength="250"
           placeholder="Введите примечание"
           :data-testid="`${props.dataTestid}-Textarea`"
+          data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"
         />
         <YButton
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonHistory`"
           @click="openHistory"
+          data-tour-id="ModalTechProcess-Button-IstoriyaIzmenenii-4"
           >История изменений</YButton
         >
       </div>
@@ -396,6 +413,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
+            data-tour-id="ModalTechProcess-Button-Otmenit-5"
           >
             Отменить
           </YButton>
@@ -406,6 +424,7 @@
             "
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveTechProcess"
+            data-tour-id="ModalTechProcess-Button-Sohranit-6"
           >
             Сохранить
           </YButton>
@@ -417,6 +436,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Print`"
             @click="printPage"
+            data-tour-id="ModalTechProcess-Button-Pechat-7"
           >
             <template #left-icon>
               <YIcon height="16" name="printer" width="16" />
@@ -499,6 +519,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalTechProcessTour } from './modal-tech-process.tour';
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -962,6 +984,11 @@ watch(
   () => {
     state.documents = props.documents;
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-tech-process-tour',
+  modalTechProcessTour
 );
 </script>
 

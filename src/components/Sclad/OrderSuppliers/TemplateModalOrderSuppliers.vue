@@ -6,6 +6,8 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
+    data-tour-id="TemplateModalOrderSuppliers-Main"
+    @unmount-support="startThisTour"
   >
     <template #title><slot name="title" /></template>
 
@@ -32,6 +34,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="unmountClose"
+            data-tour-id="TemplateModalOrderSuppliers-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -42,6 +45,7 @@
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="actionDisabled"
             @click="unmountSave"
+            data-tour-id="TemplateModalOrderSuppliers-Button-VProizvodstvo-2"
           >
             В производство
           </YButton>
@@ -58,6 +62,7 @@
             disabled
             :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print`"
             @click="unmountPrint"
+            data-tour-id="TemplateModalOrderSuppliers-Button-Pechat-3"
           >
             <template #left-icon>
               <YIcon
@@ -78,6 +83,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { templateModalOrderSuppliersTour } from './template-modal-order-suppliers.tour';
 import {
   ITemplateModalOrderSuppliersEmit,
   ITemplateModalOrderSuppliersProps
@@ -102,6 +109,11 @@ const unmountClose = (): void => emit('unmount-close');
 const unmountEndAnimation = (): void => emit('unmount-end-animation');
 
 const unmountSave = (): void => emit('unmount-save');
+
+const { startThisTour } = useTour(
+  'template-modal-order-suppliers-tour',
+  templateModalOrderSuppliersTour
+);
 </script>
 
 <style scoped>

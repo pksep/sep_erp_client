@@ -5,6 +5,8 @@
     width="587px"
     :open
     @unmount-close="handleCancel"
+    data-tour-id="ModalOperationTeh-Main"
+    @unmount-support="startThisTour"
   >
     <template #title><slot /></template>
 
@@ -30,6 +32,7 @@
             placeholder="Введите наименование"
             hide-clear-button
             @change="checkNameExistingHandle"
+            data-tour-id="ModalOperationTeh-Field-VvediteNaimenovanie-1"
           />
         </div>
 
@@ -53,6 +56,7 @@
             is-use-anchor
             :disabled="isDisabledTypeStartTime"
             :options="optionsStartTime"
+            data-tour-id="ModalOperationTeh-Filter-TipRascheta-1"
           />
         </div>
 
@@ -216,6 +220,7 @@
               is-posible-to-clear
               is-search
               :options="usersOptions"
+              data-tour-id="ModalOperationTeh-Filter-Otvetstvennye-2"
             />
           </div>
         </div>
@@ -297,6 +302,7 @@
             class="modal-operation-teh__equipment-button"
             size="small"
             @click="handleClickOnAddEquipment"
+            data-tour-id="ModalOperationTeh-Button-DobavitIzBazy-1"
           >
             <template #left-icon>
               <YIcon height="16" name="plus" width="16" />
@@ -326,6 +332,7 @@
           type="outline"
           autofocus
           @click="handleCancel"
+          data-tour-id="ModalOperationTeh-Button-Otmenit-2"
         >
           Отменить
         </YButton>
@@ -336,6 +343,7 @@
           data-testid="ModalOperationTeh-BOttom-Confirm"
           :disabled="!canSave"
           @click="handleSave"
+          data-tour-id="ModalOperationTeh-Button-Sohranit-3"
         >
           Сохранить
         </YButton>
@@ -345,6 +353,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationTehTour } from './modal-operation-teh.tour';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { IOption, IOptionWithHint } from '@/components/interface';
 import {
@@ -566,6 +576,11 @@ const setForm = (): void => {
 
   state.equipments = props.typeOperation?.equipments || [];
 };
+
+const { startThisTour } = useTour(
+  'modal-operation-teh-tour',
+  modalOperationTehTour
+);
 </script>
 
 <style scoped>

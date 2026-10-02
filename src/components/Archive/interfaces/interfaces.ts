@@ -20,6 +20,7 @@ export interface IArchiveTableProps<T>
   extends IDataTestidProp,
     ITableLoadProps,
     ITableProps {
+  dataTourId?: string;
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];

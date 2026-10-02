@@ -21,6 +21,7 @@
                 v-if="item.show === props.isShowInKit || item.show === 'both'"
                 :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
                 :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+                data-tour-id="OstatkiPCBDTable-Column-Stolbec1-1"
               >
                 {{ $tt(item.label) }}
               </YTableTh>
@@ -36,6 +37,7 @@
             :placeholder="props.keySearchText"
             @choosed="search"
             @enter="search"
+            data-tour-id="OstatkiPCBDTable-Filter-Filtr1-1"
           />
         </template>
 

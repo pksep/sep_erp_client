@@ -4,14 +4,18 @@
     :is="ActionEntityTypes.instrument"
     v-else
     v-model="state.entity"
+    data-tour-id="BaseInstrumentEdit-Main"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} инструмента или оснастки`"
     @save="saveInstrument"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseInstrumentEditTour } from './base-instrument-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -101,4 +105,9 @@ onMounted(async () => {
   await checkedUpdate();
   state.loader = false;
 });
+
+const { startThisTour } = useTour(
+  'base-instrument-edit-tour',
+  baseInstrumentEditTour
+);
 </script>

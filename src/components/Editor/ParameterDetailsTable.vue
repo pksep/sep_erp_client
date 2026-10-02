@@ -2,6 +2,7 @@
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTestid"
   >
     <h3
       class="editor__specification-headings"
@@ -23,6 +24,7 @@
               class="table-yui-kit__th"
               width="67%"
               :data-testid="`${props.dataTestid}-Thead-Name`"
+              :data-tour-id="`${props.dataTestid}-Thead-Name`"
             >
               Наименование
             </YTableTh>
@@ -31,6 +33,7 @@
               class="table-yui-kit__th"
               width="15%"
               :data-testid="`${props.dataTestid}-Thead-Ez`"
+              :data-tour-id="`${props.dataTestid}-Thead-Ez`"
             >
               ЕИ
             </YTableTh>
@@ -39,6 +42,7 @@
               class="table-yui-kit__th"
               width="18%"
               :data-testid="`${props.dataTestid}-Thead-Znach`"
+              :data-tour-id="`${props.dataTestid}-Thead-Znach`"
             >
               Значение
             </YTableTh>

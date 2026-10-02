@@ -14,6 +14,7 @@
             class="table-yui-kit__th"
             width="192"
             :data-testid="`${dataTestid}-Element-Thead-ThInn`"
+            data-tour-id="AttachProvidersComponent-Column-Inn-1"
           >
             ИНН
           </YTableTh>
@@ -22,6 +23,7 @@
             class="table-yui-kit__th"
             width="272"
             :data-testid="`${dataTestid}-Element-Thead-ThName`"
+            data-tour-id="AttachProvidersComponent-Column-Naimenovanie-2"
           >
             Наименование
           </YTableTh>
@@ -30,6 +32,7 @@
             class="table-yui-kit__th"
             width="50"
             :data-testid="`${dataTestid}-Element-Thead-ThDelete`"
+            data-tour-id="AttachProvidersComponent-Column-Stolbec3-3"
           />
         </YHeadTableRow>
       </template>
@@ -79,6 +82,7 @@
       }"
       :data-testid="`${dataTestid}-Button`"
       @click="state.showSelectProviderModal = true"
+      data-tour-id="AttachProvidersComponent-Button-DobavitIzBazy-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

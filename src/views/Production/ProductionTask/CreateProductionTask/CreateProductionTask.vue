@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="CreateProductionTask-Container">
+  <BasePage
+    data-testid="CreateProductionTask-Container"
+    data-tour-id="CreateProductionTask-Main"
+    @unmount-support="startThisTour"
+  >
     <template #default>
       <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
@@ -71,6 +75,7 @@
                   updateOperationListWithSteps();
                 }
               "
+              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
             >
               Сформировать операции
             </YButton>
@@ -119,6 +124,7 @@
                   maxlength="250"
                   placeholder="Введите описание"
                   type="minor"
+                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                 />
               </div>
             </div>
@@ -134,6 +140,7 @@
               size="small"
               :disabled="!isOperationsWithUsers(operations)"
               @click="createProductionTask(operations)"
+              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
             >
               Сохранить ПЗ
             </YButton>
@@ -150,6 +157,7 @@
                 data-testid="CreateProductionTaskFooter-SaveButton"
                 type="outline"
                 @click="handlePreviousOperationStep"
+                data-tour-id="CreateProductionTask-Button-Otmenit-3"
               >
                 Отменить
               </YButton>
@@ -160,6 +168,7 @@
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
                 @click="handleModalSubmit"
+                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
               >
                 {{ isDecomposition ? 'Разделить ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
@@ -177,6 +186,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { createProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
@@ -412,6 +423,11 @@ const handleModalSubmit = async (): Promise<void> => {
 
   emits('unmount-decomposition', result);
 };
+
+const { startThisTour } = useTour(
+  'create-production-task-tour',
+  createProductionTaskTour
+);
 </script>
 
 <style scoped>
