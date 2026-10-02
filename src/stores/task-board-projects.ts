@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia';
+import { acceptHMRUpdate, defineStore } from 'pinia';
 import useBoardApi, {
   extractBoardApiError,
   IBoardActionResult
@@ -8,6 +8,7 @@ import {
   getProjectPrefixCandidate,
   PROJECT_PREFIX_MAX_ATTEMPTS
 } from '@/utils/project-prefix';
+import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
 
 export interface IBoardTagItem {
   value: string;
@@ -37,6 +38,7 @@ export interface IBoardProjectItem {
   isFavorite: boolean;
   description: string;
   tags: IBoardTagItem[];
+  taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
 export interface IBoardProjectForm {
@@ -45,6 +47,7 @@ export interface IBoardProjectForm {
   description: string;
   membersIds: string[];
   tags: IBoardTagItem[];
+  taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
 const boardApi = useBoardApi();
@@ -117,7 +120,16 @@ function mapProject(project: any): IBoardProjectItem {
     createdAt: project.createdAt,
     isFavorite: Boolean(project.favorites?.length),
     description: project.description || '',
-    tags: (project.tags || []).map(mapProjectTag)
+    tags: (project.tags || []).map(mapProjectTag),
+    taskAttributeDefinitions: Array.isArray(project.taskAttributeDefinitions)
+      ? project.taskAttributeDefinitions.map(
+          (definition: ITaskAttributeDefinition) => ({
+            id: String(definition.id),
+            name: String(definition.name),
+            type: definition.type
+          })
+        )
+      : []
   };
 }
 
@@ -139,7 +151,8 @@ function mapBoardUser(user: any): IBoardUserOption {
 export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
   state: () => ({
     projects: [] as IBoardProjectItem[],
-    usersOptions: [] as IBoardUserOption[]
+    usersOptions: [] as IBoardUserOption[],
+    sessionRevision: 0
   }),
   getters: {
     favoriteProjects: state =>
@@ -147,10 +160,22 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
     myProjects: state => state.projects.filter(project => !project.isFavorite)
   },
   actions: {
+    /** Удаляет снимки предыдущего аккаунта и запрещает поздний откат его порядка. */
+    resetSessionState(): void {
+      this.sessionRevision += 1;
+      this.projects = [];
+      this.usersOptions = [];
+    },
+
     async fetchProjects(): Promise<IBoardActionResult<IBoardProjectItem[]>> {
+      const sessionRevision = this.sessionRevision;
       try {
         const { ok, data } = await boardApi.fetchProjects();
-        if (!ok || !Array.isArray(data)) {
+        if (
+          sessionRevision !== this.sessionRevision ||
+          !ok ||
+          !Array.isArray(data)
+        ) {
           return {
             ok: false,
             message: 'Произошла ошибка при получении проектов'
@@ -165,9 +190,14 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
     },
 
     async loadUsers(): Promise<IBoardActionResult<IBoardUserOption[]>> {
+      const sessionRevision = this.sessionRevision;
       try {
         const { ok, data } = await boardApi.fetchUsers();
-        if (!ok || !Array.isArray(data)) {
+        if (
+          sessionRevision !== this.sessionRevision ||
+          !ok ||
+          !Array.isArray(data)
+        ) {
           return {
             ok: false,
             message: 'Произошла ошибка при получении пользователей'
@@ -212,7 +242,8 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
         const payload = {
           title: form.name,
           description: form.description,
-          membersIds: form.membersIds.map(Number)
+          membersIds: form.membersIds.map(Number),
+          taskAttributeDefinitions: form.taskAttributeDefinitions
         };
 
         const result = projectId
@@ -278,6 +309,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
       draggedProjectId: number,
       targetProjectId: number
     ): Promise<IBoardActionResult> {
+      const sessionRevision = this.sessionRevision;
       // Копия нужна, чтобы вернуть карточки на место при сетевой ошибке.
       const previousProjects = [...this.projects];
       const draggedIndex = this.projects.findIndex(
@@ -304,7 +336,8 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
           this.projects.map(project => project.id)
         );
         if (!result.ok) {
-          this.projects = previousProjects;
+          if (sessionRevision === this.sessionRevision)
+            this.projects = previousProjects;
           return {
             ok: false,
             message: extractBoardApiError(
@@ -317,7 +350,8 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
         return { ok: true, message: '' };
       } catch {
         // При исключении также возвращаем порядок, который был подтверждён сервером.
-        this.projects = previousProjects;
+        if (sessionRevision === this.sessionRevision)
+          this.projects = previousProjects;
         return { ok: false, message: 'Не удалось изменить порядок проектов' };
       }
     },
@@ -387,3 +421,9 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
     }
   }
 });
+
+if (import.meta.hot) {
+  import.meta.hot.accept(
+    acceptHMRUpdate(useTaskBoardProjectsStore, import.meta.hot)
+  );
+}

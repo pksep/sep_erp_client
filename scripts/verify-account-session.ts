@@ -1,0 +1,375 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { mock } from 'bun:test';
+import { createPinia, defineStore, setActivePinia } from 'pinia';
+import type { IUserPermissionsResponse } from '../src/stores/interfaces/permissions/interface';
+
+// Весь сценарий работает в отдельном процессе с памятью вместо браузерного storage.
+const stored = new Map<string, string>();
+const storage = {
+  getItem: (key: string): string | null => stored.get(key) ?? null,
+  setItem: (key: string, value: string): void => {
+    stored.set(key, value);
+  },
+  removeItem: (key: string): void => {
+    stored.delete(key);
+  }
+};
+
+Object.defineProperty(globalThis, 'localStorage', { value: storage });
+Object.defineProperty(globalThis, 'window', {
+  value: { localStorage: storage }
+});
+
+const erpResponses: Record<string, unknown> = {};
+
+mock.module('../src/utils/api/server-api', () => ({
+  default: {
+    get: async (path: string): Promise<unknown> => erpResponses[path],
+    post: async (path: string): Promise<unknown> => erpResponses[path]
+  }
+}));
+
+mock.module('../src/stores/tables', () => ({
+  default: defineStore('isolated_account_tables', {
+    actions: {
+      clearConfigTables(): void {},
+      async getConfigTables(): Promise<void> {}
+    }
+  })
+}));
+
+mock.module('../src/utils/api/forbidden-interceptor', () => ({
+  showForbiddenNotification: (): void => {}
+}));
+
+const { useAuthStore } = await import('../src/stores/auth');
+const { usePermissionsStore } = await import('../src/stores/permissions');
+const { useTaskBoardProjectsStore } = await import(
+  '../src/stores/task-board-projects'
+);
+const { useTaskBoardStore } = await import('../src/stores/task-board');
+const { default: boardApi } = await import('../src/utils/api/board-api');
+
+/** Создаёт управляемый поздний ответ без таймеров и внешних запросов. */
+function deferred<T>(): {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason: Error) => void;
+} {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+
+  return { promise, resolve, reject };
+}
+
+/** Возвращает отдельные права аккаунта, сохраняя стандартный контракт ERP. */
+function permissionsFor(id: number): IUserPermissionsResponse {
+  return {
+    roleId: id,
+    permissionsVersion: id,
+    permissions: [
+      { permission_id: 1, resource_code: 'general.projects', action: 'view' },
+      { permission_id: 2, resource_code: 'general.projects', action: 'update' },
+      { permission_id: 3, resource_code: `account.${id}`, action: 'view' }
+    ]
+  };
+}
+
+/** Подготавливает стандартный ответ проекта без ссылок на рабочие данные. */
+function project(id: number): Record<string, unknown> {
+  return {
+    id,
+    title: `Only ${id}`,
+    prefix: 'QA',
+    createdById: id,
+    members: [],
+    createdAt: '2026-10-01',
+    tags: []
+  };
+}
+
+let fetchResponse: () => Promise<Response> = async (): Promise<Response> =>
+  Response.json([]);
+
+globalThis.fetch = (async (): Promise<Response> =>
+  fetchResponse()) as typeof fetch;
+
+/** Начинает чистый тест и выполняет штатный вход под первым аккаунтом. */
+async function reset(): Promise<void> {
+  stored.clear();
+  setActivePinia(createPinia());
+  erpResponses['/auth/login'] = { id: 1, role: 'reader', token: 'isolated-A' };
+  erpResponses['/authorization/me'] = permissionsFor(1);
+  fetchResponse = async (): Promise<Response> => Response.json([project(1)]);
+  await useAuthStore().loginAuth({
+    tabel: 'isolated',
+    password: 'not-a-real-password'
+  });
+}
+
+/** Меняет аккаунт через тот же вход, которым пользуется интерфейс. */
+async function login(id: number): Promise<void> {
+  erpResponses['/auth/login'] = { id, role: 'reader', token: `isolated-${id}` };
+  erpResponses['/authorization/me'] = permissionsFor(id);
+  await useAuthStore().loginAuth({
+    tabel: 'isolated',
+    password: 'not-a-real-password'
+  });
+}
+
+let passed = 0;
+
+/** Выполняет независимый сценарий и сообщает только результат без токенов. */
+async function check(
+  name: string,
+  scenario: () => Promise<void>
+): Promise<void> {
+  await reset();
+  await scenario();
+  passed += 1;
+  console.log(`PASS ${name}`);
+}
+
+await check(
+  'A → B → A loads projects and permissions for each account',
+  async (): Promise<void> => {
+    const projects = useTaskBoardProjectsStore();
+    const permissions = usePermissionsStore();
+    await projects.fetchProjects();
+    assert.deepEqual(
+      projects.projects.map(item => item.id),
+      [1]
+    );
+
+    for (const id of [2, 1]) {
+      await login(id);
+      assert.equal(projects.projects.length, 0);
+      assert.equal(permissions.can(`account.${id}`, 'view'), true);
+      assert.equal(
+        permissions.can(`account.${id === 1 ? 2 : 1}`, 'view'),
+        false
+      );
+      fetchResponse = async (): Promise<Response> =>
+        Response.json([project(id)]);
+      await projects.fetchProjects();
+      assert.deepEqual(
+        projects.projects.map(item => item.id),
+        [id]
+      );
+    }
+  }
+);
+
+await check(
+  'switch clears board state and project user options',
+  async (): Promise<void> => {
+    const board = useTaskBoardStore();
+    const projects = useTaskBoardProjectsStore();
+    board.currentProjectId = 1;
+    board.selectedBoardId = 1;
+    board.projectPrefix = 'A';
+    board.columns = [{ id: 1, boardId: 1, title: 'A', color: '', order: 0 }];
+    fetchResponse = async (): Promise<Response> =>
+      Response.json([{ id: 1, login: 'A' }]);
+    await projects.loadUsers();
+    await login(2);
+
+    assert.equal(board.currentProjectId, null);
+    assert.equal(board.selectedBoardId, null);
+    assert.equal(board.columns.length, 0);
+    assert.equal(board.tasks.length, 0);
+    assert.equal(board.projectPrefix, '');
+    assert.equal(projects.usersOptions.length, 0);
+  }
+);
+
+await check(
+  'logout clears projects and fails closed on permissions',
+  async (): Promise<void> => {
+    await useTaskBoardProjectsStore().fetchProjects();
+    await useAuthStore().logout();
+
+    assert.equal(useAuthStore().getAuth, null);
+    assert.equal(storage.getItem('auth'), null);
+    assert.equal(useTaskBoardProjectsStore().projects.length, 0);
+    assert.equal(usePermissionsStore().isLoaded, false);
+    assert.equal(usePermissionsStore().can('general.projects', 'view'), false);
+  }
+);
+
+await check(
+  'late permissions cannot replace current account permissions',
+  async (): Promise<void> => {
+    const pending = deferred<IUserPermissionsResponse>();
+    erpResponses['/authorization/me'] = pending.promise;
+    const oldRequest = usePermissionsStore().loadPermissions(true);
+    await login(2);
+    pending.resolve(permissionsFor(1));
+    await oldRequest;
+
+    assert.equal(usePermissionsStore().can('account.1', 'view'), false);
+    assert.equal(usePermissionsStore().can('account.2', 'view'), true);
+  }
+);
+
+await check(
+  'late permissions cannot reload after logout',
+  async (): Promise<void> => {
+    const pending = deferred<IUserPermissionsResponse>();
+    erpResponses['/authorization/me'] = pending.promise;
+    const oldRequest = usePermissionsStore().loadPermissions(true);
+    useAuthStore().unAuth();
+    pending.resolve(permissionsFor(1));
+    await oldRequest;
+
+    assert.equal(usePermissionsStore().isLoaded, false);
+    assert.equal(usePermissionsStore().can('account.1', 'view'), false);
+  }
+);
+
+await check(
+  'late projects cannot replace new account list',
+  async (): Promise<void> => {
+    const pending = deferred<Response>();
+    fetchResponse = (): Promise<Response> => pending.promise;
+    const oldRequest = useTaskBoardProjectsStore().fetchProjects();
+    await login(2);
+    fetchResponse = async (): Promise<Response> => Response.json([project(2)]);
+    await useTaskBoardProjectsStore().fetchProjects();
+    pending.resolve(Response.json([project(1)]));
+    assert.equal((await oldRequest).ok, false);
+    assert.deepEqual(
+      useTaskBoardProjectsStore().projects.map(item => item.id),
+      [2]
+    );
+  }
+);
+
+await check(
+  'A → B → A cannot revive first session response',
+  async (): Promise<void> => {
+    const pending = deferred<Response>();
+    fetchResponse = (): Promise<Response> => pending.promise;
+    const oldRequest = useTaskBoardProjectsStore().fetchProjects();
+    await login(2);
+    await login(1);
+    pending.resolve(Response.json([project(99)]));
+
+    assert.equal((await oldRequest).ok, false);
+    assert.equal(useTaskBoardProjectsStore().projects.length, 0);
+  }
+);
+
+await check(
+  'late reorder failure cannot restore old project snapshots',
+  async (): Promise<void> => {
+    fetchResponse = async (): Promise<Response> =>
+      Response.json([project(1), project(3)]);
+    const projects = useTaskBoardProjectsStore();
+    await projects.fetchProjects();
+    const pending = deferred<Response>();
+    fetchResponse = (): Promise<Response> => pending.promise;
+    const reorder = projects.reorderProjects(1, 3);
+    await login(2);
+    fetchResponse = async (): Promise<Response> => Response.json([project(2)]);
+    await projects.fetchProjects();
+    pending.resolve(Response.json({ message: 'failure' }, { status: 500 }));
+    await reorder;
+
+    assert.deepEqual(
+      projects.projects.map(item => item.id),
+      [2]
+    );
+  }
+);
+
+await check(
+  'transport discards response if session changes during JSON parsing',
+  async (): Promise<void> => {
+    const payload = deferred<unknown>();
+    const reading = deferred<void>();
+    const response = Response.json([]);
+    response.json = (): Promise<unknown> => {
+      reading.resolve();
+      return payload.promise;
+    };
+    fetchResponse = async (): Promise<Response> => response;
+    const request = boardApi.get('/projects');
+    await reading.promise;
+    await login(2);
+    payload.resolve([project(1)]);
+
+    assert.equal((await request).ok, false);
+  }
+);
+
+await check(
+  'partial profile updates keep current token, permissions and projects',
+  async (): Promise<void> => {
+    const auth = useAuthStore();
+    const revision = auth._sessionRevision;
+    await useTaskBoardProjectsStore().fetchProjects();
+    auth.updateAuth({ auth: { id: 1, role: 'reader', login: 'updated' } });
+
+    assert.equal(auth.getAuth.token, 'isolated-A');
+    assert.equal(auth._sessionRevision, revision);
+    assert.equal(usePermissionsStore().can('account.1', 'view'), true);
+    assert.deepEqual(
+      useTaskBoardProjectsStore().projects.map(item => item.id),
+      [1]
+    );
+  }
+);
+
+await check(
+  'identity change cannot inherit token or late profile refresh',
+  async (): Promise<void> => {
+    const pending = deferred<unknown>();
+    erpResponses['/auth/refresh'] = pending.promise;
+    const refresh = useAuthStore().refreshAuth();
+    useAuthStore().updateAuth({ auth: { id: 2, role: 'reader' } });
+    assert.equal(useAuthStore().getAuth.token, null);
+    pending.resolve({ id: 1, role: 'reader', token: 'old-refreshed' });
+    await refresh;
+
+    assert.equal(useAuthStore().getAuth.id, 2);
+    assert.equal(useAuthStore().getAuth.token, null);
+  }
+);
+
+await check(
+  'live stores and socket retain native account-change invalidation',
+  async (): Promise<void> => {
+    for (const [file, store] of [
+      ['auth', 'useAuthStore'],
+      ['permissions', 'usePermissionsStore'],
+      ['task-board-projects', 'useTaskBoardProjectsStore']
+    ]) {
+      assert.match(
+        readFileSync(
+          new URL(`../src/stores/${file}.ts`, import.meta.url),
+          'utf8'
+        ),
+        new RegExp(`acceptHMRUpdate\\(${store}, import\\.meta\\.hot\\)`)
+      );
+    }
+    const socket = readFileSync(
+      new URL(
+        '../src/views/TaskBoard/composables/useBoardSocket.ts',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    assert.match(
+      socket,
+      /watch\([\s\S]*authStore\._sessionRevision,[\s\S]*disconnect,[\s\S]*flush: 'sync'/
+    );
+  }
+);
+
+console.log(`Account session scenarios: ${passed} passed, 0 failed`);

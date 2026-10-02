@@ -1,5 +1,18 @@
 import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 
+/** Контекст расположения, с которым открывается конкретное окно задачи. */
+export interface ITaskModalLocationContext {
+  projectId: number | null;
+  boardId: number | null;
+}
+
+/** Параметры открытия задачи поверх текущей страницы проекта. */
+export interface ITaskModalOpenOptions {
+  syncUrl?: boolean;
+  refresh?: boolean;
+  location?: ITaskModalLocationContext;
+}
+
 /** Группа подзадач, относящихся к одной колонке доски. */
 export interface ISubtaskGroup {
   key: string;
