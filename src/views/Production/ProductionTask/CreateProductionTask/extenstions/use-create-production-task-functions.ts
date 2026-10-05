@@ -22,6 +22,7 @@ import {
   SortReadinesEnum
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
@@ -399,10 +400,34 @@ export const useCreateProductionTaskFunctions = (
       operations
     ).map(({ id, idx, myQuantity, operationPositions }) => {
       let formatedOperations = operationPositions.map(operPos => {
+        const extraAssignments = operPos.extraAssignments || [];
+        const primaryQuantity =
+          Number(operPos.quantity) -
+          extraAssignments.reduce(
+            (sum, assignment) => sum + Number(assignment.quantity),
+            0
+          );
+
         return {
           operationId: operPos.id,
           employeeId: operPos.employeeIds[0],
-          equipmentId: operPos.equipmentIds[0]
+          equipmentId: operPos.equipmentIds[0],
+          ...(extraAssignments.length
+            ? {
+                assignments: [
+                  {
+                    userId: operPos.employeeIds[0],
+                    equipmentId: operPos.equipmentIds[0] || null,
+                    quantity: primaryQuantity
+                  },
+                  ...extraAssignments.map(assignment => ({
+                    userId: assignment.userId,
+                    equipmentId: assignment.equipmentId || null,
+                    quantity: Number(assignment.quantity)
+                  }))
+                ]
+              }
+            : {})
         };
       });
 
@@ -427,14 +452,64 @@ export const useCreateProductionTaskFunctions = (
     });
 
     for (const pos of productionOperationPos) {
+      const usedEquipmentIds = new Set<number>();
+
       for (const element of pos.operationPositions) {
+        if (element.assignments?.length) {
+          if (!PARALLEL_ASSIGNMENTS_ENABLED) {
+            state.isFectching = false;
+            return showMessage('', 'Разделение операции ещё не доступно', 'e');
+          }
+
+          if (
+            element.assignments.some(
+              assignment =>
+                !assignment.userId ||
+                !Number.isInteger(assignment.quantity) ||
+                assignment.quantity < 1 ||
+                (state.productionOperationType === StockOrderType.metall &&
+                  !assignment.equipmentId)
+            ) ||
+            element.assignments.reduce(
+              (sum, assignment) => sum + assignment.quantity,
+              0
+            ) !== pos.quantity
+          ) {
+            state.isFectching = false;
+            return showMessage(
+              '',
+              'Проверьте исполнителей и распределённое количество',
+              'e'
+            );
+          }
+        }
+
         if (!element.employeeId) {
+          state.isFectching = false;
           return showMessage('', 'Выберите сотрудника для операций', 'e');
         }
 
         if (state.productionOperationType === StockOrderType.metall) {
           if (!element.equipmentId) {
+            state.isFectching = false;
             return showMessage('', 'Выберите оборудование для операций', 'e');
+          }
+
+          const equipmentIds = element.assignments?.length
+            ? element.assignments.map(assignment => assignment.equipmentId)
+            : [element.equipmentId];
+
+          for (const equipmentId of equipmentIds) {
+            if (usedEquipmentIds.has(equipmentId)) {
+              state.isFectching = false;
+              return showMessage(
+                '',
+                'Оборудование повторяется внутри производственной позиции',
+                'e'
+              );
+            }
+
+            usedEquipmentIds.add(equipmentId);
           }
         }
       }

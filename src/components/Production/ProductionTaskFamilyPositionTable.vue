@@ -575,8 +575,12 @@ const getItemWithAction = (
         ? [
             {
               value: 'Разделить ПЗ',
-              disabled: item.transferableQuantity <= 0,
-              disabledReason: 'Нет доступного количества для разделения',
+              disabled:
+                Boolean(item.hasParallelAssignments) ||
+                item.transferableQuantity <= 0,
+              disabledReason: item.hasParallelAssignments
+                ? 'Позицию с разделёнными операциями нельзя разделить между ПЗ'
+                : 'Нет доступного количества для разделения',
               function: () => emit('unmount-split', item.entityPositionId)
             }
           ]

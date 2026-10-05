@@ -115,6 +115,12 @@
                 </YCard>
               </router-link>
             </div>
+            <ProductionTaskOperationAssignments
+              v-if="parallelAssignmentsEnabled && state.task"
+              :task="state.task"
+              :disabled="state.loader || getHasUnsavedChanges()"
+              @updated="handleOperationAssignmentsUpdated"
+            />
           </Accordion>
 
           <Accordion
@@ -286,6 +292,7 @@ import {
 } from '@/components/Production/interface';
 import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ProductionTaskFamilyPositionTable from '@/components/Production/ProductionTaskFamilyPositionTable.vue';
+import ProductionTaskOperationAssignments from '@/components/Production/ProductionTaskOperationAssignments.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -300,6 +307,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getProductionTaskSubtaskNumber } from '@/utils/production-task';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { getTimeFromMinute } from '@/utils/time';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
@@ -356,6 +364,7 @@ const { getTableItem } = useTableProductionTaskModal();
 const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
 
+const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
 const { fetchSplitProductionTask, fetchUpdateProductionTaskPositions } =
   useProductionTask();
 
@@ -576,6 +585,12 @@ const unmountAddPosition = async (): Promise<void> => {
   emit('unmount-updated');
 };
 
+/** Перечитывает карточку и связанные таблицы после разделения операции. */
+const handleOperationAssignmentsUpdated = async (): Promise<void> => {
+  await init();
+  emit('unmount-updated');
+};
+
 const calculateOperationPosition = (
   operationPositions: any[]
 ): { operationId: number; equipmentId: number; employeeId: number }[] => {
@@ -786,16 +801,21 @@ const waitForProductionTaskPositionUpdates = async (
   const operationPositionIdSet = new Set(operationPositionIds);
 
   // Фиксируем значения, которые уже отправлены в BullMQ существующим endpoint.
-  const expectedPositionById = new Map(
+  const expectedPositionById = new Map<
+    number,
+    { quantity: number; idx: number }
+  >(
     state.task.production_operation_pos
       .filter(position => operationPositionIdSet.has(position.id))
-      .map(position => [
-        position.id,
-        {
-          quantity: Number(position.quantity),
-          idx: position.idx
-        }
-      ])
+      .map(
+        (position): [number, { quantity: number; idx: number }] => [
+          position.id,
+          {
+            quantity: Number(position.quantity),
+            idx: position.idx
+          }
+        ]
+      )
   );
 
   // Если отправленные позиции исчезли из локальной модели, сравнивать нечего.
@@ -808,11 +828,16 @@ const waitForProductionTaskPositionUpdates = async (
     // Один семейный GET проверяет сразу все отправленные позиции без N+1.
     const productionTaskFamily =
       await productionTaskStore.fetchProductionTaskById(props.id);
-    const actualPositionById = new Map(
-      (productionTaskFamily?.production_operation_pos || []).map(position => [
-        position.id,
-        position
-      ])
+    const actualPositionById = new Map<
+      number,
+      { quantity: number; idx: number }
+    >(
+      (productionTaskFamily?.production_operation_pos || []).map(
+        (position): [number, { quantity: number; idx: number }] => [
+          position.id,
+          { quantity: Number(position.quantity), idx: position.idx }
+        ]
+      )
     );
 
     // Обновление завершено, когда сервер вернул все ожидаемые quantity и idx.
@@ -1037,7 +1062,9 @@ const setCurrentTaskData = (): void => {
       item.id,
       item.myQuantity
     ),
-    transferableQuantity: Math.max(0, Number(item.myQuantity || 0) - 1),
+    transferableQuantity: item.hasParallelAssignments
+      ? 0
+      : Math.max(0, Number(item.myQuantity || 0) - 1),
     children: []
   }));
 };
@@ -1130,6 +1157,31 @@ const buildDecompositionPositions = (
 const handleOpenSplit = (entityId: number): boolean => {
   // Без загруженного ПЗ проверять доступный остаток нельзя.
   if (!state.task) return false;
+
+  const selectedPosition = state.task.production_operation_pos.find(
+    position =>
+      Number(
+        position.type === StockOrderType.ass
+          ? position.ass_id
+          : position.metall_id
+      ) === entityId
+  );
+
+  if (
+    selectedPosition?.operation_positions?.some(
+      operation =>
+        'assignments' in operation &&
+        Array.isArray(operation.assignments) &&
+        operation.assignments.length > 0
+    )
+  ) {
+    showMessage(
+      '',
+      'Позицию с разделёнными операциями нельзя разделить между ПЗ',
+      'w'
+    );
+    return false;
+  }
 
   if (getHasUnsavedChanges()) {
     showMessage('', 'Сначала сохраните изменения ПЗ', 'w');
@@ -1244,40 +1296,54 @@ const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
     const operations = entity?.techProcesses?.operations || [];
     const countedUserOperations = new Set<string>();
 
-    for (const assignment of position.operation_positions || []) {
-      if (!assignment.user_id) continue;
-
+    for (const operationPosition of position.operation_positions || []) {
       const operation = operations.find(
-        operation => operation.id === assignment.operation_id
+        operation => operation.id === operationPosition.operation_id
       );
       const operationId = Number(operation?.name);
 
       if (!operation || !operationId) continue;
 
-      const userOperations =
-        operationsByUser.get(assignment.user_id) ||
-        new Map<number, ITaskByUserOperation>();
-      const userOperation = userOperations.get(operationId) || {
-        id: operationId,
-        name: String(operation.full_name || operation.name),
-        positionLength: 0,
-        requiredTime: 0
-      };
-      const positionKey = `${assignment.user_id}:${operationId}`;
+      const assignments =
+        'assignments' in operationPosition &&
+        Array.isArray(operationPosition.assignments) &&
+        operationPosition.assignments.length
+          ? operationPosition.assignments.filter(assignment => !assignment.ban)
+          : [
+              {
+                user_id: operationPosition.user_id,
+                quantity: position.quantity
+              }
+            ];
 
-      // Одна сущность учитывается в количестве типа операции только один раз.
-      if (!countedUserOperations.has(positionKey)) {
-        userOperation.positionLength++;
-        countedUserOperations.add(positionKey);
+      for (const assignment of assignments) {
+        if (!assignment.user_id) continue;
+
+        const userOperations =
+          operationsByUser.get(assignment.user_id) ||
+          new Map<number, ITaskByUserOperation>();
+        const userOperation = userOperations.get(operationId) || {
+          id: operationId,
+          name: String(operation.full_name || operation.name),
+          positionLength: 0,
+          requiredTime: 0
+        };
+        const positionKey = `${assignment.user_id}:${operationId}`;
+
+        // Одна сущность учитывается в количестве типа операции только один раз.
+        if (!countedUserOperations.has(positionKey)) {
+          userOperation.positionLength++;
+          countedUserOperations.add(positionKey);
+        }
+
+        // Время строки содержит сумму долей без повторного учёта родителя.
+        userOperation.requiredTime += worksHors(
+          operation,
+          Number(assignment.quantity)
+        );
+        userOperations.set(operationId, userOperation);
+        operationsByUser.set(assignment.user_id, userOperations);
       }
-
-      // Время строки содержит сумму назначений этого типа операции.
-      userOperation.requiredTime += worksHors(
-        operation,
-        Number(position.quantity)
-      );
-      userOperations.set(operationId, userOperation);
-      operationsByUser.set(assignment.user_id, userOperations);
     }
   }
 

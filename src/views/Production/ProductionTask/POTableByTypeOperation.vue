@@ -133,6 +133,23 @@
             data-testid="POTableByTypeOperation-TableQuantity"
           >
             {{ item.myQuantity }}
+            <template
+              v-if="parallelAssignmentsEnabled && item.extraAssignments?.length"
+            >
+              <div class="table-by-type-operation__share">
+                Основной: {{ getPrimaryQuantity(item) }}
+              </div>
+              <YInputNumber
+                v-for="(assignment, assignmentIndex) in item.extraAssignments"
+                :key="assignmentIndex"
+                v-model="assignment.quantity"
+                class="minor table-by-type-operation__share-input"
+                size="small"
+                is-integer
+                :min="1"
+                :max="Math.max(1, Number(item.myQuantity) - 1)"
+              />
+            </template>
           </YTableTd>
 
           <YTableTd
@@ -149,6 +166,38 @@
               @change="val => handleSelectUser(val, item)"
               data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
             />
+            <template v-if="parallelAssignmentsEnabled">
+              <div
+                v-for="(assignment, assignmentIndex) in item.extraAssignments ||
+                []"
+                :key="assignmentIndex"
+                class="table-by-type-operation__share"
+              >
+                <YBaseFilter
+                  class="table-by-type-operation__filter"
+                  default-option="Исполнитель"
+                  is-search
+                  :model-value="getUserLogin(assignment.userId)"
+                  :options="getExtraUserOptions(item, assignmentIndex)"
+                  @change="
+                    val => handleSelectExtraUser(val, item, assignmentIndex)
+                  "
+                />
+                <YButton
+                  type="outline"
+                  @click="removeExtraAssignment(item, assignmentIndex)"
+                >
+                  Убрать
+                </YButton>
+              </div>
+              <YButton
+                type="outline"
+                class="table-by-type-operation__add"
+                @click="addExtraAssignment(item)"
+              >
+                Добавить исполнителя
+              </YButton>
+            </template>
           </YTableTd>
 
           <YTableTd
@@ -168,6 +217,27 @@
               @disabled-click="val => handleSelectDisabledValue(val)"
               data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
             />
+            <div
+              v-for="(
+                assignment, assignmentIndex
+              ) in parallelAssignmentsEnabled &&
+              item.typeIzd === EntityTypes.detal
+                ? item.extraAssignments || []
+                : []"
+              :key="assignmentIndex"
+              class="table-by-type-operation__share"
+            >
+              <YBaseFilter
+                class="table-by-type-operation__filter"
+                default-option="Оборудование"
+                is-search
+                :model-value="assignment.equipmentId || ''"
+                :options="getExtraEquipmentOptions(item, assignmentIndex)"
+                @change="
+                  val => handleSelectExtraEquipment(val, item, assignmentIndex)
+                "
+              />
+            </div>
           </YTableTd>
         </YTableRow>
       </template>
@@ -207,6 +277,8 @@ import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
+import { IParallelAssignmentDraft } from './interfaces/parallel-assignment';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
@@ -221,6 +293,7 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const defaultUser = ref(null);
 const defaultEquipment = ref({});
+const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
   usedEquipmentsByEntityId: () => ({}),
   qualifiedUsersOnly: false
@@ -237,6 +310,109 @@ const state = reactive({
   isShowProductModal: false,
   isShowCbedModal: false
 });
+
+/** Возвращает количество, оставшееся основному исполнителю. */
+const getPrimaryQuantity = (item): number =>
+  Number(item.myQuantity) -
+  (item.extraAssignments || []).reduce(
+    (sum: number, assignment: IParallelAssignmentDraft) =>
+      sum + Number(assignment.quantity || 0),
+    0
+  );
+
+/** Возвращает подпись выбранного дополнительного исполнителя. */
+const getUserLogin = (userId: number | null): string =>
+  state.getUsersForMultiselect.find(user => user.id === userId)?.login || '';
+
+/** Показывает только квалифицированных сотрудников и блокирует повторы. */
+const getExtraUserOptions = (item, currentIndex: number): any[] => {
+  const usedIds = new Set<number>([
+    ...(item.selectedUsers || []),
+    ...(item.extraAssignments || [])
+      .filter((_, index: number) => index !== currentIndex)
+      .map((assignment: IParallelAssignmentDraft) => assignment.userId)
+      .filter((id: number | null): id is number => Boolean(id))
+  ]);
+
+  return state.getUsersForMultiselect
+    .filter(user => user.used)
+    .map(user => ({
+      ...user,
+      disabled: item.typeIzd !== EntityTypes.detal && usedIds.has(user.id)
+    }));
+};
+
+/** Добавляет ручное распределение одной единицы новому исполнителю. */
+const addExtraAssignment = (item): void => {
+  if (getPrimaryQuantity(item) <= 1) {
+    showMessage('', 'Основному исполнителю должна остаться хотя бы 1 шт.', 'w');
+    return;
+  }
+
+  if (!getExtraUserOptions(item, -1).some(user => !user.disabled)) {
+    showMessage('', 'Нет свободного квалифицированного исполнителя', 'w');
+    return;
+  }
+
+  item.extraAssignments ||= [];
+  item.extraAssignments.push({ userId: null, equipmentId: null, quantity: 1 });
+};
+
+/** Удаляет дополнительное назначение из текущей операции. */
+const removeExtraAssignment = (item, index: number): void => {
+  item.extraAssignments.splice(index, 1);
+};
+
+/** Проверяет уникальность исполнителя внутри одной операции. */
+const handleSelectExtraUser = (val: string, item, index: number): void => {
+  const user = state.getUsersForMultiselect.find(
+    candidate => candidate.used && candidate.login === val
+  );
+
+  if (
+    !user ||
+    getExtraUserOptions(item, index).find(option => option.id === user.id)
+      ?.disabled
+  ) {
+    showMessage('', 'Исполнитель уже назначен на эту операцию', 'w');
+    return;
+  }
+
+  item.extraAssignments[index].userId = user.id;
+};
+
+/** Блокирует оборудование, уже занятое в этой производственной позиции. */
+const getExtraEquipmentOptions = (item, currentIndex: number): any[] => {
+  const usedIds = new Set<number>([
+    ...(item.selectedEquipments || []),
+    ...(item.extraAssignments || [])
+      .filter((_, index: number) => index !== currentIndex)
+      .map((assignment: IParallelAssignmentDraft) => assignment.equipmentId)
+      .filter((id: number | null): id is number => Boolean(id))
+  ]);
+
+  return state.getEquipmentsForMultiselect.map(equipment => ({
+    ...equipment,
+    disabled:
+      isEquipmentDisabledForItem(item, equipment.id) ||
+      usedIds.has(equipment.id)
+  }));
+};
+
+/** Записывает оборудование дополнительного назначения после проверки. */
+const handleSelectExtraEquipment = (val: string, item, index: number): void => {
+  const equipmentId = Number(val);
+  const option = getExtraEquipmentOptions(item, index).find(
+    equipment => equipment.id === equipmentId
+  );
+
+  if (!option || option.disabled) {
+    showMessage('', 'Оборудование уже используется в этой позиции', 'w');
+    return;
+  }
+
+  item.extraAssignments[index].equipmentId = equipmentId;
+};
 
 /**
  * Закрывает модалки сущностей и очищает выбранную сущность.
@@ -260,8 +436,18 @@ const unmountCloseModal = (): void => {
 const handleSelectUser = (val: string, item) => {
   // Ищем пользователя по логину из списка options.
   const user = state.getUsersForMultiselect.find(user => user.login === val);
+  if (
+    user &&
+    (item.extraAssignments || []).some(
+      (assignment: IParallelAssignmentDraft) => assignment.userId === user.id
+    )
+  ) {
+    showMessage('', 'Исполнитель уже назначен на эту операцию', 'w');
+    return;
+  }
   // Записываем id пользователя или очищаем выбор, если значение сброшено.
   item.selectedUsers = user ? [user.id] : [];
+  defaultUser.value[props.items.indexOf(item)] = user || null;
 };
 
 /**
@@ -304,6 +490,15 @@ const handleSelectEquipment = (val: string, item) => {
     return;
   }
 
+  if (
+    (item.extraAssignments || []).some(
+      (assignment: IParallelAssignmentDraft) => assignment.equipmentId === +val
+    )
+  ) {
+    showMessage('', 'Оборудование уже используется в этой операции', 'w');
+    return;
+  }
+
   // Ищем оборудование по id из списка options.
   const equipment = state.getEquipmentsForMultiselect.find(
     equipment => equipment.id === +val
@@ -328,7 +523,12 @@ const getUsedEquipmentIdsInCurrentOperation = (item): number[] => {
     .filter(position => position !== item)
     .filter(position => position.typeIzd === EntityTypes.detal)
     .filter(position => position.entity?.id === item.entity.id)
-    .flatMap(position => position.selectedEquipments || []);
+    .flatMap(position => [
+      ...(position.selectedEquipments || []),
+      ...(position.extraAssignments || [])
+        .map((assignment: IParallelAssignmentDraft) => assignment.equipmentId)
+        .filter((id: number | null): id is number => Boolean(id))
+    ]);
 };
 
 /**
@@ -376,7 +576,12 @@ const getEquipmentOptions = item => {
   return state.getEquipmentsForMultiselect.map(equipment => ({
     ...equipment,
     // Блокируем только станки, занятые в других операциях этой же детали.
-    disabled: isEquipmentDisabledForItem(item, equipment.id)
+    disabled:
+      isEquipmentDisabledForItem(item, equipment.id) ||
+      (item.extraAssignments || []).some(
+        (assignment: IParallelAssignmentDraft) =>
+          assignment.equipmentId === equipment.id
+      )
   }));
 };
 

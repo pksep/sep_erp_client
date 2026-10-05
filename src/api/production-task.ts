@@ -48,6 +48,7 @@ import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
+import type { ISplitOperationPositionPayload } from '@/components/Production/interface/operation-assignment-split';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -232,6 +233,22 @@ const useProductionTask = () => {
     }
 
     return response;
+  };
+
+  /**
+   * Передаёт часть сохранённой операции новому назначению.
+   * @param operationPositionId Позиция операции ПЗ.
+   * @param data Исходная доля, новый ресурс и количество.
+   */
+  const fetchSplitOperationPosition = async (
+    operationPositionId: number,
+    data: ISplitOperationPositionPayload
+  ): Promise<void> => {
+    await serverApi.post(
+      `/production-task/operation-positions/${operationPositionId}/assignments`,
+      data,
+      { parsed: true }
+    );
   };
 
   /**
@@ -641,6 +658,7 @@ const useProductionTask = () => {
     fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchSplitProductionTask,
+    fetchSplitOperationPosition,
     fetchReorderProductionTasks,
     fetchProductionTasksByEntity,
     fetchProductionTasksByFirstLevelParents,

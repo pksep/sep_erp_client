@@ -198,8 +198,22 @@
             :split-disabled-reason="getSplitDisabledReason(pt)"
             @split="handleOpenSplit(pt)"
           >
+            <div v-if="operation.assignments?.length">
+              <div
+                v-for="assignment in operation.assignments"
+                :key="assignment.id"
+              >
+                {{
+                  operation.executerType === ExecutiveTypeEnum.equipment
+                    ? assignment.equipmentName ||
+                      `Оборудование №${assignment.equipmentId}`
+                    : assignment.userLogin || `Сотрудник №${assignment.userId}`
+                }}: {{ assignment.countCreated }} /
+                {{ assignment.quantity }} шт.
+              </div>
+            </div>
             <YBaseFilter
-              v-if="operation.executerType === ExecutiveTypeEnum.equipment"
+              v-else-if="operation.executerType === ExecutiveTypeEnum.equipment"
               class="operation-by-pt-table__equipment-filter"
               is-search
               is-use-anchor
@@ -664,6 +678,10 @@ const labelExecutiveType = computed<string>(() => {
 
 /** Возвращает причину, по которой выбранное ПЗ нельзя разделить. */
 const getSplitDisabledReason = (item: IOperationByPtTableItem): string => {
+  if (item.operations.some(operation => operation.assignments?.length)) {
+    return 'Позицию с разделённой операцией нельзя разделить на отдельное ПЗ';
+  }
+
   if (item.transferableQuantity <= 0) {
     return 'Нет доступного количества для разделения';
   }

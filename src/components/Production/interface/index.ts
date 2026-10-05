@@ -143,6 +143,7 @@ export interface IProductionTaskPosition extends ITableItemState {
   myQuantity: number;
   initialMyQuantity: number;
   completedQuantity?: number;
+  hasParallelAssignments?: boolean;
   timeToProductionMyQuantity: string;
   isOrderedByStockOrder?: boolean;
 }

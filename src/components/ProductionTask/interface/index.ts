@@ -387,6 +387,7 @@ export interface IModalOperationByPt extends IYModal {
 }
 
 export interface IOperationTableByPtOperation {
+  assignments?: IOperationByPtAssignment[];
   id: number;
   operationPosId: number;
   productionOperationId: number;
@@ -412,11 +413,27 @@ export interface IOperationTableByPtOperation {
 }
 
 export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  assignments?: IOperationByPtAssignment[];
+  calculateStartTime?: Date | null;
   parentProductionTaskId?: number | null;
   workStartReadinessDelay?: number | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
   productionDelay?: number | null;
+}
+
+export interface IOperationByPtAssignment {
+  id: number;
+  priority: number;
+  quantity: number;
+  countCreated: number;
+  userId: number;
+  userLogin: string | null;
+  equipmentId: number | null;
+  equipmentName: string | null;
+  startTime: Date | null;
+  calculateStartTime: Date | null;
+  isRelevant: boolean;
 }
 
 export interface IGetTaskByOperationsWithDelays
