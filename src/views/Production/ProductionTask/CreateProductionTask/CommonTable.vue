@@ -97,8 +97,8 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Delete"
-          style="cursor: pointer"
           data-tour-id="CommonTable-Column-Stolbec2-2"
+          style="cursor: pointer"
         >
           <div
             class="center_block checkbox_parent"
@@ -477,12 +477,12 @@
         v-model="state.searchValue"
         class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
+        data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
         @choosed="handleSearch"
         @enter="handleSearch"
-        data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
     <template #body>

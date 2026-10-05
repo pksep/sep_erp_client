@@ -54,8 +54,8 @@
 
             <TableExcelExportControl
               class="order-complect__button"
-              data-tour-id="OrderComplit-Button-Pechat-1"
               data-testid="OrderComplit-ExcelExport"
+              data-tour-id="OrderComplit-Button-Pechat-1"
               side-panel-target=".order-complect__table-wrapper"
               side-panel
               :column-definitions="ShippedOrderExcelExportColumnDefinitions"

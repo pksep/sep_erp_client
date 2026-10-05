@@ -250,79 +250,79 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_popover no-print"
-          :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
           data-tour-id="ComplectMetalloworkingTable-Column-Stolbec2-2"
+          :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_number"
+          data-tour-id="ComplectMetalloworkingTable-Column-Element-3"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('number'),
             'no-print': !selectedColumns.has('number')
           }"
           :data-testid="`${props.dataTestid}-ThNumber-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Element-3"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_create-mark no-print"
-          :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
           data-tour-id="ComplectMetalloworkingTable-Column-SozdatOtmetku-4"
+          :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_image"
+          data-tour-id="ComplectMetalloworkingTable-Column-Izobrazhenie-5"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('image'),
             'no-print': !selectedColumns.has('image')
           }"
           :data-testid="`${props.dataTestid}-ThImage-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Izobrazhenie-5"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_designation"
+          data-tour-id="ComplectMetalloworkingTable-Column-Oboznachenie-6"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('designation'),
             'no-print': !selectedColumns.has('designation')
           }"
           :data-testid="`${props.dataTestid}-ThDesignation-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Oboznachenie-6"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_name"
+          data-tour-id="ComplectMetalloworkingTable-Column-Naimenovanie-7"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('name'),
             'no-print': !selectedColumns.has('name')
           }"
           :data-testid="`${props.dataTestid}-ThName-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Naimenovanie-7"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_count"
+          data-tour-id="ComplectMetalloworkingTable-Column-ZakazanoNaSklade-8"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('count'),
             'no-print': !selectedColumns.has('count')
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-ZakazanoNaSklade-8"
         >
           Заказано на складе
         </YTableTh>
@@ -452,91 +452,91 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_patametrs"
+          data-tour-id="ComplectMetalloworkingTable-Column-ParametryZagotovki-10"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('parametrs'),
             'no-print': !selectedColumns.has('parametrs')
           }"
           :data-testid="`${props.dataTestid}-ThParameters-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-ParametryZagotovki-10"
         >
           Параметры заготовки
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_workpiece"
+          data-tour-id="ComplectMetalloworkingTable-Column-Zagotovka-11"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('material'),
             'no-print': !selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Zagotovka-11"
         >
           Заготовка
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_prev-operation"
+          data-tour-id="ComplectMetalloworkingTable-Column-PredyduschayaOperaciya-12"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('prevOperation'),
             'no-print': !selectedColumns.has('prevOperation')
           }"
           :data-testid="`${props.dataTestid}-ThPrevOperation-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-PredyduschayaOperaciya-12"
         >
           Предыдущая операция
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_status"
+          data-tour-id="ComplectMetalloworkingTable-Column-Status-13"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('status'),
             'no-print': !selectedColumns.has('status')
           }"
           :data-testid="`${props.dataTestid}-ThStatus-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Status-13"
         >
           Статус
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_complited"
+          data-tour-id="ComplectMetalloworkingTable-Column-SdelanoSht-14"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('complited'),
             'no-print': !selectedColumns.has('complited')
           }"
           :data-testid="`${props.dataTestid}-ThCompleted-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-SdelanoSht-14"
         >
           Сделано, шт
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_remaining"
+          data-tour-id="ComplectMetalloworkingTable-Column-OstalosSht-15"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('remaining'),
             'no-print': !selectedColumns.has('remaining')
           }"
           :data-testid="`${props.dataTestid}-ThRemaining-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-OstalosSht-15"
         >
           Осталось, шт
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_standart-time"
+          data-tour-id="ComplectMetalloworkingTable-Column-NormaVremeniChMin-16"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('standartTime'),
             'no-print': !selectedColumns.has('standartTime')
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-NormaVremeniChMin-16"
         >
           Норма времени <br />
           ч/мин
@@ -544,52 +544,52 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_date-exexcution"
+          data-tour-id="ComplectMetalloworkingTable-Column-DataIspolneniya-17"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('dataExecution'),
             'no-print': !selectedColumns.has('dataExecution')
           }"
           :data-testid="`${props.dataTestid}-ThDateExecution-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-DataIspolneniya-17"
         >
           Дата исполнения
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_executer"
+          data-tour-id="ComplectMetalloworkingTable-Column-Ispolnitel-18"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('executer'),
             'no-print': !selectedColumns.has('executer')
           }"
           :data-testid="`${props.dataTestid}-ThExecutor-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-Ispolnitel-18"
         >
           Исполнитель
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_worked"
+          data-tour-id="ComplectMetalloworkingTable-Column-OtrabotanoChMin-19"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('worked'),
             'no-print': !selectedColumns.has('worked')
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-OtrabotanoChMin-19"
         >
           Отработано ч/мин
         </YTableTh>
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_next-operation"
+          data-tour-id="ComplectMetalloworkingTable-Column-SleduschayaOperaciya-20"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('nextOperation'),
             'no-print': !selectedColumns.has('nextOperation')
           }"
           :data-testid="`${props.dataTestid}-ThNextOperation-Element-Modifier`"
-          data-tour-id="ComplectMetalloworkingTable-Column-SleduschayaOperaciya-20"
         >
           Следущая операция
         </YTableTh>
@@ -600,10 +600,10 @@
       <YSearch
         v-model="state.searchValue"
         class="complect-metalloworking-table__search"
+        data-tour-id="ComplectMetalloworkingTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
-        data-tour-id="ComplectMetalloworkingTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         @choosed="unmounSerach"
         @enter="unmounSerach"
       />

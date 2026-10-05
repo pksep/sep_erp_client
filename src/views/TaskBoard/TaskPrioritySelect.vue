@@ -3,10 +3,10 @@
     <!-- Trigger кнопка -->
     <button
       class="priority-select__trigger"
+      data-tour-id="TaskPrioritySelect-Button-Deistvie1-1"
       :class="{ 'priority-select__trigger--active': state.isOpen }"
       :data-testid="`${props.dataTestid}-Trigger`"
       @click="toggle"
-      data-tour-id="TaskPrioritySelect-Button-Deistvie1-1"
     >
       <template v-if="selectedOption">
         <YIcon :height="16" :name="selectedOption.icon" :width="16" />

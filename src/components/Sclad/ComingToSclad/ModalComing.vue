@@ -2,8 +2,8 @@
   <BaseModal
     class="modal-coming"
     v-bind="props"
-    @unmount-close="unmountClose"
     data-tour-id="ModalComing-Main"
+    @unmount-close="unmountClose"
     @unmount-support="startThisTour"
   >
     <Transition name="modal-coming-main">

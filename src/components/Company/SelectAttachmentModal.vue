@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="base-modal"
+    data-tour-id="SelectAttachmentModal-Main"
     :open
     @close="closeModal"
     @end-animation="unmountEndAnimation"
-    data-tour-id="SelectAttachmentModal-Main"
     @unmount-support="startThisTour"
   >
     <section class="base-modal__section">
@@ -45,10 +45,10 @@
       </div>
       <YButton
         class="base-modal__section-select__button"
+        data-tour-id="SelectAttachmentModal-Button-Vybrat-1"
         size="small"
         :disabled="!state.selectedItem"
         @click="addItem"
-        data-tour-id="SelectAttachmentModal-Button-Vybrat-1"
       >
         Выбрать
       </YButton>
@@ -60,16 +60,16 @@
           <YHeadTableRow>
             <YTableTh
               class="select-attachment-modal__th"
-              width="480"
               data-tour-id="SelectAttachmentModal-Column-Stolbec1-1"
+              width="480"
             >
               {{ selectTitleLabel }}
             </YTableTh>
 
             <YTableTh
               class="select-attachment-modal__th"
-              width="34"
               data-tour-id="SelectAttachmentModal-Column-Stolbec2-2"
+              width="34"
             />
           </YHeadTableRow>
         </template>
@@ -91,15 +91,15 @@
     </section>
     <div class="base-modal__section-button-return">
       <YButton
+        data-tour-id="SelectAttachmentModal-Button-Otmenit-2"
         type="outline"
         @click="closeModal"
-        data-tour-id="SelectAttachmentModal-Button-Otmenit-2"
       >
         Отменить
       </YButton>
       <YButton
-        @click="returnList"
         data-tour-id="SelectAttachmentModal-Button-Dobavit-3"
+        @click="returnList"
       >
         Добавить
       </YButton>

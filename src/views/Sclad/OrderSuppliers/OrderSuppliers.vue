@@ -30,11 +30,11 @@
           <YFilterTag
             class="order-suppliers__filter"
             data-testid="OrderSuppliersTable-Main-Filters-Status"
+            data-tour-id="OrderSuppliers-Filter-Filtr1-1"
             :options="stateOrderSuppliersTable.optionStatus"
             :selected-values="stateOrderSuppliersTable.status"
             :title="`Статус:`"
             @change="unmountChangeStatus"
-            data-tour-id="OrderSuppliers-Filter-Filtr1-1"
           />
 
           <Chip
@@ -54,11 +54,11 @@
           <YButton
             class="order-suppliers__reset-button"
             data-testid="OrderSuppliers-Main-Filters-ResetButton"
+            data-tour-id="OrderSuppliers-Button-Sbrosit-1"
             size="small"
             pill
             :disabled="isResetFiltersDisabled"
             @click="handleResetFilters"
-            data-tour-id="OrderSuppliers-Button-Sbrosit-1"
           >
             Сбросить
           </YButton>
@@ -100,9 +100,9 @@
           v-permission-disabled="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
           class="order-suppliers__button"
           data-testid="OrderSuppliers-Main-Button"
+          data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
           size="small"
           @click="handleOpenModalCreate"
-          data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"
         >
           <template #left-icon>
             <YIcon

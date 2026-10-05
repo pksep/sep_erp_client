@@ -36,10 +36,10 @@
       <YSearch
         v-model="state.searchStr"
         class="user-table-list-new__search"
+        data-tour-id="UserTableListNew-Filter-PoiskPoTabelnomuNomeruIliFio-1"
         placeholder="Поиск по табельному номеру или ФИО"
         show-history
         @enter="handleSearch"
-        data-tour-id="UserTableListNew-Filter-PoiskPoTabelnomuNomeruIliFio-1"
       />
     </template>
 

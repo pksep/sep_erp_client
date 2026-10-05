@@ -4,22 +4,22 @@
       <YHeadTableRow class="table-yui-kit__tr">
         <YTableTh
           class="table-yui-kit__th colored"
-          width="42%"
           data-tour-id="CharacteristicsMaterial-Column-Naimenovanie-1"
+          width="42%"
         >
           Наименование
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored"
-          width="22%"
           data-tour-id="CharacteristicsMaterial-Column-Ei-2"
+          width="22%"
         >
           ЕИ
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored"
-          width="34%"
           data-tour-id="CharacteristicsMaterial-Column-Znachenie-3"
+          width="34%"
         >
           Значение
         </YTableTh>

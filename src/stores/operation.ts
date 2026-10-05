@@ -1,13 +1,40 @@
 import useOperation from '@/api/operation';
-import Req, { Reqi } from '@/utils/req';
+import type { IOperationTypeStaticParams } from '@/stores/interfaces/operation/interface';
+import { isAbortError, showMessage } from '@/utils';
+import { isHttpError } from '@pksep/reqi';
 import {
+  CheckNameUniqueOperationDtoZodType,
   CreateTypeOperationDto,
   ITypeOperationInWork,
   ModelOperation,
   ModelTypeOperation,
+  StockOrderType,
   UpdateTypeOperationDto
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+
+const operationApi = useOperation();
+
+/** Сохраняет прежний null-результат старого Req при HTTP-ошибке. */
+const requestOperationOrNull = async <T>(
+  request: Promise<T>
+): Promise<T | null> => {
+  try {
+    // Успешный ответ передаём действию store без преобразования.
+    return await request;
+  } catch (error: unknown) {
+    // Старый Req возвращал null при неуспешном HTTP-ответе.
+    if (isHttpError(error)) return null;
+
+    // Сетевую ошибку сообщаем пользователю так же, как старый Req.
+    if (!isAbortError(error)) {
+      showMessage('', 'Произошла ошибка при получении данных', 'e');
+    }
+
+    // Прерываем действие после сетевой ошибки или отмены запроса.
+    throw error;
+  }
+};
 
 export const useOperationStore = defineStore('operation', {
   state: () => ({
@@ -19,45 +46,43 @@ export const useOperationStore = defineStore('operation', {
     allOperationNewList: state => state._operationNewList
   },
   actions: {
+    /** Создаёт тип операции и добавляет ответ в список store. */
     async createTypeOperation(data: CreateTypeOperationDto): Promise<void> {
-      const res = await Req(`api/operation/typeoperation`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({ ...data })
-      });
+      // Используем существующий метод API для создания типа операции.
+      const res = await requestOperationOrNull(
+        operationApi.fetchCreateTypeOperation(data)
+      );
 
+      // При отсутствии ответа сохраняем прежнее обновление списка с сервера.
       if (!res) {
         this.getAllTypeOperations();
       }
 
+      // Сохраняем прежний порядок обновления локального списка.
       this.addNewTypeOperation(res);
     },
-    async checkNameExisting(data): Promise<number> {
-      const res = await Req(`api/operation/name/unique`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    /** Проверяет существование имени типа операции. */
+    async checkNameExisting(
+      data: CheckNameUniqueOperationDtoZodType
+    ): Promise<number | null> {
+      // Вызываем существующий API-метод проверки имени.
+      const res = await requestOperationOrNull(
+        operationApi.fetchCheckOperationNameExisting(data)
+      );
+
       if (!res) return null;
 
+      // Возвращаем найденный id вызывающему коду.
       return res;
     },
+    /** Обновляет тип операции на сервере без локальной мутации. */
     async updateTypeOperation(data: UpdateTypeOperationDto): Promise<void> {
-      const res = await Req(`api/operation/typeoperation/update`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
+      // Отправляем DTO через существующий API-метод.
+      const res = await requestOperationOrNull(
+        operationApi.fetchUpdateTypeOperation(data)
+      );
 
+      // При отсутствии ответа сохраняем прежнюю перезагрузку списка.
       if (!res) {
         this.getAllTypeOperations();
         return;
@@ -70,58 +95,69 @@ export const useOperationStore = defineStore('operation', {
       this.addListTypeOperations(res);
       return res;
     },
-    /**
-     * @param {*} data {
-     *  forWorking: 'ass' || 'metall',
-     *  continueNoWorking: false || true -
-     *     если MO/Assembly нет в работе - то не учитываем в подсчете
-     * }
-     *
-     * @returns
-     */
+    /** Загружает типы операций со статистикой для выбранного вида работ. */
     async getAllTypeOperationsStatic({
-      forWorking = 'metall'
-    }): Promise<ITypeOperationInWork[]> {
-      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
+      forWorking = StockOrderType.metall
+    }: IOperationTypeStaticParams): Promise<ITypeOperationInWork[] | null> {
+      // Передаём вид работ существующему API-методу статистики.
+      const res = await requestOperationOrNull(
+        operationApi.fetchGetAllTypeOperationsStatic(forWorking)
+      );
+
       if (!res) return null;
 
+      // Сохраняем прежнее обновление списка типов в store.
       this.addListTypeOperations(res);
       return res;
     },
-    async deleteTypeOperation(id: number): Promise<ModelTypeOperation> {
-      const res = await Req(`api/operation/typeoperation/${id}`, {
-        method: 'delete'
-      });
+    /** Архивирует тип операции и удаляет его из локального списка. */
+    async deleteTypeOperation(id: number): Promise<ModelTypeOperation | null> {
+      // Архивируем тип через существующий API-метод.
+      const res = await requestOperationOrNull(
+        operationApi.fetchDeleteTypeOperation(id)
+      );
+
       if (!res) return null;
 
+      // Меняем локальный список только после успешного ответа.
       this.deleteTypeOperationMutation(id);
       return res;
     },
-    async fetchOneOperationById(id: number): Promise<ModelOperation> {
-      const res = await Req(`api/operation/operation/get/${id}`);
+    /** Получает операцию по идентификатору. */
+    async fetchOneOperationById(id: number): Promise<ModelOperation | null> {
+      // Загружаем операцию через существующий API-метод.
+      const res = await requestOperationOrNull(
+        operationApi.fetchOneOperationById(id)
+      );
 
       if (!res) return null;
 
+      // Возвращаем ответ без преобразования.
       return res;
     },
 
+    /** Архивирует операцию и удаляет её из локального списка. */
     async banOperation(id: number): Promise<void> {
-      const res = await Req(`api/operation/operation/${id}`, {
-        method: 'delete'
-      });
+      // Сервер возвращает id архивированной операции.
+      const res = await requestOperationOrNull(
+        operationApi.fetchBanOperation(id)
+      );
 
       if (!res) return null;
 
+      // Сохраняем прежнюю условную мутацию после успешного ответа.
       this.banOperationMuttation(id);
     },
+    /** Создаёт операцию с документами и добавляет её в локальный список. */
     async createOperation(data: FormData): Promise<ModelOperation | null> {
-      const result = await Reqi(`api/operation/operation`, {
-        method: 'post',
-        body: data
-      });
+      // API-метод передаёт FormData без ручной JSON-сериализации.
+      const result = await requestOperationOrNull(
+        operationApi.createOperation(data)
+      );
 
       if (!result) return null;
 
+      // Сохраняем прежнее добавление операции после успешного ответа.
       this.addNewOperationToList(result);
       return result;
     },

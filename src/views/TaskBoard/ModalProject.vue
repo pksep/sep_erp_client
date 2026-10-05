@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     class="project-modal short-information__modal"
+    data-tour-id="ModalProject-Main"
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
-    data-tour-id="ModalProject-Main"
     @unmount-support="startThisTour"
   >
     <template #default>
@@ -42,10 +42,10 @@
           <YInput
             v-model="state.form.name"
             class="minor"
+            data-tour-id="ModalProject-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
-            data-tour-id="ModalProject-Field-Pole1-1"
           />
         </div>
 
@@ -55,10 +55,10 @@
           <YInput
             v-model="state.form.prefix"
             class="minor"
+            data-tour-id="ModalProject-Field-Pole2-2"
             disabled
             hide-clear-button
             :data-testid="`${props.dataTestid}-PrefixInput`"
-            data-tour-id="ModalProject-Field-Pole2-2"
           />
         </div>
 
@@ -67,11 +67,11 @@
           <BoardUserFilter
             v-model="state.form.membersIds"
             class="project-modal__filter"
+            data-tour-id="ModalProject-Filter-Uchastniki-1"
             default-option="Не выбран"
             title="Участники:"
             :data-testid="`${props.dataTestid}-MembersFilter`"
             :options="usersOptions"
-            data-tour-id="ModalProject-Filter-Uchastniki-1"
           />
         </div>
 
@@ -94,9 +94,9 @@
               <button
                 v-permission-disabled="tagArchivePermission"
                 class="project-modal__tag-remove"
+                data-tour-id="ModalProject-Button-Element-1"
                 :style="{ color: tag.color }"
                 @click.stop="confirmDeleteTag(tag)"
-                data-tour-id="ModalProject-Button-Element-1"
               >
                 ✕
               </button>
@@ -104,9 +104,9 @@
             <button
               v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="project-modal__tag-add"
+              data-tour-id="ModalProject-Button-DobavitTeg-2"
               :data-testid="`${props.dataTestid}-AddTagBtn`"
               @click="openCreateTag"
-              data-tour-id="ModalProject-Button-DobavitTeg-2"
             >
               + Добавить тег
             </button>
@@ -118,11 +118,11 @@
           <h4 class="short-information__category-title">Описание проекта</h4>
           <YTextarea
             v-model="state.form.description"
+            data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"
             maxlength="500"
             placeholder="Введите описание проекта"
             type="minor"
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-            data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"
           />
         </div>
       </section>
@@ -132,10 +132,10 @@
       <div class="project-modal__buttons">
         <div class="project-modal__buttons-left">
           <YButton
+            data-tour-id="ModalProject-Button-Otmenit-3"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
-            data-tour-id="ModalProject-Button-Otmenit-3"
           >
             Отменить
           </YButton>
@@ -145,10 +145,10 @@
               resource: 'general.projects',
               action: isEditMode ? 'update' : 'create'
             }"
+            data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving"
             @click="handleSave"
-            data-tour-id="ModalProject-Button-Sohranit-4"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
           </YButton>
@@ -161,11 +161,11 @@
             action: 'archive'
           }"
           class="project-modal__buttons-archive"
+          data-tour-id="ModalProject-Button-VArhiv-5"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
           :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
-          data-tour-id="ModalProject-Button-VArhiv-5"
         >
           В Архив
         </YButton>

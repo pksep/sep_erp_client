@@ -1,11 +1,11 @@
 <template>
   <ModalRight
     class="modal-add-edit"
+    data-tour-id="ModalAddEdit-Main"
     width="589px"
     :data-testid="dataTestid"
     :open
     @unmount-close="unmountsCancel"
-    data-tour-id="ModalAddEdit-Main"
     @unmount-support="startThisTour"
   >
     <template #title>
@@ -46,9 +46,9 @@
           <YInput
             v-model="state.nameInventary"
             class="minor"
+            data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
-            data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"
           />
         </div>
       </div>
@@ -61,17 +61,17 @@
       >
         <YButton
           data-testid="ModalAddEditInventary-Content-Buttons-Button-1"
+          data-tour-id="ModalAddEdit-Button-Otmenit-1"
           type="outline"
           autofocus
           @click="unmountsCancel"
-          data-tour-id="ModalAddEdit-Button-Otmenit-1"
           >Отменить</YButton
         >
         <YButton
           v-permission-disabled="savePermission"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
-          @click="unmountsSave"
           data-tour-id="ModalAddEdit-Button-Sohranit-2"
+          @click="unmountsSave"
         >
           Сохранить
         </YButton>

@@ -2,8 +2,8 @@
   <BaseModal
     v-bind="props"
     class="modal-attachment-company-entity"
-    @unmount-close="unmountClose"
     data-tour-id="ModalAttachmentCompanyEntity-Main"
+    @unmount-close="unmountClose"
     @unmount-support="startThisTour"
   >
     <DefaultTransition>

@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.instrumentList"
+    data-tour-id="ModalBaseTool-Main"
     title="Добавление Инструмента"
     :data-testid="props.dataTestid"
     :get-one="props.getOne"
@@ -9,7 +10,6 @@
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
-    data-tour-id="ModalBaseTool-Main"
     @unmount-support="startThisTour"
   >
     <TableInstrumentList

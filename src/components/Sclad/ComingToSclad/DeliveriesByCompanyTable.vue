@@ -48,9 +48,9 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        data-tour-id="DeliveriesByCompanyTable-Filter-PoiskPoNomeruZakazaIMaterialu-1"
         placeholder="Поиск по номеру заказа и материалу"
         show-history
-        data-tour-id="DeliveriesByCompanyTable-Filter-PoiskPoNomeruZakazaIMaterialu-1"
       />
     </template>
 

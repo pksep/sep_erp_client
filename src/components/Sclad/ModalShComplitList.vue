@@ -2,12 +2,12 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
+    data-tour-id="ModalShComplitList-Main"
     width="590px"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @close="closeModal"
     @unmount-refresh="loadShipment"
-    data-tour-id="ModalShComplitList-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Список отгрузок</template>
@@ -40,8 +40,8 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
-                rowspan="2"
                 data-tour-id="ModalShComplitList-Column-Otgruzki-1"
+                rowspan="2"
               >
                 № отгрузки
               </YTableTh>
@@ -49,8 +49,8 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
-                rowspan="2"
                 data-tour-id="ModalShComplitList-Column-DataOtgruzki-2"
+                rowspan="2"
               >
                 Дата отгрузки
               </YTableTh>
@@ -58,8 +58,8 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 colspan="2"
-                rowspan="1"
                 data-tour-id="ModalShComplitList-Column-OtgruzhennyeZakazy-3"
+                rowspan="1"
                 >Отгруженные заказы</YTableTh
               >
             </YHeadTableRowNew>
@@ -68,8 +68,8 @@
               <YTableTh
                 class="border-left blue-title modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
-                rowspan="2"
                 data-tour-id="ModalShComplitList-Column-Zakaza-4"
+                rowspan="2"
               >
                 № заказа
               </YTableTh>
@@ -139,9 +139,9 @@
       <div class="modal-sh-complit-list__buttons">
         <YButton
           class="modal-sh-complit-list__button"
+          data-tour-id="ModalShComplitList-Button-Zakryt-1"
           type="outline"
           @click="closeModal"
-          data-tour-id="ModalShComplitList-Button-Zakryt-1"
         >
           Закрыть
         </YButton>

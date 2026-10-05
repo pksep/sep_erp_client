@@ -81,8 +81,8 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-1"
-                rowspan="2"
                 data-tour-id="OperationTehPage-Column-Element-1"
+                rowspan="2"
               >
                 №</YTableTh
               >
@@ -90,8 +90,8 @@
               <YTableTh
                 class="operation-teh-page__th"
                 data-testid="OperationTeh-Content-Table-HeadRow-1-th-2"
-                rowspan="2"
                 data-tour-id="OperationTehPage-Column-TechnologicalprocessoperationsTableHeadersNameoperation-2"
+                rowspan="2"
               >
                 {{
                   $tt(
@@ -395,9 +395,9 @@
           <YButton
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-1"
+            data-tour-id="OperationTehPage-Button-Sozdat-1"
             size="small"
             @click="showCreate"
-            data-tour-id="OperationTehPage-Button-Sozdat-1"
           >
             <template #left-icon>
               <YIcon
@@ -415,10 +415,10 @@
           <YButton
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-2"
+            data-tour-id="OperationTehPage-Button-Redaktirovat-2"
             size="small"
             :disabled="!isChoosenOperation"
             @click="showEdit"
-            data-tour-id="OperationTehPage-Button-Redaktirovat-2"
           >
             <template #left-icon>
               <YIcon
@@ -438,10 +438,10 @@
             v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-3"
+            data-tour-id="OperationTehPage-Button-Arhiv-3"
             size="small"
             :disabled="!isChoosenOperation"
             @click="showConfirm"
-            data-tour-id="OperationTehPage-Button-Arhiv-3"
           >
             <template #left-icon>
               <YIcon

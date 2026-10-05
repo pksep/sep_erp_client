@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="modal-kits-list"
+    data-tour-id="ModalKitsList-Main"
     width="600px"
     :data-testid
     :height
     :open
     :position
     @unmount-close="unmountClose"
-    data-tour-id="ModalKitsList-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Скомплектованные наборы </template>
@@ -45,19 +45,19 @@
       >
         <YButton
           class="modal-kits-list__button"
+          data-tour-id="ModalKitsList-Button-Otmenit-1"
           type="outline"
           :data-testid="`${dataTestid}-Buttons-Cancel`"
           @click="unmountClose"
-          data-tour-id="ModalKitsList-Button-Otmenit-1"
         >
           Отменить
         </YButton>
 
         <YButton
           class="modal-kits-list__button"
+          data-tour-id="ModalKitsList-Button-Sohranit-2"
           :data-testid="`${dataTestid}-Buttons-Save`"
           @click="unmountSave"
-          data-tour-id="ModalKitsList-Button-Sohranit-2"
         >
           Сохранить
         </YButton>

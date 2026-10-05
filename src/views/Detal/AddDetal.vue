@@ -3,13 +3,13 @@
     :is="ActionEntityTypes.detal"
     v-model="state.entity"
     data-testid="AddDetal"
+    data-tour-id="AddDetal-Main"
     route-name="detal-edit"
     title="Создать деталь"
     :action="ActionsEnum.create"
     :store="detalStore"
     :style="styleObject"
     @save="saveDetal"
-    data-tour-id="AddDetal-Main"
     @unmount-support="startThisTour"
   />
 </template>

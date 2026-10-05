@@ -1,10 +1,10 @@
 <template>
   <ModalRight
+    data-tour-id="ModalMark-Main"
     width="758px"
     :data-testid="`${props.dataTestid}-ModalRight`"
     :open="state.openModal"
     @unmount-close="closeModal"
-    data-tour-id="ModalMark-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Отметка о выполнении</template>
@@ -129,12 +129,12 @@
             v-model="defaultOptionResponsible"
             class="editor__information-responsible"
             data-testid="ModalMark-ExecutiveSelect"
+            data-tour-id="ModalMark-Filter-Ispolniteli-1"
             default-option="Не выбран"
             title="Исполнители:"
             is-search
             :options="state.userOptaions"
             @change="filterUsers"
-            data-tour-id="ModalMark-Filter-Ispolniteli-1"
           />
         </div>
         <div class="block" data-testid="ModalMark-FieldsBlock">
@@ -213,8 +213,8 @@
                 <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
                   <YTableTh
                     data-testid="ModalMark-Time1TableHeader-Popover"
-                    style="height: 40px"
                     data-tour-id="ModalMark-Column-Stolbec1-1"
+                    style="height: 40px"
                   />
                   <YTableTh
                     data-testid="ModalMark-Time1TableHeader-preTime"
@@ -372,8 +372,8 @@
               <YHeadTableRow data-testid="ModalMark-Time3Operation-TableRow">
                 <YTableTh
                   data-testid="ModalMark-Time3TableHeader-popover"
-                  style="height: 40px"
                   data-tour-id="ModalMark-Column-Stolbec8-8"
+                  style="height: 40px"
                 />
                 <YTableTh
                   data-testid="ModalMark-Time3TableHeader-preTime"
@@ -405,8 +405,8 @@
               <YTableRow data-testid="ModalMark-Time3TableBody-TableRow">
                 <YTableTh
                   data-testid="ModalMark-TableTh-Na1Sht2"
-                  style="height: 40px"
                   data-tour-id="ModalMark-Column-Na1Sht-13"
+                  style="height: 40px"
                 >
                   На 1 шт
                 </YTableTh>
@@ -444,8 +444,8 @@
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
                 <YTableTh
                   data-testid="ModalMark-TableTh-NaPartiyu2"
-                  style="height: 40px"
                   data-tour-id="ModalMark-Column-NaPartiyu-14"
+                  style="height: 40px"
                 >
                   На партию
                 </YTableTh>
@@ -505,10 +505,10 @@
           v-model="state.description"
           class="description-textarea"
           data-testid="ModalMark-Note-TextArea"
+          data-tour-id="ModalMark-Field-VvediteOpisaniePrimechanie-1"
           maxlength="250"
           placeholder="Введите описание / примечание"
           type="minor"
-          data-tour-id="ModalMark-Field-VvediteOpisaniePrimechanie-1"
         />
       </div>
       <div
@@ -518,10 +518,10 @@
       >
         <YButton
           data-testid="ModalMark-Button-History"
+          data-tour-id="ModalMark-Button-IstoriyaIzmenenii-1"
           size="small"
           type="outline"
           @click="historyActions"
-          data-tour-id="ModalMark-Button-IstoriyaIzmenenii-1"
         >
           История изменений
         </YButton>
@@ -530,27 +530,27 @@
       <div class="btn-control" data-testid="ModalMark-Button-Control">
         <YButton
           data-testid="ModalMark-Button-Cancel"
+          data-tour-id="ModalMark-Button-Otmenit-2"
           type="outline"
           @click="closeModal"
-          data-tour-id="ModalMark-Button-Otmenit-2"
         >
           Отменить
         </YButton>
         <YButton
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
+          data-tour-id="ModalMark-Button-Sohranit-3"
           :disabled="!state.userId || !state.date || !state.actualKol"
           @click="save"
-          data-tour-id="ModalMark-Button-Sohranit-3"
         >
           Сохранить
         </YButton>
         <YButton
           v-else
           data-testid="ModalMark-Button-Update"
+          data-tour-id="ModalMark-Button-Obnovit-4"
           :disabled="!state.userId || !state.date || !state.actualKol"
           @click="fethUpdate"
-          data-tour-id="ModalMark-Button-Obnovit-4"
         >
           Обновить
         </YButton>

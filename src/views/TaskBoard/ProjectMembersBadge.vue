@@ -2,11 +2,11 @@
   <span class="project-members-badge">
     <button
       class="project-members-badge__trigger"
+      data-tour-id="ProjectMembersBadge-Button-Uchastnikov-1"
       type="button"
       :aria-label="`Показать участников проекта: ${props.count}`"
       :data-testid="props.dataTestid"
       @click.stop
-      data-tour-id="ProjectMembersBadge-Button-Uchastnikov-1"
     >
       {{ props.count }} участников
     </button>

@@ -48,10 +48,10 @@
           <YInput
             v-model="user.tabel"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteTn-1"
             placeholder="Введите ТН"
             :class="errorClass.tabel"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-2-Input`"
-            data-tour-id="StableContactInfo-Field-VvediteTn-1"
           />
         </template>
       </template>
@@ -74,10 +74,10 @@
           <YInput
             v-model="user.login"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteLogin-2"
             placeholder="Введите логин"
             :class="errorClass.login"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-3-input`"
-            data-tour-id="StableContactInfo-Field-VvediteLogin-2"
           />
         </template>
       </template>
@@ -155,10 +155,10 @@
           <YInput
             v-model="user.newPassword"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteParol-3"
             placeholder="Введите пароль"
             :class="errorClass.newPassword"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-6-input`"
-            data-tour-id="StableContactInfo-Field-VvediteParol-3"
           />
         </template>
       </template>

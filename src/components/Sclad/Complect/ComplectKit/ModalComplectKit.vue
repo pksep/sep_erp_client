@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     v-bind="props"
+    data-tour-id="ModalComplectKit-Main"
     width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    data-tour-id="ModalComplectKit-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Передача на сборку</template>
@@ -102,33 +102,33 @@
                   :data-testid="`ModalComplectKit-AssemblyTableHeader`"
                 >
                   <YTableTh
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber`"
                     data-tour-id="ModalComplectKit-Column-Nabora-1"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber`"
                   >
                     № набора
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity`"
                     data-tour-id="ModalComplectKit-Column-KolVoVNabore-2"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity`"
                   >
                     Кол-во <br />
                     в наборе
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred`"
                     data-tour-id="ModalComplectKit-Column-PeredanoNaSborku-3"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred`"
                   >
                     Передано на сборку
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver`"
                     data-tour-id="ModalComplectKit-Column-Poluchatel-4"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver`"
                   >
                     Получатель
                   </YTableTh>
                   <YTableTh
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect`"
                     data-tour-id="ModalComplectKit-Column-Vydelit-5"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect`"
                   >
                     Выделить
                   </YTableTh>
@@ -177,11 +177,11 @@
                       <YButton
                         v-else
                         class="select-button"
+                        data-tour-id="ModalComplectKit-Button-Vybrat-1"
                         size="small"
                         type="secondary"
                         :disabled="!Number(kit.setValue)"
                         @click="selectUser(kit)"
-                        data-tour-id="ModalComplectKit-Button-Vybrat-1"
                       >
                         Выбрать
                       </YButton>
@@ -191,10 +191,10 @@
                           !!kit?.receiving_user_id && !!Number(kit.setValue)
                         "
                         class="reset-button"
+                        data-tour-id="ModalComplectKit-Button-Deistvie2-2"
                         size="small"
                         type="secondary"
                         @click.stop="kit.receiving_user_id = null"
-                        data-tour-id="ModalComplectKit-Button-Deistvie2-2"
                       >
                         <YIcon height="18" name="reset" width="18" />
                       </YButton>
@@ -240,24 +240,24 @@
         >
           <YButton
             class="template-item-modal__button"
+            data-tour-id="ModalComplectKit-Button-Otmenit-3"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalComplectKit-Button-Otmenit-3"
           >
             Отменить
           </YButton>
 
           <YButton
             class="template-item-modal__button"
+            data-tour-id="ModalComplectKit-Button-Provesti-4"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
               !state.hasAcess ||
               state.assemblyKit.every(ass => !Number(ass.setValue))
             "
             @click="startToWokring()"
-            data-tour-id="ModalComplectKit-Button-Provesti-4"
           >
             Провести
           </YButton>

@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="modal-files"
+    data-tour-id="ModalBaseFiles-Main"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="handleClose"
-    data-tour-id="ModalBaseFiles-Main"
     @unmount-support="startThisTour"
   >
     <div
@@ -39,36 +39,36 @@
             >
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Element-1"
                 width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
-                data-tour-id="ModalBaseFiles-Column-Element-1"
               >
                 №
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Tip-2"
                 width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
-                data-tour-id="ModalBaseFiles-Column-Tip-2"
               >
                 Тип
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Vybrannoe-3"
                 width="380px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                data-tour-id="ModalBaseFiles-Column-Vybrannoe-3"
               >
                 Выбранное
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Stolbec4-4"
                 width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
-                data-tour-id="ModalBaseFiles-Column-Stolbec4-4"
               />
             </YHeadTableRow>
           </thead>
@@ -110,11 +110,11 @@
                 <div class="modal-base-files__wrapper">
                   <YButton
                     v-permission-disabled="detachPermission"
+                    data-tour-id="ModalBaseFiles-Button-Deistvie1-1"
                     size="small"
                     type="ghost"
                     :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
                     @click="deleteFile(file.id)"
-                    data-tour-id="ModalBaseFiles-Button-Deistvie1-1"
                   >
                     <YIcon
                       name="delete-small"
@@ -136,22 +136,22 @@
           :data-testid="`${props.dataTestid}-Footer-Buttons`"
         >
           <YButton
+            data-tour-id="ModalBaseFiles-Button-Otmenit-2"
             type="outline"
             :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
             @click="handleClose"
-            data-tour-id="ModalBaseFiles-Button-Otmenit-2"
           >
             Отменить</YButton
           >
           <YButton
             v-permission-disabled="attachPermission"
+            data-tour-id="ModalBaseFiles-Button-Dobavit-3"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
               JSON.stringify(state.modalArrFiles)
             "
             @click="returnFileSelectList"
-            data-tour-id="ModalBaseFiles-Button-Dobavit-3"
           >
             Добавить</YButton
           >

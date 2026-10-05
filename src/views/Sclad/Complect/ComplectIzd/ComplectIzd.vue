@@ -12,12 +12,12 @@
         <OrderFilter
           class="complect-idz__order"
           data-testid="CompletIzd-Content-OrderFilter"
+          data-tour-id="ComplectIzd-Filter-Filtr1-1"
           :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.product]"
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
-          data-tour-id="ComplectIzd-Filter-Filtr1-1"
         />
 
         <div

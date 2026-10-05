@@ -6,6 +6,7 @@
     is-edit
     :action-permission="props.actionPermission"
     :data-testid="`${props.dataTestid}`"
+    data-tour-id="ModalAddProviderOrderSupply-Main"
     :description="stateForm.description"
     :documents="stateForm.documents"
     :is-action-disabled="!isCanSave"
@@ -15,9 +16,8 @@
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="handleCreateSupply"
-    @unmount-unmounted="unmountUnmounted"
-    data-tour-id="ModalAddProviderOrderSupply-Main"
     @unmount-support="startThisTour"
+    @unmount-unmounted="unmountUnmounted"
   >
     <template #title> Создание заказа поставщика </template>
 
@@ -43,8 +43,8 @@
           <YInput
             v-model="stateForm.numberAccount"
             class="modal-add-provider-order-supply__input initial"
-            :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
             data-tour-id="ModalAddProviderOrderSupply-Field-Pole1-1"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
           />
         </div>
 
@@ -111,6 +111,7 @@
         <FilterSelect
           v-permission-disabled="COMPANIES_VIEW_PERMISSION"
           class="modal-add-provider-order-supply__provider-filter"
+          data-tour-id="ModalAddProviderOrderSupply-Filter-Postavschik-1"
           default-value="Не выбрано"
           title="Поставщик:"
           :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
@@ -118,7 +119,6 @@
           :selected-label="stateForm.company?.name"
           @clear="unmountClearProvider"
           @click="handleClickProviders"
-          data-tour-id="ModalAddProviderOrderSupply-Filter-Postavschik-1"
         />
       </div>
     </ContrastBlock>
@@ -152,11 +152,11 @@
 
           <YButton
             class="modal-add-provider-order-supply__button"
+            data-tour-id="ModalAddProviderOrderSupply-Button-Vybrat-1"
             size="small"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
             :disabled="!isCanChoose"
             @click="handleChoose"
-            data-tour-id="ModalAddProviderOrderSupply-Button-Vybrat-1"
           >
             Выбрать
           </YButton>

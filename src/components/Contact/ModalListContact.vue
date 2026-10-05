@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="modal-contacts right-menu-modal"
+    data-tour-id="ModalListContact-Main"
     :data-testid="`${props.dataTestid}`"
     :open="state.openModal"
     @close="closeModal"
-    data-tour-id="ModalListContact-Main"
     @unmount-support="startThisTour"
   >
     <div
@@ -32,16 +32,16 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="colored"
+                data-tour-id="ModalListContact-Column-Naimenovanie-1"
                 style="height: 40px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                data-tour-id="ModalListContact-Column-Naimenovanie-1"
               >
                 Наименование
               </YTableTh>
               <YTableTh
                 class="colored"
-                :data-testid="`${props.dataTestid}-Thead-Remove`"
                 data-tour-id="ModalListContact-Column-Stolbec2-2"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
               />
             </YHeadTableRow>
           </template>
@@ -68,10 +68,10 @@
                 @click="unselect(contact.id)"
               >
                 <YButton
+                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
-                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                 >
                   <YIcon name="delete-small" style="color: red" />
                 </YButton>
@@ -89,18 +89,18 @@
           :data-testid="`${props.dataTestid}-Button-Section`"
         >
           <YButton
+            data-tour-id="ModalListContact-Button-Otmenit-2"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalListContact-Button-Otmenit-2"
           >
             Отменить
           </YButton>
           <YButton
+            data-tour-id="ModalListContact-Button-Dobavit-3"
             :data-testid="`${props.dataTestid}-Button-Add`"
             :disabled="!state.selectedContacts.length"
             @click="unmountContacts"
-            data-tour-id="ModalListContact-Button-Dobavit-3"
           >
             Добавить
           </YButton>
