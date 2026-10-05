@@ -23,9 +23,9 @@
       v-else
       ref="triggerRef"
       class="board-user-filter__avatar-trigger"
+      data-tour-id="BoardUserFilter-Button-Element-1"
       type="button"
       :aria-controls="optionsId"
-      data-tour-id="BoardUserFilter-Button-Element-1"
       :aria-describedby="state.isSummaryOpened ? summaryId : undefined"
       :aria-expanded="state.isOpened"
       :aria-label="`Исполнители задачи: ${selectedUsers.length}`"

@@ -1,8 +1,8 @@
 <template>
   <BaseModal
     v-model="state.selected"
-    title="База продукции"
     data-tour-id="ModalBaseProductNew-Main"
+    title="База продукции"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
     :is-custom-table-update="state.isCustomTableUpdate"
