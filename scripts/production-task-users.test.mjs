@@ -102,6 +102,29 @@ test('both employees receive only their share time including separate preTime', 
   }
 });
 
+test('a share reduced to zero by a receipt adds no entity or preparation time', () => {
+  const task = fixture();
+  const shares =
+    task.production_operation_pos[0].operation_positions[0].assignments;
+  shares[0].quantity = 0;
+  shares[1].quantity = 1;
+  const rows = getProductionTaskUserPositions(task, users);
+  assert.deepEqual(
+    rows.map(row => row.id),
+    [3]
+  );
+  assert.equal(rows[0].requiredTime, 15);
+
+  shares[0].quantity = 1;
+  shares[1].ban = true;
+  const restored = getProductionTaskUserPositions(task, users);
+  assert.deepEqual(
+    restored.map(row => row.id),
+    [2]
+  );
+  assert.equal(restored[0].requiredTime, 15);
+});
+
 test('multiple operations and equipment shares count the entity once per employee and type', () => {
   const task = fixture();
   task.production_operation_pos[0].operation_positions.push(

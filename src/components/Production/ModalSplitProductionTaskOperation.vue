@@ -118,20 +118,46 @@ const entity = computed(() => {
   );
 });
 
-/** Закрытая разделённая операция доступна для удаления дополнительных назначений. */
+/** Сохраняет порядок техпроцесса независимо от выполнения и очереди ресурсов. */
 const operationOptions = computed(() => {
   const operations: IOperationAssignmentRow['operation'][] =
     position.value?.operation_positions || [];
+  const technicalOrder = new Map(
+    (entity.value?.techProcesses?.operations || []).map(operation => [
+      operation.id,
+      operation.idx
+    ])
+  );
 
-  return operations.map((operation, index) => ({
-    key: String(operation.id),
-    value: `${index + 1}. ${operation.operation?.full_name || 'Операция'}`,
-    disabled:
-      operation.ban ||
-      (!operation.is_relevance &&
-        (operation.assignments?.filter(assignment => !assignment.ban).length ||
-          0) < 2)
-  }));
+  // idx позиции — место в очереди ресурса; исходный порядок задаёт операция техпроцесса.
+  return operations
+    .slice()
+    .sort((left, right) => {
+      const leftIndex =
+        (left.operation_id == null
+          ? undefined
+          : technicalOrder.get(left.operation_id)) ??
+        left.operation?.idx ??
+        Number.MAX_SAFE_INTEGER;
+      const rightIndex =
+        (right.operation_id == null
+          ? undefined
+          : technicalOrder.get(right.operation_id)) ??
+        right.operation?.idx ??
+        Number.MAX_SAFE_INTEGER;
+
+      return leftIndex - rightIndex;
+    })
+    .map((operation, index) => ({
+      key: String(operation.id),
+      value: `${index + 1}. ${operation.operation?.full_name || 'Операция'}`,
+      // Закрытые разделённые операции доступны для удаления дополнительных долей.
+      disabled:
+        operation.ban ||
+        (!operation.is_relevance &&
+          (operation.assignments?.filter(assignment => !assignment.ban)
+            .length || 0) < 2)
+    }));
 });
 
 // До явного выбора операции показываем только сведения о сущности, как в макете.

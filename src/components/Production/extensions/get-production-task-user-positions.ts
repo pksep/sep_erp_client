@@ -53,6 +53,9 @@ export function getProductionTaskUserPositions(
         : [{ user_id: operationPosition.user_id, quantity: position.quantity }];
 
       for (const assignment of assignments) {
+        // Приход может обнулить исходную долю, сохранив ресурс для возврата.
+        if (Number(assignment.quantity) === 0) continue;
+
         const profile = profiles.get(assignment.user_id);
         if (!profile) continue;
 

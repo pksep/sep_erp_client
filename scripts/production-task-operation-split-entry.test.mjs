@@ -220,3 +220,94 @@ test('ordinary task card remains open and refreshes its saved assignments', asyn
   assert.deepEqual(events, ['init', 'unmount-updated']);
   assert.equal(state.loader, false);
 });
+
+test('completed complectation keeps its technical process order in the split selector', () => {
+  const operations = [
+    {
+      id: 12,
+      operation_id: 102,
+      idx: 1,
+      is_relevance: true,
+      operation: { full_name: 'Сборка' }
+    },
+    {
+      id: 11,
+      operation_id: 101,
+      idx: 9,
+      is_relevance: false,
+      operation: { full_name: 'Комплектация' }
+    }
+  ];
+  const { operationOptions } = loadHandlers(
+    'components/Production/ModalSplitProductionTaskOperation.vue',
+    ['operationOptions'],
+    {
+      computed: getter => ({
+        get value() {
+          return getter();
+        }
+      }),
+      position: { value: { operation_positions: operations } },
+      entity: {
+        value: {
+          techProcesses: {
+            operations: [
+              { id: 102, idx: 2 },
+              { id: 101, idx: 1 }
+            ]
+          }
+        }
+      }
+    }
+  );
+  assert.deepEqual(operationOptions.value, [
+    { key: '11', value: '1. Комплектация', disabled: true },
+    { key: '12', value: '2. Сборка', disabled: false }
+  ]);
+  assert.deepEqual(
+    operations.map(operation => operation.id),
+    [12, 11]
+  );
+
+  operations[1].assignments = [{ ban: false }, { ban: false }];
+  assert.equal(operationOptions.value[0].disabled, false);
+  operations[1].ban = true;
+  assert.equal(operationOptions.value[0].disabled, true);
+  assert.deepEqual(
+    operationOptions.value.map(option => option.key),
+    ['11', '12']
+  );
+});
+
+test('split selector uses nested technical indexes when the entity process is unavailable', () => {
+  const { operationOptions } = loadHandlers(
+    'components/Production/ModalSplitProductionTaskOperation.vue',
+    ['operationOptions'],
+    {
+      computed: getter => ({ value: getter() }),
+      position: {
+        value: {
+          operation_positions: [
+            {
+              id: 12,
+              idx: 1,
+              is_relevance: true,
+              operation: { idx: 2, full_name: 'Сборка' }
+            },
+            {
+              id: 11,
+              idx: 9,
+              is_relevance: false,
+              operation: { idx: 1, full_name: 'Комплектация' }
+            }
+          ]
+        }
+      },
+      entity: { value: null }
+    }
+  );
+  assert.deepEqual(
+    operationOptions.value.map(option => option.key),
+    ['11', '12']
+  );
+});
