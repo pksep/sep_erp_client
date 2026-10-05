@@ -189,6 +189,7 @@
 </template>
 
 <script setup lang="ts">
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
   CreateProductionTaskMetalOperationExcelExportSchema,
   ExcelExportReportType,
@@ -431,22 +432,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
     position: 27
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 28,
-    rowspan: 3
-  },
-  {
-    label: 'Время ч/мин',
-    field: tablesEnumConfig.totalTime,
-    position: 29
-  },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
-    position: 30
   }
 ];
 
@@ -539,8 +524,9 @@ const { startThisTour: startTour } = useTour(
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_operation ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**

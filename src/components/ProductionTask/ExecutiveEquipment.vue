@@ -37,16 +37,16 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_drag no-print"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
           :data-tour-id="getTourId('ExecutiveTable-Th-Drag')"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_popover no-print"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
           :data-tour-id="getTourId('ExecutiveTable-Th-Popup')"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -78,6 +78,7 @@
       </YHeadTableRow>
 
       <YHeadTableRow
+        v-if="markCountColumn > 0"
         class="executive-table__head-row"
         :data-testid="`${dataTestid}-HeadRow2`"
       >
@@ -181,6 +182,7 @@
                           openModalPTByParents(item);
                         }
                       },
+                      ...getOperationSplitOptions(item),
                       ...getManualStartTimeOptions(item)
                     ]"
                     @click.stop="
@@ -344,11 +346,16 @@
 
 <script setup lang="ts">
 import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
+import {
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskEquipmentExcelExportColumnDefinitions
@@ -603,6 +610,25 @@ const getManualStartTimeOptions = (
     }
   ];
 };
+/** Добавляет разделение операции в меню сущности на странице оборудования. */
+const getOperationSplitOptions = (
+  item: IExecutiveTableItem
+): ITableItemPopoverOption[] => {
+  if (!props.allowOperationSplit || !PARALLEL_ASSIGNMENTS_ENABLED) return [];
+
+  return [
+    {
+      value: 'Разделить операцию',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      function: (): void => {
+        // Сохраняем пару ПЗ/производственная сущность, включая разделённые назначения.
+        closePopover(`${item.id}-${item.productionTaskId}`);
+        emit('unmount-split-operation', item.productionTaskId, item.id);
+      }
+    }
+  ];
+};
+
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
@@ -686,12 +712,6 @@ const state = reactive<{
     }
   }
 });
-
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
 
 type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
   colClass?: string;
@@ -837,7 +857,7 @@ const renderEquipmentHeader = (
       ],
       'data-testid': `${props.dataTestid}-HeadRow${isMarkHeader ? 2 : 1}-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
-      rowspan: isMarkHeader ? undefined : 2
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1
     },
     {
       default: () => renderEquipmentHeaderLabel(label, dataTourId, withTooltip)
@@ -873,7 +893,7 @@ const renderSortableEquipmentHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': `${props.dataTestid}-HeadRow1-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
-      rowspan: 2,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
@@ -898,12 +918,15 @@ const dynamicCountColumn = computed<number>(() => {
   return count;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  const columns =
     configTables.value?.production_task_by_equipment
       ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
-);
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig;
+
+  // Старые настройки не должны возвращать удалённый блок истории отметок.
+  return columns.filter(column => !isProductionTaskCompletionColumn(column));
+});
 
 /**
  * Рендерит простую td-ячейку таблицы.

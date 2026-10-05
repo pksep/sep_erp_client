@@ -172,6 +172,7 @@ export interface IExecutiveTableProps
     ITableSelectProps,
     ITableSortProps {
   items: IExecutiveTableItem[];
+  allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
   isTourEnabled?: boolean;
   tourIdPrefix?: string;
@@ -275,6 +276,7 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
+  allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
   manageManualStartTime?: boolean;
@@ -296,6 +298,11 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 export interface IExecutiveContentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
+  (
+    e: 'unmount-split-operation',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (e: 'unmount-changed-idx', id: number, idx: number): void;
   (
     e: 'unmount-edit-start-time',
@@ -357,6 +364,11 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
+  (
+    e: 'unmount-split-operation',
+    productionTaskId: number,
+    entityPositionId: number
+  ): void;
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (
     e: 'unmount-edit-start-time',

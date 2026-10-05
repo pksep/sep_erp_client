@@ -36,15 +36,15 @@
           <YTableTh
             class="executive-table__th"
             data-tour-id="ExecutiveTable-Th-Drag"
-            rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThDrag`"
+            :rowspan="markCountColumn > 0 ? 2 : 1"
           />
 
           <YTableTh
             class="executive-table__th"
             data-tour-id="ExecutiveTable-Th-Popup"
-            rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
+            :rowspan="markCountColumn > 0 ? 2 : 1"
           />
 
           <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -76,6 +76,7 @@
         </YHeadTableRow>
 
         <YHeadTableRow
+          v-if="markCountColumn > 0"
           class="executive-table__head-row executive-table__head-row-2"
           :data-testid="`${dataTestid}-Table-HeadRow2`"
         >
@@ -185,6 +186,7 @@
                             openModalPTByParents(position);
                           }
                         },
+                        ...getOperationSplitOptions(position),
                         ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
@@ -341,11 +343,16 @@
 
 <script setup lang="ts">
 import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
+import {
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskUserExcelExportColumnDefinitions
@@ -589,6 +596,25 @@ const getManualStartTimeOptions = (
   ];
 };
 
+/** Добавляет разделение операции только на страницах, поддерживающих этот сценарий. */
+const getOperationSplitOptions = (
+  position: IExecutiveContentItem
+): ITableItemPopoverOption[] => {
+  if (!props.allowOperationSplit || !PARALLEL_ASSIGNMENTS_ENABLED) return [];
+
+  return [
+    {
+      value: 'Разделить операцию',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      function: (): void => {
+        // Полные назначения будут загружены существующей карточкой выбранного ПЗ.
+        closePopover(position.operationPositionId);
+        emit('unmount-split-operation', position.productionTaskId, position.id);
+      }
+    }
+  ];
+};
+
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
   | ProductionPlanSortField.startTimeDelay
@@ -636,12 +662,6 @@ const state = reactive({
     ITableSortThItemWithNumber<TaskDelaySortField>
   >
 });
-
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
 
 type ExecutiveHeaderItem =
   | {
@@ -785,7 +805,7 @@ const renderExecutiveContentHeader = (
         ? `${props.dataTestid}-${getMarkHeaderTestId(data.key)}`
         : dataTestId,
       'data-tour-id': isMarkHeader ? getMarkHeaderTourId(data.key) : dataTestId,
-      rowspan: isMarkHeader ? undefined : 2,
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1,
       style: isMarkHeader ? getMarkHeaderStyle(data.key) : undefined
     },
     {
@@ -819,7 +839,7 @@ const renderSortableExecutiveContentHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': dataTestId,
       'data-tour-id': dataTestId,
-      rowspan: 2,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
@@ -851,7 +871,9 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 
   if (!savedColumns?.length) {
     // Без сохраненных настроек используем актуальный порядок родителя или дефолт props.
-    return defaultColumns;
+    return defaultColumns.filter(
+      column => !isProductionTaskCompletionColumn(column)
+    );
   }
 
   // Поля сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
@@ -868,7 +890,10 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName as tablesEnumConfig);
 
   // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
+  // Исключаем историю отметок также из сохранённых настроек.
+  return [...visibleSavedColumns, ...missedDefaultColumns].filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');

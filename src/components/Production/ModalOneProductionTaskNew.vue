@@ -263,7 +263,7 @@
       :disabled="state.loader || getHasUnsavedChanges()"
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
-      @unmount-close="selectedOperationSplitPositionId = null"
+      @unmount-close="handleCloseOperationSplit"
       @unmount-split-completed="handleOperationAssignmentsUpdated"
     />
     <ModalPTSort
@@ -483,7 +483,8 @@ const taskNumberLabel = computed((): string => {
 /** Определяет самостоятельный сценарий разделения без показа основной модалки ПЗ. */
 const isDecompositionOnlyScenario = computed(
   (): boolean =>
-    Boolean(props.decompositionOnly) && props.initialSplitEntityId != null
+    Boolean(props.decompositionOnly || props.operationSplitOnly) &&
+    props.initialSplitEntityId != null
 );
 
 /** Разрешает загружать и показывать подробную информацию о ПЗ текущей роли. */
@@ -589,6 +590,13 @@ const unmountAddPosition = async (): Promise<void> => {
 const handleOperationAssignmentsUpdated = async (): Promise<void> => {
   // Закрываем форму до перечитывания карточки, чтобы не отправить прежние данные повторно.
   selectedOperationSplitPositionId.value = null;
+
+  // Самостоятельная форма обновляет страницу через её штатный обработчик.
+  if (props.operationSplitOnly) {
+    emit('unmount-updated');
+    return;
+  }
+
   const taskId = props.id;
   if (!taskId || !props.open) return;
 
@@ -1271,6 +1279,13 @@ const handleOpenOperationSplit = (
   selectedOperationSplitPositionId.value = position.id;
 };
 
+/** Закрывает также служебную карточку при разделении со страницы исполнителя. */
+const handleCloseOperationSplit = (): void => {
+  selectedOperationSplitPositionId.value = null;
+
+  if (props.operationSplitOnly) unmountClose();
+};
+
 /** Закрывает окно разделения и очищает выбранные позиции. */
 const closeSplitModal = (): void => {
   state.isShowSplitModal = false;
@@ -1564,7 +1579,16 @@ const init = async (
     state.isInitialSplitOpened = true;
 
     // Проверяем остаток до визуального открытия основной модалки ПЗ.
-    const isSplitOpened = handleOpenSplit(props.initialSplitEntityId);
+    let isSplitOpened: boolean;
+
+    if (props.operationSplitOnly) {
+      // Карточка полностью загружена; открываем ту же форму, что и в меню ПЗ.
+      state.loader = false;
+      handleOpenOperationSplit(props.initialSplitEntityId, state.task.id);
+      isSplitOpened = selectedOperationSplitPositionId.value !== null;
+    } else {
+      isSplitOpened = handleOpenSplit(props.initialSplitEntityId);
+    }
 
     // При недоступном разделении оставляем модалку невидимой и закрываем сценарий.
     if (!isSplitOpened) {

@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import ts from 'typescript';
+
+/** Executes production handlers with isolated API and page dependencies. */
+function loadHandlers(path, names, dependencies) {
+  const source = readFileSync(
+    new URL(`../src/${path}`, import.meta.url),
+    'utf8'
+  );
+  const script = source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1];
+  const parsed = ts.createSourceFile(
+    path,
+    script,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const declarations = [];
+
+  /** Keeps the complete handler body rather than a copy of its implementation. */
+  function visit(node) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      names.includes(node.name.text)
+    ) {
+      declarations.push(`const ${node.getText(parsed)};`);
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(parsed);
+  assert.equal(declarations.length, names.length);
+  const { outputText } = ts.transpileModule(declarations.join('\n'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 }
+  });
+
+  return new Function(
+    ...Object.keys(dependencies),
+    `${outputText}\nreturn { ${names.join(', ')} };`
+  )(...Object.values(dependencies));
+}
+
+for (const [component, row, popoverKey] of [
+  [
+    'ExecutiveContent',
+    { id: 81, productionTaskId: 473, operationPositionId: 42 },
+    42
+  ],
+  ['ExecutiveEquipment', { id: 81, productionTaskId: 473 }, '81-473']
+]) {
+  test(`${component}: menu passes task and entity, independently of transferable quantity`, () => {
+    const events = [];
+    const props = { allowOperationSplit: true };
+    const { getOperationSplitOptions } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['getOperationSplitOptions'],
+      {
+        props,
+        PARALLEL_ASSIGNMENTS_ENABLED: true,
+        PRODUCTION_TASKS_VIEW_PERMISSION: {},
+        closePopover: key => events.push(['close', key]),
+        emit: (...args) => events.push(args)
+      }
+    );
+
+    const options = getOperationSplitOptions({
+      ...row,
+      transferableQuantity: 0
+    });
+    assert.equal(options[0].value, 'Разделить операцию');
+    options[0].function();
+    assert.deepEqual(events, [
+      ['close', popoverKey],
+      ['unmount-split-operation', 473, 81]
+    ]);
+    props.allowOperationSplit = false;
+    assert.deepEqual(getOperationSplitOptions(row), []);
+  });
+}
+
+for (const [page, routeParam, tableCount] of [
+  ['TaskByUser', 'userId', 2],
+  ['TaskByEquipment', 'equipmentId', 3]
+]) {
+  test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
+    const decompositionModal = {};
+    const handlers = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      [
+        'openOperationSplitModal',
+        'openDecompositionModal',
+        'closeDecompositionModal'
+      ],
+      { decompositionModal }
+    );
+
+    handlers.openOperationSplitModal(473, 81);
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: true,
+      productionTaskId: 473,
+      entityId: 81,
+      isOpen: true
+    });
+    handlers.closeDecompositionModal();
+    assert.equal(decompositionModal.isOpen, false);
+    assert.equal(decompositionModal.productionTaskId, null);
+    assert.equal(decompositionModal.entityId, null);
+    handlers.openDecompositionModal(500, 90);
+    assert.equal(decompositionModal.operationSplitOnly, false);
+    assert.equal(decompositionModal.productionTaskId, 500);
+    assert.equal(decompositionModal.entityId, 90);
+  });
+
+  test(`${page}: completion waits for every table and workload to reload`, async () => {
+    const calls = [];
+    let finishWorkload;
+    const workload = new Promise(resolve => {
+      finishWorkload = resolve;
+    });
+    const dependencies = {
+      route: { params: { [routeParam]: '71' } },
+      StockOrderType: { ass: 'ass', metall: 'metall' },
+      fetchWorkload: async (type, resource) => {
+        calls.push(['workload', type, resource]);
+        await workload;
+      }
+    };
+    const reload = name => async id => {
+      calls.push([name, id]);
+    };
+
+    if (page === 'TaskByUser') {
+      dependencies.automaticTable = { reload: reload('automatic') };
+      dependencies.operationTable = { reload: reload('operations') };
+    } else {
+      dependencies.reloadAutomatic = reload('automatic');
+      dependencies.reloadOperation = reload('operations');
+      dependencies.reloadCbed = reload('cbed');
+    }
+
+    const { handleProductionTaskUpdated } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['handleProductionTaskUpdated', 'reloadTables', 'reloadWorkload'],
+      dependencies
+    );
+    let completed = false;
+    const refresh = handleProductionTaskUpdated().then(() => {
+      completed = true;
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.length, tableCount + 1);
+    assert.equal(completed, false);
+    assert.deepEqual(calls.at(-1)[2], { [routeParam]: 71 });
+    finishWorkload();
+    await refresh;
+    assert.equal(completed, true);
+  });
+}
+
+test('standalone operation dialog closes and refreshes the page without fetching a hidden card', async () => {
+  const events = [];
+  const selectedOperationSplitPositionId = { value: 42 };
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'unmountClose',
+      'handleCloseOperationSplit',
+      'handleOperationAssignmentsUpdated'
+    ],
+    {
+      props: { operationSplitOnly: true, id: 473, open: true },
+      selectedOperationSplitPositionId,
+      emit: event => events.push(event)
+    }
+  );
+
+  handlers.handleCloseOperationSplit();
+  assert.equal(selectedOperationSplitPositionId.value, null);
+  assert.deepEqual(events, ['unmount-close']);
+  await handlers.handleOperationAssignmentsUpdated();
+  assert.deepEqual(events, ['unmount-close', 'unmount-updated']);
+});
+
+test('ordinary task card remains open and refreshes its saved assignments', async () => {
+  const events = [];
+  const selectedOperationSplitPositionId = { value: 42 };
+  const state = { loader: false };
+  const task = { id: 473 };
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'unmountClose',
+      'handleCloseOperationSplit',
+      'handleOperationAssignmentsUpdated'
+    ],
+    {
+      props: { id: 473, open: true },
+      selectedOperationSplitPositionId,
+      state,
+      emit: event => events.push(event),
+      fetchProductionTaskById: async id => {
+        assert.equal(id, 473);
+        return task;
+      },
+      init: async saved => {
+        assert.equal(saved, task);
+        events.push('init');
+      },
+      showMessage: () =>
+        assert.fail('Successful refresh must not show an error')
+    }
+  );
+
+  handlers.handleCloseOperationSplit();
+  assert.deepEqual(events, []);
+  await handlers.handleOperationAssignmentsUpdated();
+  assert.deepEqual(events, ['init', 'unmount-updated']);
+  assert.equal(state.loader, false);
+});
