@@ -54,8 +54,8 @@
         <YTableTh
           class="consumption-sclad-table__th"
           colspan="3"
-          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
           data-tour-id="ConsumptionScladTable-Column-Nakladnye-1"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           Накладные
         </YTableTh>
@@ -63,8 +63,8 @@
         <YTableTh
           class="consumption-sclad-table__th"
           colspan="6"
-          :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
           data-tour-id="ConsumptionScladTable-Column-InformaciyaOZakaze-2"
+          :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
         >
           Информация о заказе
         </YTableTh>
@@ -77,11 +77,11 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="number"
+          data-tour-id="ConsumptionScladTable-Column-Element-3"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('number')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumber`"
-          data-tour-id="ConsumptionScladTable-Column-Element-3"
         >
           №
         </YTableTh>
@@ -89,11 +89,11 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="date"
+          data-tour-id="ConsumptionScladTable-Column-Data-4"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('date')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThDate`"
-          data-tour-id="ConsumptionScladTable-Column-Data-4"
         >
           Дата
         </YTableTh>
@@ -101,29 +101,29 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="base"
+          data-tour-id="ConsumptionScladTable-Column-Osnovanie-5"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('base')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThBase`"
-          data-tour-id="ConsumptionScladTable-Column-Osnovanie-5"
         >
           Основание
         </YTableTh>
 
         <YTableTh
           class="consumption-sclad-table__th"
-          :data-testid="`${props.dataTestid}-HeadRowSecond-ThPopover`"
           data-tour-id="ConsumptionScladTable-Column-Stolbec6-6"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThPopover`"
         />
 
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="order"
+          data-tour-id="ConsumptionScladTable-Column-Zakaza-7"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('order')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumberOrder`"
-          data-tour-id="ConsumptionScladTable-Column-Zakaza-7"
         >
           № заказа
         </YTableTh>
@@ -131,11 +131,11 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="type"
+          data-tour-id="ConsumptionScladTable-Column-TipSuschnosti-8"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('type')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThType`"
-          data-tour-id="ConsumptionScladTable-Column-TipSuschnosti-8"
         >
           Тип сущности
         </YTableTh>
@@ -143,11 +143,11 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="name"
+          data-tour-id="ConsumptionScladTable-Column-Naimenovanie-9"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('name')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThName`"
-          data-tour-id="ConsumptionScladTable-Column-Naimenovanie-9"
         >
           Наименование
         </YTableTh>
@@ -155,12 +155,12 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="quantity"
+          data-tour-id="ConsumptionScladTable-Column-KolVo-10"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('quantity')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCount`"
-          data-tour-id="ConsumptionScladTable-Column-KolVo-10"
         >
           Кол-во
         </YTableTh>
@@ -168,12 +168,12 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="customer"
+          data-tour-id="ConsumptionScladTable-Column-Zakazchik-11"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('customer')
           }"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThCustomer`"
-          data-tour-id="ConsumptionScladTable-Column-Zakazchik-11"
         >
           Заказчик
         </YTableTh>
@@ -184,12 +184,12 @@
       <YSearch
         v-model="state.searchValue"
         class="consumption-sclad-table__search"
+        data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
-        data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 

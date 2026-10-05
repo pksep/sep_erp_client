@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="modal-tech-process"
+    data-tour-id="ModalTechProcess-Main"
     width="954px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
@@ -8,7 +9,6 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initializeModal"
-    data-tour-id="ModalTechProcess-Main"
     @unmount-support="startThisTour"
   >
     <h3
@@ -33,90 +33,90 @@
           >
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-Stolbec1-1"
               width="34"
               :data-testid="`${props.dataTestid}-Thead-DragAndDrop`"
-              data-tour-id="ModalTechProcess-Column-Stolbec1-1"
             />
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-Element-2"
               width="40"
               :class="{ 'selected-th': selectedExcelColumns.has('number') }"
               :data-testid="`${props.dataTestid}-Thead-Number`"
-              data-tour-id="ModalTechProcess-Column-Element-2"
             >
               №
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
               width="180"
               :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
               :data-testid="`${props.dataTestid}-Thead-NameOperation`"
-              data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
             >
               Наименование операции
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
               :data-testid="`${props.dataTestid}-Thead-PreTime`"
-              data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
             >
               Подготовительное время, н.м.
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
               :data-testid="`${props.dataTestid}-Thead-HelperTime`"
-              data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
             >
               Вспомогательное время, н.м.
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
               :data-testid="`${props.dataTestid}-Thead-MainTime`"
-              data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
             >
               Основное время, н.м.
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredEquipment`"
-              data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
             >
               Требуемое оборудование
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
               :data-testid="`${props.dataTestid}-Thead-RequiredInstrument`"
-              data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
             >
               Требуемый инструмент
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-Osnastka-9"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentOsn`"
-              data-tour-id="ModalTechProcess-Column-Osnastka-9"
             >
               Оснастка
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
               width="100"
               :class="{
                 'selected-th': selectedExcelColumns.has('measuringInstrument')
               }"
               :data-testid="`${props.dataTestid}-Thead-InstrumentMer`"
-              data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
             >
               Мерительный инструмент
             </YTableTh>
@@ -298,11 +298,11 @@
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YButton
+          data-tour-id="ModalTechProcess-Button-DobavitOperaciyu-1"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonCreate`"
           :disabled="!state.isCanUpdatedTechProcess"
           @click="openCreateInformation"
-          data-tour-id="ModalTechProcess-Button-DobavitOperaciyu-1"
         >
           <template #left-icon>
             <YIcon height="16" name="plus" width="16" />
@@ -311,11 +311,11 @@
         </YButton>
 
         <YButton
+          data-tour-id="ModalTechProcess-Button-Redaktirovat-2"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="!state.selectedOperation?.id"
           @click="openUpdateInformation"
-          data-tour-id="ModalTechProcess-Button-Redaktirovat-2"
         >
           <template #left-icon>
             <YIcon height="16" name="editing" width="16" />
@@ -325,6 +325,7 @@
 
         <YButton
           v-permission-disabled="SETTINGS_OPERATIONS_PERMISSIONS.archive"
+          data-tour-id="ModalTechProcess-Button-Arhiv-3"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-ButtonUpdate`"
           :disabled="
@@ -334,7 +335,6 @@
               props.entityType !== IzdType.detal)
           "
           @click="state.banDialogOpen = true"
-          data-tour-id="ModalTechProcess-Button-Arhiv-3"
         >
           <template #left-icon>
             <YIcon height="16" name="archive" width="16" />
@@ -385,17 +385,17 @@
         <YTextarea
           v-model="state.description"
           class="initial"
+          data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"
           maxlength="250"
           placeholder="Введите примечание"
           :data-testid="`${props.dataTestid}-Textarea`"
-          data-tour-id="ModalTechProcess-Field-VveditePrimechanie-1"
         />
         <YButton
+          data-tour-id="ModalTechProcess-Button-IstoriyaIzmenenii-4"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonHistory`"
           @click="openHistory"
-          data-tour-id="ModalTechProcess-Button-IstoriyaIzmenenii-4"
           >История изменений</YButton
         >
       </div>
@@ -410,10 +410,10 @@
 
         <div class="modal-tech-process__btns-section">
           <YButton
+            data-tour-id="ModalTechProcess-Button-Otmenit-5"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalTechProcess-Button-Otmenit-5"
           >
             Отменить
           </YButton>
@@ -422,9 +422,9 @@
             v-permission-disabled="
               getCatalogEntityUpdatePermission(props.entityType)
             "
+            data-tour-id="ModalTechProcess-Button-Sohranit-6"
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveTechProcess"
-            data-tour-id="ModalTechProcess-Button-Sohranit-6"
           >
             Сохранить
           </YButton>
@@ -433,10 +433,10 @@
         <div class="modal-tech-process__btns-section">
           <YButton
             class="print-button"
+            data-tour-id="ModalTechProcess-Button-Pechat-7"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Print`"
             @click="printPage"
-            data-tour-id="ModalTechProcess-Button-Pechat-7"
           >
             <template #left-icon>
               <YIcon height="16" name="printer" width="16" />

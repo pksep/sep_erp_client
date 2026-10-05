@@ -4,6 +4,7 @@
     class="modal-base-material"
     data-testid="ModalBaseMaterial"
     is-designation-possible-to-edit
+    data-tour-id="ModalBaseMaterial-Main"
     :get-one="props.getOneMaterial"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
@@ -14,7 +15,6 @@
     @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
-    data-tour-id="ModalBaseMaterial-Main"
     @unmount-support="startThisTour"
   >
     <MaterialTableList

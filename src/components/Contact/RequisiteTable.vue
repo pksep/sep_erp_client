@@ -18,13 +18,13 @@
           >
             <th
               class="table-yui-kit__th"
+              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
               :class="{
                 'selected-th':
                   props.selectedExcelColumns?.has('requisites.title')
               }"
               :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
-              data-tour-id="RequisiteTable-Column-Stolbec1-1"
             >
               <YDropdown
                 v-if="!requisite.disabled && editable"
@@ -45,9 +45,9 @@
                 v-if="state.isEdit"
                 v-model="state.entity.requisites[i].value"
                 class="initial"
+                data-tour-id="RequisiteTable-Field-Pole1-1"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
-                data-tour-id="RequisiteTable-Field-Pole1-1"
               />
               <span v-else>{{ state.entity.requisites[i].value }}</span>
             </td>
@@ -67,12 +67,12 @@
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
+                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-DeleteButton`"
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
-                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                 >
                   <YIcon name="delete-small" />
                 </YButton>
@@ -93,11 +93,11 @@
             <div :data-testid="`${props.dataTestid}-AddButton-Wrapper`">
               <YButton
                 class="table-yui-kit__button"
+                data-tour-id="RequisiteTable-Button-Dobavit-2"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-AddButton`"
                 @click="addRequisite"
-                data-tour-id="RequisiteTable-Button-Dobavit-2"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus16" width="16" />

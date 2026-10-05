@@ -83,8 +83,8 @@
 
             <TableExcelExportControl
               class="order-to-way__button"
-              data-tour-id="OrderToWay-Button-Pechat-1"
               data-testid="OrderToWay-ExcelExport"
+              data-tour-id="OrderToWay-Button-Pechat-1"
               side-panel-target=".order-to-way__table-wrapper"
               side-panel
               :column-definitions="OrderToWayExcelExportColumnDefinitions"

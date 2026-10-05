@@ -34,8 +34,8 @@
 
             <th
               class="order-suppliers-tooltip__th tooltip-table__th"
-              :data-testid="`${props.dataTestid}-Table-Head-Row-ThName`"
               data-tour-id="OrderTooltip-Column-Naimenovanie-2"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThName`"
             >
               Наименование
             </th>
@@ -58,8 +58,8 @@
 
             <th
               class="order-suppliers-tooltip__th order-suppliers-tooltip__th_count tooltip-table__th"
-              :data-testid="`${props.dataTestid}-Table-Head-Row-ThCount`"
               data-tour-id="OrderTooltip-Column-KolVo-5"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThCount`"
             >
               Кол-во
             </th>
@@ -67,8 +67,8 @@
             <th
               v-if="type === 'dilivery'"
               class="order-suppliers-tooltip__th tooltip-table__th"
-              :data-testid="`${props.dataTestid}-Table-Head-Row-ThNote`"
               data-tour-id="OrderTooltip-Column-Primechanie-6"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThNote`"
             >
               Примечание
             </th>

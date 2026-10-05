@@ -2,7 +2,9 @@
   <YAvatar
     alt="avatar"
     class="avatar"
-    :default-image="DEFAULT_AVATAR"
+    :default-image="
+      themeStore.isDarkTheme ? DEFAULT_AVATAR_DARK : DEFAULT_AVATAR
+    "
     :url="image"
   />
 </template>
@@ -11,10 +13,13 @@
 import { ref, watch } from 'vue';
 import { IAvatarProps } from './interface';
 import useFile from '@/extensions/file/use-file';
-import { DEFAULT_AVATAR } from '@/utils/path';
+import { useThemeStore } from '@/stores/theme';
+import { DEFAULT_AVATAR, DEFAULT_AVATAR_DARK } from '@/utils/path';
 import systemAvatarUrl from '@/assets/img/avatar_system.svg';
 
 const { getCachedFileUrl, getLoadFile } = useFile();
+// Читаем реактивное состояние темы для выбора изображения по умолчанию.
+const themeStore = useThemeStore();
 
 const image = ref<string | null>(null);
 

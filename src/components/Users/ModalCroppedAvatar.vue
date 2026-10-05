@@ -2,9 +2,9 @@
   <BaseModal
     v-bind="props"
     class="modal-cropped-avatar"
+    data-tour-id="ModalCroppedAvatar-Main"
     :data-testid="`ModalCroppedAvatar-${id}`"
     @unmount-close="closeModal"
-    data-tour-id="ModalCroppedAvatar-Main"
     @unmount-support="startThisTour"
   >
     <div
@@ -69,19 +69,19 @@
         >
           <YButton
             class="modal-cropped-avatar__button"
+            data-tour-id="ModalCroppedAvatar-Button-Otmenit-1"
             type="outline"
             :data-testid="`ModalCroppedAvatar-${id}-content-ButtonCancel`"
             @click="closeModal"
-            data-tour-id="ModalCroppedAvatar-Button-Otmenit-1"
           >
             Отменить
           </YButton>
 
           <YButton
             class="modal-cropped-avatar__button"
+            data-tour-id="ModalCroppedAvatar-Button-Sohranit-2"
             :data-testid="`ModalCroppedAvatar-${id}-content-buttonSave`"
             @click="croppedImage"
-            data-tour-id="ModalCroppedAvatar-Button-Sohranit-2"
           >
             Сохранить
           </YButton>

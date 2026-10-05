@@ -1,11 +1,11 @@
 <template>
   <ModalRight
     class="modal-history-action"
+    data-tour-id="ModalHistoryAction-Main"
     width="760px"
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleClose"
-    data-tour-id="ModalHistoryAction-Main"
     @unmount-support="startThisTour"
   >
     <template #title> История изменений </template>
@@ -70,10 +70,10 @@
 
             <YButton
               class="modal-history-action__button"
+              data-tour-id="ModalHistoryAction-Button-Sbrosit-1"
               size="small"
               :disabled="isDisabledResetButton"
               @click="handleResetButton"
-              data-tour-id="ModalHistoryAction-Button-Sbrosit-1"
             >
               Сбросить
             </YButton>
@@ -95,18 +95,18 @@
             >
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_date"
+                data-tour-id="ModalHistoryAction-Column-DataIVremya-1"
                 width="160"
                 :data-testid="`${props.dataTestid}-Thead-Date`"
-                data-tour-id="ModalHistoryAction-Column-DataIVremya-1"
               >
                 Дата и время
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_user"
+                data-tour-id="ModalHistoryAction-Column-Sotrudnik-2"
                 width="130"
                 :data-testid="`${props.dataTestid}-Thead-User`"
-                data-tour-id="ModalHistoryAction-Column-Sotrudnik-2"
               >
                 Сотрудник
               </YTableTh>
@@ -114,18 +114,18 @@
               <YTableTh
                 v-if="isExtensionType"
                 class="modal-history-action__th modal-history-action__th_type"
+                data-tour-id="ModalHistoryAction-Column-TipSuschnosti-3"
                 width="150"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
-                data-tour-id="ModalHistoryAction-Column-TipSuschnosti-3"
               >
                 Тип сущности
               </YTableTh>
 
               <YTableTh
                 class="modal-history-action__th modal-history-action__th_job"
+                data-tour-id="ModalHistoryAction-Column-Deistvie-4"
                 width="258"
                 :data-testid="`${props.dataTestid}-Thead-Action`"
-                data-tour-id="ModalHistoryAction-Column-Deistvie-4"
               >
                 Действие
               </YTableTh>
@@ -254,9 +254,9 @@
       <div class="modal-history-action__bottom">
         <YButton
           class="modal-history-action__button"
+          data-tour-id="ModalHistoryAction-Button-Zakryt-2"
           type="outline"
           @click="handleClose"
-          data-tour-id="ModalHistoryAction-Button-Zakryt-2"
         >
           Закрыть
         </YButton>

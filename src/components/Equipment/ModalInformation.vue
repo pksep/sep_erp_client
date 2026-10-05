@@ -2,10 +2,10 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    data-tour-id="ModalInformation-Main"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadEquipment"
-    data-tour-id="ModalInformation-Main"
     @unmount-support="startThisTour"
   >
     <section
@@ -69,9 +69,9 @@
       <div class="short-information__btns">
         <YButton
           v-if="state.equipment"
+          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
           type="outline"
           @click="handleClickFullInformation"
-          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
         >
           Полная информация
         </YButton>
@@ -99,21 +99,21 @@
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
           class="short-information__textarea"
+          data-tour-id="ModalInformation-Field-Otsutsvuet-1"
           maxlength="250"
           placeholder="Отсутсвует"
           title="Описание"
           readonly
           :value="state.equipment.description"
-          data-tour-id="ModalInformation-Field-Otsutsvuet-1"
         />
       </div>
       <YButton
         class="w-full center_block"
+        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
         @click="state.historyShow = true"
-        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         >История изменений</YButton
       >
     </section>

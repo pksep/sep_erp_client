@@ -13,18 +13,18 @@
       >
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_popover"
-          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
           data-tour-id="ComingToScladTable-Column-Stolbec1-1"
+          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number"
           data-excel-column="number"
+          data-tour-id="ComingToScladTable-Column-Element-2"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('number')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
-          data-tour-id="ComingToScladTable-Column-Element-2"
         >
           №
         </YTableTh>
@@ -32,12 +32,12 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-waybill"
           data-excel-column="waybill"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberwaybill-3"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('waybill')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberwaybill-3"
         >
           {{ $t('comingToSclad.table.headers.numberWaybill') }}
         </YTableTh>
@@ -45,11 +45,11 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_date-arrival"
           data-excel-column="date"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersDatearrival-4"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('date')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThDateArrival`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersDatearrival-4"
         >
           {{ $t('comingToSclad.table.headers.dateArrival') }}
         </YTableTh>
@@ -57,11 +57,11 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-order"
           data-excel-column="order"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberorder-5"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('order')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersNumberorder-5"
         >
           {{ $t('comingToSclad.table.headers.numberOrder') }}
         </YTableTh>
@@ -69,12 +69,12 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_provider"
           data-excel-column="provider"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersProvider-6"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('provider')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThProvider`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersProvider-6"
         >
           {{ $t('comingToSclad.table.headers.provider') }}
         </YTableTh>
@@ -82,11 +82,11 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_cause"
           data-excel-column="base"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersCause-7"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('base')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThCause`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersCause-7"
         >
           {{ $t('comingToSclad.table.headers.cause') }}
         </YTableTh>
@@ -94,11 +94,11 @@
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_sum"
           data-excel-column="sum"
+          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersSum-8"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('sum')
           }"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
-          data-tour-id="ComingToScladTable-Column-ComingtoscladTableHeadersSum-8"
         >
           {{ $t('comingToSclad.table.headers.sum') }}
         </YTableTh>
@@ -108,12 +108,12 @@
     <template #search>
       <YSearch
         class="coming-to-sclad-table__search"
+        data-tour-id="ComingToScladTable-Filter-Filtr1-1"
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('comingToSclad.table.search.placeholder')"
         @choosed="unmountSearch"
         @enter="unmountSearch"
-        data-tour-id="ComingToScladTable-Filter-Filtr1-1"
       />
     </template>
 

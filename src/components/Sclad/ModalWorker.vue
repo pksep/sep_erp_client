@@ -2,12 +2,12 @@
   <ModalRight
     class="modal-worker"
     v-bind="props"
+    data-tour-id="ModalWorker-Main"
     :data-testid="`${props.dataTestid}`"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-refresh="loadStockOrder"
-    data-tour-id="ModalWorker-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Заказ (редактирование)</template>
@@ -93,10 +93,10 @@
           <YTextarea
             v-model="state.description"
             class="modal-worker__textarea"
+            data-tour-id="ModalWorker-Field-VvediteOpisaniePrimechanie-1"
             placeholder="Введите описание/примечание"
             type="minor"
             :data-testid="`${props.dataTestid}-Content-BlockDescription-Textarea`"
-            data-tour-id="ModalWorker-Field-VvediteOpisaniePrimechanie-1"
           />
         </div>
       </div>
@@ -109,20 +109,20 @@
       >
         <YButton
           class="modal-worker__button"
+          data-tour-id="ModalWorker-Button-Otmenit-1"
           type="outline"
           autofocus
           :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
           @click="unmountClose"
-          data-tour-id="ModalWorker-Button-Otmenit-1"
         >
           Отменить
         </YButton>
 
         <YButton
           class="modal-worker__button"
+          data-tour-id="ModalWorker-Button-Sohranit-2"
           :data-testid="`${props.dataTestid}-Buttons-ButtonSave`"
           @click="handleSave"
-          data-tour-id="ModalWorker-Button-Sohranit-2"
         >
           Сохранить
         </YButton>
@@ -130,11 +130,11 @@
         <YButton
           v-permission-disabled="props.archivePermission"
           class="modal-worker__button modal-worker__button_right"
+          data-tour-id="ModalWorker-Button-Arhiv-3"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"
           :disabled="!isSelectedItems"
           @click="handleArchive"
-          data-tour-id="ModalWorker-Button-Arhiv-3"
         >
           <template #left-icon>
             <YIcon name="archive" :height="16" :width="16" />

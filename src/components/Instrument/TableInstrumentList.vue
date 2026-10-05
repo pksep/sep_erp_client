@@ -1,9 +1,9 @@
 <template>
   <Filter
+    data-tour-id="TableInstrumentList-Filter-Filtr1-1"
     disable-sort-by-own
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
-    data-tour-id="TableInstrumentList-Filter-Filtr1-1"
   />
 
   <div class="switch">

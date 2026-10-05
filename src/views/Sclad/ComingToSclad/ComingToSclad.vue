@@ -107,9 +107,9 @@
               v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"
               size="small"
               @click="handleComing"
-              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"
             >
               {{ $t('comingToSclad.buttons.parish') }}
             </YButton>

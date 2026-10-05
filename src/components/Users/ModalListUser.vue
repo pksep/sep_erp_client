@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="modal-list-user"
+    data-tour-id="ModalListUser-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @close="closeModal"
     @unmount-refresh="loadUsers"
-    data-tour-id="ModalListUser-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Сотрудники</template>
@@ -120,18 +120,18 @@
       >
         <YButton
           data-testid="ModalListUser-ActionButtons-Cancel"
+          data-tour-id="ModalListUser-Button-Otmenit-1"
           size="medium"
           type="outline"
           @click="closeModal"
-          data-tour-id="ModalListUser-Button-Otmenit-1"
           >Отменить</YButton
         >
         <YButton
           data-testid="ModalListUser-ActionButtons-Add"
+          data-tour-id="ModalListUser-Button-Dobavit-2"
           size="medium"
           :disabled="!state.userListArr.length"
           @click="response"
-          data-tour-id="ModalListUser-Button-Dobavit-2"
         >
           Добавить
         </YButton>

@@ -17,18 +17,18 @@
     </span>
     <div class="dialog-change-urgency__buttons">
       <YButton
+        data-tour-id="DueCalendar-Button-Net-1"
         size="small"
         type="secondary"
         @click="cancel"
-        data-tour-id="DueCalendar-Button-Net-1"
       >
         Нет
       </YButton>
       <YButton
+        data-tour-id="DueCalendar-Button-Da-2"
         size="small"
         type="primary"
         @click="change"
-        data-tour-id="DueCalendar-Button-Da-2"
       >
         Да
       </YButton>

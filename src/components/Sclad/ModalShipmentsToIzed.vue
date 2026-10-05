@@ -190,15 +190,15 @@
                 <YHeadTableRow class="modal-shipments-to-ized__head-row">
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersProductiontasknumber-1"
+                    rowspan="2"
                   >
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersQuantitybyproductiontask-2"
+                    rowspan="2"
                   >
                     {{
                       $tt('orderList.summary.headers.quantityByProductionTask')
@@ -206,8 +206,8 @@
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersFirstplanreadydate-3"
+                    rowspan="2"
                   >
                     <YTooltip
                       class="modal-shipments-to-ized__th-tooltip"
@@ -225,8 +225,8 @@
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersPositionnumber-4"
+                    rowspan="2"
                   >
                     {{ $tt('orderList.summary.headers.positionNumber') }}
                   </YTableTh>
@@ -2205,9 +2205,9 @@
         <YButton
           class="modal-shipments-to-ized__button"
           data-testid="ModalShipmentsToIzed-ButtonClose"
+          data-tour-id="ModalShipmentsToIzed-Button-Zakryt-1"
           type="outline"
           @click="destroyModalF"
-          data-tour-id="ModalShipmentsToIzed-Button-Zakryt-1"
         >
           Закрыть
         </YButton>

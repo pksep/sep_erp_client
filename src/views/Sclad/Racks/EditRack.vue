@@ -1,9 +1,9 @@
 <template>
   <CreatorRack
     data-testid="EditRack"
+    data-tour-id="EditRack-Main"
     :title="$tt('views.racks.editTitle')"
     :type="ActionsEnum.update"
-    data-tour-id="EditRack-Main"
     @unmount-support="startThisTour"
   />
 </template>

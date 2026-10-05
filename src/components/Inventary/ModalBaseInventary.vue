@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.inventaryList"
+    data-tour-id="ModalBaseInventary-Main"
     title="Добавление техники и инвентаря"
     :data-testid="props.dataTestid"
     :get-one="props.getOne"
@@ -9,7 +10,6 @@
     :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
-    data-tour-id="ModalBaseInventary-Main"
     @unmount-support="startThisTour"
   >
     <TableInventaryList

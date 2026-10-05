@@ -2,10 +2,10 @@
   <ModalRight
     v-bind="props"
     class="modal-working-operations"
+    data-tour-id="ModalWorkingsOperations-Main"
     width="1105px"
     :data-testid="props.dataTestid"
     @unmount-close="handleClose"
-    data-tour-id="ModalWorkingsOperations-Main"
     @unmount-support="startThisTour"
   >
     <h3

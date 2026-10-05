@@ -21,8 +21,8 @@
           <YTableTh
             v-if="state.isEdit"
             class="attach-company-component__th"
-            width="50"
             data-tour-id="AttachCompanyComponent-Column-Stolbec3-3"
+            width="50"
           />
         </YHeadTableRow>
       </template>
@@ -52,10 +52,10 @@
           >
             <YButton
               class="table-yui-kit__td__delete-button"
+              data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"
               size="small"
               type="ghost"
               @click="deleteCompany(i)"
-              data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"
             >
               <YIcon name="delete-small" />
             </YButton>
@@ -70,13 +70,13 @@
         resource: 'catalog.companies',
         action: 'view'
       }"
+      data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"
       size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
       @click="state.showSelectCompanyModal = true"
-      data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus16" width="16" />

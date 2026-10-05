@@ -21,9 +21,9 @@
           <YButton
             v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.create"
             class="dolzn-user__button"
+            data-tour-id="DolznUser-Button-Dobavit-1"
             size="small"
             @click="handleCreate"
-            data-tour-id="DolznUser-Button-Dobavit-1"
           >
             <template #left-icon>
               <YIcon name="plus16" :height="16" :width="16" />
@@ -37,10 +37,10 @@
           <YButton
             v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.update"
             class="dolzn-user__button"
+            data-tour-id="DolznUser-Button-Redaktirovat-2"
             size="small"
             :disabled="!state.isCanChange"
             @click="handleEdit"
-            data-tour-id="DolznUser-Button-Redaktirovat-2"
           >
             <template #left-icon>
               <YIcon name="editing" :height="16" :width="16" />
@@ -56,10 +56,10 @@
             <YButton
               v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.archive"
               class="dolzn-user__button"
+              data-tour-id="DolznUser-Button-Arhiv-3"
               size="small"
               :disabled="!state.isCanArchive"
               @click="handleArchive"
-              data-tour-id="DolznUser-Button-Arhiv-3"
             >
               <template #left-icon>
                 <YIcon name="archive" :height="16" :width="16" />

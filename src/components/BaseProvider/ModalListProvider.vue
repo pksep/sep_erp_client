@@ -1,9 +1,9 @@
 <template>
   <YModal
     class="modal-providers"
+    data-tour-id="ModalListProvider-Main"
     :open="state.openModal"
     @close="closeModal"
-    data-tour-id="ModalListProvider-Main"
     @unmount-support="startThisTour"
   >
     <div class="modal-providers-content">
@@ -82,19 +82,19 @@
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
         <YButton
+          data-tour-id="ModalListProvider-Button-Otmenit-1"
           type="outline"
           @click="closeModal"
-          data-tour-id="ModalListProvider-Button-Otmenit-1"
         >
           Отменить
         </YButton>
         <YButton
+          data-tour-id="ModalListProvider-Button-Dobavit-2"
           :disabled="
             JSON.stringify(state.selectedProviders) ===
             JSON.stringify(props.defaultProviders)
           "
           @click="unmountProviders"
-          data-tour-id="ModalListProvider-Button-Dobavit-2"
         >
           Добавить
         </YButton>

@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="modal-chain"
+    data-tour-id="ModalChain-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
     @unmount-refresh="setActualData"
-    data-tour-id="ModalChain-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Цепочка событий </template>

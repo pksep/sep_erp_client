@@ -7,64 +7,64 @@
       >
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_name"
-          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
           data-tour-id="DeliveryChoosedTable-Column-Naimenovanie-1"
+          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_type"
-          :data-testid="`${props.dataTestid}-HeadRow-ThType`"
           data-tour-id="DeliveryChoosedTable-Column-Tip-2"
+          :data-testid="`${props.dataTestid}-HeadRow-ThType`"
         >
           Тип
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_ez"
-          :data-testid="`${props.dataTestid}-HeadRow-ThEz`"
           data-tour-id="DeliveryChoosedTable-Column-Ei-3"
+          :data-testid="`${props.dataTestid}-HeadRow-ThEz`"
         >
           ЕИ
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_count"
-          :data-testid="`${props.dataTestid}-HeadRow-ThCount`"
           data-tour-id="DeliveryChoosedTable-Column-KolVo-4"
+          :data-testid="`${props.dataTestid}-HeadRow-ThCount`"
         >
           Кол-во
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_sum"
-          :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
           data-tour-id="DeliveryChoosedTable-Column-SummaRub-5"
+          :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_planned-date"
-          :data-testid="`${props.dataTestid}-HeadRow-ThPlannedDate`"
           data-tour-id="DeliveryChoosedTable-Column-PlaniruemayaDataPrihoda-6"
+          :data-testid="`${props.dataTestid}-HeadRow-ThPlannedDate`"
         >
           Планируемая дата прихода
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_note"
-          :data-testid="`${props.dataTestid}-HeadRow-ThNote`"
           data-tour-id="DeliveryChoosedTable-Column-Primechanie-7"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNote`"
         >
           Примечание
         </YTableTh>
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_delete"
-          :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
           data-tour-id="DeliveryChoosedTable-Column-Stolbec8-8"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
     </template>
@@ -170,10 +170,10 @@
           <YInput
             v-model="item.description"
             class="delivery-choosed-table__input minor"
+            data-tour-id="DeliveryChoosedTable-Field-VveditePrimechanie-1"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-Row${idx}-TdNote-Input`"
             @update:modelValue="handleChangeItem(item)"
-            data-tour-id="DeliveryChoosedTable-Field-VveditePrimechanie-1"
           />
         </YTableTd>
 

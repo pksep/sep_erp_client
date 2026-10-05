@@ -22,9 +22,9 @@
       <input
         accept=".jpg, .png, .webp, .jpeg"
         class="avatar-block__input"
+        data-tour-id="AvatarBlock-Field-Pole1-1"
         type="file"
         @change="handleEdit"
-        data-tour-id="AvatarBlock-Field-Pole1-1"
       />
       <YIcon
         class="avatar-block__edit-icon"

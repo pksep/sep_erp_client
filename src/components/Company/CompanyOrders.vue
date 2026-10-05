@@ -2,18 +2,18 @@
   <div class="company_orders" :data-testid="props.dataTestid">
     <h4 :data-testid="`${props.dataTestid}-Title`">Поставки/покупки</h4>
     <FilterOrders
+      data-tour-id="CompanyOrders-Filter-Filtr1-1"
       :data-testid="`${props.dataTestid}-FilterOrders`"
       :type="props.type"
-      data-tour-id="CompanyOrders-Filter-Filtr1-1"
     />
     <YFilterTag
       class="company_orders__filter"
+      data-tour-id="CompanyOrders-Filter-Status-2"
       title="Статус:"
       :data-testid="`${props.dataTestid}-FilterType`"
       :options="deliveryStatusFilterOptions"
       :selected-values="state.statuses"
       @change="handleChangeStatus"
-      data-tour-id="CompanyOrders-Filter-Status-2"
     />
 
     <YTable
@@ -24,30 +24,31 @@
         <YHeadTableRow class="select-attachment__head-row">
           <YTableTh
             class="table-yui-kit__th colored center"
+            data-tour-id="CompanyOrders-Column-Element-1"
             width="70"
             :class="{
               'selected-th':
                 props.selectedExcelColumns?.has('deliveries.number')
             }"
             :data-testid="`${props.dataTestid}-Thead-Index`"
-            data-tour-id="CompanyOrders-Column-Element-1"
           >
             №
           </YTableTh>
 
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-NomerZakaza-2"
             width="140"
             :class="{
               'selected-th': props.selectedExcelColumns?.has('deliveries.order')
             }"
             :data-testid="`${props.dataTestid}-Thead-NumberOrder`"
-            data-tour-id="CompanyOrders-Column-NomerZakaza-2"
           >
             Номер заказа
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-PlaniruemayaDataPrihoda-3"
             width="140"
             :class="{
               'selected-th': props.selectedExcelColumns?.has(
@@ -55,12 +56,12 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-DateComing`"
-            data-tour-id="CompanyOrders-Column-PlaniruemayaDataPrihoda-3"
           >
             Планируемая дата прихода
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-DataZakaza-4"
             width="135"
             :class="{
               'selected-th': props.selectedExcelColumns?.has(
@@ -68,46 +69,46 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-DateOrder`"
-            data-tour-id="CompanyOrders-Column-DataZakaza-4"
           >
             Дата заказа
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-SummaRub-5"
             width="140"
             :class="{
               'selected-th': props.selectedExcelColumns?.has('deliveries.sum')
             }"
             :data-testid="`${props.dataTestid}-Thead-Sum`"
-            data-tour-id="CompanyOrders-Column-SummaRub-5"
           >
             Сумма, руб
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-Schet-6"
             width="100"
             :class="{
               'selected-th':
                 props.selectedExcelColumns?.has('deliveries.invoice')
             }"
             :data-testid="`${props.dataTestid}-Thead-Check`"
-            data-tour-id="CompanyOrders-Column-Schet-6"
           >
             Счет
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-KolVoPozicii-7"
             width="100"
             :class="{
               'selected-th': props.selectedExcelColumns?.has('deliveries.count')
             }"
             :data-testid="`${props.dataTestid}-Thead-Count`"
-            data-tour-id="CompanyOrders-Column-KolVoPozicii-7"
           >
             Кол-во позиций
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-Primechanie-8"
             width="100"
             :class="{
               'selected-th': props.selectedExcelColumns?.has(
@@ -115,19 +116,18 @@
               )
             }"
             :data-testid="`${props.dataTestid}-Thead-Description`"
-            data-tour-id="CompanyOrders-Column-Primechanie-8"
           >
             Примечание
           </YTableTh>
           <YTableTh
             class="table-yui-kit__th colored"
+            data-tour-id="CompanyOrders-Column-Status-9"
             width="105"
             :class="{
               'selected-th':
                 props.selectedExcelColumns?.has('deliveries.status')
             }"
             :data-testid="`${props.dataTestid}-Thead-Status`"
-            data-tour-id="CompanyOrders-Column-Status-9"
           >
             Статус
           </YTableTh>
@@ -138,9 +138,9 @@
         <YSearch
           v-model="state.searchString"
           class="company-orders__search"
+          data-tour-id="CompanyOrders-Filter-PoiskPoNomeruSchetaIZakaza-3"
           placeholder="Поиск по номеру счета и заказа"
           show-history
-          data-tour-id="CompanyOrders-Filter-PoiskPoNomeruSchetaIZakaza-3"
         />
       </template>
 
