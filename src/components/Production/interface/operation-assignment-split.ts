@@ -25,17 +25,44 @@ export interface IOperationAssignment {
   ban?: boolean;
 }
 
-export interface ISplitOperationPositionPayload {
+export interface IOperationAssignmentInput {
   sourceAssignmentId?: number;
   userId: number;
   equipmentId: number | null;
   quantity: number;
 }
 
+export interface ISplitOperationPositionPayload
+  extends IOperationAssignmentInput {
+  additionalAssignments?: IOperationAssignmentInput[];
+}
+
+export interface IChangeOperationAssignmentsPayload {
+  assignments: IOperationAssignmentInput[];
+  removeAssignmentIds: number[];
+}
+
+export type OperationAssignmentsPayload =
+  | ISplitOperationPositionPayload
+  | IChangeOperationAssignmentsPayload;
+
+export interface IOperationAssignmentDraft {
+  key: number;
+  sourceAssignmentId?: number;
+  userId: number;
+  equipmentId: number | null;
+  quantity: number;
+}
+
+export interface IOperationAssignmentsFormHandle {
+  save: () => Promise<void>;
+}
+
 export interface IOperationAssignmentsProps {
   task: ProductionTaskWithSubtasksZodType;
   disabled?: boolean;
   operationPositionId?: number | null;
+  productionOperationPosId?: number;
   openOnMount?: boolean;
   compact?: boolean;
   modalForm?: boolean;
@@ -45,6 +72,8 @@ export interface IOperationAssignmentsEmit {
   (e: 'updated'): void;
   (e: 'cancel'): void;
   (e: 'saving-change', saving: boolean): void;
+  (e: 'submit-ready', ready: boolean): void;
+  (e: 'draft-change', hasDrafts: boolean): void;
 }
 
 export interface IModalSplitOperationProps {
@@ -55,5 +84,5 @@ export interface IModalSplitOperationProps {
 
 export interface IModalSplitOperationEmit {
   (e: 'unmount-close'): void;
-  (e: 'updated'): void;
+  (e: 'unmount-split-completed'): void;
 }

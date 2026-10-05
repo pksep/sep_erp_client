@@ -2,48 +2,82 @@
   <ModalRight
     class="modal-split-operation-dialog"
     data-testid="ModalSplitProductionTaskOperation"
-    width="min(905px, 100vw)"
+    width="min(650px, 100vw)"
     display-close-btn
-    open
+    :open="isOpen"
     @unmount-close="closeModal"
   >
-    <template #title>Разделить операцию</template>
+    <template #title
+      ><span class="modal-split-operation__title"
+        >Разделить операцию<YTooltip
+          hint="Распределите количество операции между ответственными. Добавленные строки сохраняются кнопкой «Сохранить»."
+          position="bottom-right"
+          ><YIcon name="support" :height="18" :width="18" /></YTooltip></span
+    ></template>
 
     <div class="modal-split-operation">
-      <h3 class="modal-split-operation__entity">{{ entity?.name }}</h3>
-      <p class="modal-split-operation__context">
-        {{ entity?.designation }} · Количество в ПЗ:
-        {{ position?.quantity }} шт.
-      </p>
+      <div class="modal-split-operation__details">
+        <div>
+          <span class="modal-split-operation__label">Наименование:</span
+          ><span>{{ entity?.name }}</span
+          ><YCopyIcon :content="entity?.name || ''" />
+        </div>
+        <div>
+          <span class="modal-split-operation__label">Обозначение:</span
+          ><span>{{ entity?.designation }}</span
+          ><YCopyIcon :content="entity?.designation || ''" />
+        </div>
+        <div>
+          <span class="modal-split-operation__label">Заказанное кол-во:</span
+          ><span>{{ position?.quantity }} шт</span>
+        </div>
+      </div>
 
-      <label class="modal-split-operation__field">
+      <div class="modal-split-operation__field">
         <span>Операция</span>
         <YBaseFilter
-          default-option="Выберите операцию"
+          class="modal-split-operation__filter"
+          default-option="Не выбрана"
+          title="Операция:"
           is-search
-          :disabled="saving || disabled"
+          :class="{ 'modal-split-operation__filter--locked': hasDrafts }"
+          :disabled="saving || disabled || hasDrafts"
           :model-value="selectedOperationId ? String(selectedOperationId) : ''"
           :options="operationOptions"
           @change="selectOperation"
         />
-      </label>
+      </div>
 
       <ProductionTaskOperationAssignments
-        v-if="selectedOperationId"
+        v-if="selectedOperationId !== null"
         :key="selectedOperationId"
+        ref="assignmentsForm"
         modal-form
         open-on-mount
         :disabled="disabled"
         :operation-position-id="selectedOperationId"
+        :production-operation-pos-id="productionOperationPosId"
         :task="task"
         @cancel="closeModal"
+        @draft-change="hasDrafts = $event"
         @saving-change="saving = $event"
-        @updated="emit('updated')"
+        @submit-ready="submitReady = $event"
+        @updated="handleSplitCompleted"
       />
-      <p v-else class="modal-split-operation__context">
-        Выберите одну операцию этой сущности для распределения количества.
-      </p>
     </div>
+    <template #bottom>
+      <div class="modal-split-operation__actions">
+        <YButton type="outline" :disabled="saving" @click="closeModal"
+          >Отменить</YButton
+        >
+        <YButton
+          data-testid="OperationSplit-Save"
+          :disabled="!submitReady || saving"
+          @click="saveSplit"
+          >Сохранить</YButton
+        >
+      </div>
+    </template>
   </ModalRight>
 </template>
 
@@ -51,6 +85,8 @@
 import ProductionTaskOperationAssignments from '@/components/Production/ProductionTaskOperationAssignments.vue';
 import type {
   IModalSplitOperationEmit,
+  IOperationAssignmentsFormHandle,
+  IOperationAssignmentRow,
   IModalSplitOperationProps
 } from '@/components/Production/interface/operation-assignment-split';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -59,6 +95,10 @@ import { computed, ref } from 'vue';
 const props = defineProps<IModalSplitOperationProps>();
 const emit = defineEmits<IModalSplitOperationEmit>();
 const saving = ref(false);
+const isOpen = ref(true);
+const assignmentsForm = ref<IOperationAssignmentsFormHandle | null>(null);
+const submitReady = ref(false);
+const hasDrafts = ref(false);
 
 /** Ограничивает форму позицией, из меню которой её открыли. */
 const position = computed(() =>
@@ -78,70 +118,159 @@ const entity = computed(() => {
   );
 });
 
-/** Сохраняет порядок операций позиции и запрещает выбирать закрытые и архивные. */
-const operationOptions = computed(() =>
-  (position.value?.operation_positions || []).map((operation, index) => ({
+/** Закрытая разделённая операция доступна для удаления дополнительных назначений. */
+const operationOptions = computed(() => {
+  const operations: IOperationAssignmentRow['operation'][] =
+    position.value?.operation_positions || [];
+
+  return operations.map((operation, index) => ({
     key: String(operation.id),
     value: `${index + 1}. ${operation.operation?.full_name || 'Операция'}`,
-    disabled: !operation.is_relevance || operation.ban
-  }))
-);
+    disabled:
+      operation.ban ||
+      (!operation.is_relevance &&
+        (operation.assignments?.filter(assignment => !assignment.ban).length ||
+          0) < 2)
+  }));
+});
 
-// Единственную доступную операцию открываем сразу; при нескольких пользователь выбирает сам.
-const availableOperations = operationOptions.value.filter(
-  option => !option.disabled
-);
-const selectedOperationId = ref<number | null>(
-  availableOperations.length === 1 ? Number(availableOperations[0].key) : null
-);
+// До явного выбора операции показываем только сведения о сущности, как в макете.
+const selectedOperationId = ref<number | null>(null);
 
 /** Переключает форму только на разрешённую операцию текущей сущности. */
 function selectOperation(value: string | number): void {
-  if (saving.value || props.disabled) return;
+  if (saving.value || props.disabled || hasDrafts.value) return;
 
   // Проверка защищает контекст формы также при очистке фильтра.
-  selectedOperationId.value = operationOptions.value.some(
+  const nextOperationId = operationOptions.value.some(
     option => option.key === String(value) && !option.disabled
   )
     ? Number(value)
     : null;
+
+  if (nextOperationId === selectedOperationId.value) return;
+
+  // Новая форма сама сообщит о готовности; прежняя не разрешает сохранить пустой выбор.
+  submitReady.value = false;
+  selectedOperationId.value = nextOperationId;
+}
+
+/** Сохраняет текущую форму через существующий обработчик разделения. */
+async function saveSplit(): Promise<void> {
+  if (saving.value || !submitReady.value) return;
+
+  await assignmentsForm.value?.save();
 }
 
 /** Сохраняет открытый контекст до окончания запроса разделения. */
 function closeModal(): void {
   if (saving.value) return;
 
+  isOpen.value = false;
   emit('unmount-close');
+}
+
+/** Закрывает сохранённую форму и запускает обновление карточки отдельным событием. */
+function handleSplitCompleted(): void {
+  // Успех POST завершает сценарий независимо от времени загрузки родительской карточки.
+  saving.value = false;
+  isOpen.value = false;
+  emit('unmount-close');
+  emit('unmount-split-completed');
 }
 </script>
 
 <style scoped>
 dialog.modal-split-operation-dialog {
-  width: min(905px, 100vw);
+  width: min(650px, 100vw);
   max-width: 100vw;
   overflow-x: hidden;
 }
-
 .modal-split-operation-dialog :deep(.modal-yui-kit__modal-content) {
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
 }
-
+.modal-split-operation-dialog :deep(.modal-right__title) {
+  --base-title-font-size: 20px;
+}
+.modal-split-operation-dialog :deep(.base-title__title) {
+  font-weight: 700;
+}
+.modal-split-operation-dialog :deep(.modal-right__main) {
+  gap: 15px;
+  padding-bottom: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.modal-split-operation-dialog :deep(.modal-right__bottom) {
+  flex-shrink: 0;
+}
+.modal-split-operation-dialog :deep(.modal-right__button) {
+  width: 30px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0;
+}
+.modal-split-operation__title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.modal-split-operation__title :deep(svg) {
+  color: var(--text-brand);
+}
 .modal-split-operation {
-  display: grid;
-  gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 18px;
 }
-
-.modal-split-operation__entity,
-.modal-split-operation__context {
-  margin: 0;
+.modal-split-operation__details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  line-height: 24px;
 }
-
-.modal-split-operation__context {
+.modal-split-operation__details > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.modal-split-operation__label {
+  color: var(--text-brand);
+  flex-shrink: 0;
+}
+.modal-split-operation__field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.modal-split-operation__filter {
+  max-width: 100%;
+  --filter-padding: 11px 10px;
+}
+.modal-split-operation__filter--locked :deep(.filter__header) {
+  background-color: var(--surface-overlay);
   color: var(--text-secondary);
 }
-
-.modal-split-operation__field {
-  display: grid;
-  gap: 8px;
+.modal-split-operation__filter--locked :deep(.badges-text) {
+  color: var(--tag-blue-text);
+  background-color: var(--tag-blue-bg);
+}
+.modal-split-operation__actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+@media (max-width: 480px) {
+  .modal-split-operation-dialog {
+    --modal-right-horizontal-padding: 20px;
+  }
 }
 </style>

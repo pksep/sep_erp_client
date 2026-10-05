@@ -48,7 +48,7 @@ import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
-import type { ISplitOperationPositionPayload } from '@/components/Production/interface/operation-assignment-split';
+import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -242,11 +242,22 @@ const useProductionTask = () => {
    */
   const fetchSplitOperationPosition = async (
     operationPositionId: number,
-    data: ISplitOperationPositionPayload
+    data: OperationAssignmentsPayload
   ): Promise<void> => {
+    const { additionalAssignments, ...firstAssignment } =
+      'assignments' in data ? {} : data;
+    // Пакетная форма несовместима со старым сервером намеренно: он должен отклонить
+    // весь запрос, а не сохранить первую строку, проигнорировав остальные.
+    const payload =
+      'assignments' in data
+        ? data
+        : additionalAssignments?.length
+          ? { assignments: [firstAssignment, ...additionalAssignments] }
+          : firstAssignment;
+
     await serverApi.post(
       `/production-task/operation-positions/${operationPositionId}/assignments`,
-      data,
+      payload,
       { parsed: true }
     );
   };

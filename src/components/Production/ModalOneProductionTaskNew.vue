@@ -14,13 +14,6 @@
     <template #title>
       <span class="modal-one-product-task__title">
         Производственное задание №{{ taskNumberLabel }}
-        <YIcon
-          aria-hidden="true"
-          class="modal-one-product-task__title-icon"
-          height="20"
-          name="support"
-          width="20"
-        />
       </span>
     </template>
 
@@ -271,7 +264,7 @@
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
       @unmount-close="selectedOperationSplitPositionId = null"
-      @updated="handleOperationAssignmentsUpdated"
+      @unmount-split-completed="handleOperationAssignmentsUpdated"
     />
     <ModalPTSort
       :decomposition-positions="state.decompositionPositions"
@@ -291,6 +284,7 @@ import useProductionTask from '@/api/production-task';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
+import { getProductionTaskUserPositions } from '@/components/Production/extensions/get-production-task-user-positions';
 import {
   IProductionTaskFamilyPositionRow,
   IProductionTaskPosition,
@@ -299,6 +293,7 @@ import {
 import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ProductionTaskFamilyPositionTable from '@/components/Production/ProductionTaskFamilyPositionTable.vue';
 import ModalSplitProductionTaskOperation from '@/components/Production/ModalSplitProductionTaskOperation.vue';
+import type { IOperationAssignmentRow } from '@/components/Production/interface/operation-assignment-split';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -323,10 +318,7 @@ import {
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import type {
-  ITaskByUser,
-  ITaskByUserOperation
-} from '@/views/Production/ProductionTask/interfaces/task-by-users-table';
+import type { ITaskByUser } from '@/views/Production/ProductionTask/interfaces/task-by-users-table';
 import { isClientError } from '@pksep/reqi';
 import {
   DateMethods,
@@ -340,10 +332,8 @@ import {
   ProductionTaskCardExcelColumnDefinitions,
   getProductionTaskCardPositions,
   getProductionTaskCardOperations,
-  getProductionTaskCardUsers,
   EntityTypes,
-  StockOrderType,
-  worksHors
+  StockOrderType
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -372,8 +362,11 @@ const dateMethods = new DateMethods();
 
 const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
 const selectedOperationSplitPositionId = ref<number | null>(null);
-const { fetchSplitProductionTask, fetchUpdateProductionTaskPositions } =
-  useProductionTask();
+const {
+  fetchProductionTaskById,
+  fetchSplitProductionTask,
+  fetchUpdateProductionTaskPositions
+} = useProductionTask();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -404,7 +397,7 @@ const createExcelRequest = (columns: string[]) =>
 
 const state = reactive<{
   loader: boolean;
-  task: (ProductionTaskWithSubtasksZodType & { idx: number }) | null;
+  task: ProductionTaskWithSubtasksZodType | null;
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
   isShowCreateProductionModal: boolean;
@@ -596,8 +589,34 @@ const unmountAddPosition = async (): Promise<void> => {
 const handleOperationAssignmentsUpdated = async (): Promise<void> => {
   // Закрываем форму до перечитывания карточки, чтобы не отправить прежние данные повторно.
   selectedOperationSplitPositionId.value = null;
-  await init();
-  emit('unmount-updated');
+  const taskId = props.id;
+  if (!taskId || !props.open) return;
+
+  state.loader = true;
+
+  try {
+    // Канонический API сообщает об ошибке GET, не подменяя её пустым ПЗ.
+    const task = await fetchProductionTaskById(taskId);
+    if (!props.open || props.id !== taskId) return;
+
+    if (!task) throw new Error('ПЗ отсутствует в ответе сервера');
+
+    // Штатная инициализация обновляет строки, сотрудников и исходные значения формы.
+    await init(task);
+  } catch (error) {
+    if (!props.open || props.id !== taskId) return;
+
+    showMessage(
+      '',
+      'Операция разделена, но данные ПЗ не удалось обновить. Откройте карточку повторно.',
+      'w'
+    );
+  } finally {
+    if (props.id === taskId) state.loader = false;
+
+    // Список ПЗ перечитывается и при ошибке локального обновления уже сохранённой операции.
+    emit('unmount-updated');
+  }
 };
 
 const calculateOperationPosition = (
@@ -1233,9 +1252,16 @@ const handleOpenOperationSplit = (
         entityId
   );
 
+  const operations: IOperationAssignmentRow['operation'][] =
+    position?.operation_positions || [];
+
   if (
-    !position?.operation_positions?.some(
-      operation => !operation.ban && operation.is_relevance
+    !operations.some(
+      operation =>
+        !operation.ban &&
+        (operation.is_relevance ||
+          (operation.assignments?.filter(assignment => !assignment.ban)
+            .length || 0) > 1)
     )
   ) {
     showMessage('', 'Нет активных операций для разделения', 'w');
@@ -1322,102 +1348,12 @@ const handleFamilyDelete = (
   unmountDeletePosition(entityId, state.task);
 };
 
-/**
- * Группирует типы операций открытого ПЗ по ответственным сотрудникам.
- * @returns Уникальные операции каждого сотрудника для ссылок в таблице.
- */
-const getUserOperations = (): Map<number, ITaskByUserOperation[]> => {
-  const operationsByUser = new Map<number, Map<number, ITaskByUserOperation>>();
-
-  if (!state.task) return new Map();
-
-  // Сопоставляем назначения только с сущностями открытого ПЗ.
-  for (const position of state.task.production_operation_pos) {
-    const item = state.task.workingPosition.find(
-      item => item.id === (position.metall_id || position.ass_id)
-    );
-    const entity = item?.product || item?.detal || item?.cbed;
-    const operations = entity?.techProcesses?.operations || [];
-    const countedUserOperations = new Set<string>();
-
-    for (const operationPosition of position.operation_positions || []) {
-      const operation = operations.find(
-        operation => operation.id === operationPosition.operation_id
-      );
-      const operationId = Number(operation?.name);
-
-      if (!operation || !operationId) continue;
-
-      const assignments =
-        'assignments' in operationPosition &&
-        Array.isArray(operationPosition.assignments) &&
-        operationPosition.assignments.length
-          ? operationPosition.assignments.filter(assignment => !assignment.ban)
-          : [
-              {
-                user_id: operationPosition.user_id,
-                quantity: position.quantity
-              }
-            ];
-
-      for (const assignment of assignments) {
-        if (!assignment.user_id) continue;
-
-        const userOperations =
-          operationsByUser.get(assignment.user_id) ||
-          new Map<number, ITaskByUserOperation>();
-        const userOperation = userOperations.get(operationId) || {
-          id: operationId,
-          name: String(operation.full_name || operation.name),
-          positionLength: 0,
-          requiredTime: 0
-        };
-        const positionKey = `${assignment.user_id}:${operationId}`;
-
-        // Одна сущность учитывается в количестве типа операции только один раз.
-        if (!countedUserOperations.has(positionKey)) {
-          userOperation.positionLength++;
-          countedUserOperations.add(positionKey);
-        }
-
-        // Время строки содержит сумму долей без повторного учёта родителя.
-        userOperation.requiredTime += worksHors(
-          operation,
-          Number(assignment.quantity)
-        );
-        userOperations.set(operationId, userOperation);
-        operationsByUser.set(assignment.user_id, userOperations);
-      }
-    }
-  }
-
-  return new Map(
-    Array.from(operationsByUser, ([userId, userOperations]) => [
-      userId,
-      Array.from(userOperations.values()).sort((left, right) =>
-        left.name.localeCompare(right.name)
-      )
-    ])
-  );
-};
-
-/** Формирует строки сотрудников и добавляет их ответственные операции. */
+/** Формирует сотрудников и их операции из сохранённых долей открытого ПЗ. */
 const setUsers = (): void => {
-  if (!state.task) {
-    state.users = [];
-    return;
-  }
-
-  const operationsByUser = getUserOperations();
-
-  state.users = getProductionTaskCardUsers(state.task, users.value).map(
-    user => ({
-      ...user,
-      operations: operationsByUser.get(user.id) || []
-    })
-  );
+  state.users = state.task
+    ? getProductionTaskUserPositions(state.task, users.value)
+    : [];
 };
-
 /**
  * устанавливает дату текущего производственного задания
  */
@@ -1587,13 +1523,17 @@ const setInitialTaskState = (): void => {
   };
 };
 
-const init = async (): Promise<void> => {
+/** Применяет сохранённое ПЗ либо загружает карточку при её обычном открытии. */
+const init = async (
+  loadedTask?: ProductionTaskWithSubtasksZodType
+): Promise<void> => {
   if (!props.id) return;
 
   state.loader = true;
   const promises = [];
 
-  promises.push(getProductionTaskFunc());
+  if (loadedTask) state.task = loadedTask;
+  else promises.push(getProductionTaskFunc());
   promises.push(userStore.getAllUsers({ light: true, checkedCache: false }));
 
   await Promise.all(promises);
@@ -1711,11 +1651,6 @@ const { startThisTour } = useTour(
   align-items: center;
   gap: 5px;
   font-weight: 700;
-}
-
-.modal-one-product-task__title-icon {
-  flex: 0 0 auto;
-  color: var(--text-brand);
 }
 
 .modal-one-product-task__label {
