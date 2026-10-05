@@ -30,6 +30,13 @@
         Разделить операцию
       </YButton>
       <div v-else class="production-task-operation-assignments__form">
+        <span
+          v-if="!sourceResourceAssigned"
+          class="production-task-operation-assignments__hint"
+        >
+          Перед разделением назначьте исходного сотрудника и оборудование для
+          металлообработки.
+        </span>
         <YBaseFilter
           v-if="row.operation.assignments?.length"
           default-option="Исходное назначение"
@@ -172,6 +179,20 @@ const maxTransferQuantity = computed<number>(() => {
   return Math.max(0, sourceQuantity - Math.max(1, completed));
 });
 
+/** Не допускает создание доли без ответственного у исходного назначения. */
+const sourceResourceAssigned = computed<boolean>(() => {
+  const row = selectedRow.value;
+  const source =
+    row?.operation.assignments?.find(
+      assignment => assignment.id === sourceAssignmentId.value
+    ) ?? row?.operation;
+
+  return Boolean(
+    source?.user_id &&
+      (props.task.working_type !== StockOrderType.metall || source.equipment_id)
+  );
+});
+
 /** Показывает разрешённых для типа операции сотрудников без повтора в одной операции. */
 const userOptions = computed(() => {
   const row = selectedRow.value;
@@ -195,13 +216,13 @@ const userOptions = computed(() => {
 const equipmentOptions = computed(() => {
   const position = selectedRow.value?.position;
   const usedIds = new Set(
-    rows.value
-      .filter(row => row.position.id === position?.id)
-      .flatMap(row => {
-        const operation = row.operation;
-
+    (position?.operation_positions || [])
+      .filter(operation => !operation.ban)
+      .flatMap(operation => {
         return operation.assignments?.length
-          ? operation.assignments.map(assignment => assignment.equipment_id)
+          ? operation.assignments
+              .filter(assignment => !assignment.ban)
+              .map(assignment => assignment.equipment_id)
           : [operation.equipment_id];
       })
   );
@@ -219,6 +240,7 @@ const canSubmit = computed<boolean>(() =>
   Boolean(
     PARALLEL_ASSIGNMENTS_ENABLED &&
       !props.disabled &&
+      sourceResourceAssigned.value &&
       selectedRow.value?.operation.is_relevance &&
       (!selectedRow.value?.operation.assignments?.length ||
         selectedRow.value.operation.assignments.some(

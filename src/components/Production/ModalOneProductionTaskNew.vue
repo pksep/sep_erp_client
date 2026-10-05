@@ -86,7 +86,9 @@
           />
         </ContrastBlock>
 
-        <div class="modal-one-product-task__row">
+        <div
+          class="modal-one-product-task__row modal-one-product-task__row_operations"
+        >
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_operations"
             title="Операции"
@@ -807,15 +809,13 @@ const waitForProductionTaskPositionUpdates = async (
   >(
     state.task.production_operation_pos
       .filter(position => operationPositionIdSet.has(position.id))
-      .map(
-        (position): [number, { quantity: number; idx: number }] => [
-          position.id,
-          {
-            quantity: Number(position.quantity),
-            idx: position.idx
-          }
-        ]
-      )
+      .map((position): [number, { quantity: number; idx: number }] => [
+        position.id,
+        {
+          quantity: Number(position.quantity),
+          idx: position.idx
+        }
+      ])
   );
 
   // Если отправленные позиции исчезли из локальной модели, сравнивать нечего.
@@ -1725,13 +1725,18 @@ const { startThisTour } = useTour(
 
 .modal-one-product-task__accordion_operations {
   min-width: 0;
-  flex: 1 1 0;
+  flex: 1 1 420px;
+}
+
+.modal-one-product-task__row_operations {
+  flex-wrap: wrap;
 }
 
 .modal-one-product-task__accordion_workers {
   width: 820px;
   min-width: 0;
-  flex: 0 0 820px;
+  max-width: 100%;
+  flex: 0 1 820px;
 }
 
 .modal-one-product-task__cards {
