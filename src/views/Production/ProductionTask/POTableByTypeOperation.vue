@@ -146,8 +146,8 @@
                 class="minor table-by-type-operation__share-input"
                 size="small"
                 is-integer
-                :min="1"
                 :max="Math.max(1, Number(item.myQuantity) - 1)"
+                :min="1"
               />
             </template>
           </YTableTd>
@@ -159,12 +159,12 @@
             <YBaseFilter
               class="editor__information-responsible table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
               default-option="Не выбран"
               is-search
               :model-value="defaultUser?.[inx]?.login || ''"
               :options="state.getUsersForMultiselect"
               @change="val => handleSelectUser(val, item)"
-              data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
             />
             <template v-if="parallelAssignmentsEnabled">
               <div
@@ -191,8 +191,8 @@
                 </YButton>
               </div>
               <YButton
-                type="outline"
                 class="table-by-type-operation__add"
+                type="outline"
                 @click="addExtraAssignment(item)"
               >
                 Добавить исполнителя
@@ -208,6 +208,7 @@
               v-model="defaultEquipment[`${item.id}-${inx}`]"
               class="table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
               default-option="Не выбран"
               tooltip-position="top-right"
               is-posible-to-clear
@@ -215,7 +216,6 @@
               :options="getEquipmentOptions(item)"
               @change="val => handleSelectEquipment(val, item)"
               @disabled-click="val => handleSelectDisabledValue(val)"
-              data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
             />
             <div
               v-for="(
@@ -279,20 +279,21 @@ import { showMessage } from '@/utils';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { IParallelAssignmentDraft } from './interfaces/parallel-assignment';
-
-interface IPOTableByTypeOperationProps {
-  items: any[];
-  typeOperationId: number;
-  usedEquipmentsByEntityId?: Record<number, number[]>;
-  qualifiedUsersOnly?: boolean;
-}
+import type { IProductionTaskItem } from './CreateProductionTask/interfaces/production-task-extenstions';
+import type {
+  IPOTableByTypeOperationProps,
+  IOperationUserOption,
+  IOperationEquipmentOption
+} from './interfaces/operation-resource-table';
 
 const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
-const defaultUser = ref(null);
-const defaultEquipment = ref({});
+const defaultUser = ref<(IOperationUserOption | null | undefined)[] | null>(
+  null
+);
+const defaultEquipment = ref<Record<string, number | ''>>({});
 const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
   usedEquipmentsByEntityId: () => ({}),
@@ -300,19 +301,19 @@ const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
 });
 
 const state = reactive({
-  getUsersForMultiselect: [],
-  getEquipmentsForMultiselect: [],
+  getUsersForMultiselect: [] as IOperationUserOption[],
+  getEquipmentsForMultiselect: [] as IOperationEquipmentOption[],
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   getUsers: computed(() => usersStore.getUsers),
   getEquipments: computed(() => equipmentStore.allEquipment),
-  entityId: null,
+  entityId: null as number | null,
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false
 });
 
 /** Возвращает количество, оставшееся основному исполнителю. */
-const getPrimaryQuantity = (item): number =>
+const getPrimaryQuantity = (item: IProductionTaskItem): number =>
   Number(item.myQuantity) -
   (item.extraAssignments || []).reduce(
     (sum: number, assignment: IParallelAssignmentDraft) =>
@@ -325,7 +326,10 @@ const getUserLogin = (userId: number | null): string =>
   state.getUsersForMultiselect.find(user => user.id === userId)?.login || '';
 
 /** Показывает только квалифицированных сотрудников и блокирует повторы. */
-const getExtraUserOptions = (item, currentIndex: number): any[] => {
+const getExtraUserOptions = (
+  item: IProductionTaskItem,
+  currentIndex: number
+): IOperationUserOption[] => {
   const usedIds = new Set<number>([
     ...(item.selectedUsers || []),
     ...(item.extraAssignments || [])
@@ -343,7 +347,7 @@ const getExtraUserOptions = (item, currentIndex: number): any[] => {
 };
 
 /** Добавляет ручное распределение одной единицы новому исполнителю. */
-const addExtraAssignment = (item): void => {
+const addExtraAssignment = (item: IProductionTaskItem): void => {
   if (getPrimaryQuantity(item) <= 1) {
     showMessage('', 'Основному исполнителю должна остаться хотя бы 1 шт.', 'w');
     return;
@@ -359,12 +363,19 @@ const addExtraAssignment = (item): void => {
 };
 
 /** Удаляет дополнительное назначение из текущей операции. */
-const removeExtraAssignment = (item, index: number): void => {
+const removeExtraAssignment = (
+  item: IProductionTaskItem,
+  index: number
+): void => {
   item.extraAssignments.splice(index, 1);
 };
 
 /** Проверяет уникальность исполнителя внутри одной операции. */
-const handleSelectExtraUser = (val: string, item, index: number): void => {
+const handleSelectExtraUser = (
+  val: string,
+  item: IProductionTaskItem,
+  index: number
+): void => {
   const user = state.getUsersForMultiselect.find(
     candidate => candidate.used && candidate.login === val
   );
@@ -382,7 +393,10 @@ const handleSelectExtraUser = (val: string, item, index: number): void => {
 };
 
 /** Блокирует оборудование, уже занятое в этой производственной позиции. */
-const getExtraEquipmentOptions = (item, currentIndex: number): any[] => {
+const getExtraEquipmentOptions = (
+  item: IProductionTaskItem,
+  currentIndex: number
+): IOperationEquipmentOption[] => {
   const usedIds = new Set<number>([
     ...(item.selectedEquipments || []),
     ...(item.extraAssignments || [])
@@ -400,7 +414,11 @@ const getExtraEquipmentOptions = (item, currentIndex: number): any[] => {
 };
 
 /** Записывает оборудование дополнительного назначения после проверки. */
-const handleSelectExtraEquipment = (val: string, item, index: number): void => {
+const handleSelectExtraEquipment = (
+  val: string,
+  item: IProductionTaskItem,
+  index: number
+): void => {
   const equipmentId = Number(val);
   const option = getExtraEquipmentOptions(item, index).find(
     equipment => equipment.id === equipmentId
@@ -433,11 +451,12 @@ const unmountCloseModal = (): void => {
  * @param val - Логин выбранного пользователя из фильтра.
  * @param item - Позиция операции, в которую нужно записать исполнителя.
  */
-const handleSelectUser = (val: string, item) => {
+const handleSelectUser = (val: string, item: IProductionTaskItem): void => {
   // Ищем пользователя по логину из списка options.
   const user = state.getUsersForMultiselect.find(user => user.login === val);
   if (
     user &&
+    item.typeIzd !== EntityTypes.detal &&
     (item.extraAssignments || []).some(
       (assignment: IParallelAssignmentDraft) => assignment.userId === user.id
     )
@@ -447,7 +466,9 @@ const handleSelectUser = (val: string, item) => {
   }
   // Записываем id пользователя или очищаем выбор, если значение сброшено.
   item.selectedUsers = user ? [user.id] : [];
-  defaultUser.value[props.items.indexOf(item)] = user || null;
+  if (defaultUser.value) {
+    defaultUser.value[props.items.indexOf(item)] = user || null;
+  }
 };
 
 /**
@@ -477,7 +498,10 @@ const handleSelectDisabledValue = (val: string): void => {
  * @param val - id выбранного оборудования из фильтра.
  * @param item - Позиция операции, в которую нужно записать оборудование.
  */
-const handleSelectEquipment = (val: string, item) => {
+const handleSelectEquipment = (
+  val: string,
+  item: IProductionTaskItem
+): void => {
   // Если значение очищено, сбрасываем выбранное оборудование.
   if (!val) {
     item.selectedEquipments = [];
@@ -514,7 +538,9 @@ const handleSelectEquipment = (val: string, item) => {
  * @param item - Позиция операции, для которой нужно найти соседние назначения.
  * @returns Список id оборудования, выбранного в других строках этой же детали.
  */
-const getUsedEquipmentIdsInCurrentOperation = (item): number[] => {
+const getUsedEquipmentIdsInCurrentOperation = (
+  item: IProductionTaskItem
+): number[] => {
   // Без id сущности нельзя связать одинаковую деталь между строками.
   if (!item.entity?.id) return [];
 
@@ -538,7 +564,10 @@ const getUsedEquipmentIdsInCurrentOperation = (item): number[] => {
  * @param equipmentId - id оборудования, которое нужно проверить.
  * @returns true, если оборудование занято в другой операции этой же детали.
  */
-const isEquipmentDisabledForItem = (item, equipmentId: number): boolean => {
+const isEquipmentDisabledForItem = (
+  item: IProductionTaskItem,
+  equipmentId: number
+): boolean => {
   // Для сборок и изделий правило блокировки оборудования не применяется.
   if (item.typeIzd !== EntityTypes.detal) return false;
 
@@ -571,7 +600,9 @@ const isEquipmentDisabledForItem = (item, equipmentId: number): boolean => {
  * @param item - Позиция операции, для которой строится список оборудования.
  * @returns Options для YBaseFilter с учетом занятости оборудования по детали.
  */
-const getEquipmentOptions = item => {
+const getEquipmentOptions = (
+  item: IProductionTaskItem
+): IOperationEquipmentOption[] => {
   // Возвращаем новый список, чтобы disabled пересчитывался отдельно для строки.
   return state.getEquipmentsForMultiselect.map(equipment => ({
     ...equipment,
@@ -591,7 +622,10 @@ const getEquipmentOptions = item => {
  * @param item - Позиция операции, для которой нужно выставить оборудование.
  * @param index - Индекс позиции в таблице для синхронизации v-model фильтра.
  */
-const setDefaultAvailableEquipment = (item, index: number): void => {
+const setDefaultAvailableEquipment = (
+  item: IProductionTaskItem,
+  index: number
+): void => {
   // Получаем текущее выбранное оборудование позиции.
   const selectedEquipmentId = item.selectedEquipments?.[0];
 
@@ -629,7 +663,7 @@ const setDefaultAvailableEquipment = (item, index: number): void => {
  *
  * @param item - Позиция операции, по которой нужно открыть карточку сущности.
  */
-const handleOpenEntityModal = item => {
+const handleOpenEntityModal = (item: IProductionTaskItem): void => {
   if (!canViewCatalogEntity(item.typeIzd)) return;
 
   // Запоминаем тип сущности для выбора нужной модалки.
@@ -660,13 +694,13 @@ onMounted(async () => {
   );
 
   if (usersResult) {
-    const userIds = usersResult.map(user => user.id);
+    const userIds = new Set<number>(usersResult.map(user => user.id));
 
-    const responsibleUsers = [];
-    const otherUsers = [];
+    const responsibleUsers: IOperationUserOption[] = [];
+    const otherUsers: IOperationUserOption[] = [];
 
     for (const user of state.getUsers) {
-      if (userIds.includes(user.id)) {
+      if (userIds.has(user.id)) {
         responsibleUsers.push({
           ...user,
           key: user.login,
@@ -686,7 +720,7 @@ onMounted(async () => {
     props.items.forEach(item => {
       // В строгом режиме заменяем унаследованное невалидное назначение.
       const hasQualifiedSelection = item.selectedUsers.some(userId =>
-        userIds.includes(userId)
+        userIds.has(userId)
       );
 
       if (props.qualifiedUsersOnly && !hasQualifiedSelection) {
@@ -727,24 +761,18 @@ onMounted(async () => {
   );
 
   if (equipmentResult) {
-    const equipmentIds = equipmentResult.map(equipment => equipment.id);
-
-    const responsibleEquipments = [];
-    const otherEquipments = [];
+    const equipmentIds = new Set<number>(
+      equipmentResult.map(equipment => equipment.id)
+    );
+    const responsibleEquipments: IOperationEquipmentOption[] = [];
 
     for (const equipment of state.getEquipments) {
-      if (equipmentIds.includes(equipment.id)) {
+      if (equipmentIds.has(equipment.id)) {
         responsibleEquipments.push({
           ...equipment,
           key: String(equipment.id),
           value: equipment.name,
           used: true
-        });
-      } else {
-        otherEquipments.push({
-          ...equipment,
-          key: equipment.id,
-          value: equipment.name
         });
       }
     }

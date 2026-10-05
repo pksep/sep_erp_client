@@ -434,8 +434,9 @@ const savedAssignments = computed<IOperationAssignment[]>(() => {
 const currentAssignments = computed<IOperationAssignment[]>(() => {
   const saved = savedAssignments.value;
   if (!removedAssignmentIds.value.length) return saved;
+  const removedIds = new Set(removedAssignmentIds.value);
   const returnedQuantity = saved
-    .filter(assignment => removedAssignmentIds.value.includes(assignment.id))
+    .filter(assignment => removedIds.has(assignment.id))
     .reduce((sum, assignment) => sum + assignment.quantity, 0);
   let remainingMarks = saved.reduce(
     (sum, assignment) => sum + assignment.count_created,
@@ -443,7 +444,7 @@ const currentAssignments = computed<IOperationAssignment[]>(() => {
   );
 
   return saved
-    .filter(assignment => !removedAssignmentIds.value.includes(assignment.id))
+    .filter(assignment => !removedIds.has(assignment.id))
     .map(assignment => {
       const assignedQuantity =
         assignment.quantity +

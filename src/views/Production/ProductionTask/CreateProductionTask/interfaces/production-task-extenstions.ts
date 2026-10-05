@@ -2,6 +2,8 @@ import {
   ProductionTaskDecompositionAssignmentZodType,
   ProductionTaskDeficitFilterEnum,
   OrdersSummaryByEntityRowZodType,
+  ModelDetal,
+  ModelProduct,
   StockOrderType
 } from '@pksep/zod-shared';
 import { IParallelAssignmentDraft } from '../../interfaces/parallel-assignment';
@@ -22,14 +24,28 @@ export type IProductionTaskItem = Partial<
 > & {
   [key: string]: any;
   isSelected?: boolean;
+  id?: number;
+  myQuantity?: number;
   typeIzd?: string;
-  entity?: {
-    techProcesses?: {
-      operations?: any[];
+  entity?: Partial<
+    Pick<
+      ModelDetal,
+      | 'id'
+      | 'name'
+      | 'designation'
+      | 'ava_path'
+      | 'attention'
+      | 'description'
+      | 'discontinued'
+    >
+  > &
+    Partial<Pick<ModelProduct, 'articl'>> & {
+      techProcesses?: {
+        operations?: any[];
+      };
     };
-  };
-  selectedUsers?: any[];
-  selectedEquipments?: any[];
+  selectedUsers?: number[];
+  selectedEquipments?: number[];
   extraAssignments?: IParallelAssignmentDraft[];
   productionOperationPosId?: number;
   decompositionOperationAssignments?: Record<

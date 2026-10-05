@@ -28,33 +28,6 @@
       @unmount-change-executer="handleChangeExecuter"
       @unmount-refresh="loadProcess(true)"
     />
-
-    <div
-      v-if="
-        PARALLEL_ASSIGNMENTS_ENABLED &&
-        localState.isLoaded &&
-        localState.activeOperationPositionId
-      "
-      class="operation-path-additional-process__split"
-      :data-testid="`${dataTestid}-SplitOperation`"
-    >
-      <YButton
-        v-if="!localState.splitTask"
-        type="outline"
-        :disabled="localState.isLoadingSplitTask"
-        @click="openOperationSplit"
-      >
-        Разделить операцию
-      </YButton>
-      <ProductionTaskOperationAssignments
-        v-else
-        compact
-        open-on-mount
-        :operation-position-id="localState.activeOperationPositionId"
-        :task="localState.splitTask"
-        @updated="handleOperationSplitUpdated"
-      />
-    </div>
   </Accordion>
 </template>
 
@@ -68,14 +41,11 @@ import {
   IOperationPathAdditionalProcessProps
 } from '@/components/ProductionTask/interface';
 import OperationByPTTable from '@/components/ProductionTask/OperationByPTTable.vue';
-import ProductionTaskOperationAssignments from '@/components/Production/ProductionTaskOperationAssignments.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { isAbortError, showMessage } from '@/utils';
-import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { isClientError } from '@pksep/reqi';
-import type { ProductionTaskWithSubtasksZodType } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -92,7 +62,6 @@ const emit = defineEmits<IOperationPathAdditionalProcessEmit>();
 
 const {
   fetchProductionTasksByEntity,
-  fetchProductionTaskById,
   fetchSetEquipmentToProductionTaskItem,
   fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
@@ -109,8 +78,6 @@ const localState = reactive({
   isNoProductionTask: false,
   activeProductionTaskId: null as number | null,
   activeOperationPositionId: null as number | null,
-  splitTask: null as ProductionTaskWithSubtasksZodType | null,
-  isLoadingSplitTask: false,
   requestVersion: 0
 });
 
@@ -126,8 +93,6 @@ const reset = (): void => {
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
   localState.activeOperationPositionId = null;
-  localState.splitTask = null;
-  localState.isLoadingSplitTask = false;
   resetOperationByPtTable();
   emit('unmount-active-operation-position', null, null);
 };
@@ -160,7 +125,6 @@ const loadProcess = async (force = false): Promise<void> => {
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
   localState.activeOperationPositionId = null;
-  localState.splitTask = null;
   processState.isFetchError = false;
 
   try {
@@ -243,56 +207,6 @@ const loadProcess = async (force = false): Promise<void> => {
       localState.isLoading = false;
     }
   }
-};
-
-/** Загружает карточку только для выбранной операции ПЗ и открывает общую форму разделения. */
-const openOperationSplit = async (): Promise<void> => {
-  const taskId = localState.activeProductionTaskId;
-  const operationPositionId = localState.activeOperationPositionId;
-
-  if (!taskId || !operationPositionId || localState.isLoadingSplitTask) return;
-
-  const requestVersion = localState.requestVersion;
-  localState.isLoadingSplitTask = true;
-
-  try {
-    const task = await fetchProductionTaskById(taskId);
-
-    // Не показываем данные, если пользователь успел переключить сущность или ПЗ.
-    if (requestVersion !== localState.requestVersion) return;
-
-    const hasOperation = task?.production_operation_pos.some(position =>
-      position.operation_positions?.some(
-        operation => operation.id === operationPositionId
-      )
-    );
-
-    if (!hasOperation) {
-      showMessage('', 'Операция не найдена в выбранном ПЗ', 'w');
-      return;
-    }
-
-    localState.splitTask = task;
-  } catch (error) {
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    throw error;
-  } finally {
-    if (requestVersion === localState.requestVersion) {
-      localState.isLoadingSplitTask = false;
-    }
-  }
-};
-
-/** Обновляет таблицу и шапку после сохранения доли через канонический API. */
-const handleOperationSplitUpdated = async (): Promise<void> => {
-  const taskId = localState.activeProductionTaskId;
-  localState.splitTask = null;
-  await loadProcess(true);
-  emit('unmount-refresh', taskId);
 };
 
 /**
@@ -421,10 +335,6 @@ defineExpose<IOperationPathAdditionalProcessExpose>({
   color: var(--text-primary);
   font-size: 16px;
   font-weight: 400;
-}
-
-.operation-path-additional-process__split {
-  margin-top: 16px;
 }
 
 .operation-path-additional-process :deep(.operation-by-pt-table__td) {

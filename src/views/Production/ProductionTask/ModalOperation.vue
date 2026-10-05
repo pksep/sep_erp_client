@@ -2,10 +2,10 @@
   <ModalRight
     class="modal-operation__create"
     v-bind="props"
+    data-tour-id="ModalOperation-Main"
     width="940px"
     :data-testid="props.dataTestid"
     @unmount-close="unmountCancel"
-    data-tour-id="ModalOperation-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
@@ -23,16 +23,16 @@
     <template #bottom>
       <div class="modal-operation__buttons center_block">
         <YButton
+          data-tour-id="ModalOperation-Button-Otmenit-1"
           type="outline"
           @click="unmountCancel"
-          data-tour-id="ModalOperation-Button-Otmenit-1"
           >Отменить</YButton
         >
 
         <YButton
+          data-tour-id="ModalOperation-Button-Dobavit-2"
           :disabled="isDisableSave"
           @click="unmountClose"
-          data-tour-id="ModalOperation-Button-Dobavit-2"
         >
           Добавить
         </YButton>
@@ -55,12 +55,15 @@ import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByT
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
 import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
-import { IParallelAssignmentDraft } from './interfaces/parallel-assignment';
+import type {
+  IParallelAssignmentDraft,
+  IOperationResourceSelection
+} from './interfaces/parallel-assignment';
 
 const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
 
-const prevProductionOperatioins = ref(null);
+const prevProductionOperatioins = ref<IOperationResourceSelection[]>([]);
 
 /**
  * Собирает занятое оборудование по id детали из других операций.
@@ -188,7 +191,7 @@ const isDisableSave = computed<boolean>(() => {
 /**
  * Закрывает модалку с сохранением выбранных исполнителей и оборудования.
  */
-const unmountClose = () => {
+const unmountClose = (): void => {
   // Сообщаем родителю, что модалку нужно закрыть.
   emits('unmount-close');
 };
@@ -196,17 +199,20 @@ const unmountClose = () => {
 /**
  * Закрывает модалку и откатывает изменения к состоянию на момент открытия.
  */
-const unmountCancel = () => {
+const unmountCancel = (): void => {
   // Сначала закрываем модалку через родительский компонент.
   emits('unmount-close');
 
   // Возвращаем каждой позиции исполнителей и оборудование из сохраненной копии.
   props.operation?.productionOperatioins.forEach((item, index) => {
-    item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
-    item.selectedEquipments =
-      prevProductionOperatioins.value[index].selectedEquipments;
-    item.extraAssignments =
-      prevProductionOperatioins.value[index].extraAssignments || [];
+    const previous = prevProductionOperatioins.value[index];
+    if (!previous) return;
+
+    item.selectedUsers = [...previous.selectedUsers];
+    item.selectedEquipments = [...previous.selectedEquipments];
+    item.extraAssignments = previous.extraAssignments.map(assignment => ({
+      ...assignment
+    }));
   });
 };
 
@@ -215,9 +221,14 @@ watch(
   () => {
     // При открытии модалки сохраняем копию выбора для возможного отката.
     if (props.open) {
-      prevProductionOperatioins.value = JSON.parse(
-        JSON.stringify(props.operation.productionOperatioins)
-      );
+      prevProductionOperatioins.value =
+        props.operation.productionOperatioins.map(item => ({
+          selectedUsers: [...(item.selectedUsers || [])],
+          selectedEquipments: [...(item.selectedEquipments || [])],
+          extraAssignments: (item.extraAssignments || []).map(assignment => ({
+            ...assignment
+          }))
+        }));
     }
   }
 );

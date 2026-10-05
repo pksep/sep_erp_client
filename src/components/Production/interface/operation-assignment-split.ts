@@ -46,12 +46,8 @@ export type OperationAssignmentsPayload =
   | ISplitOperationPositionPayload
   | IChangeOperationAssignmentsPayload;
 
-export interface IOperationAssignmentDraft {
+export interface IOperationAssignmentDraft extends IOperationAssignmentInput {
   key: number;
-  sourceAssignmentId?: number;
-  userId: number;
-  equipmentId: number | null;
-  quantity: number;
 }
 
 export interface IOperationAssignmentsFormHandle {
