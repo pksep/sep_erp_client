@@ -45,11 +45,11 @@
     <YButton
       v-if="props.inModal"
       class="button__add"
+      data-tour-id="FileWindow-Button-Dobavit-1"
       size="small"
       :data-testid="`${props.dataTestid}-AddButton`"
       :disabled="!state.checkedDocuments.size"
       @click="setSelected"
-      data-tour-id="FileWindow-Button-Dobavit-1"
     >
       <YIcon height="16" name="plus16" width="16" />
       Добавить

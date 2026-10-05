@@ -4,6 +4,7 @@
     class="modal-base-equipment"
     title="Добавление Оборудования"
     :box-fields="['remove', 'name']"
+    data-tour-id="ModalBaseEquipment-Main"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
     :get-one="props.getOne"
@@ -14,7 +15,6 @@
     @response="response"
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
-    data-tour-id="ModalBaseEquipment-Main"
     @unmount-support="startThisTour"
   >
     <template #filters>

@@ -19,13 +19,13 @@
         >
           <OrderFilter
             class="complect-metalloworking__order-filter"
+            data-tour-id="ComplectMetall-Filter-Filtr1-1"
             :data-testid="`${props.dataTestid}-OrderFilter`"
             :selected-ids="staticOrderIds"
             :subtype-entity="[IzdType.detal]"
             :type-entity="stateOperations.orderTypeEntity"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
-            data-tour-id="ComplectMetall-Filter-Filtr1-1"
           />
 
           <div
@@ -34,22 +34,22 @@
           >
             <ParentFilter
               class="complect-metalloworking__parent-filter"
+              data-tour-id="ComplectMetall-Filter-Filtr2-2"
               multiple
               :data-testid="`${props.dataTestid}-ParentFilter`"
               :initial-ids="stateOperations.initialParentIds"
               @unmount-select="unmountChangePrantData"
-              data-tour-id="ComplectMetall-Filter-Filtr2-2"
             />
 
             <FilterType
               v-model="stateOperations.status"
               class="complect-metalloworking__filter-type"
+              data-tour-id="ComplectMetall-Filter-Status-3"
               title="Статус:"
               show-clear-button
               :data-testid="`${props.dataTestid}-FilterType`"
               :multiply="false"
               :options="stateOperations.typeOptions"
-              data-tour-id="ComplectMetall-Filter-Status-3"
             />
           </div>
 
@@ -86,9 +86,9 @@
             >
               <YButton
                 class="complect-metalloworking__button"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 size="small"
                 :data-testid="`${props.dataTestid}-Button-Columns`"
-                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 :disabled="state.isShowColumnsSelect"
                 @click="state.isShowColumnsSelect = true"
               >
@@ -108,6 +108,7 @@
 
             <TableExcelExportControl
               class="complect-metalloworking__button"
+              data-tour-id="ComplectMetall-Button-EksportVExcel-2"
               disabled-reason="Дождитесь загрузки операции комплектации"
               side-panel-target=".complect-metalloworking__table-wrapper"
               side-panel
@@ -116,17 +117,16 @@
               "
               :create-request="createExcelExportRequest"
               :data-testid="`${props.dataTestid}-ExcelExport`"
-              data-tour-id="ComplectMetall-Button-EksportVExcel-2"
               :disabled="stateOperations.loader || !state.typeOperationId"
               @selection-change="handleExcelColumnSelection"
             />
 
             <YButton
               class="complect-metalloworking__button"
+              data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
               size="small"
               disabled
               :data-testid="`${props.dataTestid}-Button-Request`"
-              data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
             >
               Сформировать заявку
             </YButton>

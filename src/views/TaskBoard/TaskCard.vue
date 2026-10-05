@@ -15,9 +15,9 @@
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         class="task-card__assignees"
         data-testid="TaskCard-Assignees"
+        data-tour-id="TaskCard-Filter-Filtr1-1"
         variant="task-card"
         :options="users"
-        data-tour-id="TaskCard-Filter-Filtr1-1"
       />
     </div>
 

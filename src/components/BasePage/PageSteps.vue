@@ -18,21 +18,21 @@
     <div class="page-steps__buttons" :style="{ left: `${props.translateX}px` }">
       <YButton
         class="page-steps__button center_block"
+        data-tour-id="PageSteps-Button-Deistvie1-1"
         size="small"
         type="ghost"
         :disabled="activeStep === 1 || disabledPrevComputed"
         @click="prevStep"
-        data-tour-id="PageSteps-Button-Deistvie1-1"
       >
         <YIcon height="24" name="step-arrow-up" width="24" />
       </YButton>
       <YButton
         class="page-steps__button center_block"
+        data-tour-id="PageSteps-Button-Deistvie2-2"
         size="small"
         type="ghost"
         :disabled="activeStep === stepsCount || disabledNextComputed"
         @click="nextStep"
-        data-tour-id="PageSteps-Button-Deistvie2-2"
       >
         <YIcon height="24" name="step-arrow-down" width="24" />
       </YButton>

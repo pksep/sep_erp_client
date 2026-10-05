@@ -37,9 +37,9 @@
       </div>
 
       <YButton
+        data-tour-id="UsersBlock-Button-ObnovitDannye-1"
         size="small"
         @click="handleRefreshUsersBlock"
-        data-tour-id="UsersBlock-Button-ObnovitDannye-1"
       >
         <template #left-icon>
           <div class="users-block__fetch-error-button-icon">
@@ -55,13 +55,13 @@
       <div class="users-block__block" data-testid="UsersBlock-Block-1">
         <AvatarBlock
           :alt="user.initial"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Avatar` : undefined
+          "
           :edit-permission="avatarEditPermission"
           :is-edit="isCreated || isEdit"
           :url="state.imageSrc"
           @unmount-edit="unmountsEditAvatar"
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-Avatar` : undefined
-          "
         />
 
         <div
@@ -91,13 +91,13 @@
               placeholder="Введите ФИО"
               required
               :class="errorClass.initial"
-              :inputMessage="state.inputMessage"
-              @update:model-value="unmountsInputName"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-Name`
                   : 'UsersBlock-Field-VvediteFio-1'
               "
+              :inputMessage="state.inputMessage"
+              @update:model-value="unmountsInputName"
             />
 
             <div
@@ -123,12 +123,12 @@
               data-testid="UsersBlock-Block-1-Header-Attr-Button"
               size="small"
               type="outline"
-              @click="unmountsShowHistoryModal"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-HistoryButton`
                   : 'UsersBlock-Button-IstoriyaIzmenenii-2'
               "
+              @click="unmountsShowHistoryModal"
             >
               История изменений
             </YButton>
@@ -164,12 +164,12 @@
       <div class="users-block__block" data-testid="UsersBlock-Block-2">
         <StableContactInfo
           class="users-block__block-info"
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-StableInfo` : undefined
-          "
           :birthday
           :current-role="currentRole"
           :current-subdivision="currentSubdivision"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-StableInfo` : undefined
+          "
           :date-work-up
           :error-class
           :has-access
@@ -225,11 +225,11 @@
             v-model="user.primetch"
             class="users-block__textarea"
             data-testid="UsersBlock-Block-3-Info-Textarea"
+            data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
             placeholder="Введите примечание"
             type="minor"
             :class="errorClass.primetch"
             :readonly="isShow || !hasAccess"
-            data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
           />
         </div>
 
@@ -251,11 +251,11 @@
             v-model="user.haracteristic"
             class="users-block__textarea"
             data-testid="UsersBlock-Block-3-Info-2-textarea"
+            data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
             placeholder="Введите характеристики"
             type="minor"
             :class="errorClass.haracteristic"
             :readonly="isShow || !hasAccess"
-            data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
           />
         </div>
       </div>
@@ -299,10 +299,10 @@
         <YCalendar
           class="users-block__calendar users-block__calendar_results"
           data-testid="UsersBlock-Block-5-Calendar"
+          is-range
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-WorkCalendar` : undefined
           "
-          is-range
           :range="rangeDateJobs"
           @change="handleChangeRange"
         />
@@ -329,12 +329,12 @@
         <YButton
           data-testid="UsersBlock-Bottom-Cancel"
           type="outline"
-          @click="rejectSave"
           :data-tour-id="
             props.dataTourId
               ? `${props.dataTourId}-CancelButton`
               : 'UsersBlock-Button-Otmenit-3'
           "
+          @click="rejectSave"
         >
           Отменить
         </YButton>
@@ -342,12 +342,12 @@
         <YButton
           v-permission-disabled="props.savePermission"
           data-testid="UsersBlock-Bottom-Save"
-          @click="saveData"
           :data-tour-id="
             props.dataTourId
               ? `${props.dataTourId}-SaveButton`
               : 'UsersBlock-Button-Sohranit-4'
           "
+          @click="saveData"
         >
           Сохранить
         </YButton>

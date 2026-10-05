@@ -1,8 +1,8 @@
 <template>
   <div
     class="right-menu-modal"
-    :data-testid="props.dataTestid"
     data-tour-id="ModalMaterialParent-Main"
+    :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
   >
     <div
@@ -68,16 +68,16 @@
                   <th
                     colspan="3"
                     data-testid="ModalMaterialParent-ProductsTableHead-Izd"
-                    rowspan="1"
                     data-tour-id="ModalMaterialParent-Column-Izdelie-1"
+                    rowspan="1"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-ProductsTableHead-Material"
-                    rowspan="2"
                     data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-2"
+                    rowspan="2"
                   >
                     Материал
                     <p
@@ -176,24 +176,24 @@
                   <th
                     colspan="3"
                     data-testid="ModalMaterialParent-TableHeadCbed-Cbed"
-                    rowspan="1"
                     data-tour-id="ModalMaterialParent-Column-SborochnayaEdinica-6"
+                    rowspan="1"
                   >
                     Сборочная единица
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-TableHeadCbed-Izd"
-                    rowspan="2"
                     data-tour-id="ModalMaterialParent-Column-Izdelie-7"
+                    rowspan="2"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-TableHeadCbed-Material"
-                    rowspan="2"
                     data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-8"
+                    rowspan="2"
                   >
                     Материал
                     <p
@@ -309,24 +309,24 @@
                   <th
                     colspan="3"
                     data-testid="ModalMaterialParent-DetalThead-Detal"
-                    rowspan="1"
                     data-tour-id="ModalMaterialParent-Column-Detal-12"
+                    rowspan="1"
                   >
                     Деталь
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-DetalThead-Izd"
-                    rowspan="2"
                     data-tour-id="ModalMaterialParent-Column-Izdelie-13"
+                    rowspan="2"
                   >
                     Изделие
                   </th>
                   <th
                     class="tooltip"
                     data-testid="ModalMaterialParent-DetalThead-Material"
-                    rowspan="2"
                     data-tour-id="ModalMaterialParent-Column-MaterialKolVoMaterialaNa1Ed-14"
+                    rowspan="2"
                   >
                     Материал
                     <p

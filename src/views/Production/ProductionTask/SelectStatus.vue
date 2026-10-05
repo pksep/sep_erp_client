@@ -2,6 +2,7 @@
   <YFilterTag
     class="select-status"
     data-testid="TaskTable-Td-StatusSelect"
+    data-tour-id="SelectStatus-Filter-Filtr1-1"
     title=""
     disallow-null
     :icon-name="null"
@@ -9,7 +10,6 @@
     :options="state.options"
     :selected-values="[modelValue]"
     @change="handleChange"
-    data-tour-id="SelectStatus-Filter-Filtr1-1"
   />
 </template>
 

@@ -2,6 +2,7 @@
   <BaseModal
     v-bind="props"
     class="modal-create-order-supliers"
+    data-tour-id="ModalAddOrder-Main"
     :class="[
       {
         'modal-create-order-supliers_hide': !state.isShowCard
@@ -9,7 +10,6 @@
     ]"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
-    data-tour-id="ModalAddOrder-Main"
     @unmount-support="startThisTour"
   >
     <DefaultTransition>

@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     class="board-modal short-information__modal"
+    data-tour-id="ModalBoard-Main"
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
-    data-tour-id="ModalBoard-Main"
     @unmount-support="startThisTour"
   >
     <template #default>
@@ -22,10 +22,10 @@
           <YInput
             v-model="boardName"
             class="minor"
+            data-tour-id="ModalBoard-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
-            data-tour-id="ModalBoard-Field-Pole1-1"
           />
         </div>
 
@@ -46,20 +46,20 @@
       <div class="board-modal__buttons">
         <div class="board-modal__buttons-left">
           <YButton
+            data-tour-id="ModalBoard-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
-            data-tour-id="ModalBoard-Button-Otmenit-1"
           >
             Отменить
           </YButton>
 
           <YButton
             v-permission-disabled="boardSavePermission"
+            data-tour-id="ModalBoard-Button-Sohranit-2"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
-            data-tour-id="ModalBoard-Button-Sohranit-2"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
           </YButton>
@@ -68,11 +68,11 @@
         <YButton
           v-if="isEditMode"
           v-permission-disabled="PROJECTS_PERMISSIONS.archive"
+          data-tour-id="ModalBoard-Button-Udalit-3"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
-          data-tour-id="ModalBoard-Button-Udalit-3"
         >
           В Архив
         </YButton>

@@ -1,11 +1,11 @@
 <template>
   <ModalRight
     class="modal-companies right-menu-modal"
+    data-tour-id="ModalListCompany-Main"
     width="864px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @unmount-close="closeModal"
-    data-tour-id="ModalListCompany-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Компании</template>
@@ -30,18 +30,18 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
+                data-tour-id="ModalListCompany-Column-Naimenovanie-1"
                 width="740"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
-                data-tour-id="ModalListCompany-Column-Naimenovanie-1"
               >
                 Наименование
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
+                data-tour-id="ModalListCompany-Column-Stolbec2-2"
                 width="50"
                 :data-testid="`${props.dataTestid}-Thead-CompanyId`"
-                data-tour-id="ModalListCompany-Column-Stolbec2-2"
               />
             </YHeadTableRow>
           </template>
@@ -90,17 +90,17 @@
         :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
       >
         <YButton
+          data-tour-id="ModalListCompany-Button-Otmenit-1"
           type="outline"
           :data-testid="`${props.dataTestid}-Button-Cancel`"
           @click="closeModal"
-          data-tour-id="ModalListCompany-Button-Otmenit-1"
         >
           Отменить
         </YButton>
         <YButton
+          data-tour-id="ModalListCompany-Button-Dobavit-2"
           :data-testid="`${props.dataTestid}-Button-Add`"
           @click="unmountCompanies"
-          data-tour-id="ModalListCompany-Button-Dobavit-2"
         >
           Добавить
         </YButton>

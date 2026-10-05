@@ -35,11 +35,11 @@
       >
         <YButton
           data-testid="IssueToPull-Button-Ship-Complit"
+          data-tour-id="IssueToPull-Button-OtkrytOtgruzki-1"
           size="small"
           type="primary"
           :disabled="!state.selectShipments?.id"
           @click="openShComplit"
-          data-tour-id="IssueToPull-Button-OtkrytOtgruzki-1"
         >
           Открыть отгрузки
         </YButton>
@@ -47,11 +47,11 @@
         <YButton
           v-permission-disabled="WAREHOUSE_SHIPPING_TASKS_PERMISSIONS.create"
           data-testid="IssueToPull-Button-Ship"
+          data-tour-id="IssueToPull-Button-Otgruzit-2"
           size="small"
           type="primary"
           :disabled="!state.selectShipments?.id"
           @click="openShipment"
-          data-tour-id="IssueToPull-Button-Otgruzit-2"
         >
           Отгрузить data-tour-id="IssueToPull-Button-Pechat-3"
         </YButton>

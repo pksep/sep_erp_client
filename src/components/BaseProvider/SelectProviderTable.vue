@@ -39,10 +39,10 @@
         <template #search>
           <YSearch
             v-model="state.searchData"
+            data-tour-id="SelectProviderTable-Filter-PoiskPoInnINaimenovaniyu-1"
             placeholder="Поиск по ИНН и наименованию"
             show-history
             @enter="keySearch"
-            data-tour-id="SelectProviderTable-Filter-PoiskPoInnINaimenovaniyu-1"
           />
         </template>
 
@@ -82,10 +82,10 @@
 
     <YButton
       class="add_button"
+      data-tour-id="SelectProviderTable-Button-Dobavit-1"
       size="small"
       :disabled="!state.checkedProviders.length"
       @click="setSelected"
-      data-tour-id="SelectProviderTable-Button-Dobavit-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

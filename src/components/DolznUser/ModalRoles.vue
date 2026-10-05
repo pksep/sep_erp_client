@@ -1,10 +1,10 @@
 <template>
   <ModalRight
     class="modal-roles"
+    data-tour-id="ModalRoles-Main"
     width="587px"
     :open
     @unmount-close="handleCancel"
-    data-tour-id="ModalRoles-Main"
     @unmount-support="startThisTour"
   >
     <template #title>{{ titleLabel }} должности</template>
@@ -16,9 +16,9 @@
         <YInput
           v-model="state.form.name"
           class="modal-roles__input minor"
+          data-tour-id="ModalRoles-Field-NaprimerSlesar-1"
           placeholder="Например: Слесарь"
           @change="checkNameExistingHandle"
-          data-tour-id="ModalRoles-Field-NaprimerSlesar-1"
         />
       </div>
 
@@ -28,8 +28,8 @@
         <YTextarea
           v-model="state.form.description"
           class="modal-roles__textarea minor"
-          placeholder="Введите описание"
           data-tour-id="ModalRoles-Field-VvediteOpisanie-2"
+          placeholder="Введите описание"
         />
       </div>
     </template>
@@ -41,18 +41,18 @@
       >
         <YButton
           data-testid="modalRoles-Content-Button-1"
+          data-tour-id="ModalRoles-Button-Otmenit-1"
           type="outline"
           autofocus
           @click="handleCancel"
-          data-tour-id="ModalRoles-Button-Otmenit-1"
         >
           Отменить
         </YButton>
         <YButton
           v-permission-disabled="savePermission"
           data-testid="modalRoles-Content-Button-2"
-          @click="handleAction"
           data-tour-id="ModalRoles-Button-Sohranit-2"
+          @click="handleAction"
         >
           Сохранить
         </YButton>

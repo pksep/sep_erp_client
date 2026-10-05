@@ -12,22 +12,22 @@
         <OrderFilter
           class="complect-cbed__order"
           data-testid="CompletCbed-Content-OrderFilter"
+          data-tour-id="CompletCbed-Filter-Filtr1-1"
           :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
-          data-tour-id="CompletCbed-Filter-Filtr1-1"
         />
 
         <ParentFilter
           class="complect-cbed__filter"
           data-testid="CompletCbed-Content-ParentFilter"
+          data-tour-id="CompletCbed-Filter-Filtr2-2"
           multiple
           :initial-ids="initialParentIds"
           :is-show-detal="false"
           @unmount-select="unmountParent"
-          data-tour-id="CompletCbed-Filter-Filtr2-2"
         />
 
         <div

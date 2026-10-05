@@ -54,10 +54,10 @@
         <input
           id="file_folder"
           data-testid="PrintComplect-BasisFileInput"
+          data-tour-id="PrintComplect-Field-Pole1-1"
           type="file"
           disabled
           hidden
-          data-tour-id="PrintComplect-Field-Pole1-1"
         />
         <span
           class="active"

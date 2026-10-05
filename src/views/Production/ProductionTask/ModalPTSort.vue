@@ -2,9 +2,9 @@
   <ModalRight
     class="modal-pt-sort"
     v-bind="props"
+    data-tour-id="ModalPTSort-Main"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    data-tour-id="ModalPTSort-Main"
     @unmount-support="startThisTour"
   >
     <CreateProductionTask

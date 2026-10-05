@@ -18,8 +18,8 @@
           <YTableTh
             class="table-yui-kit__th"
             colspan="2"
-            :data-testid="`${dataTestid}-Table-Thead-ThName`"
             data-tour-id="AttachInstrumentComponent-Column-Naimenovanie-1"
+            :data-testid="`${dataTestid}-Table-Thead-ThName`"
           >
             Наименование
           </YTableTh>
@@ -67,6 +67,7 @@
 
     <YButton
       v-if="state.isEdit"
+      data-tour-id="AttachInstrumentComponent-Button-DobavitIzBazy-1"
       size="small"
       :class="{
         'attach-company-component__btn': true,
@@ -74,7 +75,6 @@
       }"
       :data-testid="`${dataTestid}-Button`"
       @click="state.showSelectCompanyModal = true"
-      data-tour-id="AttachInstrumentComponent-Button-DobavitIzBazy-1"
     >
       <template v-slot:left-icon>
         <YIcon

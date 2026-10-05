@@ -64,11 +64,11 @@
       <YSearch
         v-model="state.searchStr"
         data-testid="UserTableList-Thead-SearchInput"
+        data-tour-id="UserTableList-Filter-PoiskPoInicialamITabelyu-1"
         placeholder="Поиск по инициалам и табелю"
         show-history
         @choosed="handleSearch"
         @enter="handleSearch"
-        data-tour-id="UserTableList-Filter-PoiskPoInicialamITabelyu-1"
       />
     </template>
     <template #body>
@@ -122,10 +122,10 @@
     v-if="!props.getOne"
     class="modal-list-user__section-button-add"
     data-testid="ModalListUser-Section-AddButton"
+    data-tour-id="UserTableList-Button-Dobavit-1"
     size="small"
     :disabled="!state.checkUserList.size"
     @click="returnUsers"
-    data-tour-id="UserTableList-Button-Dobavit-1"
   >
     <YIcon
       data-testid="ModalListUser-AddButton-Icon"

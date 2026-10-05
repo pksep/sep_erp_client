@@ -2,13 +2,13 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
+    data-tour-id="ModalOneProductionTaskNew-Main"
     width="90vw"
     display-close-btn
     :loader="state.loader"
     :open="isProductionTaskModalOpen"
     @unmount-close="handleTryClose"
     @unmount-end-animation="unmountEndAnimation"
-    data-tour-id="ModalOneProductionTaskNew-Main"
     @unmount-support="startThisTour"
   >
     <template #title>
@@ -138,17 +138,17 @@
       <div class="modal-one-product-task__buttons">
         <YButton
           class="modal-one-product-task__button"
+          data-tour-id="ModalOneProductionTaskNew-Button-Otmenit-1"
           type="outline"
           @click="handleTryClose"
-          data-tour-id="ModalOneProductionTaskNew-Button-Otmenit-1"
         >
           Отменить
         </YButton>
 
         <YButton
           class="modal-one-product-task__button"
-          @click="handleRefresh"
           data-tour-id="ModalOneProductionTaskNew-Button-Sohranit-2"
+          @click="handleRefresh"
         >
           Сохранить
         </YButton>
@@ -159,9 +159,9 @@
       <div class="modal-one-product-task__buttons">
         <YButton
           class="modal-one-product-task__button"
+          data-tour-id="ModalOneProductionTaskNew-Button-Pechat-3"
           type="outline"
           disabled
-          data-tour-id="ModalOneProductionTaskNew-Button-Pechat-3"
         >
           <template #left-icon>
             <YIcon
@@ -195,10 +195,10 @@
         >
           <YButton
             class="modal-one-product-task__button"
+            data-tour-id="ModalOneProductionTaskNew-Button-DobavitPozicii-4"
             type="outline"
             :disabled="Boolean(state.task?.parent_production_task_id)"
             @click="handleOpenNewProduction"
-            data-tour-id="ModalOneProductionTaskNew-Button-DobavitPozicii-4"
           >
             Добавить позиции
           </YButton>

@@ -1,9 +1,9 @@
 <template>
   <CreatorRack
     data-testid="CreateRack"
+    data-tour-id="CreateRack-Main"
     :title="$tt('views.racks.createTitle')"
     :type="ActionsEnum.create"
-    data-tour-id="CreateRack-Main"
     @unmount-support="startThisTour"
   />
 </template>

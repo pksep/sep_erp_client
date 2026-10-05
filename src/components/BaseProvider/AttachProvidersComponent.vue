@@ -12,27 +12,27 @@
         >
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Inn-1"
             width="192"
             :data-testid="`${dataTestid}-Element-Thead-ThInn`"
-            data-tour-id="AttachProvidersComponent-Column-Inn-1"
           >
             ИНН
           </YTableTh>
 
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Naimenovanie-2"
             width="272"
             :data-testid="`${dataTestid}-Element-Thead-ThName`"
-            data-tour-id="AttachProvidersComponent-Column-Naimenovanie-2"
           >
             Наименование
           </YTableTh>
 
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Stolbec3-3"
             width="50"
             :data-testid="`${dataTestid}-Element-Thead-ThDelete`"
-            data-tour-id="AttachProvidersComponent-Column-Stolbec3-3"
           />
         </YHeadTableRow>
       </template>
@@ -75,6 +75,7 @@
 
     <YButton
       v-if="state.isEdit"
+      data-tour-id="AttachProvidersComponent-Button-DobavitIzBazy-1"
       size="small"
       :class="{
         'attach-provider-component__btn': true,
@@ -82,7 +83,6 @@
       }"
       :data-testid="`${dataTestid}-Button`"
       @click="state.showSelectProviderModal = true"
-      data-tour-id="AttachProvidersComponent-Button-DobavitIzBazy-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

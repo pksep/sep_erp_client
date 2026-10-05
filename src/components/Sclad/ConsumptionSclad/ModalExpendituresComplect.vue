@@ -2,13 +2,13 @@
   <ModalRight
     v-bind="props"
     class="modal-expenditures-complect"
+    data-tour-id="ModalExpendituresComplect-Main"
     width="758px"
     :data-testid="`${props.dataTestid}`"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @close="unmountClose"
     @unmount-refresh="init"
-    data-tour-id="ModalExpendituresComplect-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Расход со склада, заказ</template>

@@ -3,17 +3,17 @@
     <div class="select_company_filters">
       <FilterType
         is="companyType"
+        data-tour-id="SelectCompanyTable-Filter-PoTipu-1"
         label="По типу:"
         placeholder="Тип:"
         @change="unmountFilterTypes"
-        data-tour-id="SelectCompanyTable-Filter-PoTipu-1"
       />
       <Filter
         class="base_company__content__filter_component"
+        data-tour-id="SelectCompanyTable-Filter-PoOsobennostyam-2"
         label="По особенностям:"
         disable-sort-by-own
         @unmount="unmountFilterParams"
-        data-tour-id="SelectCompanyTable-Filter-PoOsobennostyam-2"
       />
     </div>
 
@@ -26,8 +26,8 @@
           <YHeadTableRow class="select-company-table__row">
             <YTableTh
               class="select-company-table__th"
-              width="50"
               data-tour-id="SelectCompanyTable-Column-Stolbec1-1"
+              width="50"
             >
               <div class="select-company-table__wrapper">
                 <YCheckbox
@@ -41,16 +41,16 @@
 
             <YTableTh
               class="select-company-table__th"
-              width="450"
               data-tour-id="SelectCompanyTable-Column-Naimenovanie-2"
+              width="450"
             >
               Наименование
             </YTableTh>
 
             <YTableTh
               class="select-company-table__th"
-              width="250"
               data-tour-id="SelectCompanyTable-Column-TipKompanii-3"
+              width="250"
             >
               Тип компании
             </YTableTh>
@@ -61,10 +61,10 @@
           <YSearch
             v-model="state.searchString"
             class="select-company-table__search"
+            data-tour-id="SelectCompanyTable-Filter-PoiskPoNaimenovaniyu-3"
             placeholder="Поиск по наименованию"
             show-history
             @enter="keySearch"
-            data-tour-id="SelectCompanyTable-Filter-PoiskPoNaimenovaniyu-3"
           />
         </template>
 
@@ -132,10 +132,10 @@
 
     <YButton
       class="add_button"
+      data-tour-id="SelectCompanyTable-Button-Dobavit-1"
       size="small"
       :disabled="!state.checkedCompanies.length"
       @click="setSelected"
-      data-tour-id="SelectCompanyTable-Button-Dobavit-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

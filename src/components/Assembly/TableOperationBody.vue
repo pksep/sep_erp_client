@@ -12,14 +12,14 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
+        :data-tour-id="
+          props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
+        "
         :selected-ids="selectedOrderIds"
         :subtype-entity="[IzdType.cbed, IzdType.product]"
         :type-entity="state.filteringType"
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
-        :data-tour-id="
-          props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
-        "
       />
 
       <div
@@ -40,10 +40,10 @@
 
         <YFilterTag
           data-testid="DeficitCbed-Filters-Status"
+          title="Статус: "
           :data-tour-id="
             props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
           "
-          title="Статус: "
           :multiply="false"
           :options="state.statusOperation"
           :selected-values="[state.selectStatusOperation]"
@@ -56,9 +56,6 @@
           <TableOperation
             class="order-filter__table"
             data-testid="TableOperationBody-TableOperation-TableOperation"
-            :tour-id-prefix="
-              props.dataTourId ? `${props.dataTourId}-Table` : undefined
-            "
             is-assembly
             :is-error-fetch="state.isErrorFetch"
             :is-loading="state.isLoading"
@@ -67,6 +64,9 @@
             :selected="state.checkColumns"
             :table-body="state.assemblyOperationBodyItems"
             :table-header="operationTableHead"
+            :tour-id-prefix="
+              props.dataTourId ? `${props.dataTourId}-Table` : undefined
+            "
             @unmount-pagination="callPagination"
             @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
@@ -82,12 +82,12 @@
             <YButton
               class="assembly__button"
               data-testid="TableOperationBody-Button-PrintColumns"
+              size="small"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-PrintColumnsButton`
                   : undefined
               "
-              size="small"
               :disabled="state.openPrintMode || state.openPrint"
               @click="handlePrint"
             >
@@ -106,12 +106,12 @@
             <YButton
               class="assembly__button"
               data-testid="TableOperationBody-Button-SelectTableColumns"
+              size="small"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-ExportExcelButton`
                   : undefined
               "
-              size="small"
               :disabled="state.openPrintMode || state.openPrint || isExporting"
               @click="openExcelColumnSelection"
             >
@@ -121,13 +121,13 @@
 
           <YButton
             data-testid="TableOperationBody-Button-ShapeBid"
+            size="small"
+            disabled
             :data-tour-id="
               props.dataTourId
                 ? `${props.dataTourId}-ShapeBidButton`
                 : undefined
             "
-            size="small"
-            disabled
             @click="shapeBid"
           >
             Сформировать заявку

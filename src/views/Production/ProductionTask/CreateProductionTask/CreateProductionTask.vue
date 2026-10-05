@@ -68,6 +68,7 @@
             </div>
             <YButton
               class="create-production-task__button"
+              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
               size="small"
               :disabled="!canGenerateOperations"
               @click="
@@ -75,7 +76,6 @@
                   updateOperationListWithSteps();
                 }
               "
-              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
             >
               Сформировать операции
             </YButton>
@@ -121,10 +121,10 @@
                   v-model="state.description"
                   class="create-production-task__content__textarea"
                   data-testid="CreateProductionTask-Textarea"
+                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
                   type="minor"
-                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                 />
               </div>
             </div>
@@ -137,10 +137,10 @@
               }"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
+              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
               size="small"
               :disabled="!isOperationsWithUsers(operations)"
               @click="createProductionTask(operations)"
-              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
             >
               Сохранить ПЗ
             </YButton>
@@ -155,20 +155,20 @@
                 }"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-Otmenit-3"
                 type="outline"
                 @click="handlePreviousOperationStep"
-                data-tour-id="CreateProductionTask-Button-Otmenit-3"
               >
                 Отменить
               </YButton>
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
                 :disabled="
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
                 @click="handleModalSubmit"
-                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
               >
                 {{ isDecomposition ? 'Разделить ПЗ' : 'Сохранить ПЗ' }}
               </YButton>

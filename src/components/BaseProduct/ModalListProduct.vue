@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="modal-products right-menu-modal"
+    data-tour-id="ModalListProduct-Main"
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
-    data-tour-id="ModalListProduct-Main"
     @unmount-support="startThisTour"
   >
     <div
@@ -15,11 +15,11 @@
 
       <Filter
         class="base_company__content__filter_component"
+        data-tour-id="ModalListProduct-Filter-Filtr1-1"
         label=""
         disable-sort-by-own
         :data-testid="`${props.dataTestid}-Filter`"
         @unmount="unmountFilterParams"
-        data-tour-id="ModalListProduct-Filter-Filtr1-1"
       />
 
       <div
@@ -43,9 +43,9 @@
               <tr class="table-yui-kit__tr">
                 <th
                   class="table-yui-kit__th colored center"
+                  data-tour-id="ModalListProduct-Column-Stolbec1-1"
                   width="52"
                   :data-testid="`${props.dataTestid}-HeaderCheckbox`"
-                  data-tour-id="ModalListProduct-Column-Stolbec1-1"
                 >
                   <YCheckbox
                     size="small"
@@ -55,25 +55,25 @@
                 </th>
                 <th
                   class="table-yui-kit__th colored"
+                  data-tour-id="ModalListProduct-Column-Oboznachenie-2"
                   width="112"
                   :data-testid="`${props.dataTestid}-HeaderDesignation`"
-                  data-tour-id="ModalListProduct-Column-Oboznachenie-2"
                 >
                   Обозначение
                 </th>
                 <th
                   class="table-yui-kit__th colored"
+                  data-tour-id="ModalListProduct-Column-Artikul-3"
                   width="112"
                   :data-testid="`${props.dataTestid}-HeaderArticle`"
-                  data-tour-id="ModalListProduct-Column-Artikul-3"
                 >
                   Артикул
                 </th>
                 <th
                   class="table-yui-kit__th colored"
+                  data-tour-id="ModalListProduct-Column-Naimenovanie-4"
                   width="398"
                   :data-testid="`${props.dataTestid}-HeaderName`"
-                  data-tour-id="ModalListProduct-Column-Naimenovanie-4"
                 >
                   Наименование
                 </th>
@@ -89,11 +89,11 @@
                 >
                   <YSearch
                     v-model="state.searchData"
+                    data-tour-id="ModalListProduct-Filter-PoiskPoOboznacheniyuArtikuluINaimenovaniyu-2"
                     placeholder="Поиск по обозначению, артикулу и наименованию"
                     show-history
                     :data-testid="`${props.dataTestid}-Search`"
                     @enter="keySearch"
-                    data-tour-id="ModalListProduct-Filter-PoiskPoOboznacheniyuArtikuluINaimenovaniyu-2"
                   />
                 </td>
               </tr>
@@ -184,18 +184,18 @@
             :data-testid="`${props.dataTestid}-ButtonSection`"
           >
             <YButton
+              data-tour-id="ModalListProduct-Button-Otmenit-1"
               type="outline"
               :data-testid="`${props.dataTestid}-CancelButton`"
               @click="closeModal"
-              data-tour-id="ModalListProduct-Button-Otmenit-1"
             >
               Отменить
             </YButton>
             <YButton
+              data-tour-id="ModalListProduct-Button-Dobavit-2"
               :data-testid="`${props.dataTestid}-AddButton`"
               :disabled="!state.selectedProducts"
               @click="selectProduct"
-              data-tour-id="ModalListProduct-Button-Dobavit-2"
             >
               Добавить
             </YButton>
