@@ -1,7 +1,5 @@
 import useOperation from '@/api/operation';
 import type { IOperationTypeStaticParams } from '@/stores/interfaces/operation/interface';
-import { isAbortError, showMessage } from '@/utils';
-import { isHttpError } from '@pksep/reqi';
 import {
   CheckNameUniqueOperationDtoZodType,
   CreateTypeOperationDto,
@@ -14,27 +12,6 @@ import {
 import { defineStore } from 'pinia';
 
 const operationApi = useOperation();
-
-/** Сохраняет прежний null-результат старого Req при HTTP-ошибке. */
-const requestOperationOrNull = async <T>(
-  request: Promise<T>
-): Promise<T | null> => {
-  try {
-    // Успешный ответ передаём действию store без преобразования.
-    return await request;
-  } catch (error: unknown) {
-    // Старый Req возвращал null при неуспешном HTTP-ответе.
-    if (isHttpError(error)) return null;
-
-    // Сетевую ошибку сообщаем пользователю так же, как старый Req.
-    if (!isAbortError(error)) {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
-    }
-
-    // Прерываем действие после сетевой ошибки или отмены запроса.
-    throw error;
-  }
-};
 
 export const useOperationStore = defineStore('operation', {
   state: () => ({
@@ -49,9 +26,7 @@ export const useOperationStore = defineStore('operation', {
     /** Создаёт тип операции и добавляет ответ в список store. */
     async createTypeOperation(data: CreateTypeOperationDto): Promise<void> {
       // Используем существующий метод API для создания типа операции.
-      const res = await requestOperationOrNull(
-        operationApi.fetchCreateTypeOperation(data)
-      );
+      const res = await operationApi.fetchCreateTypeOperation(data);
 
       // При отсутствии ответа сохраняем прежнее обновление списка с сервера.
       if (!res) {
@@ -66,9 +41,7 @@ export const useOperationStore = defineStore('operation', {
       data: CheckNameUniqueOperationDtoZodType
     ): Promise<number | null> {
       // Вызываем существующий API-метод проверки имени.
-      const res = await requestOperationOrNull(
-        operationApi.fetchCheckOperationNameExisting(data)
-      );
+      const res = await operationApi.fetchCheckOperationNameExisting(data);
 
       if (!res) return null;
 
@@ -78,9 +51,7 @@ export const useOperationStore = defineStore('operation', {
     /** Обновляет тип операции на сервере без локальной мутации. */
     async updateTypeOperation(data: UpdateTypeOperationDto): Promise<void> {
       // Отправляем DTO через существующий API-метод.
-      const res = await requestOperationOrNull(
-        operationApi.fetchUpdateTypeOperation(data)
-      );
+      const res = await operationApi.fetchUpdateTypeOperation(data);
 
       // При отсутствии ответа сохраняем прежнюю перезагрузку списка.
       if (!res) {
@@ -100,9 +71,8 @@ export const useOperationStore = defineStore('operation', {
       forWorking = StockOrderType.metall
     }: IOperationTypeStaticParams): Promise<ITypeOperationInWork[] | null> {
       // Передаём вид работ существующему API-методу статистики.
-      const res = await requestOperationOrNull(
-        operationApi.fetchGetAllTypeOperationsStatic(forWorking)
-      );
+      const res =
+        await operationApi.fetchGetAllTypeOperationsStatic(forWorking);
 
       if (!res) return null;
 
@@ -113,9 +83,7 @@ export const useOperationStore = defineStore('operation', {
     /** Архивирует тип операции и удаляет его из локального списка. */
     async deleteTypeOperation(id: number): Promise<ModelTypeOperation | null> {
       // Архивируем тип через существующий API-метод.
-      const res = await requestOperationOrNull(
-        operationApi.fetchDeleteTypeOperation(id)
-      );
+      const res = await operationApi.fetchDeleteTypeOperation(id);
 
       if (!res) return null;
 
@@ -126,9 +94,7 @@ export const useOperationStore = defineStore('operation', {
     /** Получает операцию по идентификатору. */
     async fetchOneOperationById(id: number): Promise<ModelOperation | null> {
       // Загружаем операцию через существующий API-метод.
-      const res = await requestOperationOrNull(
-        operationApi.fetchOneOperationById(id)
-      );
+      const res = await operationApi.fetchOneOperationById(id);
 
       if (!res) return null;
 
@@ -139,9 +105,7 @@ export const useOperationStore = defineStore('operation', {
     /** Архивирует операцию и удаляет её из локального списка. */
     async banOperation(id: number): Promise<void> {
       // Сервер возвращает id архивированной операции.
-      const res = await requestOperationOrNull(
-        operationApi.fetchBanOperation(id)
-      );
+      const res = await operationApi.fetchBanOperation(id);
 
       if (!res) return null;
 
@@ -151,9 +115,7 @@ export const useOperationStore = defineStore('operation', {
     /** Создаёт операцию с документами и добавляет её в локальный список. */
     async createOperation(data: FormData): Promise<ModelOperation | null> {
       // API-метод передаёт FormData без ручной JSON-сериализации.
-      const result = await requestOperationOrNull(
-        operationApi.createOperation(data)
-      );
+      const result = await operationApi.createOperation(data);
 
       if (!result) return null;
 

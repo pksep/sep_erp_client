@@ -14,32 +14,11 @@ import {
   QueueStatusEnum,
   UpdateMarkDto
 } from '@pksep/zod-shared';
-import { isAbortError, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import serverApi from '@/utils/api/server-api';
-import { BadRequestError, isHttpError } from '@pksep/reqi';
+import { BadRequestError } from '@pksep/reqi';
 
 const marksApi = useMarks();
-
-/** Сохраняет прежний null-результат старого Req при HTTP-ошибке. */
-const requestMarksOrNull = async <T>(
-  request: Promise<T>
-): Promise<T | null> => {
-  try {
-    // Успешный разобранный ответ передаём store без преобразования.
-    return await request;
-  } catch (error: unknown) {
-    // Старый Req возвращал null при неуспешном HTTP-ответе.
-    if (isHttpError(error)) return null;
-
-    // Сетевую ошибку сообщаем пользователю так же, как старый Req.
-    if (!isAbortError(error)) {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
-    }
-
-    // Отмену и сетевые ошибки передаём вызывающему коду.
-    throw error;
-  }
-};
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -59,9 +38,7 @@ export const useMarkStore = defineStore('mark', {
       data: GetMarkForModalDto
     ): Promise<GetMarkForOperationType | false> {
       // Запрашиваем данные модалки через существующий API-метод.
-      const res = await requestMarksOrNull(
-        marksApi.fetchGetDataModelMarkObject(data)
-      );
+      const res = await marksApi.fetchGetDataModelMarkObject(data);
 
       // Сохраняем прежний false при отсутствии ответа.
       return res ? res : false;
@@ -71,7 +48,7 @@ export const useMarkStore = defineStore('mark', {
       data: GetResultWorkingPaginationDto
     ): Promise<IMarkResultsPage | null> {
       // Используем тот же API-метод, что и таблица результатов работ.
-      const res = await requestMarksOrNull(marksApi.fetchResultWorkMarks(data));
+      const res = await marksApi.fetchResultWorkMarks(data);
 
       // Сохраняем прежний выбор между заменой и добавлением страницы.
       if (data.page === 0) {
@@ -110,9 +87,7 @@ export const useMarkStore = defineStore('mark', {
       isIncludeBan = false
     ): Promise<IMarkByIdResponse | null> {
       // Получаем модель через существующий API-метод.
-      const res = await requestMarksOrNull(
-        marksApi.fetchOneMark(id, isIncludeBan)
-      );
+      const res = await marksApi.fetchOneMark(id, isIncludeBan);
 
       if (!res) return null;
 
@@ -122,7 +97,7 @@ export const useMarkStore = defineStore('mark', {
     /** Обновляет отметку и обрабатывает статус ответа очереди. */
     async fetchUpdateMarks(data: UpdateMarkDto): Promise<ModelMarks | null> {
       // Передаём DTO существующему API-методу обновления.
-      const res = await requestMarksOrNull(marksApi.fetchUpdateMarks(data));
+      const res = await marksApi.fetchUpdateMarks(data);
 
       if (!res) return null;
 
@@ -139,7 +114,7 @@ export const useMarkStore = defineStore('mark', {
     /** Архивирует отметку и возвращает модель вызывающему компоненту. */
     async fetchBanMarks(id: number): Promise<ModelMarks | null> {
       // Вызываем существующий API-метод архивирования.
-      const res = await requestMarksOrNull(marksApi.fetchBanMarks(id));
+      const res = await marksApi.fetchBanMarks(id);
 
       // Сохраняем прежний null при отсутствии ответа.
       if (res) return res;

@@ -13,31 +13,10 @@ import {
   ModelEquipmentType,
   UpdateEquipmentTypeDtoType
 } from '@pksep/zod-shared';
-import { isHttpError } from '@pksep/reqi';
 import { defineStore } from 'pinia';
-import { isAbortError, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 
 const equipmentApi = useEquipment();
-
-/** Сохраняет прежний null-результат при HTTP-ошибке старого Req. */
-const requestEquipmentOrNull = async <T>(
-  request: Promise<T>
-): Promise<T | null> => {
-  try {
-    // Успешный разобранный ответ передаём действиям store без преобразования.
-    return await request;
-  } catch (error: unknown) {
-    // Старый Req возвращал null для неуспешного HTTP-ответа.
-    if (isHttpError(error)) return null;
-
-    // Сетевые ошибки раньше показывали общее уведомление и прерывали действие.
-    if (!isAbortError(error)) {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
-    }
-
-    throw error;
-  }
-};
 
 export const useEquipmentStore = defineStore('equipment', {
   state: () => ({
@@ -78,9 +57,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: EquipmentPaginationDtoType
     ): Promise<void> {
       // Запрашиваем страницу типов оборудования с текущими параметрами таблицы.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentTypePaginate(data)
-      );
+      const res = await equipmentApi.fetchEquipmentTypePaginate(data);
 
       if (!res) return null;
 
@@ -102,9 +79,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: CheckNameUniqueEquipmentDtoZodType
     ): Promise<number> {
       // Повторно используем существующую каноническую проверку имени.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchCheckEquipmentNameExisting(data)
-      );
+      const res = await equipmentApi.fetchCheckEquipmentNameExisting(data);
 
       if (!res) return null;
 
@@ -119,9 +94,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: EquipmentPaginationDtoType
     ): Promise<void> {
       // Запрашиваем страницу подтипов оборудования с текущими параметрами таблицы.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentSubtypePaginate(data)
-      );
+      const res = await equipmentApi.fetchEquipmentSubtypePaginate(data);
 
       if (!res) return null;
 
@@ -142,9 +115,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Проверяет имя отдельной единицы оборудования. */
     async checkNameUniq(name: string): Promise<number> {
       // API сохраняет прежнее удаление пробелов по краям имени.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.checkEquipmentName(name)
-      );
+      const res = await equipmentApi.checkEquipmentName(name);
 
       if (!res) return 0;
 
@@ -160,9 +131,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: EquipmentPaginationDtoType
     ): Promise<void> {
       // Запрашиваем страницу оборудования с текущими параметрами таблицы.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentPaginate(data)
-      );
+      const res = await equipmentApi.fetchEquipmentPaginate(data);
 
       if (!res) return null;
 
@@ -184,9 +153,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Загружает типы оборудования со связями в store. */
     async fetchAllEquipmentType(): Promise<void> {
       // Обновляем состояние только после успешной загрузки справочника.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchAllEquipmentTypes()
-      );
+      const res = await equipmentApi.fetchAllEquipmentTypes();
       if (!res) return null;
 
       this.addAllEquipmentType(res);
@@ -196,9 +163,7 @@ export const useEquipmentStore = defineStore('equipment', {
       name: IEquipmentTypeName
     ): Promise<ModelEquipmentType> {
       // Передаём исходное имя серверному сценарию создания.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.createEquipmentType(name)
-      );
+      const res = await equipmentApi.createEquipmentType(name);
 
       if (!res) return null;
 
@@ -209,9 +174,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Архивирует тип и удаляет его из видимого списка. */
     async banEquipmentType(id: number): Promise<boolean> {
       // Список меняется лишь после подтверждения от сервера.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.archiveEquipmentType(id)
-      );
+      const res = await equipmentApi.archiveEquipmentType(id);
 
       if (!res) return null;
 
@@ -221,9 +184,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Обновляет тип и перезагружает справочник. */
     async updateEquipmentType(data: UpdateEquipmentTypeDtoType): Promise<void> {
       // Сервер обновляет тип до перезагрузки локального списка.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.updateEquipmentType(data)
-      );
+      const res = await equipmentApi.updateEquipmentType(data);
 
       if (!res) return null;
 
@@ -234,9 +195,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Создаёт подтип и добавляет его в текущий список. */
     async createEquipmentPT(data: CreateEquipmentTypeDtoType): Promise<void> {
       // Сохраняем прежний порядок обновления списка после ответа сервера.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.createEquipmentSubtype(data)
-      );
+      const res = await equipmentApi.createEquipmentSubtype(data);
 
       if (!res) return null;
 
@@ -247,9 +206,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Архивирует подтип и убирает его из видимого списка. */
     async banEquipmentPType(id: number): Promise<boolean> {
       // Не меняем локальное состояние при HTTP-ошибке.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.archiveEquipmentSubtype(id)
-      );
+      const res = await equipmentApi.archiveEquipmentSubtype(id);
 
       if (!res) return false;
 
@@ -261,9 +218,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: UpdateEquipmentTypeDtoType
     ): Promise<void> {
       // Сохраняем локальное изменение имени только после серверного обновления.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.updateEquipmentSubtype(data)
-      );
+      const res = await equipmentApi.updateEquipmentSubtype(data);
 
       if (!res) return null;
 
@@ -278,9 +233,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Получает подтип и его оборудование. */
     async getOneEquipmentPType(id: number): Promise<ModelEquipmentPType> {
       // Связанный список оборудования заполняется только успешным ответом.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentSubtype(id)
-      );
+      const res = await equipmentApi.fetchEquipmentSubtype(id);
 
       if (!res) return null;
 
@@ -290,9 +243,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Получает тип для редактирования справочника. */
     async getOneEquipmentType(id: number): Promise<ModelEquipmentType> {
       // Передаём серверный тип вызывающему экрану.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentType(id)
-      );
+      const res = await equipmentApi.fetchEquipmentType(id);
 
       if (!res) return null;
 
@@ -301,9 +252,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Загружает все подтипы в store. */
     async getAllEquipmentPType(): Promise<void> {
       // Сохраняем порядок подтипов, полученный от сервера.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchAllEquipmentSubtypes()
-      );
+      const res = await equipmentApi.fetchAllEquipmentSubtypes();
 
       if (!res) return null;
 
@@ -312,9 +261,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Создаёт оборудование с приложенными файлами. */
     async createEquipment(data: FormData): Promise<ModelEquipment> {
       // Файлы остаются в FormData для серверного multipart-контракта.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.createEquipment(data)
-      );
+      const res = await equipmentApi.createEquipment(data);
 
       if (!res) return null;
 
@@ -323,9 +270,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Получает выбранное оборудование и сохраняет его в store. */
     async fetchOneEquipment(id: number): Promise<ModelEquipment> {
       // Сохраняем прежнее обновление выбранной карточки после запроса.
-      const result = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipment(id)
-      );
+      const result = await equipmentApi.fetchEquipment(id);
 
       this.addOneEquipment(result);
       return result;
@@ -336,9 +281,7 @@ export const useEquipmentStore = defineStore('equipment', {
       typeOperationId: number
     ): Promise<ModelEquipment[]> {
       // Связи рассчитываются существующим серверным сервисом.
-      const result = await requestEquipmentOrNull(
-        equipmentApi.fetchByTypeOperation(typeOperationId)
-      );
+      const result = await equipmentApi.fetchByTypeOperation(typeOperationId);
 
       return result;
     },
@@ -346,9 +289,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Загружает все оборудование для выбора и фильтрации. */
     async fetchAllEquipment(light = false): Promise<ModelEquipment[]> {
       // Повторно используем существующий метод API-слоя.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchAllEquipment(light)
-      );
+      const res = await equipmentApi.fetchAllEquipment(light);
 
       if (!res) return null;
 
@@ -360,9 +301,7 @@ export const useEquipmentStore = defineStore('equipment', {
       data: IGetArchiveEntities
     ): Promise<TArchivedEquipment[]> {
       // Сервер возвращает для архива только id и name.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.fetchEquipmentArchive(data)
-      );
+      const res = await equipmentApi.fetchEquipmentArchive(data);
 
       if (!res) return null;
 
@@ -372,9 +311,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Обновляет оборудование и приложенные файлы. */
     async updateEquipment(data: FormData): Promise<ModelEquipment> {
       // Отправляем multipart-форму без ручной сериализации.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.updateEquipment(data)
-      );
+      const res = await equipmentApi.updateEquipment(data);
 
       if (!res) return null;
 
@@ -383,9 +320,7 @@ export const useEquipmentStore = defineStore('equipment', {
     /** Переносит оборудование в архив и обновляет видимый список. */
     async banEquipment(id: number): Promise<void> {
       // Состояние и сообщения обновляются только после успешного ответа.
-      const res = await requestEquipmentOrNull(
-        equipmentApi.archiveEquipment(id)
-      );
+      const res = await equipmentApi.archiveEquipment(id);
       if (!res) {
         showMessage(
           'Ошибка',
