@@ -12,6 +12,7 @@ import {
   IPaginationReturnData,
   ModelUser,
   ModelProductionTask,
+  ModelProductionOperationPos,
   QueueResponseType,
   SetStartTimeDtoZodType,
   GetPercentCreatedByProductionTasksDtoZodType,
@@ -34,8 +35,19 @@ import {
   ReorderProductionTasksResponseZodType,
   SplitProductionTaskDtoZodType,
   GetProductionTaskDisplayNumbersDtoZodType,
-  ProductionTaskDisplayNumberZodType
+  ProductionTaskDisplayNumberZodType,
+  CreateProductionTaskDtoZodType,
+  UpdateProductionTaskDtoZodType,
+  ChangeDueDateDto,
+  GetTOperationsListDtoZodType,
+  GetResultWorksDtoZodType,
+  ResultWorksData,
+  EnumSubdivision,
+  IUnicalUsers,
+  ModelStartTime
 } from '@pksep/zod-shared';
+import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
+import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
 import serverApi from '@/utils/api/server-api';
 import { getOptionalTimeForRequest } from '@/utils/date/default-date';
@@ -139,17 +151,22 @@ const useProductionTask = () => {
   /**
    * Возвращает оборудование и опрации, которые прикреплены к нему
    * @param data
+   * @param normalizeRange Нормализовать диапазон дат для экранов.
    * @returns
    */
-  const fetchGetTaskByEquipment = (
-    data: GetProductionTaskByEquipmentDtoZodType
+  const fetchGetTaskByEquipment = async (
+    data: GetProductionTaskByEquipmentDtoZodType,
+    normalizeRange = true
   ): Promise<{
     positions: IGetByEquipment[];
     equipment: ModelEquipment;
   }> => {
-    const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
+    // Вызов из store передаёт исходный DTO, а экраны сохраняют нормализацию диапазона.
+    const range = normalizeRange
+      ? getOptionalTimeForRequest(data.range as IRangeForDatePicker)
+      : data.range;
 
-    const response = serverApi.post(
+    const response = await serverApi.post(
       `/production-task/by-equipment`,
       { ...data, range },
       {
@@ -163,18 +180,23 @@ const useProductionTask = () => {
   /**
    * Возвращает пользователя и операции, которые прикреплены к нему
    * @param data
+   * @param normalizeRange Нормализовать диапазон дат для экранов.
    * @returns
    */
-  const fetchGetTaskByUser = (
-    data: GetProductionTaskByUserDtoZodType
+  const fetchGetTaskByUser = async (
+    data: GetProductionTaskByUserDtoZodType,
+    normalizeRange = true
   ): Promise<{
     positions: IGetByUser[];
     totalData: ITotalTimeData;
     user: ModelUser;
   }> => {
-    const range = getOptionalTimeForRequest(data.range as IRangeForDatePicker);
+    // Вызов из store передаёт исходный DTO, а экраны сохраняют нормализацию диапазона.
+    const range = normalizeRange
+      ? getOptionalTimeForRequest(data.range as IRangeForDatePicker)
+      : data.range;
 
-    const response = serverApi.post(
+    const response = await serverApi.post(
       `/production-task/by-user`,
       { ...data, range },
       {
@@ -363,7 +385,9 @@ const useProductionTask = () => {
    * @param userId
    * @returns
    */
-  const fetchGetStartTimeByUserID = async (userId: number) => {
+  const fetchGetStartTimeByUserID = async (
+    userId: number
+  ): Promise<ModelStartTime | null> => {
     const res = await serverApi.get(
       `/production-task/get/start/time/${userId}`,
       {
@@ -404,7 +428,7 @@ const useProductionTask = () => {
    */
   const fetchSetStartTimeByUserId = async (
     data: SetStartTimeDtoZodType
-  ): Promise<void> => {
+  ): Promise<ModelStartTime> => {
     const res = await serverApi.post(`/production-task/set/start/time`, data, {
       parsed: true
     });
@@ -514,7 +538,7 @@ const useProductionTask = () => {
 
   const fetchAddingProductionTaskPosition = async (
     data: CreateProductionOperationPosZodType
-  ): Promise<void> => {
+  ): Promise<QueueResponseType<boolean>> => {
     const response = await serverApi.post(
       `/production-task/create/operation/pos`,
       data,
@@ -561,7 +585,7 @@ const useProductionTask = () => {
    */
   const fetchUpdateProductionTaskPositions = async (
     data: CreateProductionOperationPosZodType
-  ): Promise<void> => {
+  ): Promise<QueueResponseType<boolean>> => {
     const result = await serverApi.put(
       `/production-task/update/operation/pos`,
       data,
@@ -583,7 +607,7 @@ const useProductionTask = () => {
     dto: OnlineBoardWorkingDtoZodType,
     signal?: AbortSignal
   ): Promise<IOnlineBoardResponse> => {
-    // Передаем signal в Reqi, чтобы вызывающий компонент мог отменять запрос.
+    // Передаем signal в serverApi, чтобы вызывающий компонент мог отменять запрос.
     const res = await serverApi.post(`/online-board/list`, dto, {
       parsed: true,
       requset: {
@@ -625,7 +649,7 @@ const useProductionTask = () => {
     dto: GetDeficitsDetalByProductionTaskDtoZodType,
     signal?: AbortSignal
   ): Promise<IOnlineBoardProductionMOResponse> => {
-    // Передаем signal в Reqi, чтобы компонент мог отменять устаревшие запросы.
+    // Передаем signal в serverApi, чтобы компонент мог отменять устаревшие запросы.
     const res = await serverApi.post(`/production-task/detal/deficit`, dto, {
       parsed: true,
       requset: {
@@ -636,7 +660,160 @@ const useProductionTask = () => {
     return res;
   };
 
+  /** Создаёт ПЗ через серверную очередь и возвращает её ответ. */
+  const fetchCreateProductionTask = async (
+    data: CreateProductionTaskDtoZodType
+  ): Promise<QueueResponseType<ModelProductionTask>> => {
+    // Очередь на сервере сохраняет прежний порядок создания и событий.
+    const result = await serverApi.post('/production-task/', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Загружает страницу ПЗ вместе с операциями. */
+  const fetchProductionTasksWithOperations = async (
+    data: GetProductionTaskDtoZodType
+  ): Promise<IPaginationReturnData<ModelProductionTask>> => {
+    // Передаём прежние параметры пагинации без преобразования.
+    const result = await serverApi.post(
+      '/production-task/list-with-operations',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Обновляет срок готовности ПЗ. */
+  const fetchUpdateProductionTaskDueDate = async (
+    data: ChangeDueDateDto
+  ): Promise<ModelProductionTask> => {
+    // Сервер выполняет сохранение и связанные перерасчёты.
+    const result = await serverApi.put('/production-task/due-date', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Обновляет производственное задание. */
+  const fetchUpdateProductionTask = async (
+    data: UpdateProductionTaskDtoZodType
+  ): Promise<ModelProductionTask> => {
+    // Используем тот же endpoint обновления ПЗ.
+    const result = await serverApi.put('/production-task/', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает процент готовности производственного задания. */
+  const fetchProductionTaskPercent = async (
+    data: GetPercentCreatedByProductionTasksDtoZodType
+  ): Promise<number> => {
+    // Путь содержит прежние тип производства и идентификатор.
+    const result = await serverApi.get(
+      `/production-task/percent/${data.productionType}/${data.id}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Возвращает общее число производственных заданий. */
+  const fetchProductionTaskCount = async (): Promise<number> => {
+    // Счётчик вычисляется сервером.
+    const result = await serverApi.get('/production-task/count', {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает задачи сотрудников указанного подразделения. */
+  const fetchTasksForAllUsers = async (
+    subdivisionType: EnumSubdivision
+  ): Promise<IUnicalUsers[]> => {
+    // Тип подразделения остаётся частью пути.
+    const result = await serverApi.get(
+      `/production-task/for-all-users/${subdivisionType}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Возвращает задачи оборудования с опциональным фильтром операций. */
+  const fetchTasksForAllEquipment = async (
+    typeOperationId?: string | number
+  ): Promise<IProductionTaskEquipmentOverview> => {
+    // При отсутствии фильтра оставляем прежний путь без query.
+    const query = typeOperationId ? `?typeOperationId=${typeOperationId}` : '';
+    const result = await serverApi.get(
+      `/production-task/for-all-equipments${query}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает типы операций для выбранных ПЗ. */
+  const fetchTOperationsList = async (
+    data: GetTOperationsListDtoZodType
+  ): Promise<IGetOperarationListResponse[]> => {
+    // URLSearchParams старого клиента сериализовал массив через запятую.
+    const query = new URLSearchParams({
+      productionTaskIds: data.productionTaskIds.join(','),
+      productionOperationType: String(data.productionOperationType)
+    });
+    const result = await serverApi.get(
+      `/production-task/toperations-list?${query.toString()}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Возвращает результаты работ за выбранный период. */
+  const fetchProductionTaskResultWorks = async (
+    data: GetResultWorksDtoZodType
+  ): Promise<ResultWorksData[]> => {
+    // Передаём DTO без изменения фильтров.
+    const result = await serverApi.post('/production-task/result-works', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Архивирует позицию операции производственного задания. */
+  const fetchDeleteProductionTaskPosition = async (
+    id: number
+  ): Promise<ModelProductionOperationPos> => {
+    // Сервер выполняет архивирование через существующее событие.
+    const result = await serverApi.delete(
+      `/production-task/ban/operation/pos/${id}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
   return {
+    fetchCreateProductionTask,
+    fetchProductionTasksWithOperations,
+    fetchUpdateProductionTaskDueDate,
+    fetchUpdateProductionTask,
+    fetchProductionTaskPercent,
+    fetchProductionTaskCount,
+    fetchTasksForAllUsers,
+    fetchTasksForAllEquipment,
+    fetchTOperationsList,
+    fetchProductionTaskResultWorks,
+    fetchDeleteProductionTaskPosition,
     fetchProductionTaskDisplayNumbers,
     fetchPlanForProductionTask,
     fetchProductionTaskById,
