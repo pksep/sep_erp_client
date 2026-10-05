@@ -238,7 +238,7 @@ const state = reactive<IProdTaskState>({
 });
 
 const dateTooltip = computed((): string => {
-  return 'Дата плановой отгрузки';
+  return 'Требуемое время готовоности';
 });
 
 watch(

@@ -158,7 +158,7 @@ onMounted(() => {
   height: var(--width);
 
   border-radius: 50%;
-  background-color: var(--surface-input-secondary);
+  background-color: var(#f8f9fd, --surface-input-secondary);
   color: var(--text-secondary);
 
   cursor: pointer;
