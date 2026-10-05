@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
-import Req, { IReqOptions, Reqi } from '@/utils/req';
 import useMaterials from '@/api/materials';
+import type { TArchivedMaterial } from '@/api/interface/material.interface';
 import type { IMaterialAlias } from '@/api/interface/interface';
 import {
   CreateMaterialDtoZodType,
@@ -15,6 +15,8 @@ import {
   ModelTypeMaterial,
   UpCreateTypeMaterialDtoZodType
 } from '@pksep/zod-shared';
+
+const materialsApi = useMaterials();
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({
@@ -69,35 +71,29 @@ export const useMaterialStore = defineStore('material', {
     getLinkId: state => state._linkId
   },
   actions: {
+    /** Проверяет имя материала с прежней нормализацией пробелов. */
     async checkNameUniq(name: string): Promise<number> {
-      const res = await Req(`api/material/name/check`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name: name.trim() })
-      });
+      // API обрезает пробелы перед отправкой серверу.
+      const res = await materialsApi.fetchCheckMaterialName(name);
       if (!res) return 0;
 
       return res;
     },
-    async getAllTypeMaterial(): Promise<ModelTypeMaterial> {
-      const res = await Req(`api/material/type-material`);
+    /** Загружает справочник типов и сохраняет его в store. */
+    async getAllTypeMaterial(): Promise<ModelTypeMaterial[]> {
+      // Обновляем список только после успешного ответа.
+      const res = await materialsApi.fetchAllTypeMaterials();
       if (!res) return null;
 
       await this.getTypeMaterial(res);
       return res;
     },
-    async checkNameExisting(data): Promise<number> {
-      const res = await Req(`api/material/name/unique`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    /** Проверяет уникальность имени типа или подтипа. */
+    async checkNameExisting(
+      data: Parameters<typeof materialsApi.fetchCheckMaterialNameExisting>[0]
+    ): Promise<number> {
+      // Передаём существующий DTO в канонический API.
+      const res = await materialsApi.fetchCheckMaterialNameExisting(data);
       if (!res) return null;
 
       return res;
@@ -137,14 +133,8 @@ export const useMaterialStore = defineStore('material', {
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
       delete data.typeId;
-      const res = await Req(`api/material/pagination/type-material`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Сохраняем мутацию DTO и прежний порядок обновления страниц.
+      const res = await materialsApi.fetchAllTypeMaterialPagination(data);
       if (!res) return null;
 
       if (data.page === 0) {
@@ -154,16 +144,20 @@ export const useMaterialStore = defineStore('material', {
       }
       return res;
     },
+    /** Возвращает выбранный тип материала. */
     async getOneTypeMaterial(_id: number): Promise<ModelTypeMaterial> {
-      const res = await Req(`api/material/materials/one/${_id}`);
+      // Карточку типа загружает существующий API-метод.
+      const res = await materialsApi.fetchGetOneTypeMaterial(_id);
       if (!res) return null;
 
       return res;
     },
+    /** Загружает подтипы выбранного инстанса. */
     async getAllSubtypeMaterial(
       instans = 'all'
-    ): Promise<ModelSubtypeMaterial> {
-      const res = await Req(`api/material/subtype-material/${instans}`);
+    ): Promise<ModelSubtypeMaterial[]> {
+      // Передаём тот же инстанс серверу.
+      const res = await materialsApi.fetchAllSubtypeMaterials(instans);
       if (!res) return null;
 
       await this.filterMaterialBySubtype(res);
@@ -204,14 +198,8 @@ export const useMaterialStore = defineStore('material', {
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
       delete data.typeId;
-      const res = await Req(`api/material/pagination/subtype-materials`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Сохраняем подготовленный DTO и прежнюю логику страниц.
+      const res = await materialsApi.fetchAllSubtypeMaterialPagination(data);
       if (!res) return null;
 
       if (data.page === 0) {
@@ -221,78 +209,53 @@ export const useMaterialStore = defineStore('material', {
       }
       return res;
     },
+    /** Создаёт тип и добавляет ответ в локальный список. */
     async createMaterialType(
       materialTypes: UpCreateTypeMaterialDtoZodType
     ): Promise<void> {
-      const res = await Req(`api/material/type-material`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(materialTypes)
-      });
+      // Сервер применяет прежние правила создания.
+      const res = await materialsApi.fetchCreateTypeMaterial(materialTypes);
 
       if (!res) return null;
 
       this.addTypeMaterial(res);
     },
+    /** Создаёт подтип и обновляет локальный список. */
     async createSubType(
       subtype: CreateSubtypeMaterialDtoZodType
     ): Promise<void> {
-      const res = await Req(`api/material/subtype`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...subtype
-        })
-      });
+      // Передаём исходные поля подтипа без изменения значений.
+      const res = await materialsApi.fetchCreateSubtypeMaterial(subtype);
 
       if (!res) return null;
 
       this.pushNewSubtype(res);
     },
+    /** Архивирует тип и удаляет его из локального списка. */
     async removeMaterialType(id: number): Promise<void> {
-      const res = await Req(`api/material/type-material/${id}`, {
-        method: 'delete'
-      });
+      // Локальную мутацию выполняем только после серверного ответа.
+      const res = await materialsApi.fetchDeleteTypeMaterial(id);
       if (!res) return null;
 
       this.deleteMaterialType(id);
     },
+    /** Обновляет тип и заменяет его в локальном списке. */
     async updateTypeMaterial(
       typeMaterial: UpCreateTypeMaterialDtoZodType
     ): Promise<void> {
-      const res = await Req(`api/material/type-material/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...typeMaterial
-        })
-      });
+      // Передаём исходный DTO существующему API-методу.
+      const res = await materialsApi.fetchUpdateTypeMaterial(typeMaterial);
       if (!res) return null;
 
       this.pushNewMaterialType(res);
     },
+    /** Обновляет подтип и его локальную запись. */
     async updateSubtypeMaterial(
       materialSubtype: CreateSubtypeMaterialDtoZodType & { parentId: number }
-    ) {
-      const res = await Req(`api/material/subtype/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...materialSubtype
-        })
-      });
+    ): Promise<void> {
+      // Сохраняем parentId для прежней локальной мутации.
+      const res =
+        await materialsApi.fetchUpdatedSubtypeMaterial(materialSubtype);
 
       if (!res) return null;
 
@@ -301,33 +264,36 @@ export const useMaterialStore = defineStore('material', {
         subtypeMatId: materialSubtype.parentId
       });
     },
+    /** Архивирует подтип и удаляет его из списка. */
     async deleteSubtype(id: number): Promise<void> {
-      const res = await Req(`api/material/subtype/${id}`, {
-        method: 'delete'
-      });
+      // После подтверждения сервера обновляем локальное состояние.
+      const res = await materialsApi.fetchDeleteSubtypeMaterial(id);
 
       if (!res) return null;
 
       this.deleteSubtypeMaterial(id);
     },
+    /** Загружает подтип и сохраняет его в обоих локальных представлениях. */
     async getOneSubType(id: number): Promise<ModelSubtypeMaterial> {
-      const result = await Reqi(`api/material/typematerialid/${id}`);
+      // Существующий API возвращает подтип по тому же маршруту.
+      const result = await materialsApi.fetchGetOneSubtypeMaterial(id);
       if (!result) return null;
 
       this.setOneTypeMaterialMytation(result);
       this.addOneSubtypeMaterialType(result);
       return result;
     },
+    /** Создаёт или обновляет материал через единый API. */
     async createNewMaterial(
       data: CreateMaterialDtoZodType | FormData
     ): Promise<ModelMaterial> {
-      const { fetchCreateOrUpdateMaterial } = useMaterials();
-      return await fetchCreateOrUpdateMaterial(data);
+      // Существующий маршрут принимает и JSON, и FormData.
+      return await materialsApi.fetchCreateOrUpdateMaterial(data);
     },
+    /** Архивирует карточку и обновляет локальные справочники. */
     async bannedMaterial(id: number): Promise<boolean> {
-      const res = await Req(`api/material/ban/${id}`, {
-        method: 'delete'
-      });
+      // Сначала дожидаемся серверного архивирования.
+      const res = await materialsApi.fetchArchiveMaterial(id);
       if (!res) return null;
 
       this.filterBannedMaterial(id);
@@ -344,23 +310,23 @@ export const useMaterialStore = defineStore('material', {
         id: number;
         light: boolean;
       },
-      options?: IReqOptions
+      options?: Pick<RequestInit, 'signal'>
     ): Promise<ModelMaterial> {
-      const result = await Reqi(
-        `api/material/material/get/${data.id}/${data.light}`,
-
-        {
-          signal: options?.signal
-        }
+      // Передаём сигнал отмены в GET-запрос карточки.
+      const result = await materialsApi.fetchMaterialById(
+        data.id,
+        data.light,
+        options?.signal ?? undefined
       );
       if (!result) return null;
 
       this.addOneMaterial(result);
       return result;
     },
+    /** Загружает алиасы материала и сохраняет их в store. */
     async fetchMaterialAliases(materialId: number): Promise<IMaterialAlias[]> {
-      const { fetchMaterialAliases } = useMaterials();
-      const result = await fetchMaterialAliases(materialId);
+      // Существующий API загружает алиасы без изменения их порядка.
+      const result = await materialsApi.fetchMaterialAliases(materialId);
 
       this.setMaterialAliases(result || []);
 
@@ -424,14 +390,8 @@ export const useMaterialStore = defineStore('material', {
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
       delete data.typeId;
-      const res = await Req(`api/material/material/pagination`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Передаём прежний изменённый DTO серверной пагинации.
+      const res = await materialsApi.fetchMaterialPagination(data);
 
       if (!res) return null;
 
@@ -444,17 +404,12 @@ export const useMaterialStore = defineStore('material', {
       return res;
     },
 
+    /** Загружает страницу материалов для поставщика и обновляет нужный список. */
     async fetchGetAllMaterialsProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
     ): Promise<IPaginationReturnData<ModelMaterial>> {
-      const res = await Req(`api/material/pagination/materials-provider`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // API использует тот же фильтр поставщика.
+      const res = await materialsApi.fetchMaterialsProviderPagination(data);
       if (!res) return null;
 
       if (data?.providerId) {
@@ -464,17 +419,12 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
+    /** Загружает страницу типов материалов выбранного поставщика. */
     async fetchGetAllMaterialsTypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
     ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
-      const res = await Req(`api/material/pagination/typematerials-provider`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Результат по-прежнему обновляет соответствующий локальный список.
+      const res = await materialsApi.fetchTypeMaterialsProviderPagination(data);
       if (!res) return null;
 
       if (data?.providerId) {
@@ -483,20 +433,13 @@ export const useMaterialStore = defineStore('material', {
         this.pushAllMaterialsTypePagination(res);
       }
     },
+    /** Загружает страницу подтипов материалов выбранного поставщика. */
     async fetchGetAllMaterialsSubtypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
     ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
-      const res = await Req(
-        `api/material/pagination/subtypematerials-provider`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+      // Сохраняем прежнее разделение списков по providerId.
+      const res =
+        await materialsApi.fetchSubtypeMaterialsProviderPagination(data);
       if (!res) return null;
 
       if (data?.providerId) {
@@ -506,17 +449,12 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
+    /** Загружает архивные записи материалов. */
     async fetchGetArchiveMaterials(
       data: IGetArchiveEntities
-    ): Promise<ModelMaterial[]> {
-      const res = await Req(`api/material/material/archive/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    ): Promise<TArchivedMaterial[]> {
+      // Поиск в архиве выполняется тем же серверным маршрутом.
+      const res = await materialsApi.fetchArchivedMaterials(data);
       if (!res) return null;
 
       this.pushAllMaterials(res);
@@ -541,14 +479,8 @@ export const useMaterialStore = defineStore('material', {
     async getIncludeForMaterial(
       data: GetMaterialIncludeDtoZodType
     ): Promise<ModelMaterial> {
-      return await Reqi(`api/material/material/include`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Существующий API сохраняет серверный список включений.
+      return await materialsApi.fetchMaterialIncludes(data);
     },
     clearSubtypeMaterial() {
       this._subtypeMaterials = [];
