@@ -12,8 +12,8 @@
       >
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_number"
-          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
           data-tour-id="OperationByPTTable-Column-Pz-1"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           № ПЗ
         </YTableTh>
@@ -29,48 +29,48 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_name"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="OperationByPTTable-Column-NaimenovanieOperacii-2"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование операции
         </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_executer"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="OperationByPTTable-Column-Stolbec3-3"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           {{ labelExecutiveType }}
         </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_time-per-item"
-          :data-testid="`${dataTestid}-HeadRow-ThTimePerItem`"
           data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"
+          :data-testid="`${dataTestid}-HeadRow-ThTimePerItem`"
         >
           Время выполнения 1 шт ч/мин
         </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_complited"
-          :data-testid="`${dataTestid}-HeadRow-ThComplited`"
           data-tour-id="OperationByPTTable-Column-SdelanoPoPz-5"
+          :data-testid="`${dataTestid}-HeadRow-ThComplited`"
         >
           Сделано по ПЗ
         </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_calculated-start-time"
-          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
           data-tour-id="OperationByPTTable-Column-RaschetnoeNachaloRabot-6"
+          :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTime`"
         >
           Расчетное начало работ
         </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_start-time"
-          :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
           data-tour-id="OperationByPTTable-Column-NachaloRabotPoOperacii-7"
+          :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
           Начало работ по операции
         </YTableTh>
@@ -114,8 +114,8 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_plan-time"
-          :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
           data-tour-id="OperationByPTTable-Column-RaschetnayaDataIzgotovleniyaNaOperaciyuNaOperaciyu-8"
+          :data-testid="`${dataTestid}-HeadRow-ThPlanTime`"
         >
           <YTooltip
             class="operation-by-pt-table__tooltip"
@@ -137,20 +137,23 @@
     </template>
 
     <template #body>
-      <template v-for="pt in sortedItems" :key="pt.id">
+      <template v-for="pt in displayItems" :key="pt.id">
         <YTableRow
-          class="operation-by-pt-table__row"
+          v-for="(operation, rowIndex) in pt.rows"
+          :key="operation.rowKey"
+          class="operation-by-pt-table__row operation-by-pt-table__row_operation"
           :class="{
             'operation-by-pt-table__row_active':
               pt.id === props.productionTaskId
           }"
-          :data-testid="`${dataTestid}-Row-${pt.id}`"
+          :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
         >
           <!-- № ПЗ -->
           <YTableTd
+            v-if="rowIndex === 0"
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-Row-${pt.id}-Number`"
-            :rowspan="pt.operations.length + 1"
+            :rowspan="pt.rows.length"
           >
             <button
               v-permission-disabled="PRODUCTION_TASKS_VIEW_PERMISSION"
@@ -164,57 +167,57 @@
 
           <!-- Заказано по ПЗ -->
           <YTableTd
+            v-if="rowIndex === 0"
             class="operation-by-pt-table__td center"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Complited`"
-            :rowspan="pt.operations.length + 1"
+            :rowspan="pt.rows.length"
           >
             {{ pt.orderedByPt }}
           </YTableTd>
-        </YTableRow>
-
-        <YTableRow
-          v-for="operation in pt.operations"
-          :key="operation.id"
-          class="operation-by-pt-table__row operation-by-pt-table__row_operation"
-          :class="{
-            'operation-by-pt-table__row_active':
-              pt.id === props.productionTaskId
-          }"
-          :data-testid="`${dataTestid}-RowOperation-${pt.id}`"
-        >
           <!-- Наименование операции -->
           <YTableTd
+            v-if="operation.isFirstOperationRow"
             class="operation-by-pt-table__td link"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Name`"
+            :rowspan="operation.operationRowspan"
             @click="handleClickOnName(operation)"
           >
             {{ operation.name }}
           </YTableTd>
 
           <!-- Оборудование / исполнитель -->
+          <YTableTd
+            v-if="operation.assignment"
+            class="operation-by-pt-table__td center"
+            :data-testid="`${dataTestid}-Assignment-${operation.assignment.id}-Execution`"
+          >
+            <button
+              v-permission-disabled="
+                operation.executerType === ExecutiveTypeEnum.user
+                  ? EMPLOYEES_VIEW_PERMISSION
+                  : undefined
+              "
+              class="operation-by-pt-table__task-button operation-by-pt-table__assignment-button link"
+              type="button"
+              @click="handleClickOnExecuter(operation)"
+            >
+              {{ operation.executerEntity?.label }}
+              ({{ operation.assignment.quantity }}/{{
+                operation.assignment.countCreated
+              }})
+            </button>
+          </YTableTd>
           <ProductionTaskExecuterCell
+            v-else
             class="operation-by-pt-table__td"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution`"
             :split-disabled-reason="getSplitDisabledReason(pt)"
             @split="handleOpenSplit(pt)"
           >
-            <div v-if="operation.assignments?.length">
-              <div
-                v-for="assignment in operation.assignments"
-                :key="assignment.id"
-              >
-                {{
-                  operation.executerType === ExecutiveTypeEnum.equipment
-                    ? assignment.equipmentName ||
-                      `Оборудование №${assignment.equipmentId}`
-                    : assignment.userLogin || `Сотрудник №${assignment.userId}`
-                }}: {{ assignment.countCreated }} /
-                {{ assignment.quantity }} шт.
-              </div>
-            </div>
             <YBaseFilter
-              v-else-if="operation.executerType === ExecutiveTypeEnum.equipment"
+              v-if="operation.executerType === ExecutiveTypeEnum.equipment"
               class="operation-by-pt-table__equipment-filter"
+              data-tour-id="OperationByPTTable-Filter-Vybrat-1"
               is-search
               is-use-anchor
               :data-tesid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
@@ -228,7 +231,6 @@
                 handleLoadOptionsEquipment(operation.typeOperationId)
               "
               @unmount-pagination="paginate(operation.typeOperationId)"
-              data-tour-id="OperationByPTTable-Filter-Vybrat-1"
             >
               <template #body="slotBodyProps">
                 <div
@@ -246,6 +248,7 @@
 
                   <YButton
                     class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Deistvie1-1"
                     size="little"
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
@@ -255,7 +258,6 @@
                         slotBodyProps.closeOpenList();
                       }
                     "
-                    data-tour-id="OperationByPTTable-Button-Deistvie1-1"
                   >
                     <YIcon
                       class="operation-by-pt-table__executer-icon"
@@ -274,11 +276,11 @@
                 >
                   <YButton
                     class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Vybrat-2"
                     size="little"
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
-                    data-tour-id="OperationByPTTable-Button-Vybrat-2"
                   >
                     Выбрать
                   </YButton>
@@ -289,6 +291,7 @@
             <YBaseFilter
               v-else
               class="operation-by-pt-table__equipment-filter"
+              data-tour-id="OperationByPTTable-Filter-Vybrat-2"
               is-search
               is-use-anchor
               :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
@@ -303,7 +306,6 @@
               @unmount-open.once="
                 handleLoadOptionsUsers(operation.typeOperationId)
               "
-              data-tour-id="OperationByPTTable-Filter-Vybrat-2"
             >
               <template #body="slotBodyProps">
                 <div
@@ -322,6 +324,7 @@
 
                   <YButton
                     class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Deistvie3-3"
                     size="little"
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
@@ -330,7 +333,6 @@
                         slotBodyProps.closeOpenList();
                       }
                     "
-                    data-tour-id="OperationByPTTable-Button-Deistvie3-3"
                   >
                     <YIcon
                       class="operation-by-pt-table__executer-icon"
@@ -349,11 +351,11 @@
                 >
                   <YButton
                     class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Vybrat-4"
                     size="little"
                     type="secondary"
                     :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
-                    data-tour-id="OperationByPTTable-Button-Vybrat-4"
                   >
                     Выбрать
                   </YButton>
@@ -560,6 +562,9 @@ import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IOperationByPtTableEmit,
   IOperationByPtTableItem,
+  IOperationByPtDisplayItem,
+  IOperationByPtDisplayRow,
+  IOperationByPtAssignment,
   IOperationByPtTableProps,
   IOperationTableByPtOperation,
   TOperationByPtSortField
@@ -742,6 +747,68 @@ const sortedItems = computed(() => {
     compareItemsByActiveSortFields(firstItem, secondItem, activeSortFields)
   );
 });
+
+/** Разворачивает назначения в строки, сохраняя группировку операций и ПЗ. */
+const displayItems = computed<IOperationByPtDisplayItem[]>(() =>
+  sortedItems.value.map(pt => ({
+    ...pt,
+    // Порядок операций сохраняется; исполнители следуют приоритету назначения.
+    rows: pt.operations.flatMap(operation => {
+      const assignments = [...(operation.assignments || [])].sort(
+        (left, right) => left.priority - right.priority || left.id - right.id
+      );
+
+      return assignments.length
+        ? assignments.map((assignment, index) =>
+            getAssignmentRow(operation, assignment, index, assignments.length)
+          )
+        : [
+            {
+              ...operation,
+              rowKey: `operation-${operation.operationPosId}`,
+              operationRowspan: 1,
+              isFirstOperationRow: true
+            }
+          ];
+    })
+  }))
+);
+
+/** Подставляет данные конкретной доли вместо общих дат и количества операции. */
+const getAssignmentRow = (
+  operation: IOperationTableByPtOperation,
+  assignment: IOperationByPtAssignment,
+  index: number,
+  rowspan: number
+): IOperationByPtDisplayRow => {
+  const isEquipment = operation.executerType === ExecutiveTypeEnum.equipment;
+  const resourceId = isEquipment ? assignment.equipmentId : assignment.userId;
+
+  // Отсутствующую дату доли не заменяем общей датой родительской операции.
+  return {
+    ...operation,
+    assignment,
+    rowKey: `assignment-${assignment.id}`,
+    operationRowspan: rowspan,
+    isFirstOperationRow: index === 0,
+    executerEntity: resourceId
+      ? {
+          id: resourceId,
+          label: isEquipment
+            ? assignment.equipmentName || `Оборудование №${resourceId}`
+            : assignment.userLogin || `Исполнитель №${resourceId}`
+        }
+      : null,
+    complited: assignment.countCreated,
+    startTime: assignment.startTime?.toString() || '',
+    calculateStartTime: assignment.calculateStartTime?.toString() || null,
+    plannedTime: assignment.calculateNeedsTime?.toString() || null,
+    workStartReadinessDelay: assignment.workStartReadinessDelay,
+    startTimeDelay: assignment.startTimeDelay,
+    calculatedStartTimeDelay: assignment.calculatedStartTimeDelay,
+    productionDelay: assignment.productionDelay
+  };
+};
 
 /**
  * Возвращает направление сортировки для поля таблицы.
@@ -1128,11 +1195,11 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_number {
-  width: 100px;
+  width: 110px;
 }
 
 .operation-by-pt-table__th_name {
-  width: 180px;
+  width: 220px;
 }
 
 .operation-by-pt-table__th_complited {
@@ -1148,18 +1215,18 @@ th.operation-by-pt-table__th {
 }
 
 .operation-by-pt-table__th_delay {
-  width: 90px;
+  width: 100px;
 }
 .operation-by-pt-table__th_ordered-by-pt {
   width: 100px;
 }
 
 .operation-by-pt-table__th_executer {
-  width: 140px;
+  width: 201px;
 }
 
 .operation-by-pt-table__th_required-time {
-  width: 90px;
+  width: 100px;
 }
 
 .operation-by-pt-table__th_plan-time {
@@ -1170,18 +1237,14 @@ th.operation-by-pt-table__th {
   background-color: var(--table-surface-hover);
 }
 
-.operation-by-pt-table__row:first-child
-  + .operation-by-pt-table__row_operation
-  .operation-by-pt-table__td {
-  border-top: 0.5px solid transparent;
-}
-
 .operation-by-pt-table__row_operation .operation-by-pt-table__td {
   border-left: 0.5px solid var(--border-table);
 }
 
 .operation-by-pt-table__td {
   position: relative;
+  height: 40px;
+  box-sizing: border-box;
 }
 
 .operation-by-pt-table__task-button {
@@ -1191,6 +1254,10 @@ th.operation-by-pt-table__th {
   font: inherit;
   background: transparent;
   cursor: pointer;
+}
+
+.operation-by-pt-table__assignment-button {
+  color: var(--text-link);
 }
 
 .operation-by-pt-table__executer-wrapper {

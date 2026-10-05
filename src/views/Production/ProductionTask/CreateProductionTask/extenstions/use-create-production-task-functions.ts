@@ -486,7 +486,7 @@ export const useCreateProductionTaskFunctions = (
 
         if (!element.employeeId) {
           state.isFectching = false;
-          return showMessage('', 'Выберите сотрудника для операций', 'e');
+          return showMessage('', 'Выберите исполнителя для операций', 'e');
         }
 
         if (state.productionOperationType === StockOrderType.metall) {

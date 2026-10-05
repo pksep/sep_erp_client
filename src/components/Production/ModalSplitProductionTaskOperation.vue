@@ -10,7 +10,7 @@
     <template #title
       ><span class="modal-split-operation__title"
         >Разделить операцию<YTooltip
-          hint="Распределите количество операции между ответственными. Добавленные строки сохраняются кнопкой «Сохранить»."
+          hint="Распределите количество операции между исполнителями. Добавленные строки сохраняются кнопкой «Сохранить»."
           position="bottom-right"
           ><YIcon name="support" :height="18" :width="18" /></YTooltip></span
     ></template>

@@ -49,6 +49,7 @@ export type TaskByEquipmentOperation = ModelOperation &
   };
 
 export type TaskByEquipmentPosition = IGetByEquipment & {
+  productionPositionQuantity?: number;
   calculatedStartTimeDelay?: number | null;
   deltaTime?: number;
   equipmentIds?: number[];

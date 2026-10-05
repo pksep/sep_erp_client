@@ -9,7 +9,7 @@
   >
     <template v-if="modalForm">
       <section class="operation-split-editor">
-        <h3>Изменить ответственного</h3>
+        <h3>Изменить исполнителя</h3>
         <p class="operation-split-available">
           <span>*</span>Доступно для передачи {{ maxTransferQuantity }} шт
         </p>
@@ -26,7 +26,7 @@
         <div class="operation-split-resource-row">
           <YBaseFilter
             default-option="Не выбран"
-            title="Ответственный:"
+            title="Исполнитель:"
             is-search
             :disabled="saving || disabled || !selectedRow"
             :model-value="userId ? String(userId) : ''"
@@ -35,7 +35,7 @@
           />
           <YInputNumber
             v-model.number="quantity"
-            aria-label="Количество новому ответственному"
+            aria-label="Количество новому исполнителю"
             class="minor"
             data-testid="OperationSplit-Quantity"
             size="small"
@@ -60,7 +60,7 @@
           v-if="selectedRow && !sourceResourceAssigned"
           class="production-task-operation-assignments__hint"
         >
-          Перед разделением назначьте исходного сотрудника и оборудование для
+          Перед разделением назначьте исходного исполнителя и оборудование для
           металлообработки.
         </p>
         <p
@@ -69,7 +69,7 @@
           "
           class="production-task-operation-assignments__hint"
         >
-          Нет другого сотрудника, закреплённого за этим типом операции.
+          Нет другого исполнителя, закреплённого за этим типом операции.
         </p>
         <YButton
           class="operation-split-add"
@@ -94,7 +94,7 @@
         /></template>
         <template #head
           ><YHeadTableRow
-            ><YTableTh>Ответственный</YTableTh
+            ><YTableTh>Исполнитель</YTableTh
             ><YTableTh>Заказанное<br />кол-во</YTableTh
             ><YTableTh>Выполнено</YTableTh><YTableTh /></YHeadTableRow
         ></template>
@@ -166,7 +166,7 @@
         v-if="removedAssignmentIds.length"
         class="production-task-operation-assignments__hint"
       >
-        Количество удалённых назначений возвращено основному ответственному.
+        Количество удалённых назначений возвращено основному исполнителю.
         Нажмите «Сохранить», чтобы применить изменения.
       </p>
     </template>
@@ -187,7 +187,7 @@
           <YTable>
             <template #head>
               <YHeadTableRow>
-                <YTableTh>Ответственный</YTableTh>
+                <YTableTh>Исполнитель</YTableTh>
                 <YTableTh v-if="task.working_type === StockOrderType.metall"
                   >Оборудование</YTableTh
                 >
@@ -247,7 +247,7 @@
             v-if="!sourceResourceAssigned"
             class="production-task-operation-assignments__hint"
           >
-            Перед разделением назначьте исходного сотрудника и оборудование для
+            Перед разделением назначьте исходного исполнителя и оборудование для
             металлообработки.
           </span>
           <label
@@ -268,7 +268,7 @@
             />
           </label>
           <label class="production-task-operation-assignments__field">
-            <span v-if="modalForm">Количество новому ответственному</span>
+            <span v-if="modalForm">Количество новому исполнителю</span>
             <YInputNumber
               v-model.number="quantity"
               class="minor"
@@ -285,9 +285,9 @@
             >
           </label>
           <label class="production-task-operation-assignments__field">
-            <span v-if="modalForm">Новый ответственный</span>
+            <span v-if="modalForm">Новый исполнитель</span>
             <YBaseFilter
-              default-option="Новый сотрудник"
+              default-option="Новый исполнитель"
               is-search
               :disabled="saving || disabled"
               :model-value="userId ? String(userId) : ''"
@@ -299,7 +299,7 @@
             v-if="!userOptions.some(option => !option.disabled)"
             class="production-task-operation-assignments__hint"
           >
-            Нет другого сотрудника, закреплённого за этим типом операции.
+            Нет другого исполнителя, закреплённого за этим типом операции.
           </span>
           <label
             v-if="task.working_type === StockOrderType.metall"
@@ -759,7 +759,7 @@ function getSplitPayload(): OperationAssignmentsPayload {
 function getUserName(id: number, row?: IOperationAssignmentRow): string {
   return (
     row?.operation.operation?.typeOperation?.users?.find(user => user.id === id)
-      ?.login || `Сотрудник №${id}`
+      ?.login || `Исполнитель №${id}`
   );
 }
 

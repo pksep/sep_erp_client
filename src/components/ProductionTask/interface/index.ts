@@ -433,7 +433,24 @@ export interface IOperationByPtAssignment {
   equipmentName: string | null;
   startTime: Date | null;
   calculateStartTime: Date | null;
+  calculateNeedsTime?: Date | null;
+  workStartReadinessDelay?: number | null;
+  startTimeDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
   isRelevant: boolean;
+}
+
+/** Одна видимая строка исполнителя в остальном технологическом процессе. */
+export interface IOperationByPtDisplayRow extends IOperationTableByPtOperation {
+  rowKey: string;
+  operationRowspan: number;
+  isFirstOperationRow: boolean;
+  assignment?: IOperationByPtAssignment;
+}
+
+export interface IOperationByPtDisplayItem extends IOperationByPtTableItem {
+  rows: IOperationByPtDisplayRow[];
 }
 
 export interface IGetTaskByOperationsWithDelays

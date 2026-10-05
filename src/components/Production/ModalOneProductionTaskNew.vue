@@ -116,7 +116,7 @@
 
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_workers"
-            title="Сотрудники"
+            title="Исполнители"
             open
             :type="AccordionTypeEnum.minor"
           >

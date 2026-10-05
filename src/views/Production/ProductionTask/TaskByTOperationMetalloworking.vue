@@ -874,16 +874,24 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     prevOperation: item.prevOperation
       ? getOperation(
           item.prevOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.prevOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
     nextOperation: item.nextOperation
       ? getOperation(
           item.nextOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.nextOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
@@ -931,7 +939,8 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
-    complited: dataOperation.countCreated,
+    // Ограничиваем представление счётчика, не изменяя сохранённые отметки.
+    complited: Math.min(dataOperation.countCreated || 0, myQuantity),
     total: myQuantity,
     dateExecute: dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),

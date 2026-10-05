@@ -379,7 +379,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
       const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
 
       if (!sourceAssignment?.operationPositionId || !selectedUserId) {
-        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        showMessage('', 'Выберите исполнителя для всех операций', 'w');
         return null;
       }
 
