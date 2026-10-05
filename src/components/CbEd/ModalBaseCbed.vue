@@ -1,8 +1,8 @@
 <template>
   <BaseModal
     v-model="stateSelect.selected"
-    title="База сборочных единиц"
     data-tour-id="ModalBaseCbed-Main"
+    title="База сборочных единиц"
     :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"

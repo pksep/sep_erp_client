@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     class="task-modal short-information__modal"
+    data-tour-id="ModalTask-Main"
     :class="{ 'task-modal--expanded': state.isExpanded }"
     :data-save-state="saveStatus"
-    data-tour-id="ModalTask-Main"
     :data-testid="props.dataTestid"
     :open="props.open"
     @click.capture="handleTaskFieldClickCapture"
