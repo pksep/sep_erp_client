@@ -177,10 +177,16 @@ export interface IProductionTaskFamilyPositionTableProps
   extends IDataTestidProp {
   items: IProductionTaskFamilyPositionRow[];
   allowSplit?: boolean;
+  allowOperationSplit?: boolean;
   selectedExcelColumns?: ReadonlySet<string>;
 }
 
 export interface IProductionTaskFamilyPositionTableEmit {
+  (
+    e: 'unmount-split-operation',
+    entityId: number,
+    productionTaskId: number
+  ): void;
   (e: 'unmount-delete', entityId: number, productionTaskId: number): void;
   (e: 'unmount-change-quantity', entityId: number, quantity: number): void;
   (e: 'unmount-request-save'): void;

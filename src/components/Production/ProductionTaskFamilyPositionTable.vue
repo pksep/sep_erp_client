@@ -571,6 +571,19 @@ const getItemWithAction = (
     children,
     ownQuantity,
     popover: [
+      ...(props.allowOperationSplit
+        ? [
+            {
+              value: 'Разделить операцию',
+              function: (): void =>
+                emit(
+                  'unmount-split-operation',
+                  item.entityPositionId,
+                  item.productionTaskId
+                )
+            }
+          ]
+        : []),
       ...(props.allowSplit
         ? [
             {

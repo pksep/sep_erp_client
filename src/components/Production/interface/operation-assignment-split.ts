@@ -1,13 +1,16 @@
 import type {
   ModelOperationPosition,
-  ModelProductionOperationPos
+  ModelProductionOperationPos,
+  ProductionTaskWithSubtasksZodType
 } from '@pksep/zod-shared';
 
 export interface IOperationAssignmentRow {
   operation: ModelOperationPosition & {
     assignments?: IOperationAssignment[];
   };
-  position: ModelProductionOperationPos;
+  position: Omit<ModelProductionOperationPos, 'operation_positions'> & {
+    operation_positions?: IOperationAssignmentRow['operation'][];
+  };
   label: string;
 }
 
@@ -19,6 +22,7 @@ export interface IOperationAssignment {
   user_id: number;
   equipment_id: number | null;
   is_relevance: boolean;
+  ban?: boolean;
 }
 
 export interface ISplitOperationPositionPayload {
@@ -26,4 +30,30 @@ export interface ISplitOperationPositionPayload {
   userId: number;
   equipmentId: number | null;
   quantity: number;
+}
+
+export interface IOperationAssignmentsProps {
+  task: ProductionTaskWithSubtasksZodType;
+  disabled?: boolean;
+  operationPositionId?: number | null;
+  openOnMount?: boolean;
+  compact?: boolean;
+  modalForm?: boolean;
+}
+
+export interface IOperationAssignmentsEmit {
+  (e: 'updated'): void;
+  (e: 'cancel'): void;
+  (e: 'saving-change', saving: boolean): void;
+}
+
+export interface IModalSplitOperationProps {
+  task: ProductionTaskWithSubtasksZodType;
+  productionOperationPosId: number;
+  disabled?: boolean;
+}
+
+export interface IModalSplitOperationEmit {
+  (e: 'unmount-close'): void;
+  (e: 'updated'): void;
 }

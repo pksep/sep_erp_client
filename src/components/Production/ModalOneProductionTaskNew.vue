@@ -76,6 +76,7 @@
           <ProductionTaskFamilyPositionTable
             class="modal-one-product-task__table"
             allow-split
+            :allow-operation-split="parallelAssignmentsEnabled"
             :items="state.familyItems"
             :selected-excel-columns="selectedExcelColumns"
             @unmount-change-order="unmountChangeQueue"
@@ -83,6 +84,7 @@
             @unmount-delete="handleFamilyDelete"
             @unmount-request-save="handleOpenSaveConfirm"
             @unmount-split="handleOpenSplit"
+            @unmount-split-operation="handleOpenOperationSplit"
           />
         </ContrastBlock>
 
@@ -117,12 +119,6 @@
                 </YCard>
               </router-link>
             </div>
-            <ProductionTaskOperationAssignments
-              v-if="parallelAssignmentsEnabled && state.task"
-              :task="state.task"
-              :disabled="state.loader || getHasUnsavedChanges()"
-              @updated="handleOperationAssignmentsUpdated"
-            />
           </Accordion>
 
           <Accordion
@@ -269,6 +265,14 @@
   </TemplateRightModal>
 
   <Teleport to="body">
+    <ModalSplitProductionTaskOperation
+      v-if="state.task && selectedOperationSplitPositionId !== null"
+      :disabled="state.loader || getHasUnsavedChanges()"
+      :production-operation-pos-id="selectedOperationSplitPositionId"
+      :task="state.task"
+      @unmount-close="selectedOperationSplitPositionId = null"
+      @updated="handleOperationAssignmentsUpdated"
+    />
     <ModalPTSort
       :decomposition-positions="state.decompositionPositions"
       :mode="CreateProductionTaskMode.decomposition"
@@ -294,7 +298,7 @@ import {
 } from '@/components/Production/interface';
 import { CreateProductionTaskMode } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ProductionTaskFamilyPositionTable from '@/components/Production/ProductionTaskFamilyPositionTable.vue';
-import ProductionTaskOperationAssignments from '@/components/Production/ProductionTaskOperationAssignments.vue';
+import ModalSplitProductionTaskOperation from '@/components/Production/ModalSplitProductionTaskOperation.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -367,6 +371,7 @@ const { date, handleChange: handleChagneDate } = useCalendar();
 const dateMethods = new DateMethods();
 
 const parallelAssignmentsEnabled = PARALLEL_ASSIGNMENTS_ENABLED;
+const selectedOperationSplitPositionId = ref<number | null>(null);
 const { fetchSplitProductionTask, fetchUpdateProductionTaskPositions } =
   useProductionTask();
 
@@ -589,6 +594,8 @@ const unmountAddPosition = async (): Promise<void> => {
 
 /** Перечитывает карточку и связанные таблицы после разделения операции. */
 const handleOperationAssignmentsUpdated = async (): Promise<void> => {
+  // Закрываем форму до перечитывания карточки, чтобы не отправить прежние данные повторно.
+  selectedOperationSplitPositionId.value = null;
   await init();
   emit('unmount-updated');
 };
@@ -1201,6 +1208,43 @@ const handleOpenSplit = (entityId: number): boolean => {
   return true;
 };
 
+/** Открывает разделение одной операции выбранной сущности текущего ПЗ. */
+const handleOpenOperationSplit = (
+  entityId: number,
+  productionTaskId: number
+): void => {
+  if (
+    !parallelAssignmentsEnabled ||
+    state.loader ||
+    state.task?.id !== productionTaskId
+  )
+    return;
+
+  if (getHasUnsavedChanges()) {
+    showMessage('', 'Сначала сохраните изменения ПЗ', 'w');
+    return;
+  }
+
+  // Сопоставляем производственную сущность с позицией именно открытого ПЗ.
+  const position = state.task.production_operation_pos.find(
+    item =>
+      !item.ban &&
+      (item.type === StockOrderType.ass ? item.ass_id : item.metall_id) ===
+        entityId
+  );
+
+  if (
+    !position?.operation_positions?.some(
+      operation => !operation.ban && operation.is_relevance
+    )
+  ) {
+    showMessage('', 'Нет активных операций для разделения', 'w');
+    return;
+  }
+
+  selectedOperationSplitPositionId.value = position.id;
+};
+
 /** Закрывает окно разделения и очищает выбранные позиции. */
 const closeSplitModal = (): void => {
   state.isShowSplitModal = false;
@@ -1598,6 +1642,7 @@ const init = async (): Promise<void> => {
 };
 
 const reset = (): void => {
+  selectedOperationSplitPositionId.value = null;
   selectedExcelColumns.value = new Set();
   state.isShowCreateProductionModal = false;
   state.task = null;
