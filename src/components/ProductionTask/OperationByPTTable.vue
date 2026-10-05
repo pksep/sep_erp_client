@@ -1250,7 +1250,7 @@ th.operation-by-pt-table__th {
 .operation-by-pt-table__task-button {
   padding: 0;
   border: 0;
-  color: inherit;
+  color: var(--text-link);
   font: inherit;
   background: transparent;
   cursor: pointer;
