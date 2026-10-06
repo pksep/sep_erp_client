@@ -1,13 +1,16 @@
 <template>
   <ModalRight
     v-bind="props"
+    data-tour-id="ModalProductionTask-Main"
     width="905px"
     :loader="state.loader"
     @unmount-close="closeModal"
+    @unmount-support="startThisTour"
   >
     <template #title>Действующие производственные задания</template>
 
     <FilterStatus
+      data-tour-id="ModalProductionTask-Filter-Filtr1-1"
       :selected-values="[stateTaskTable.status]"
       @change="unmountChangeStatus"
     />
@@ -45,6 +48,7 @@
     >
       <YButton
         data-testid="ModalProductionTask-SaveButton"
+        data-tour-id="ModalProductionTask-Button-Otmenit-1"
         type="outline"
         @click="closeModal"
       >
@@ -52,6 +56,7 @@
       </YButton>
       <YButton
         data-testid="ModalProductionTask-SaveButton"
+        data-tour-id="ModalProductionTask-Button-Dobavit-2"
         :disabled="!state.selectProductionTask"
         @click="selectProductionTask"
       >
@@ -61,6 +66,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalProductionTaskTour } from './modal-production-task.tour';
 /**
  * [TemplateDiscovery]:
  * /create-production-task
@@ -179,6 +186,11 @@ watch(
       reset();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-production-task-tour',
+  modalProductionTaskTour
 );
 </script>
 

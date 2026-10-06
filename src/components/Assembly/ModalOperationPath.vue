@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="operation-path-modal"
+    data-tour-id="ModalOperationPath-Main"
     width="1681px"
     display-close-btn
     :data-testid="props.dataTestid"
@@ -10,6 +11,7 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
+    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
@@ -117,6 +119,7 @@
       >
         <YButton
           data-testid="ModalOperationPath-btn-Update"
+          data-tour-id="ModalOperationPath-Button-Obnovit-1"
           type="outline"
           @click="handleClickRefresh()"
         >
@@ -141,6 +144,7 @@
         >
           <YButton
             data-testid="ModalOperationPath-btn-StatusPrint"
+            data-tour-id="ModalOperationPath-Button-Pechat-2"
             type="outline"
             :aria-label="
               exportDisabledReason
@@ -172,6 +176,7 @@
         >
           <YButton
             data-testid="ModalOperationPath-btn-StatusAddMark"
+            data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
             type="outline"
             :disabled="
               !state.selectedOperation?.id || state.selectedOperation?.idx === 1
@@ -187,6 +192,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationPathTour } from './modal-operation-path.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -650,6 +657,10 @@ watch(
     // Адаптер операции может создать модалку уже с открытым состоянием.
     immediate: true
   }
+);
+const { startThisTour } = useTour(
+  'modal-operation-path-tour',
+  modalOperationPathTour
 );
 </script>
 

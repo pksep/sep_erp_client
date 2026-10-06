@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="uthet-work-time">
+  <BasePage
+    class="uthet-work-time"
+    data-tour-id="UthetWorkTimePage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('views.settings.uthetWorkTime') }}</template>
 
     <template #default>
@@ -21,6 +25,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { uthetWorkTimePageTour } from './uthet-work-time-page.tour';
 import { reactive, watch } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -126,6 +132,11 @@ watch([() => range.value.start, () => range.value.end], () => {
   // Любое изменение календаря сразу отражается в URL.
   saveRangeToQuery();
 });
+
+const { startThisTour } = useTour(
+  'uthet-work-time-page-tour',
+  uthetWorkTimePageTour
+);
 </script>
 
 <style scoped>

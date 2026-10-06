@@ -2,6 +2,7 @@
   <YTable
     class="assembly-table-operation"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.tourIdPrefix"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefreshTable"
     @unmount-scroll="handlePagination"
@@ -189,6 +190,11 @@
             ]"
             :colspan="item.colspan || 1"
             :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
+            :data-tour-id="
+              props.tourIdPrefix
+                ? `${props.tourIdPrefix}-TableHeader-${toPascalCase(item.label)}`
+                : undefined
+            "
             :rowspan="item.rowspan || 2"
           >
             <template v-if="item.label.startsWith('popover')"></template>
@@ -213,6 +219,11 @@
               }
             ]"
             :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
+            :data-tour-id="
+              props.tourIdPrefix
+                ? `${props.tourIdPrefix}-TableHeader2-${toPascalCase(item.label)}`
+                : undefined
+            "
           >
             <YTooltip
               v-if="item.tooltip?.label"
@@ -235,6 +246,9 @@
           class="search"
           colspan="18"
           :data-testid="`${props.dataTestid}-SearchRow-Search`"
+          :data-tour-id="
+            props.tourIdPrefix ? `${props.tourIdPrefix}-Search` : undefined
+          "
         >
           <YSearch
             v-model="state.searchString"
@@ -1086,7 +1100,6 @@ td.assembly__td--long-names {
 
 :deep(td.table-td[rowspan]) {
   position: relative;
-  height: auto;
   min-height: 125px;
   hyphens: auto;
   overflow-wrap: anywhere;

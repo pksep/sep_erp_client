@@ -27,6 +27,7 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number"
+          data-tour-id="TableStockOrderParent-Column-Element-1"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
@@ -35,6 +36,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_designation"
+          data-tour-id="TableStockOrderParent-Column-Oboznachenie-2"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
@@ -43,6 +45,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_name"
+          data-tour-id="TableStockOrderParent-Column-Naimenovanie-3"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
@@ -51,6 +54,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_image"
+          data-tour-id="TableStockOrderParent-Column-Foto-4"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
@@ -59,6 +63,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_number-order"
+          data-tour-id="TableStockOrderParent-Column-ZakazaSkladaZs-5"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStorageOrder`"
         >
@@ -67,6 +72,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_date-order"
+          data-tour-id="TableStockOrderParent-Column-DataZakaza-6"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
@@ -92,6 +98,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_calculated-create-time"
+          data-tour-id="TableStockOrderParent-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-7"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
@@ -107,6 +114,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_count"
+          data-tour-id="TableStockOrderParent-Column-KolVoNaZakaz-8"
           rowspan="2"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
@@ -116,6 +124,7 @@
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_group"
           colspan="3"
+          data-tour-id="TableStockOrderParent-Column-TekuschayaSuschnost-9"
           :data-testid="`${props.dataTestid}-HeadRow-CurrentEntity`"
         >
           Текущая сущность
@@ -128,6 +137,7 @@
       >
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_demand"
+          data-tour-id="TableStockOrderParent-Column-PotrebNostNaZakaz-10"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
@@ -135,6 +145,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_coming-order"
+          data-tour-id="TableStockOrderParent-Column-OprihodoVanoPoZakazu-11"
           :data-testid="`${props.dataTestid}-HeadRow-ComingOrder`"
         >
           Оприходо-вано по заказу
@@ -142,6 +153,7 @@
 
         <YTableTh
           class="table-stock-order-parent__th table-stock-order-parent__th_deficit"
+          data-tour-id="TableStockOrderParent-Column-DeficitNaZakaz-12"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ

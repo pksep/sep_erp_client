@@ -1,6 +1,7 @@
 <template>
   <WaybillTemplateModal
     v-bind="props"
+    data-tour-id="ModalAddNewWaybill-Main"
     height="auto"
     is-edit
     :class="classes"
@@ -11,6 +12,7 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #default>
@@ -41,6 +43,7 @@
         <FilterSelect
           v-else
           class="modal-add-new-waybill__provider-filter"
+          data-tour-id="ModalAddNewWaybill-Filter-Postavschik-1"
           default-value="Не выбрано"
           title="Поставщик:"
           :data-testid="`${dataTestid}-Main-ProviderFilter`"
@@ -179,6 +182,7 @@
           <div class="modal-add-new-waybill__actions-buttons">
             <YButton
               class="modal-add-new-waybill__button"
+              data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"
               size="small"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Button-Add`"
               :disabled="!isDisabled"
@@ -238,6 +242,7 @@
       >
         <YButton
           class="modal-add-new-waybill__button"
+          data-tour-id="ModalAddNewWaybill-Button-Otmenit-2"
           type="outline"
           autofocus
           :data-testid="`${dataTestid}-Buttons-Cancel`"
@@ -248,6 +253,7 @@
 
         <YButton
           class="modal-add-new-waybill__button"
+          data-tour-id="ModalAddNewWaybill-Button-Sozdat-3"
           :data-testid="`${dataTestid}-Buttons-Create`"
           :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
@@ -285,6 +291,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddNewWaybillTour } from './modal-add-new-waybill.tour';
 import useDelivery from '@/api/delivery';
 import type {
   IDeliveryByCompany,
@@ -1237,6 +1245,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-add-new-waybill-tour',
+  modalAddNewWaybillTour
 );
 </script>
 

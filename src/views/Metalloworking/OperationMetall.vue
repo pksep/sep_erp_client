@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="operation-metall" data-testid="OperationMetall">
+  <BasePage
+    class="operation-metall"
+    data-testid="OperationMetall"
+    data-tour-id="OperationMetall-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Операция: {{ state.nameOperaiton }} </template>
 
     <template #default>
@@ -22,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { operationMetallTour } from './operation-metall.tour';
 import { useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
@@ -53,6 +60,8 @@ const state = reactive({
 onMounted(async () => {
   if (!state.typeOperationId || !state.nameOperaiton) return router.back();
 });
+
+const { startThisTour } = useTour('operation-metall-tour', operationMetallTour);
 </script>
 
 <style scoped>

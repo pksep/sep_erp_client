@@ -4,15 +4,19 @@
     :is="ActionEntityTypes.equipment"
     v-else
     v-model="state.entity"
+    data-tour-id="BaseEquipmentEdit-Main"
     route-name="equipment-edit"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     @save="saveEquipment"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseEquipmentEditTour } from './base-equipment-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -21,6 +25,8 @@ import { showMessage } from '@/utils';
 import CreatorEquipment from '@/views/Equipment/CreatorEquipment.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import Loader from '@/UI/Loader.vue';
+import { EquipmentPreviewKindSchema } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
+import type { EquipmentPreviewKind } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
 
 const route = useRoute();
 const router = useRouter();
@@ -31,6 +37,7 @@ const state = reactive({
   showProvider: false,
   entity: {
     name: '',
+    previewKind: 'generic' as EquipmentPreviewKind | null,
     deliveryTime: '',
     invNymber: '',
     min_remaining: '',
@@ -72,10 +79,17 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
   }
 };
 
-const checkedUpdate = async () => {
+/** Загружает поля карточки и её превью для обычного редактирования и создания копии. */
+const checkedUpdate = async (): Promise<void> => {
   state.entity.id = state.getOneNameEquipment.id;
 
   state.entity.name = state.getOneNameEquipment.name;
+
+  const preview = EquipmentPreviewKindSchema.nullable().safeParse(
+    state.getOneNameEquipment.previewKind
+  );
+  state.entity.previewKind = preview.success ? preview.data : 'generic';
+
   state.entity.deliveryTime = state.getOneNameEquipment.deliveryTime;
   state.entity.invNymber = state.getOneNameEquipment.invNymber;
   state.entity.min_remaining = state.getOneNameEquipment.min_remaining;
@@ -118,4 +132,9 @@ onBeforeRouteUpdate(async to => {
   await getEquipment(Number(to.params?.id));
   state.loader = false;
 });
+
+const { startThisTour } = useTour(
+  'base-equipment-edit-tour',
+  baseEquipmentEditTour
+);
 </script>

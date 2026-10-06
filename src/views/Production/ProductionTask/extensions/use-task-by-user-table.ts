@@ -114,7 +114,8 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: Number(dataOperation.name),
     name: String(dataOperation.fullName || dataOperation.name),
-    complited: dataOperation.countCreated || 0,
+    // Ограничиваем только счётчик UI; исходные отметки сохраняются без изменений.
+    complited: Math.min(dataOperation.countCreated || 0, myQuantity),
     total: myQuantity,
     dateExecute:
       dataOperation.calculateNeedsTime instanceof Date
@@ -198,6 +199,7 @@ const getProductionTaskProps = (
     entityId: position.entity.id,
     description: position.entity?.description,
     shipmentId: position.shipment_id || 0,
+    mainShipment: position.mainShipment,
     designation: position.entity?.designation,
     name: position.entity?.name,
     attention: position.entity?.attention || false,
@@ -225,16 +227,16 @@ const getProductionTaskProps = (
     prevOperation: position.prevOperation
       ? getOperation(
           position.prevOperation,
-          position.myQuantity,
-          position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
           false
         )
       : null,
     nextOperation: position.nextOperation
       ? getOperation(
           position.nextOperation,
-          position.myQuantity,
-          position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
           false
         )
       : null,
@@ -248,6 +250,7 @@ const getProductionTaskProps = (
       : '-',
     startTimeValue: position.startTime,
     isManualStartTime: position.isManualStartTime,
+    assignmentId: position.assignmentId ?? null,
     workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),

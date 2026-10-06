@@ -21,6 +21,7 @@
                 v-if="props.enableSelecting"
                 id="check"
                 class="table-yui-kit__th colored"
+                data-tour-id="ShipmentsTable-Column-Stolbec1-1"
                 width="26"
                 :data-testid="`${props.dataTestid}-Thead-Popover`"
               >

@@ -1,5 +1,10 @@
 ﻿<template>
-  <BasePage class="materials-page" data-testid="MaterialsPage">
+  <BasePage
+    class="materials-page"
+    data-testid="MaterialsPage"
+    data-tour-id="MaterialsPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ state.titlePage }}
     </template>
@@ -68,6 +73,7 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
+            data-tour-id="MaterialsPage-Button-SozdatTip-1"
             size="small"
             @click="createMat(MaterialTypeEnity.TYPE)"
           >
@@ -93,6 +99,7 @@
               v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
               class="materials-page__button"
               data-testid="MaterialsPage-Content-Buttons-Button-2"
+              data-tour-id="MaterialsPage-Button-SozdatPodtip-2"
               size="small"
               :disabled="isTypeMaterialId"
               @click="createMat(MaterialTypeEnity.SUBTYPE)"
@@ -114,6 +121,7 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.update"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-3"
+            data-tour-id="MaterialsPage-Button-Redaktirovat-3"
             size="small"
             :disabled="isEditDisabled"
             @click="editMat()"
@@ -134,6 +142,7 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.archive"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
+            data-tour-id="MaterialsPage-Button-Arhiv-4"
             size="small"
             :disabled="isEditDisabled"
             @click="showConfirmRemove"
@@ -206,6 +215,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { materialsPageTour } from './materials-page.tour';
 import { isEqual, random } from 'lodash';
 import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -989,6 +1000,8 @@ onMounted(async () => {
     throw error;
   }
 });
+
+const { startThisTour } = useTour('materials-page-tour', materialsPageTour);
 </script>
 
 <style scoped>

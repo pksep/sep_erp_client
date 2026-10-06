@@ -8,9 +8,22 @@
     >
       <template #head>
         <YHeadTableRow class="table-yui-kit__tr">
-          <YTableTh class="table-yui-kit__th colored"> Наименование </YTableTh>
-          <YTableTh class="table-yui-kit__th colored"> По умолчанию </YTableTh>
-          <YTableTh class="table-yui-kit__th colored" />
+          <YTableTh
+            class="table-yui-kit__th colored"
+            data-tour-id="MaterialAliasesTable-Column-Naimenovanie-1"
+          >
+            Наименование
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            data-tour-id="MaterialAliasesTable-Column-PoUmolchaniyu-2"
+          >
+            По умолчанию
+          </YTableTh>
+          <YTableTh
+            class="table-yui-kit__th colored"
+            data-tour-id="MaterialAliasesTable-Column-Stolbec3-3"
+          />
         </YHeadTableRow>
       </template>
 
@@ -24,6 +37,7 @@
             <YInput
               v-model="materialAlias.alias"
               class="editor_aliases__input"
+              data-tour-id="MaterialAliasesTable-Field-VvediteNaimenovanie-1"
               placeholder="Введите наименование"
             />
           </YTableTd>
@@ -57,6 +71,7 @@
               <YButton
                 class="editor_aliases__button_add"
                 data-testid="CreatorMaterial-Layout-Right-Aliases-YButton-AddAlias"
+                data-tour-id="MaterialAliasesTable-Button-Dobavit-1"
                 size="small"
                 type="ghost"
                 @click="addMaterialAlias"

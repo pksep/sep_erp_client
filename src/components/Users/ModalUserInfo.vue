@@ -1,12 +1,14 @@
 <template>
   <ModalRight
     v-bind="props"
+    data-tour-id="ModalUserInfo-Main"
     width="587px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadUser"
+    @unmount-support="startThisTour"
   >
     <template #title> Информация о пользователе </template>
     <template #default v-if="state.user">
@@ -72,6 +74,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUserInfoTour } from './modal-user-info.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IModalUserInfo } from './interfaces/interfaces';
@@ -181,6 +185,7 @@ watch(
 onUnmounted(() => {
   closeModal();
 });
+const { startThisTour } = useTour('modal-user-info-tour', modalUserInfoTour);
 </script>
 
 <style scoped>

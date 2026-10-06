@@ -43,6 +43,7 @@
               v-else
               class="operation-table__th operation-table__th_time"
               data-testid="OperationTableProduction-thExecutionTime"
+              data-tour-id="OperationTableProduction-thExecutionTime"
               style="height: 30px"
               :class="{
                 'selected-th': timeColumnItems.some(column =>
@@ -153,7 +154,14 @@
 
             <template v-for="column in sortedColumnItemsBody" :key="column.key">
               <component
-                :is="column.render({ productionItem, inx, rowspan: 1 })"
+                :is="
+                  column.render({
+                    production: productionItem,
+                    productionItem,
+                    inx,
+                    rowspan: 1
+                  })
+                "
               />
             </template>
           </YTableRow>
@@ -538,6 +546,7 @@ watch(
 
 type OperationProductionRenderData = {
   inx: number;
+  production: IOnlineBoardProductionItem;
   productionItem: IOnlineBoardProductionItem;
   rowspan?: number;
 };
@@ -1303,7 +1312,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTourId: 'OperationTableProduction-thDesignation',
           render: (data: OperationProductionRenderData) =>
             renderTextCell(
-              '',
+              data.production.shipment_id ? '' : 'color_red',
               'OperationTableProduction-tdDesignation',
               data.productionItem.entity?.designation || '',
               data.rowspan

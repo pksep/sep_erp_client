@@ -95,6 +95,7 @@
 
           <TableExcelExportControl
             data-testid="ResultWork-ExcelExport"
+            data-tour-id="ResultWork-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             side-panel-target=".result-work__table-wrapper"
             side-panel

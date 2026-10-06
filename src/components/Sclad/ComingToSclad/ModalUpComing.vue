@@ -3,6 +3,7 @@
     v-bind="props"
     id="modal-up-coming"
     class="modal-up-coming"
+    data-tour-id="ModalUpComing-Main"
     width="940px"
     is-edit
     :description="state.description"
@@ -10,6 +11,7 @@
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    @unmount-support="startThisTour"
   >
     <template #title> Накладная {{ state.waybill?.name }} </template>
 
@@ -82,6 +84,7 @@
         >
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Cancel`"
             @click="unmountClose"
@@ -91,6 +94,7 @@
 
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Sohranit-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Save`"
             @click="handleSave"
           >
@@ -104,6 +108,7 @@
         >
           <YButton
             class="modal-up-coming__button modal-up-coming__button_printer"
+            data-tour-id="ModalUpComing-Button-Pechat-3"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
             :disabled="state.loader || !state.waybill?.id"
@@ -138,6 +143,8 @@
   </WaybillTemplateModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUpComingTour } from './modal-up-coming.tour';
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -360,6 +367,8 @@ watch(
   },
   { immediate: true }
 );
+
+const { startThisTour } = useTour('modal-up-coming-tour', modalUpComingTour);
 </script>
 
 <style scoped>

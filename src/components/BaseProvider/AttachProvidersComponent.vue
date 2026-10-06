@@ -12,6 +12,7 @@
         >
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Inn-1"
             width="192"
             :data-testid="`${dataTestid}-Element-Thead-ThInn`"
           >
@@ -20,6 +21,7 @@
 
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Naimenovanie-2"
             width="272"
             :data-testid="`${dataTestid}-Element-Thead-ThName`"
           >
@@ -28,6 +30,7 @@
 
           <YTableTh
             class="table-yui-kit__th"
+            data-tour-id="AttachProvidersComponent-Column-Stolbec3-3"
             width="50"
             :data-testid="`${dataTestid}-Element-Thead-ThDelete`"
           />
@@ -72,6 +75,7 @@
 
     <YButton
       v-if="state.isEdit"
+      data-tour-id="AttachProvidersComponent-Button-DobavitIzBazy-1"
       size="small"
       :class="{
         'attach-provider-component__btn': true,

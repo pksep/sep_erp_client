@@ -1,5 +1,5 @@
 <template>
-  <header class="header" data-testid="Header">
+  <header class="header" data-testid="Header" data-tour-id="AppHeader">
     <div></div>
     <div></div>
     <div

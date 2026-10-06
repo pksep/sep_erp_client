@@ -13,6 +13,7 @@
       <YSearch
         v-model="searchModel"
         class="task-board-filters__search"
+        data-tour-id="TaskBoardFilters-Filter-Poisk-1"
         height="40px"
         placeholder="Поиск"
         :data-testid="`${props.dataTestid}-Search`"
@@ -27,6 +28,7 @@
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         aria-label="Открыть настройки проекта"
         class="task-board-filters__settings"
+        data-tour-id="TaskBoardFilters-Button-OtkrytNastroikiProekta-1"
         type="ghost"
         :data-testid="`${props.dataTestid}-Settings`"
         @click="emit('open-project-settings')"
@@ -52,6 +54,7 @@
           <template #body="{ closeOpenList }">
             <button
               class="task-board-filters__add-filter-button"
+              data-tour-id="TaskBoardFilters-Button-DobavitFiltr-2"
               type="button"
               :aria-controls="addFilterOptionsId"
               :aria-expanded="state.isAddFilterOpened"
@@ -71,6 +74,7 @@
                 v-for="filter in availableFilters"
                 :key="filter.key"
                 class="task-board-filters__add-option"
+                data-tour-id="TaskBoardFilters-Button-Deistvie3-3"
                 type="button"
                 @click.stop="addFilter(filter.key)"
               >
@@ -89,6 +93,7 @@
         <YBaseFilter
           v-model="projectIdModel"
           class="task-board-filters__filter task-board-filters__filter--project"
+          data-tour-id="TaskBoardFilters-Filter-Proekt-2"
           default-option="Не выбран"
           title="Проект:"
           is-search
@@ -108,6 +113,7 @@
             <BoardUserFilter
               v-model="assigneeIdsModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Ispolniteli-3"
               default-option="Не выбран"
               title="Исполнители:"
               fixed-options
@@ -118,8 +124,33 @@
             <button
               aria-label="Убрать фильтр «Исполнители»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrIspolniteli-4"
               type="button"
               @click="removeFilter('assignee')"
+            >
+              <YIcon height="16" name="cross-large" width="16" />
+            </button>
+          </div>
+
+          <div
+            v-else-if="activeFilter === 'creator'"
+            class="task-board-filters__optional-filter"
+          >
+            <BoardUserFilter
+              v-model="creatorIdsModel"
+              class="task-board-filters__filter"
+              default-option="Не выбран"
+              title="Создатели:"
+              fixed-options
+              :data-testid="`${props.dataTestid}-Creator`"
+              :is-posible-to-clear="false"
+              :options="props.users"
+            />
+            <button
+              aria-label="Убрать фильтр «Создатели»"
+              class="task-board-filters__remove-filter"
+              type="button"
+              @click="removeFilter('creator')"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -132,6 +163,7 @@
             <YBaseFilter
               v-model="prioritiesModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Prioritet-4"
               default-option="Не выбран"
               title="Приоритет:"
               :data-testid="`${props.dataTestid}-Priority`"
@@ -140,6 +172,7 @@
             <button
               aria-label="Убрать фильтр «Приоритет»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPrioritet-5"
               type="button"
               @click="removeFilter('priority')"
             >
@@ -154,6 +187,7 @@
             <YBaseFilter
               v-model="tagIdsModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Teg-5"
               default-option="Не выбран"
               title="Тег:"
               is-search
@@ -163,8 +197,52 @@
             <button
               aria-label="Убрать фильтр «Тег»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrTeg-6"
               type="button"
               @click="removeFilter('tag')"
+            >
+              <YIcon height="16" name="cross-large" width="16" />
+            </button>
+          </div>
+
+          <div
+            v-else-if="activeFilter === 'date'"
+            aria-label="Период задач"
+            class="task-board-filters__optional-filter task-board-filters__date-filter"
+          >
+            <YCalendar
+              is-range
+              :data-testid="`${props.dataTestid}-Date`"
+              :range="dateRangeModel"
+              @change="setDateRange"
+            />
+            <button
+              aria-label="Убрать фильтр дат"
+              class="task-board-filters__remove-filter"
+              type="button"
+              @click="removeFilter('date')"
+            >
+              <YIcon height="16" name="cross-large" width="16" />
+            </button>
+          </div>
+
+          <div
+            v-else-if="activeFilter === 'archive'"
+            class="task-board-filters__optional-filter"
+          >
+            <YBaseFilter
+              v-model="archiveModel"
+              class="task-board-filters__filter task-board-filters__filter--archive"
+              default-option="Активные"
+              title="Тип:"
+              :data-testid="`${props.dataTestid}-Archive`"
+              :options="archiveOptions"
+            />
+            <button
+              aria-label="Убрать фильтр «Архив»"
+              class="task-board-filters__remove-filter"
+              type="button"
+              @click="removeFilter('archive')"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -174,6 +252,7 @@
             <YBaseFilter
               v-model="showSubtasksValue"
               class="task-board-filters__filter task-board-filters__filter--subtasks"
+              data-tour-id="TaskBoardFilters-Filter-Podzadachi-6"
               default-option="Нет"
               title="Подзадачи:"
               :data-testid="`${props.dataTestid}-Subtasks`"
@@ -182,6 +261,7 @@
             <button
               aria-label="Убрать фильтр «Подзадачи»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPodzadachi-7"
               type="button"
               @click="removeFilter('subtasks')"
             >
@@ -196,12 +276,18 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, useId, watch } from 'vue';
+import type { IRangeForDatePicker } from '@pksep/yui';
+import {
+  normalizeTaskDateRange,
+  restoreTaskDateRange
+} from './utils/task-date-filter';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskBoardViewSwitch from './TaskBoardViewSwitch.vue';
 import type { TTaskBoardView } from './interface/task-board-view';
 import type {
   ITaskBoardFilterDefinition,
   ITaskBoardFiltersProps,
+  ITaskBoardLegacyDateFilterValues,
   ITaskBoardSelectOption,
   ITaskBoardStoredFilterValues,
   TTaskBoardOptionalFilter
@@ -272,9 +358,18 @@ const hideFilterSummary = (): void => {
 };
 
 const searchModel = defineModel<string>('search', { required: true });
+const dateRangeModel = defineModel<IRangeForDatePicker>('dateRange', {
+  required: true
+});
+const archiveModel = defineModel<'active' | 'archived'>('archive', {
+  default: 'active'
+});
 const viewModel = defineModel<TTaskBoardView>('view', { default: 'cards' });
 const projectIdModel = defineModel<string>('projectId', { required: true });
 const assigneeIdsModel = defineModel<string[]>('assigneeIds', {
+  required: true
+});
+const creatorIdsModel = defineModel<string[]>('creatorIds', {
   required: true
 });
 const prioritiesModel = defineModel<string[]>('priorities', {
@@ -287,9 +382,12 @@ const showSubtasksModel = defineModel<boolean>('showSubtasks', {
 
 const addFilterOptionsId = `task-board-add-filter-options-${useId()}`;
 const optionalFilters: ITaskBoardFilterDefinition[] = [
+  { key: 'archive', label: 'Архив' },
   { key: 'assignee', label: 'Исполнитель' },
+  { key: 'creator', label: 'Создатель' },
   { key: 'priority', label: 'Приоритет' },
   { key: 'tag', label: 'Тег' },
+  { key: 'date', label: 'Даты' },
   { key: 'subtasks', label: 'Подзадачи' }
 ];
 const priorityOptions: ITaskBoardSelectOption[] = [
@@ -303,6 +401,10 @@ const subtaskVisibilityOptions: ITaskBoardSelectOption[] = [
   { key: 'no', value: 'Нет' }
 ];
 const TASK_BOARD_FILTERS_STORAGE_PREFIX = 'task-board-filters:';
+const archiveOptions: ITaskBoardSelectOption[] = [
+  { key: 'active', value: 'Активные' },
+  { key: 'archived', value: 'Архивные' }
+];
 const priorityKeys = new Set(priorityOptions.map(option => option.key));
 
 const state = reactive({
@@ -355,9 +457,12 @@ const normalizeStoredStringArray = (value: unknown): string[] =>
 
 /** Возвращает пустое состояние локальных фильтров. */
 const createEmptyStoredFilters = (): ITaskBoardStoredFilterValues => ({
+  dateRange: { start: null, end: null },
+  archive: 'active',
   search: '',
   activeFilters: [],
   assigneeIds: [],
+  creatorIds: [],
   priorities: [],
   tagIds: [],
   showSubtasks: false
@@ -373,17 +478,37 @@ const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
     );
     if (!rawValue) return createEmptyStoredFilters();
 
-    const parsed = JSON.parse(
-      rawValue
-    ) as Partial<ITaskBoardStoredFilterValues>;
+    const parsed = JSON.parse(rawValue) as Partial<
+      ITaskBoardStoredFilterValues & ITaskBoardLegacyDateFilterValues
+    >;
     const activeFilters = Array.isArray(parsed.activeFilters)
-      ? Array.from(new Set(parsed.activeFilters.filter(isOptionalFilter)))
+      ? Array.from(
+          new Set(
+            parsed.activeFilters
+              .map((value: unknown): unknown =>
+                value === 'startDate' || value === 'dueDate' ? 'date' : value
+              )
+              .filter(isOptionalFilter)
+          )
+        )
       : [];
 
     return {
+      dateRange: activeFilters.includes('date')
+        ? restoreTaskDateRange(
+            parsed.dateRange,
+            parsed.startDateRange,
+            parsed.dueDateRange
+          )
+        : normalizeTaskDateRange(null),
+      archive:
+        activeFilters.includes('archive') && parsed.archive === 'archived'
+          ? 'archived'
+          : 'active',
       search: typeof parsed.search === 'string' ? parsed.search : '',
       activeFilters,
       assigneeIds: normalizeStoredStringArray(parsed.assigneeIds),
+      creatorIds: normalizeStoredStringArray(parsed.creatorIds),
       priorities: normalizeStoredStringArray(parsed.priorities).filter(value =>
         priorityKeys.has(value)
       ),
@@ -399,12 +524,15 @@ const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
 /** Восстанавливает фильтры текущего проекта из локального хранилища. */
 const restoreStoredFilters = (projectId: string): void => {
   const storedFilters = readStoredFilters(projectId);
+  dateRangeModel.value = storedFilters.dateRange;
   searchModel.value = storedFilters.search;
   state.activeFilters = storedFilters.activeFilters;
   assigneeIdsModel.value = storedFilters.assigneeIds;
+  creatorIdsModel.value = storedFilters.creatorIds;
   prioritiesModel.value = storedFilters.priorities;
   tagIdsModel.value = storedFilters.tagIds;
   showSubtasksModel.value = storedFilters.showSubtasks;
+  archiveModel.value = storedFilters.archive;
 };
 
 /** Сохраняет выбранные фильтры текущего проекта только в браузере. */
@@ -412,9 +540,12 @@ const saveStoredFilters = (): void => {
   if (!state.isStorageReady || typeof window === 'undefined') return;
 
   const storedFilters: ITaskBoardStoredFilterValues = {
+    dateRange: dateRangeModel.value,
+    archive: archiveModel.value,
     search: searchModel.value,
     activeFilters: state.activeFilters,
     assigneeIds: assigneeIdsModel.value,
+    creatorIds: creatorIdsModel.value,
     priorities: prioritiesModel.value,
     tagIds: tagIdsModel.value,
     showSubtasks: showSubtasksModel.value
@@ -454,9 +585,17 @@ const removeFilter = (filter: TTaskBoardOptionalFilter): void => {
 
   // Скрытый фильтр не должен продолжать влиять на задачи.
   if (filter === 'assignee') assigneeIdsModel.value = [];
+  if (filter === 'creator') creatorIdsModel.value = [];
   if (filter === 'priority') prioritiesModel.value = [];
   if (filter === 'tag') tagIdsModel.value = [];
   if (filter === 'subtasks') showSubtasksModel.value = false;
+  if (filter === 'archive') archiveModel.value = 'active';
+  if (filter === 'date') dateRangeModel.value = { start: null, end: null };
+};
+
+/** Принимает штатное событие календаря без изменения других фильтров. */
+const setDateRange = (value: IRangeForDatePicker | Date | null): void => {
+  dateRangeModel.value = normalizeTaskDateRange(value);
 };
 
 /** Передаёт родителю новый проект после одиночного выбора. */
@@ -471,7 +610,10 @@ const handleProjectChange = (value: string | string[]): void => {
 watch(
   [
     searchModel,
+    dateRangeModel,
+    archiveModel,
     assigneeIdsModel,
+    creatorIdsModel,
     prioritiesModel,
     tagIdsModel,
     showSubtasksModel,
@@ -486,6 +628,12 @@ onMounted(() => {
   restoreStoredFilters(projectIdModel.value);
   state.isStorageReady = true;
   saveStoredFilters();
+});
+
+// Переход к архивным доскам раскрывает тот же фильтр, без дублирования компонентов.
+watch(archiveModel, value => {
+  if (value === 'archived' && !state.activeFilters.includes('archive'))
+    state.activeFilters.unshift('archive');
 });
 
 onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
@@ -664,9 +812,14 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
 .task-board-filters__filter {
   --width: max-content;
   width: max-content;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
-.task-board-filters__filter :deep(.filter__header) {
+.task-board-filters__filter
+  :deep(.select-list-yui-kit__current.filter__header) {
+  width: 100%;
+  max-width: 100%;
   height: 40px;
   min-height: 40px;
   box-sizing: border-box;
@@ -680,8 +833,45 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
   max-width: 90px;
 }
 
+/* Только короткий список типов: ширина по тексту, отступы YUI сохранены. */
+.task-board-filters__filter--archive :deep(.filter__options) {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100vw - 20px);
+}
+
 .task-board-filters__optional-filter {
   position: relative;
+}
+
+.task-board-filters__date-filter {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 30px;
+}
+
+.task-board-filters__date-filter :deep(.date-picker-yui-kit__header) {
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.task-board-filters__date-filter :deep(.date-picker-yui-kit__header-btn) {
+  height: 30px;
+  padding: 3px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+/* Как в форме доски: очистка даты не должна увеличивать высоту календаря. */
+.task-board-filters__date-filter :deep(.date-picker-close-yui-kit) {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
 }
 
 .task-board-filters__optional-filter :deep(.filter__header) {

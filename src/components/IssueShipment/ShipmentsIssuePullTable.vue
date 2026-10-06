@@ -630,6 +630,7 @@
 
                     <YFilterTag
                       v-else
+                      data-tour-id="ShipmentsIssuePullTable-Filter-Filtr2-2"
                       disallow-null
                       :icon-name="null"
                       :multiply="false"

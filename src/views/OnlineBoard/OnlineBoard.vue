@@ -17,16 +17,12 @@
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="handleFilters"
-        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
 
     <div class="online-tablo__excel-layout">
       <div class="online-tablo__row">
-        <div
-          class="content-block"
-          :class="{ 'content-block-small': state.openOrderFilter }"
-        >
+        <div class="content-block">
           <YSwitch
             class="switch"
             data-tour-id="OnlineBoard-Switch"
@@ -423,7 +419,6 @@ const state = reactive<{
   workingType: StockOrderType;
   switchDefaulValue: string;
   historySearch: any;
-  openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
   isErrorFetch: boolean;
@@ -443,7 +438,6 @@ const state = reactive<{
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
   items: [],
-  openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
     : StockOrderType.metall,
@@ -631,12 +625,12 @@ const orderedOnlineBoardTableTourSelectors = computed<string[]>(() => {
 
   visibleColumns.value.forEach(column => {
     // Для скрытых или неподдержанных колонок шаг тура не добавляется.
-    const selector = onlineBoardColumnTourSelectors[column];
+    const selectors = onlineBoardColumnTourSelectors[column];
 
-    if (!selector) return;
+    if (!selectors) return;
 
-    // Селектор колонки добавляется в пользовательском порядке таблицы.
-    tableSelectors.push(selector);
+    // Групповой заголовок и сама колонка добавляются в экранном порядке.
+    tableSelectors.push(...[selectors].flat());
   });
 
   return tableSelectors;
@@ -785,10 +779,6 @@ watch(
 const tooltipForCalendar = computed(() => {
   return 'Требуемое время готовности';
 });
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
-
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
@@ -1322,11 +1312,6 @@ onUnmounted(() => {
   border-radius: 5px;
   overflow: auto;
   height: calc(100vh - 340px);
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .switch {

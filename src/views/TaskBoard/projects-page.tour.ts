@@ -1,0 +1,117 @@
+import type { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Проекты
+ * @type Страница
+ */
+export const projectsPageTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Main"]' },
+    content: {
+      title: 'Проекты',
+      description: 'Основные элементы страницы «Проекты».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Button-Deistvie1-1"]' },
+    content: {
+      title: 'Действие 1',
+      description: 'Выполняет действие «Действие 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Button-Deistvie2-2"]' },
+    content: {
+      title: 'Действие 2',
+      description: 'Выполняет действие «Действие 2».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Button-Deistvie3-3"]' },
+    content: {
+      title: 'Действие 3',
+      description: 'Выполняет действие «Действие 3».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Button-Deistvie4-4"]' },
+    content: {
+      title: 'Действие 4',
+      description: 'Выполняет действие «Действие 4».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ProjectMembersBadge-Button-Uchastnikov-1"]'
+    },
+    content: {
+      title: 'участников',
+      description: 'Выполняет действие «участников».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Field-Pole1-1"]' },
+    content: {
+      title: 'Поле 1',
+      description: 'Поле «Поле 1».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Field-Pole2-2"]' },
+    content: {
+      title: 'Поле 2',
+      description: 'Поле «Поле 2».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Filter-Uchastniki-1"]' },
+    content: {
+      title: 'Участники:',
+      description: 'Фильтрация данных по значению «Участники:».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Button-Element-1"]' },
+    content: {
+      title: '✕',
+      description: 'Выполняет действие «✕».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Button-DobavitTeg-2"]' },
+    content: {
+      title: '+ Добавить тег',
+      description: 'Выполняет действие «+ Добавить тег».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"]'
+    },
+    content: {
+      title: 'Введите описание проекта',
+      description: 'Поле «Введите описание проекта».'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Button-Otmenit-3"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие без сохранения изменений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Button-Sohranit-4"]' },
+    content: {
+      title: 'Сохранить',
+      description: 'Сохранение внесённых изменений.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalProject-Button-VArhiv-5"]' },
+    content: {
+      title: 'В Архив',
+      description: 'Выполняет действие «В Архив».'
+    }
+  }
+];

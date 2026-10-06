@@ -14,6 +14,7 @@
       >
         <YTableTh
           class="resources-table__th"
+          data-tour-id="RecourcesTable-Column-Stolbec1-1"
           :data-testid="`${props.dataTestid}-HeadRow-Title`"
         >
           {{ headerTitle }}
@@ -25,6 +26,7 @@
       <YSearch
         v-model="state.searchString"
         class="resources-table__search"
+        data-tour-id="RecourcesTable-Filter-Filtr1-1"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         :placeholder="searchPlaceholder"

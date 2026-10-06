@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="notifications-settings-page">
+  <BasePage
+    class="notifications-settings-page"
+    data-tour-id="NotificationsSettingsPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $tt('notifications.title') }}
     </template>
@@ -9,6 +13,7 @@
         <div class="notifications-settings-page__header">
           <YButton
             class="notifications-settings-page__button"
+            data-tour-id="NotificationsSettingsPage-Button-NotificationsUpdate-1"
             size="small"
             :disabled="!canChangeNotificationsSettings || !currentUserId"
             @click="saveSettings"
@@ -42,6 +47,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { notificationsSettingsPageTour } from './notifications-settings-page.tour';
 import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -80,6 +87,10 @@ const saveSettings = async (): Promise<void> => {
     showMessage('', $tt('notifications.error'), 'e');
   }
 };
+const { startThisTour } = useTour(
+  'notifications-settings-page-tour',
+  notificationsSettingsPageTour
+);
 </script>
 
 <style scoped>

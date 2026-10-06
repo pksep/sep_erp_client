@@ -1,9 +1,11 @@
 <template>
   <YModal
     class="modal-buyers"
+    data-tour-id="ModalListBuyer-Main"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-buyers-content"
@@ -12,6 +14,7 @@
       <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
       <FilterType
         is="companyType"
+        data-tour-id="ModalListBuyer-Filter-PoTipu-1"
         label="По типу:"
         placeholder="Тип:"
         show-clear-button
@@ -22,6 +25,7 @@
 
       <FilterByFeatures
         class="base_company__content__filter_component"
+        data-tour-id="ModalListBuyer-Filter-PoOsobennostyam-2"
         label="По особенностям:"
         disable-sort-by-own
         is-visible-inbound-supplier
@@ -50,6 +54,7 @@
           :data-testid="`${props.dataTestid}-ButtonsReturn`"
         >
           <YButton
+            data-tour-id="ModalListBuyer-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
             @click="closeModal"
@@ -57,6 +62,7 @@
             Отменить
           </YButton>
           <YButton
+            data-tour-id="ModalListBuyer-Button-Dobavit-2"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
             :disabled="!state.selectedBuyer"
             @click="selectBuyer"
@@ -69,6 +75,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListBuyerTour } from './modal-list-buyer.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -171,6 +179,8 @@ onMounted(async () => {
   state.selectedBuyer = props.defaultBuyer;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour('modal-list-buyer-tour', modalListBuyerTour);
 </script>
 
 <style scoped>

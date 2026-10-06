@@ -19,6 +19,7 @@
             >
               <YTableTh
                 v-if="item.show === props.isShowInKit || item.show === 'both'"
+                data-tour-id="OstatkiPCBDTable-Column-Stolbec1-1"
                 :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
                 :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
               >
@@ -32,6 +33,7 @@
           <YSearch
             v-model="state.searchString"
             data-testid="OstatkiPCBDTable-SearchInput"
+            data-tour-id="OstatkiPCBDTable-Filter-Filtr1-1"
             show-history
             :placeholder="props.keySearchText"
             @choosed="search"

@@ -2,9 +2,11 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    data-tour-id="ModalInstrumentInformation-Main"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadInstrument"
+    @unmount-support="startThisTour"
   >
     <section
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
@@ -69,6 +71,7 @@
       <div class="short-information__btns">
         <YButton
           v-if="state.getOneNameInstrument"
+          data-tour-id="ModalInstrumentInformation-Button-PolnayaInformaciya-1"
           type="outline"
           @click="handleClickFullInformation"
         >
@@ -101,6 +104,7 @@
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
           class="short-information__textarea"
+          data-tour-id="ModalInstrumentInformation-Field-Otsutstvuet-1"
           maxlength="250"
           placeholder="Отсутствует"
           title="Описание"
@@ -111,6 +115,7 @@
 
       <YButton
         class="w-full center_block"
+        data-tour-id="ModalInstrumentInformation-Button-IstoriyaIzmenenii-2"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -130,6 +135,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalInstrumentInformationTour } from './modal-instrument-information.tour';
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
@@ -233,6 +240,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-instrument-information-tour',
+  modalInstrumentInformationTour
 );
 </script>
 <style scoped>

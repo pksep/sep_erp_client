@@ -136,6 +136,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingColumns"]'
+    },
+    content: {
+      title: 'Принадлежность',
+      description:
+        'Группа колонок показывает родительскую позицию, к которой относится строка.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingDesignationColumn"]'
     },
     content: {
@@ -252,6 +263,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {
@@ -310,7 +332,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Заказано на складе',
       description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
     }
   },
   {

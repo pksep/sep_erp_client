@@ -2,8 +2,10 @@
   <ModalRight
     v-bind="props"
     class="modal-start-production"
+    data-tour-id="ModalStartProduction-Main"
     width="870px"
     @unmount-close="unmountCloseModal"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ $t('startProduction.title') }}</template>
 
@@ -57,6 +59,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_designation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersDesignation-1"
                 >
                   {{ $t('startProduction.table.headers.designation') }}
                 </YTableTh>
@@ -64,6 +67,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_name"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Name"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersName-2"
                 >
                   {{ $t('startProduction.table.headers.name') }}
                 </YTableTh>
@@ -71,6 +75,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_date"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Date"
+                  data-tour-id="ModalStartProduction-Column-DataTrebuemoiGotovnostiSklada-3"
                 >
                   Дата требуемой готовности склада
                 </YTableTh>
@@ -78,6 +83,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_count"
                   data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersQuantitybycustomerorders-4"
                 >
                   <YTooltip
                     class="modal-start-production__tooltip"
@@ -100,6 +106,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_recomendation"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Recommendation"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersRecommendationforordering-5"
                 >
                   {{
                     $t(
@@ -111,6 +118,7 @@
                 <YTableTh
                   class="modal-start-production__th modal-start-production__th_quantity"
                   data-testid="ModalStartProduction-ComplectationTableHeader-MyQuantity"
+                  data-tour-id="ModalStartProduction-Column-StartproductionTableHeadersMyquantity-6"
                 >
                   {{ $t('startProduction.table.headers.myQuantity') }}
                 </YTableTh>
@@ -207,6 +215,7 @@
             v-model="state.description"
             class="modal-start-production__textarea minor"
             data-testid="ModalStartProduction-NoteTextarea"
+            data-tour-id="ModalStartProduction-Field-Pole1-1"
             :placeholder="$t('startProduction.textarea.placeholder')"
           />
         </div>
@@ -227,6 +236,7 @@
         <YButton
           class="modal-start-production__button"
           data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsCancel-1"
           type="outline"
           autofocus
           @click="unmountCloseModal"
@@ -238,7 +248,8 @@
           v-permission-disabled="props.actionPermission"
           class="modal-start-production__button"
           data-testid="ModalStartProduction-ComplectationTable-InProduction"
-          :disabled="state.loader"
+          data-tour-id="ModalStartProduction-Button-StartproductionButtonsIntoproduction-2"
+          :disabled="state.loader || !state.ready || !state.komplect.length"
           @click="start"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
@@ -248,6 +259,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalStartProductionTour } from './modal-start-production.tour';
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц => Запустить в производство
@@ -260,63 +273,297 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalStartProductionEmit,
   IModalStartProductionProps,
+  IStartProductionCurrentRow,
+  IStartProductionModalRow,
   TModalStartProductionSave
 } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
-import { dateToTimestampFormat } from '@pksep/zod-shared';
+import {
+  dateToTimestampFormat,
+  IzdType,
+  ModelCbed,
+  ModelDetalDeficit,
+  ModelProductDeficit,
+  ModelStockOrder,
+  moreMinusNum,
+  statusWorkingsDeficit
+} from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import useProduct from '@/api/product';
+import useCbed from '@/api/cbed';
+import useDetal from '@/api/detal';
 
 const stockOrderStore = useStockOrderStore();
+const { fetchDeficit: fetchProductDeficit } = useProduct();
+const { fetchPaginateDeficit: fetchCbedDeficit } = useCbed();
+const { fetchDetalDeficit } = useDetal();
 const emit = defineEmits<IModalStartProductionEmit>();
 
 const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 
-const state = reactive({
+const state = reactive<{
+  date_order: string;
+  number_order: string;
+  description: string;
+  komplect: IStartProductionModalRow[];
+  loader: boolean;
+  ready: boolean;
+  description_loader: string;
+  search: string;
+}>({
   date_order: getLocalDate(new Date()),
   number_order: '',
   description: '',
 
   komplect: [],
   loader: false,
+  ready: false,
   description_loader: '',
   search: ''
 });
 
+const signatures = new Map<number, string>();
+let openRequestId = 0;
+
+/** Нормализует актуальную строку дефицита для общей модалки. */
+const normalizeDeficit = (
+  entity: ModelProductDeficit | ModelCbed | ModelDetalDeficit,
+  type: IzdType
+): IStartProductionCurrentRow => {
+  // Для сборок таблица рассчитывает «Свое кол-во» из потребности и заказанного.
+  const myQuantity =
+    type === IzdType.cbed
+      ? moreMinusNum(
+          Number('deficit_by_sclad' in entity ? entity.deficit_by_sclad : 0) -
+            Number(entity.quantity) -
+            Number(entity.production_ordered)
+        )
+      : 'myQuantity' in entity
+        ? Number(entity.myQuantity)
+        : 0;
+  const shipmentsCount = Number(entity.shipments_kolvo) || 0;
+  const minRemaining = Number(entity.min_remaining) || 0;
+  const designation =
+    'designation' in entity ? String(entity.designation || '') : '';
+  const description = entity.description || null;
+  const discontinues = Boolean(entity.discontinued);
+
+  // Снимок включает поля, влияющие на количество, и данные видимой строки.
+  const signature = JSON.stringify({
+    updatedAt: 'updatedAt' in entity ? entity.updatedAt : null,
+    name: entity.name,
+    designation,
+    description,
+    attention: entity.attention,
+    discontinues,
+    deficit: entity.deficit,
+    quantity: entity.quantity,
+    productionOrdered: entity.production_ordered,
+    demand: 'deficit_by_sclad' in entity ? entity.deficit_by_sclad : null,
+    warehouseReadinessDate:
+      'warehouseReadinessDate' in entity ? entity.warehouseReadinessDate : null,
+    myQuantity,
+    shipmentsCount,
+    minRemaining
+  });
+
+  return {
+    id: Number(entity.id),
+    name: entity.name,
+    designation,
+    description,
+    attention: Boolean(entity.attention),
+    discontinues,
+    myQuantity,
+    shipmentsCount,
+    shipments_kolvo: shipmentsCount,
+    minRemaining,
+    signature
+  };
+};
+
+/** Загружает выбранные позиции из уже существующих маршрутов дефицита. */
+const fetchCurrentDeficits = async (
+  type: IzdType,
+  ids: number[]
+): Promise<Map<number, IStartProductionCurrentRow>> => {
+  const current = new Map<number, IStartProductionCurrentRow>();
+  const batches: number[][] = [];
+
+  // Размер группы не превышает лимит страницы самого узкого маршрута.
+  for (let index = 0; index < ids.length; index += 40) {
+    batches.push(ids.slice(index, index + 40));
+  }
+
+  const responses = await Promise.all(
+    batches.map(async batch => {
+      if (type === IzdType.product) {
+        const response = await fetchProductDeficit({
+          productIds: batch,
+          statusWorking: statusWorkingsDeficit.all,
+          searchString: '',
+          page: 0,
+          sort: [],
+          isDiscontinued: false
+        });
+
+        if (!response) throw new Error('Product deficit is unavailable');
+
+        return response.rows.map(row => normalizeDeficit(row, type));
+      }
+
+      if (type === IzdType.cbed) {
+        const response = await fetchCbedDeficit({
+          cbedIds: batch,
+          statusWorking: statusWorkingsDeficit.all,
+          searchString: '',
+          page: 0,
+          sort: [],
+          isDiscontinued: false
+        });
+
+        if (!response) throw new Error('Cbed deficit is unavailable');
+
+        return response.rows.map(row => normalizeDeficit(row, type));
+      }
+
+      if (type !== IzdType.detal) {
+        throw new Error('Unsupported production type');
+      }
+
+      const response = await fetchDetalDeficit({
+        detalIds: batch,
+        statusWorking: statusWorkingsDeficit.all,
+        searchString: '',
+        page: 0,
+        sort: [],
+        isDiscontinued: false
+      });
+
+      if (!response) throw new Error('Detal deficit is unavailable');
+
+      return response.rows.map(row => normalizeDeficit(row, type));
+    })
+  );
+
+  responses.flat().forEach(row => current.set(row.id, row));
+
+  return current;
+};
+
+/** Применяет свежие значения, сохраняя выбранные даты при повторной проверке. */
+const applyCurrentDeficits = (
+  rows: IStartProductionModalRow[],
+  current: Map<number, IStartProductionCurrentRow>,
+  preserveUnchangedQuantity = false
+): number[] => {
+  const missingIds: number[] = [];
+
+  state.komplect = rows.flatMap(row => {
+    const fresh = current.get(row.id);
+
+    if (!fresh) {
+      missingIds.push(row.id);
+      return [];
+    }
+
+    const { signature, ...values } = fresh;
+    const quantity =
+      preserveUnchangedQuantity && signatures.get(row.id) === signature
+        ? row.myQuantity
+        : values.myQuantity;
+
+    signatures.set(row.id, signature);
+
+    return [{ ...row, ...values, myQuantity: quantity }];
+  });
+
+  missingIds.forEach(id => signatures.delete(id));
+
+  return missingIds;
+};
+
+/** Сообщает, какие выбранные позиции больше не входят в дефицит. */
+const notifyMissing = (ids: number[]): void => {
+  if (!ids.length) return;
+
+  showMessage(
+    '',
+    `Позиции ${ids.join(', ')} больше не входят в дефицит и убраны из запуска.`,
+    'w'
+  );
+};
+
+/** Закрывает модалку через существующее событие родительской страницы. */
 const unmountCloseModal = (): void => {
+  ++openRequestId;
+  state.ready = false;
   emit('unmount-close');
 };
 
 watch(
   () => props.open,
-  async () => {
+  async (isOpen): Promise<void> => {
+    const requestId = ++openRequestId;
+
+    if (!isOpen) {
+      state.ready = false;
+      return;
+    }
+
     if (!props.parametrs) return unmountCloseModal();
 
-    state.komplect = props.parametrs.izd.map(parametr => ({
-      /**
-       * @todo Упразднить my_kolvo как будет переработана последняя сущность использующая my_kolvo
-       * my_kolvo -> myQuantity
-       * @date 15.05.2025
-       */
+    state.ready = false;
+    state.loader = true;
+    state.komplect = [];
+    signatures.clear();
+
+    const selected = props.parametrs.izd.map(parametr => ({
       ...parametr,
-      myQuantity: parametr.myQuantity || parametr.my_kolvo || 0,
-      recommendedBalance: parametr.myQuantity || parametr.quantity || 0,
-      shipmentsCount: parametr.shipments_kolvo || parametr.shipmentsCount || 0,
-      minRemaining: parametr.min_remaining || parametr.minRemaining || 0,
       requiredDate: null
     }));
 
-    const count =
-      (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
+    try {
+      const current = await fetchCurrentDeficits(
+        props.parametrs.type,
+        selected.map(row => row.id)
+      );
 
-    state.number_order =
-      state.date_order.slice(state.date_order.length - 2) + '-' + (+count + 1);
-  }
+      if (requestId !== openRequestId) return;
+
+      notifyMissing(applyCurrentDeficits(selected, current));
+      state.ready = true;
+
+      const count =
+        (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
+
+      if (requestId === openRequestId) {
+        state.number_order =
+          state.date_order.slice(state.date_order.length - 2) +
+          '-' +
+          (+count + 1);
+      }
+    } catch {
+      if (requestId === openRequestId) {
+        state.ready = false;
+        showMessage(
+          '',
+          'Не удалось обновить дефицит. Откройте окно снова.',
+          'e'
+        );
+      }
+    } finally {
+      if (requestId === openRequestId) state.loader = false;
+    }
+  },
+  { immediate: true }
 );
 
-const changeKolvo = (idx, value): void => {
+/** Сохраняет значение поля количества для совместимости с формой. */
+const changeKolvo = (idx: number, value: string): void => {
   if (Number(value) > 0)
     return showMessage(
       '',
@@ -327,6 +574,7 @@ const changeKolvo = (idx, value): void => {
   state.komplect[idx].my_kolvo = value;
 };
 
+/** Сохраняет выбранную дату для конкретной позиции. */
 const handleChangePositionDate = (
   value: Date | null,
   izd: {
@@ -336,58 +584,96 @@ const handleChangePositionDate = (
   izd.requiredDate = value;
 };
 
+/** Сверяет выбранные позиции с сервером перед созданием заказа склада. */
 const start = async (): Promise<void> => {
+  if (!state.ready || state.loader) return;
+
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
-  const workersData = {
-    date_order: dateToTimestampFormat(state.date_order),
-    number_order: state.number_order,
-    description: state.description,
-    type: props.parametrs.type
-  };
-  const data = {};
-  const working = [];
-
-  for (const komplect of state.komplect) {
-    // если количество не выбрано, то пропускаем
-    if (komplect.myQuantity < 1) continue;
-
-    data['my_kolvo'] = Number(komplect.myQuantity);
-    data['shipments_kolvo'] = komplect.shipments_kolvo;
-    data['warehouseReadinessDate'] = komplect.requiredDate;
-
-    working.push({
-      ...data,
-      object_id: komplect.id
-    });
-  }
-
-  if (!working.length)
-    return showMessage('', 'Комплектация не определена', 'w');
-
   state.loader = true;
+  const requestId = openRequestId;
+
   try {
+    const current = await fetchCurrentDeficits(
+      props.parametrs.type,
+      state.komplect.map(row => row.id)
+    );
+    const changedRows = state.komplect.filter(
+      row => current.get(row.id)?.signature !== signatures.get(row.id)
+    );
+
+    if (requestId !== openRequestId) return;
+
+    if (changedRows.length) {
+      notifyMissing(applyCurrentDeficits(state.komplect, current, true));
+      const conflictMessage =
+        `Позиции ${changedRows.map(row => row.designation || row.name).join(', ')} изменились после открытия окна. ` +
+        'Проверьте обновленный список и снова нажмите «В производство».';
+      showMessage('', conflictMessage, 'w');
+      return;
+    }
+
+    const workersData = {
+      date_order: dateToTimestampFormat(state.date_order),
+      number_order: state.number_order,
+      description: state.description,
+      type: props.parametrs.type
+    };
+    const data = {};
+    const working = [];
+
+    for (const komplect of state.komplect) {
+      // Если количество не выбрано, позицию не отправляем.
+      if (komplect.myQuantity < 1) continue;
+
+      data['my_kolvo'] = Number(komplect.myQuantity);
+      data['shipments_kolvo'] = komplect.shipments_kolvo;
+      data['warehouseReadinessDate'] = komplect.requiredDate;
+
+      working.push({
+        ...data,
+        object_id: komplect.id
+      });
+    }
+
+    if (!working.length) {
+      showMessage('', 'Комплектация не определена', 'w');
+      return;
+    }
+
+    const submittedRows = [...state.komplect];
     const res = await stockOrderStore.fetchCreateDeficitStockOrder({
       workersComplect: working,
       workersData
     });
-    endResult(res);
+    endResult(res, submittedRows, requestId);
   } catch {
-    // Сообщение о 403 и других HTTP-ошибках показывает общий API-перехватчик.
+    showMessage('', 'Не удалось проверить или запустить позиции.', 'e');
   } finally {
-    state.loader = false;
+    if (requestId === openRequestId) state.loader = false;
   }
 };
 
-const endResult = async (res): Promise<void> => {
+/** Передаёт результат родительской таблице после успешного создания заказа. */
+const endResult = (
+  res: ModelStockOrder | null,
+  submittedRows: IStartProductionModalRow[],
+  requestId: number
+): void => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ отправлен в производство`, 's');
 
-  const results: TModalStartProductionSave<any>[] = state.komplect;
+  const results: TModalStartProductionSave<any>[] = submittedRows;
   emit('unmount-save', results);
-  unmountCloseModal();
+
+  if (requestId === openRequestId) unmountCloseModal();
 };
+
+const { startThisTour } = useTour(
+  'modal-start-production-tour',
+  modalStartProductionTour
+);
 </script>
 
 <style scoped>

@@ -2,9 +2,11 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    data-tour-id="ModalInformation-Main"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadInventary"
+    @unmount-support="startThisTour"
   >
     <section
       v-if="state.inventary && state.inventary.name"
@@ -68,6 +70,7 @@
       <div class="short-information__btns">
         <YButton
           v-if="state.inventary"
+          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
           type="outline"
           @click="
             $router.push({
@@ -102,6 +105,7 @@
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
           class="short-information__textarea"
+          data-tour-id="ModalInformation-Field-Otsutstvuet-1"
           maxlength="250"
           placeholder="Отсутствует"
           title="Описание"
@@ -111,6 +115,7 @@
       </div>
       <YButton
         class="w-full center_block"
+        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -130,6 +135,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalInformationTour } from './modal-information.tour';
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
@@ -216,6 +223,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-information-tour',
+  modalInformationTour
 );
 </script>
 <style scoped>

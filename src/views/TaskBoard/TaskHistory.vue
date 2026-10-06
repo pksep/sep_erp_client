@@ -18,7 +18,13 @@
       :data-testid="`${props.dataTestid}-Error`"
     >
       <span>{{ state.error }}</span>
-      <YButton type="outline" @click="loadHistory(true)"> Повторить </YButton>
+      <YButton
+        data-tour-id="TaskHistory-Button-Povtorit-1"
+        type="outline"
+        @click="loadHistory(true)"
+      >
+        Повторить
+      </YButton>
     </div>
 
     <div
@@ -85,6 +91,7 @@
 
       <div v-if="state.nextCursor" class="task-history__pagination">
         <YButton
+          data-tour-id="TaskHistory-Button-Zagruzka-2"
           type="outline"
           :aria-busy="state.isLoadingMore"
           :disabled="state.isLoadingMore"
@@ -566,10 +573,25 @@ const buildChangeLine = (
         id,
         parts: change.after
           ? [
-              textPart('Дата выполнения установлена на '),
+              textPart('Дата исполнения установлена на '),
               strongPart(formatDueDate(change.after))
             ]
-          : [textPart('Дата выполнения сброшена')]
+          : [textPart('Дата исполнения сброшена')]
+      };
+    case 'startDate':
+      return {
+        id,
+        parts: change.after
+          ? [
+              textPart('Дата начала работ установлена на '),
+              strongPart(formatDueDate(change.after))
+            ]
+          : [textPart('Дата начала работ сброшена')]
+      };
+    case 'customAttributeValues':
+      return {
+        id,
+        parts: [textPart('Изменил пользовательские атрибуты задачи')]
       };
     case 'projectId':
       return {
@@ -666,7 +688,9 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           'approvalStatus',
           'assigneeIds',
           'tagIds',
-          'dueDate'
+          'dueDate',
+          'startDate',
+          'customAttributeValues'
         ].includes(change.field)
       )
       .forEach((change, index) => {

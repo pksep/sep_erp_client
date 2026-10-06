@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="stateSelect.selected"
+    data-tour-id="ModalBaseDetal-Main"
     title="База деталей"
     :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
@@ -11,6 +12,7 @@
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
+    @unmount-support="startThisTour"
   >
     <TableProduct
       :status="stateSelect.status.product"
@@ -48,6 +50,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseDetalTour } from './modal-base-detal.tour';
 /**
  * [TemplateDiscovery]:
  * /product/edit/false/17 Обновление Изделия
@@ -118,6 +122,8 @@ const closeMainModal = (): void => {
 
   emits('unmount');
 };
+
+const { startThisTour } = useTour('modal-base-detal-tour', modalBaseDetalTour);
 </script>
 
 <style scoped>

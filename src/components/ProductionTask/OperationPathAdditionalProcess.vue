@@ -77,6 +77,7 @@ const localState = reactive({
   isLoaded: false,
   isNoProductionTask: false,
   activeProductionTaskId: null as number | null,
+  activeOperationPositionId: null as number | null,
   requestVersion: 0
 });
 
@@ -91,6 +92,7 @@ const reset = (): void => {
   localState.isLoaded = false;
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
+  localState.activeOperationPositionId = null;
   resetOperationByPtTable();
   emit('unmount-active-operation-position', null, null);
 };
@@ -122,6 +124,7 @@ const loadProcess = async (force = false): Promise<void> => {
   localState.isLoading = true;
   localState.isNoProductionTask = false;
   localState.activeProductionTaskId = null;
+  localState.activeOperationPositionId = null;
   processState.isFetchError = false;
 
   try {
@@ -172,10 +175,13 @@ const loadProcess = async (force = false): Promise<void> => {
         operation => operation.id === props.operationId
       ) || activeProductionTask?.operations[0];
 
+    localState.activeOperationPositionId =
+      activeOperation?.operationPosId || null;
+
     // Шапка изменяет только позицию операции подсвеченного ПЗ.
     emit(
       'unmount-active-operation-position',
-      activeOperation?.operationPosId || null,
+      localState.activeOperationPositionId,
       localState.activeProductionTaskId
     );
 

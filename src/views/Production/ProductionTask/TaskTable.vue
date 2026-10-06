@@ -22,9 +22,16 @@
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskTable-Tr">
-        <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Checkbox" />
+        <YTableTh
+          v-if="props.inModal"
+          data-testid="TaskTable-Th-Checkbox"
+          data-tour-id="TaskTable-Column-Stolbec1-1"
+        />
 
-        <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Number"
+        <YTableTh
+          v-if="props.inModal"
+          data-testid="TaskTable-Th-Number"
+          data-tour-id="TaskTable-Column-Element-2"
           >№</YTableTh
         >
 

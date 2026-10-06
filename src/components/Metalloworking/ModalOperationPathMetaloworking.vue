@@ -727,10 +727,6 @@ table th {
   gap: 20px;
 }
 
-.modal-operation-path-metalloworking__main > * {
-  width: 100%;
-}
-
 .medium {
   height: 50px;
 }

@@ -14,6 +14,7 @@ import {
 } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
+import type { PaginationApplyGuard } from '@/stores/interfaces/tables';
 
 let debouncedFetch = null;
 
@@ -42,10 +43,14 @@ export const useDetalStore = defineStore('detal', {
   actions: {
     async _getAllDetalPagination(
       data: DetalPaginationDtoType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: PaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelDetal> | null> {
       const res = await useDetalApi().fetchAllDetalPagination(data);
       if (!res) return null;
+
+      // Устаревший ответ не должен заменять результат более нового поиска.
+      if (shouldApply && !shouldApply()) return res;
 
       if (deleteOlds || data.page === 0) {
         this.setDetalPagination(res);
@@ -60,13 +65,15 @@ export const useDetalStore = defineStore('detal', {
      * Загружает страницу деталей без debounce и возвращает результат запроса.
      * @param data Параметры пагинации и фильтрации деталей.
      * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     * @param shouldApply Проверка актуальности ответа перед записью в store.
      */
     async fetchAllDetalPagination(
       data: DetalPaginationDtoType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: PaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelDetal> | null> {
       // Используем существующую реализацию записи результата в стор без задержки debounce.
-      return await this._getAllDetalPagination(data, deleteOlds);
+      return await this._getAllDetalPagination(data, deleteOlds, shouldApply);
     },
 
     getAllDetalPagination(data: DetalPaginationDtoType, deleteOlds = false) {

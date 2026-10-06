@@ -11,6 +11,7 @@
       >
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_checkbox"
+          data-tour-id="ComingProviderTable-Column-Stolbec1-1"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
           <div
@@ -30,6 +31,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_name"
+          data-tour-id="ComingProviderTable-Column-Naimenovanie-2"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
@@ -37,6 +39,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_image"
+          data-tour-id="ComingProviderTable-Column-Izobrazhenie-3"
           :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
           Изображение
@@ -44,6 +47,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_unit"
+          data-tour-id="ComingProviderTable-Column-Ei-4"
           :data-testid="`${dataTestid}-HeadRow-ThUnit`"
         >
           ЕИ
@@ -51,6 +55,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_count"
+          data-tour-id="ComingProviderTable-Column-KolVoVZakaze-5"
           :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
         >
           Кол-во в заказе
@@ -58,6 +63,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_count"
+          data-tour-id="ComingProviderTable-Column-KolVoDostupn-6"
           :data-testid="`${dataTestid}-HeadRow-ThCountAvailable`"
         >
           <YTooltip
@@ -72,6 +78,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_sum"
+          data-tour-id="ComingProviderTable-Column-SummaRub-7"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
@@ -79,6 +86,7 @@
 
         <YTableTh
           class="coming-provider-table__th coming-provider-table__th_note"
+          data-tour-id="ComingProviderTable-Column-Primechanie-8"
           :data-testid="`${dataTestid}-HeadRow-ThNote`"
         >
           Примечание
@@ -89,6 +97,7 @@
     <template #search>
       <YSearch
         class="coming-provider-table__search"
+        data-tour-id="ComingProviderTable-Filter-PoiskPoNaimenovaniyu-1"
         placeholder="Поиск по наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"

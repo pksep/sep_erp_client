@@ -2,10 +2,12 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    data-tour-id="ModalMaterialInformation-Main"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadMaterial"
+    @unmount-support="startThisTour"
   >
     <section class="short-information">
       <h3 class="short-information__headings">
@@ -106,7 +108,11 @@
         Медиа файлы
       </h4>
       <div v-if="state.getOneMaterial" class="short-information__btns">
-        <YButton type="outline" @click="handleClickFullInformation">
+        <YButton
+          data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"
+          type="outline"
+          @click="handleClickFullInformation"
+        >
           Полная информация
         </YButton>
       </div>
@@ -134,6 +140,7 @@
         <YTextarea
           v-model="state.getOneMaterial.description"
           class="short-information__textarea"
+          data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"
           maxlength="250"
           placeholder="Отсутствует"
           title="Описание"
@@ -147,6 +154,7 @@
 
       <YButton
         class="w-full center_block"
+        data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -166,6 +174,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalMaterialInformationTour } from './modal-material-information.tour';
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -304,6 +314,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-material-information-tour',
+  modalMaterialInformationTour
 );
 </script>
 

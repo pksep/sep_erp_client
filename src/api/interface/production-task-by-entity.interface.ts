@@ -14,5 +14,6 @@ export interface IProductionTaskByEntity extends ProductionTaskByEntityZodType {
   parentStockQuantity?: number;
   parentAssembledQuantity?: number;
   quantity: number;
+  countCreated: number;
   plan_ready_time: Date | string | null;
 }

@@ -3,6 +3,8 @@
     id="coming-to-sclad"
     class="coming-to-sclad"
     data-testid="ComingToSclad"
+    data-tour-id="ComingToSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $t('sclad.warehouse') }}
@@ -22,6 +24,7 @@
             <YCalendar
               class="coming-to-sclad__calendar"
               data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
+              data-tour-id="ComingToSclad-Filter-ArrivalDate"
               is-range
               :range
               @change="handleRange"
@@ -40,6 +43,7 @@
             <YSwitch
               class="coming-to-sclad__switch"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
+              data-tour-id="ComingToSclad-Switch-ReceiptType"
               theme="contrast"
               :default-value="selecteSwitchLabel"
               :disabled="isDiabledFilters"
@@ -68,6 +72,7 @@
             <YButton
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
               size="small"
               @click="handlePrint"
             >
@@ -89,6 +94,7 @@
             <TableExcelExportControl
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
+              data-tour-id="ComingToSclad-Button-ExcelExport"
               side-panel-target=".coming-to-sclad__table-wrapper"
               side-panel
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
@@ -101,6 +107,7 @@
               v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"
               size="small"
               @click="handleComing"
             >
@@ -121,6 +128,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { comingToScladTour } from './coming-to-sclad.tour';
 import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -273,6 +282,7 @@ onMounted(async () => {
   // Не заменяем массив данных, если запрос завершился ошибкой.
   if (rows) stateTable.waybills = rows;
 });
+const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 </script>
 
 <style scoped>

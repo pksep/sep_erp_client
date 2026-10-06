@@ -2,8 +2,16 @@
   <YTable class="table-yui-kit">
     <template #head>
       <YHeadTableRow>
-        <YTableTh class="table-yui-kit__th colored" width="35%">ИНН</YTableTh>
-        <YTableTh class="table-yui-kit__th colored" height="65%"
+        <YTableTh
+          class="table-yui-kit__th colored"
+          data-tour-id="GeneralTableProvider-Column-Inn-1"
+          width="35%"
+          >ИНН</YTableTh
+        >
+        <YTableTh
+          class="table-yui-kit__th colored"
+          data-tour-id="GeneralTableProvider-Column-Naimenovanie-2"
+          height="65%"
           >Наименование</YTableTh
         >
       </YHeadTableRow>

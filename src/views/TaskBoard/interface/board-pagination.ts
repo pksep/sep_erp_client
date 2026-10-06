@@ -1,3 +1,5 @@
+import type { TBoardArchiveMode } from './archive';
+
 /** Унифицированная страница элементов, возвращаемая Board API. */
 export interface IBoardListPage<T> {
   items: T[];
@@ -14,11 +16,17 @@ export type TBoardListResponse<T> = IBoardListPage<T> | T[];
 
 /** Полный набор фильтров, который сервер применяет до разбиения задач на страницы. */
 export interface ITaskBoardQueryFilters {
+  startDateFrom?: string;
+  startDateTo?: string;
+  dueDateFrom?: string;
+  dueDateTo?: string;
   search: string;
   assigneeIds: string[];
+  creatorIds: string[];
   priorities: string[];
   tagIds: string[];
   includeSubtasks: boolean;
+  archive?: TBoardArchiveMode;
 }
 
 /** Параметры порционной загрузки задач отдельной колонки. */
@@ -43,11 +51,13 @@ export interface IColumnTaskPageState {
   refreshRequestId?: number;
 }
 
-/** Результат поиска задачи по прямой ссылке вместе с её доской и иерархией. */
+/** Результат поиска задачи по прямой ссылке вместе с её расположением и иерархией. */
 export interface IBoardTaskLookup<T> {
   task: T;
   tasks: T[];
+  projectId: number;
   boardId: number;
+  boardArchived?: boolean;
 }
 
 /** Видимое пользователю состояние realtime-соединения доски. */

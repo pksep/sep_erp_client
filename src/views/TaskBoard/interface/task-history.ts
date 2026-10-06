@@ -1,7 +1,8 @@
 import type { BadgesTypeEnum } from '@pksep/yui';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 
-export type TTaskCommentsView = 'comments' | 'history';
+export type TTaskCommentsView = 'comments' | 'history' | 'time';
 
 export type TTaskHistoryAction = 'created' | 'updated' | 'moved' | 'deleted';
 
@@ -65,12 +66,14 @@ export interface ITaskHistoryTagOption {
 }
 
 export interface ITaskCommentsProps {
+  readOnly?: boolean;
   boardId?: number | null;
   dataTestid?: string;
   projectId?: number | null;
   tags?: ITaskHistoryTagOption[];
   taskId?: number | null;
   users?: IBoardUserOption[];
+  mentionParticipants?: IEditorMentionParticipant[];
 }
 
 export interface ITaskHistoryProps {

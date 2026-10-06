@@ -17,6 +17,7 @@ const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
   .VITE_TYPESENSE_TIMEOUT_SECONDS;
 const TYPESENSE_URL = import.meta.env.VITE_TYPESENSE_URL;
 const DEFAULT_AVATAR = '/img/avatar.svg';
+const DEFAULT_AVATAR_DARK = '/img/avatar-dark.svg';
 
 console.log('import.meta.env.PROD: ', import.meta.env.PROD);
 console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
@@ -33,7 +34,8 @@ export {
   TYPESENSE_API_KEY,
   TYPESENSE_TIMEOUT_SECONDS,
   TYPESENSE_URL,
-  DEFAULT_AVATAR
+  DEFAULT_AVATAR,
+  DEFAULT_AVATAR_DARK
 };
 
 export default PATH_TO_SERVER;

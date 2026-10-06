@@ -14,6 +14,7 @@
         :data-testid="`${props.dataTestid}-ButtonsCenter`"
       >
         <YButton
+          data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
@@ -23,6 +24,7 @@
         </YButton>
         <YButton
           v-permission-disabled="savePermission"
+          data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"
           size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
           @click="save"
@@ -42,6 +44,7 @@
           <YButton
             v-if="props.action === ActionsEnum.update"
             class="editor-buttons__button"
+            data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"
             size="medium"
             type="outline"
             :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
@@ -57,6 +60,7 @@
           v-if="props.action === ActionsEnum.update"
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
@@ -97,6 +101,7 @@
         <YButton
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
@@ -110,6 +115,7 @@
         <YButton
           v-permission-disabled="createPermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"

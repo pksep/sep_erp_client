@@ -77,6 +77,7 @@
                 : 'BaseProducts-Table-Search'
             "
             :placeholder="props.placeholder"
+            @click="handleSearchIconClick"
             @enter="handleSearch"
           />
         </template>
@@ -191,9 +192,24 @@ const paginationFetch = async () => {
   return res;
 };
 
-const handleSearch = async () => {
+/** Запускает загрузку первой страницы по текущей строке поиска. */
+const handleSearch = async (): Promise<void> => {
   clearFilters();
   await updateData();
+};
+
+/**
+ * Запускает поиск по клику на лупу, не реагируя на остальные элементы YSearch.
+ * @param event Событие клика внутри компонента поиска.
+ */
+const handleSearchIconClick = (event: MouseEvent): void => {
+  // YSearch не генерирует enter при клике на декоративную иконку поиска.
+  if (!(event.target instanceof Element)) return;
+
+  // Клики по полю, истории и кнопке очистки сохраняют прежнее поведение.
+  if (!event.target.closest('.search-icon')) return;
+
+  void handleSearch();
 };
 
 const callPagination = (event: Event): void => {

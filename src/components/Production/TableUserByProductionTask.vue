@@ -58,7 +58,7 @@
           colspan="4"
           :data-testid="`${dataTestid}-HeadRow-Employee`"
         >
-          Занятость сотрудника
+          Занятость исполнителя
         </YTableTh>
 
         <YTableTh
@@ -449,7 +449,7 @@ const init = (): void => {
           if (item.currentEmployee.length === 0) {
             showMessage(
               '',
-              'У данного пользователя отсутствуют производственные задания',
+              'У данного исполнителя отсутствуют производственные задания',
               'e'
             );
             return;
@@ -467,12 +467,12 @@ const init = (): void => {
       },
 
       {
-        value: 'ПЗ по пользователю',
+        value: 'ПЗ по исполнителю',
         function: () => {
           if (item.currentEmployee.length === 0) {
             showMessage(
               '',
-              'У данного пользователя отсутствуют производственные задания',
+              'У данного исполнителя отсутствуют производственные задания',
               'e'
             );
             return;

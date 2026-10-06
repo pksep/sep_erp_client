@@ -16,16 +16,12 @@
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="StockOrderType.metall"
         @unmount="handleFilters"
-        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
 
     <div class="online-tablo__excel-layout">
       <div class="online-tablo__row">
-        <div
-          class="content-block"
-          :class="{ 'content-block-small': state.openOrderFilter }"
-        >
+        <div class="content-block">
           <OperationTableProductionMO
             ref="excelTable"
             data-testid="OnlineBoard-operationTable"
@@ -309,7 +305,6 @@ const state = reactive<{
   loader: boolean;
   isErrorFetch: boolean;
   isPaginating: boolean;
-  openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
@@ -326,7 +321,6 @@ const state = reactive<{
   loader: true,
   isErrorFetch: false,
   isPaginating: false,
-  openOrderFilter: false,
   switchDefaulValue: StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
@@ -628,10 +622,6 @@ watch(isOpen, () => {
     handleCloseSelectColumns();
   }
 });
-
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
 
 /**
  * Загружает данные онлайн-доски МО по ПЗ сборки по текущим фильтрам.
@@ -1003,11 +993,6 @@ onUnmounted(() => {
   overflow: auto;
 
   /*height: calc(100vh - 340px);*/
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .action-buttons {

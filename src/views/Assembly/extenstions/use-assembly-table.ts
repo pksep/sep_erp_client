@@ -77,7 +77,7 @@ export const useAssembleTable = (): {
       designation: item?.cbed?.designation || '-',
       description: item?.cbed?.description,
       name: item?.cbed?.name,
-      ordered: item?.cbed?.production_ordered,
+      ordered: item?.orderedByProduction || 0,
       startTime: item.startTime,
       productionDelay: item.productionDelay,
       startTimeDelay: serverItem.startTimeDelay,

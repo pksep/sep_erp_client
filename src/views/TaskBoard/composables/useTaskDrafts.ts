@@ -1,3 +1,5 @@
+import type { TTaskAttributeValues } from '@/views/TaskBoard/interface/task-attribute';
+
 const TASK_DRAFTS_DB_NAME = 'task-board-drafts';
 const TASK_DRAFTS_STORE_NAME = 'drafts';
 
@@ -14,6 +16,8 @@ export interface ITaskDraftPayload {
   description: string;
   assigneeIds: string[];
   dueDate: Date | null;
+  startDate: Date | null;
+  customAttributeValues: TTaskAttributeValues;
   approvalStatus: string;
   priority: string;
   tags: string[];
@@ -21,9 +25,11 @@ export interface ITaskDraftPayload {
   updatedAt: string;
 }
 
-interface IStoredTaskDraft extends Omit<ITaskDraftPayload, 'dueDate'> {
+interface IStoredTaskDraft
+  extends Omit<ITaskDraftPayload, 'dueDate' | 'startDate'> {
   key: string;
   dueDate: string | null;
+  startDate: string | null;
 }
 
 function getDraftModalKind(context: ITaskDraftContext): 'task' | 'subtask' {
@@ -66,6 +72,8 @@ function mapStoredTaskDraft(stored: IStoredTaskDraft): ITaskDraftPayload {
     description: stored.description,
     assigneeIds: stored.assigneeIds || [],
     dueDate: stored.dueDate ? new Date(stored.dueDate) : null,
+    startDate: stored.startDate ? new Date(stored.startDate) : null,
+    customAttributeValues: stored.customAttributeValues || {},
     approvalStatus: stored.approvalStatus,
     priority: stored.priority,
     tags: stored.tags || [],
@@ -211,6 +219,8 @@ export async function loadTaskDraft(
       description: legacyDraft.description,
       assigneeIds: legacyDraft.assigneeIds || [],
       dueDate: legacyDraft.dueDate ? new Date(legacyDraft.dueDate) : null,
+      startDate: legacyDraft.startDate ? new Date(legacyDraft.startDate) : null,
+      customAttributeValues: legacyDraft.customAttributeValues || {},
       approvalStatus: legacyDraft.approvalStatus,
       priority: legacyDraft.priority,
       tags: legacyDraft.tags || [],
@@ -236,6 +246,7 @@ export async function saveTaskDraft(
       key,
       ...payload,
       dueDate: payload.dueDate ? payload.dueDate.toISOString() : null,
+      startDate: payload.startDate ? payload.startDate.toISOString() : null,
       updatedAt: new Date().toISOString()
     } satisfies IStoredTaskDraft);
 

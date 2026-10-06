@@ -7,6 +7,7 @@
       >
         <YTableTh
           class="kits-list-table__th kits-list-table__th_checkbox"
+          data-tour-id="KitsListTable-Column-Stolbec1-1"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
           <div
@@ -25,6 +26,7 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_queue"
+          data-tour-id="KitsListTable-Column-Element-2"
           :data-testid="`${dataTestid}-HeadRow-ThQueue`"
         >
           №
@@ -32,6 +34,7 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_number"
+          data-tour-id="KitsListTable-Column-Zakaza-3"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           № заказа
@@ -39,6 +42,7 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_complited"
+          data-tour-id="KitsListTable-Column-Sobrano-4"
           :data-testid="`${dataTestid}-HeadRow-ThComplited`"
         >
           Собрано
@@ -46,6 +50,7 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_employee"
+          data-tour-id="KitsListTable-Column-Sotrudnik-5"
           :data-testid="`${dataTestid}-HeadRow-ThEmployee`"
         >
           Сотрудник
@@ -53,6 +58,7 @@
 
         <YTableTh
           class="kits-list-table__th kits-list-table__th_count"
+          data-tour-id="KitsListTable-Column-KolVoNaOtgruzku-6"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во на отгрузку

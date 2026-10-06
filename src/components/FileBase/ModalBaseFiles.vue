@@ -1,9 +1,11 @@
 <template>
   <YModal
     class="modal-files"
+    data-tour-id="ModalBaseFiles-Main"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="handleClose"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-files-content"
@@ -37,6 +39,7 @@
             >
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Element-1"
                 width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Number`"
               >
@@ -45,6 +48,7 @@
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Tip-2"
                 width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Type`"
               >
@@ -53,6 +57,7 @@
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Vybrannoe-3"
                 width="380px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
@@ -61,6 +66,7 @@
 
               <YTableTh
                 class="table-yui-kit__th"
+                data-tour-id="ModalBaseFiles-Column-Stolbec4-4"
                 width="34px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               />
@@ -104,6 +110,7 @@
                 <div class="modal-base-files__wrapper">
                   <YButton
                     v-permission-disabled="detachPermission"
+                    data-tour-id="ModalBaseFiles-Button-Deistvie1-1"
                     size="small"
                     type="ghost"
                     :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
@@ -129,6 +136,7 @@
           :data-testid="`${props.dataTestid}-Footer-Buttons`"
         >
           <YButton
+            data-tour-id="ModalBaseFiles-Button-Otmenit-2"
             type="outline"
             :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
             @click="handleClose"
@@ -137,6 +145,7 @@
           >
           <YButton
             v-permission-disabled="attachPermission"
+            data-tour-id="ModalBaseFiles-Button-Dobavit-3"
             :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
@@ -158,6 +167,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseFilesTour } from './modal-base-files.tour';
 /**
  * [TemplateDiscovery]:
  * /detal/add Добавление детали
@@ -254,6 +265,8 @@ onMounted(async () => {
   if (props.fileArrModal) state.modalArrFiles = props.fileArrModal;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour('modal-base-files-tour', modalBaseFilesTour);
 </script>
 
 <style scoped>

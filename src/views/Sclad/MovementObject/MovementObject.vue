@@ -3,6 +3,8 @@
     id="movement-object"
     class="movement-object"
     data-testid="MovementObject"
+    data-tour-id="MovementObject-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $tt('views.movement.title') }}
@@ -13,6 +15,7 @@
         <div class="movement-object__filters">
           <ParentFilter
             data-testid="MovementObject-ParentFilter"
+            data-tour-id="MovementObject-Filter-Filtr1-1"
             multiple
             :initial-ids="initialParentIds"
             @unmount-select="unmountParentFilter"
@@ -43,6 +46,7 @@
                     class="movement-object-table__th movement-object-table__th-number"
                     data-excel-column="number"
                     data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                    data-tour-id="MovementObject-Column-Element-1"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('number')
@@ -54,6 +58,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_date"
                     data-excel-column="date"
+                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('date')
@@ -66,6 +71,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_name"
                     data-excel-column="name"
+                    data-tour-id="MovementObject-Column-Naimenovanie-3"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('name')
@@ -78,6 +84,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_responseble"
                     data-excel-column="user"
+                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('user')
@@ -90,6 +97,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_type"
                     data-excel-column="type"
+                    data-tour-id="MovementObject-Column-Tip-5"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('type')
@@ -102,6 +110,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_start-remaining"
                     data-excel-column="before"
+                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('before')
@@ -114,6 +123,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_income"
                     data-excel-column="movement"
+                    data-tour-id="MovementObject-Column-PrihodRashod-7"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('movement')
@@ -126,6 +136,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_end-remaining"
                     data-excel-column="remainder"
+                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('remainder')
@@ -138,6 +149,7 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_base"
                     data-excel-column="base"
+                    data-tour-id="MovementObject-Column-Osnovanie-9"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('base')
@@ -380,6 +392,7 @@
             <TableExcelExportControl
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
+              data-tour-id="MovementObject-Button-Pechat-1"
               side-panel-target=".movement-object__section"
               type="primary"
               side-panel
@@ -438,6 +451,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { movementObjectTour } from './movement-object.tour';
 import { showMessage } from '@/utils';
 import {
   ref,
@@ -798,6 +813,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearHistory();
 });
+const { startThisTour } = useTour('movement-object-tour', movementObjectTour);
 </script>
 
 <style scoped>

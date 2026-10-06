@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="CreateProductionTask-Container">
+  <BasePage
+    data-testid="CreateProductionTask-Container"
+    data-tour-id="CreateProductionTask-Main"
+    @unmount-support="startThisTour"
+  >
     <template #default>
       <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
@@ -64,6 +68,7 @@
             </div>
             <YButton
               class="create-production-task__button"
+              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
               size="small"
               :disabled="!canGenerateOperations"
               @click="
@@ -116,6 +121,7 @@
                   v-model="state.description"
                   class="create-production-task__content__textarea"
                   data-testid="CreateProductionTask-Textarea"
+                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
                   type="minor"
@@ -131,6 +137,7 @@
               }"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
+              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
               size="small"
               :disabled="!isOperationsWithUsers(operations)"
               @click="createProductionTask(operations)"
@@ -148,6 +155,7 @@
                 }"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-Otmenit-3"
                 type="outline"
                 @click="handlePreviousOperationStep"
               >
@@ -156,6 +164,7 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
                 :disabled="
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
@@ -177,6 +186,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { createProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
@@ -368,7 +379,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
       const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
 
       if (!sourceAssignment?.operationPositionId || !selectedUserId) {
-        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        showMessage('', 'Выберите исполнителя для всех операций', 'w');
         return null;
       }
 
@@ -412,15 +423,19 @@ const handleModalSubmit = async (): Promise<void> => {
 
   emits('unmount-decomposition', result);
 };
+
+const { startThisTour } = useTour(
+  'create-production-task-tour',
+  createProductionTaskTour
+);
 </script>
 
 <style scoped>
 .create-production-task {
-  --height: calc(100vh - 170px);
+  --height: calc(100vh - 105px);
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;

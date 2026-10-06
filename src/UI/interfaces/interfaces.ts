@@ -149,6 +149,8 @@ export interface IStorageState {
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Обычные кнопки medium/outline; прежние потребители сохраняют компактный вид. */
+  standardButtons?: boolean;
   autofocus?: {
     confirm?: boolean;
     cancel?: boolean;
@@ -215,6 +217,7 @@ export interface IDynamicComponentTableProps extends IDataTestidProp {
   items?: any[];
   type?: string;
   title: string;
+  tourIdPrefix?: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
@@ -314,6 +317,7 @@ export interface ISelectFromTableProps extends IDataTestidProp {
   parentId: number;
   rootParentId: number;
   defaultSelected?: any;
+  tourIdPrefix?: string;
 }
 
 export interface IFilterTypeProps {

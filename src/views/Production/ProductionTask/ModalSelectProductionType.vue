@@ -1,9 +1,11 @@
 <template>
   <BaseModal
     class="select-production-type-dialog"
+    data-tour-id="ModalSelectProductionType-Main"
     open
     :data-testid="props.dataTestid"
     @close="emits('close')"
+    @unmount-support="startThisTour"
   >
     <div class="select-production-type-dialog__content">
       <YCard
@@ -26,6 +28,8 @@
   </BaseModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalSelectProductionTypeTour } from './modal-select-production-type.tour';
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -41,6 +45,11 @@ interface IModalSelectProductProps {
 
 const emits = defineEmits(['click', 'close']);
 const props = defineProps<IModalSelectProductProps>();
+
+const { startThisTour } = useTour(
+  'modal-select-production-type-tour',
+  modalSelectProductionTypeTour
+);
 </script>
 
 <style scoped>
