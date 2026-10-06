@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { mock } from 'bun:test';
+import { createPinia, setActivePinia } from 'pinia';
+import type { IColumnUpdatePayload } from '../src/views/TaskBoard/interface/column-status';
+
+let requested: IColumnUpdatePayload = {};
+let acceptRequest = true;
+let throwRequest = false;
+
+mock.module('../src/api/board', () => ({
+  default: (): object => ({
+    updateColumn: async (
+      _id: number,
+      payload: IColumnUpdatePayload
+    ): Promise<{ ok: boolean }> => {
+      requested = payload;
+
+      if (throwRequest) throw new Error('Offline');
+
+      return { ok: acceptRequest };
+    }
+  }),
+  ensureBoardPayloadWithinLimit: (): void => {},
+  extractBoardApiError: (): string => 'Test error'
+}));
+
+const { useTaskBoardStore } = await import('../src/stores/task-board');
+setActivePinia(createPinia());
+const store = useTaskBoardStore();
+const snapshot = {
+  id: 7,
+  boardId: 3,
+  title: 'Legacy column',
+  color: '#123456',
+  order: 0
+};
+store.applyColumnCreated(snapshot);
+assert.equal(store.columns[0].status, null);
+store.applyColumnCreated({ ...snapshot, id: 8, status: 'queued' });
+assert.equal(store.columns[1].status, 'queued');
+
+assert.equal((await store.updateColumn(7, { status: 'in_progress' })).ok, true);
+assert.deepEqual(requested, { status: 'in_progress' });
+assert.equal(store.columns[0].status, 'in_progress');
+assert.equal(store.columns[0].title, snapshot.title);
+assert.equal(store.columns[0].color, snapshot.color);
+
+await store.updateColumn(7, { title: 'Renamed' });
+assert.equal('status' in requested, false);
+assert.equal(store.columns[0].status, 'in_progress');
+await store.updateColumn(7, { color: '#654321' });
+assert.equal('status' in requested, false);
+assert.equal(store.columns[0].status, 'in_progress');
+
+acceptRequest = false;
+assert.equal((await store.updateColumn(7, { status: 'completed' })).ok, false);
+assert.equal(store.columns[0].status, 'in_progress');
+throwRequest = true;
+assert.equal((await store.updateColumn(7, { status: null })).ok, false);
+assert.equal(store.columns[0].status, 'in_progress');
+throwRequest = false;
+acceptRequest = true;
+
+store.applyColumnUpdated({ ...snapshot, status: 'completed' });
+assert.equal(store.columns[0].status, 'completed');
+store.applyColumnUpdated(snapshot);
+assert.equal(store.columns[0].status, 'completed');
+store.applyColumnUpdated({ ...snapshot, status: null });
+assert.equal(store.columns[0].status, null);
+await store.updateColumn(7, { status: 'queued' });
+assert.equal((await store.updateColumn(7, { status: null })).ok, true);
+assert.deepEqual(requested, { status: null });
+assert.equal(store.columns[0].status, null);
+console.log('Column status store scenarios passed');

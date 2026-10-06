@@ -1,8 +1,10 @@
 import useTablesStore from '@/stores/tables';
 import serverApi from '@/utils/api/server-api';
-import { defineStore } from 'pinia';
+import { acceptHMRUpdate, defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import { useTaskBoardStore } from '@/stores/task-board';
 
 interface ILoginAuthData {
   tabel: string;
@@ -23,7 +25,8 @@ export const useAuthStore = defineStore('auth', {
     _auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    _sessionHistory: null
+    _sessionHistory: null,
+    _sessionRevision: 0
   }),
   getters: {
     getAuth: state => state._auth,
@@ -42,13 +45,10 @@ export const useAuthStore = defineStore('auth', {
       const auth = res;
 
       if (auth.id) {
-        this.updateAuth({ auth }, data.saveSession);
+        this.updateAuth({ auth }, data.saveSession, true);
 
         const permissionsStore = usePermissionsStore();
         const tableStore = useTablesStore();
-
-        permissionsStore.clearPermissions();
-        tableStore.clearConfigTables();
 
         await Promise.all([
           permissionsStore.loadPermissions(true),
@@ -58,18 +58,21 @@ export const useAuthStore = defineStore('auth', {
 
       return res;
     },
-    updateAuth({ auth }, saveSession = false): void {
+    /** Обновляет профиль, отделяя данные нового аккаунта от предыдущей сессии. */
+    updateAuth({ auth }, saveSession = false, newSession = false): void {
       if (!auth?.role) {
         this.unAuth();
         return;
       }
 
-      // При частичном обновлении профиля сохраняем текущий токен и прочие
-      // служебные поля, которые не приходят из обычного user payload.
+      const sameAccount = (auth.id ?? this._auth?.id) === this._auth?.id;
+      if (newSession || !sameAccount) this.clearAccountState();
+
+      // Частичное обновление сохраняет служебные поля только своего аккаунта.
       const normalizedAuth = {
-        ...this._auth,
+        ...(sameAccount ? this._auth : {}),
         ...auth,
-        token: auth.token || this._auth?.token || null
+        token: auth.token || (sameAccount ? this._auth?.token : null) || null
       };
 
       this._auth = normalizedAuth;
@@ -90,8 +93,10 @@ export const useAuthStore = defineStore('auth', {
      * Запрашивает у бэкенда актуальные данные авторизации.
      */
     async refreshAuth(): Promise<void> {
+      const sessionRevision = this._sessionRevision;
       try {
         const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
+        if (sessionRevision !== this._sessionRevision) return;
         if (!res?.id) {
           throw new Error('Ошибка обновления токена');
         }
@@ -110,13 +115,24 @@ export const useAuthStore = defineStore('auth', {
         this.unAuth();
       }
     },
+    /** Очищает авторизацию вместе с данными и незавершёнными ответами её сессии. */
     unAuth(): void {
       this._auth = null;
       localStorage.removeItem('auth');
+      this.clearAccountState();
+    },
+    /** Сбрасывает только загруженные права и данные доски, не удаляя записи сервера. */
+    clearAccountState(): void {
+      // Версия отличает даже возврат A → B → A от первой сессии A.
+      this._sessionRevision += 1;
       const tableStore = useTablesStore();
       tableStore.clearConfigTables();
       const permissionsStore = usePermissionsStore();
       permissionsStore.clearPermissions();
+      useTaskBoardProjectsStore().resetSessionState();
+      const taskBoardStore = useTaskBoardStore();
+      taskBoardStore.resetProjectState();
+      taskBoardStore.currentProjectId = null;
     },
     /** Завершает активную сессию при 401 и запускает один переход к авторизации. */
     handleUnauthorized(): void {
@@ -165,3 +181,7 @@ export const useAuthStore = defineStore('auth', {
     }
   }
 });
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useAuthStore, import.meta.hot));
+}

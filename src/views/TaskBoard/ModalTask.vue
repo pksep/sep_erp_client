@@ -65,7 +65,7 @@
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <YTooltip
-              v-if="canDetachSubtask"
+              v-if="canDetachSubtask && !isArchived"
               hint="Открепить"
               position="bottom-center"
               size="small"
@@ -106,7 +106,22 @@
                 />
               </YButton>
             </YTooltip>
-            <YTooltip hint="В архив" position="bottom-center" size="small">
+            <YButton
+              v-if="isArchived"
+              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              size="small"
+              type="outline"
+              :disabled="props.boardArchived || props.isSaving"
+              :data-testid="`${props.dataTestid}-RestoreBtn`"
+              @click.stop="emit('unmount-restore', props.task!.id)"
+              >Вернуть из архива</YButton
+            >
+            <YTooltip
+              v-else
+              hint="В архив"
+              position="bottom-center"
+              size="small"
+            >
               <YButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 class="task-modal__header-action"
@@ -136,7 +151,10 @@
           <!-- Левая колонка -->
           <div class="task-modal__left">
             <!-- === Секция 1: Заголовок + атрибуты === -->
-            <section class="task-modal__section task-modal__attributes">
+            <section
+              class="task-modal__section task-modal__attributes"
+              :inert="isArchived || undefined"
+            >
               <!-- Наименование задачи -->
               <input
                 ref="titleInputRef"
@@ -177,6 +195,44 @@
                     @select-board="handleLocationBoardChange"
                     @select-project="handleLocationProjectChange"
                   />
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="task-due-date"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Дата начала работ</span>
+                  </div>
+                  <div class="task-modal__due-date" @click="handleCalendarOpen">
+                    <YCalendar
+                      :data-testid="`${props.dataTestid}-StartDate`"
+                      :set-date="state.form.startDate"
+                      @change="val => (state.form.startDate = val)"
+                    />
+                  </div>
+                </div>
+
+                <div class="task-modal__attr-row">
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="task-due-date"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Дата исполнения</span>
+                  </div>
+                  <div class="task-modal__due-date" @click="handleCalendarOpen">
+                    <YCalendar
+                      :data-testid="`${props.dataTestid}-DueDate`"
+                      :set-date="state.form.dueDate"
+                      @change="val => (state.form.dueDate = val)"
+                    />
+                  </div>
                 </div>
 
                 <div v-if="canChangeParent" class="task-modal__attr-row">
@@ -288,23 +344,88 @@
                   />
                 </div>
 
-                <div class="task-modal__attr-row">
+                <div
+                  v-for="definition in props.taskAttributeDefinitions"
+                  :key="definition.id"
+                  class="task-modal__attr-row"
+                >
                   <div class="task-modal__attr-label">
+                    <span
+                      v-if="
+                        definition.type === 'text' ||
+                        definition.type === 'number'
+                      "
+                      aria-hidden="true"
+                      class="task-modal__attr-type-icon"
+                      :class="`task-modal__attr-type-icon--${definition.type}`"
+                    ></span>
                     <YIcon
+                      v-else
                       color="var(--text-secondary)"
-                      name="task-due-date"
+                      name="task-status"
                       :height="16"
                       :width="16"
                     />
-                    <span>Дата выполнения</span>
+                    <span>{{ definition.name }}</span>
                   </div>
-                  <div class="task-modal__due-date" @click="handleCalendarOpen">
+
+                  <YFilterTag
+                    v-if="definition.type === 'boolean'"
+                    class="task-modal__approval-tag"
+                    title="Не выбран"
+                    show-clear-button
+                    :icon-name="''"
+                    :multiply="false"
+                    :options="approvalOptions"
+                    :selected-values="
+                      getBooleanAttributeSelection(definition.id)
+                    "
+                    @change="
+                      values => setBooleanAttributeValue(definition.id, values)
+                    "
+                  />
+                  <BoardUserFilter
+                    v-else-if="definition.type === 'participants'"
+                    class="task-modal__compact-filter"
+                    default-option="Не выбран"
+                    :model-value="getParticipantAttributeValue(definition.id)"
+                    :options="usersOptions"
+                    @update:model-value="
+                      value => setCustomAttributeValue(definition.id, value)
+                    "
+                  />
+                  <div
+                    v-else-if="definition.type === 'date'"
+                    class="task-modal__due-date"
+                    @click="handleCalendarOpen"
+                  >
                     <YCalendar
-                      :data-testid="`${props.dataTestid}-DueDate`"
-                      :set-date="state.form.dueDate"
-                      @change="val => (state.form.dueDate = val)"
+                      :set-date="getDateAttributeValue(definition.id)"
+                      @change="
+                        value => setCustomAttributeValue(definition.id, value)
+                      "
                     />
                   </div>
+                  <YInput
+                    v-else-if="definition.type === 'text'"
+                    class="minor task-modal__custom-input"
+                    maxlength="5000"
+                    placeholder="Введите значение"
+                    hide-clear-button
+                    :model-value="getTextAttributeValue(definition.id)"
+                    @update:model-value="
+                      value => setCustomAttributeValue(definition.id, value)
+                    "
+                  />
+                  <YInputNumber
+                    v-else
+                    class="minor task-modal__custom-number"
+                    :min="Number.NEGATIVE_INFINITY"
+                    :model-value="getNumberAttributeValue(definition.id)"
+                    @update:model-value="
+                      value => setNumberAttributeValue(definition.id, value)
+                    "
+                  />
                 </div>
               </div>
             </section>
@@ -312,10 +433,13 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
+                :editable="!isArchived"
                 placeholder="Описание задачи"
                 media-slider
+                mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
                 :emit-model-sync="false"
+                :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
                 :upload-fn="uploadTaskContentFile"
                 @update:model-value="handleDescriptionUpdate"
@@ -338,7 +462,7 @@
                   >
                 </div>
                 <YButton
-                  v-if="canCreateSubtasks"
+                  v-if="canCreateSubtasks && !isArchived"
                   v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="task-modal__add-subtask-btn"
                   data-tour-id="ModalTask-Button-Otmenit-5"
@@ -392,7 +516,11 @@
                       </div>
 
                       <!-- Inline-контролы -->
-                      <div class="task-modal__subtask-controls" @click.stop>
+                      <div
+                        class="task-modal__subtask-controls"
+                        :inert="isArchived || sub.isArchived || undefined"
+                        @click.stop
+                      >
                         <!-- Приоритет -->
                         <div class="task-modal__subtask-ctrl">
                           <TaskPrioritySelect
@@ -477,6 +605,7 @@
             :to="activeCommentsTarget"
           >
             <TaskComments
+              :read-only="isArchived"
               :key="props.task?.id ?? 'draft'"
               :board-id="props.boardId"
               :data-testid="
@@ -484,6 +613,7 @@
                   ? `${props.dataTestid}-CommentsExpanded`
                   : `${props.dataTestid}-Comments`
               "
+              :mention-participants="mentionParticipants"
               :project-id="props.projectId"
               :tags="props.tagOptions"
               :task-id="props.task?.id"
@@ -509,7 +639,11 @@
           :aria-busy="props.isSaving || isTaskContentUploading"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="
-            props.isSaving || isTaskContentUploading || !state.form.title.trim()
+            props.isSaving ||
+            isTaskContentUploading ||
+            !state.form.title.trim() ||
+            !state.form.startDate ||
+            !state.form.dueDate
           "
           @click="handleSave"
         >
@@ -541,7 +675,12 @@ import type {
   ITaskFormPatch,
   TTaskSaveStatus
 } from './interface/task-autosave';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import {
+  useTaskBoardProjectsStore,
+  type IBoardUserOption
+} from '@/stores/task-board-projects';
+import { mapProjectMentionParticipants } from './utils/project-mentions';
+import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import type {
@@ -559,6 +698,11 @@ import {
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import type {
+  ITaskAttributeDefinition,
+  TTaskAttributeValue,
+  TTaskAttributeValues
+} from '@/views/TaskBoard/interface/task-attribute';
 
 defineOptions({ name: 'ModalTask' });
 
@@ -591,6 +735,7 @@ const writeExpandedPreference = (value: boolean): void => {
 };
 
 export interface IModalTaskProps {
+  boardArchived?: boolean;
   open: boolean;
   isSaving?: boolean;
   prefix?: string;
@@ -603,9 +748,11 @@ export interface IModalTaskProps {
   tagOptions?: TagOption[];
   users?: IBoardUserOption[];
   columns?: ITaskBoardColumn[];
+  taskAttributeDefinitions?: ITaskAttributeDefinition[];
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
+    isArchived?: boolean;
     id: number;
     taskNumber: number;
     title: string;
@@ -614,6 +761,8 @@ export interface IModalTaskProps {
     priority: string;
     tags: string[];
     dueDate: Date | null;
+    startDate: Date;
+    customAttributeValues: TTaskAttributeValues;
     approvalStatus: string;
     columnId: number | null;
     parentTaskId?: number | null;
@@ -621,6 +770,7 @@ export interface IModalTaskProps {
 }
 
 const props = withDefaults(defineProps<IModalTaskProps>(), {
+  boardArchived: false,
   dataTestid: 'ModalTask',
   isSaving: false,
   columnId: null,
@@ -632,6 +782,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   tagOptions: () => [],
   users: () => [],
   columns: () => [],
+  taskAttributeDefinitions: () => [],
   allTasks: () => [],
   task: null
 });
@@ -646,6 +797,8 @@ export interface ITaskSavePayload {
   priority: string;
   tags: string[];
   dueDate: Date | null;
+  startDate: Date;
+  customAttributeValues: TTaskAttributeValues;
   approvalStatus: string;
   taskNumber: number;
   location: ITaskLocation;
@@ -656,6 +809,7 @@ const emit = defineEmits<{
   (e: 'location-saved', taskId: number, columnId: number): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-delete', taskNumber: number): void;
+  (e: 'unmount-restore', taskId: number): void;
   (e: 'open-subtask', taskId: number): void;
   (e: 'open-parent', taskId: number): void;
   (e: 'create-subtask', parentTaskId: number): void;
@@ -669,6 +823,9 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
+const isArchived = computed(
+  (): boolean => props.boardArchived || Boolean(props.task?.isArchived)
+);
 /** Право сохранения зависит от режима создания или редактирования задачи. */
 const taskSavePermission = computed(() =>
   hasPersistedTask.value
@@ -715,6 +872,89 @@ const approvalOptions = computed(() => [
   { value: 'yes', label: 'Да', type: 'green' },
   { value: 'no', label: 'Нет', type: 'red' }
 ]);
+
+/** Возвращает начало текущего локального дня для системных дат новой задачи. */
+const createDefaultTaskDate = (): Date => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+
+  return date;
+};
+
+/** Записывает одно динамическое значение без замены остальных атрибутов. */
+const setCustomAttributeValue = (
+  attributeId: string,
+  value: TTaskAttributeValue
+): void => {
+  state.form.customAttributeValues[attributeId] = value;
+};
+
+/** Возвращает выбор булевого атрибута в формате фильтра Да/Нет. */
+const getBooleanAttributeSelection = (attributeId: string): string[] => {
+  const value = state.form.customAttributeValues[attributeId];
+  if (value === true) return ['yes'];
+  if (value === false) return ['no'];
+
+  return [];
+};
+
+/** Преобразует выбор Да/Нет в булево значение динамического атрибута. */
+const setBooleanAttributeValue = (
+  attributeId: string,
+  values: string[]
+): void => {
+  setCustomAttributeValue(
+    attributeId,
+    values[0] === 'yes' ? true : values[0] === 'no' ? false : null
+  );
+};
+
+/** Возвращает ID участников как строки для штатного фильтра пользователей. */
+const getParticipantAttributeValue = (attributeId: string): string[] => {
+  const value = state.form.customAttributeValues[attributeId];
+
+  return Array.isArray(value) ? value.map(String) : [];
+};
+
+/** Возвращает дату динамического атрибута для календаря. */
+const getDateAttributeValue = (attributeId: string): Date | null => {
+  const value = state.form.customAttributeValues[attributeId];
+  if (!value || Array.isArray(value) || typeof value === 'boolean') return null;
+  const date = value instanceof Date ? value : new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+/** Возвращает текстовое значение динамического атрибута. */
+const getTextAttributeValue = (attributeId: string): string => {
+  const value = state.form.customAttributeValues[attributeId];
+
+  return typeof value === 'string' ? value : '';
+};
+
+/** Возвращает числовое значение атрибута для стандартного числового поля. */
+const getNumberAttributeValue = (attributeId: string): number => {
+  const value = state.form.customAttributeValues[attributeId];
+
+  return typeof value === 'number' ? value : 0;
+};
+
+/** Нормализует ввод числового атрибута, сохраняя пустое поле как null. */
+const setNumberAttributeValue = (
+  attributeId: string,
+  value: string | number
+): void => {
+  const normalizedValue = String(value).trim().replace(',', '.');
+  if (!normalizedValue) {
+    setCustomAttributeValue(attributeId, null);
+    return;
+  }
+
+  const numericValue = Number(normalizedValue);
+  if (Number.isFinite(numericValue)) {
+    setCustomAttributeValue(attributeId, numericValue);
+  }
+};
 
 const tagOptions = computed(() => props.tagOptions);
 const route = useRoute();
@@ -787,7 +1027,9 @@ const state = reactive({
     title: '',
     description: '',
     assigneeIds: [] as string[],
-    dueDate: null as Date | null,
+    dueDate: createDefaultTaskDate() as Date | null,
+    startDate: createDefaultTaskDate() as Date | null,
+    customAttributeValues: {} as TTaskAttributeValues,
     approvalStatus: '' as string,
     priority: '' as string,
     tags: [] as string[]
@@ -800,6 +1042,19 @@ const parentTaskCandidates = ref<ITaskParentOption[]>([]);
 const loadedParentTask = ref<ITaskParentOption | null>(null);
 const parentTaskFilterValue = ref('');
 let parentTaskRequestId = 0;
+
+/** Оставляет только значения полей, которые ещё настроены в текущем проекте. */
+const selectConfiguredCustomAttributeValues = (
+  values: TTaskAttributeValues
+): TTaskAttributeValues => {
+  const configuredIds = new Set(
+    props.taskAttributeDefinitions.map(definition => definition.id)
+  );
+
+  return Object.fromEntries(
+    Object.entries(values || {}).filter(([id]) => configuredIds.has(id))
+  );
+};
 
 watch(
   () => props.task?.parentTaskId,
@@ -829,6 +1084,10 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
     description: task.description,
     assigneeIds: [...task.assigneeIds],
     dueDate: normalizeTaskSyncDate(task.dueDate),
+    startDate: normalizeTaskSyncDate(task.startDate),
+    customAttributeValues: selectConfiguredCustomAttributeValues(
+      task.customAttributeValues
+    ),
     approvalStatus: task.approvalStatus,
     priority: task.priority,
     tags: [...task.tags],
@@ -890,6 +1149,31 @@ const locationState = reactive({
   isProjectsLoading: false,
   isBoardsLoading: false,
   isColumnsLoading: false
+});
+
+const mentionProjectsStore = useTaskBoardProjectsStore();
+const mentionTaskBoardStore = useTaskBoardStore();
+
+/** Сверяет участников с фактическим проектом задачи, в том числе при смене проекта черновика. */
+const mentionParticipants = computed((): IEditorMentionParticipant[] => {
+  const targetProjectId = props.task
+    ? props.projectId
+    : Number(locationState.projectId || props.projectId);
+  const project = mentionProjectsStore.projects.find(
+    candidate => candidate.id === targetProjectId
+  );
+
+  // Пока принадлежность не подтверждена, не предлагаем пользователей другого проекта.
+  if (!project) return [];
+
+  const memberIds = new Set(project.membersIds);
+  const users = mentionTaskBoardStore.usersOptions.length
+    ? mentionTaskBoardStore.usersOptions
+    : props.users;
+
+  return mapProjectMentionParticipants(
+    users.filter(user => memberIds.has(user.key))
+  );
 });
 
 let locationRequestId = 0;
@@ -1278,7 +1562,11 @@ const applyBaseFormState = () => {
     state.form.assigneeIds = [...props.task.assigneeIds];
     state.form.dueDate = props.task.dueDate
       ? new Date(props.task.dueDate)
-      : null;
+      : new Date(props.task.startDate);
+    state.form.startDate = new Date(props.task.startDate);
+    state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
+      props.task.customAttributeValues
+    );
     state.form.approvalStatus = props.task.approvalStatus;
     state.form.priority = props.task.priority;
     state.form.tags = [...props.task.tags];
@@ -1289,7 +1577,9 @@ const applyBaseFormState = () => {
   state.form.title = '';
   state.form.description = '';
   state.form.assigneeIds = [];
-  state.form.dueDate = null;
+  state.form.dueDate = createDefaultTaskDate();
+  state.form.startDate = createDefaultTaskDate();
+  state.form.customAttributeValues = {};
   state.form.approvalStatus = '';
   state.form.priority = '';
   state.form.tags = [];
@@ -1342,7 +1632,24 @@ const mergeRemoteTaskIntoForm = async (
     ) {
       state.form.dueDate = nextSnapshot.dueDate
         ? new Date(nextSnapshot.dueDate)
-        : null;
+        : nextSnapshot.startDate
+          ? new Date(nextSnapshot.startDate)
+          : createDefaultTaskDate();
+    }
+    if (
+      normalizeTaskSyncDate(state.form.startDate) === previousSnapshot.startDate
+    ) {
+      state.form.startDate = nextSnapshot.startDate
+        ? new Date(nextSnapshot.startDate)
+        : createDefaultTaskDate();
+    }
+    if (
+      JSON.stringify(state.form.customAttributeValues) ===
+      JSON.stringify(previousSnapshot.customAttributeValues)
+    ) {
+      state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
+        nextSnapshot.customAttributeValues
+      );
     }
     if (state.form.approvalStatus === previousSnapshot.approvalStatus) {
       state.form.approvalStatus = nextSnapshot.approvalStatus;
@@ -1371,7 +1678,7 @@ const mergeRemoteTaskIntoForm = async (
 
 /** Сравнивает поле формы с серверным значением, независимо от представления даты и порядка ID. */
 const serializeTaskField = (field: string, value: unknown): string => {
-  if (field === 'dueDate')
+  if (field === 'dueDate' || field === 'startDate')
     return JSON.stringify(normalizeTaskSyncDate(value as Date | null));
   return JSON.stringify(
     Array.isArray(value) ? [...value].map(String).sort() : value
@@ -1381,6 +1688,18 @@ const serializeTaskField = (field: string, value: unknown): string => {
 /** Копирует изменяемое поле, чтобы продолжение ввода не изменяло отправленный запрос. */
 const cloneTaskField = (value: unknown): unknown => {
   if (Array.isArray(value)) return [...value];
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        item instanceof Date
+          ? new Date(item)
+          : Array.isArray(item)
+            ? [...item]
+            : item
+      ])
+    );
+  }
   return value instanceof Date ? new Date(value) : value;
 };
 
@@ -1402,6 +1721,7 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
 
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
 const flushChanges = async (): Promise<boolean> => {
+  if (isArchived.value) return true;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
   if (!props.task?.id) return true;
@@ -1434,6 +1754,14 @@ const flushChanges = async (): Promise<boolean> => {
           throw new Error(
             'Введите название задачи — изменения пока не сохранены'
           );
+        if (patch.startDate === null)
+          throw new Error(
+            'Укажите дату начала работ — изменения пока не сохранены'
+          );
+        if (patch.dueDate === null)
+          throw new Error(
+            'Укажите дату исполнения — изменения пока не сохранены'
+          );
         saveStatus.value = 'saving';
         if (fields.length) {
           const result = await autosaveStore.updateTask(taskId, patch);
@@ -1456,7 +1784,8 @@ const flushChanges = async (): Promise<boolean> => {
                 serializeTaskField(field, patch[field])
               ) {
                 state.form[field] = (
-                  field === 'dueDate' && latest[field]
+                  (field === 'dueDate' || field === 'startDate') &&
+                  latest[field]
                     ? new Date(String(latest[field]))
                     : cloneTaskField(latest[field])
                 ) as never;
@@ -1506,6 +1835,7 @@ const flushChanges = async (): Promise<boolean> => {
 
 /** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */
 const scheduleTaskAutosave = (): void => {
+  if (isArchived.value) return;
   if (
     !props.open ||
     !props.task ||
@@ -1578,6 +1908,10 @@ const persistDraftNow = async () => {
       description: state.form.description,
       assigneeIds: [...state.form.assigneeIds],
       dueDate: state.form.dueDate,
+      startDate: state.form.startDate,
+      customAttributeValues: cloneTaskField(
+        state.form.customAttributeValues
+      ) as TTaskAttributeValues,
       approvalStatus: state.form.approvalStatus,
       priority: state.form.priority,
       tags: [...state.form.tags],
@@ -1609,6 +1943,8 @@ watch(
     description: state.form.description,
     assigneeIds: state.form.assigneeIds,
     dueDate: state.form.dueDate,
+    startDate: state.form.startDate,
+    customAttributeValues: state.form.customAttributeValues,
     approvalStatus: state.form.approvalStatus,
     priority: state.form.priority,
     tags: state.form.tags,
@@ -1661,7 +1997,15 @@ watch(
         state.form.title = draft.title;
         state.form.description = draft.description;
         state.form.assigneeIds = [...draft.assigneeIds];
-        state.form.dueDate = draft.dueDate ? new Date(draft.dueDate) : null;
+        state.form.dueDate = draft.dueDate
+          ? new Date(draft.dueDate)
+          : createDefaultTaskDate();
+        state.form.startDate = draft.startDate
+          ? new Date(draft.startDate)
+          : createDefaultTaskDate();
+        state.form.customAttributeValues = {
+          ...(draft.customAttributeValues || {})
+        };
         state.form.approvalStatus = draft.approvalStatus;
         state.form.priority = draft.priority;
         state.form.tags = [...draft.tags];
@@ -1766,6 +2110,14 @@ const handleSave = (): void => {
   }
 
   if (props.isSaving || !state.form.title.trim()) return;
+  if (!state.form.startDate) {
+    showError('Укажите дату начала работ');
+    return;
+  }
+  if (!state.form.dueDate) {
+    showError('Укажите дату исполнения');
+    return;
+  }
 
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
@@ -1784,6 +2136,8 @@ const handleSave = (): void => {
     priority: state.form.priority,
     tags: state.form.tags,
     dueDate: state.form.dueDate,
+    startDate: state.form.startDate,
+    customAttributeValues: state.form.customAttributeValues,
     approvalStatus: state.form.approvalStatus,
     taskNumber: state.taskNumber,
     location,
@@ -1881,6 +2235,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .task-modal {
   --task-modal-main-content-width: 750px;
   --task-modal-expanded-comments-width: clamp(420px, calc(35vw - 30px), 570px);
+  --task-modal-date-control-width: 140px;
 }
 
 /* === Ширина модала (как у доски) === */
@@ -2121,6 +2476,29 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   color: var(--text-secondary);
 }
 
+.task-modal__attr-type-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 16px 16px;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 16px 16px;
+}
+
+.task-modal__attr-type-icon--text {
+  mask-image: url('./assets/task-attribute-text.svg');
+  -webkit-mask-image: url('./assets/task-attribute-text.svg');
+}
+
+.task-modal__attr-type-icon--number {
+  mask-image: url('./assets/task-attribute-number.svg');
+  -webkit-mask-image: url('./assets/task-attribute-number.svg');
+}
+
 .task-modal__attr-value {
   background: none;
   border: 1px solid var(--border-table, #e8e8e8);
@@ -2258,23 +2636,85 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   line-height: normal;
 }
 
-/* === Дата выполнения (компактный) === */
+/* === Системные даты и атрибут даты (компактные) === */
 .task-modal__due-date {
+  flex: 0 0 var(--task-modal-date-control-width);
   margin-left: auto;
-  width: fit-content;
+  width: var(--task-modal-date-control-width);
+}
+
+.task-modal__due-date :deep(.date-picker-yui-kit__wrapper),
+.task-modal__due-date :deep(.popover-wrapper),
+.task-modal__due-date :deep(.popover-trigger),
+.task-modal__due-date :deep(.data-picker-choose) {
+  width: 100%;
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn) {
   --header-padding: 7px 10px;
   --border: var(--border-table);
+  flex-wrap: nowrap;
+  width: 100%;
   padding-left: 10px;
   height: 34px;
   box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.task-modal__due-date :deep(.date-picker-yui-kit__header-btn > span) {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .task-modal__due-date
   :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
   display: none;
+}
+
+.task-modal__custom-input {
+  --radius: 10px;
+  flex: 0 0 var(--task-modal-date-control-width);
+  width: var(--task-modal-date-control-width);
+  height: 34px;
+  margin-left: auto;
+  box-sizing: border-box;
+}
+
+.task-modal__custom-input :deep(.input-yui-kit__input) {
+  height: 100%;
+  padding: 7px 10px;
+}
+
+.task-modal__custom-number {
+  --radius: 10px;
+  flex: 0 0 var(--task-modal-date-control-width);
+  width: var(--task-modal-date-control-width);
+  min-width: 0;
+  max-width: var(--task-modal-date-control-width);
+  height: 34px;
+  margin-left: auto;
+  box-sizing: border-box;
+}
+
+.task-modal__custom-number :deep(.input-yui-kit__input) {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 7px 10px;
+}
+
+.task-modal__custom-number :deep(.input-yui-kit__buttons) {
+  margin-right: 6px;
+}
+
+.task-modal__custom-number :deep(.input-yui-kit__buttons button) {
+  width: 20px !important;
+  height: 13px !important;
+}
+
+.task-modal__custom-number :deep(.input-yui-kit__buttons .icon-yui-kit) {
+  width: 11px;
+  height: 11px;
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
@@ -2505,6 +2945,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 /* === Дата (компакт, как в TaskCard) === */
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn) {
+  flex-wrap: nowrap;
   height: 20px;
   padding: 0 6px;
   border-radius: 5px;
@@ -2513,6 +2954,11 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border: 0.5px solid var(--border-table);
   background: transparent;
   color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn > span) {
+  white-space: nowrap;
 }
 
 .task-modal__subtask-ctrl :deep(.date-picker-yui-kit__header-btn:hover) {
@@ -2597,6 +3043,14 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .theme-dark .task-modal__subtask-ctrl .date-picker-yui-kit__header-btn:hover {
   border-color: transparent;
   background: var(--surface-overlay, #373d51);
+}
+
+/* Полноэкранная зона загрузки комментария должна перекрывать все поля задачи. */
+.task-modal__comments-section:has(.drag-overlay),
+.task-modal__right:has(.drag-overlay) {
+  position: relative;
+  z-index: 10000;
+  overflow: visible;
 }
 
 /* YCalendar переносит popover прямо в dialog и рассчитывает координаты окна. */

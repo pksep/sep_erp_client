@@ -7,9 +7,21 @@
     <template #title> {{ $tt('leftMenu.projects') }} </template>
 
     <template #default>
+      <YSwitch
+        class="projects-view-switch"
+        data-testid="ProjectsPage-ViewSwitch"
+        theme="contrast"
+        :default-value="activeView"
+        :items="['Основной вид', 'Диаграмма Ганта']"
+        @change="handleViewChange"
+      />
       <Loader
         v-if="state.isProjectsLoading"
         data-testid="ProjectsPage-Loader"
+      />
+      <ProjectsGantt
+        v-else-if="activeView === 'Диаграмма Ганта'"
+        :projects="projects"
       />
       <div v-else class="projects-page" data-testid="ProjectsPage-Main">
         <!-- Избранное -->
@@ -233,29 +245,99 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useTour } from '@/extensions/use-tour';
 import { projectsPageTour } from './projects-page.tour';
-import { onMounted, reactive } from 'vue';
 import { storeToRefs } from 'pinia';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
+import ProjectsGantt from '@/views/TaskBoard/ProjectsGantt.vue';
+import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
 import {
-  IBoardProjectItem,
+  type IBoardProjectForm,
+  type IBoardProjectItem,
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
+import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import { useAuthStore } from '@/stores/auth';
+import type { TProjectsView } from './interface/projects-view';
+import { resolveProjectsView } from './utils/projects-view';
 
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
-const { favoriteProjects, myProjects, usersOptions } = storeToRefs(
+const { projects, favoriteProjects, myProjects, usersOptions } = storeToRefs(
   taskBoardProjectsStore
 );
 const { showError, showSuccess, showWarnings } = useBoardNotifications();
 
 const router = useRouter();
+const route = useRoute();
+const authStore = useAuthStore();
+const viewStorageKey = computed<string>(
+  () => `task-board-projects-view:${authStore.getAuth?.id ?? 'anonymous'}`
+);
+const savedView = ref<TProjectsView>('main');
+
+/** Читает только предпочтение вида; права, проекты и задачи в нём не хранятся. */
+function readViewPreference(): TProjectsView {
+  try {
+    return resolveProjectsView(
+      undefined,
+      window.localStorage.getItem(viewStorageKey.value)
+    );
+  } catch {
+    // Запрет локального хранилища не блокирует переключение страницы.
+    return 'main';
+  }
+}
+
+/** Запоминает выбранный вид отдельно для текущего аккаунта. */
+function rememberView(view: TProjectsView): void {
+  savedView.value = view;
+
+  try {
+    window.localStorage.setItem(viewStorageKey.value, view);
+  } catch {
+    // При недоступном хранилище выбор остаётся рабочим в текущем экране.
+  }
+}
+
+watch(
+  [() => route.query.view, viewStorageKey],
+  () => {
+    savedView.value = readViewPreference();
+    if (route.query.view === 'gantt' || route.query.view === 'main') {
+      rememberView(route.query.view);
+    }
+  },
+  { immediate: true }
+);
+
+const activeView = computed<string>(() =>
+  resolveProjectsView(route.query.view, savedView.value) === 'gantt'
+    ? 'Диаграмма Ганта'
+    : 'Основной вид'
+);
+
+/** Переключает представление, не меняя проекты и их персональный порядок. */
+function handleViewChange(event: ISwitchEmitItem<string>): void {
+  const view = event.value === 'Диаграмма Ганта' ? 'gantt' : 'main';
+  rememberView(view);
+
+  // Явное значение сохраняет корректными ссылки и кнопки истории браузера.
+  void router.replace({
+    query: {
+      ...route.query,
+      view,
+      task: undefined,
+      taskProject: undefined
+    }
+  });
+}
 
 const state = reactive({
   isModalOpen: false,
@@ -274,6 +356,7 @@ const state = reactive({
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
+    taskAttributeDefinitions?: ITaskAttributeDefinition[];
   }
 });
 
@@ -395,7 +478,8 @@ const openCreateModal = () => {
   state.isModalOpen = true;
 };
 
-const openEditModal = (project: IBoardProjectItem) => {
+/** Открывает редактирование проекта с независимой копией его атрибутов. */
+const openEditModal = (project: IBoardProjectItem): void => {
   state.editingProject = {
     id: project.id,
     title: project.title,
@@ -403,23 +487,20 @@ const openEditModal = (project: IBoardProjectItem) => {
     description: project.description || '',
     membersIds: [...project.membersIds],
     createdAt: project.createdAt,
-    tags: project.tags || []
+    tags: project.tags || [],
+    taskAttributeDefinitions: project.taskAttributeDefinitions.map(
+      definition => ({ ...definition })
+    )
   };
   state.isModalOpen = true;
 };
 
-const closeModal = () => {
+const closeModal = (): void => {
   state.isModalOpen = false;
   state.editingProject = null;
 };
 
-const handleSaveProject = async (form: {
-  name: string;
-  prefix: string;
-  description: string;
-  membersIds: string[];
-  tags: TagItem[];
-}) => {
+const handleSaveProject = async (form: IBoardProjectForm): Promise<void> => {
   if (state.isProjectSaving) return;
 
   state.isProjectSaving = true;
@@ -456,6 +537,16 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 </script>
 
 <style scoped>
+.projects-view-switch {
+  width: fit-content;
+  margin-top: 15px;
+  margin-bottom: 10px;
+}
+
+.projects-view-switch.switch-yui-kit-list {
+  background: var(--surface-overlay);
+}
+
 .projects-page {
   display: flex;
   flex-direction: column;

@@ -107,9 +107,9 @@ const deleteNode = () => {
   font-weight: 600;
   color: var(--text-primary, #333);
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Имя документа видно целиком, включая длинные части без пробелов. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .file-attachment__name:hover {

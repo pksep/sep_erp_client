@@ -1,6 +1,7 @@
-import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
+import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
+import { useAuthStore } from '@/stores/auth';
 
 /**
  * Обёртка над fetch для Board API.
@@ -21,20 +22,6 @@ let devLoginPromise: Promise<boolean> | null = null;
 interface BoardApiOptions extends Omit<RequestInit, 'body'> {
   body?: Record<string, unknown> | unknown[];
 }
-
-/** Сопоставляет HTTP-метод Board API с действием раздела проектов. */
-const getBoardRequestPermission = (method?: string): TPermissionPolicy => {
-  // Все архивирующие операции Board API используют DELETE.
-  if (method === 'DELETE') return PROJECTS_PERMISSIONS.archive;
-  // Создание проектов и вложенных сущностей выполняется через POST.
-  if (method === 'POST') return PROJECTS_PERMISSIONS.create;
-  // PUT и PATCH изменяют существующие сущности и их порядок.
-  if (method === 'PUT' || method === 'PATCH') {
-    return PROJECTS_PERMISSIONS.update;
-  }
-  // Запрос без метода и явный GET являются чтением раздела.
-  return PROJECTS_PERMISSIONS.view;
-};
 
 /**
  * Создаёт dev ERP-сессию через локальный Vite proxy.
@@ -70,10 +57,12 @@ async function boardApiFetch<T = unknown>(
   retryAfterDevLogin = true
 ): Promise<{ ok: boolean; status: number; data: T }> {
   const { body, headers, ...rest } = options;
+  const authStore = useAuthStore();
+  const sessionRevision = authStore._sessionRevision;
 
   // Запрещённый запрос не должен достигать внешнего Board API.
   const deniedResult = guardPermissionRequest<T>(
-    getBoardRequestPermission(options.method)
+    PROJECTS_PERMISSIONS[getBoardRequestAction(options.method, path)]
   );
   if (deniedResult) return deniedResult;
 
@@ -100,11 +89,22 @@ async function boardApiFetch<T = unknown>(
     };
   }
 
+  // Не повторяем запрос старого аккаунта с cookie уже нового пользователя.
+  if (sessionRevision !== authStore._sessionRevision) {
+    return { ok: false, status: 0, data: null };
+  }
+
   if (res.status === 401 && retryAfterDevLogin && (await loginToDevErp())) {
+    if (sessionRevision !== authStore._sessionRevision) {
+      return { ok: false, status: 0, data: null };
+    }
     return boardApiFetch<T>(path, options, false);
   }
 
   const data = await res.json().catch(() => null);
+  if (sessionRevision !== authStore._sessionRevision) {
+    return { ok: false, status: 0, data: null };
+  }
   return { ok: res.ok, status: res.status, data };
 }
 
