@@ -1,15 +1,16 @@
-import { Reqi } from '@/utils/req';
-import {
+import useExpenditureApi from '@/api/expenditure';
+import type {
   GetExpenditureRequestDto,
   IResponseRowsPagination,
-  ModelExpenditure,
   ModelExpenditureConsumption
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
+const expenditureApi = useExpenditureApi();
+
 export const useExpenditureStore = defineStore('expenditure', {
   state: () => ({
-    _expenditures: [],
+    _expenditures: [] as ModelExpenditureConsumption[],
     _expendituresCount: 0
   }),
   getters: {
@@ -17,30 +18,31 @@ export const useExpenditureStore = defineStore('expenditure', {
     getExpendituresCount: state => state._expendituresCount
   },
   actions: {
+    /** Загружает страницу расходов и добавляет её к текущему списку. */
     async fetchGetExpenditures(
       data: GetExpenditureRequestDto
-    ): Promise<IResponseRowsPagination<ModelExpenditureConsumption | null>> {
-      const res: IResponseRowsPagination<ModelExpenditureConsumption | null> =
-        await Reqi(`api/expenditure`, {
-          method: 'post',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-        });
+    ): Promise<IResponseRowsPagination<ModelExpenditureConsumption>> {
+      // Сервер возвращает готовую страницу с итоговым количеством.
+      const res = await expenditureApi.fetchGetExpenditures(data);
 
-      if (!res) return null;
       this.pushExpenditures(res);
 
       return res;
     },
-    pushExpenditures(result: IResponseRowsPagination<ModelExpenditure>) {
+
+    /** Добавляет строки страницы и сохраняет общее количество расходов. */
+    pushExpenditures(
+      result: IResponseRowsPagination<ModelExpenditureConsumption>
+    ): void {
+      // Последующие страницы остаются после уже загруженных строк.
       this._expenditures.push(...result.rows);
 
       this._expendituresCount = result.count;
     },
-    clearExpenditures() {
+
+    /** Очищает список расходов прежним способом. */
+    clearExpenditures(): void {
+      // Сохраняем существующий порядок сброса состояния.
       this._expenditures = [];
       this.__expendituresCount = [];
     }
