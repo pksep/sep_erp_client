@@ -800,11 +800,11 @@ test('карточка оборудования загружает, отправ
   );
   assert.match(
     editor,
-    /state\.formData\.append\('previewKind', state\.entity\.previewKind \?\? 'generic'\)/
+    /state\.formData\.append\(\s*'previewKind',\s*state\.entity\.previewKind === null \? 'null' : state\.entity\.previewKind\s*\)/
   );
   assert.match(
     editLoader,
-    /EquipmentPreviewKindSchema\.safeParse\([\s\S]*state\.getOneNameEquipment\.previewKind/
+    /EquipmentPreviewKindSchema\.nullable\(\)\.safeParse\([\s\S]*state\.getOneNameEquipment\.previewKind/
   );
   assert.match(editor, /state\.entity\.previewKind = kind/);
 });

@@ -37,7 +37,7 @@ const state = reactive({
   showProvider: false,
   entity: {
     name: '',
-    previewKind: 'generic' as EquipmentPreviewKind,
+    previewKind: 'generic' as EquipmentPreviewKind | null,
     deliveryTime: '',
     invNymber: '',
     min_remaining: '',
@@ -85,7 +85,7 @@ const checkedUpdate = async (): Promise<void> => {
 
   state.entity.name = state.getOneNameEquipment.name;
 
-  const preview = EquipmentPreviewKindSchema.safeParse(
+  const preview = EquipmentPreviewKindSchema.nullable().safeParse(
     state.getOneNameEquipment.previewKind
   );
   state.entity.previewKind = preview.success ? preview.data : 'generic';

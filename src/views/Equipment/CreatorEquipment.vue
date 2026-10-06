@@ -62,15 +62,51 @@
                 </div>
               </div>
               <div class="editor__equipment-preview">
-                <svg aria-hidden="true" viewBox="-65 -75 130 130">
-                  <EquipmentMachine :kind="displayPreview" />
-                </svg>
-                <YButton
+                <button
+                  aria-label="Выбрать превью оборудования"
+                  class="editor__equipment-preview-select"
                   data-testid="Equipment-SelectPreview"
-                  type="outline"
+                  title="Выбрать превью"
+                  type="button"
                   @click="state.modals.previewModal = true"
-                  >Выбор превью</YButton
                 >
+                  <svg
+                    v-if="state.entity.previewKind !== null"
+                    aria-hidden="true"
+                    class="editor__equipment-preview-image"
+                    preserveAspectRatio="xMidYMid meet"
+                    viewBox="-65 -75 130 130"
+                  >
+                    <EquipmentMachine :kind="displayPreview" />
+                  </svg>
+                  <span
+                    class="editor__equipment-preview-change"
+                    :class="{ 'is-empty': state.entity.previewKind === null }"
+                  >
+                    <YIcon
+                      aria-hidden="true"
+                      height="24"
+                      name="refresh"
+                      width="24"
+                    />
+                  </span>
+                </button>
+                <button
+                  v-if="state.entity.previewKind !== null"
+                  aria-label="Удалить превью оборудования"
+                  class="editor__equipment-preview-remove"
+                  data-testid="Equipment-RemovePreview"
+                  title="Удалить превью"
+                  type="button"
+                  @click.stop="selectPreview(null)"
+                >
+                  <YIcon
+                    aria-hidden="true"
+                    height="16"
+                    name="cross-small"
+                    width="16"
+                  />
+                </button>
               </div>
             </div>
           </section>
@@ -389,7 +425,7 @@ const state = reactive({
   entity: {
     id: 0,
     name: '',
-    previewKind: 'generic' as EquipmentPreviewKind,
+    previewKind: 'generic' as EquipmentPreviewKind | null,
     parentId: 0,
     rootParentId: 0,
     deliveryTime: 0,
@@ -448,7 +484,7 @@ const displayPreview = computed<EquipmentPreviewKind>(() =>
 );
 
 /** Выбор меняет только форму; общую карточку записывает штатное сохранение оборудования. */
-const selectPreview = (kind: EquipmentPreviewKind): void => {
+const selectPreview = (kind: EquipmentPreviewKind | null): void => {
   state.entity.previewKind = kind;
 };
 
@@ -604,7 +640,10 @@ const save = async (): Promise<void> => {
     state.formData.append('id', state.entity.id);
   }
   state.formData.append('name', state.entity.name);
-  state.formData.append('previewKind', state.entity.previewKind ?? 'generic');
+  state.formData.append(
+    'previewKind',
+    state.entity.previewKind === null ? 'null' : state.entity.previewKind
+  );
   state.formData.append('deliveryTime', state.entity.deliveryTime);
   state.formData.append('invNymber', state.entity.invNymber);
   state.formData.append('min_remaining', state.entity.min_remaining);
@@ -818,22 +857,72 @@ onMounted(async () => {
 .editor__information-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: stretch;
   gap: 15px;
-
-  & button {
-    min-height: 40px;
-  }
 }
 .editor__equipment-preview {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  position: relative;
+  width: 132px;
+  min-height: 132px;
   margin-left: auto;
 }
-.editor__equipment-preview svg {
-  width: 68px;
-  height: 68px;
+.editor__equipment-preview-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.editor__equipment-preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.editor__equipment-preview-change {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--surface-ground);
+  color: var(--primary-color);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.editor__equipment-preview:hover .editor__equipment-preview-change,
+.editor__equipment-preview:focus-within .editor__equipment-preview-change,
+.editor__equipment-preview-change.is-empty {
+  opacity: 0.85;
+}
+.editor__equipment-preview-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.editor__equipment-preview-remove:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+.editor__equipment-preview-select:focus-visible,
+.editor__equipment-preview-remove:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .editor__information-attention {
