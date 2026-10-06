@@ -1,5 +1,6 @@
 import type { HocuspocusProvider } from '@hocuspocus/provider';
 import type * as Y from 'yjs';
+import type { IEditorMentionParticipant } from './editor-mentions';
 
 export interface ITiptapCollaborationUser {
   id: number;
@@ -24,6 +25,9 @@ export interface ITiptapEditorProps {
   lazyImages?: boolean;
   collaboration?: ITiptapCollaborationOptions | null;
   mediaSlider?: boolean;
+  /** Список ограничен участниками проекта; включение независимо от его загрузки. */
+  mentionParticipants?: IEditorMentionParticipant[];
+  mentionsEnabled?: boolean;
 }
 
 export interface ITiptapMediaSliderItem {

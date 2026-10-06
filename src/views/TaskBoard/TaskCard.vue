@@ -10,7 +10,8 @@
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <BoardUserFilter
-        v-if="assignees.length"
+        :inert="props.readOnly || undefined"
+        v-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         class="task-card__assignees"
@@ -25,7 +26,7 @@
     <div class="task-card__title">{{ task.title }}</div>
 
     <!-- Нижняя строка: приоритет + теги + дата -->
-    <div class="task-card__bottom">
+    <div class="task-card__bottom" :inert="props.readOnly || undefined">
       <div class="task-card__bottom-left">
         <!-- Приоритет -->
         <div class="task-card__priority" @click.stop>
@@ -39,7 +40,11 @@
         </div>
 
         <!-- Теги (только если есть выбранные) -->
-        <div v-if="task.tags.length" class="task-card__tags" @click.stop>
+        <div
+          v-if="!summaryOnly && task.tags.length"
+          class="task-card__tags"
+          @click.stop
+        >
           <TaskTagsSelect
             v-permission-disabled="PROJECTS_PERMISSIONS.update"
             fixed-dropdown
@@ -52,7 +57,7 @@
 
       <!-- Дата -->
       <div
-        v-if="task.dueDate"
+        v-if="!summaryOnly && task.dueDate"
         class="task-card__date"
         @click.stop="handleTaskCalendarOpen"
       >
@@ -77,8 +82,10 @@ import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { TTaskBoardView } from './interface/task-board-view';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
+import type { TTaskAttributeValues } from './interface/task-attribute';
 
 export interface ITask {
+  isArchived?: boolean;
   id: number;
   taskNumber: number;
   title: string;
@@ -87,6 +94,8 @@ export interface ITask {
   priority: string;
   tags: string[];
   dueDate: Date | null;
+  startDate: Date;
+  customAttributeValues: TTaskAttributeValues;
   approvalStatus: string;
   columnId: number | null;
   order: number;
@@ -101,6 +110,8 @@ export interface TagOption {
 }
 
 interface IProps {
+  summaryOnly?: boolean;
+  readOnly?: boolean;
   task: ITask;
   view?: TTaskBoardView;
   prefix?: string;
@@ -110,6 +121,8 @@ interface IProps {
 }
 
 const props = withDefaults(defineProps<IProps>(), {
+  summaryOnly: false,
+  readOnly: false,
   view: 'cards',
   prefix: 'PRJ',
   users: () => [],

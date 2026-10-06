@@ -1,0 +1,50 @@
+diff --git a/dist/sep-yui.mjs b/dist/sep-yui.mjs
+--- a/dist/sep-yui.mjs
++++ b/dist/sep-yui.mjs
+@@ -118809,6 +118809,12 @@
+         onMouseenter: (n) => I("update:activeIndex", A)
+       }, [
+-        i.icon ? (z(), U("span", {
++        i.iconName ? (z(), U("span", {
++          key: -1,
++          class: "content-editor-slash-menu__icon",
++          "aria-hidden": "true"
++        }, [
++          ag(Jg, { name: i.iconName, width: 16, height: 16 }, null, 8, ["name"])
++        ])) : i.icon ? (z(), U("span", {
+           key: 0,
+           class: "content-editor-slash-menu__icon",
+           "aria-hidden": "true",
+@@ -119800,2 +119806,3 @@
+   bO as vuePluginRemoveTestid
+ };
++export { VcI as ContentEditorMentionList };
+diff --git a/editor-mentions.mjs b/editor-mentions.mjs
+new file mode 100644
+--- /dev/null
++++ b/editor-mentions.mjs
+@@ -0,0 +1 @@
++export { ContentEditorMentionList } from './dist/sep-yui.mjs';
+diff --git a/editor-mentions.d.ts b/editor-mentions.d.ts
+new file mode 100644
+--- /dev/null
++++ b/editor-mentions.d.ts
+@@ -0,0 +1 @@
++export { default as ContentEditorMentionList } from './dist/components/ContentEditor/ContentEditorMentionList.vue';
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -91,8 +91,12 @@
+     ".": {
+       "types": "./dist/index.d.ts",
+       "import": "./dist/sep-yui.mjs",
+       "require": "./dist/sep-yui.umd.cjs"
+     },
+-    "./styles": "./dist/style.css"
++    "./styles": "./dist/style.css",
++    "./editor-mentions": {
++      "types": "./editor-mentions.d.ts",
++      "import": "./editor-mentions.mjs"
++    }
+   },
+   "patchedDependencies": {

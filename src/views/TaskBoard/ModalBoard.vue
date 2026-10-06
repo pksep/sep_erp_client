@@ -9,6 +9,7 @@
   >
     <template #default>
       <section
+        :inert="props.board?.isArchived || undefined"
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
@@ -56,6 +57,7 @@
 
           <YButton
             v-permission-disabled="boardSavePermission"
+            v-if="!props.board?.isArchived"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
@@ -66,7 +68,7 @@
         </div>
 
         <YButton
-          v-if="isEditMode"
+          v-if="isEditMode && !props.board?.isArchived"
           v-permission-disabled="PROJECTS_PERMISSIONS.archive"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
@@ -76,6 +78,15 @@
         >
           В Архив
         </YButton>
+        <YButton
+          v-else-if="props.board?.isArchived"
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          type="outline"
+          :disabled="props.isSaving"
+          :data-testid="`${props.dataTestid}-RestoreBtn`"
+          @click="handleRestore"
+          >Вернуть из архива</YButton
+        >
       </div>
 
       <ModalConfirm
@@ -98,19 +109,7 @@ import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-
-export interface IBoardModalProps {
-  open: boolean;
-  isSaving?: boolean;
-  dataTestid?: string;
-  board?: {
-    id: number;
-    title: string;
-    createdAt: string;
-    startDate: Date | null;
-    endDate: Date | null;
-  } | null;
-}
+import type { IBoardModalProps } from './interface/board-modal';
 
 const props = withDefaults(defineProps<IBoardModalProps>(), {
   dataTestid: 'BoardModal',
@@ -125,6 +124,7 @@ const emit = defineEmits<{
     form: { name: string; startDate: Date | null; endDate: Date | null }
   ): void;
   (e: 'unmount-delete', id: number): void;
+  (e: 'unmount-restore', id: number): void;
 }>();
 
 const isEditMode = computed(() => !!props.board);
@@ -201,6 +201,12 @@ const handleDelete = (): void => {
   if (props.board) {
     emit('unmount-delete', props.board.id);
   }
+};
+
+/** Возвращает доску вместе с задачами через её штатный сервис. */
+const handleRestore = (): void => {
+  if (props.isSaving || !props.board?.isArchived) return;
+  emit('unmount-restore', props.board.id);
 };
 
 const { startThisTour } = useTour('modal-board-tour', modalBoardTour);

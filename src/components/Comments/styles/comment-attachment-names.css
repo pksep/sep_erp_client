@@ -1,0 +1,16 @@
+/* Только окно прикрепления файлов в комментариях и ответах, не другие редакторы. */
+:is(.comments-container, .comment-reply-editor) .attach-modal__attachment-name {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(.comments-container, .comment-reply-editor)
+  .attach-modal__attachment-name-base {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
