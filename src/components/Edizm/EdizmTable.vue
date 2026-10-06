@@ -11,6 +11,7 @@
           v-for="(header, idh) in headers"
           :key="idh"
           class="edizm-table__th"
+          data-tour-id="EdizmTable-Column-Stolbec1-1"
           :data-testid="`EdizmTable-HeadRow-th-${idh}`"
         >
           {{ header }}

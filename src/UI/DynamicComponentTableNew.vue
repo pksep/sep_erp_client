@@ -6,6 +6,7 @@
           <YTableTh
             class="dynamic-component-table-new__th"
             :data-testid="`${dataTestid}-Element-Thead-Title`"
+            :data-tour-id="`${tourIdPrefix}-Column-Naimenovanie-1`"
           >
             {{ props.title }}
           </YTableTh>
@@ -16,6 +17,7 @@
         <YSearch
           show-history
           :data-testid="`${dataTestid}-Element-TableRow-TdSearch-SearchInput`"
+          :data-tour-id="`${tourIdPrefix}-Filter-PoiskPoNaimenovaniyu-1`"
           :placeholder="`Поиск по наименованию`"
           @enter="keySearch"
         />
@@ -67,7 +69,8 @@ const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
   attention: false,
   type: '',
   selectedItemId: 0,
-  dataTestid: 'DynamicComponentTableNew'
+  dataTestid: 'DynamicComponentTableNew',
+  tourIdPrefix: 'DynamicComponentTableNew'
 });
 
 const keySearch = (key: string) => {

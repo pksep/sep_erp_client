@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="users-work-table"
+    :data-tour-id="props.dataTourId"
     :is-error="props.isFetchError"
     @error-handler="unmountRefresh"
     @unmount-scroll="handleScroll"
@@ -23,19 +24,61 @@
 
     <template #head>
       <YHeadTableRow class="users-work-table__head-row">
-        <YTableTh class="users-work-table__th">Дата</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Date` : undefined
+          "
+          >Дата</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">№ заказа</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-OrderNumber` : undefined
+          "
+          >№ заказа</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">Изделие</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Entity` : undefined
+          "
+          >Изделие</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">Операция</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Operation` : undefined
+          "
+          >Операция</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">Норма ч.</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-NormHours` : undefined
+          "
+          >Норма ч.</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">Кол-во, ч.</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-QuantityHours` : undefined
+          "
+          >Кол-во, ч.</YTableTh
+        >
 
-        <YTableTh class="users-work-table__th">Итого, ч.</YTableTh>
+        <YTableTh
+          class="users-work-table__th"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-TotalHours` : undefined
+          "
+          >Итого, ч.</YTableTh
+        >
       </YHeadTableRow>
     </template>
 

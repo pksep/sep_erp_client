@@ -1,0 +1,70 @@
+import type { TourStep } from '@/stores/onboarding';
+
+/**
+ * @title Раскомплектование набора
+ * @type Modal
+ */
+export const modalUncomplectKitTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="ModalUncomplectKit-Main"]' },
+    content: {
+      title: 'Раскомплектование набора',
+      description:
+        'Основные элементы модального окна «Раскомплектование набора».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Column-Nabora-1"]'
+    },
+    content: {
+      title: '№ набора',
+      description: '№ набора для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Column-KolVoVNabore-2"]'
+    },
+    content: {
+      title: 'Кол-во в наборе',
+      description: 'Кол-во в наборе для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Column-PeredanoNaSborku-3"]'
+    },
+    content: {
+      title: 'Передано на сборку',
+      description: 'переданное на сборку кол-во'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Column-KRaskomplektovke-4"]'
+    },
+    content: {
+      title: 'К раскомплектовке',
+      description: 'К раскомплектовке для текущей записи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Button-Otmenit-1"]'
+    },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие без сохранения изменений.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalUncomplectKit-Button-Raskomplektovat-2"]'
+    },
+    content: {
+      title: 'Раскомплектовать',
+      description: 'Выполняет действие «Раскомплектовать».'
+    }
+  }
+];

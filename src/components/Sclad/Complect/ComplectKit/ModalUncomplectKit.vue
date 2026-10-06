@@ -1,9 +1,11 @@
 <template>
   <ModalRight
     v-bind="filteredProps"
+    data-tour-id="ModalUncomplectKit-Main"
     width="590px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
+    @unmount-support="startThisTour"
   >
     <template #title>Раскомплектовка</template>
     <template #default>
@@ -66,21 +68,25 @@
                   :data-testid="`ModalUncomplectKit-AssemblyTableHeader`"
                 >
                   <YTableTh
+                    data-tour-id="ModalUncomplectKit-Column-Nabora-1"
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
                   >
                     № набора
                   </YTableTh>
                   <YTableTh
+                    data-tour-id="ModalUncomplectKit-Column-KolVoVNabore-2"
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
                   >
                     Кол-во в наборе
                   </YTableTh>
                   <YTableTh
+                    data-tour-id="ModalUncomplectKit-Column-PeredanoNaSborku-3"
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred`"
                   >
                     Передано на сборку
                   </YTableTh>
                   <YTableTh
+                    data-tour-id="ModalUncomplectKit-Column-KRaskomplektovke-4"
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
                   >
                     К раскомплектовке
@@ -148,6 +154,7 @@
         >
           <YButton
             class="template-item-modal__button"
+            data-tour-id="ModalUncomplectKit-Button-Otmenit-1"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
@@ -159,6 +166,7 @@
           <YButton
             v-permission-disabled="WAREHOUSE_COMPLETED_KITS_PERMISSIONS.archive"
             class="template-item-modal__button"
+            data-tour-id="ModalUncomplectKit-Button-Raskomplektovat-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
               state.loader ||
@@ -176,6 +184,8 @@
   <Loader v-if="state.loader" data-testid="ModalUncomplectKit-Loader" />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUncomplectKitTour } from './modal-uncomplect-kit.tour';
 /**
  * [TemplateDiscovery]:
  * /complect_kit/0 Скомплектованные наборы
@@ -254,6 +264,11 @@ watch(
       closeModal();
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-uncomplect-kit-tour',
+  modalUncomplectKitTour
 );
 </script>
 

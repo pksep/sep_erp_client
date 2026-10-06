@@ -1,9 +1,11 @@
 <template>
   <YModal
     class="modal-contacts right-menu-modal"
+    data-tour-id="ModalListContact-Main"
     :data-testid="`${props.dataTestid}`"
     :open="state.openModal"
     @close="closeModal"
+    @unmount-support="startThisTour"
   >
     <div
       class="modal-contacts-content"
@@ -30,6 +32,7 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="colored"
+                data-tour-id="ModalListContact-Column-Naimenovanie-1"
                 style="height: 40px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
@@ -37,6 +40,7 @@
               </YTableTh>
               <YTableTh
                 class="colored"
+                data-tour-id="ModalListContact-Column-Stolbec2-2"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               />
             </YHeadTableRow>
@@ -64,6 +68,7 @@
                 @click="unselect(contact.id)"
               >
                 <YButton
+                  data-tour-id="ModalListContact-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
@@ -84,6 +89,7 @@
           :data-testid="`${props.dataTestid}-Button-Section`"
         >
           <YButton
+            data-tour-id="ModalListContact-Button-Otmenit-2"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
@@ -91,6 +97,7 @@
             Отменить
           </YButton>
           <YButton
+            data-tour-id="ModalListContact-Button-Dobavit-3"
             :data-testid="`${props.dataTestid}-Button-Add`"
             :disabled="!state.selectedContacts.length"
             @click="unmountContacts"
@@ -103,6 +110,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListContactTour } from './modal-list-contact.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -155,6 +164,11 @@ onMounted(async () => {
   state.selectedContacts = props.defaultContacts;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-contact-tour',
+  modalListContactTour
+);
 </script>
 
 <style scoped>

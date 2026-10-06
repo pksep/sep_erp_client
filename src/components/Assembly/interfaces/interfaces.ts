@@ -24,10 +24,14 @@ import {
 export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
   collected?: number;
-  metalloworkin?: ModelMetaloworking;
-  assemble?: ModelAssemble;
+  metalloworkin?: ModelMetaloworking & IProductionTaskOrdered;
+  assemble?: ModelAssemble & IProductionTaskOrdered;
   entityType?: ActionEntityTypes;
   operation?: IOperationPathHeaderOperation | null;
+}
+
+export interface IProductionTaskOrdered {
+  orderedByProductionTask?: number;
 }
 
 export interface IOperationPathHeaderOperation extends ModelOperation {
@@ -107,6 +111,7 @@ export interface ITableOperationProps
   selected?: Set<number | string>;
   isAssembly?: boolean;
   searchValue?: string;
+  tourIdPrefix?: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
@@ -118,6 +123,7 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   parentIds?: string;
   ordersIds?: string[] | string;
   orderType?: OrderTypeEnum;
+  dataTourId?: string;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {

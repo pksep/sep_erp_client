@@ -2,11 +2,13 @@
   <ModalRight
     class="modal-worker"
     v-bind="props"
+    data-tour-id="ModalWorker-Main"
     :data-testid="`${props.dataTestid}`"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-refresh="loadStockOrder"
+    @unmount-support="startThisTour"
   >
     <template #title>Заказ (редактирование)</template>
 
@@ -91,6 +93,7 @@
           <YTextarea
             v-model="state.description"
             class="modal-worker__textarea"
+            data-tour-id="ModalWorker-Field-VvediteOpisaniePrimechanie-1"
             placeholder="Введите описание/примечание"
             type="minor"
             :data-testid="`${props.dataTestid}-Content-BlockDescription-Textarea`"
@@ -106,6 +109,7 @@
       >
         <YButton
           class="modal-worker__button"
+          data-tour-id="ModalWorker-Button-Otmenit-1"
           type="outline"
           autofocus
           :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
@@ -116,6 +120,7 @@
 
         <YButton
           class="modal-worker__button"
+          data-tour-id="ModalWorker-Button-Sohranit-2"
           :data-testid="`${props.dataTestid}-Buttons-ButtonSave`"
           @click="handleSave"
         >
@@ -125,6 +130,7 @@
         <YButton
           v-permission-disabled="props.archivePermission"
           class="modal-worker__button modal-worker__button_right"
+          data-tour-id="ModalWorker-Button-Arhiv-3"
           type="outline"
           :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"
           :disabled="!isSelectedItems"
@@ -163,6 +169,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalWorkerTour } from './modal-worker.tour';
 /**
  * [TemplateDiscovery]:
  * Сборка => Левый сайдбар с задачами на отгрузку => задача с прочерком в графе дата
@@ -520,6 +528,8 @@ watch(
     }
   }
 );
+
+const { startThisTour } = useTour('modal-worker-tour', modalWorkerTour);
 </script>
 
 <style scoped>

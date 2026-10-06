@@ -2,7 +2,8 @@
   <BasePage
     class="complect-metall"
     data-testid="CuttingMetall"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="ComplectMetall-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация Металлообработки </template>
 
@@ -16,127 +17,132 @@
           class="complect-metalloworking__content"
           :data-testid="`${props.dataTestid}-Content`"
         >
-          <OrderFilter
-            class="complect-metalloworking__order-filter"
-            :data-testid="`${props.dataTestid}-OrderFilter`"
-            :selected-ids="staticOrderIds"
-            :subtype-entity="[IzdType.detal]"
-            :type-entity="stateOperations.orderTypeEntity"
-            @unmount-select="unmountSelectOrderFilter"
-            @unmount-type="unmountChangeTypeOrderFilter"
-          />
-
-          <div
-            class="complect-metalloworking__filters"
-            :data-testid="`${props.dataTestid}-Filters`"
-          >
-            <ParentFilter
-              class="complect-metalloworking__parent-filter"
-              multiple
-              :data-testid="`${props.dataTestid}-ParentFilter`"
-              :initial-ids="stateOperations.initialParentIds"
-              @unmount-select="unmountChangePrantData"
+          <div class="order-filter-controls">
+            <OrderFilter
+              class="complect-metalloworking__order-filter"
+              :data-testid="`${props.dataTestid}-OrderFilter`"
+              :selected-ids="staticOrderIds"
+              :subtype-entity="[IzdType.detal]"
+              :type-entity="stateOperations.orderTypeEntity"
+              @unmount-select="unmountSelectOrderFilter"
+              @unmount-type="unmountChangeTypeOrderFilter"
             />
 
-            <FilterType
-              v-model="stateOperations.status"
-              class="complect-metalloworking__filter-type"
-              title="Статус:"
-              show-clear-button
-              :data-testid="`${props.dataTestid}-FilterType`"
-              :multiply="false"
-              :options="stateOperations.typeOptions"
-            />
-          </div>
-
-          <div
-            class="complect-metalloworking__table-wrapper"
-            :data-testid="`${props.dataTestid}-TableWrapper`"
-          >
-            <ComplectMetalloworkingTable
-              class="complect-metalloworking__table"
-              :data-testid="`${props.dataTestid}-TableOperation`"
-              :is-error-fetch="stateOperations.isErrorFetch"
-              :is-loading="stateOperations.loader"
-              :is-paginating="stateOperations.isPaginating"
-              :items="stateOperations.items"
-              :search-value="stateOperations.searchString"
-              :selected-columns="stateOperations.selectedColumns"
-              @unmount-refresh="unmountRefresh"
-              @unmount-scroll="callPagination"
-              @unmount-search="unmountSearch"
-              @unmount-sort="unmountChangeSortTh"
-            />
-          </div>
-
-          <div
-            class="complect-metalloworking__buttons no-print"
-            :data-testid="`${props.dataTestid}-Buttons`"
-          >
-            <YTooltip
-              class="complect-metalloworking__tooltip"
-              hint="Сначала закончите настройку столбцов"
-              position="top-center"
-              :data-testid="`${props.dataTestid}-Tooltip`"
-              :is-can-show="state.isShowColumnsSelect"
+            <div
+              class="complect-metalloworking__filters"
+              :data-testid="`${props.dataTestid}-Filters`"
             >
+              <ParentFilter
+                class="complect-metalloworking__parent-filter"
+                multiple
+                :data-testid="`${props.dataTestid}-ParentFilter`"
+                :initial-ids="stateOperations.initialParentIds"
+                @unmount-select="unmountChangePrantData"
+              />
+
+              <FilterType
+                v-model="stateOperations.status"
+                class="complect-metalloworking__filter-type"
+                title="Статус:"
+                show-clear-button
+                :data-testid="`${props.dataTestid}-FilterType`"
+                :multiply="false"
+                :options="stateOperations.typeOptions"
+              />
+            </div>
+          </div>
+
+          <div class="complect-metalloworking__table-layout">
+            <div
+              class="complect-metalloworking__table-wrapper"
+              :data-testid="`${props.dataTestid}-TableWrapper`"
+            >
+              <ComplectMetalloworkingTable
+                class="complect-metalloworking__table"
+                :data-testid="`${props.dataTestid}-TableOperation`"
+                :is-error-fetch="stateOperations.isErrorFetch"
+                :is-loading="stateOperations.loader"
+                :is-paginating="stateOperations.isPaginating"
+                :items="stateOperations.items"
+                :search-value="stateOperations.searchString"
+                :selected-columns="stateOperations.selectedColumns"
+                @unmount-refresh="unmountRefresh"
+                @unmount-scroll="callPagination"
+                @unmount-search="unmountSearch"
+                @unmount-sort="unmountChangeSortTh"
+              />
+            </div>
+
+            <div
+              class="complect-metalloworking__buttons no-print"
+              :data-testid="`${props.dataTestid}-Buttons`"
+            >
+              <YTooltip
+                class="complect-metalloworking__tooltip"
+                hint="Сначала закончите настройку столбцов"
+                position="top-center"
+                :data-testid="`${props.dataTestid}-Tooltip`"
+                :is-can-show="state.isShowColumnsSelect"
+              >
+                <YButton
+                  class="complect-metalloworking__button"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Button-Columns`"
+                  :disabled="state.isShowColumnsSelect"
+                  @click="state.isShowColumnsSelect = true"
+                >
+                  <template #left-icon>
+                    <YIcon
+                      class="complect-metalloworking__icon"
+                      height="16"
+                      name="printer"
+                      width="16"
+                      :data-testid="`${props.dataTestid}-Icon-Printer`"
+                    />
+                  </template>
+
+                  <template #default> Столбцы для печати </template>
+                </YButton>
+              </YTooltip>
+
+              <TableExcelExportControl
+                class="complect-metalloworking__button"
+                disabled-reason="Дождитесь загрузки операции комплектации"
+                side-panel-target=".complect-metalloworking__table-wrapper"
+                side-panel
+                :column-definitions="
+                  MetalloworkingComplectationExcelExportColumnDefinitions
+                "
+                :create-request="createExcelExportRequest"
+                :data-testid="`${props.dataTestid}-ExcelExport`"
+                :disabled="stateOperations.loader || !state.typeOperationId"
+                @selection-change="handleExcelColumnSelection"
+              />
+
               <YButton
                 class="complect-metalloworking__button"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 size="small"
-                :data-testid="`${props.dataTestid}-Button-Columns`"
-                :disabled="state.isShowColumnsSelect"
-                @click="state.isShowColumnsSelect = true"
+                disabled
+                :data-testid="`${props.dataTestid}-Button-Request`"
               >
-                <template #left-icon>
-                  <YIcon
-                    class="complect-metalloworking__icon"
-                    height="16"
-                    name="printer"
-                    width="16"
-                    :data-testid="`${props.dataTestid}-Icon-Printer`"
-                  />
-                </template>
-
-                <template #default> Столбцы для печати </template>
+                Сформировать заявку
               </YButton>
-            </YTooltip>
+            </div>
 
-            <TableExcelExportControl
-              class="complect-metalloworking__button"
-              disabled-reason="Дождитесь загрузки операции комплектации"
-              side-panel-target=".complect-metalloworking__table-wrapper"
-              side-panel
-              :column-definitions="
-                MetalloworkingComplectationExcelExportColumnDefinitions
-              "
-              :create-request="createExcelExportRequest"
-              :data-testid="`${props.dataTestid}-ExcelExport`"
-              :disabled="stateOperations.loader || !state.typeOperationId"
-              @selection-change="handleExcelColumnSelection"
-            />
-
-            <YButton
-              class="complect-metalloworking__button"
-              size="small"
-              disabled
-              :data-testid="`${props.dataTestid}-Button-Request`"
-            >
-              Сформировать заявку
-            </YButton>
+            <ShiftTransition>
+              <ExportTable
+                v-if="state.isShowColumnsSelect"
+                class="complect-metalloworking__select-column no-print"
+                :check-columns="stateOperations.selectedColumns"
+                :columns="printColumnDefinitions"
+                :data-testid="`${props.dataTestid}-PrintExportTable`"
+                @unmount-cancel="unmountClosePrintColumnSelection"
+                @unmount-print="unmountPrint"
+                @unmount-select="unmountSelectColumns"
+              />
+            </ShiftTransition>
           </div>
-
-          <ShiftTransition>
-            <ExportTable
-              v-if="state.isShowColumnsSelect"
-              class="complect-metalloworking__select-column no-print"
-              :check-columns="stateOperations.selectedColumns"
-              :columns="printColumnDefinitions"
-              :data-testid="`${props.dataTestid}-PrintExportTable`"
-              @unmount-cancel="unmountClosePrintColumnSelection"
-              @unmount-print="unmountPrint"
-              @unmount-select="unmountSelectColumns"
-            />
-          </ShiftTransition>
         </div>
       </div>
     </template>
@@ -144,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { complectMetallTour } from './complect-metall.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -350,6 +357,7 @@ onMounted(async () => {
 
   init();
 });
+const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 </script>
 
 <style scoped>
@@ -359,39 +367,31 @@ onMounted(async () => {
 }
 .complect-metalloworking__content {
   position: relative;
-  display: grid;
-  gap: 15px 10px;
-  grid-template-columns: 400px minmax(100px, 1fr) auto;
-  grid-template-rows: minmax(44px, auto) auto;
-  grid-template-areas:
-    'order filter filter'
-    'table table table'
-    'buttons buttons buttons';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: stretch;
+}
 
+.complect-metalloworking__table-layout {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'table'
+    'buttons';
   align-items: start;
 }
 
-.complect-metalloworking__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order buttons buttons';
-}
-
-.complect-metalloworking__content:has(.complect-metalloworking__select-column) {
-  grid-template-areas:
-    'order filter columns'
-    'table table columns'
-    'buttons buttons columns';
-}
-
-.complect-metalloworking__content:has(.order-filter_open):has(
+.complect-metalloworking__table-layout:has(
     .complect-metalloworking__select-column
   ) {
+  grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
+    'table columns'
+    'buttons columns';
 }
 
 :global(
@@ -462,22 +462,5 @@ onMounted(async () => {
 
 :deep(.parent-filter) {
   --width: 400px;
-}
-
-@media screen and (width < 1280px) {
-  .complect-metalloworking__content {
-    grid-template-areas:
-      'order order order'
-      'filter filter filter'
-      'table table table'
-      'buttons buttons buttons';
-  }
-  .complect-metalloworking__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order order order'
-      'order filter filter'
-      'order table table'
-      'order buttons buttons';
-  }
 }
 </style>

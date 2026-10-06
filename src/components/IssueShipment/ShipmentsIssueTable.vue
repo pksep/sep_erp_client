@@ -1202,7 +1202,7 @@ div.shipments-content {
 
 .shipments-table__search {
   position: sticky !important;
-  left: 10px;
+  left: 2px;
   max-width: 590px;
   height: 40px !important;
 }

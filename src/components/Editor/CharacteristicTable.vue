@@ -2,6 +2,7 @@
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTestid"
   >
     <h3
       class="editor__specification-headings"
@@ -18,6 +19,7 @@
           <YTableTh
             class="table-yui-kit__th"
             :data-testid="`${props.dataTestid}-Thead-Name`"
+            :data-tour-id="`${props.dataTestid}-Thead-Name`"
             :width="
               (props.style?.thWidth?.name &&
                 `${props.style?.thWidth?.name}%`) ||
@@ -30,6 +32,7 @@
           <YTableTh
             class="table-yui-kit__th"
             :data-testid="`${props.dataTestid}-Thead-Ez`"
+            :data-tour-id="`${props.dataTestid}-Thead-Ez`"
             :width="
               (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
               '20%'
@@ -41,6 +44,7 @@
           <YTableTh
             class="table-yui-kit__th"
             :data-testid="`${props.dataTestid}-Thead-Znach`"
+            :data-tour-id="`${props.dataTestid}-Thead-Znach`"
             :width="
               (props.style?.thWidth?.znach &&
                 `${props.style?.thWidth?.znach}%`) ||
@@ -54,6 +58,7 @@
             v-if="!props.noDeletedBtn"
             class="table-yui-kit__th"
             :data-testid="`${props.dataTestid}-Thead-DeleteBtn`"
+            :data-tour-id="`${props.dataTestid}-Thead-DeleteBtn`"
             :width="
               (props.style?.thWidth?.deleteBtn &&
                 `${props.style?.thWidth?.deleteBtn}%`) ||
@@ -195,6 +200,7 @@
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-AddButton`"
+                :data-tour-id="`${props.dataTestid}-AddButton`"
                 @click="addHaracteristic"
               >
                 <YIcon height="16" name="plus16" width="16" />

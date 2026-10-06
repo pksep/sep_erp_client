@@ -12,6 +12,7 @@
       >
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_number"
+          data-tour-id="TableShipmentOrderParent-Column-Element-1"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
@@ -19,6 +20,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_designation"
+          data-tour-id="TableShipmentOrderParent-Column-Oboznachenie-2"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
@@ -26,6 +28,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_name"
+          data-tour-id="TableShipmentOrderParent-Column-Naimenovanie-3"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -33,6 +36,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_image"
+          data-tour-id="TableShipmentOrderParent-Column-Foto-4"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Фото
@@ -40,6 +44,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_number-order"
+          data-tour-id="TableShipmentOrderParent-Column-ZakazaPokupatelyaZp-5"
           :data-testid="`${props.dataTestid}-HeadRow-NumberCustomerOrder`"
         >
           № Заказа покупателя(ЗП)
@@ -47,6 +52,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_date-order"
+          data-tour-id="TableShipmentOrderParent-Column-DataZakaza-6"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
@@ -54,6 +60,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_planned-shipment-date"
+          data-tour-id="TableShipmentOrderParent-Column-DataPlanovoiOtgruzki-7"
           :data-testid="`${props.dataTestid}-HeadRow-PlannedShipmentDate`"
         >
           Дата плановой отгрузки
@@ -77,6 +84,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_entity-calculated-create-time"
+          data-tour-id="TableShipmentOrderParent-Column-TrebuemayaDataGotovnosti-8"
           :data-testid="`${props.dataTestid}-HeadRow-PlannedShipmentDate`"
         >
           Требуемая дата готовности
@@ -84,6 +92,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_calculated-create-time"
+          data-tour-id="TableShipmentOrderParent-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-9"
           :data-testid="`${props.dataTestid}-HeadRow-CalculatedCreateTime`"
         >
           <YTooltip
@@ -98,6 +107,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_count"
+          data-tour-id="TableShipmentOrderParent-Column-KolVoNaZakaz-10"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
           Кол-во на заказ
@@ -105,6 +115,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_demand"
+          data-tour-id="TableShipmentOrderParent-Column-PotrebNostNaZakaz-11"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
@@ -112,6 +123,7 @@
 
         <YTableTh
           class="table-shipment-order-parent__th table-shipment-order-parent__th_deficit"
+          data-tour-id="TableShipmentOrderParent-Column-DeficitNaZakaz-12"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ

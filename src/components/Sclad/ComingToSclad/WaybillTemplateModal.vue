@@ -2,8 +2,10 @@
   <ModalRight
     v-bind="props"
     class="waybill-template-modal"
+    data-tour-id="WaybillTemplateModal-Main"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #title>
@@ -43,6 +45,7 @@
             <YTextarea
               v-model="state.description"
               class="waybill-template-modal__description minor"
+              data-tour-id="WaybillTemplateModal-Field-Pole1-1"
               :placeholder
               :readonly="!isEdit"
             />
@@ -58,6 +61,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { waybillTemplateModalTour } from './waybill-template-modal.tour';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import {
   IWaybillTamplateModalEmit,
@@ -149,6 +154,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'waybill-template-modal-tour',
+  waybillTemplateModalTour
 );
 </script>
 

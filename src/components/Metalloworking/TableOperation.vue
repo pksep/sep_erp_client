@@ -233,11 +233,13 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_popover no-print"
+          data-tour-id="TableOperation-Column-Stolbec2-2"
           :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_number"
+          data-tour-id="TableOperation-Column-Element-3"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('number'),
             'no-print': !selectedColumns.has('number')
@@ -249,6 +251,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_create-mark no-print"
+          data-tour-id="TableOperation-Column-SozdatOtmetku-4"
           :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
@@ -256,6 +259,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_image"
+          data-tour-id="TableOperation-Column-Izobrazhenie-5"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('image'),
             'no-print': !selectedColumns.has('image')
@@ -267,6 +271,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_designation"
+          data-tour-id="TableOperation-Column-Oboznachenie-6"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('designation'),
@@ -279,6 +284,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_name"
+          data-tour-id="TableOperation-Column-Naimenovanie-7"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('name'),
             'no-print': !selectedColumns.has('name')
@@ -290,6 +296,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_count"
+          data-tour-id="TableOperation-Column-ZakazanoNaSklade-8"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('count'),
             'no-print': !selectedColumns.has('count')
@@ -387,6 +394,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
+          data-tour-id="TableOperation-Column-ParametryZagotovki-10"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('parametrs'),
@@ -399,6 +407,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
+          data-tour-id="TableOperation-Column-Zagotovka-11"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('material'),
             'no-print': !selectedColumns.has('material')
@@ -410,6 +419,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_prev-operation"
+          data-tour-id="TableOperation-Column-PredyduschayaOperaciya-12"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('prevOperation'),
@@ -422,6 +432,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_status"
+          data-tour-id="TableOperation-Column-Status-13"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('status'),
             'no-print': !selectedColumns.has('status')
@@ -433,6 +444,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_complited"
+          data-tour-id="TableOperation-Column-SdelanoSht-14"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('complited'),
@@ -445,6 +457,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_remaining"
+          data-tour-id="TableOperation-Column-OstalosSht-15"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('remaining'),
@@ -457,6 +470,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
+          data-tour-id="TableOperation-Column-NormaVremeniChMin-16"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('standartTime'),
@@ -469,6 +483,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-exexcution"
+          data-tour-id="TableOperation-Column-DataIspolneniya-17"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('dataExecution'),
@@ -481,6 +496,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_executer"
+          data-tour-id="TableOperation-Column-Ispolnitel-18"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('executer'),
             'no-print': !selectedColumns.has('executer')
@@ -492,6 +508,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_worked"
+          data-tour-id="TableOperation-Column-OtrabotanoChMin-19"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('worked'),
             'no-print': !selectedColumns.has('worked')
@@ -503,6 +520,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_next-operation"
+          data-tour-id="TableOperation-Column-SleduschayaOperaciya-20"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('nextOperation'),
@@ -519,6 +537,7 @@
       <YSearch
         v-model="state.searchValue"
         class="table-operation-new__search"
+        data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"

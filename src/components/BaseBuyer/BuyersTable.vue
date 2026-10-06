@@ -15,6 +15,7 @@
           >
             <th
               class="table-yui-kit__th colored center"
+              data-tour-id="BuyersTable-Column-Stolbec1-1"
               width="52"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
@@ -27,6 +28,7 @@
 
             <th
               class="table-yui-kit__th colored"
+              data-tour-id="BuyersTable-Column-Naimenovanie-2"
               width="677"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
@@ -35,6 +37,7 @@
 
             <th
               class="table-yui-kit__th colored"
+              data-tour-id="BuyersTable-Column-TipKompanii-3"
               width="302"
               :data-testid="`${props.dataTestid}-Thead-Type`"
             >
@@ -53,6 +56,7 @@
             >
               <YSearch
                 v-model="localSearch"
+                data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
                 placeholder="Поиск по наименованию"
                 show-history
                 :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"

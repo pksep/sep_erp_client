@@ -8,17 +8,20 @@
         <YHeadTableRow class="attach-company-component__head-row">
           <YTableTh
             class="attach-company-component__th attach-company-component__th__number"
+            data-tour-id="AttachCompanyComponent-Column-Element-1"
             >№</YTableTh
           >
 
           <YTableTh
             class="attach-company-component__th attach-company-component__th__name"
+            data-tour-id="AttachCompanyComponent-Column-Naimenovanie-2"
             >Наименование</YTableTh
           >
 
           <YTableTh
             v-if="state.isEdit"
             class="attach-company-component__th"
+            data-tour-id="AttachCompanyComponent-Column-Stolbec3-3"
             width="50"
           />
         </YHeadTableRow>
@@ -49,6 +52,7 @@
           >
             <YButton
               class="table-yui-kit__td__delete-button"
+              data-tour-id="AttachCompanyComponent-Button-Deistvie1-1"
               size="small"
               type="ghost"
               @click="deleteCompany(i)"
@@ -66,6 +70,7 @@
         resource: 'catalog.companies',
         action: 'view'
       }"
+      data-tour-id="AttachCompanyComponent-Button-DobavitIzBazy-2"
       size="small"
       :class="{
         'attach-company-component__btn': true,

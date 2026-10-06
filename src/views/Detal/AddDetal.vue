@@ -3,15 +3,19 @@
     :is="ActionEntityTypes.detal"
     v-model="state.entity"
     data-testid="AddDetal"
+    data-tour-id="AddDetal-Main"
     route-name="detal-edit"
     title="Создать деталь"
     :action="ActionsEnum.create"
     :store="detalStore"
     :style="styleObject"
     @save="saveDetal"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { addDetalTour } from './add-detal.tour';
 import { onBeforeMount, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -91,4 +95,6 @@ const saveDetal = async (
 onBeforeMount(() => {
   detalStore.addOneSelectDetal(null);
 });
+
+const { startThisTour } = useTour('add-detal-tour', addDetalTour);
 </script>

@@ -97,6 +97,7 @@ export interface IUsersBlockProps {
   savePermission?: IPermissionDisabledDirectiveValue;
   isLoading?: boolean;
   isFetchError?: boolean;
+  dataTourId?: string;
 }
 
 export interface IUsersBlockFiles {
@@ -117,6 +118,7 @@ export interface IAvatarBlockProps {
   isEdit?: boolean;
   editPermission?: IPermissionDisabledDirectiveValue;
   width?: number;
+  dataTourId?: string;
 }
 
 export interface IAvatarBlockEmit {
@@ -150,6 +152,7 @@ export interface IModalBaseFilesEmit {
 export interface IUsersWorkTableProps extends IDataTestidProp, ITableLoadProps {
   results: IMarkResult[];
   isFetchError?: boolean;
+  dataTourId?: string;
 }
 
 export interface IUsersWorkTableEmit {
@@ -162,6 +165,7 @@ export interface IUserRowInfoProps {
   canEdit?: boolean;
   isShowDelete?: boolean;
   type?: 'default' | 'additional';
+  dataTourId?: string;
 }
 
 export interface IUserRowInfoEmit {
@@ -170,6 +174,7 @@ export interface IUserRowInfoEmit {
 
 export interface IUserContactInfoProps {
   canCreate?: boolean;
+  dataTourId?: string;
 }
 
 export interface IUserContactInfoEmit {
@@ -193,6 +198,7 @@ export interface IUserContactInfoEntity {
   isCreated?: boolean;
   hasAccess?: boolean;
   user: IUserForm;
+  dataTourId?: string;
 }
 
 export interface IStableContactInfoProps extends IUserContactInfoEntity {

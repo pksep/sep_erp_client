@@ -1,9 +1,11 @@
 <template>
   <YModal
     class="basefile__modal"
+    data-tour-id="ModalAddFile-Main"
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
+    @unmount-support="startThisTour"
   >
     <h3
       class="basefile__modal-title"
@@ -34,6 +36,7 @@
               position="top-right"
             >
               <YButton
+                data-tour-id="ModalAddFile-Button-Deistvie1-1"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-Button-Delete`"
@@ -94,6 +97,7 @@
             <YTextarea
               v-model="state.arrItemsFile[index].DescriptionDocument"
               class="initial"
+              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea-Description`"
             />
@@ -154,6 +158,7 @@
               <YInput
                 id="file"
                 v-model="state.arrItemsFile[index].NameDocument"
+                data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
                 placeholder="Введите наименование"
                 type="text"
                 required
@@ -227,6 +232,7 @@
     >
       <YButton
         class="cancel-btn"
+        data-tour-id="ModalAddFile-Button-Otmenit-2"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
         @click="closeModal"
@@ -243,6 +249,7 @@
             props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
           "
           class="upload-btn"
+          data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
           @click="addFiles"
@@ -261,6 +268,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddFileTour } from './modal-add-file.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -561,6 +570,8 @@ const mountAddFile = async (): Promise<void> => {
 watch(() => props.open, mountAddFile);
 
 onMounted(mountAddFile);
+
+const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
 </script>
 
 <style scoped>

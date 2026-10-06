@@ -18,6 +18,7 @@
           >
             <th
               class="table-yui-kit__th"
+              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
               :class="{
                 'selected-th':
@@ -44,6 +45,7 @@
                 v-if="state.isEdit"
                 v-model="state.entity.requisites[i].value"
                 class="initial"
+                data-tour-id="RequisiteTable-Field-Pole1-1"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
               />
@@ -65,6 +67,7 @@
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
+                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-DeleteButton`"
@@ -90,6 +93,7 @@
             <div :data-testid="`${props.dataTestid}-AddButton-Wrapper`">
               <YButton
                 class="table-yui-kit__button"
+                data-tour-id="RequisiteTable-Button-Dobavit-2"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-AddButton`"

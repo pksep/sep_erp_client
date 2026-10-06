@@ -2,11 +2,13 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
+    data-tour-id="ModalShComplitList-Main"
     width="590px"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @close="closeModal"
     @unmount-refresh="loadShipment"
+    @unmount-support="startThisTour"
   >
     <template #title>Список отгрузок</template>
     <div data-testid="ModalShComplitList-Hiddens">
@@ -38,6 +40,7 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
+                data-tour-id="ModalShComplitList-Column-Otgruzki-1"
                 rowspan="2"
               >
                 № отгрузки
@@ -46,6 +49,7 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
+                data-tour-id="ModalShComplitList-Column-DataOtgruzki-2"
                 rowspan="2"
               >
                 Дата отгрузки
@@ -54,6 +58,7 @@
               <YTableTh
                 class="modal-sh-complit-list__th"
                 colspan="2"
+                data-tour-id="ModalShComplitList-Column-OtgruzhennyeZakazy-3"
                 rowspan="1"
                 >Отгруженные заказы</YTableTh
               >
@@ -63,6 +68,7 @@
               <YTableTh
                 class="border-left blue-title modal-sh-complit-list__th"
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
+                data-tour-id="ModalShComplitList-Column-Zakaza-4"
                 rowspan="2"
               >
                 № заказа
@@ -72,6 +78,7 @@
                 class="blue-title modal-sh-complit-list__th"
                 colspan="1"
                 data-testid="ModalShComplitList-TableHeader-Shipped"
+                data-tour-id="ModalShComplitList-Column-OtgruzhenoPoZakazu-5"
               >
                 Отгружено по заказу
               </YTableTh>
@@ -132,6 +139,7 @@
       <div class="modal-sh-complit-list__buttons">
         <YButton
           class="modal-sh-complit-list__button"
+          data-tour-id="ModalShComplitList-Button-Zakryt-1"
           type="outline"
           @click="closeModal"
         >
@@ -157,6 +165,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShComplitListTour } from './modal-sh-complit-list.tour';
 /**
  * [TemplateDiscovery]:
  * Склад: Задачи на отгрузку
@@ -294,6 +304,11 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-sh-complit-list-tour',
+  modalShComplitListTour
 );
 </script>
 

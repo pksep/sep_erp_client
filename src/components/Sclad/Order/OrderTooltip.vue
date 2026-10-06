@@ -27,12 +27,14 @@
             <th
               v-if="type !== 'dilivery'"
               class="order-suppliers-tooltip__th tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Oboznachenie-1"
             >
               Обозначение
             </th>
 
             <th
               class="order-suppliers-tooltip__th tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Naimenovanie-2"
               :data-testid="`${props.dataTestid}-Table-Head-Row-ThName`"
             >
               Наименование
@@ -41,6 +43,7 @@
             <th
               v-if="type === 'dilivery'"
               class="order-suppliers-tooltip__th tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Ei-3"
             >
               ЕИ
             </th>
@@ -48,12 +51,14 @@
             <th
               v-if="type !== StockOrderType.metall"
               class="order-suppliers-tooltip__th order-suppliers-tooltip__th_type tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Tip-4"
             >
               Тип
             </th>
 
             <th
               class="order-suppliers-tooltip__th order-suppliers-tooltip__th_count tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-KolVo-5"
               :data-testid="`${props.dataTestid}-Table-Head-Row-ThCount`"
             >
               Кол-во
@@ -62,12 +67,18 @@
             <th
               v-if="type === 'dilivery'"
               class="order-suppliers-tooltip__th tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Primechanie-6"
               :data-testid="`${props.dataTestid}-Table-Head-Row-ThNote`"
             >
               Примечание
             </th>
 
-            <th class="order-suppliers-tooltip__th tooltip-table__th">Сумма</th>
+            <th
+              class="order-suppliers-tooltip__th tooltip-table__th"
+              data-tour-id="OrderTooltip-Column-Summa-7"
+            >
+              Сумма
+            </th>
           </tr>
         </thead>
 

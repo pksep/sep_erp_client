@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="users-page">
+  <BasePage
+    class="users-page"
+    data-tour-id="UsersPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('settings.staff') }}</template>
 
     <template #default>
@@ -7,6 +11,7 @@
         <div class="users-page__column">
           <YBaseFilter
             class="roles-select"
+            data-tour-id="UsersPage-Filter-Rol-1"
             default-option="Не выбран"
             title="Роль:"
             is-posible-to-clear
@@ -40,6 +45,7 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.create"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
+              data-tour-id="UsersPage-Button-Dobavit-1"
               size="small"
               @click="unmountsChooseCreate"
             >
@@ -60,6 +66,7 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.update"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
+              data-tour-id="UsersPage-Button-Redaktirovat-2"
               size="small"
               :disabled="!isUserChoosen"
               @click="unmountsChooseEdit"
@@ -80,6 +87,7 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.archive"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
+              data-tour-id="UsersPage-Button-Arhiv-3"
               size="small"
               :disabled="!isUserChoosen"
               @click="showConfirm"
@@ -132,6 +140,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { usersPageTour } from './users-page.tour';
 import {
   computed,
   nextTick,
@@ -592,6 +602,8 @@ onUnmounted(() => {
     overflow: 'initial'
   });
 });
+
+const { startThisTour } = useTour('users-page-tour', usersPageTour);
 </script>
 
 <style scoped>

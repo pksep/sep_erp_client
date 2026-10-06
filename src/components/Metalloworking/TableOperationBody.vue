@@ -8,127 +8,132 @@
       class="table-operation-body__content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <OrderFilter
-        class="table-operation-body__order-filter"
-        :data-testid="`${props.dataTestid}-OrderFilter`"
-        :selected-ids="staticOrderIds"
-        :subtype-entity="[IzdType.detal]"
-        :type-entity="stateOperations.orderTypeEntity"
-        @unmount-select="unmountSelectOrderFilter"
-        @unmount-type="unmountChangeTypeOrderFilter"
-      />
-
-      <div
-        class="table-operation-body__filters"
-        :data-testid="`${props.dataTestid}-Filters`"
-      >
-        <ParentFilter
-          class="table-operation-body__parent-filter"
-          multiple
-          :data-testid="`${props.dataTestid}-ParentFilter`"
-          :initial-ids="stateOperations.initialParentIds"
-          @unmount-select="unmountChangePrantData"
+      <div class="order-filter-controls">
+        <OrderFilter
+          class="table-operation-body__order-filter"
+          :data-testid="`${props.dataTestid}-OrderFilter`"
+          :selected-ids="staticOrderIds"
+          :subtype-entity="[IzdType.detal]"
+          :type-entity="stateOperations.orderTypeEntity"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
 
-        <FilterType
-          v-model="stateOperations.status"
-          class="table-operation-body__filter-type"
-          title="Статус:"
-          show-clear-button
-          :data-testid="`${props.dataTestid}-FilterType`"
-          :multiply="false"
-          :options="stateOperations.typeOptions"
-        />
-      </div>
-
-      <div
-        class="table-operation-body__table-wrapper"
-        :data-testid="`${props.dataTestid}-TableWrapper`"
-      >
-        <TableOperation
-          class="table-operation-body__table"
-          :data-testid="`${props.dataTestid}-TableOperation`"
-          :is-error-fetch="stateOperations.isErrorFetch"
-          :is-loading="stateOperations.loader"
-          :is-paginating="stateOperations.isPaginating"
-          :items="stateOperations.items"
-          :search-value="stateOperations.searchString"
-          :selected-columns="activeSelectedColumns"
-          @unmount-refresh="unmountRefresh"
-          @unmount-scroll="callPagination"
-          @unmount-search="unmountSearch"
-          @unmount-sort="unmountChangeSortTh"
-        />
-      </div>
-
-      <div
-        class="table-operation-body__buttons no-print"
-        :data-testid="`${props.dataTestid}-Buttons`"
-      >
-        <YTooltip
-          class="table-operation-body__tooltip"
-          hint="Сначала закончите настройку столбцов"
-          position="top-center"
-          :data-testid="`${props.dataTestid}-Tooltip`"
-          :is-can-show="isPrintColumnSelectionOpen"
+        <div
+          class="table-operation-body__filters"
+          :data-testid="`${props.dataTestid}-Filters`"
         >
+          <ParentFilter
+            class="table-operation-body__parent-filter"
+            multiple
+            :data-testid="`${props.dataTestid}-ParentFilter`"
+            :initial-ids="stateOperations.initialParentIds"
+            @unmount-select="unmountChangePrantData"
+          />
+
+          <FilterType
+            v-model="stateOperations.status"
+            class="table-operation-body__filter-type"
+            title="Статус:"
+            show-clear-button
+            :data-testid="`${props.dataTestid}-FilterType`"
+            :multiply="false"
+            :options="stateOperations.typeOptions"
+          />
+        </div>
+      </div>
+
+      <div class="table-operation-body__table-layout">
+        <div
+          class="table-operation-body__table-wrapper"
+          :data-testid="`${props.dataTestid}-TableWrapper`"
+        >
+          <TableOperation
+            class="table-operation-body__table"
+            :data-testid="`${props.dataTestid}-TableOperation`"
+            :is-error-fetch="stateOperations.isErrorFetch"
+            :is-loading="stateOperations.loader"
+            :is-paginating="stateOperations.isPaginating"
+            :items="stateOperations.items"
+            :search-value="stateOperations.searchString"
+            :selected-columns="activeSelectedColumns"
+            @unmount-refresh="unmountRefresh"
+            @unmount-scroll="callPagination"
+            @unmount-search="unmountSearch"
+            @unmount-sort="unmountChangeSortTh"
+          />
+        </div>
+
+        <div
+          class="table-operation-body__buttons no-print"
+          :data-testid="`${props.dataTestid}-Buttons`"
+        >
+          <YTooltip
+            class="table-operation-body__tooltip"
+            hint="Сначала закончите настройку столбцов"
+            position="top-center"
+            :data-testid="`${props.dataTestid}-Tooltip`"
+            :is-can-show="isPrintColumnSelectionOpen"
+          >
+            <YButton
+              class="table-operation-body__button"
+              size="small"
+              :data-testid="`${props.dataTestid}-Button-Columns`"
+              :disabled="isPrintColumnSelectionOpen"
+              @click="handleClickShowColumnsSelect"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="table-operation-body__icon"
+                  height="16"
+                  name="printer"
+                  width="16"
+                  :data-testid="`${props.dataTestid}-Icon-Printer`"
+                />
+              </template>
+
+              <template #default>Столбцы для печати</template>
+            </YButton>
+          </YTooltip>
+
+          <TableExcelExportControl
+            class="table-operation-body__button"
+            disabled-reason="Дождитесь загрузки выбранной операции"
+            side-panel-target=".table-operation-body__table-wrapper"
+            side-panel
+            :column-definitions="
+              MetalloworkingOperationExcelExportColumnDefinitions
+            "
+            :create-request="createExcelExportRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="stateOperations.loader || !props.typeOperationId"
+            @selection-change="handleExcelColumnSelection"
+          />
+
           <YButton
             class="table-operation-body__button"
+            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             size="small"
-            :data-testid="`${props.dataTestid}-Button-Columns`"
-            :disabled="isPrintColumnSelectionOpen"
-            @click="handleClickShowColumnsSelect"
+            disabled
+            :data-testid="`${props.dataTestid}-Button-Request`"
           >
-            <template #left-icon>
-              <YIcon
-                class="table-operation-body__icon"
-                height="16"
-                name="printer"
-                width="16"
-                :data-testid="`${props.dataTestid}-Icon-Printer`"
-              />
-            </template>
-
-            <template #default>Столбцы для печати</template>
+            Сформировать заявку
           </YButton>
-        </YTooltip>
+        </div>
 
-        <TableExcelExportControl
-          class="table-operation-body__button"
-          disabled-reason="Дождитесь загрузки выбранной операции"
-          side-panel-target=".table-operation-body__table-wrapper"
-          side-panel
-          :column-definitions="
-            MetalloworkingOperationExcelExportColumnDefinitions
-          "
-          :create-request="createExcelExportRequest"
-          :data-testid="`${props.dataTestid}-ExcelExport`"
-          :disabled="stateOperations.loader || !props.typeOperationId"
-          @selection-change="handleExcelColumnSelection"
-        />
-
-        <YButton
-          class="table-operation-body__button"
-          size="small"
-          disabled
-          :data-testid="`${props.dataTestid}-Button-Request`"
-        >
-          Сформировать заявку
-        </YButton>
+        <ShiftTransition>
+          <ExportTable
+            v-if="isPrintColumnSelectionOpen"
+            class="table-operation-body__select-сolumn no-print"
+            translation-prefix="operation"
+            :columns="printColumnOptions"
+            :data-testid="`${props.dataTestid}-ExportTable`"
+            @unmount-cancel="unmountCloseSelectColumn"
+            @unmount-print="unmountPrint"
+            @unmount-select="unmountSelectColumns"
+          />
+        </ShiftTransition>
       </div>
-
-      <ShiftTransition>
-        <ExportTable
-          v-if="isPrintColumnSelectionOpen"
-          class="table-operation-body__select-сolumn no-print"
-          translation-prefix="operation"
-          :columns="printColumnOptions"
-          :data-testid="`${props.dataTestid}-ExportTable`"
-          @unmount-cancel="unmountCloseSelectColumn"
-          @unmount-print="unmountPrint"
-          @unmount-select="unmountSelectColumns"
-        />
-      </ShiftTransition>
     </div>
   </div>
 </template>
@@ -359,39 +364,29 @@ watch(
 }
 .table-operation-body__content {
   position: relative;
-  display: grid;
-  gap: 15px 10px;
-  grid-template-columns: 400px minmax(100px, 1fr) auto;
-  grid-template-rows: minmax(44px, auto) auto;
-  grid-template-areas:
-    'order filter filter'
-    'table table table'
-    'buttons buttons buttons';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: stretch;
+}
 
+.table-operation-body__table-layout {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'table'
+    'buttons';
   align-items: start;
 }
 
-.table-operation-body__content:has(.order-filter_open) {
+.table-operation-body__table-layout:has(.export-table) {
+  grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order buttons buttons';
-}
-
-.table-operation-body__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'table table columns'
-    'buttons buttons columns';
-}
-
-.table-operation-body__content:has(
-    .order-filter_open
-  ).table-operation-body__content:has(.export-table) {
-  grid-template-areas:
-    'order filter columns'
-    'order table columns'
-    'order buttons columns';
+    'table columns'
+    'buttons columns';
 }
 
 :global(
@@ -459,30 +454,5 @@ watch(
 
 :deep(.parent-filter) {
   --width: 400px;
-}
-
-@media screen and (width < 1280px) {
-  .table-operation-body__content {
-    grid-template-areas:
-      'order order order'
-      'filter filter filter'
-      'table table table'
-      'buttons buttons buttons';
-  }
-  .table-operation-body__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order order order'
-      'order filter filter'
-      'order table table'
-      'order buttons buttons';
-  }
-
-  .table-operation-body__content:has(.export-table) {
-    grid-template-areas:
-      'order order columns'
-      'filter filter columns'
-      'table table columns'
-      'buttons buttons columns';
-  }
 }
 </style>

@@ -36,10 +36,12 @@
         </div>
 
         <TableEquipmentList
+          ref="tableEquipment"
           data-testid="BaseEquipment"
           :is-sorted-by-attention="state.isSortedByAttention"
           :is-sorted-by-date="state.isSortedByDate"
           :is-sorted-by-own="state.isSortedByOwn"
+          @unmount-set="selectEquipment"
         />
 
         <div class="action-btns" data-testid="BaseEquipment-ActionsButtons">
@@ -67,13 +69,13 @@
             data-testid="BaseEquipment-ActionsButtons-Copy"
             data-tour-id="BaseEquipment-CreateCopyBtn"
             size="small"
-            :disabled="!state.equipment"
+            :disabled="!selectedEquipment"
             @click="
               $router.push({
                 name: 'equipment-edit',
                 params: {
                   copy: 'true',
-                  id: state.equipment.id
+                  id: selectedEquipment.id
                 }
               })
             "
@@ -95,7 +97,7 @@
             data-testid="BaseEquipment-ActionsButtons-Edit"
             data-tour-id="BaseEquipment-EditBtn"
             size="small"
-            :disabled="!state.equipment"
+            :disabled="!selectedEquipment"
             @click="openEquipmentEditor"
           >
             <template v-slot:left-icon>
@@ -115,7 +117,7 @@
             data-testid="BaseEquipment-ActionsButtons-Archive"
             data-tour-id="BaseEquipment-ArchiveBtn"
             size="small"
-            :disabled="!state.equipment"
+            :disabled="!selectedEquipment"
             @click="openBan"
           >
             <template v-slot:left-icon>
@@ -143,15 +145,17 @@
     <template #title>Архив</template>
 
     <template #default>
-      Вы уверены, что хотите перенести в архив “{{ state.equipment?.name }}”?
+      Вы уверены, что хотите перенести в архив “{{ selectedEquipment?.name }}”?
     </template>
   </ModalConfirm>
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive, watch } from 'vue';
+import { defineAsyncComponent, reactive, ref, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
+import type { ITableEquipmentListRef } from '@/components/Equipment/interfaces/interfaces';
+import type { ModelEquipment } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseEquipmentTour } from './base-equipment.tour';
@@ -178,6 +182,8 @@ defineProps<{
 }>();
 
 const equipmentStore = useEquipmentStore();
+const tableEquipment = ref<ITableEquipmentListRef | null>(null);
+const selectedEquipment = ref<ModelEquipment | null>(null);
 const permissionsStore = usePermissionsStore();
 const { startThisTour } = useTour('base-equipment-tour', baseEquipmentTour);
 const route = useRoute();
@@ -191,15 +197,22 @@ const state = reactive({
   banDialogOpen: false,
   isSortedByAttention: getQueryBoolean(route.query.equipmentAttention),
   isSortedByDate: getQueryBoolean(route.query.equipmentDate),
-  isSortedByOwn: getQueryBoolean(route.query.equipmentOwn),
-
-  equipment: computed(() => equipmentStore.equipment)
+  isSortedByOwn: getQueryBoolean(route.query.equipmentOwn)
 });
+
+/** Сохраняет полученный от таблицы id выбранного оборудования. */
+const selectEquipment = (id: number | null): void => {
+  // Повторный клик по строке сохраняет доступность действий, как и раньше.
+  if (id === null) return;
+
+  // Держим запись локально, чтобы фильтрация не сбрасывала действия над ней.
+  selectedEquipment.value = tableEquipment.value?.getEquipmentById(id) ?? null;
+};
 
 /** Открывает редактор только при наличии разрешения на изменение оборудования. */
 const openEquipmentEditor = async (): Promise<void> => {
   // Без выбранной строки переход невозможен независимо от разрешения роли.
-  if (!state.equipment) return;
+  if (!selectedEquipment.value) return;
   // Повторная проверка не позволяет обработчику обойти disabled-директиву.
   if (!permissionsStore.canRequirement(CATALOG_EQUIPMENT_PERMISSIONS.update)) {
     return;
@@ -208,7 +221,7 @@ const openEquipmentEditor = async (): Promise<void> => {
   // Разрешённого пользователя переводим в существующий редактор оборудования.
   await router.push({
     name: 'equipment-edit',
-    params: { copy: 'false', id: state.equipment.id }
+    params: { copy: 'false', id: selectedEquipment.value.id }
   });
 };
 
@@ -216,9 +229,20 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
+/** Архивирует выбранное оборудование и очищает выбор после успеха. */
 const banned = async (): Promise<void> => {
-  if (!state.equipment) return;
-  await equipmentStore.banEquipment(state.equipment.id);
+  // Без выбранной записи запрос не выполняется.
+  if (!selectedEquipment.value) return;
+
+  // Существующее действие архивации сообщает, удалось ли скрыть запись.
+  const isArchived = await equipmentStore.banEquipment(
+    selectedEquipment.value.id
+  );
+
+  // После успешной архивации сбрасываем только локальный выбор страницы.
+  if (isArchived) selectedEquipment.value = null;
+
+  // Закрываем окно подтверждения после завершения действия.
   state.banDialogOpen = false;
 };
 

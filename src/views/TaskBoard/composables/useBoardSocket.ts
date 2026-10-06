@@ -1,4 +1,5 @@
-import { ref, shallowRef, onUnmounted } from 'vue';
+import { ref, shallowRef, onUnmounted, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
 import type {
   ITaskMovedEvent,
@@ -23,6 +24,10 @@ export function useBoardSocket() {
   let hasConnected = false;
   const connectionRestoredHandlers = new Set<() => void | Promise<void>>();
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Старый канал не должен доставлять события после смены или выхода из аккаунта.
+  const authStore = useAuthStore();
+  watch(() => authStore._sessionRevision, disconnect, { flush: 'sync' });
 
   /** Повторяет подключение после отказа сервера, для которого Socket.IO не делает автоповтор. */
   function retryConnection(): void {

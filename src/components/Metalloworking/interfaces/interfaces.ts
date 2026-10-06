@@ -6,11 +6,17 @@ import {
   ModelMarks,
   ModelMaterial,
   ModelOperation,
+  ModelShipments,
   OrderTypeEnum,
   ProductionPlanSortField,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type {
+  IExtensionDecorators,
+  IExtenstionOptions
+} from '@/utils/extensions/interface';
+import type { LocationQueryValue } from 'vue-router';
 import {
   ITableEmit,
   ITableItemPopover,
@@ -28,6 +34,29 @@ import {
 } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { IShortOperationItem } from '@/components/ProductionTask/interface';
+
+export interface IMetalloworkingTableFilters {
+  q?: string;
+  parentIds?: string;
+  ordersIds?: number[];
+  orderType?: OrderTypeEnum;
+  userId?: LocationQueryValue;
+}
+
+export interface IMetalloworkingTableOptions extends IExtenstionOptions {
+  decorators?: IExtensionDecorators & {
+    archive?: <T extends () => any>(calle: T) => () => Promise<void>;
+  };
+  filters?: IMetalloworkingTableFilters;
+}
+
+export interface IMetalloworkingRouteProps {
+  q?: string;
+  parentIds?: string;
+  ordersIds?: string[] | string;
+  orderType?: OrderTypeEnum;
+  userId?: LocationQueryValue;
+}
 
 export type TMetalloworkingTableOperationSortField = Extract<
   ProductionPlanSortField,
@@ -194,6 +223,7 @@ export interface IMetalloworkingExtensionTableItem
     ITableItemState {
   id: number;
   isOrderedByStockOrder?: boolean;
+  shipment?: ModelShipments | null;
   entityId: number;
   description: string;
   documents: ModelDocuments[];

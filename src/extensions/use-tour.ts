@@ -19,7 +19,19 @@ export const useTour = (
    */
   const getCurrentSteps = (): TourStep[] => {
     // toValue поддерживает обычный массив, ref, computed и getter.
-    return toValue(steps);
+    const currentSteps = toValue(steps);
+
+    // Часть таблиц и полей зависит от выбранного режима или прав доступа.
+    // Сохраняем такие шаги в документации, но не запускаем их вне DOM.
+    if (typeof document === 'undefined') return currentSteps;
+
+    return currentSteps.filter(step => {
+      try {
+        return Boolean(document.querySelector(step.attachTo.element));
+      } catch {
+        return false;
+      }
+    });
   };
 
   /**

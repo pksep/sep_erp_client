@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, onScopeDispose, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { isClientError } from '@pksep/reqi';
 import {
@@ -42,6 +42,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
   const downloaded = new Set<string>();
   const deleted = new Set<string>();
   let generation = 0;
+  let currentUserId: number | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let refreshing: Promise<void> | null = null;
   const isDownloading = computed(
@@ -52,6 +53,21 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
   const currentDownloadProgress = computed(
     () => Object.values(downloadProgress.value)[0] ?? null
   );
+
+  /** Планирует опрос активных экспортов или редкую повторную попытку после ошибки. */
+  const schedulePoll = (session: number): void => {
+    // После завершения задачи или смены пользователя прежний таймер больше не нужен.
+    clearTimeout(timer);
+    timer = undefined;
+
+    if (session !== generation) return;
+
+    const delay = activeCount.value > 0 ? 3000 : loadError.value ? 30000 : 0;
+
+    if (!delay) return;
+
+    timer = setTimeout(() => void refresh(), delay);
+  };
 
   /** История читается порциями; обновление первой страницы не выбрасывает загруженные старые дни. */
   const refresh = async (loadMore = false): Promise<void> => {
@@ -96,27 +112,35 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
         if (session === generation) {
           isLoading.value = false;
           refreshing = null;
+          schedulePoll(session);
         }
       }
     })();
     return refreshing;
   };
 
-  /** Опрос не перекрывает сам себя; закрытая панель без активных задач обновляется реже. */
-  const poll = async (): Promise<void> => {
-    const session = generation;
-    await refresh();
-    if (session === generation)
-      timer = setTimeout(
-        () => void poll(),
-        isBusy.value || isOpen.value ? 3000 : 15000
-      );
+  /** После возвращения к приложению обновляет историю, если пользователь вошёл. */
+  const refreshWhenVisible = (): void => {
+    // Смена вкладки и возврат к окну заменяют фоновый опрос в простое.
+    if (currentUserId && document.visibilityState === 'visible') {
+      void refresh();
+    }
   };
+
+  document.addEventListener('visibilitychange', refreshWhenVisible);
+  window.addEventListener('focus', refreshWhenVisible);
+  onScopeDispose(() => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', refreshWhenVisible);
+    window.removeEventListener('focus', refreshWhenVisible);
+  });
 
   /** Смена пользователя очищает его список и останавливает клиентские скачивания. */
   const setUser = (userId: number | null): void => {
     generation++;
+    currentUserId = userId;
     clearTimeout(timer);
+    timer = undefined;
     controllers.forEach(controller => controller.abort());
     controllers.clear();
     downloaded.clear();
@@ -130,7 +154,7 @@ export const useExcelDownloadsStore = defineStore('excel-downloads', () => {
     nextCursor.value = null;
     refreshing = null;
     loadError.value = '';
-    if (userId) void poll();
+    if (userId) void refresh();
   };
 
   /** Открывает актуальный серверный список, включая экспорты до перезагрузки. */

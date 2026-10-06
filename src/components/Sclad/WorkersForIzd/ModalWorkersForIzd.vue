@@ -2,6 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-workers-for-izd"
+    data-tour-id="ModalWorkersForIzd-Main"
     width="780px"
     :action-permission="updatePermission"
     :data-testid="`${props.dataTestid}`"
@@ -9,6 +10,7 @@
     :loader="state.loader"
     @unmount-action="unmountSave"
     @unmount-close="unmountClose"
+    @unmount-support="startThisTour"
   >
     <template #title>Редактирование заказа</template>
 
@@ -131,6 +133,7 @@
         <YButton
           v-permission-disabled="archivePermission"
           class="modal-workers-for-izd__button"
+          data-tour-id="ModalWorkersForIzd-Button-Arhiv-1"
           type="outline"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
           :disabled="!isCanArchive"
@@ -165,6 +168,8 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalWorkersForIzdTour } from './modal-workers-for-izd.tour';
 /**
  * [TemplateDiscovery]:
  * Сборка Склад => Сборки
@@ -343,6 +348,11 @@ watch(
       state.designation = '';
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-workers-for-izd-tour',
+  modalWorkersForIzdTour
 );
 </script>
 

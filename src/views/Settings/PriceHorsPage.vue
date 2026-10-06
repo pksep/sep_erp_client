@@ -1,5 +1,5 @@
 <template>
-  <BasePage>
+  <BasePage data-tour-id="PriceHorsPage-Main" @unmount-support="startThisTour">
     <template #title>{{ $tt('views.settings.priceHors') }}</template>
 
     <template #default>
@@ -21,6 +21,7 @@
           <YButton
             class="price-hors-page__button"
             data-testid="diffSclad-Content-Column-Main-Button"
+            data-tour-id="PriceHorsPage-Button-Sohranit-1"
             size="small"
             :disabled="isOldValue || !hasAcess"
             @click="unmountsUpdate"
@@ -36,6 +37,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { priceHorsPageTour } from './price-hors-page.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -67,6 +70,8 @@ onMounted(async () => {
   await getNormHourse();
   state.loader = false;
 });
+
+const { startThisTour } = useTour('price-hors-page-tour', priceHorsPageTour);
 </script>
 
 <style scoped>

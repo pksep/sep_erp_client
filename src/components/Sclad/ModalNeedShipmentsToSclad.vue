@@ -2,11 +2,13 @@
   <ModalRight
     v-bind="props"
     class="modal-need-shipments-to-sclad"
+    data-tour-id="ModalNeedShipmentsToSclad-Main"
     width="998px"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-refresh="init"
+    @unmount-support="startThisTour"
   >
     <template #title>Принадлежность</template>
 
@@ -69,6 +71,7 @@
               <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_number"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Element-1"
                   rowspan="2"
                 >
                   №
@@ -76,11 +79,13 @@
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_popover"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Stolbec2-2"
                   rowspan="2"
                 />
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_type"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Tip-3"
                   rowspan="2"
                 >
                   Тип
@@ -88,6 +93,7 @@
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_designation"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Oboznachenie-4"
                   rowspan="2"
                 >
                   Обозначение
@@ -95,6 +101,7 @@
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_name"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Naimenovanie-5"
                   rowspan="2"
                 >
                   Наименование
@@ -103,12 +110,14 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_count"
                   colspan="2"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"
                 >
                   Кол-во
                 </YTableTh>
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_demand"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-PotrebnostNa1Sht-7"
                   rowspan="2"
                 >
                   Потребность на 1 шт
@@ -116,6 +125,7 @@
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_result"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-ItogoPoZakazamSklada-8"
                   rowspan="2"
                 >
                   Итого по заказам склада
@@ -125,12 +135,14 @@
               <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zp"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Zp-9"
                 >
                   ЗП
                 </YTableTh>
 
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zs"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Zs-10"
                 >
                   ЗС
                 </YTableTh>
@@ -253,6 +265,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalNeedShipmentsToScladTour } from './modal-need-shipments-to-sclad.tour';
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 /**
@@ -505,6 +519,10 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+const { startThisTour } = useTour(
+  'modal-need-shipments-to-sclad-tour',
+  modalNeedShipmentsToScladTour
 );
 </script>
 

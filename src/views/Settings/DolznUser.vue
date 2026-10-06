@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="dolzn-user">
+  <BasePage
+    class="dolzn-user"
+    data-tour-id="DolznUser-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Должности сотрудников </template>
 
     <template #default>
@@ -17,6 +21,7 @@
           <YButton
             v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.create"
             class="dolzn-user__button"
+            data-tour-id="DolznUser-Button-Dobavit-1"
             size="small"
             @click="handleCreate"
           >
@@ -32,6 +37,7 @@
           <YButton
             v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.update"
             class="dolzn-user__button"
+            data-tour-id="DolznUser-Button-Redaktirovat-2"
             size="small"
             :disabled="!state.isCanChange"
             @click="handleEdit"
@@ -50,6 +56,7 @@
             <YButton
               v-permission-disabled="SETTINGS_POSITIONS_PERMISSIONS.archive"
               class="dolzn-user__button"
+              data-tour-id="DolznUser-Button-Arhiv-3"
               size="small"
               :disabled="!state.isCanArchive"
               @click="handleArchive"
@@ -87,6 +94,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { dolznUserTour } from './dolzn-user.tour';
 import {
   computed,
   ComputedRef,
@@ -268,6 +277,7 @@ onMounted(async () => {
 onUnmounted(() => {
   window.removeEventListener('resize', setHeight);
 });
+const { startThisTour } = useTour('dolzn-user-tour', dolznUserTour);
 </script>
 
 <style scoped>

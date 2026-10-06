@@ -168,7 +168,12 @@ watch(
 }
 
 .manual-start-time-modal :deep(.date-picker-yui-kit__wrapper) {
-  width: min(239px, 100%);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.manual-start-time-modal :deep(.data-picker-choose_time) {
+  flex-wrap: wrap;
 }
 
 .manual-start-time-modal
@@ -182,8 +187,8 @@ watch(
 }
 
 .manual-start-time-modal :deep(.data-picker-choose_time > .time-picker-select) {
-  flex: 0 0 94px;
-  width: 94px;
+  flex: 0 0 auto;
+  width: max-content;
 }
 
 .manual-start-time-modal__reset:disabled {

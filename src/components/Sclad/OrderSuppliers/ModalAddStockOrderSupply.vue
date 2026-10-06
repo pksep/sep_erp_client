@@ -2,6 +2,7 @@
   <TemplateModalOrderSuppliers
     v-bind="props"
     class="modal-add-stock-order-supply"
+    data-tour-id="ModalAddStockOrderSupply-Main"
     :action-disabled="saveDisabled"
     :action-permission="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
     :data-testid="`${props.dataTestid}`"
@@ -9,6 +10,7 @@
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="unmountStartProduction"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ titleLabel }} </template>
 
@@ -43,6 +45,7 @@
 
             <YButton
               class="modal-add-stock-order-supply__button"
+              data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"
               size="small"
               :data-testid="`${props.dataTestid}-Main-Content-Block-Button`"
               :disabled="!isSelectedItems"
@@ -89,6 +92,7 @@
           <YTextarea
             v-model="state.description"
             class="modal-add-stock-order-supply__textarea minor"
+            data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-Main-Content-Block-Textarea3`"
           />
@@ -99,6 +103,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddStockOrderSupplyTour } from './modal-add-stock-order-supply.tour';
 import useStartProduction from '@/components/Sclad/Complect/extensions/use-start-production';
 import useStockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/extensions/use-stock-order-supply-table';
 import {
@@ -353,6 +359,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-add-stock-order-supply-tour',
+  modalAddStockOrderSupplyTour
 );
 </script>
 

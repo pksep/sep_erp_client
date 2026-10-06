@@ -2,6 +2,7 @@
   <BaseTooltip
     ref="tooltip"
     data-testid="OrderFilterTooltip-Tooltip"
+    align-to-anchor
     :is-teleport="Boolean(product) && Boolean(buyer)"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
@@ -85,7 +86,7 @@ defineExpose({
 <style scoped>
 .order-filter-tooltip {
   background-color: var(--tooltip-background-color);
-  color: var(--surface-overlay);
+  color: var(--white);
   border: none;
   max-width: 420px;
 }
@@ -108,7 +109,7 @@ defineExpose({
 }
 
 .order-filter-tooltip__cell:last-child {
-  border-left: 0.5px solid var(--surface-overlay);
+  border-left: 0.5px solid var(--white);
 }
 
 th.order-filter-tooltip__cell {

@@ -1,5 +1,10 @@
 ﻿<template>
-  <BasePage class="sclad-page" data-testid="Sclad-mainContainer-mainContainer">
+  <BasePage
+    class="sclad-page"
+    data-testid="Sclad-mainContainer-mainContainer"
+    data-tour-id="Sclad-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>{{ $tt('leftMenu.warehouse') }}</template>
 
     <div class="sclad-page__content" data-testid="Sclad-Content">
@@ -20,6 +25,7 @@
                 }
               ]"
               :data-testid="group.dataTestid"
+              :data-tour-id="`Sclad-Menu-${group.key}`"
               @click="selectMenuGroup(group.key)"
             >
               <YIcon
@@ -62,6 +68,7 @@
                     }
                   ]"
                   :data-testid="item.dataTestid"
+                  :data-tour-id="`Sclad-MenuItem-${item.key}`"
                   :href="hasMenuItemAccess(item) ? href : undefined"
                   :tabindex="hasMenuItemAccess(item) ? 0 : -1"
                   @click="event => handleMenuItemClick(event, navigate, item)"
@@ -91,6 +98,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { scladTour } from './sclad.tour';
 import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
@@ -271,6 +280,8 @@ onMounted(async () => {
   await syncStoredMenuGroupWithQuery();
   await scladStore.fetchMenuIndicators();
 });
+
+const { startThisTour } = useTour('sclad-tour', scladTour);
 </script>
 
 <style scoped>

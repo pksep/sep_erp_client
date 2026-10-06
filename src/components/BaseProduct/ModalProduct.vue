@@ -1,12 +1,14 @@
 <template>
   <ModalRight
     class="short-information__modal"
+    data-tour-id="ModalProduct-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateProductForModal"
+    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация об изделии </template>
 
@@ -114,6 +116,7 @@
           >
             <YButton
               v-if="state.selectedProduct"
+              data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"
               type="outline"
               :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
               @click="openInNewTabHandle"
@@ -123,6 +126,7 @@
 
             <YButton
               v-if="state.selectedProduct?.techProcesses"
+              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"
               type="outline"
               :data-testid="`${props.dataTestid}-TechProcessButton`"
               @click="showTechProcess"
@@ -132,6 +136,7 @@
 
             <YButton
               v-else
+              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"
               type="outline"
               :data-testid="`${props.dataTestid}-AddTechProcessButton`"
               @click="createTechProcess"
@@ -141,6 +146,7 @@
 
             <YButton
               class="short-information__btns-icon"
+              data-tour-id="ModalProduct-Button-Deistvie4-4"
               type="outline"
               disabled
               :data-testid="`${props.dataTestid}-ExternalLinkButton`"
@@ -370,6 +376,7 @@
             </h4>
             <YTextarea
               v-model="state.selectedProduct.description"
+              data-tour-id="ModalProduct-Field-Otsutstvuet-1"
               maxlength="250"
               placeholder="Отсутствует"
               title="Описание"
@@ -381,6 +388,7 @@
           <div class="center_block">
             <YButton
               class="short-information__btn-last w-full"
+              data-tour-id="ModalProduct-Button-Sebestoimost-5"
               size="small"
               type="outline"
               disabled
@@ -390,6 +398,7 @@
 
             <YButton
               class="short-information__btn-last w-full"
+              data-tour-id="ModalProduct-Button-IstoriyaIzmenenii-6"
               size="small"
               type="outline"
               :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -399,6 +408,7 @@
 
             <YButton
               class="short-information__btn-last w-full"
+              data-tour-id="ModalProduct-Button-Komplektaciya-7"
               size="small"
               type="outline"
               :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -442,6 +452,7 @@
       <div class="short-information__buttons">
         <YButton
           class="short-information__button"
+          data-tour-id="ModalProduct-Button-Zakryt-8"
           type="outline"
           @click="closeModal"
         >
@@ -452,6 +463,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalProductTour } from './modal-product.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -591,7 +604,12 @@ watchEffect(() => {
   });
 });
 
+/** Загружает карточку и техпроцесс только для открытого изделия. */
 const updateProductForModal = async (): Promise<void> => {
+  // Фиксируем id на весь цикл загрузки, чтобы закрытие окна не подменило его на null.
+  const productId = props.id;
+  if (!productId || !props.open) return;
+
   // Сохраняем текущую сущность для восстановления после ошибки обновления.
   const previousProduct = state.selectedProduct;
   // Сбрасываем ошибку перед повторной загрузкой.
@@ -601,19 +619,24 @@ const updateProductForModal = async (): Promise<void> => {
   try {
     // Выполняем основной запрос модального окна.
     const product = await productStore.getAllProductById({
-      id: props.id,
+      id: productId,
       modelsInclude: [ModuleInclude.document]
     });
+    // После закрытия или смены изделия больше не загружаем связанные данные.
+    if (!props.open || props.id !== productId) return;
+
     if (!product) {
       state.isFetchError = true;
       return;
     }
+
     state.selectedProduct = product;
 
     // Дополняем основную сущность технологическим процессом.
-    const { techProcesses } = await productStore.getOneProductTechProcess(
-      props.id
-    );
+    const { techProcesses } =
+      await productStore.getOneProductTechProcess(productId);
+    if (!props.open || props.id !== productId) return;
+
     if (techProcesses) {
       state.selectedProduct.techProcesses = techProcesses;
     }
@@ -664,6 +687,8 @@ watch(
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
+
+const { startThisTour } = useTour('modal-product-tour', modalProductTour);
 </script>
 
 <style scoped>

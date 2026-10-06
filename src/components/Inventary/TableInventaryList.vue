@@ -1,6 +1,7 @@
 <template>
   <Filter
     v-if="props.isFilter"
+    data-tour-id="TableInventaryList-Filter-Filtr1-1"
     disable-sort-by-own
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"

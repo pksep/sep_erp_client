@@ -20,6 +20,7 @@
         <YHeadTableRow class="table-document__head-row">
           <YTableTh
             class="table-document__th"
+            data-tour-id="TableDocument-Column-Element-1"
             width="40"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
@@ -28,6 +29,7 @@
 
           <YTableTh
             class="table-document__th"
+            data-tour-id="TableDocument-Column-Faily-2"
             width="100%"
             :data-testid="`${props.dataTestid}-Thead-Files`"
           >
@@ -36,6 +38,7 @@
 
           <YTableTh
             class="table-document__th"
+            data-tour-id="TableDocument-Column-Stolbec3-3"
             width="36"
             :data-testid="`${props.dataTestid}-Thead-Checkbox`"
           >
@@ -119,6 +122,7 @@
       <YButton
         v-permission-disabled="viewPermission"
         class="no-print"
+        data-tour-id="TableDocument-Button-Pechat-1"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
         :disabled="!Object.values(state.checked).includes(true)"
@@ -133,6 +137,7 @@
         v-if="props.enableChange"
         v-permission-disabled="detachPermission"
         class="no-print"
+        data-tour-id="TableDocument-Button-Udalit-2"
         size="small"
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
         :disabled="!Object.values(state.checked).includes(true)"

@@ -2,9 +2,15 @@
   <YTable class="table-dolzn">
     <template #head>
       <YHeadTableRowNew class="table-dolzn__head-row">
-        <YTableTh class="table-dolzn__th table-dolzn__cell">№</YTableTh>
+        <YTableTh
+          class="table-dolzn__th table-dolzn__cell"
+          data-tour-id="TableDolzn-Column-Element-1"
+          >№</YTableTh
+        >
 
-        <YTableTh class="table-dolzn__th table-dolzn__cell"
+        <YTableTh
+          class="table-dolzn__th table-dolzn__cell"
+          data-tour-id="TableDolzn-Column-NazvanieDolzhnosti-2"
           >Название должности</YTableTh
         >
       </YHeadTableRowNew>

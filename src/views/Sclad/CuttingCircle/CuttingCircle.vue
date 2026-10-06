@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="cutting-circle" data-testid="CuttingCircle">
+  <BasePage
+    class="cutting-circle"
+    data-testid="CuttingCircle"
+    data-tour-id="CuttingCircle-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Резка круга профиля </template>
 
     <template #default>
@@ -17,6 +22,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { cuttingCircleTour } from './cutting-circle.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -54,4 +61,6 @@ onMounted(async () => {
     }
   }
 });
+
+const { startThisTour } = useTour('cutting-circle-tour', cuttingCircleTour);
 </script>

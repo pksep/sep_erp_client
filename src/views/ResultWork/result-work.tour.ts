@@ -216,5 +216,13 @@ export const resultWorkTour: TourStep[] = [
       title: 'Печать',
       description: 'Формирование печатной формы текущего отчета.'
     }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ResultWork-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в Excel',
+      description:
+        'Открывает выбор столбцов для выгрузки результатов работы в файл Excel.'
+    }
   }
 ];

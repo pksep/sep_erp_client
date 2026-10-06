@@ -1,12 +1,14 @@
 <template>
   <ModalRight
     class="modal-list-user"
+    data-tour-id="ModalListUser-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @close="closeModal"
     @unmount-refresh="loadUsers"
+    @unmount-support="startThisTour"
   >
     <template #title>Сотрудники</template>
 
@@ -42,24 +44,28 @@
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Number"
+                  data-tour-id="ModalListUser-Column-Element-1"
                 >
                   №
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
+                  data-tour-id="ModalListUser-Column-TabelnyiNomer-2"
                 >
                   Табельный номер
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
+                  data-tour-id="ModalListUser-Column-Fio-3"
                 >
                   ФИО
                 </YTableTh>
                 <YTableTh
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Remove"
+                  data-tour-id="ModalListUser-Column-Stolbec4-4"
                 />
               </YHeadTableRow>
             </template>
@@ -114,6 +120,7 @@
       >
         <YButton
           data-testid="ModalListUser-ActionButtons-Cancel"
+          data-tour-id="ModalListUser-Button-Otmenit-1"
           size="medium"
           type="outline"
           @click="closeModal"
@@ -121,6 +128,7 @@
         >
         <YButton
           data-testid="ModalListUser-ActionButtons-Add"
+          data-tour-id="ModalListUser-Button-Dobavit-2"
           size="medium"
           :disabled="!state.userListArr.length"
           @click="response"
@@ -132,6 +140,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListUserTour } from './modal-list-user.tour';
 /**
  * [TemplateDiscovery]:
  * Действия пользователей => Выбрать сотрудника
@@ -291,6 +301,8 @@ onMounted(async () => {
     await loadUsers();
   }
 });
+
+const { startThisTour } = useTour('modal-list-user-tour', modalListUserTour);
 </script>
 
 <style scoped>

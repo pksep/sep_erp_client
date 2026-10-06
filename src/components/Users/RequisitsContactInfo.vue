@@ -3,11 +3,13 @@
     class="requisits-contact-info"
     data-testid="UsersBlock-Block-2-ContactInfo-2"
     :can-create="(isEdit || isCreated) && hasAccess"
+    :data-tour-id="props.dataTourId"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
       :can-edit="!isShow && hasAccess"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Phone` : undefined"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[0]?.title.type)
@@ -23,6 +25,7 @@
             v-model="user.requisites[0].value"
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNomer-1"
             placeholder="Введите номер"
           />
         </template>
@@ -32,6 +35,9 @@
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
       :can-edit="!isShow && hasAccess"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-AddressProps` : undefined
+      "
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[4]?.title.type)
@@ -47,6 +53,7 @@
             v-model="user.requisites[4].value"
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-2"
             placeholder="Введите адрес"
           />
         </template>
@@ -56,6 +63,9 @@
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
       :can-edit="!isShow && hasAccess"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Address` : undefined
+      "
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[3]?.title.type)
@@ -71,6 +81,7 @@
             v-model="user.requisites[3].value"
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
+            data-tour-id="RequisitsContactInfo-Field-VvediteAdres-3"
             placeholder="Введите адрес"
           />
         </template>
@@ -80,6 +91,7 @@
     <UserRowInfo
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
       :can-edit="!isShow && hasAccess"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Email` : undefined"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[1]?.title.type)
@@ -95,6 +107,7 @@
             v-model="user.requisites[1].value"
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
+            data-tour-id="RequisitsContactInfo-Field-VveditePochtu-4"
             placeholder="Введите почту"
           />
         </template>
@@ -105,6 +118,9 @@
       ref="userRowInfoRef"
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
       :can-edit="!isShow && hasAccess"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Telegram` : undefined
+      "
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[2]?.title.type)
@@ -120,6 +136,7 @@
             v-model="user.requisites[2].value"
             class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
+            data-tour-id="RequisitsContactInfo-Field-VvediteNik-5"
             placeholder="Введите ник"
           />
         </template>
@@ -133,6 +150,9 @@
       can-delete
       :can-edit="!isShow && hasAccess"
       :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Additional` : undefined
+      "
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
     >
       <template #title>
@@ -160,6 +180,7 @@
           <YInput
             v-model="info.value"
             class="requisits-contact-info__row-input minor"
+            data-tour-id="RequisitsContactInfo-Field-Pole6-6"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
             :placeholder="getPlaceholderType(info.title.type)"
           />
