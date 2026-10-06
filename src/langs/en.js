@@ -179,6 +179,7 @@ export default {
     issueShipments: 'Shipment tasks',
     warehouse: 'Warehouse',
     production: 'Production',
+    productionModel: 'Simulation',
     actions: 'Actions',
     waste: 'Waste',
     writeOff: 'Write-off',

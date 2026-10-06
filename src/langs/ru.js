@@ -253,6 +253,7 @@ export default {
     issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
     production: 'Производство',
+    productionModel: 'Симуляция',
     actions: 'Действия',
     waste: 'Отходы',
     writeOff: 'Списание',
