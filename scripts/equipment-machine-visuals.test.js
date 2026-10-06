@@ -4,7 +4,12 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
-import { compileScript, compileStyle, parse } from '@vue/compiler-sfc';
+import {
+  compileScript,
+  compileStyle,
+  compileTemplate,
+  parse
+} from '@vue/compiler-sfc';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import ts from 'typescript';
@@ -183,4 +188,113 @@ test('перфорация принадлежит только сварочно�
 
   assert.equal((holes.match(/<ellipse /g) ?? []).length, 24);
   assert.ok(!(await renderModels(['assembly'])).includes('table-holes'));
+});
+
+test('карточка оборудования делит заголовок на наименование с действиями и отдельное превью', () => {
+  const { descriptor } = parse(
+    readFileSync(
+      new URL('../src/views/Equipment/CreatorEquipment.vue', import.meta.url),
+      'utf8'
+    )
+  );
+  const nodes = [descriptor.template.ast];
+  let header;
+
+  // Проверяем дерево настоящего шаблона, а не текстовый порядок отдельных тегов.
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (
+      node.props?.some(
+        prop =>
+          prop.name === 'class' &&
+          prop.value?.content === 'editor__information-top'
+      )
+    ) {
+      header = node;
+      break;
+    }
+
+    nodes.push(...(node.children ?? []));
+  }
+
+  assert.ok(header);
+  const parts = header.children.filter(node => node.type === 1);
+  assert.deepEqual(
+    parts.map(
+      node => node.props.find(prop => prop.name === 'class').value.content
+    ),
+    ['editor__information-inputs', 'editor__equipment-preview']
+  );
+
+  const fields = parts[0].children.filter(node => node.type === 1);
+  assert.deepEqual(
+    fields.map(node => node.tag),
+    ['span', 'YInput', 'div']
+  );
+  const actions = fields[2].children.filter(node => node.type === 1);
+  assert.deepEqual(
+    actions.map(node => node.tag),
+    ['label', 'YCheckbox', 'YButton']
+  );
+  assert.ok(
+    actions[1].props.some(
+      prop =>
+        prop.name === 'model' && prop.exp?.content === 'state.entity.attention'
+    )
+  );
+  assert.ok(
+    actions[2].props.some(
+      prop =>
+        prop.arg?.content === 'disabled' &&
+        prop.exp?.content === 'props.action !== ActionsEnum.update'
+    )
+  );
+  assert.ok(
+    actions[2].props.some(
+      prop =>
+        prop.arg?.content === 'click' &&
+        prop.exp?.content === 'state.modals.historyModal = true'
+    )
+  );
+
+  const previewButton = parts[1].children.find(node => node.tag === 'YButton');
+  assert.ok(
+    previewButton.props.some(
+      prop =>
+        prop.arg?.content === 'click' &&
+        prop.exp?.content === 'state.modals.previewModal = true'
+    )
+  );
+});
+
+test('две части карточки компилируются, поле ограничено шириной, нижние действия переносятся', () => {
+  const filename = fileURLToPath(
+    new URL('../src/views/Equipment/CreatorEquipment.vue', import.meta.url)
+  );
+  const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename });
+  const template = compileTemplate({
+    source: descriptor.template.content,
+    filename,
+    id: 'equipment-header-layout'
+  });
+  const style = compileStyle({
+    source: descriptor.styles[0].content,
+    id: 'equipment-header-layout',
+    scoped: true
+  });
+
+  assert.deepEqual(template.errors, []);
+  assert.deepEqual(style.errors, []);
+  assert.match(
+    style.code,
+    /\.editor__information-top[^{}]*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/
+  );
+  assert.match(
+    style.code,
+    /\.editor__information-attention[^{}]*\{[^}]*display: flex;[^}]*flex-wrap: wrap;/
+  );
+  assert.match(
+    style.code,
+    /\.editor__information-input[^{}]*\{[^}]*width: 520px;[^}]*max-width: 100%;/
+  );
 });

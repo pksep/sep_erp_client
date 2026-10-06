@@ -31,35 +31,35 @@
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
-              </div>
 
-              <div
-                class="editor__information-attention"
-                :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
-              >
-                <label
-                  class="editor__information-attention__label"
-                  for="attention"
-                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Label`"
+                <div
+                  class="editor__information-attention"
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
                 >
-                  Выделить в поиске
-                </label>
+                  <label
+                    class="editor__information-attention__label"
+                    for="attention"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Label`"
+                  >
+                    Выделить в поиске
+                  </label>
 
-                <YCheckbox
-                  id="attention"
-                  v-model="state.entity.attention"
-                  data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"
-                  size="big"
-                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
-                />
-                <YButton
-                  data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
-                  type="outline"
-                  :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
-                  :disabled="props.action !== ActionsEnum.update"
-                  @click="state.modals.historyModal = true"
-                  >История изменений</YButton
-                >
+                  <YCheckbox
+                    id="attention"
+                    v-model="state.entity.attention"
+                    data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"
+                    size="big"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
+                  />
+                  <YButton
+                    data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
+                    type="outline"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
+                    :disabled="props.action !== ActionsEnum.update"
+                    @click="state.modals.historyModal = true"
+                    >История изменений</YButton
+                  >
+                </div>
               </div>
               <div class="editor__equipment-preview">
                 <svg aria-hidden="true" viewBox="-65 -75 130 130">
@@ -816,9 +816,9 @@ onMounted(async () => {
 }
 
 .editor__information-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  flex-wrap: wrap;
   gap: 15px;
 
   & button {
@@ -837,13 +837,11 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-  display: grid;
-  grid-auto-flow: column;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  align-self: center;
   gap: 10px;
-  height: 40px;
-  margin: auto 5px 2px;
+  min-height: 40px;
 }
 
 .editor__information-attention__label {
@@ -874,6 +872,7 @@ onMounted(async () => {
 .editor__information-input {
   margin: 0;
   width: 520px;
+  max-width: 100%;
 }
 
 .editor__headings {
