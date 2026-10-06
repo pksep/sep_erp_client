@@ -1,15 +1,18 @@
-import Req from '@/utils/req';
+import useContactsApi from '@/api/contacts';
+import type { TContactsPaginationRequest } from '@/api/interface/contacts.interface';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { isArray } from 'lodash';
-import { IContactWithCompany } from '@/stores/interfaces/contacts';
-import { IShortCompany } from '@/stores/interfaces/company';
-import { IOneContactDto } from '@/stores/dto/contacts/one-contact-dto';
-import {
-  EnumCompanyType,
+import { isHttpError } from '@pksep/reqi';
+import { EnumCompanyType } from '@pksep/zod-shared';
+import type { IContactWithCompany } from '@/stores/interfaces/contacts';
+import type { IOneContactDto } from '@/stores/dto/contacts/one-contact-dto';
+import type {
   CreateContactDtoZodType,
   UpdateContactDtoZodType
 } from '@pksep/zod-shared';
+
+const contactsApi = useContactsApi();
 
 export const useContactsStore = defineStore('contacts', {
   state: () => ({
@@ -23,152 +26,194 @@ export const useContactsStore = defineStore('contacts', {
     getOneContact: (state): IContactWithCompany => state._oneContact
   },
   actions: {
-    async fetchAllContactsPagination(data) {
-      const res = await Req(`api/contacts/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res) return false;
+    /** Загружает страницу контактов и обновляет текущий список. */
+    async fetchAllContactsPagination(
+      data: TContactsPaginationRequest
+    ): Promise<boolean> {
+      try {
+        // Сервер возвращает страницу по исходным фильтрам клиента.
+        const res = await contactsApi.fetchAllContactsPagination(data);
+        if (!res) return false;
 
-      if (data.page === 0) {
-        this._contacts = res.rows;
-      } else {
-        this._contacts.push(...res.rows);
+        // Первая страница заменяет список, остальные страницы дополняют его.
+        if (data.page === 0) {
+          this._contacts = res.rows;
+        } else {
+          this._contacts.push(...res.rows);
+        }
+        this._contactsCount = res.count;
+        return true;
+      } catch (error) {
+        // Неуспешный HTTP-ответ по-прежнему даёт false без изменения списка.
+        if (!isHttpError(error)) throw error;
+
+        return false;
       }
-      this._contactsCount = res.count;
-      return true;
     },
-    async fetchOneContact(id: number): Promise<IOneContactDto | null> {
-      const res = await Req(`api/contacts/${id}`);
-      if (!res) return null;
 
-      this._oneContact = res;
-      return res;
+    /** Загружает выбранный контакт и сохраняет его в store. */
+    async fetchOneContact(id: number): Promise<IContactWithCompany | null> {
+      try {
+        // Отсутствующий контакт не заменяет локальную карточку.
+        const res = await contactsApi.fetchOneContact(id);
+        if (!res) return null;
+
+        this._oneContact = res;
+        return res;
+      } catch (error) {
+        // HTTP-ошибка сохраняет прежний null-результат метода.
+        if (!isHttpError(error)) throw error;
+
+        return null;
+      }
     },
+
+    /** Догружает связанные записи выбранного контакта. */
     async fetchIncludesContact(
       id: number,
       includes: string[]
-    ): Promise<IShortCompany[] | null> {
-      const res = await Req(`api/contacts/include`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          id,
-          includes
-        })
-      });
-      if (!res) return null;
+    ): Promise<IOneContactDto | null> {
+      try {
+        // Сохраняем прежнее объединение ответа с локальной карточкой.
+        const res = await contactsApi.fetchIncludesContact(id, includes);
+        if (!res) return null;
 
-      this._oneContact = {
-        ...this._oneContact,
-        ...res
-      };
+        this._oneContact = {
+          ...this._oneContact,
+          ...res
+        };
 
-      return res;
+        return res;
+      } catch (error) {
+        // Неуспешный HTTP-ответ не изменяет карточку.
+        if (!isHttpError(error)) throw error;
+
+        return null;
+      }
     },
+
+    /** Создаёт контакт, догружает компании и добавляет его в список. */
     async addContact(
       contact: CreateContactDtoZodType
     ): Promise<IContactWithCompany | false> {
-      const res = await Req(`api/contacts`, {
-        method: 'post',
-        body: JSON.stringify(contact),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
+      try {
+        // Сервер создаёт контакт и возвращает его идентификатор.
+        const res = await contactsApi.fetchCreateContact(contact);
+        if (!res) {
+          showMessage('', 'Произошла ошибка при создании контакт', 'e');
+          return false;
         }
-      });
-      if (!res) {
+
+        showMessage('Успешно', 'Контакт успешно создан', 's');
+
+        // После создания запрашиваем связанные компании прежним маршрутом.
+        const resCompanies = await this.fetchIncludesContact(res.id, [
+          'companies'
+        ]);
+
+        if (resCompanies) {
+          const companies = resCompanies.companies;
+
+          if (companies.length !== 0) {
+            res.companies = companies;
+            res.type = companies[0].type;
+          } else {
+            res.companies = [];
+            res.type = EnumCompanyType.buyer;
+          }
+        }
+        this._contacts.push(res);
+
+        return res;
+      } catch (error) {
+        // HTTP-ошибка создания сохраняет прежнее уведомление и false.
+        if (!isHttpError(error)) throw error;
+
         showMessage('', 'Произошла ошибка при создании контакт', 'e');
         return false;
       }
-
-      showMessage('Успешно', 'Контакт успешно создан', 's');
-
-      const resCompanies = await this.fetchIncludesContact(res.id, [
-        'companies'
-      ]);
-
-      if (resCompanies) {
-        const companies = resCompanies.companies;
-
-        if (companies.length !== 0) {
-          res.companies = companies;
-          res.type = companies[0].type;
-        } else {
-          res.companies = [];
-          res.type = EnumCompanyType.buyer;
-        }
-      }
-      this._contacts.push(res);
-
-      return res;
     },
+
+    /** Обновляет контакт в списке и сбрасывает выбранную карточку. */
     async updateContact(
       contact: UpdateContactDtoZodType
     ): Promise<IContactWithCompany | false> {
-      const res = await Req(`api/contacts`, {
-        method: 'put',
-        body: JSON.stringify(contact),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
+      try {
+        // Сервер обновляет контакт и его связи с компаниями.
+        const res = await contactsApi.fetchUpdateContact(contact);
+        if (!res) {
+          showMessage('', 'Произошла ошибка при обновлении контакта', 'e');
+          return false;
         }
-      });
-      if (!res) {
+
+        showMessage('Успешно', 'Контакт успешно обновлён', 's');
+
+        this._contacts = this._contacts.map(c =>
+          c.id === res.id ? { ...c, ...res } : c
+        );
+        this._oneContact = null;
+
+        return res;
+      } catch (error) {
+        // HTTP-ошибка не изменяет локальный список контактов.
+        if (!isHttpError(error)) throw error;
+
         showMessage('', 'Произошла ошибка при обновлении контакта', 'e');
         return false;
       }
-
-      showMessage('Успешно', 'Контакт успешно обновлён', 's');
-
-      this._contacts = this._contacts.map(c =>
-        c.id === res.id ? { ...c, ...res } : c
-      );
-      this._oneContact = null;
-
-      return res;
     },
+
+    /** Архивирует контакт и удаляет его из текущего списка. */
     async deleteContactById(id: number): Promise<boolean> {
-      const res = await Req(`api/contacts/${id}`, {
-        method: 'delete'
-      });
-      if (!res) {
+      try {
+        // Ответ сервера подтверждает успешное архивирование контакта.
+        const res = await contactsApi.fetchDeleteContact(id);
+        if (!res) {
+          showMessage('', 'Произошла ошибка при удалении контакта', 'e');
+          return false;
+        }
+
+        showMessage('Успешно', 'Контакт успешно перенесен в архив', 's');
+
+        this._contacts = this._contacts.filter(c => c.id !== id);
+        this._oneContact = null;
+        return true;
+      } catch (error) {
+        // HTTP-ошибка оставляет контакт в текущем списке.
+        if (!isHttpError(error)) throw error;
+
         showMessage('', 'Произошла ошибка при удалении контакта', 'e');
         return false;
       }
-
-      showMessage('Успешно', 'Контакт успешно перенесен в архив', 's');
-
-      this._contacts = this._contacts.filter(c => c.id !== id);
-      this._oneContact = null;
-      return true;
     },
+
+    /** Архивирует выбранные контакты и удаляет их из текущего списка. */
     async bulkDeleteContactsById(ids: number[]): Promise<boolean> {
-      const res = await Req(`api/contacts/bulk/${ids.toString()}`, {
-        method: 'delete'
-      });
-      if (!res) {
+      try {
+        // Сервер архивирует выбранные контакты одной транзакцией.
+        const res = await contactsApi.fetchBulkDeleteContacts(ids);
+        if (!res) {
+          showMessage('', 'Произошла ошибка при удалении контакта', 'e');
+          return false;
+        }
+
+        const label =
+          ids.length > 1
+            ? 'Контакты успешно перенесены в архив'
+            : 'Контакт успешно перенесен в архив';
+
+        showMessage('Успешно', label, 's');
+
+        this._contacts = this._contacts.filter(c => !ids.includes(c.id));
+        this._oneContact = null;
+        return true;
+      } catch (error) {
+        // HTTP-ошибка сохраняет список и прежнее уведомление.
+        if (!isHttpError(error)) throw error;
+
         showMessage('', 'Произошла ошибка при удалении контакта', 'e');
         return false;
       }
-
-      const label =
-        ids.length > 1
-          ? 'Контакты успешно перенесены в архив'
-          : 'Контакт успешно перенесен в архив';
-
-      showMessage('Успешно', label, 's');
-
-      this._contacts = this._contacts.filter(c => !ids.includes(c.id));
-      this._oneContact = null;
-      return true;
     },
 
     /**
@@ -183,11 +228,11 @@ export const useContactsStore = defineStore('contacts', {
         return contact.id === id;
       });
 
-      const requests = [];
+      const requests: Promise<void>[] = [];
 
       existingContacts.forEach(contact => {
         requests.push(
-          (async () => {
+          (async (): Promise<void> => {
             const newData = await this.fetchOneContact(contact.id);
 
             if (newData) {
