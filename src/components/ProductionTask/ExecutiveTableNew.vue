@@ -1564,7 +1564,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           key: item,
           headerLabel: data =>
             renderExecutiveHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
-          width: 50,
+          width: 55,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1619,7 +1619,17 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
-              { class: 'executive-table__td' },
+              {
+                class: [
+                  'executive-table__td',
+                  {
+                    // Подсвечиваем обозначение только у строк, которые передали entity из API.
+                    color_red:
+                      data.position.entity !== undefined &&
+                      !data.position.entity?.actual_shipment_id
+                  }
+                ]
+              },
               () => data.position.designation
             )
         });

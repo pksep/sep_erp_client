@@ -169,6 +169,7 @@ import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
 import {
+  IActualShipmentSource,
   IDeepDeficitForObjectProps,
   IDeficitComplectationArrItems,
   IDeficitObjectItem
@@ -448,6 +449,8 @@ const setIzd = (): void => {
     completedKits: assembly.collected,
     dateShipment,
     designation: cbed.designation,
+    actualShipmentId:
+      (cbed as IActualShipmentSource).actual_shipment_id ?? null,
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,

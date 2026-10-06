@@ -1,0 +1,10 @@
+/* Высота по содержимому сохраняет одинаковые штатные отступы 10px сверху и снизу. */
+:is(
+    .modal-comment__input,
+    .comment-reply-editor,
+    .comment-item-edit,
+    .tiptap-editor__mentions-host
+  )
+  .editor-component__mentions.editor-component__mentions--fixed {
+  min-height: 0;
+}

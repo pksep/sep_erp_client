@@ -21,7 +21,7 @@
   >
     <template #title> Создание заказа поставщика </template>
 
-    <ContrastBlock
+    <div
       class="modal-add-provider-order-supply__header"
       :data-testid="`${props.dataTestid}-Header`"
     >
@@ -121,7 +121,7 @@
           @click="handleClickProviders"
         />
       </div>
-    </ContrastBlock>
+    </div>
 
     <div
       class="modal-add-provider-order-supply__block"
@@ -367,6 +367,12 @@ const { startThisTour } = useTour(
 .modal-add-provider-order-supply__header {
   display: flex;
   flex-direction: column;
+}
+
+.modal-add-provider-order-supply__header {
+  padding: 20px;
+  background-color: var(--table-surface-search);
+  border-radius: 5px;
 }
 
 .modal-add-provider-order-supply__header-row {

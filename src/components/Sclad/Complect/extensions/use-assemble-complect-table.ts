@@ -332,6 +332,7 @@ const useAssembleComplectTable = (
       orderedByProductionTask: assemble.totalNeedsByProductionTask,
       productionTaskNumber: assemble.productionTaskId || '-',
       remainingByProductionTask: assemble.deficitByProductionTask,
+      shipmentId: assemble.shipment_id,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       isOrderedByStockOrder: assemble?.isOrderedByStockOrder,

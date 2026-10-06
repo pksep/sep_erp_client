@@ -199,6 +199,7 @@ const getProductionTaskProps = (
     entityId: position.entity.id,
     description: position.entity?.description,
     shipmentId: position.shipment_id || 0,
+    mainShipment: position.mainShipment,
     designation: position.entity?.designation,
     name: position.entity?.name,
     attention: position.entity?.attention || false,

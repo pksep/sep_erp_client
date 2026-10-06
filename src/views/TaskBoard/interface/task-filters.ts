@@ -2,11 +2,16 @@ import type {
   IBoardTagItem,
   IBoardUserOption
 } from '@/stores/task-board-projects';
+import type { TBoardArchiveMode } from './archive';
+import type { IRangeForDatePicker } from '@pksep/yui';
 
 export type TTaskBoardOptionalFilter =
   | 'assignee'
+  | 'creator'
   | 'priority'
   | 'tag'
+  | 'archive'
+  | 'date'
   | 'subtasks';
 
 export interface ITaskBoardSelectOption {
@@ -29,19 +34,31 @@ export interface ITaskBoardFiltersProps {
 }
 
 export interface ITaskBoardFilterValues {
+  dateRange: IRangeForDatePicker;
+  archive: TBoardArchiveMode;
   search: string;
   projectId: string;
   assigneeIds: string[];
+  creatorIds: string[];
   priorities: string[];
   tagIds: string[];
   showSubtasks: boolean;
 }
 
 export interface ITaskBoardStoredFilterValues {
+  dateRange: IRangeForDatePicker;
+  archive: TBoardArchiveMode;
   search: string;
   activeFilters: TTaskBoardOptionalFilter[];
   assigneeIds: string[];
+  creatorIds: string[];
   priorities: string[];
   tagIds: string[];
   showSubtasks: boolean;
+}
+
+/** Прежний формат браузерного хранилища, читаемый только при переходе к одному календарю. */
+export interface ITaskBoardLegacyDateFilterValues {
+  startDateRange?: unknown;
+  dueDateRange?: unknown;
 }

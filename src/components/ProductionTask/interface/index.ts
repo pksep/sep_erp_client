@@ -29,7 +29,11 @@ import {
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
-import type { ReorderProductionTasksDtoZodType } from '@pksep/zod-shared';
+import type {
+  ModelDetal,
+  ModelShipments,
+  ReorderProductionTasksDtoZodType
+} from '@pksep/zod-shared';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
@@ -64,8 +68,9 @@ export interface IExecutiveTableItem {
   positionDescription?: string;
   description?: string;
   discontinued: boolean;
-  shipmentId: number;
+  shipmentId: number | undefined | null;
   typeLabel: string;
+  mainShipment: ModelShipments | null | undefined;
   image?: string;
   designation: string;
   name: string;
@@ -120,6 +125,7 @@ export interface IExecutiveTableItemAbstact {
 export interface IExecutiveTableItemNew extends ITableItemState {
   id: number;
   idx: number;
+  entity?: Pick<ModelDetal, 'actual_shipment_id'>;
   assembleId?: number;
   metalloworkinId?: number;
   planReadyTime?: string;
@@ -222,6 +228,7 @@ export interface IExecutiveContentItem
   entityId: number;
   productionOperationType: ProductionOperationType;
   shipmentId: number;
+  mainShipment?: ModelShipments | null;
   isOrderedByStockOrder?: boolean;
   typeLabel: ProductTypeEnum;
   idxByCurrentUser: number;

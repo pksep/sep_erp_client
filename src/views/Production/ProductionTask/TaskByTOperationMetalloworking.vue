@@ -789,6 +789,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   return {
     typeLabel,
     designation: item.entity.designation,
+    entity: item.entity,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     // При отсутствии новых полей API разделение остаётся недоступным.

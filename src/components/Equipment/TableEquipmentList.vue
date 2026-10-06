@@ -63,7 +63,7 @@
       @unmount-clear-items="clearEquipment"
     />
     <ModalInformation
-      :id="state.equipment?.id"
+      :id="state.selectEntities.itemId"
       :open="state.showModal"
       @unmount-close="state.showModal = false"
     />
@@ -78,14 +78,12 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
-  IBasePaginationTableNewEmits,
-  ParametrsType
-} from '@/UI/types/pagination-table';
-import {
   ITableEquipmentList,
+  ITableEquipmentListEmits,
+  TEquipmentSelectionParams,
   TEquipmentTableKey
 } from '@/components/Equipment/interfaces/interfaces';
-import { ModelEquipment } from '@pksep/zod-shared';
+import type { ModelEquipment } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -139,7 +137,6 @@ const state = reactive({
     () => equipmentStore.allEquipmentSubtypeCount
   ),
   allEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
-  equipment: computed(() => equipmentStore.equipment),
   unmountPagination: {
     type: null,
     subType: null,
@@ -169,40 +166,56 @@ const state = reactive({
   }
 });
 
-const emits = defineEmits<IBasePaginationTableNewEmits<ModelEquipment>>();
+const emits = defineEmits<ITableEquipmentListEmits>();
 
-const clickItem = async (parametrs: ParametrsType): Promise<void> => {
+/** Передаёт родителю id выбранной строки без дополнительного запроса. */
+const clickItem = (parametrs: TEquipmentSelectionParams): void => {
   if (parametrs.type === PaginationTableTypes.type) {
+    // Повторный клик снимает выбор типа оборудования.
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;
     } else {
       state.selectEntities.typeId = parametrs.id;
     }
+
+    // Смена типа сбрасывает выделение в зависимых таблицах.
     state.selectEntities.itemId = null;
     state.selectEntities.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
+    // Повторный клик снимает выбор подтипа оборудования.
     if (state.selectEntities.subTypeId === parametrs.id) {
       state.selectEntities.subTypeId = null;
     } else {
       state.selectEntities.subTypeId = parametrs.id;
     }
 
+    // Смена подтипа сбрасывает выбранное оборудование.
     state.selectEntities.itemId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
+    // Сохраняем выделение строки для таблицы и передаём тот же id родителю.
     state.selectEntities.itemId = parametrs.id;
-    if (state.equipment?.id !== parametrs.id && !!parametrs.id) {
-      await equipmentStore.fetchOneEquipment(parametrs.id);
-    }
-    emits('unmount-set', state.equipment);
+    emits('unmount-set', parametrs.id);
   }
 };
 
-const dblclickItem = async (id: number): Promise<void> => {
+/** Находит уже загруженное оборудование по id для родительского обработчика. */
+const getEquipmentById = (id: number): ModelEquipment | undefined => {
+  // Читаем ту же коллекцию, из которой построены строки таблицы.
+  return state.allEquipment.find(equipment => equipment.id === id);
+};
+
+defineExpose({ getEquipmentById });
+
+/** Открывает существующую карточку выбранного оборудования. */
+const dblclickItem = (id: number): void => {
+  // Двойной клик также восстанавливает выделение после второго click.
   state.selectEntities.itemId = id;
+
+  // Задержка сохраняет текущую последовательность событий таблицы.
   setTimeout(() => (state.showModal = true), 300);
 };
 

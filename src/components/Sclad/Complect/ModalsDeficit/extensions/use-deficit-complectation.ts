@@ -1,9 +1,11 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
+  IActualShipmentSource,
   IDeficitCompectationItem,
   IDeficitComplectationState,
   IShortDeficitComplectationInput,
-  IParentDeficitComplectation
+  IParentDeficitComplectation,
+  IRelativeActualShipmentSource
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import { useAssembleStore } from '@/stores/assemble';
 import useAssemble from '@/api/assemble';
@@ -321,6 +323,7 @@ const useDeficitComplectation = () => {
       type: data.type,
       metalloworkingId,
       assembleId,
+      actualShipmentId: (entity as IActualShipmentSource).actual_shipment_id,
       entityType,
       id: entity.id,
       name: entity.name,
@@ -391,6 +394,8 @@ const useDeficitComplectation = () => {
         type: EntityTypes[entity.parentType],
         name: entity.parentName,
         designation: entity.parentDesignation,
+        actualShipmentId: (entity as IRelativeActualShipmentSource)
+          .relativeActualShipmentId,
         countCompleted: entity.parentCollected,
         attention: entity.relativeAttention,
         discontinued: entity.relativeDiscontinued
@@ -403,6 +408,7 @@ const useDeficitComplectation = () => {
       parent,
       metalloworkingId,
       assembleId,
+      actualShipmentId: (entity as IActualShipmentSource).actual_shipment_id,
       entityType,
       id: entity.childId,
       name: entity.childName,

@@ -640,6 +640,9 @@
                   getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
                 "
                 data-testid="CommonTable-Row-Article"
+                :class="{
+                  color_red: !item.shipment
+                }"
                 @dblclick="openInformationModal(item)"
               >
                 {{
