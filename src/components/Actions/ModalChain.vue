@@ -7,6 +7,8 @@
     :open="state.openModal"
     @unmount-close="closeModal"
     @unmount-refresh="setActualData"
+    data-tour-id="ModalChain-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Цепочка событий </template>
 
@@ -46,6 +48,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalChainTour } from './modal-chain.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0 Создать заказ
@@ -219,6 +223,8 @@ onMounted(async () => {
 
   await setActualData();
 });
+
+const { startThisTour } = useTour('modal-chain-tour', modalChainTour);
 </script>
 
 <style scoped>

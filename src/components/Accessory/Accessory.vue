@@ -31,6 +31,7 @@
                 <YTableTh
                   class="table-yui-kit__th table-yui-kit__th-number"
                   :data-testid="`${props.dataTestid}-Thead-Number`"
+                  data-tour-id="Accessory-Column-Element-1"
                 >
                   №
                 </YTableTh>
@@ -42,6 +43,7 @@
                     v-if="column.title !== '№'"
                     class="table-yui-kit__th"
                     :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
+                    data-tour-id="Accessory-Column-Stolbec2-2"
                   >
                     {{ column.title }}
                   </YTableTh>

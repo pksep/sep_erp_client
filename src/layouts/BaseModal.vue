@@ -569,7 +569,7 @@ table {
   bottom: 30px;
   display: grid;
   place-content: center;
-  z-index: 3;
+  z-index: 5;
   grid-auto-flow: column;
   background: var(--surface-overlay);
   box-shadow: 0px 0px 22px 0px #00000012;

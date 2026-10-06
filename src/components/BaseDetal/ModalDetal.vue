@@ -7,6 +7,8 @@
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateDetalForModal"
+    data-tour-id="ModalDetal-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о детали </template>
 
@@ -115,6 +117,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
             @click="openInNewTabHandle"
+            data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
           >
             Полная информация
           </YButton>
@@ -124,6 +127,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
             @click="showTechProcess"
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
           >
             Технологический процесс
           </YButton>
@@ -133,6 +137,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
             @click="createTechProcess"
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
           >
             Технологический процесс ({{ countOperation }})
           </YButton>
@@ -142,6 +147,7 @@
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Buttons-Icon`"
+            data-tour-id="ModalDetal-Button-Deistvie4-4"
           >
             <YIcon name="external-link" />
           </YButton>
@@ -266,6 +272,7 @@
             title="Описание"
             readonly
             :data-testid="`${props.dataTestid}-Description-Textarea`"
+            data-tour-id="ModalDetal-Field-Otsutstvuet-1"
           />
         </div>
         <Accessory
@@ -280,6 +287,7 @@
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-CostPrice`"
+            data-tour-id="ModalDetal-Button-Sebestoimost-5"
             >Себестоимость</YButton
           >
           <YButton
@@ -288,6 +296,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="state.historyShow = true"
+            data-tour-id="ModalDetal-Button-IstoriyaIzmenenii-6"
             >История изменений</YButton
           >
         </div>
@@ -314,6 +323,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalDetalTour } from './modal-detal.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0 Создать заказ
@@ -546,6 +557,8 @@ onMounted(async () => {
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
+
+const { startThisTour } = useTour('modal-detal-tour', modalDetalTour);
 </script>
 
 <style scoped>

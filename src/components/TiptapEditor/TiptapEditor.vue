@@ -112,6 +112,7 @@
           :aria-label="action.label"
           :title="action.label"
           @click="runTableToolbarAction(action.command)"
+          data-tour-id="TiptapEditor-Button-Deistvie1-1"
         >
           <span v-html="action.icon" aria-hidden="true" />
         </button>
@@ -124,6 +125,7 @@
       type="file"
       multiple
       @change="onFileSelected"
+      data-tour-id="TiptapEditor-Field-Pole1-1"
     />
 
     <Teleport to="body">

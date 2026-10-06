@@ -4,6 +4,8 @@
     :data-testid="`${props.dataTestid}-ModalRight`"
     :open="state.openModal"
     @unmount-close="closeModal"
+    data-tour-id="ModalMark-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Отметка о выполнении</template>
 
@@ -132,6 +134,7 @@
             is-search
             :options="state.userOptaions"
             @change="filterUsers"
+            data-tour-id="ModalMark-Filter-Ispolniteli-1"
           />
         </div>
         <div class="block" data-testid="ModalMark-FieldsBlock">
@@ -211,24 +214,39 @@
                   <YTableTh
                     data-testid="ModalMark-Time1TableHeader-Popover"
                     style="height: 40px"
+                    data-tour-id="ModalMark-Column-Stolbec1-1"
                   />
-                  <YTableTh data-testid="ModalMark-Time1TableHeader-preTime">
+                  <YTableTh
+                    data-testid="ModalMark-Time1TableHeader-preTime"
+                    data-tour-id="ModalMark-Column-Podgotovitelnoe-2"
+                  >
                     Подготовительное
                   </YTableTh>
-                  <YTableTh data-testid="ModalMark-Time1TableHeader-helperTime">
+                  <YTableTh
+                    data-testid="ModalMark-Time1TableHeader-helperTime"
+                    data-tour-id="ModalMark-Column-Vspomogatelnoe-3"
+                  >
                     Вспомогательное
                   </YTableTh>
-                  <YTableTh data-testid="ModalMark-Time1TableHeader-mainTime">
+                  <YTableTh
+                    data-testid="ModalMark-Time1TableHeader-mainTime"
+                    data-tour-id="ModalMark-Column-Osnovnoe-4"
+                  >
                     Основное
                   </YTableTh>
-                  <YTableTh data-testid="ModalMark-Time1TableHeader-allTime">
+                  <YTableTh
+                    data-testid="ModalMark-Time1TableHeader-allTime"
+                    data-tour-id="ModalMark-Column-ObscheeVremya-5"
+                  >
                     Общее время
                   </YTableTh>
                 </YHeadTableRow>
               </template>
               <template #body>
                 <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
-                  <YTableTh data-testid="ModalMark-TableTh-Na1Sht"
+                  <YTableTh
+                    data-testid="ModalMark-TableTh-Na1Sht"
+                    data-tour-id="ModalMark-Column-Na1Sht-6"
                     >На 1 шт</YTableTh
                   >
                   <YTableTd
@@ -261,7 +279,9 @@
                   </YTableTd>
                 </YTableRow>
                 <YTableRow data-testid="ModalMark-Time2TableBody-TableRow">
-                  <YTableTh data-testid="ModalMark-TableTh-NaPartiyu"
+                  <YTableTh
+                    data-testid="ModalMark-TableTh-NaPartiyu"
+                    data-tour-id="ModalMark-Column-NaPartiyu-7"
                     >На партию</YTableTh
                   >
                   <YTableTd
@@ -353,17 +373,30 @@
                 <YTableTh
                   data-testid="ModalMark-Time3TableHeader-popover"
                   style="height: 40px"
+                  data-tour-id="ModalMark-Column-Stolbec8-8"
                 />
-                <YTableTh data-testid="ModalMark-Time3TableHeader-preTime">
+                <YTableTh
+                  data-testid="ModalMark-Time3TableHeader-preTime"
+                  data-tour-id="ModalMark-Column-Podgotovitelnoe-9"
+                >
                   Подготовительное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time3TableHeader-helperTime">
+                <YTableTh
+                  data-testid="ModalMark-Time3TableHeader-helperTime"
+                  data-tour-id="ModalMark-Column-Vspomogatelnoe-10"
+                >
                   Вспомогательное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time3TableHeader-mainTime">
+                <YTableTh
+                  data-testid="ModalMark-Time3TableHeader-mainTime"
+                  data-tour-id="ModalMark-Column-Osnovnoe-11"
+                >
                   Основное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time3TableHeader-allTime">
+                <YTableTh
+                  data-testid="ModalMark-Time3TableHeader-allTime"
+                  data-tour-id="ModalMark-Column-ObscheeVremya-12"
+                >
                   Общее время
                 </YTableTh>
               </YHeadTableRow>
@@ -373,6 +406,7 @@
                 <YTableTh
                   data-testid="ModalMark-TableTh-Na1Sht2"
                   style="height: 40px"
+                  data-tour-id="ModalMark-Column-Na1Sht-13"
                 >
                   На 1 шт
                 </YTableTh>
@@ -411,6 +445,7 @@
                 <YTableTh
                   data-testid="ModalMark-TableTh-NaPartiyu2"
                   style="height: 40px"
+                  data-tour-id="ModalMark-Column-NaPartiyu-14"
                 >
                   На партию
                 </YTableTh>
@@ -473,6 +508,7 @@
           maxlength="250"
           placeholder="Введите описание / примечание"
           type="minor"
+          data-tour-id="ModalMark-Field-VvediteOpisaniePrimechanie-1"
         />
       </div>
       <div
@@ -485,6 +521,7 @@
           size="small"
           type="outline"
           @click="historyActions"
+          data-tour-id="ModalMark-Button-IstoriyaIzmenenii-1"
         >
           История изменений
         </YButton>
@@ -495,6 +532,7 @@
           data-testid="ModalMark-Button-Cancel"
           type="outline"
           @click="closeModal"
+          data-tour-id="ModalMark-Button-Otmenit-2"
         >
           Отменить
         </YButton>
@@ -503,6 +541,7 @@
           data-testid="ModalMark-Button-Save"
           :disabled="!state.userId || !state.date || !state.actualKol"
           @click="save"
+          data-tour-id="ModalMark-Button-Sohranit-3"
         >
           Сохранить
         </YButton>
@@ -511,6 +550,7 @@
           data-testid="ModalMark-Button-Update"
           :disabled="!state.userId || !state.date || !state.actualKol"
           @click="fethUpdate"
+          data-tour-id="ModalMark-Button-Obnovit-4"
         >
           Обновить
         </YButton>
@@ -529,6 +569,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalMarkTour } from './modal-mark.tour';
 /**
  * [TemplateDiscovery]:
  * assembly/operation-assemble/3/Заготовительный-зачистная - Операция: Заготовительный-зачистная
@@ -967,6 +1009,8 @@ watch(
     }
   }
 );
+
+const { startThisTour } = useTour('modal-mark-tour', modalMarkTour);
 </script>
 
 <style scoped>

@@ -298,7 +298,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Заказано на складе',
       description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
     }
   },
   {

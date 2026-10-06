@@ -5,6 +5,8 @@
     width="940px"
     :data-testid="props.dataTestid"
     @unmount-close="unmountCancel"
+    data-tour-id="ModalOperation-Main"
+    @unmount-support="startThisTour"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
 
@@ -20,9 +22,18 @@
 
     <template #bottom>
       <div class="modal-operation__buttons center_block">
-        <YButton type="outline" @click="unmountCancel">Отменить</YButton>
+        <YButton
+          type="outline"
+          @click="unmountCancel"
+          data-tour-id="ModalOperation-Button-Otmenit-1"
+          >Отменить</YButton
+        >
 
-        <YButton :disabled="isDisableSave" @click="unmountClose">
+        <YButton
+          :disabled="isDisableSave"
+          @click="unmountClose"
+          data-tour-id="ModalOperation-Button-Dobavit-2"
+        >
           Добавить
         </YButton>
       </div>
@@ -31,6 +42,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationTour } from './modal-operation.tour';
 /**
  * [TemplateDiscovery]:
  * /create-production-task Создать производственное задание
@@ -140,6 +153,8 @@ watch(
     }
   }
 );
+
+const { startThisTour } = useTour('modal-operation-tour', modalOperationTour);
 </script>
 
 <style scoped>

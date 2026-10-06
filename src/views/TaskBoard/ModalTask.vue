@@ -13,6 +13,8 @@
     @keydown.capture="handleSaveShortcut"
     @keyup.capture="handleTaskFieldClickCapture"
     @unmount-close="handleCancel"
+    data-tour-id="ModalTask-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <div
@@ -31,6 +33,7 @@
               type="secondary"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
               @click="toggleExpanded"
+              data-tour-id="ModalTask-Button-Deistvie1-1"
             >
               <YIcon
                 color="var(--text-disabled)"
@@ -73,6 +76,7 @@
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
                 @click.stop="emit('detach-subtask', props.task!.id)"
+                data-tour-id="ModalTask-Button-Deistvie2-2"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -92,6 +96,7 @@
                 type="secondary"
                 :data-testid="`${props.dataTestid}-LinkBtn`"
                 @click.stop="copyTaskLink"
+                data-tour-id="ModalTask-Button-Deistvie3-3"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -123,6 +128,7 @@
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
                 @click.stop="emit('unmount-delete', state.taskNumber)"
+                data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -157,6 +163,7 @@
                 maxlength="255"
                 placeholder="Наименование задачи"
                 :data-testid="`${props.dataTestid}-TitleInput`"
+                data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
               />
 
               <!-- Атрибуты -->
@@ -250,6 +257,7 @@
                     :options="parentTaskFilterOptions"
                     @change="handleParentTaskFilterChange"
                     @unmount-open="handleParentTaskFilterOpenChange"
+                    data-tour-id="ModalTask-Filter-Filtr1-1"
                   />
                 </div>
 
@@ -279,6 +287,7 @@
                     @change="
                       vals => (state.form.approvalStatus = vals[0] || '')
                     "
+                    data-tour-id="ModalTask-Filter-NeVybran-2"
                   />
                 </div>
 
@@ -314,6 +323,7 @@
                     default-option="Не выбран"
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
+                    data-tour-id="ModalTask-Filter-Filtr3-3"
                   />
                 </div>
 
@@ -459,6 +469,7 @@
                   type="primary"
                   :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
                   @click="handleAddSubtask"
+                  data-tour-id="ModalTask-Button-Otmenit-5"
                 >
                   <template v-slot:left-icon>
                     <YIcon name="plus" :height="14" :width="14" />
@@ -619,6 +630,7 @@
           :data-testid="`${props.dataTestid}-CancelBtn`"
           :disabled="props.isSaving"
           @click="handleCancel"
+          data-tour-id="ModalTask-Button-Sohranit-6"
         >
           Отмена
         </YButton>
@@ -643,6 +655,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalTaskTour } from './modal-task.tour';
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -2214,6 +2228,7 @@ watch(
     }
   }
 );
+const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 </script>
 
 <style scoped>

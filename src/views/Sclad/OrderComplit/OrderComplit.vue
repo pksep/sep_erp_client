@@ -1,5 +1,10 @@
 <template>
-  <BasePage id="order-complect" class="order-complect">
+  <BasePage
+    id="order-complect"
+    class="order-complect"
+    data-tour-id="OrderComplit-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $t('sclad.shipped') }}
     </template>
@@ -49,6 +54,7 @@
 
             <TableExcelExportControl
               class="order-complect__button"
+              data-tour-id="OrderComplit-Button-Pechat-1"
               data-testid="OrderComplit-ExcelExport"
               side-panel-target=".order-complect__table-wrapper"
               side-panel
@@ -68,6 +74,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { orderComplitTour } from './order-complit.tour';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
@@ -154,6 +162,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+const { startThisTour } = useTour('order-complit-tour', orderComplitTour);
 </script>
 
 <style scoped>

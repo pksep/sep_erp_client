@@ -18,6 +18,7 @@
         data-testid="TaskCard-Assignees"
         variant="task-card"
         :options="users"
+        data-tour-id="TaskCard-Filter-Filtr1-1"
       />
     </div>
 

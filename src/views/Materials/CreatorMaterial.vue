@@ -32,6 +32,7 @@
                   data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-InputName"
                   placeholder="Выберите наименование в “Наименования / Алиасы”"
                   disabled
+                  data-tour-id="CreatorMaterial-Field-VyberiteNaimenovanieVNaimenovaniyaAliasy-1"
                 />
               </div>
 
@@ -40,6 +41,7 @@
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.accessoryModal = true"
+                data-tour-id="CreatorMaterial-Button-Prinadlezhnost-1"
               >
                 Принадлежность
               </YButton>
@@ -49,6 +51,7 @@
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
+                data-tour-id="CreatorMaterial-Button-IstoriyaIzmenenii-2"
               >
                 История изменений
               </YButton>
@@ -56,6 +59,7 @@
               <div
                 class="editor__information-attention"
                 data-testid="CreatorMaterial-Layout-Left-Information-Top-Attention"
+                data-tour-id="CreatorMaterial-Attention"
               >
                 <label
                   class="editor__information-attention__label"
@@ -98,6 +102,7 @@
                   !state.subtypeMaterial && props.action === ActionsEnum.create
                 "
                 @click="handleChangeParent"
+                data-tour-id="CreatorMaterial-Button-Izmenit-3"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -110,6 +115,7 @@
                 class="creator-material__material-table"
                 data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableType"
                 title="Тип (Тип профиля заготовки)"
+                tour-id-prefix="CreatorMaterial-Type"
                 :default-selected="
                   state.subtypeMaterial
                     ? state.typeMaterial
@@ -127,6 +133,7 @@
                 class="creator-material__material-table"
                 data-testid="CreatorMaterial-Layout-Left-Specification-TableWrapper-TableSubtype"
                 title="Подтип (Материал заготовки)"
+                tour-id-prefix="CreatorMaterial-Subtype"
                 :default-selected="
                   state.subtypeMaterial ||
                   (!state.editedParent && props.action !== ActionsEnum.create
@@ -167,6 +174,7 @@
             <div
               class="editor__parameters"
               data-testid="CreatorMaterial-Layout-Left-Parameters"
+              data-tour-id="CreatorMaterial-Parameters"
             >
               <h3
                 class="editor__headings"
@@ -178,6 +186,7 @@
               <div
                 class="editor__units"
                 data-testid="CreatorMaterial-Layout-Left-Parameters-Units"
+                data-tour-id="CreatorMaterial-DefaultUnit"
               >
                 <div
                   class="editor__label-wrapper"
@@ -212,6 +221,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThName"
                       width="32%"
+                      data-tour-id="CreatorMaterial-Column-Naimenovanie-1"
                     >
                       Наименование
                     </YTableTh>
@@ -220,6 +230,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThMeasure"
                       width="32%"
+                      data-tour-id="CreatorMaterial-Column-Ei-2"
                     >
                       ЕИ
                     </YTableTh>
@@ -228,6 +239,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThValue"
                       width="30%"
+                      data-tour-id="CreatorMaterial-Column-Znachenie-3"
                     >
                       Значение
                     </YTableTh>
@@ -235,6 +247,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThDelete"
                       width="9%"
+                      data-tour-id="CreatorMaterial-Column-Stolbec4-4"
                     />
                   </YHeadTableRow>
                 </template>
@@ -376,6 +389,7 @@
                             size="small"
                             type="ghost"
                             @click="handleAddUnit"
+                            data-tour-id="CreatorMaterial-Button-Dobavit-4"
                           >
                             <template #left-icon>
                               <YIcon
@@ -422,6 +436,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThInn"
                       width="36.5%"
+                      data-tour-id="CreatorMaterial-Column-Inn-5"
                     >
                       ИНН
                     </YTableTh>
@@ -430,6 +445,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThName"
                       width="53.5%"
+                      data-tour-id="CreatorMaterial-Column-Naimenovanie-6"
                     >
                       Наименование
                     </YTableTh>
@@ -438,6 +454,7 @@
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThDelete"
                       width="8.5%"
+                      data-tour-id="CreatorMaterial-Column-Stolbec7-7"
                     />
                   </YHeadTableRow>
                 </template>
@@ -491,6 +508,7 @@
                   data-testid="CreatorMaterial-Layout-Left-Providers-Add-Button"
                   size="small"
                   @click="addProvider"
+                  data-tour-id="CreatorMaterial-Button-DobavitIzBazy-5"
                 >
                   <template v-slot:left-icon>
                     <YIcon
@@ -528,12 +546,14 @@
               data-testid="CreatorMaterial-Layout-Right-Description-Textarea"
               maxlength="250"
               placeholder="Введите описание / примечание"
+              data-tour-id="CreatorMaterial-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
 
           <section
             class="editor__media"
             data-testid="CreatorMaterial-Layout-Right-Media"
+            data-tour-id="CreatorMaterial-Media"
           >
             <h3
               class="editor__description-headings"

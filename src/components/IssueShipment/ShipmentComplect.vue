@@ -17,6 +17,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Full`"
         @click="openModalComplect"
+        data-tour-id="ShipmentComplect-Button-PolnayaSpecifikaciya-1"
       >
         Полная спецификация
       </YButton>
@@ -33,6 +34,7 @@
         class="print-btn small"
         :data-testid="`${props.dataTestid}-Print-Button`"
         @click="printComplit"
+        data-tour-id="ShipmentComplect-Button-Pechat-2"
       >
         <template #left-icon>
           <YIcon

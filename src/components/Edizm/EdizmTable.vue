@@ -12,6 +12,7 @@
           :key="idh"
           class="edizm-table__th"
           :data-testid="`EdizmTable-HeadRow-th-${idh}`"
+          data-tour-id="EdizmTable-Column-Stolbec1-1"
         >
           {{ header }}
         </YTableTh>

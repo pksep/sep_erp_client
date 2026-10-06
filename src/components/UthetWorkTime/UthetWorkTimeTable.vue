@@ -2,19 +2,30 @@
   <YTable class="uthet-work-time-table">
     <template #head>
       <YHeadTableRow class="uthet-work-time-table">
-        <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell"
+        <YTableTh
+          class="uthet-work-time-table__th uthet-work-time-table__cell"
+          data-tour-id="UthetWorkTimeTable-Column-Element-1"
           >№</YTableTh
         >
 
-        <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell">
+        <YTableTh
+          class="uthet-work-time-table__th uthet-work-time-table__cell"
+          data-tour-id="UthetWorkTimeTable-Column-UthetworktimeTableHeaders-2"
+        >
           {{ $tt('uthetWorkTime.table.headers', 'mounth') }}
         </YTableTh>
 
-        <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell">
+        <YTableTh
+          class="uthet-work-time-table__th uthet-work-time-table__cell"
+          data-tour-id="UthetWorkTimeTable-Column-UthetworktimeTableHeadersCountworkday-3"
+        >
           {{ $tt('uthetWorkTime.table.headers.countWorkDay') }}
         </YTableTh>
 
-        <YTableTh class="uthet-work-time-table__th uthet-work-time-table__cell">
+        <YTableTh
+          class="uthet-work-time-table__th uthet-work-time-table__cell"
+          data-tour-id="UthetWorkTimeTable-Column-UthetworktimeTableHeadersWorkhours-4"
+        >
           {{ $tt('uthetWorkTime.table.headers.workHours') }}
         </YTableTh>
       </YHeadTableRow>

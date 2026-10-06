@@ -4,6 +4,8 @@
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
+    data-tour-id="ModalBoard-Main"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <section
@@ -24,6 +26,7 @@
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите наименование'"
+            data-tour-id="ModalBoard-Field-Pole1-1"
           />
         </div>
 
@@ -47,6 +50,7 @@
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
+            data-tour-id="ModalBoard-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -57,6 +61,7 @@
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="props.isSaving || !state.form.name.trim()"
             @click="handleSave"
+            data-tour-id="ModalBoard-Button-Sohranit-2"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
           </YButton>
@@ -69,6 +74,7 @@
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           :disabled="props.isSaving"
           @click="state.isConfirmOpen = true"
+          data-tour-id="ModalBoard-Button-Udalit-3"
         >
           В Архив
         </YButton>
@@ -97,6 +103,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBoardTour } from './modal-board.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -200,6 +208,8 @@ const handleRestore = (): void => {
   if (props.isSaving || !props.board?.isArchived) return;
   emit('unmount-restore', props.board.id);
 };
+
+const { startThisTour } = useTour('modal-board-tour', modalBoardTour);
 </script>
 
 <style scoped>

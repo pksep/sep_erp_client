@@ -1,5 +1,9 @@
 <template>
-  <div class="avatar-block" data-testid="AvatarBlock">
+  <div
+    class="avatar-block"
+    data-testid="AvatarBlock"
+    :data-tour-id="props.dataTourId"
+  >
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
       <Avatar
         ref="avatarRef"
@@ -20,6 +24,7 @@
         class="avatar-block__input"
         type="file"
         @change="handleEdit"
+        data-tour-id="AvatarBlock-Field-Pole1-1"
       />
       <YIcon
         class="avatar-block__edit-icon"

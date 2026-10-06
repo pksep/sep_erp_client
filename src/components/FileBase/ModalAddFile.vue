@@ -4,6 +4,8 @@
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
+    data-tour-id="ModalAddFile-Main"
+    @unmount-support="startThisTour"
   >
     <h3
       class="basefile__modal-title"
@@ -38,6 +40,7 @@
                 type="ghost"
                 :data-testid="`${props.dataTestid}-Button-Delete`"
                 @click="removeFile(index)"
+                data-tour-id="ModalAddFile-Button-Deistvie1-1"
               >
                 <YIcon
                   height="30"
@@ -96,6 +99,7 @@
               class="initial"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea-Description`"
+              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
             />
             <span
               class="basefile__modal-inputs__span"
@@ -171,6 +175,7 @@
                     : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
+                data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
               />
             </span>
 
@@ -230,6 +235,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
         @click="closeModal"
+        data-tour-id="ModalAddFile-Button-Otmenit-2"
       >
         Отменить
       </YButton>
@@ -246,6 +252,7 @@
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
           @click="addFiles"
+          data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
         >
           Загрузить все файлы
         </YButton>
@@ -261,6 +268,8 @@
   </YModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddFileTour } from './modal-add-file.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -561,6 +570,8 @@ const mountAddFile = async (): Promise<void> => {
 watch(() => props.open, mountAddFile);
 
 onMounted(mountAddFile);
+
+const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
 </script>
 
 <style scoped>

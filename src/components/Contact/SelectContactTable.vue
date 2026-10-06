@@ -6,12 +6,14 @@
         label="По типу:"
         placeholder="Тип:"
         @change="unmountFilterTypes"
+        data-tour-id="SelectContactTable-Filter-PoTipu-1"
       />
       <Filter
         class="base_contact__content__filter_component"
         label="По особенностям:"
         disable-sort-by-own
         @unmount="unmountFilterParams"
+        data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"
       />
     </div>
 
@@ -27,6 +29,7 @@
           <YHeadTableRow>
             <YTableTh
               class="select_contact_table__th select_contact_table__th-checkbox center"
+              data-tour-id="SelectContactTable-Column-Stolbec1-1"
             >
               <YCheckbox
                 size="small"
@@ -36,11 +39,13 @@
             </YTableTh>
             <YTableTh
               class="select_contact_table__th select_contact_table__th-name"
+              data-tour-id="SelectContactTable-Column-Naimenovanie-2"
             >
               Наименование
             </YTableTh>
             <YTableTh
               class="select_contact_table__th-type select_contact_table__th"
+              data-tour-id="SelectContactTable-Column-TipKompanii-3"
             >
               Тип компании
             </YTableTh>
@@ -52,6 +57,7 @@
             placeholder="Поиск по наименованию"
             show-history
             @enter="keySearch"
+            data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"
           />
         </template>
         <template #body>
@@ -115,6 +121,7 @@
       size="small"
       :disabled="!state.checkedContacts.length"
       @click="setSelected"
+      data-tour-id="SelectContactTable-Button-Dobavit-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

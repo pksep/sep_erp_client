@@ -664,6 +664,7 @@
                           )
                       "
                       @click.stop
+                      data-tour-id="ShipmentsIssuePullTable-Filter-Filtr2-2"
                     />
                   </div>
                 </YTableTd>

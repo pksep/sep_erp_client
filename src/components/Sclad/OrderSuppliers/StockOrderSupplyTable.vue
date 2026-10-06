@@ -25,6 +25,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThCheckbox`"
+          data-tour-id="StockOrderSupplyTable-Column-Stolbec1-1"
         >
           <div
             class="stock-order-supply-table__wrapper"
@@ -44,11 +45,13 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
+          data-tour-id="StockOrderSupplyTable-Column-Stolbec2-2"
         />
 
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
+          data-tour-id="StockOrderSupplyTable-Column-Element-3"
         >
           №
         </YTableTh>
@@ -56,6 +59,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThImage`"
+          data-tour-id="StockOrderSupplyTable-Column-Izobrazhenie-4"
         >
           Изображение
         </YTableTh>
@@ -63,6 +67,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
+          data-tour-id="StockOrderSupplyTable-Column-Oboznachenie-5"
         >
           Обозначение
         </YTableTh>
@@ -70,6 +75,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
+          data-tour-id="StockOrderSupplyTable-Column-Naimenovanie-6"
         >
           Наименование
         </YTableTh>
@@ -77,6 +83,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThOnStorage`"
+          data-tour-id="StockOrderSupplyTable-Column-NaSklade-7"
         >
           На складе
         </YTableTh>
@@ -84,6 +91,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ShipmentFromCompany`"
+          data-tour-id="StockOrderSupplyTable-Column-ZakazanoUPokupatelya-8"
         >
           Заказано у покупателя
         </YTableTh>
@@ -91,6 +99,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThMinRemaining`"
+          data-tour-id="StockOrderSupplyTable-Column-MinOstatok-9"
         >
           <YTooltip
             class="stock-order-supply-table__tooltip"
@@ -105,6 +114,7 @@
         <YTableTh
           class="stock-order-supply-table__th"
           :data-testid="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
+          data-tour-id="StockOrderSupplyTable-Column-ZakazanoNaSklade-10"
         >
           Заказано на складе
         </YTableTh>
@@ -119,6 +129,7 @@
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
+        data-tour-id="StockOrderSupplyTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 

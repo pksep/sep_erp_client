@@ -215,6 +215,7 @@ export interface IDynamicComponentTableProps extends IDataTestidProp {
   items?: any[];
   type?: string;
   title: string;
+  tourIdPrefix?: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
@@ -314,6 +315,7 @@ export interface ISelectFromTableProps extends IDataTestidProp {
   parentId: number;
   rootParentId: number;
   defaultSelected?: any;
+  tourIdPrefix?: string;
 }
 
 export interface IFilterTypeProps {

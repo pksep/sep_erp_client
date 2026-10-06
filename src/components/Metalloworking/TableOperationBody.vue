@@ -16,6 +16,7 @@
         :type-entity="stateOperations.orderTypeEntity"
         @unmount-select="unmountSelectOrderFilter"
         @unmount-type="unmountChangeTypeOrderFilter"
+        data-tour-id="TableOperationBody-Filter-Filtr1-1"
       />
 
       <div
@@ -28,6 +29,7 @@
           :data-testid="`${props.dataTestid}-ParentFilter`"
           :initial-ids="stateOperations.initialParentIds"
           @unmount-select="unmountChangePrantData"
+          data-tour-id="TableOperationBody-Filter-Filtr2-2"
         />
 
         <FilterType
@@ -38,6 +40,7 @@
           :data-testid="`${props.dataTestid}-FilterType`"
           :multiply="false"
           :options="stateOperations.typeOptions"
+          data-tour-id="TableOperationBody-Filter-Status-3"
         />
       </div>
 
@@ -76,6 +79,7 @@
             class="table-operation-body__button"
             size="small"
             :data-testid="`${props.dataTestid}-Button-Columns`"
+            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             :disabled="isPrintColumnSelectionOpen"
             @click="handleClickShowColumnsSelect"
           >
@@ -103,6 +107,7 @@
           "
           :create-request="createExcelExportRequest"
           :data-testid="`${props.dataTestid}-ExcelExport`"
+          data-tour-id="TableOperationBody-Button-EksportVExcel-2"
           :disabled="stateOperations.loader || !props.typeOperationId"
           @selection-change="handleExcelColumnSelection"
         />
@@ -112,6 +117,7 @@
           size="small"
           disabled
           :data-testid="`${props.dataTestid}-Button-Request`"
+          data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"
         >
           Сформировать заявку
         </YButton>

@@ -8,6 +8,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_name"
           :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="ComingProviderSelectedTable-Column-Naimenovanie-1"
         >
           Наименование
         </YTableTh>
@@ -15,6 +16,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_type"
           :data-testid="`${dataTestid}-HeadRow-ThType`"
+          data-tour-id="ComingProviderSelectedTable-Column-Tip-2"
         >
           Тип
         </YTableTh>
@@ -22,6 +24,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_unit"
           :data-testid="`${dataTestid}-HeadRow-ThUnit`"
+          data-tour-id="ComingProviderSelectedTable-Column-Ei-3"
         >
           ЕИ
         </YTableTh>
@@ -29,6 +32,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_count"
           :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
+          data-tour-id="ComingProviderSelectedTable-Column-KolVoVZakaze-4"
         >
           Кол-во в заказе
         </YTableTh>
@@ -36,6 +40,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_count-parish"
           :data-testid="`${dataTestid}-HeadRow-ThCount`"
+          data-tour-id="ComingProviderSelectedTable-Column-KolVoNaPrihod-5"
         >
           Кол-во на приход
         </YTableTh>
@@ -43,6 +48,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_sum"
           :data-testid="`${dataTestid}-HeadRow-ThSum`"
+          data-tour-id="ComingProviderSelectedTable-Column-SummaRub-6"
         >
           Сумма, руб
         </YTableTh>
@@ -50,6 +56,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_note"
           :data-testid="`${dataTestid}-HeadRow-ThNote`"
+          data-tour-id="ComingProviderSelectedTable-Column-Primechanie-7"
         >
           Примечание
         </YTableTh>
@@ -57,6 +64,7 @@
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_delete"
           :data-testid="`${dataTestid}-HeadRow-ThDelete`"
+          data-tour-id="ComingProviderSelectedTable-Column-Stolbec8-8"
         />
       </YHeadTableRow>
     </template>
@@ -145,6 +153,7 @@
             class="coming-provider-selected-table__input minor"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-Row${coming.id}-TdNote-Input`"
+            data-tour-id="ComingProviderSelectedTable-Field-VveditePrimechanie-1"
           />
         </YTableTd>
 

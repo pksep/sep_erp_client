@@ -11,6 +11,7 @@ import { isAuth } from '@/router/modules/auth';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import useTablesStore from '@/stores/tables';
+import { isServerUnavailable } from '@/utils/api/server-availability';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -43,6 +44,12 @@ router.beforeEach(
   ) => {
     const authStore = useAuthStore();
     try {
+      // Экран недоступности доступен без профиля и матрицы разрешений.
+      if (to.name === 'server-unavailable') {
+        next();
+        return;
+      }
+
       const redirect = to.query.redirect as string | undefined;
       const token = authStore.getAuth?.token;
 
@@ -70,11 +77,16 @@ router.afterEach(async (to: RouteLocationNormalized) => {
 });
 
 router.isReady().then(async () => {
+  // Во время недоступности ERP конфигурация таблиц не нужна.
+  if (router.currentRoute.value.name === 'server-unavailable') return;
+
   const tablesStore = useTablesStore();
   try {
     await tablesStore.getConfigTables();
   } catch (error) {
-    showMessage('', error.message, 'e');
+    if (!isServerUnavailable()) {
+      showMessage('', error.message, 'e');
+    }
   }
 });
 

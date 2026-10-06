@@ -11,6 +11,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_checkbox"
           :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
+          data-tour-id="WorkersForIzdTable-Column-Stolbec1-1"
         >
           <div
             class="workers-for-izd-table__wrapper"
@@ -30,6 +31,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_number"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
+          data-tour-id="WorkersForIzdTable-Column-Element-2"
         >
           №
         </YTableTh>
@@ -37,6 +39,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_order-number"
           :data-testid="`${props.dataTestid}-HeadRow-OrderNumber`"
+          data-tour-id="WorkersForIzdTable-Column-Zakaza-3"
         >
           № заказа
         </YTableTh>
@@ -44,6 +47,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_date-order"
           :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
+          data-tour-id="WorkersForIzdTable-Column-DataZakaza-4"
         >
           Дата заказа
         </YTableTh>
@@ -51,6 +55,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_date-warehouse-ready"
           :data-testid="`${props.dataTestid}-HeadRow-WarehouseReady`"
+          data-tour-id="WorkersForIzdTable-Column-DataPlanovoiGotovnostiSklada-5"
         >
           Дата требуемой готовности склада
         </YTableTh>
@@ -58,6 +63,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testid="`${props.dataTestid}-HeadRow-CountMade`"
+          data-tour-id="WorkersForIzdTable-Column-Zakazano-6"
         >
           Заказано
         </YTableTh>
@@ -65,6 +71,7 @@
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-shipment"
           :data-testid="`${props.dataTestid}-HeadRow-CountShipment`"
+          data-tour-id="WorkersForIzdTable-Column-KolVoVZadanii-7"
         >
           Кол-во в задании
         </YTableTh>

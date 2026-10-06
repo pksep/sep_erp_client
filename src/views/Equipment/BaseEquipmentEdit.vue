@@ -4,15 +4,19 @@
     :is="ActionEntityTypes.equipment"
     v-else
     v-model="state.entity"
+    data-tour-id="BaseEquipmentEdit-Main"
     route-name="equipment-edit"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     @save="saveEquipment"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseEquipmentEditTour } from './base-equipment-edit.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { ActionEntityTypes } from '@pksep/zod-shared';
@@ -118,4 +122,9 @@ onBeforeRouteUpdate(async to => {
   await getEquipment(Number(to.params?.id));
   state.loader = false;
 });
+
+const { startThisTour } = useTour(
+  'base-equipment-edit-tour',
+  baseEquipmentEditTour
+);
 </script>

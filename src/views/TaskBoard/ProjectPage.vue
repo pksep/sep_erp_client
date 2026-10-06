@@ -7,6 +7,8 @@
         ? '64px'
         : '263px'
     }"
+    data-tour-id="ProjectPage-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ projectTitle }}</template>
 
@@ -61,6 +63,7 @@
         :users="taskUsersOptions"
         @open-project-settings="openProjectSettings"
         @project-change="changeProject"
+        data-tour-id="ProjectPage-Filter-Filtr1-1"
       />
 
       <div
@@ -81,6 +84,7 @@
             class="project-page__collapse-button"
             type="button"
             @click="toggleBoardsPanel"
+            data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"
           >
             <YIcon
               :name="
@@ -115,6 +119,7 @@
                     state.isBoardsPanelCollapsed
                 }"
                 @click="openCreateBoard"
+                data-tour-id="ProjectPage-Button-DobavitDosku-2"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -163,6 +168,7 @@
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
                       @click.stop="openEditBoard(board)"
+                      data-tour-id="ProjectPage-Button-Deistvie3-3"
                     >
                       <YIcon
                         color="var(--text-secondary)"
@@ -311,6 +317,7 @@
                   :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
                   :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
                   @click.stop="toggleTaskColumn(col.id)"
+                  data-tour-id="ProjectPage-Button-Deistvie4-4"
                 >
                   <YIcon name="chevron-right" :height="16" :width="16" />
                 </button>
@@ -340,6 +347,7 @@
                     "
                     @click.stop
                     @keydown.enter="($event.target as HTMLInputElement).blur()"
+                    data-tour-id="ProjectPage-Field-Pole1-1"
                   />
                   <YTooltip
                     v-else
@@ -375,6 +383,7 @@
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
                   @click.stop="toggleColumnMenu(col.id, $event)"
+                  data-tour-id="ProjectPage-Button-Deistvie5-5"
                 >
                   <YIcon name="more-vertical" :height="16" :width="16" />
                 </button>
@@ -382,6 +391,7 @@
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnAdd"
                   @click.stop="openCreateTask(col.id)"
+                  data-tour-id="ProjectPage-Button-Deistvie6-6"
                 >
                   <YIcon name="plus" :height="16" :width="16" />
                 </button>
@@ -407,6 +417,7 @@
                   }"
                   :style="{ background: c.var }"
                   @click="setColumnColor(col.id, c.var)"
+                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
                 >
                   <YIcon
                     v-if="col.color === c.var"
@@ -551,6 +562,7 @@
               @blur="cancelAddColumn"
               @keydown.enter.prevent="confirmAddColumn"
               @keydown.esc="cancelAddColumn"
+              data-tour-id="ProjectPage-Field-NazvanieKolonki-2"
             />
             <!-- Режим кнопки -->
             <button
@@ -703,6 +715,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { projectPageTour } from './project-page.tour';
 import {
   reactive,
   ref,
@@ -3442,6 +3456,7 @@ const confirmDeleteTask = async () => {
   state.isDeleteTaskConfirmOpen = false;
   state.deletingTaskNumber = null;
 };
+const { startThisTour } = useTour('project-page-tour', projectPageTour);
 </script>
 
 <style scoped>

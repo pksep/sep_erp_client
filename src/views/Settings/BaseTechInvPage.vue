@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="base-tech-inv-page" data-testid="BaseTechInvPage">
+  <BasePage
+    class="base-tech-inv-page"
+    data-testid="BaseTechInvPage"
+    data-tour-id="BaseTechInvPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База непроизводственной техники и инвентаря</template>
     <template #default>
       <div
@@ -70,6 +75,7 @@
             data-testid="BaseTechInvPage-Content-Buttons-Button-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
+            data-tour-id="BaseTechInvPage-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -96,6 +102,7 @@
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
+              data-tour-id="BaseTechInvPage-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -117,6 +124,7 @@
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="edit()"
+            data-tour-id="BaseTechInvPage-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -137,6 +145,7 @@
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="showConfirmRemove"
+            data-tour-id="BaseTechInvPage-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon
@@ -179,6 +188,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseTechInvPageTour } from './base-tech-inv-page.tour';
 import { debounce, random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -578,6 +589,11 @@ onMounted(async () => {
   // После монтирования восстанавливаем объекты выбранных строк из сохраненных ids.
   await initSelectedFilters();
 });
+
+const { startThisTour } = useTour(
+  'base-tech-inv-page-tour',
+  baseTechInvPageTour
+);
 </script>
 
 <style scoped>

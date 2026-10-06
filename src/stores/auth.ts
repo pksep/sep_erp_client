@@ -134,6 +134,18 @@ export const useAuthStore = defineStore('auth', {
       taskBoardStore.resetProjectState();
       taskBoardStore.currentProjectId = null;
     },
+    /** Завершает активную сессию при 401 и запускает один переход к авторизации. */
+    handleUnauthorized(): void {
+      // После первого ответа 401 остальные обработчики уже не видят сессию.
+      if (!this.getAuth) return;
+
+      this.unAuth();
+
+      // На главной странице форма входа показывается без смены адреса.
+      if (window.location.pathname !== '/') {
+        window.location.replace('/');
+      }
+    },
     removeSession(id: number): void {
       this._sessionHistory = null;
       cookies.remove(`userSession-${id}`);

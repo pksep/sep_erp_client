@@ -18,7 +18,13 @@
       :data-testid="`${props.dataTestid}-Error`"
     >
       <span>{{ state.error }}</span>
-      <YButton type="outline" @click="loadHistory(true)"> Повторить </YButton>
+      <YButton
+        type="outline"
+        @click="loadHistory(true)"
+        data-tour-id="TaskHistory-Button-Povtorit-1"
+      >
+        Повторить
+      </YButton>
     </div>
 
     <div
@@ -89,6 +95,7 @@
           :aria-busy="state.isLoadingMore"
           :disabled="state.isLoadingMore"
           @click="loadHistory(false)"
+          data-tour-id="TaskHistory-Button-Zagruzka-2"
         >
           {{ state.isLoadingMore ? 'Загрузка…' : 'Показать ещё' }}
         </YButton>

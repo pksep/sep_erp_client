@@ -12,6 +12,8 @@
     }"
     :open="open"
     @unmount-close="emit('close')"
+    data-tour-id="CalendarMeetingModal-Main"
+    @unmount-support="startThisTour"
   >
     <form
       id="calendar-meeting-form"
@@ -40,6 +42,7 @@
               data-testid="CalendarPage-MeetingModal-EventLink-Copy"
               type="button"
               @click="copyMeetingLink"
+              data-tour-id="CalendarMeetingModal-Button-KopirovatSsylkuNaVstrechu-1"
             >
               <svg
                 aria-hidden="true"
@@ -74,6 +77,7 @@
             data-testid="CalendarPage-MeetingModal-Delete"
             type="button"
             @click="deleteMeeting"
+            data-tour-id="CalendarMeetingModal-Button-UdalitVstrechu-2"
           >
             <svg
               aria-hidden="true"
@@ -123,6 +127,7 @@
         :maxlength="MEETING_TITLE_MAX_LENGTH"
         @beforeinput="onMeetingTitleBeforeInput"
         @input="onMeetingTitleInput"
+        data-tour-id="CalendarMeetingModal-Field-NaimenovanieVstrechi-1"
       />
 
       <div class="calendar-meeting-form__attributes">
@@ -183,6 +188,7 @@
               :size="SizesEnum.little"
               :type="ButtonTypeEnum.ghost"
               @click="clearMeetingTime"
+              data-tour-id="CalendarMeetingModal-Button-OchistitVremya-3"
             >
               <YIcon name="cross-large" :height="16" :width="16" />
             </YButton>
@@ -215,6 +221,7 @@
               is-search
               is-show-mini-options
               :options="meetingUserOptions"
+              data-tour-id="CalendarMeetingModal-Filter-Filtr1-1"
             />
           </YTooltip>
         </div>
@@ -235,6 +242,7 @@
               data-testid="CalendarPage-MeetingModal-CallUrl-Copy"
               type="button"
               @click="copyMeetingCallUrl"
+              data-tour-id="CalendarMeetingModal-Button-KopirovatSsylkuNaZvonok-4"
             >
               <svg
                 aria-hidden="true"
@@ -261,6 +269,7 @@
           class="calendar-meeting-form__call-input minor"
           data-testid="CalendarPage-MeetingModal-CallUrl"
           placeholder="Вставьте ссылку"
+          data-tour-id="CalendarMeetingModal-Field-VstavteSsylku-2"
         />
       </div>
 
@@ -273,6 +282,7 @@
           data-testid="CalendarPage-MeetingModal-Description"
           placeholder="Описание встречи"
           type="minor"
+          data-tour-id="CalendarMeetingModal-Field-OpisanieVstrechi-3"
         />
       </div>
     </form>
@@ -285,6 +295,7 @@
             :size="SizesEnum.medium"
             :type="ButtonTypeEnum.outline"
             @click="emit('close')"
+            data-tour-id="CalendarMeetingModal-Button-Otmenit-5"
           >
             Отменить
           </YButton>
@@ -295,6 +306,7 @@
             :size="SizesEnum.medium"
             :type="ButtonTypeEnum.primary"
             @click="saveMeeting"
+            data-tour-id="CalendarMeetingModal-Button-Sohranit-6"
           >
             {{ event ? 'Сохранить' : 'Создать' }}
           </YButton>
@@ -304,6 +316,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calendarMeetingModalTour } from './calendar-meeting-modal.tour';
 import { computed, reactive, ref, toRef, watch } from 'vue';
 import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -721,6 +735,11 @@ function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
   // Равные начало и окончание остаются допустимыми.
   return startMinutes <= endMinutes;
 }
+
+const { startThisTour } = useTour(
+  'calendar-meeting-modal-tour',
+  calendarMeetingModalTour
+);
 </script>
 
 <style scoped>

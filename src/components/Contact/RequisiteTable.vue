@@ -24,6 +24,7 @@
                   props.selectedExcelColumns?.has('requisites.title')
               }"
               :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
+              data-tour-id="RequisiteTable-Column-Stolbec1-1"
             >
               <YDropdown
                 v-if="!requisite.disabled && editable"
@@ -46,6 +47,7 @@
                 class="initial"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
+                data-tour-id="RequisiteTable-Field-Pole1-1"
               />
               <span v-else>{{ state.entity.requisites[i].value }}</span>
             </td>
@@ -70,6 +72,7 @@
                   :data-testid="`${props.dataTestid}-DeleteButton`"
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
+                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                 >
                   <YIcon name="delete-small" />
                 </YButton>
@@ -94,6 +97,7 @@
                 type="ghost"
                 :data-testid="`${props.dataTestid}-AddButton`"
                 @click="addRequisite"
+                data-tour-id="RequisiteTable-Button-Dobavit-2"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus16" width="16" />

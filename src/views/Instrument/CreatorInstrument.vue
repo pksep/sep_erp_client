@@ -13,12 +13,14 @@
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
                   placeholder="Введите наименование"
+                  data-tour-id="CreatorInstrument-Field-VvediteNaimenovanie-1"
                 />
               </div>
               <YButton
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.accessoryModal = true"
+                data-tour-id="CreatorInstrument-Button-Prinadlezhnost-1"
               >
                 Принадлежность
               </YButton>
@@ -26,6 +28,7 @@
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
+                data-tour-id="CreatorInstrument-Button-IstoriyaIzmenenii-2"
               >
                 История изменений
               </YButton>
@@ -39,6 +42,7 @@
                   id="attention"
                   v-model="state.entity.attention"
                   size="big"
+                  data-tour-id="CreatorInstrument-Checkbox-VydelitVPoiske-1"
                 />
               </div>
             </div>
@@ -51,6 +55,7 @@
                 type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
+                data-tour-id="CreatorInstrument-Button-Izmenit-3"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -58,6 +63,7 @@
             <div>
               <DynamicComponentTableNew
                 class="creator-instrument__table"
+                tour-id-prefix="CreatorInstrument-Type"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -66,6 +72,7 @@
               />
               <DynamicComponentTableNew
                 class="creator-instrument__table"
+                tour-id-prefix="CreatorInstrument-Subtype"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -75,7 +82,10 @@
             </div>
           </section>
           <section class="editor__additional">
-            <div class="editor__parameters">
+            <div
+              class="editor__parameters"
+              data-tour-id="CreatorInstrument-Parameters"
+            >
               <h3 class="editor__headings">Параметры</h3>
               <div class="editor__rows">
                 <span>Ответственный:</span>
@@ -89,6 +99,7 @@
                   is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
+                  data-tour-id="CreatorInstrument-Filter-Otvetstvennyi-1"
                 />
               </div>
               <div>
@@ -96,6 +107,7 @@
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-SrokPostavki-2"
                   :min="0"
                 />
               </div>
@@ -104,6 +116,7 @@
                 <YInputNumber
                   v-model="state.entity.mountUsed"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-SrednemesyachnoePotreblenie-3"
                   :min="0"
                 />
               </div>
@@ -112,6 +125,7 @@
                 <YInputNumber
                   v-model="state.entity.min_remaining"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInstrument-Field-MinimalnyiOstatok-4"
                   :min="0"
                 />
               </div>
@@ -125,13 +139,25 @@
               >
                 <template #head>
                   <YHeadTableRow class="table-yui-kit__tr">
-                    <YTableTh class="table-yui-kit__th" width="193">
+                    <YTableTh
+                      class="table-yui-kit__th"
+                      width="193"
+                      data-tour-id="CreatorInstrument-Providers-Column-Inn-1"
+                    >
                       ИНН
                     </YTableTh>
-                    <YTableTh class="table-yui-kit__th" width="275">
+                    <YTableTh
+                      class="table-yui-kit__th"
+                      width="275"
+                      data-tour-id="CreatorInstrument-Providers-Column-Naimenovanie-2"
+                    >
                       Наименование
                     </YTableTh>
-                    <YTableTh class="table-yui-kit__th" width="50" />
+                    <YTableTh
+                      class="table-yui-kit__th"
+                      width="50"
+                      data-tour-id="CreatorInstrument-Providers-Column-Udalit-3"
+                    />
                   </YHeadTableRow>
                 </template>
                 <template #body>
@@ -163,6 +189,7 @@
                   v-permission-disabled="instrumentSavePermission"
                   size="small"
                   @click="addProvider"
+                  data-tour-id="CreatorInstrument-Providers-Button-DobavitIzBazy-1"
                 >
                   <template v-slot:left-icon>
                     <YIcon height="16" name="plus" width="16" />
@@ -182,9 +209,10 @@
               class="initial editor__description-textarea"
               maxlength="250"
               placeholder="Введите описание / примечание"
+              data-tour-id="CreatorInstrument-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
-          <section class="editor__media">
+          <section class="editor__media" data-tour-id="CreatorInstrument-Media">
             <h3 class="editor__description-headings">Медиа файлы</h3>
             <AttachFileComponent
               v-model="state.entity.documents"

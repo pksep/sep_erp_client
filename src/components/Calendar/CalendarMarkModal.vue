@@ -4,6 +4,8 @@
     data-testid="CalendarPage-MarkModal"
     :open="open"
     @unmount-close="emit('close')"
+    data-tour-id="CalendarMarkModal-Main"
+    @unmount-support="startThisTour"
   >
     <form class="calendar-mark-form" novalidate @submit.prevent>
       <div class="calendar-mark-form__header">
@@ -14,6 +16,7 @@
             class="calendar-mark-form__toolbar-button"
             type="button"
             @click="copyMarkLink"
+            data-tour-id="CalendarMarkModal-Button-KopirovatSsylkuNaOtmetku-1"
           >
             <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
               <path
@@ -38,6 +41,7 @@
             class="calendar-mark-form__toolbar-button"
             type="button"
             @click="archiveMark"
+            data-tour-id="CalendarMarkModal-Button-UdalitOtmetku-2"
           >
             <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
               <path
@@ -57,6 +61,7 @@
         class="calendar-mark-form__title"
         maxlength="300"
         placeholder="Наименование"
+        data-tour-id="CalendarMarkModal-Field-Naimenovanie-1"
       />
 
       <div class="calendar-mark-form__fields">
@@ -78,6 +83,7 @@
             :options="markFilterOptions"
             :selected-values="selectedMarkTypes"
             @change="selectMarkType"
+            data-tour-id="CalendarMarkModal-Filter-Filtr1-1"
           />
         </div>
 
@@ -108,6 +114,7 @@
               is-search
               is-show-mini-options
               :options="userOptions"
+              data-tour-id="CalendarMarkModal-Filter-Filtr2-2"
             />
           </YTooltip>
         </div>
@@ -142,6 +149,7 @@
         class="calendar-mark-form__description"
         maxlength="5000"
         placeholder="Примечание"
+        data-tour-id="CalendarMarkModal-Field-Primechanie-2"
       />
     </form>
 
@@ -152,6 +160,7 @@
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.outline"
           @click="emit('close')"
+          data-tour-id="CalendarMarkModal-Button-Otmenit-3"
         >
           Отменить
         </YButton>
@@ -162,6 +171,7 @@
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.primary"
           @click="submitForm"
+          data-tour-id="CalendarMarkModal-Button-Sohranit-4"
         >
           {{ event ? 'Сохранить' : 'Создать' }}
         </YButton>
@@ -171,6 +181,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calendarMarkModalTour } from './calendar-mark-modal.tour';
 import { computed, reactive, ref, watch } from 'vue';
 import {
   ButtonTypeEnum,
@@ -377,6 +389,10 @@ async function copyMarkLink(): Promise<void> {
 }
 
 watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
+const { startThisTour } = useTour(
+  'calendar-mark-modal-tour',
+  calendarMarkModalTour
+);
 </script>
 
 <style scoped>

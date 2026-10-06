@@ -18,7 +18,10 @@ const storage = {
 
 Object.defineProperty(globalThis, 'localStorage', { value: storage });
 Object.defineProperty(globalThis, 'window', {
-  value: { localStorage: storage }
+  value: {
+    localStorage: storage,
+    location: new URL('http://isolated-client.invalid/projects')
+  }
 });
 
 const erpResponses: Record<string, unknown> = {};
