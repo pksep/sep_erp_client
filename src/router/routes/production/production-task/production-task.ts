@@ -77,7 +77,7 @@ const productionTaskChildren: RouteRecordRaw[] = [
       qOperations: route.query.qOperations
     }),
     meta: {
-      title: 'Производственное задание для пользователя',
+      title: 'Производственное задание для исполнителя',
       permission: { resource: 'production.tasks', action: 'view' }
     }
   },

@@ -22,7 +22,7 @@
         <YTableTh
           class="executive-table__th"
           data-tour-id="ExecutiveTable-Th-Popup"
-          rowspan="2"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -52,7 +52,10 @@
         </template>
       </YHeadTableRow>
 
-      <YHeadTableRow class="executive-table__head-row">
+      <YHeadTableRow
+        v-if="markCountColumn > 0"
+        class="executive-table__head-row"
+      >
         <component
           :is="
             column.headerLabel({
@@ -334,6 +337,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -615,12 +622,6 @@ const state = reactive<{
   }
 });
 
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
-
 type ExecutiveTableSortItem = ITableSortItem<tablesEnumConfig> & {
   dataTestId?: string;
 };
@@ -683,7 +684,9 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 
   if (!savedColumns?.length) {
     // Без сохраненных настроек используем актуальный порядок родителя или дефолт props.
-    return defaultColumns;
+    return defaultColumns.filter(
+      column => !isProductionTaskCompletionColumn(column)
+    );
   }
 
   // Поля сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
@@ -700,7 +703,10 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName as tablesEnumConfig);
 
   // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
+  // Исключаем историю отметок также из сохранённых настроек.
+  return [...visibleSavedColumns, ...missedDefaultColumns].filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
 });
 
 const isParentFilterOptionsExist = computed(
@@ -811,7 +817,7 @@ const renderExecutiveHeader = (
       ],
       'data-testid': dataTestId,
       'data-tour-id': dataTestId,
-      rowspan: isMarkHeader ? undefined : 2
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1
     },
     {
       default: () => renderExecutiveHeaderLabel(label, dataTestId, withTooltip)
@@ -849,7 +855,7 @@ const renderSortableExecutiveHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': dataTestId,
       'data-tour-id': dataTestId,
-      rowspan: 2,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
@@ -1558,7 +1564,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           key: item,
           headerLabel: data =>
             renderExecutiveHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
-          width: 50,
+          width: 55,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1613,7 +1619,17 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
-              { class: 'executive-table__td' },
+              {
+                class: [
+                  'executive-table__td',
+                  {
+                    // Подсвечиваем обозначение только у строк, которые передали entity из API.
+                    color_red:
+                      data.position.entity !== undefined &&
+                      !data.position.entity?.actual_shipment_id
+                  }
+                ]
+              },
               () => data.position.designation
             )
         });

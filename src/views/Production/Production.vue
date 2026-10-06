@@ -124,7 +124,7 @@
               class="production__accordion"
               data-testid="Production-Container-Row-Accordion-UserByProductionTask"
               data-tour-id="Production-Accordion-Users"
-              title="Пользователи по производственным заданиям"
+              title="Исполнители по производственным заданиям"
               :open="state.isProductionOpen"
               :type="AccordionTypeEnum.white"
               @unmount-toggle="

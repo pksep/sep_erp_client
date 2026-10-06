@@ -108,6 +108,7 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-OperationsTable"
+                      allow-operation-split
                       manage-manual-start-time
                       :items="stateOperation.tasks"
                       :search-value="stateOperation.searchString"
@@ -133,6 +134,7 @@
                       @unmount-scroll="callPaginationOperation"
                       @unmount-search="handleSearchOperation"
                       @unmount-sort="handleSortOperation"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <YButton
@@ -229,6 +231,7 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
+                      allow-operation-split
                       manage-manual-start-time
                       :items="stateAutomatic.tasks"
                       :search-value="stateAutomatic.searchString"
@@ -254,6 +257,7 @@
                       @unmount-scroll="callPaginationAutomatic"
                       @unmount-search="handleSearchAutomatic"
                       @unmount-sort="handleSortAutomatic"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <YButton
@@ -350,6 +354,7 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-CbedTable"
+                      allow-operation-split
                       :items="stateCbed.tasks"
                       :search-value="stateCbed.searchString"
                       :selected-columns="
@@ -373,6 +378,7 @@
                       @unmount-scroll="callPaginationCbed"
                       @unmount-search="handleSearchCbed"
                       @unmount-sort="handleSortCbed"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <YButton
@@ -445,6 +451,7 @@
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
         />
@@ -462,6 +469,7 @@
 </template>
 
 <script setup lang="ts">
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
@@ -642,11 +650,13 @@ const accordionOpenState = reactive({
   operations: true
 });
 const decompositionModal = reactive({
+  operationSplitOnly: false,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
 });
 const manualStartTimeModal = reactive({
+  assignmentId: null as number | null,
   isManualStartTime: false,
   isOpen: false,
   operationPositionId: null as number | null,
@@ -874,18 +884,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
     position: 27
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 28,
-    rowspan: 3
-  },
-  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 29 },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
-    position: 30
   }
 ];
 
@@ -954,8 +952,9 @@ const cloneDefaultExportColumns =
  */
 const getTaskByEquipmentConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_equipment ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_equipment ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -1242,12 +1241,12 @@ const setTime = async (): Promise<void> => {
  * Перезагружает загрузку оборудования.
  * @param equipmentId - Id оборудования из маршрута.
  */
-const reloadWorkload = (equipmentId: number): void => {
+const reloadWorkload = async (equipmentId: number): Promise<void> => {
   // Без оборудования запрос загрузки не нужен.
   if (!equipmentId) return;
 
   // Загрузка остается общей для страницы.
-  fetchWorkload(StockOrderType.metall, {
+  await fetchWorkload(StockOrderType.metall, {
     equipmentId
   });
 };
@@ -1273,14 +1272,17 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param operationPositionId - Id позиции операции.
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
+ * @param assignmentId - Доля текущего оборудования для разделённой операции.
  */
 const openManualStartTimeModal = (
   operationPositionId: number,
   startTime: Date | string | null,
-  isManualStartTime: boolean
+  isManualStartTime: boolean,
+  assignmentId: number | null = null
 ): void => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
@@ -1291,6 +1293,7 @@ const closeManualStartTimeModal = (): void => {
   // Следующее открытие должно начинаться с нового контекста.
   manualStartTimeModal.isOpen = false;
   manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
 };
@@ -1307,6 +1310,9 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
     await fetchSetOperationPositionStartTime({
       operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
       time
     });
 
@@ -1334,6 +1340,9 @@ const openDecompositionModal = (
   productionTaskId: number,
   entityPositionId: number
 ): void => {
+  // Сохраняем прежний сценарий разделения количества между ПЗ.
+  decompositionModal.operationSplitOnly = false;
+
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
@@ -1341,6 +1350,18 @@ const openDecompositionModal = (
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Открывает существующую форму разделения операции без основной модалки ПЗ. */
+const openOperationSplitModal = (
+  productionTaskId: number,
+  entityPositionId: number
+): void => {
+  // Общее состояние хранит контекст только одного открытого сценария.
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = productionTaskId;
+  decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
 };
 
@@ -1365,7 +1386,7 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   await reloadTables(equipmentId);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  reloadWorkload(equipmentId);
+  await reloadWorkload(equipmentId);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */

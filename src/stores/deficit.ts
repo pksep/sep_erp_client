@@ -1,7 +1,6 @@
 import Req from '@/utils/req';
-import { defineStore } from 'pinia';
-import { useMaterialStore } from '@/stores/material';
 import { ModelDeficit } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
@@ -66,27 +65,6 @@ export const useDeficitStore = defineStore('deficit', {
       // const result = await res.json();
       // ctx.commit('sortAllForeficitMaterial', result);
       return [];
-    },
-    /**
-     * @param {*} data { id: shipments.id, type: 'cbed' | 'detal' }
-     * @returns
-     */
-    async fetchMaterialToShipments(data) {
-      const res = await Req(
-        `api/deficits/materials/shipments/${data.id}/${data.type}`
-      );
-      if (!res) return false;
-      const materialStore = useMaterialStore();
-
-      materialStore.unsetSortMaterial();
-      materialStore.setDeficitToPlan(res);
-      return res;
-    },
-    async getShipmentsForOneMaterial(id) {
-      const res = await Req(`api/deficits/materialonecshipments/${id}`);
-      if (!res) return null;
-
-      return res;
     },
     async fetchMatRemParent(id) {
       const res = await Req(`api/deficits/materialparents/${id}`);

@@ -3,7 +3,11 @@
     <template #title>База материалов</template>
 
     <template #default>
-      <MaterialTableList light @unmount-set="unmountSetMaterial" />
+      <MaterialTableList
+        ref="tableMaterial"
+        light
+        @unmount-set="unmountSetMaterial"
+      />
       <div class="action-btns">
         <YButton
           v-permission-disabled="CATALOG_MATERIALS_PERMISSIONS.create"
@@ -85,12 +89,13 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
-import { defineAsyncComponent, reactive } from 'vue';
+import { defineAsyncComponent, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { LocationQueryValue } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@pksep/zod-shared';
+import type { IMaterialTableListRef } from '@/components/Materials/interfaces/interfaces';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useTour } from '@/extensions/use-tour';
 import { baseMaterialsTour } from './basematerials.tour';
@@ -114,6 +119,7 @@ defineProps<{
 }>();
 
 const materialStore = useMaterialStore();
+const tableMaterial = ref<IMaterialTableListRef | null>(null);
 const permissionsStore = usePermissionsStore();
 const router = useRouter();
 const { startThisTour } = useTour('base-materials-tour', baseMaterialsTour);
@@ -146,17 +152,24 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
+/** Сохраняет выбранный материал по id из уже загруженной таблицы. */
 const unmountSetMaterial = (
-  newMaterial: ModelMaterial,
+  id: number | null,
   type: PaginationTableTypes
 ): void => {
-  if (!newMaterial) {
+  // Служебное событие таблицы снимает доступность действий.
+  if (id === null) {
     state.isSelected = false;
     return;
   }
+
+  // Типы и подтипы не являются выбранным материалом.
   if (type === PaginationTableTypes.item) {
-    state.selectedMaterial = newMaterial;
+    // Получаем запись по id из видимых строк без отдельного запроса.
+    state.selectedMaterial = tableMaterial.value?.getMaterialById(id) ?? null;
+
     if (state.selectedMaterial) {
+      // Сохраняем прежнюю небольшую задержку включения кнопок.
       setTimeout(() => (state.isSelected = true), 5);
       return;
     }

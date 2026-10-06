@@ -302,15 +302,23 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res) return null;
       return res;
     },
-    async banNameInstrument(id: number): Promise<void> {
+    /** Архивирует инструмент и сообщает вызывающему коду результат. */
+    async banNameInstrument(id: number): Promise<boolean> {
+      // Отправляем прежний запрос архивации по id инструмента.
       const res = await Req(`api/instrument/ban/${id}`, {
         method: 'delete'
       });
-      if (!res) return null;
 
+      // Не меняем состояние клиента при неуспешном ответе.
+      if (!res) return false;
+
+      // Сохраняем прежние уведомление и очистку store после успеха.
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
       this._nameInstrument = null;
       this.hideNameInstrument(id);
+
+      // Родитель использует результат для сброса локального выбора.
+      return true;
     },
     async fetchAllInstruments(): Promise<void> {
       const res = await Req(`api/instrument/nameinstrument`);

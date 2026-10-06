@@ -18,6 +18,7 @@
     @unmount-support="startThisTour"
   >
     <MaterialTableList
+      ref="tableMaterial"
       data-testid="ModalBaseMaterial-TableList"
       no-filter
       :default-instans="props.instanMaterial"
@@ -36,15 +37,18 @@ import { modalBaseMaterialTour } from './modal-base-material.tour';
  * [DiscoveryConditions]:
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, ref } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import BaseModal from '@/layouts/BaseModal.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
-import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
+import type {
+  IMaterialTableListRef,
+  IModalBaseMaterialProps
+} from '@/components/Materials/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { ModelMaterial } from '@pksep/zod-shared';
 
 const materialStore = useMaterialStore();
+const tableMaterial = ref<IMaterialTableListRef | null>(null);
 const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   light: false,
   title: 'Добавление материала'
@@ -79,13 +83,15 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
  * Запоминает выбранный материал и активирует нужную кнопку действия.
  */
 const unmountSetMaterial = (
-  newMaterial: ModelMaterial,
+  id: number | null,
   type: PaginationTableTypes
 ): void => {
   // Обрабатываем только выбор строки материала, а не служебные события таблицы.
   if (type === PaginationTableTypes.item) {
-    // Сохраняем материал во внутренней модели BaseModal.
-    state.material = newMaterial;
+    // Находим строку по id, сохраняя прежнее обнуление при служебном событии.
+    state.material = id
+      ? tableMaterial.value?.getMaterialById(id) ?? null
+      : null;
 
     // Для одиночного выбора сразу разрешаем финальное добавление.
     if (props.getOneMaterial) {

@@ -2,6 +2,7 @@ import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IBaseTooltipProps extends IDataTestidProp {
   isTeleport?: boolean;
+  alignToAnchor?: boolean;
   translateCss?: {
     x?: string;
     y?: string;

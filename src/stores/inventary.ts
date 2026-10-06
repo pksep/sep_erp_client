@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CheckNameUniqueInventaryDtoZodType,
@@ -11,7 +12,6 @@ import {
   UpdateInventaryDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
-import { showMessage } from '@/utils';
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
@@ -261,14 +261,6 @@ export const useInventaryStore = defineStore('inventary', {
       const res = await Req(`api/inventary/pt/${_id}`);
       if (!res) return null;
 
-      return res;
-    },
-
-    async fetchAllNameInventary(): Promise<ModelInventary[]> {
-      const res = await Req(`api/inventary/name/`);
-      if (!res) return null;
-
-      this.addAllInventary(res);
       return res;
     },
     async fetchAllNameInventaryArchive(

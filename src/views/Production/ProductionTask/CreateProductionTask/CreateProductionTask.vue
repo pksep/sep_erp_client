@@ -379,7 +379,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
       const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
 
       if (!sourceAssignment?.operationPositionId || !selectedUserId) {
-        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        showMessage('', 'Выберите исполнителя для всех операций', 'w');
         return null;
       }
 
@@ -432,11 +432,10 @@ const { startThisTour } = useTour(
 
 <style scoped>
 .create-production-task {
-  --height: calc(100vh - 170px);
+  --height: calc(100vh - 105px);
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;

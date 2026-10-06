@@ -54,7 +54,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки ПЗ пользователя.
-        showMessage('', 'Не удалось загрузить ПЗ пользователя', 'e');
+        showMessage('', 'Не удалось загрузить ПЗ исполнителя', 'e');
         state.isFetchError = true;
         return;
       }

@@ -42,23 +42,6 @@
           @change="unmountWorkingOperation"
         />
 
-        <Chip
-          v-if="props.workingType === StockOrderType.ass"
-          v-model="state.filterObject.isReadnessToComplectation"
-          class="board-filters__redness"
-          data-tour-id="BoardFilters-Readiness"
-          name="rendess"
-          :disabled="isDisabled"
-          :value="true"
-        >
-          Готовность к комплектации ({{
-            props.type === OnlineBoardEnum.onlineBoard
-              ? countReandessToComplectation
-              : countProductionReandessToComplectation
-          }})
-        </Chip>
-      </div>
-      <div>
         <OrderFilter
           id="board-filter-orders"
           class="board-filters__order-filter"
@@ -66,7 +49,6 @@
           data-tour-id="BoardFilters-OrderFilter"
           :selected-ids="state.selectedOrderIds"
           :type-entity="state.filterObject.byOrder.customer || undefined"
-          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
@@ -86,6 +68,22 @@
           :selected-ids="state.filterObject.childrenByProductionTaskIds"
           @unmount-select="selectProductionTask"
         />
+
+        <Chip
+          v-if="props.workingType === StockOrderType.ass"
+          v-model="state.filterObject.isReadnessToComplectation"
+          class="board-filters__redness"
+          data-tour-id="BoardFilters-Readiness"
+          name="rendess"
+          :disabled="isDisabled"
+          :value="true"
+        >
+          Готовность к комплектации ({{
+            props.type === OnlineBoardEnum.onlineBoard
+              ? countReandessToComplectation
+              : countProductionReandessToComplectation
+          }})
+        </Chip>
 
         <SettingsChip
           v-model="settingsModel"
@@ -132,7 +130,7 @@ const productionTask = useProductionTaskStore();
 
 const props = defineProps<IBoardFilterProps>();
 
-const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
+const emit = defineEmits(['unmount']);
 
 const countReandessToComplectation = computed(
   () => productionTask.getOnlineBoardReandessToComplectation
@@ -325,10 +323,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
   emit('unmount', state.filterObject);
 };
 
-const unmountOpenOrderFilter = (open: boolean): void => {
-  emit('unmount-open-order-filter', open);
-};
-
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
   state.filterObject.byParents = {
     productIds: [],
@@ -396,7 +390,7 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: flex-start;
 
     @media screen and (width <= 1500px) {
@@ -406,15 +400,11 @@ onMounted(async () => {
 }
 
 .board-filters__order-filter {
-  min-width: 380px;
-  width: 380px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
 }
 
 .board-filters__production-filter {
-  min-width: 410px;
-  width: 410px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
 }

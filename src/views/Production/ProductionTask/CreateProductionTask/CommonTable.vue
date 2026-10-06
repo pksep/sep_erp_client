@@ -640,6 +640,9 @@
                   getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
                 "
                 data-testid="CommonTable-Row-Article"
+                :class="{
+                  color_red: !item.shipment
+                }"
                 @dblclick="openInformationModal(item)"
               >
                 {{
@@ -1463,7 +1466,7 @@ th.common-table__th {
 
 .common-table__search {
   position: sticky !important;
-  left: 15px;
+  left: 2px;
 }
 
 .common-table__image {

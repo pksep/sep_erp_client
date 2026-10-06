@@ -346,6 +346,9 @@
           <!-- Обозначение -->
           <YTableTd
             class="deficit-izd-table__td"
+            :class="{
+              color_red: !product.shipment
+            }"
             :data-testid="`${dataTestid}-Row-Designation`"
           >
             {{ product.designation }}

@@ -281,7 +281,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       id: dataOperation.id,
       typeOperationId: Number(dataOperation.name),
       name: String(dataOperation.fullName || dataOperation.name),
-      complited: dataOperation.countCreated || 0,
+      // UI не показывает выполнение сверх количества этой операции.
+      complited: Math.min(dataOperation.countCreated || 0, myQuantity),
       total: myQuantity,
       dateExecute:
         dataOperation.calculateNeedsTime instanceof Date
@@ -411,16 +412,24 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       prevOperation: item.prevOperation
         ? getOperation(
             item.prevOperation,
-            item.orderedByCurrentTask,
-            item.remainingByProductionTask,
+            item.productionPositionQuantity ?? item.orderedByCurrentTask,
+            Math.max(
+              0,
+              (item.productionPositionQuantity ?? item.orderedByCurrentTask) -
+                (item.prevOperation.countCreated || 0)
+            ),
             !!item.isHasMaterial
           )
         : null,
       nextOperation: item.nextOperation
         ? getOperation(
             item.nextOperation,
-            item.orderedByCurrentTask,
-            item.remainingByProductionTask,
+            item.productionPositionQuantity ?? item.orderedByCurrentTask,
+            Math.max(
+              0,
+              (item.productionPositionQuantity ?? item.orderedByCurrentTask) -
+                (item.nextOperation.countCreated || 0)
+            ),
             !!item.isHasMaterial
           )
         : null,
@@ -435,6 +444,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         : '-',
       startTimeValue: item.startTime,
       isManualStartTime: item.isManualStartTime,
+      assignmentId: item.assignmentId ?? null,
       workStartCalcType: item.workStartCalcType,
       workStartReadinessDelay:
         item.workStartReadinessDelay == null

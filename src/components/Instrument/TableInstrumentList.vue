@@ -97,11 +97,11 @@ import Filter from '@/UI/Filter.vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import {
-  IBasePaginationTableNewEmits,
-  ParametrsType
-} from '@/UI/types/pagination-table';
-import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
-import { ModelInstrument } from '@pksep/zod-shared';
+  ITableInstrumentList,
+  ITableInstrumentListEmits,
+  TInstrumentSelectionParams
+} from '@/components/Instrument/interfaces/interfaces';
+import type { ModelNameInstrument } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -126,7 +126,7 @@ const props = withDefaults(defineProps<ITableInstrumentList>(), {
   hiddenIds: () => []
 });
 
-const emits = defineEmits<IBasePaginationTableNewEmits<ModelInstrument>>();
+const emits = defineEmits<ITableInstrumentListEmits>();
 const shouldUseSavedFilters = route.name === 'basetools' && !props.noFilter;
 const canSaveFilters = computed(() => shouldUseSavedFilters);
 type TInstrumentTableKey = 'type' | 'subType' | 'instrument';
@@ -193,40 +193,49 @@ const state = reactive({
   allSubtypeInstrumentCount: computed(
     () => instrumentStore.allSubtypeInstrumentCount
   ),
-  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
+  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount)
 });
 
 const subtypeInstrument = computed(() => state.instanceType);
 
-const clickItem = async (parametrs: ParametrsType): Promise<void> => {
+/** Передаёт id выбранного инструмента без запроса отдельной записи. */
+const clickItem = (parametrs: TInstrumentSelectionParams): void => {
   if (parametrs.type === PaginationTableTypes.type) {
+    // Повторный клик снимает выбор типа инструмента.
     if (state.selectEntities.typeId === parametrs.id) {
       state.selectEntities.typeId = null;
     } else {
       state.selectEntities.typeId = parametrs.id;
     }
+
+    // Смена типа очищает выбор в зависимых таблицах.
     state.selectEntities.itemId = null;
     state.selectEntities.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
+    // Повторный клик снимает выбор подтипа инструмента.
     if (state.selectEntities.subTypeId === parametrs.id) {
       state.selectEntities.subTypeId = null;
     } else {
       state.selectEntities.subTypeId = parametrs.id;
     }
 
+    // Смена подтипа очищает выделение строки инструмента.
     state.selectEntities.itemId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
+    // Таблица и родитель получают один и тот же id выбранной строки.
     state.selectEntities.itemId = parametrs.id;
-    if (state.getOneNameInstrument?.id !== parametrs.id && !!parametrs.id) {
-      await instrumentStore.fetchOneNameInstrument(parametrs.id);
-    }
-    emits('unmount-set', state.getOneNameInstrument);
+    emits('unmount-set', parametrs.id);
   }
+};
+
+/** Находит инструмент по id среди уже загруженных строк таблицы. */
+const getInstrumentById = (id: number): ModelNameInstrument | undefined => {
+  // Скрытые и отсутствующие строки не доступны для выбора родителем.
+  return state.allInstruments.find(instrument => instrument.id === id);
 };
 
 const clearTypeInstrument = () => {
@@ -422,13 +431,18 @@ const paginationFunction = {
   }
 };
 
-const dbClickItem = async (id: number): Promise<void> => {
+/** Открывает существующую карточку выбранного инструмента. */
+const dbClickItem = (id: number): void => {
+  // Двойной клик восстанавливает id после второго события click.
   state.selectEntities.itemId = id;
+
+  // Сохраняем прежнюю задержку открытия карточки.
   setTimeout(() => (state.showInstrument = true), 300);
 };
 
 defineExpose({
-  subtypeInstrument
+  subtypeInstrument,
+  getInstrumentById
 });
 </script>
 

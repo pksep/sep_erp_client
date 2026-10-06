@@ -36,7 +36,7 @@ const reportTitles: Record<ExcelExportReportType, string> = {
   [ExcelExportReportType.productionResultSummary]:
     'Результаты производственных работ',
   [ExcelExportReportType.productionUserSummary]:
-    'Пользователи по производственным заданиям',
+    'Исполнители по производственным заданиям',
   [ExcelExportReportType.productionEquipmentSummary]:
     'Оборудование по производственным заданиям',
   [ExcelExportReportType.productionTaskUserList]:
