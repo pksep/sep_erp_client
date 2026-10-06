@@ -320,6 +320,7 @@ const handleSelect = (id?: T): void => {
   headerSelection?.refresh();
 };
 
+/** Сопоставляет настройки отображения с теми же заголовками текущей таблицы. */
 const getHeaderChoices = (): ColumnHeaderChoice[] => {
   return (props.columns ?? [])
     .filter(column => column.field !== undefined)

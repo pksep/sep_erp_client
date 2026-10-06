@@ -1,20 +1,15 @@
-export interface ColumnHeaderChoice {
-  field: string;
-  label: string;
-}
+import type {
+  ColumnHeaderChoice,
+  ColumnHeaderSelection,
+  ColumnHeaderSelectionOptions
+} from './interface/column-header-selection';
 
-export interface ColumnHeaderSelection {
-  refresh: () => void;
-  dispose: () => void;
-}
+export type {
+  ColumnHeaderChoice,
+  ColumnHeaderSelection
+} from './interface/column-header-selection';
 
-interface ColumnHeaderSelectionOptions {
-  root: HTMLElement;
-  getColumns: () => ReadonlyArray<ColumnHeaderChoice>;
-  getSelected: () => ReadonlySet<string>;
-  onToggle: (field: string) => void;
-}
-
+/** Приводит подписи таблицы и панели к одному виду для сопоставления. */
 const normalizeLabel = (label: string): string => {
   return label.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 };
@@ -72,6 +67,7 @@ export const attachColumnHeaderSelection = (
   const originalTabIndices = new Map<HTMLElement, string | null>();
   let headerFields = new Map<HTMLElement, string>();
 
+  /** Возвращает исходные атрибуты заголовка после закрытия панели. */
   const restoreHeader = (header: HTMLElement): void => {
     header.removeAttribute('data-column-choice');
     header.removeAttribute('data-column-choice-selected');
@@ -84,6 +80,7 @@ export const attachColumnHeaderSelection = (
     originalTabIndices.delete(header);
   };
 
+  /** Синхронизирует только доступные заголовки с текущим выбором панели. */
   const refresh = (): void => {
     const columns = options.getColumns();
     const available = new Set(columns.map(column => column.field));
@@ -134,6 +131,7 @@ export const attachColumnHeaderSelection = (
     headerFields = nextFields;
   };
 
+  /** Передаёт выбор заголовка тому же обработчику, что используется в панели. */
   const toggleFromEvent = (event: Event): void => {
     if (!(event.target instanceof Element)) return;
 
@@ -148,10 +146,12 @@ export const attachColumnHeaderSelection = (
     refresh();
   };
 
+  /** Обрабатывает мышь в открытой панели выбора столбцов. */
   const handleClick = (event: MouseEvent): void => {
     toggleFromEvent(event);
   };
 
+  /** Позволяет выбирать столбец клавишами Enter и пробел. */
   const handleKeydown = (event: KeyboardEvent): void => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
@@ -165,6 +165,7 @@ export const attachColumnHeaderSelection = (
   observer.observe(options.root, { childList: true, subtree: true });
   refresh();
 
+  /** Отключает наблюдение и восстанавливает заголовки без изменения данных. */
   const dispose = (): void => {
     observer.disconnect();
     options.root.removeEventListener('click', handleClick, true);

@@ -1,93 +1,121 @@
-/** Copies the same computed styles that print-js uses for the existing HTML print. */
-const cloneStyledNode = (node: Node): Node => {
-  const clone = node.cloneNode(false);
+/** Находит скрытые и служебные столбцы по ключам текущих заголовков. */
+const getExcludedColumnIndices = (
+  header: HTMLTableRowElement,
+  selectedColumns: ReadonlySet<string>
+): number[] =>
+  Array.from(header.children).flatMap((cell, index) => {
+    const column = cell.getAttribute('data-excel-column');
 
-  for (const child of node.childNodes) {
-    if (child instanceof Element && child.id === 'action-buttons') continue;
+    return !column || !selectedColumns.has(column) ? [index] : [];
+  });
 
-    clone.appendChild(cloneStyledNode(child));
-  }
+/** Удаляет из итоговой строки невыбранные агрегатные столбцы. */
+const filterTotalRow = (
+  total: HTMLTableRowElement,
+  headerColumnCount: number,
+  excludedIndices: number[]
+): void => {
+  const aggregateCells = Array.from(total.children).slice(1);
+  const firstGroupSize = headerColumnCount - aggregateCells.length;
+  const selectedFirstGroupCount =
+    firstGroupSize -
+    excludedIndices.filter(index => index < firstGroupSize).length;
+  const firstCell = total.firstElementChild;
 
-  if (node instanceof Element && clone instanceof Element) {
-    const computed = window.getComputedStyle(node);
-    let style = '';
-
-    for (const property of computed) {
-      const value = computed.getPropertyValue(property);
-
-      if (value) style += `${property}:${value};`;
+  if (firstCell instanceof HTMLTableCellElement) {
+    if (selectedFirstGroupCount > 0) {
+      firstCell.colSpan = selectedFirstGroupCount;
+    } else {
+      firstCell.remove();
     }
-
-    clone.setAttribute(
-      'style',
-      `${style}max-width:800px !important;font-size:10pt !important;`
-    );
   }
 
-  if (node instanceof HTMLSelectElement && clone instanceof HTMLSelectElement)
-    clone.value = node.value;
-
-  if (node instanceof HTMLCanvasElement && clone instanceof HTMLCanvasElement)
-    clone.getContext('2d')?.drawImage(node, 0, 0);
-
-  return clone;
+  aggregateCells.forEach((cell, index) => {
+    if (excludedIndices.includes(firstGroupSize + index)) cell.remove();
+  });
 };
 
-/** Keeps the original table markup and styling while excluding unselected columns. */
+/** Убирает элементы управления и изображения, которые не нужны в отчёте. */
+const removeNonPrintableContent = (printable: HTMLElement): void => {
+  printable
+    .querySelectorAll('button, input, select, textarea, img, svg, .no-print')
+    .forEach(element => element.remove());
+};
+
+/** Убирает экранные размеры и позиционирование, чтобы таблица помещалась на лист. */
+const resetScreenTableStyles = (table: HTMLTableElement): void => {
+  table.querySelectorAll<HTMLElement>('*').forEach(element => {
+    element.removeAttribute('class');
+    element.removeAttribute('style');
+  });
+};
+
+/** Создаёт облегчённую таблицу только из выбранных печатных столбцов. */
 export const createSelectedShipmentPrint = (
   selectedColumns: ReadonlySet<string>
 ): HTMLElement => {
-  const source = document.getElementById('issue-to-pull');
+  const sourceTable = document.querySelector<HTMLTableElement>(
+    '#issue-to-pull #tableshipments table'
+  );
 
-  if (!source) throw new Error('Не найден блок задач на отгрузку для печати.');
-
-  const printable = cloneStyledNode(source);
-
-  if (!(printable instanceof HTMLElement))
-    throw new Error('Не удалось подготовить таблицу к печати.');
-
-  const table = printable.querySelector<HTMLTableElement>('#tableshipments');
-  const header = table?.querySelector<HTMLTableRowElement>('thead tr');
-
-  if (!table || !header)
+  if (!sourceTable)
     throw new Error('Не найдена таблица задач на отгрузку для печати.');
 
-  const headers = Array.from(header.children);
-  const excludedIndices = headers.flatMap((cell, index) => {
-    const column = cell.getAttribute('data-excel-column');
+  const table = sourceTable.cloneNode(true);
 
-    return column && !selectedColumns.has(column) ? [index] : [];
-  });
+  if (!(table instanceof HTMLTableElement))
+    throw new Error('Не удалось подготовить таблицу к печати.');
+
+  const header = table.querySelector<HTMLTableRowElement>('thead tr');
+
+  if (!header)
+    throw new Error('Не найдена строка заголовков таблицы для печати.');
+
+  const headerColumnCount = header.children.length;
+  const excludedIndices = getExcludedColumnIndices(header, selectedColumns);
   const total = table.querySelector<HTMLTableRowElement>(
     'tr.table-yui-kit__tr_total'
   );
 
+  Array.from(table.tHead?.rows || [])
+    .filter(row => row !== header)
+    .forEach(row => row.remove());
+
   if (total) {
-    const aggregateCount = total.children.length - 1;
-    const firstGroupSize = headers.length - aggregateCount;
-    const firstCell = total.firstElementChild;
-    const aggregateCells = Array.from(total.children).slice(1);
-
-    if (firstCell instanceof HTMLTableCellElement) {
-      firstCell.colSpan =
-        firstGroupSize -
-        excludedIndices.filter(index => index < firstGroupSize).length;
-    }
-
-    aggregateCells.forEach((cell, index) => {
-      if (excludedIndices.includes(firstGroupSize + index)) cell.remove();
-    });
+    filterTotalRow(total, headerColumnCount, excludedIndices);
   }
 
   const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tr'));
 
   for (const row of rows) {
-    if (row === total || row.children.length !== headers.length) continue;
+    if (row === total || row.children.length !== headerColumnCount) continue;
 
     const cells = Array.from(row.children);
 
     for (const index of excludedIndices) cells[index]?.remove();
   }
+
+  removeNonPrintableContent(table);
+  resetScreenTableStyles(table);
+  table.removeAttribute('id');
+  table.className = 'shipment-print__table';
+
+  const printable = document.createElement('section');
+  const title = document.createElement('h1');
+  const printedColumnCount = header.children.length;
+
+  printable.className = 'shipment-print';
+
+  if (printedColumnCount >= 16) {
+    printable.classList.add('shipment-print--dense');
+  } else if (printedColumnCount >= 10) {
+    printable.classList.add('shipment-print--compact');
+  }
+
+  printable.dataset.columnCount = String(printedColumnCount);
+  title.className = 'shipment-print__title';
+  title.textContent = 'Склад: Задачи на отгрузку';
+  printable.append(title, table);
 
   return printable;
 };

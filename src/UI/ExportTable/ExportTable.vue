@@ -257,6 +257,7 @@ const handleSelect = (id: string | number): void => {
   headerSelection?.refresh();
 };
 
+/** Возвращает доступные поля и переведённые подписи для выбора через заголовки. */
 const getHeaderChoices = (): ColumnHeaderChoice[] => {
   return (props.columns ?? [])
     .filter(column => column.field !== undefined)

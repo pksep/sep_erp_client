@@ -5,6 +5,33 @@ type SafePrintConfiguration = printJS.Configuration;
 type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
 
 /**
+ * Создаёт печатную копию без элементов, которые пользователь исключил.
+ * Удаление надёжнее одного CSS-правила внутри служебного окна печати.
+ */
+const createFilteredHtmlClone = (printable: unknown): HTMLElement | null => {
+  const source =
+    printable instanceof HTMLElement
+      ? printable
+      : typeof printable === 'string'
+        ? document.getElementById(printable)
+        : null;
+
+  if (!source?.parentNode) return null;
+
+  const clone = source.cloneNode(true) as HTMLElement;
+
+  clone
+    .querySelectorAll<HTMLElement>('.no-print')
+    .forEach(element => element.remove());
+
+  // PrintJS считывает вычисленные стили синхронно, поэтому копия должна на
+  // короткое время находиться рядом с исходным элементом в том же контексте.
+  source.parentNode.insertBefore(clone, source.nextSibling);
+
+  return clone;
+};
+
+/**
  * Opens HTML printing and restores focus to the application after the native
  * print dialog closes. PrintJS otherwise waits for a later window focus event,
  * which can leave the interface focused on its hidden iframe.
@@ -56,9 +83,15 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
   window.addEventListener('focus', handleWindowFocus);
   window.addEventListener('afterprint', handleDialogClose, { once: true });
 
+  const filteredHtmlClone =
+    configuration.type === 'html'
+      ? createFilteredHtmlClone(configuration.printable)
+      : null;
+
   try {
     printJS({
       ...configuration,
+      printable: filteredHtmlClone ?? configuration.printable,
       frameId,
       onLoadingEnd: (): void => {
         onLoadingEnd?.();
@@ -90,6 +123,9 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
   } catch (error: unknown) {
     restoreInterface();
     throw error;
+  } finally {
+    // К этому моменту PrintJS уже создал собственную печатную копию.
+    filteredHtmlClone?.remove();
   }
 };
 
