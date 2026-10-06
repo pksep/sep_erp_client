@@ -22,7 +22,6 @@ export const useFormatPosition = (
               employeeIds: el.selectedUsers,
               equipmentIds: el.selectedEquipments,
               quantity: Number(el.myQuantity),
-              extraAssignments: el.extraAssignments || [],
               employeePositions: el.selectedUsers.map((userId: number) => ({
                 userId
               })),
