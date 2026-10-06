@@ -32,14 +32,12 @@
         :type="state.productionOperationType"
         :type-operation-ids="props.typeOperationIds"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
-        @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"
       />
     </div>
 
     <div
       class="create-production-task__content"
       data-testid="CreateProductionTask-Content"
-      :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
     >
       <YSwitch
         v-if="!isDecomposition"
@@ -111,7 +109,6 @@ const dummyEmits = () => {};
 const {
   unmountPosition,
   handleAddPositions,
-  unmountOpenOrderFilter,
   unmountRefreshFilter,
   handleSearch,
   handleSwitch,
@@ -261,7 +258,6 @@ const handleAddPositionsWithEmit = (): void => {
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
@@ -317,10 +313,6 @@ const handleAddPositionsWithEmit = (): void => {
 
 .create-production-task__table {
   height: calc(var(--height) - 295px);
-}
-
-.create-production-task__table {
-  --table-background-color: var(--surface-input-secondary);
 }
 
 :deep(.create-production-task__table-wrapper .table-th) {

@@ -47,15 +47,9 @@
         >
           Готовность к комплектации ({{ countReadinessToComplectation }})
         </Chip>
-      </div>
-      <div>
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
-          data-tour-id="CreateProductionTask-OrderFilter"
-          :selected-ids="initialOrdersIds"
-          :type-entity="state.filterObject.byOrder.customer"
-          @unmount-open="unmountOpenOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
@@ -128,7 +122,7 @@ const props = withDefaults(
   }
 );
 
-const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
+const emit = defineEmits(['unmount']);
 
 const initialSearchString = getQueryString(props.q);
 
@@ -330,19 +324,6 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
   emit('unmount', state.filterObject);
 };
 
-/**
- * Передает родителю состояние раскрытия фильтра заказов.
- * @param open Открыт ли фильтр заказов.
- */
-const unmountOpenOrderFilter = (open: boolean): void => {
-  // Родитель меняет отступ таблицы, когда панель заказов раскрыта.
-  emit('unmount-open-order-filter', open);
-};
-
-/**
- * Обновляет фильтр по родительским изделиям, сборкам и деталям.
- * @param data Выбранные родительские сущности.
- */
 const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
   // Перед заполнением полностью очищаем предыдущие группы ids.
   state.filterObject.byParents = {
@@ -411,15 +392,11 @@ onMounted(async () => {
 }
 
 .board-filters__order-filter {
-  min-width: 380px;
-  width: 380px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
 }
 
 .board-filters__production-filter {
-  min-width: 410px;
-  width: 410px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
 }
@@ -427,17 +404,10 @@ onMounted(async () => {
 :deep(.parent-filter) {
   --width: 400px;
   --background: var(--surface-input-secondary);
-  border-radius: 5px;
 }
 
 :deep(.parent-filter .select-list-yui-kit__list) {
   background-color: var(--surface-input-secondary);
-}
-
-:deep(.production-filter) {
-  --surface-overlay: var(--surface-input-secondary);
-  border-color: transparent;
-  border-radius: 5px;
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {

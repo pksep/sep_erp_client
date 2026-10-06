@@ -224,10 +224,6 @@ export const useCreateProductionTaskFunctions = (
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
   };
 
-  const unmountOpenOrderFilter = (open: boolean): void => {
-    state.openOrderFilter = open;
-  };
-
   const unmountRefreshFilter = async (
     filters: IFilterObjectProdTask,
     newPage = 0
@@ -650,7 +646,6 @@ export const useCreateProductionTaskFunctions = (
     unmountPosition,
     handleAddPositions,
     deletePosition,
-    unmountOpenOrderFilter,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,
