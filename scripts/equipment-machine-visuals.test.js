@@ -234,26 +234,43 @@ test('карточка оборудования делит заголовок н
   const actions = fields[2].children.filter(node => node.type === 1);
   assert.deepEqual(
     actions.map(node => node.tag),
-    ['label', 'YCheckbox', 'YButton']
+    ['YButton', 'label', 'YCheckbox']
   );
   assert.ok(
-    actions[1].props.some(
+    actions[2].props.some(
       prop =>
         prop.name === 'model' && prop.exp?.content === 'state.entity.attention'
     )
   );
   assert.ok(
-    actions[2].props.some(
+    actions[0].props.some(
       prop =>
         prop.arg?.content === 'disabled' &&
         prop.exp?.content === 'props.action !== ActionsEnum.update'
     )
   );
   assert.ok(
-    actions[2].props.some(
+    actions[0].props.some(
       prop =>
         prop.arg?.content === 'click' &&
         prop.exp?.content === 'state.modals.historyModal = true'
+    )
+  );
+  assert.ok(
+    actions[0].props.some(
+      prop =>
+        prop.name === 'data-tour-id' &&
+        prop.value?.content === 'CreatorEquipment-Button-IstoriyaIzmenenii-1'
+    )
+  );
+  assert.ok(
+    actions[1].props.some(
+      prop => prop.name === 'for' && prop.value?.content === 'attention'
+    )
+  );
+  assert.ok(
+    actions[2].props.some(
+      prop => prop.name === 'id' && prop.value?.content === 'attention'
     )
   );
 
