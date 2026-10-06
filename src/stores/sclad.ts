@@ -1,23 +1,17 @@
-import Req, { Reqi } from '@/utils/req';
-import { defineStore } from 'pinia';
-import { useProductStore } from '@/stores/product';
-import { useCbedStore } from '@/stores/cbed';
-import { useMaterialStore } from '@/stores/material';
-import { useDetalStore } from '@/stores/detal';
 import useScladApi from '@/api/sclad';
 import type {
   IScladFlagsResponse,
   IScladMenuIndicatorsResponse
 } from '@/stores/interfaces/sclad';
+import Req, { Reqi } from '@/utils/req';
 import {
-  ModelRevision,
-  IResponseRowsPagination,
   GetRemainsDtoZodType,
-  EntityTypes,
-  DtoNeedsByParentZodType,
   GetRevisionHistoryDtoZodType,
-  ModelRemain
+  IResponseRowsPagination,
+  ModelRemain,
+  ModelRevision
 } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 const SCLAD_MENU_INDICATORS_STORAGE_KEY = 'sclad-menu-indicators';
 const mapScladFlagsToMenuIndicators = (
@@ -95,29 +89,6 @@ export const useScladStore = defineStore('sclad', {
     getMenuIndicators: state => state._menuIndicators
   },
   actions: {
-    async fetchComplitAssembly(data) {
-      const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
-
-      return res;
-    },
-    async fetchRemains(entityType: EntityTypes) {
-      const result = await Reqi(`api/sclad/remains/${entityType}`);
-      if (!result) return false;
-
-      const productStore = useProductStore();
-      const cbedStore = useCbedStore();
-      const materialStore = useMaterialStore();
-      const detalStore = useDetalStore();
-
-      if (entityType === EntityTypes.detal) detalStore.setDetalMutation(result);
-      else if (entityType === EntityTypes.product)
-        productStore.addAllProduct(result);
-      else if (entityType === EntityTypes.cbed) cbedStore.addAllCbed(result);
-      else if (entityType === EntityTypes.material)
-        materialStore.pushAllMaterials(result);
-
-      return result;
-    },
     async fetchRemainsPagination(
       dto: GetRemainsDtoZodType
     ): Promise<IResponseRowsPagination<ModelRemain> | null> {
@@ -157,27 +128,6 @@ export const useScladStore = defineStore('sclad', {
       } else {
         this.addRevisionHistory(res);
       }
-      return res;
-    },
-    /**
-     * Потребность по родителю
-     * @param {*} data: {
-     *    type: string; cbed | detal
-     *    id: number;
-     *    parent_id: number;
-     *    parent_type: cbed | detal
-     * }
-     * @returns
-     */
-    async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
-      const res = await Reqi(`api/sclad/needs_by_parent/`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
       return res;
     },
 

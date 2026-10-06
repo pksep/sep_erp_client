@@ -1,13 +1,11 @@
-import { defineStore } from 'pinia';
-import Req, { IReqOptions, Reqi } from '@/utils/req';
-import useMaterials from '@/api/materials';
 import type { IMaterialAlias } from '@/api/interface/interface';
+import useMaterials from '@/api/materials';
+import Req, { IReqOptions, Reqi } from '@/utils/req';
 import {
   CreateMaterialDtoZodType,
   CreateSubtypeMaterialDtoZodType,
   GetMaterialIncludeDtoZodType,
   GetMaterialsPaginateDtoZodType,
-  GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
   IPaginationReturnData,
   ModelMaterial,
@@ -15,6 +13,7 @@ import {
   ModelTypeMaterial,
   UpCreateTypeMaterialDtoZodType
 } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({
@@ -158,15 +157,6 @@ export const useMaterialStore = defineStore('material', {
       const res = await Req(`api/material/materials/one/${_id}`);
       if (!res) return null;
 
-      return res;
-    },
-    async getAllSubtypeMaterial(
-      instans = 'all'
-    ): Promise<ModelSubtypeMaterial> {
-      const res = await Req(`api/material/subtype-material/${instans}`);
-      if (!res) return null;
-
-      await this.filterMaterialBySubtype(res);
       return res;
     },
     /**
@@ -442,68 +432,6 @@ export const useMaterialStore = defineStore('material', {
         this.pushAllMaterialsPagination(res);
       }
       return res;
-    },
-
-    async fetchGetAllMaterialsProviderPagination(
-      data: GetMaterialsProviderPaginateDtoZodType
-    ): Promise<IPaginationReturnData<ModelMaterial>> {
-      const res = await Req(`api/material/pagination/materials-provider`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res) return null;
-
-      if (data?.providerId) {
-        this.pushAllMaterialsProvidersPagination(res);
-      } else {
-        this.pushAllMaterialsPagination(res);
-      }
-    },
-
-    async fetchGetAllMaterialsTypeProviderPagination(
-      data: GetMaterialsProviderPaginateDtoZodType
-    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
-      const res = await Req(`api/material/pagination/typematerials-provider`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res) return null;
-
-      if (data?.providerId) {
-        this.pushAllMaterialsTypeProviderPagination(res);
-      } else {
-        this.pushAllMaterialsTypePagination(res);
-      }
-    },
-    async fetchGetAllMaterialsSubtypeProviderPagination(
-      data: GetMaterialsProviderPaginateDtoZodType
-    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
-      const res = await Req(
-        `api/material/pagination/subtypematerials-provider`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      if (!res) return null;
-
-      if (data?.providerId) {
-        this.pushAllMaterialsSubtypeProviderPagination(res);
-      } else {
-        this.pushAllMaterialsSubtypePagination(res);
-      }
     },
 
     async fetchGetArchiveMaterials(
