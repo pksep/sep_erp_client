@@ -146,7 +146,7 @@
         <template v-slot:left-icon>
           <YIcon height="16" name="delete-small" width="16" />
         </template>
-        В архив
+        {{ props.detachLabel || 'В архив' }}
       </YButton>
     </div>
   </div>

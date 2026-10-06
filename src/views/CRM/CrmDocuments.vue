@@ -7,6 +7,7 @@
       :documents="documents"
       :enable-change="editable && access.detach"
       permission-resource="general.crm"
+      detach-label="Открепить"
       show-all
       @unmount="selectDocuments"
     />
@@ -74,8 +75,10 @@ async function loadDocuments(ids: number[]): Promise<void> {
 
 /** Меняет только черновик ссылок; сохранение сделки выполняет CRM. */
 function selectDocuments(rows: ModelDocuments[]): void {
-  if (!props.editable) return;
-  const next = [...new Set(rows.map(row => row.id))];
+  if (!props.editable || busy.value) return;
+  const visibleIds = new Set(documents.value.map(row => row.id));
+  const unavailableIds = model.value.filter(id => !visibleIds.has(id));
+  const next = [...new Set([...rows.map(row => row.id), ...unavailableIds])];
   const added = next.some(id => !model.value.includes(id));
   const removed = model.value.some(id => !next.includes(id));
   if ((added && !props.access.attach) || (removed && !props.access.detach))
