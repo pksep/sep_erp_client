@@ -1,0 +1,678 @@
+diff --git a/dist/equipment/schemas/equipment-preview.schema.js b/dist/equipment/schemas/equipment-preview.schema.js
+new file mode 100644
+--- /dev/null
++++ b/dist/equipment/schemas/equipment-preview.schema.js
+@@ -0,0 +1,17 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.EquipmentPreviewInputSchema = exports.EquipmentPreviewKindSchema = void 0;
++const zod_1 = require("zod");
++/** Иллюстрация оборудования; не определяет его операции или назначения. */
++exports.EquipmentPreviewKindSchema = zod_1.z.enum([
++    'cnc',
++    'lathe',
++    'milling',
++    'cutting',
++    'welding',
++    'assembly',
++    'storage',
++    'generic'
++]);
++/** Пустое превью передаётся строкой null в штатной multipart-форме оборудования. */
++exports.EquipmentPreviewInputSchema = zod_1.z.preprocess((value) => (value === 'null' ? null : value), exports.EquipmentPreviewKindSchema.nullable().optional());
+diff --git a/dist/equipment/schemas/equipment-preview.schema.d.ts b/dist/equipment/schemas/equipment-preview.schema.d.ts
+new file mode 100644
+--- /dev/null
++++ b/dist/equipment/schemas/equipment-preview.schema.d.ts
+@@ -0,0 +1,6 @@
++import { z } from 'zod';
++/** Иллюстрация оборудования; не определяет его операции или назначения. */
++export declare const EquipmentPreviewKindSchema: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++export type EquipmentPreviewKind = z.infer<typeof EquipmentPreviewKindSchema>;
++/** Пустое превью передаётся строкой null в штатной multipart-форме оборудования. */
++export declare const EquipmentPreviewInputSchema: z.ZodEffects<z.ZodOptional<z.ZodNullable<z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>>>, "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic" | null | undefined, unknown>;
+diff --git a/dist/production-model.js b/dist/production-model.js
+new file mode 100644
+--- /dev/null
++++ b/dist/production-model.js
+@@ -0,0 +1,116 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.ProductionModelSnapshotSchema = exports.SaveProductionModelSchema = exports.ProductionModelLayoutSchema = exports.canPlaceStation = exports.stationFootprint = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS = exports.ProductionModelDimensionsSchema = exports.ProductionStationSchema = exports.ProductionStationKindSchema = exports.PRODUCTION_EQUIPMENT_DEPTH = exports.PRODUCTION_EQUIPMENT_WIDTH = exports.PRODUCTION_MODEL_EXPANSION_STEP = exports.PRODUCTION_MODEL_MAX_SIZE = exports.PRODUCTION_MODEL_ROWS = exports.PRODUCTION_MODEL_COLUMNS = void 0;
++const zod_1 = require("zod");
++const equipment_preview_schema_1 = require("./equipment/schemas/equipment-preview.schema");
++exports.PRODUCTION_MODEL_COLUMNS = 20;
++exports.PRODUCTION_MODEL_ROWS = 16;
++exports.PRODUCTION_MODEL_MAX_SIZE = 80;
++exports.PRODUCTION_MODEL_EXPANSION_STEP = 4;
++exports.PRODUCTION_EQUIPMENT_WIDTH = 3;
++exports.PRODUCTION_EQUIPMENT_DEPTH = 2;
++exports.ProductionStationKindSchema = equipment_preview_schema_1.EquipmentPreviewKindSchema;
++exports.ProductionStationSchema = zod_1.z
++    .object({
++    id: zod_1.z.string().uuid(),
++    name: zod_1.z.string().trim().min(1).max(255),
++    kind: exports.ProductionStationKindSchema,
++    taskScope: zod_1.z.enum(['metall', 'ass']),
++    operationTypeId: zod_1.z.number().int().positive().nullable(),
++    equipmentId: zod_1.z.number().int().positive().nullable(),
++    userId: zod_1.z.number().int().positive().nullable(),
++    x: zod_1.z.number().int().min(0),
++    y: zod_1.z.number().int().min(0),
++    width: zod_1.z.number().int().min(1).max(4),
++    depth: zod_1.z.number().int().min(1).max(4),
++    rotation: zod_1.z.union([zod_1.z.literal(0), zod_1.z.literal(90)])
++})
++    .strict();
++exports.ProductionModelDimensionsSchema = zod_1.z.object({
++    columns: zod_1.z
++        .number()
++        .int()
++        .min(exports.PRODUCTION_MODEL_COLUMNS)
++        .max(exports.PRODUCTION_MODEL_MAX_SIZE),
++    rows: zod_1.z
++        .number()
++        .int()
++        .min(exports.PRODUCTION_MODEL_ROWS)
++        .max(exports.PRODUCTION_MODEL_MAX_SIZE)
++});
++exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS = {
++    columns: exports.PRODUCTION_MODEL_COLUMNS,
++    rows: exports.PRODUCTION_MODEL_ROWS
++};
++/** Размер занимаемых ячеек учитывает поворот, но не меняет паспортный размер. */
++const stationFootprint = (station) => station.rotation === 90
++    ? { width: station.depth, depth: station.width }
++    : { width: station.width, depth: station.depth };
++exports.stationFootprint = stationFootprint;
++/** Общая для редактора и сервера проверка границ и пересечений мест. */
++const canPlaceStation = (station, stations, dimensions = exports.DEFAULT_PRODUCTION_MODEL_DIMENSIONS) => {
++    const size = (0, exports.stationFootprint)(station);
++    if (!Number.isInteger(station.x) ||
++        !Number.isInteger(station.y) ||
++        station.x < 0 ||
++        station.y < 0 ||
++        station.x + size.width > dimensions.columns ||
++        station.y + size.depth > dimensions.rows)
++        return false;
++    return stations.every(other => {
++        if (other.id === station.id)
++            return true;
++        const otherSize = (0, exports.stationFootprint)(other);
++        return (station.x + size.width <= other.x ||
++            other.x + otherSize.width <= station.x ||
++            station.y + size.depth <= other.y ||
++            other.y + otherSize.depth <= station.y);
++    });
++};
++exports.canPlaceStation = canPlaceStation;
++exports.ProductionModelLayoutSchema = zod_1.z
++    .object({
++    version: zod_1.z.literal(1),
++    // Старые опубликованные карты без размеров сохраняют исходные границы.
++    columns: exports.ProductionModelDimensionsSchema.shape.columns.optional(),
++    rows: exports.ProductionModelDimensionsSchema.shape.rows.optional(),
++    stations: zod_1.z.array(exports.ProductionStationSchema).max(60)
++})
++    .strict()
++    .superRefine((layout, context) => {
++    const ids = new Set();
++    const equipmentIds = new Set();
++    layout.stations.forEach((station, index) => {
++        var _a, _b;
++        const duplicate = ids.has(station.id) ||
++            (station.equipmentId !== null && equipmentIds.has(station.equipmentId));
++        if (duplicate ||
++            !(0, exports.canPlaceStation)(station, layout.stations, {
++                columns: (_a = layout.columns) !== null && _a !== void 0 ? _a : exports.PRODUCTION_MODEL_COLUMNS,
++                rows: (_b = layout.rows) !== null && _b !== void 0 ? _b : exports.PRODUCTION_MODEL_ROWS
++            })) {
++            context.addIssue({
++                code: zod_1.z.ZodIssueCode.custom,
++                path: ['stations', index],
++                message: duplicate
++                    ? 'Место или оборудование уже добавлено на карту'
++                    : 'Место выходит за границы цеха или пересекается с другим местом'
++            });
++        }
++        ids.add(station.id);
++        if (station.equipmentId !== null)
++            equipmentIds.add(station.equipmentId);
++    });
++});
++exports.SaveProductionModelSchema = zod_1.z
++    .object({
++    revision: zod_1.z.number().int().nonnegative(),
++    layout: exports.ProductionModelLayoutSchema
++})
++    .strict();
++exports.ProductionModelSnapshotSchema = zod_1.z.object({
++    revision: zod_1.z.number().int().nonnegative(),
++    layout: exports.ProductionModelLayoutSchema,
++    updatedAt: zod_1.z.string().nullable(),
++    updatedBy: zod_1.z.number().int().nullable()
++});
+diff --git a/dist/production-model.d.ts b/dist/production-model.d.ts
+new file mode 100644
+--- /dev/null
++++ b/dist/production-model.d.ts
+@@ -0,0 +1,519 @@
++import { z } from 'zod';
++export declare const PRODUCTION_MODEL_COLUMNS = 20;
++export declare const PRODUCTION_MODEL_ROWS = 16;
++export declare const PRODUCTION_MODEL_MAX_SIZE = 80;
++export declare const PRODUCTION_MODEL_EXPANSION_STEP = 4;
++export declare const PRODUCTION_EQUIPMENT_WIDTH = 3;
++export declare const PRODUCTION_EQUIPMENT_DEPTH = 2;
++export declare const ProductionStationKindSchema: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++export declare const ProductionStationSchema: z.ZodObject<{
++    id: z.ZodString;
++    name: z.ZodString;
++    kind: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++    taskScope: z.ZodEnum<["metall", "ass"]>;
++    operationTypeId: z.ZodNullable<z.ZodNumber>;
++    equipmentId: z.ZodNullable<z.ZodNumber>;
++    userId: z.ZodNullable<z.ZodNumber>;
++    x: z.ZodNumber;
++    y: z.ZodNumber;
++    width: z.ZodNumber;
++    depth: z.ZodNumber;
++    rotation: z.ZodUnion<[z.ZodLiteral<0>, z.ZodLiteral<90>]>;
++}, "strict", z.ZodTypeAny, {
++    userId: number | null;
++    name: string;
++    id: string;
++    width: number;
++    equipmentId: number | null;
++    operationTypeId: number | null;
++    x: number;
++    y: number;
++    kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++    taskScope: "ass" | "metall";
++    depth: number;
++    rotation: 0 | 90;
++}, {
++    userId: number | null;
++    name: string;
++    id: string;
++    width: number;
++    equipmentId: number | null;
++    operationTypeId: number | null;
++    x: number;
++    y: number;
++    kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++    taskScope: "ass" | "metall";
++    depth: number;
++    rotation: 0 | 90;
++}>;
++export type ProductionStation = z.infer<typeof ProductionStationSchema>;
++export type ProductionStationKind = z.infer<typeof ProductionStationKindSchema>;
++export declare const ProductionModelDimensionsSchema: z.ZodObject<{
++    columns: z.ZodNumber;
++    rows: z.ZodNumber;
++}, "strip", z.ZodTypeAny, {
++    rows: number;
++    columns: number;
++}, {
++    rows: number;
++    columns: number;
++}>;
++export type ProductionModelDimensions = z.infer<typeof ProductionModelDimensionsSchema>;
++export declare const DEFAULT_PRODUCTION_MODEL_DIMENSIONS: Readonly<ProductionModelDimensions>;
++/** Размер занимаемых ячеек учитывает поворот, но не меняет паспортный размер. */
++export declare const stationFootprint: (station: ProductionStation) => {
++    width: number;
++    depth: number;
++};
++/** Общая для редактора и сервера проверка границ и пересечений мест. */
++export declare const canPlaceStation: (station: ProductionStation, stations: readonly ProductionStation[], dimensions?: ProductionModelDimensions) => boolean;
++export declare const ProductionModelLayoutSchema: z.ZodEffects<z.ZodObject<{
++    version: z.ZodLiteral<1>;
++    columns: z.ZodOptional<z.ZodNumber>;
++    rows: z.ZodOptional<z.ZodNumber>;
++    stations: z.ZodArray<z.ZodObject<{
++        id: z.ZodString;
++        name: z.ZodString;
++        kind: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++        taskScope: z.ZodEnum<["metall", "ass"]>;
++        operationTypeId: z.ZodNullable<z.ZodNumber>;
++        equipmentId: z.ZodNullable<z.ZodNumber>;
++        userId: z.ZodNullable<z.ZodNumber>;
++        x: z.ZodNumber;
++        y: z.ZodNumber;
++        width: z.ZodNumber;
++        depth: z.ZodNumber;
++        rotation: z.ZodUnion<[z.ZodLiteral<0>, z.ZodLiteral<90>]>;
++    }, "strict", z.ZodTypeAny, {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }, {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }>, "many">;
++}, "strict", z.ZodTypeAny, {
++    version: 1;
++    stations: {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }[];
++    rows?: number | undefined;
++    columns?: number | undefined;
++}, {
++    version: 1;
++    stations: {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }[];
++    rows?: number | undefined;
++    columns?: number | undefined;
++}>, {
++    version: 1;
++    stations: {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }[];
++    rows?: number | undefined;
++    columns?: number | undefined;
++}, {
++    version: 1;
++    stations: {
++        userId: number | null;
++        name: string;
++        id: string;
++        width: number;
++        equipmentId: number | null;
++        operationTypeId: number | null;
++        x: number;
++        y: number;
++        kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++        taskScope: "ass" | "metall";
++        depth: number;
++        rotation: 0 | 90;
++    }[];
++    rows?: number | undefined;
++    columns?: number | undefined;
++}>;
++export declare const SaveProductionModelSchema: z.ZodObject<{
++    revision: z.ZodNumber;
++    layout: z.ZodEffects<z.ZodObject<{
++        version: z.ZodLiteral<1>;
++        columns: z.ZodOptional<z.ZodNumber>;
++        rows: z.ZodOptional<z.ZodNumber>;
++        stations: z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            name: z.ZodString;
++            kind: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++            taskScope: z.ZodEnum<["metall", "ass"]>;
++            operationTypeId: z.ZodNullable<z.ZodNumber>;
++            equipmentId: z.ZodNullable<z.ZodNumber>;
++            userId: z.ZodNullable<z.ZodNumber>;
++            x: z.ZodNumber;
++            y: z.ZodNumber;
++            width: z.ZodNumber;
++            depth: z.ZodNumber;
++            rotation: z.ZodUnion<[z.ZodLiteral<0>, z.ZodLiteral<90>]>;
++        }, "strict", z.ZodTypeAny, {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }, {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }>, "many">;
++    }, "strict", z.ZodTypeAny, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }>, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }>;
++}, "strict", z.ZodTypeAny, {
++    revision: number;
++    layout: {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    };
++}, {
++    revision: number;
++    layout: {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    };
++}>;
++export declare const ProductionModelSnapshotSchema: z.ZodObject<{
++    revision: z.ZodNumber;
++    layout: z.ZodEffects<z.ZodObject<{
++        version: z.ZodLiteral<1>;
++        columns: z.ZodOptional<z.ZodNumber>;
++        rows: z.ZodOptional<z.ZodNumber>;
++        stations: z.ZodArray<z.ZodObject<{
++            id: z.ZodString;
++            name: z.ZodString;
++            kind: z.ZodEnum<["cnc", "lathe", "milling", "cutting", "welding", "assembly", "storage", "generic"]>;
++            taskScope: z.ZodEnum<["metall", "ass"]>;
++            operationTypeId: z.ZodNullable<z.ZodNumber>;
++            equipmentId: z.ZodNullable<z.ZodNumber>;
++            userId: z.ZodNullable<z.ZodNumber>;
++            x: z.ZodNumber;
++            y: z.ZodNumber;
++            width: z.ZodNumber;
++            depth: z.ZodNumber;
++            rotation: z.ZodUnion<[z.ZodLiteral<0>, z.ZodLiteral<90>]>;
++        }, "strict", z.ZodTypeAny, {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }, {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }>, "many">;
++    }, "strict", z.ZodTypeAny, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }>, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }, {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    }>;
++    updatedAt: z.ZodNullable<z.ZodString>;
++    updatedBy: z.ZodNullable<z.ZodNumber>;
++}, "strip", z.ZodTypeAny, {
++    revision: number;
++    updatedAt: string | null;
++    layout: {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    };
++    updatedBy: number | null;
++}, {
++    revision: number;
++    updatedAt: string | null;
++    layout: {
++        version: 1;
++        stations: {
++            userId: number | null;
++            name: string;
++            id: string;
++            width: number;
++            equipmentId: number | null;
++            operationTypeId: number | null;
++            x: number;
++            y: number;
++            kind: "assembly" | "cnc" | "lathe" | "milling" | "cutting" | "welding" | "storage" | "generic";
++            taskScope: "ass" | "metall";
++            depth: number;
++            rotation: 0 | 90;
++        }[];
++        rows?: number | undefined;
++        columns?: number | undefined;
++    };
++    updatedBy: number | null;
++}>;
++export type ProductionModelLayout = z.infer<typeof ProductionModelLayoutSchema>;
++export type SaveProductionModel = z.infer<typeof SaveProductionModelSchema>;
++export type ProductionModelSnapshot = z.infer<typeof ProductionModelSnapshotSchema>;
