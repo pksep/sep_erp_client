@@ -862,7 +862,7 @@ onMounted(async () => {
 }
 .editor__equipment-preview {
   position: relative;
-  width: 132px;
+  width: 144px;
   min-height: 132px;
   margin-left: auto;
 }
@@ -889,7 +889,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  background: var(--surface-ground);
+  background: color-mix(in srgb, var(--surface-overlay) 45%, transparent);
   color: var(--primary-color);
   opacity: 0;
   transition: opacity 0.15s;
@@ -897,7 +897,7 @@ onMounted(async () => {
 .editor__equipment-preview:hover .editor__equipment-preview-change,
 .editor__equipment-preview:focus-within .editor__equipment-preview-change,
 .editor__equipment-preview-change.is-empty {
-  opacity: 0.85;
+  opacity: 1;
 }
 .editor__equipment-preview-remove {
   position: absolute;
@@ -909,7 +909,7 @@ onMounted(async () => {
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--surface-border);
+  border: 1px solid var(--border-table);
   border-radius: 4px;
   background: var(--surface-overlay);
   color: var(--text-secondary);
