@@ -6,7 +6,6 @@ import {
   ModelProduct,
   StockOrderType
 } from '@pksep/zod-shared';
-import { IParallelAssignmentDraft } from '../../interfaces/parallel-assignment';
 import {
   IFilterObjectProdTask,
   IDescriptionFilters,
@@ -46,7 +45,6 @@ export type IProductionTaskItem = Partial<
     };
   selectedUsers?: number[];
   selectedEquipments?: number[];
-  extraAssignments?: IParallelAssignmentDraft[];
   productionOperationPosId?: number;
   decompositionOperationAssignments?: Record<
     number,

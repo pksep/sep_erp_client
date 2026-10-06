@@ -9,7 +9,8 @@ function loadHandlers(path, names, dependencies) {
     new URL(`../src/${path}`, import.meta.url),
     'utf8'
   );
-  const script = source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1];
+  const script =
+    source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? source;
   const parsed = ts.createSourceFile(
     path,
     script,
@@ -41,6 +42,74 @@ function loadHandlers(path, names, dependencies) {
     ...Object.keys(dependencies),
     `${outputText}\nreturn { ${names.join(', ')} };`
   )(...Object.values(dependencies));
+}
+
+for (const productionOperationType of ['ass', 'metall']) {
+  for (const isNew of [true, false]) {
+    test(`${productionOperationType}: ${isNew ? 'creation' : 'adding a position'} sends one resource per operation even with a stale split draft`, async () => {
+      const state = {
+        selectedPositionPO: [{ id: 81, myQuantity: 6 }],
+        productionOperationType
+      };
+      const { useFormatPosition } = loadHandlers(
+        'extensions/production-task/use-format-position.ts',
+        ['useFormatPosition'],
+        {}
+      );
+      const requests = [];
+      const { saveProductionTask } = loadHandlers(
+        'views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions.ts',
+        ['saveProductionTask'],
+        {
+          state,
+          useFormatPosition,
+          StockOrderType: { ass: 'ass', metall: 'metall' },
+          props: { productionTaskId: 473 },
+          productionTaskStore: {
+            fetchCreateProductionTask: async payload => {
+              requests.push(payload);
+              return true;
+            }
+          },
+          fetchAddingProductionTaskPosition: async payload => {
+            requests.push(payload);
+          },
+          showMessage: () => {},
+          emits: () => {},
+          setTimeout: () => {},
+          isClientError: () => false
+        }
+      );
+      await saveProductionTask(isNew, [
+        {
+          full_name: 'Операция',
+          tOperationId: 1,
+          productionOperatioins: [
+            {
+              id: 81,
+              operationId: 42,
+              entity: { techProcesses: { operations: [{ id: 42 }] } },
+              myQuantity: 6,
+              selectedUsers: [1],
+              selectedEquipments: [9],
+              extraAssignments: [{ userId: 2, equipmentId: 10, quantity: 1 }]
+            }
+          ]
+        }
+      ]);
+
+      assert.equal(requests.length, 1);
+      const position = isNew
+        ? requests[0].productionOperationPos[0]
+        : requests[0];
+      assert.equal(position.quantity, 6);
+      assert.deepEqual(
+        isNew ? position.operationPositions : position.operation_positions,
+        [{ operationId: 42, employeeId: 1, equipmentId: 9 }]
+      );
+      assert.equal(state.isFectching, false);
+    });
+  }
 }
 
 for (const [component, row, popoverKey] of [
