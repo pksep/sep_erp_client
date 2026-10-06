@@ -396,10 +396,6 @@ const props = defineProps<{
 
 const { fetchGetUserById } = useUsers();
 
-const initialOrdersIds = getQueryNumberArray(props.ordersIds);
-
-const initialParentIds = parseInitialParentIds(getQueryString(props.parentIds));
-
 const {
   state: stateMetalloworkinTable,
   unmountSearch,

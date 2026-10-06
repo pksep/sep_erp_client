@@ -362,8 +362,6 @@ const {
   exportDisabledReason,
   isExporting,
   unmountChangeSortTh,
-  initialParentIds,
-  staticOrderIds,
   fetchInitialUserOption
 } = useMetalloworkinTable({
   decorators: {
