@@ -10,7 +10,6 @@
     <div class="task-card__top">
       <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
       <BoardUserFilter
-        :inert="props.readOnly || undefined"
         v-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
@@ -18,6 +17,7 @@
         data-testid="TaskCard-Assignees"
         data-tour-id="TaskCard-Filter-Filtr1-1"
         variant="task-card"
+        :inert="props.readOnly || undefined"
         :options="users"
       />
     </div>

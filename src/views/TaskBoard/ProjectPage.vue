@@ -46,11 +46,11 @@
         </div>
       </div>
       <TaskBoardFilters
-        v-model:archive="filterState.archive"
-        v-model:date-range="filterState.dateRange"
         v-else
+        v-model:archive="filterState.archive"
         v-model:assignee-ids="filterState.assigneeIds"
         v-model:creator-ids="filterState.creatorIds"
+        v-model:date-range="filterState.dateRange"
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
@@ -203,15 +203,15 @@
 
             <YButton
               class="project-page__archive-boards"
+              data-testid="ProjectPage-ArchiveBoardsBtn"
               size="small"
               type="ghost"
-              data-testid="ProjectPage-ArchiveBoardsBtn"
               :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
               :disabled="state.isBoardLoading"
               @click="toggleArchivedBoards"
             >
               <template #left-icon
-                ><YIcon name="delete-small" :width="16" :height="16"
+                ><YIcon name="delete-small" :height="16" :width="16"
               /></template>
               <span v-if="!state.isBoardsPanelCollapsed">{{
                 taskBoardStore.boardArchiveMode === 'archived'
@@ -437,9 +437,9 @@
                 title=""
                 show-clear-button
                 :aria-busy="savingColumnStatuses.has(col.id)"
-                :inert="savingColumnStatuses.has(col.id) || undefined"
                 :data-testid="`ProjectPage-ColumnStatus-${col.id}`"
                 :icon-name="''"
+                :inert="savingColumnStatuses.has(col.id) || undefined"
                 :multiply="false"
                 :options="columnStatusOptions"
                 :selected-values="col.status ? [col.status] : []"
@@ -500,9 +500,9 @@
                 "
               >
                 <TaskCard
-                  :read-only="filterState.archive === 'archived'"
                   draggable="false"
                   :prefix="projectPrefix"
+                  :read-only="filterState.archive === 'archived'"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
@@ -654,10 +654,10 @@
   <!-- Модал создания/редактирования задачи -->
   <ModalTask
     ref="taskModalRef"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
@@ -685,10 +685,10 @@
   <!-- Модал подзадачи (открывается поверх родительского) -->
   <ModalTask
     ref="subtaskModalRef"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"
