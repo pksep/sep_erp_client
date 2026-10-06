@@ -33,16 +33,6 @@
                 />
               </div>
 
-              <YButton
-                data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
-                type="outline"
-                :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
-                :disabled="props.action !== ActionsEnum.update"
-                @click="state.modals.historyModal = true"
-              >
-                История изменений
-              </YButton>
-
               <div
                 class="editor__information-attention"
                 :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
@@ -62,6 +52,25 @@
                   size="big"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
                 />
+                <YButton
+                  data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
+                  type="outline"
+                  :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
+                  :disabled="props.action !== ActionsEnum.update"
+                  @click="state.modals.historyModal = true"
+                  >История изменений</YButton
+                >
+              </div>
+              <div class="editor__equipment-preview">
+                <svg aria-hidden="true" viewBox="-65 -75 130 130">
+                  <EquipmentMachine :kind="displayPreview" />
+                </svg>
+                <YButton
+                  data-testid="Equipment-SelectPreview"
+                  type="outline"
+                  @click="state.modals.previewModal = true"
+                  >Выбор превью</YButton
+                >
               </div>
             </div>
           </section>
@@ -324,6 +333,12 @@
       />
 
       <Loader v-if="state.loader" />
+      <ModalEquipmentPreview
+        :open="state.modals.previewModal"
+        :value="state.entity.previewKind ?? 'generic'"
+        @close="state.modals.previewModal = false"
+        @select="selectPreview"
+      />
       <ModalHistoryAction
         :data-testid="`${dataTestid}-ModalHistoryAction`"
         :entity-id="state.entity.id"
@@ -356,6 +371,10 @@ import AttachInstrumentComponent from '@/components/Instrument/AttachInstrumentC
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useOperationStore } from '@/stores/operation';
 import { IOption } from '@/components/interface';
+import EquipmentMachine from '@/components/Equipment/EquipmentMachine.vue';
+import ModalEquipmentPreview from '@/components/Equipment/ModalEquipmentPreview.vue';
+import { resolveEquipmentPreview } from '@/components/Equipment/equipment-preview';
+import type { EquipmentPreviewKind } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -370,6 +389,7 @@ const state = reactive({
   entity: {
     id: 0,
     name: '',
+    previewKind: 'generic' as EquipmentPreviewKind,
     parentId: 0,
     rootParentId: 0,
     deliveryTime: 0,
@@ -394,7 +414,8 @@ const state = reactive({
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    previewModal: false
   },
   accessedTypeOperation: [],
   editedParent: false,
@@ -416,6 +437,20 @@ const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
 const defaultOptionOperation = ref([]);
+
+const displayPreview = computed<EquipmentPreviewKind>(() =>
+  resolveEquipmentPreview(
+    state.entity.previewKind,
+    state.getTypeOperations
+      .filter(operation => state.entity.typeOperationId?.includes(operation.id))
+      .map(operation => operation.name)
+  )
+);
+
+/** Выбор меняет только форму; общую карточку записывает штатное сохранение оборудования. */
+const selectPreview = (kind: EquipmentPreviewKind): void => {
+  state.entity.previewKind = kind;
+};
 
 const entity = defineModel();
 
@@ -569,6 +604,7 @@ const save = async (): Promise<void> => {
     state.formData.append('id', state.entity.id);
   }
   state.formData.append('name', state.entity.name);
+  state.formData.append('previewKind', state.entity.previewKind ?? 'generic');
   state.formData.append('deliveryTime', state.entity.deliveryTime);
   state.formData.append('invNymber', state.entity.invNymber);
   state.formData.append('min_remaining', state.entity.min_remaining);
@@ -788,6 +824,16 @@ onMounted(async () => {
   & button {
     min-height: 40px;
   }
+}
+.editor__equipment-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.editor__equipment-preview svg {
+  width: 68px;
+  height: 68px;
 }
 
 .editor__information-attention {

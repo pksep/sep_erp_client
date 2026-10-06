@@ -112,6 +112,12 @@ export const useMenuItems: IMenuItem[] = [
     permission: { resource: 'production.overview', action: 'view' }
   },
   {
+    name: 'production-model',
+    icon: 'equipmentBase',
+    label: 'leftMenu.productionModel',
+    permission: { resource: 'production.overview', action: 'view' }
+  },
+  {
     name: 'actions',
     icon: 'action',
     label: 'leftMenu.actions',
