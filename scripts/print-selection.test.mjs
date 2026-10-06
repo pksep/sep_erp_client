@@ -1,10 +1,24 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
-import { compileTemplate, parse } from '@vue/compiler-sfc';
+import {
+  compileScript,
+  compileTemplate,
+  parse,
+  registerTS
+} from '@vue/compiler-sfc';
+import { computed, nextTick, ref, watch } from 'vue';
+import {
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskEquipmentExcelExportColumnDefinitions,
+  tablesEnumConfig
+} from '@pksep/zod-shared';
+
+registerTS(() => ts);
 
 /** Читает настоящий исходный файл относительно корня проекта. @returns {string} */
 function sourceOf(path) {
@@ -36,6 +50,10 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
     MutationObserver: window.MutationObserver,
     performance: { now: () => 1000 },
     require: name => {
+      if (name === './filter-print-columns') {
+        return loadModule('src/utils/print/filter-print-columns.ts', window);
+      }
+
       assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
 
       return dependencies[name];
@@ -46,6 +64,91 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
   return exports;
 }
 
+/** Исполняет настоящий setup панели; подменяется только внешняя очередь Excel. @returns {Record<string, unknown>} */
+function selectionControl(window, suppliedProps, queued = []) {
+  const { descriptor } = parse(
+    sourceOf('src/components/ExcelExport/TableExcelExportControl.vue')
+  );
+  const script = ts.createSourceFile(
+    'control.ts',
+    descriptor.scriptSetup.content,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const actual = script.statements
+    .filter(statement => !ts.isImportDeclaration(statement))
+    .map(statement => statement.getText(script))
+    .join('\n');
+  const { outputText } = ts.transpileModule(
+    `${actual}\nexport { control, openColumnSelection, handleSelectColumns, handleExport, closeColumnSelection, selectedColumns, isColumnSelectionOpen, isSubmitting };`,
+    {
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS
+      }
+    }
+  );
+  const exports = {};
+  const events = [];
+  const cleanups = [];
+  const { attachColumnHeaderSelection } = loadModule(
+    'src/utils/table/attach-column-header-selection.ts',
+    window
+  );
+
+  runInNewContext(outputText, {
+    exports,
+    window,
+    computed,
+    nextTick,
+    ref,
+    watch,
+    HTMLElement: window.HTMLElement,
+    defineProps: () => suppliedProps,
+    withDefaults: (props, defaults) => ({ ...defaults, ...props }),
+    defineEmits: () => (name, value) => events.push([name, value]),
+    defineExpose: () => {},
+    onBeforeUnmount: callback => cleanups.push(callback),
+    attachColumnHeaderSelection,
+    useExcelExport: () => ({
+      isExporting: ref(false),
+      exportDisabledReason: ref(''),
+      startExcelExport: async request => {
+        queued.push(request);
+        return true;
+      }
+    })
+  });
+
+  return {
+    ...exports,
+    events,
+    dispose: () => cleanups.forEach(callback => callback())
+  };
+}
+
+/** Строит два независимых блока с двухстрочными заголовками и общей ячейкой отметок. @returns {import('jsdom').DOMWindow} */
+function equipmentWindow(t) {
+  const { window } = new JSDOM('', { url: 'http://print-test.local/' });
+
+  t.after(() => window.close());
+  window.focus = () => {};
+  window.document.body.innerHTML = ['upper', 'lower']
+    .map(
+      id => `
+    <section class="layout" id="${id}"><div class="printable"><table>
+      <colgroup><col class="no-print"><col data-column-select-key="article"><col data-column-select-key="name"><col data-column-select-key="date"><col data-column-select-key="quantity"></colgroup>
+      <thead><tr><th class="no-print" rowspan="2">Действие</th><th data-column-select-key="article" rowspan="2">Артикул</th><th data-column-select-key="name" rowspan="2">Название</th><th data-column-select-group="date quantity" colspan="2">Отметки</th></tr>
+      <tr><th data-column-select-key="date">Дата</th><th data-column-select-key="quantity">Количество</th></tr>
+      <tr class="table__search-tr"><th colspan="5"><input placeholder="Поиск"></th></tr></thead>
+      <tbody><tr><td class="no-print">Удалить</td><td data-column-select-key="article">${id}-001</td><td data-column-select-key="name">${id}-изделие</td><td data-column-select-group="date quantity" colspan="2"><div><div data-column-select-key="date">06.10.2026</div><div data-column-select-key="quantity">12</div></div><div><div data-column-select-key="date">07.10.2026</div><div data-column-select-key="quantity">15</div></div></td></tr></tbody>
+    </table></div><div class="control"></div></section>`
+    )
+    .join('');
+
+  return window;
+}
+
 const fields = [
   'order',
   'article',
@@ -54,6 +157,332 @@ const fields = [
   'done',
   'remaining'
 ];
+
+for (const selected of [
+  ['article', 'name'],
+  ['quantity'],
+  ['article', 'quantity'],
+  ['date', 'quantity'],
+  ['article', 'name', 'date', 'quantity']
+]) {
+  test(`печать оборудования исключает невыбранные поля и корректирует группы: ${selected.join(', ')}`, t => {
+    const window = equipmentWindow(t);
+    const source = window.document.getElementById('lower');
+    const before = window.document.body.innerHTML;
+    let printed;
+    const { printHtmlSafely } = loadModule(
+      'src/utils/print/print-html-safely.ts',
+      window,
+      {
+        'print-js': {
+          default: configuration => {
+            printed = configuration.printable.cloneNode(true);
+          }
+        }
+      }
+    );
+
+    printHtmlSafely({ printable: source, columnSelection: new Set(selected) });
+
+    assert.deepEqual(
+      Array.from(printed.querySelectorAll('col')).map(
+        col => col.dataset.columnSelectKey
+      ),
+      selected
+    );
+    assert.equal(
+      printed.querySelector('thead tr').cells[0].rowSpan,
+      selected.some(field => field === 'date' || field === 'quantity') &&
+        selected.some(field => field === 'article' || field === 'name')
+        ? 2
+        : 1
+    );
+    const markCount = selected.filter(
+      field => field === 'date' || field === 'quantity'
+    ).length;
+    const group = printed.querySelector('td[data-column-select-group]');
+
+    if (markCount) {
+      assert.equal(group.colSpan, markCount);
+      assert.equal(
+        group.querySelectorAll('[data-column-select-key]').length,
+        markCount * 2
+      );
+    } else {
+      assert.equal(group, null);
+      assert.equal(printed.querySelectorAll('thead tr').length, 1);
+    }
+
+    assert.ok(!printed.textContent.includes('Удалить'));
+    assert.ok(!printed.textContent.includes('upper-001'));
+    assert.equal(printed.querySelector('.table__search-tr'), null);
+    assert.equal(printed.querySelector('input'), null);
+    assert.equal(window.document.body.innerHTML, before);
+    window.dispatchEvent(new window.Event('afterprint'));
+  });
+}
+
+test('две панели выбирают только свои таблицы; локальная печать не запускает Excel', async t => {
+  const window = equipmentWindow(t);
+  const queued = [];
+  const printed = [];
+  const definitions = {
+    article: { header: 'Артикул' },
+    name: { header: 'Название' },
+    date: { header: 'Дата' },
+    quantity: { header: 'Количество' }
+  };
+  const upper = selectionControl(
+    window,
+    {
+      columnDefinitions: definitions,
+      sidePanel: true,
+      sidePanelContainer: '.layout',
+      submitSelection: columns => {
+        printed.push(['upper', columns]);
+        return true;
+      },
+      submitLabel: 'Печать'
+    },
+    queued
+  );
+  const lower = selectionControl(
+    window,
+    {
+      columnDefinitions: definitions,
+      sidePanel: true,
+      sidePanelContainer: '.layout',
+      submitSelection: columns => {
+        printed.push(['lower', columns]);
+        return true;
+      },
+      submitLabel: 'Печать'
+    },
+    queued
+  );
+
+  t.after(() => {
+    upper.dispose();
+    lower.dispose();
+  });
+  upper.control.value = window.document.querySelector('#upper .control');
+  lower.control.value = window.document.querySelector('#lower .control');
+  upper.openColumnSelection();
+  lower.openColumnSelection();
+  await nextTick();
+  // Await из отдельного VM-контекста усваивает Promise Vue ещё в одной микрозадаче.
+  await new Promise(resolve => setImmediate(resolve));
+
+  window.document
+    .querySelector('#lower th[data-column-select-key="quantity"]')
+    .click();
+  window.document
+    .querySelector('#lower th[data-column-select-key="article"]')
+    .click();
+  assert.equal(upper.selectedColumns.value.size, 0);
+  assert.deepEqual(Array.from(lower.selectedColumns.value), [
+    'quantity',
+    'article'
+  ]);
+  await lower.handleExport();
+
+  assert.equal(
+    JSON.stringify(printed),
+    JSON.stringify([['lower', ['article', 'quantity']]])
+  );
+  assert.equal(queued.length, 0);
+  assert.equal(lower.isColumnSelectionOpen.value, false);
+  assert.equal(upper.isColumnSelectionOpen.value, true);
+  assert.equal(
+    window.document.querySelector('#lower [data-column-choice]'),
+    null
+  );
+  assert.ok(window.document.querySelector('#upper [data-column-choice]'));
+});
+
+test('отмена и пустой выбор не печатают; ошибка оставляет панель открытой', async t => {
+  const window = equipmentWindow(t);
+  let calls = 0;
+  const control = selectionControl(window, {
+    columnDefinitions: { article: { header: 'Артикул' } },
+    submitSelection: () => {
+      calls++;
+      throw new Error('Печать недоступна');
+    }
+  });
+
+  t.after(() => control.dispose());
+  control.openColumnSelection();
+  await control.handleExport();
+  assert.equal(calls, 0);
+  control.handleSelectColumns(new Set(['article']));
+  await assert.rejects(control.handleExport(), /Печать недоступна/);
+  assert.equal(control.isSubmitting.value, false);
+  assert.equal(control.isColumnSelectionOpen.value, true);
+  control.closeColumnSelection();
+  assert.equal(control.selectedColumns.value.size, 0);
+  assert.equal(calls, 1);
+});
+
+test('прежний Excel ставится в ту же очередь с выбранными столбцами в порядке таблицы', async t => {
+  const window = equipmentWindow(t);
+  const queued = [];
+  const control = selectionControl(
+    window,
+    {
+      columnDefinitions: {
+        article: { header: 'Артикул' },
+        name: { header: 'Название' }
+      },
+      createRequest: columns => ({ reportType: 'existing-report', columns })
+    },
+    queued
+  );
+
+  t.after(() => control.dispose());
+  control.openColumnSelection();
+  control.handleSelectColumns(new Set(['name', 'article']));
+  await control.handleExport();
+  assert.equal(
+    JSON.stringify(queued),
+    JSON.stringify([
+      { reportType: 'existing-report', columns: ['article', 'name'] }
+    ])
+  );
+  assert.equal(control.isColumnSelectionOpen.value, false);
+});
+
+test('все три блока ПЗ оборудования используют ту же панель, что и Excel', () => {
+  for (const file of [
+    'src/views/Production/ProductionTask/TaskByEquipment.vue',
+    'src/components/ProductionTask/ExecutiveEquipment.vue',
+    'src/components/ExcelExport/TableExcelExportControl.vue'
+  ]) {
+    const filename = fileURLToPath(new URL(`../${file}`, import.meta.url));
+    const { descriptor } = parse(sourceOf(file), { filename });
+    const script = compileScript(descriptor, {
+      id: file,
+      fs: {
+        fileExists: existsSync,
+        readFile: path => readFileSync(path, 'utf8')
+      }
+    });
+    const template = compileTemplate({
+      source: descriptor.template.content,
+      filename: file,
+      id: file,
+      compilerOptions: { bindingMetadata: script.bindings }
+    });
+
+    assert.equal(template.errors.length, 0);
+  }
+
+  const source = sourceOf(
+    'src/views/Production/ProductionTask/TaskByEquipment.vue'
+  );
+
+  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 3);
+  assert.equal((source.match(/:submit-selection=/g) || []).length, 3);
+  assert.ok(source.includes('columnSelection: new Set(columns)'));
+});
+
+test('печать предлагает все видимые поля, включая отсутствующие в Excel, в порядке таблицы', () => {
+  const declarations = [
+    [
+      'src/views/Production/ProductionTask/TaskByEquipment.vue',
+      'getPrintColumnDefinitions'
+    ],
+    ['src/components/ProductionTask/ExecutiveEquipment.vue', 'printColumnKeys']
+  ].map(([file, name]) => {
+    const { descriptor } = parse(sourceOf(file));
+    const script = ts.createSourceFile(
+      'setup.ts',
+      descriptor.scriptSetup.content,
+      ts.ScriptTarget.Latest,
+      true
+    );
+    const declaration = script.statements.find(
+      statement =>
+        ts.isVariableStatement(statement) &&
+        statement.declarationList.declarations.some(
+          item => item.name.getText(script) === name
+        )
+    );
+
+    assert.ok(declaration, `${name} must be read from the actual component`);
+
+    return declaration.getText(script);
+  });
+  const { outputText } = ts.transpileModule(
+    `${declarations.join('\n')}\nexport { getPrintColumnDefinitions, printColumnKeys };`,
+    {
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS
+      }
+    }
+  );
+  const exports = {};
+  const columns = ref([
+    { key: tablesEnumConfig.createMarkLabel, colClass: 'no-print' },
+    { key: tablesEnumConfig.productionDelay },
+    { key: tablesEnumConfig.designation },
+    { key: tablesEnumConfig.name }
+  ]);
+
+  runInNewContext(outputText, {
+    exports,
+    computed,
+    sortedColgroupItems: columns,
+    tablesEnumConfig,
+    getVisibleExcelColumnDefinitions,
+    ProductionTaskEquipmentExcelExportColumnDefinitions,
+    settingsState: {
+      exportColumns: [
+        {
+          field: tablesEnumConfig.productionDelay,
+          label: 'Просрочка изготовления, ч'
+        },
+        { field: tablesEnumConfig.number, label: '№' }
+      ]
+    }
+  });
+
+  const before = JSON.stringify(
+    ProductionTaskEquipmentExcelExportColumnDefinitions
+  );
+  const definitions = exports.getPrintColumnDefinitions(
+    exports.printColumnKeys.value
+  );
+
+  assert.deepEqual(Object.keys(definitions), [
+    tablesEnumConfig.productionDelay,
+    tablesEnumConfig.designation,
+    tablesEnumConfig.name
+  ]);
+  assert.equal(
+    definitions[tablesEnumConfig.productionDelay].header,
+    'Просрочка изготовления, ч'
+  );
+  assert.equal(
+    definitions[tablesEnumConfig.designation].header,
+    ProductionTaskEquipmentExcelExportColumnDefinitions[
+      tablesEnumConfig.designation
+    ].header
+  );
+  assert.equal(JSON.stringify(exports.getPrintColumnDefinitions()), '{}');
+  assert.equal(
+    JSON.stringify(ProductionTaskEquipmentExcelExportColumnDefinitions),
+    before
+  );
+  columns.value = [{ key: tablesEnumConfig.name }];
+  assert.deepEqual(
+    Object.keys(
+      exports.getPrintColumnDefinitions(exports.printColumnKeys.value)
+    ),
+    [tablesEnumConfig.name]
+  );
+});
 
 /** Создаёт таблицу с поиском, служебной колонкой и агрегатными итогами. @returns {import('jsdom').DOMWindow} */
 function shipmentWindow(t, rowCount = 25) {

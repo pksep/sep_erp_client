@@ -1,14 +1,18 @@
 import printJS from 'print-js';
-
-type SafePrintConfiguration = printJS.Configuration;
-
-type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
+import type {
+  HtmlPrintConfiguration,
+  SafePrintConfiguration
+} from './interface';
+import { filterPrintColumns } from './filter-print-columns';
 
 /**
  * Создаёт печатную копию без элементов, которые пользователь исключил.
  * Удаление надёжнее одного CSS-правила внутри служебного окна печати.
  */
-const createFilteredHtmlClone = (printable: unknown): HTMLElement | null => {
+const createFilteredHtmlClone = (
+  printable: unknown,
+  columnSelection?: ReadonlySet<string>
+): HTMLElement | null => {
   const source =
     printable instanceof HTMLElement
       ? printable
@@ -19,6 +23,8 @@ const createFilteredHtmlClone = (printable: unknown): HTMLElement | null => {
   if (!source?.parentNode) return null;
 
   const clone = source.cloneNode(true) as HTMLElement;
+
+  if (columnSelection) filterPrintColumns(clone, columnSelection);
 
   clone
     .querySelectorAll<HTMLElement>('.no-print')
@@ -42,7 +48,8 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-  const { onError, onLoadingEnd, onPrintDialogClose } = configuration;
+  const { columnSelection, ...printConfiguration } = configuration;
+  const { onError, onLoadingEnd, onPrintDialogClose } = printConfiguration;
   let isInterfaceRestored = false;
   let isDialogCloseHandled = false;
   let didWindowLoseFocus = false;
@@ -85,12 +92,12 @@ export const printSafely = (configuration: SafePrintConfiguration): void => {
 
   const filteredHtmlClone =
     configuration.type === 'html'
-      ? createFilteredHtmlClone(configuration.printable)
+      ? createFilteredHtmlClone(configuration.printable, columnSelection)
       : null;
 
   try {
     printJS({
-      ...configuration,
+      ...printConfiguration,
       printable: filteredHtmlClone ?? configuration.printable,
       frameId,
       onLoadingEnd: (): void => {

@@ -1,4 +1,12 @@
 import { TChangeStyleProperties } from '@/utils/changeStyleProperties/interface';
+import type printJS from 'print-js';
+
+export type SafePrintConfiguration = printJS.Configuration & {
+  /** Временный выбор для печати; не меняет сохранённую конфигурацию таблицы. */
+  columnSelection?: ReadonlySet<string>;
+};
+
+export type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
 
 export type TPrinterChangesStyles = Record<
   string,
