@@ -1,10 +1,15 @@
-import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import useScladApi from '@/api/sclad';
+import type {
+  IScladAssemblyRequest,
+  IScladAssemblyResponse,
+  IScladNeedsByParentResponse,
+  TScladRemainEntity
+} from '@/api/interface/sclad.interface';
 import type {
   IScladFlagsResponse,
   IScladMenuIndicatorsResponse
@@ -19,10 +24,15 @@ import {
   ModelRemain
 } from '@pksep/zod-shared';
 
+const scladApi = useScladApi();
+
 const SCLAD_MENU_INDICATORS_STORAGE_KEY = 'sclad-menu-indicators';
+
+/** Преобразует серверные флаги в группы индикаторов меню. */
 const mapScladFlagsToMenuIndicators = (
   flags: IScladFlagsResponse
 ): IScladMenuIndicatorsResponse => {
+  // Сохраняем прежнее соответствие серверных флагов и пунктов меню.
   return {
     deficits: {
       deficitProduction: flags.productDeficit,
@@ -62,7 +72,9 @@ const mapScladFlagsToMenuIndicators = (
   };
 };
 
+/** Читает сохранённые индикаторы меню склада. */
 const getStoredMenuIndicators = (): IScladMenuIndicatorsResponse => {
+  // Используем прежний ключ локального хранилища.
   const storedMenuIndicators = localStorage.getItem(
     SCLAD_MENU_INDICATORS_STORAGE_KEY
   );
@@ -71,6 +83,7 @@ const getStoredMenuIndicators = (): IScladMenuIndicatorsResponse => {
     return {};
   }
 
+  // Повреждённое сохранённое значение удаляем как и раньше.
   try {
     return JSON.parse(storedMenuIndicators);
   } catch {
@@ -95,15 +108,26 @@ export const useScladStore = defineStore('sclad', {
     getMenuIndicators: state => state._menuIndicators
   },
   actions: {
-    async fetchComplitAssembly(data) {
-      const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
+    /** Загружает состав сборки для комплектации на план. */
+    async fetchComplitAssembly(
+      data: IScladAssemblyRequest
+    ): Promise<IScladAssemblyResponse> {
+      // Возвращаем состав без изменения списков других хранилищ.
+      const res = await scladApi.fetchComplitAssembly(data);
 
       return res;
     },
-    async fetchRemains(entityType: EntityTypes) {
-      const result = await Reqi(`api/sclad/remains/${entityType}`);
+
+    /** Загружает остатки типа и сохраняет их в профильном store. */
+    async fetchRemains(
+      entityType: EntityTypes
+    ): Promise<TScladRemainEntity[] | false> {
+      // Сохраняем прежний маршрут и тип выбранного справочника.
+      const result = await scladApi.fetchRemains(entityType);
+
       if (!result) return false;
 
+      // Раскладываем ответ по тем же профильным хранилищам.
       const productStore = useProductStore();
       const cbedStore = useCbedStore();
       const materialStore = useMaterialStore();
@@ -118,45 +142,42 @@ export const useScladStore = defineStore('sclad', {
 
       return result;
     },
+
+    /** Загружает страницу остатков и обновляет локальную пагинацию. */
     async fetchRemainsPagination(
       dto: GetRemainsDtoZodType
     ): Promise<IResponseRowsPagination<ModelRemain> | null> {
-      const result = await Reqi(`api/sclad/remains`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(dto)
-      });
+      // API получает исходные фильтры и номер страницы.
+      const result = await scladApi.fetchRemainsPagination(dto);
 
       if (!result) return null;
+
+      // Первая страница заменяет список, следующие добавляются в конец.
       if (dto.page === 0) {
         this.setRemaimsPagination(result);
       } else {
         this.addRemaimsPagination(result);
       }
+
       return result;
     },
+
+    /** Загружает страницу истории ревизии и сохраняет её в store. */
     async fetchHistoryRevision(
       data: GetRevisionHistoryDtoZodType
     ): Promise<IResponseRowsPagination<ModelRevision> | false> {
-      const res = await Req(`api/sclad/revision/`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Передаём тот же DTO истории без изменения фильтров.
+      const res = await scladApi.fetchHistoryRevision(data);
 
       if (!res) return false;
 
+      // Сохраняем порядок замены и добавления страниц.
       if (data.page === 0) {
         this.setRevisionHistory(res);
       } else {
         this.addRevisionHistory(res);
       }
+
       return res;
     },
     /**
@@ -169,15 +190,12 @@ export const useScladStore = defineStore('sclad', {
      * }
      * @returns
      */
-    async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
-      const res = await Reqi(`api/sclad/needs_by_parent/`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    async fetchNeedsByParent(
+      data: DtoNeedsByParentZodType
+    ): Promise<IScladNeedsByParentResponse> {
+      // Потребность рассчитывает существующий серверный сценарий.
+      const res = await scladApi.fetchNeedsByParent(data);
+
       return res;
     },
 
@@ -200,35 +218,58 @@ export const useScladStore = defineStore('sclad', {
       }
     },
 
-    clearRevision() {
+    /** Сбрасывает историю ревизии перед новой загрузкой. */
+    clearRevision(): void {
+      // Очищаем строки и счётчик одной операцией store.
       this._revisionCount = 0;
       this._revision = [];
     },
-    clearRemains() {
+
+    /** Сбрасывает страницы складских остатков. */
+    clearRemains(): void {
+      // Новая пагинация начинается с пустого списка.
       this._remains = [];
       this._remainsCount = 0;
     },
-    addRemaimsPagination(res) {
+
+    /** Добавляет очередную страницу остатков. */
+    addRemaimsPagination(res: IResponseRowsPagination<ModelRemain>): void {
+      // Сохраняем прежний расчёт счётчика для пустой страницы.
       this._remains = this._remains.concat(res.rows);
       this._remainsCount = res.rows.length ? res.count : 0;
     },
-    setRemaimsPagination(res) {
+
+    /** Заменяет остатки первой страницей. */
+    setRemaimsPagination(res: IResponseRowsPagination<ModelRemain>): void {
+      // Полностью заменяем строки и счётчик.
       this._remains = res.rows;
       this._remainsCount = res.count;
     },
-    addRevisionHistory(res) {
+
+    /** Добавляет очередную страницу истории ревизии. */
+    addRevisionHistory(res: IResponseRowsPagination<ModelRevision>): void {
+      // Сохраняем прежний расчёт счётчика для пустой страницы.
       this._revision = this._revision.concat(res.rows);
       this._revisionCount = res.rows.length ? res.count : 0;
     },
-    setRevisionHistory(res) {
+
+    /** Заменяет историю ревизии первой страницей. */
+    setRevisionHistory(res: IResponseRowsPagination<ModelRevision>): void {
+      // Полностью заменяем строки и счётчик.
       this._revision = res.rows;
       this._revisionCount = res.count;
     },
-    setRevision(new_revision) {
+
+    /** Сохраняет переданную страницу ревизии. */
+    setRevision(new_revision: IResponseRowsPagination<ModelRevision>): void {
+      // Сохраняем порядок строк и общее количество.
       this._revision = new_revision.rows;
       this._revisionCount = new_revision.count;
     },
+
+    /** Сохраняет индикаторы склада в store и localStorage. */
     setMenuIndicators(menuIndicators: IScladMenuIndicatorsResponse): void {
+      // Копируем группы и обновляем прежний ключ хранилища.
       this._menuIndicators = { ...menuIndicators };
       localStorage.setItem(
         SCLAD_MENU_INDICATORS_STORAGE_KEY,
