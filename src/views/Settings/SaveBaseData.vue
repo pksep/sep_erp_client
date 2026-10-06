@@ -25,11 +25,11 @@
             <div class="save-base-data__bottom">
               <YButton
                 class="save-base-data__button save-base-data__button_long save-base-data__button_color"
+                data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"
                 size="small"
                 type="outline"
                 :disalbed="!hasAccess"
                 @click="unmountsPushNewDB"
-                data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"
               >
                 Генерировать новую
               </YButton>
@@ -37,30 +37,30 @@
               <div class="save-base-data__buttons">
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Zapustit-2"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsLoadDb"
-                  data-tour-id="SaveBaseData-Button-Zapustit-2"
                 >
                   Запустить
                 </YButton>
 
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Udalit-3"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDropDB"
-                  data-tour-id="SaveBaseData-Button-Udalit-3"
                 >
                   Удалить
                 </YButton>
 
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Skachat-4"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDownloadDb"
-                  data-tour-id="SaveBaseData-Button-Skachat-4"
                 >
                   <template #left-icon>
                     <YIcon name="uploadCloud" :height="16" :width="16" />
@@ -87,11 +87,11 @@
 
             <YButton
               class="save-base-data__button"
+              data-tour-id="SaveBaseData-Button-Sohranit-5"
               size="small"
               style="height: 44px"
               :disabled="!hasAccess || !isCanChange"
               @click="unmountsSaveInaction"
-              data-tour-id="SaveBaseData-Button-Sohranit-5"
             >
               Сохранить
             </YButton>

@@ -2,6 +2,7 @@
   <TemplateModalOrderSuppliers
     v-bind="props"
     class="modal-add-stock-order-supply"
+    data-tour-id="ModalAddStockOrderSupply-Main"
     :action-disabled="saveDisabled"
     :action-permission="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.create"
     :data-testid="`${props.dataTestid}`"
@@ -9,7 +10,6 @@
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="unmountStartProduction"
-    data-tour-id="ModalAddStockOrderSupply-Main"
     @unmount-support="startThisTour"
   >
     <template #title>{{ titleLabel }} </template>
@@ -45,11 +45,11 @@
 
             <YButton
               class="modal-add-stock-order-supply__button"
+              data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"
               size="small"
               :data-testid="`${props.dataTestid}-Main-Content-Block-Button`"
               :disabled="!isSelectedItems"
               @click="handleClickChoose"
-              data-tour-id="ModalAddStockOrderSupply-Button-Vybrat-1"
             >
               Выбрать
             </YButton>
@@ -92,9 +92,9 @@
           <YTextarea
             v-model="state.description"
             class="modal-add-stock-order-supply__textarea minor"
+            data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-Main-Content-Block-Textarea3`"
-            data-tour-id="ModalAddStockOrderSupply-Field-VveditePrimechanie-1"
           />
         </div>
       </div>

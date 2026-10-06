@@ -2,12 +2,12 @@
   <BasePage
     v-if="!props.modalOnly"
     data-testid="ProjectPage"
+    data-tour-id="ProjectPage-Main"
     :style="{
       '--task-board-sidebar-width': state.isBoardsPanelCollapsed
         ? '64px'
         : '263px'
     }"
-    data-tour-id="ProjectPage-Main"
     @unmount-support="startThisTour"
   >
     <template #title>{{ projectTitle }}</template>
@@ -46,24 +46,24 @@
         </div>
       </div>
       <TaskBoardFilters
-        v-model:archive="filterState.archive"
-        v-model:date-range="filterState.dateRange"
         v-else
+        v-model:archive="filterState.archive"
         v-model:assignee-ids="filterState.assigneeIds"
         v-model:creator-ids="filterState.creatorIds"
+        v-model:date-range="filterState.dateRange"
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
         v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         v-model:view="taskView"
+        data-tour-id="ProjectPage-Filter-Filtr1-1"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
         :users="taskUsersOptions"
         @open-project-settings="openProjectSettings"
         @project-change="changeProject"
-        data-tour-id="ProjectPage-Filter-Filtr1-1"
       />
 
       <div
@@ -82,9 +82,9 @@
           <button
             aria-label="Свернуть или развернуть панель досок"
             class="project-page__collapse-button"
+            data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"
             type="button"
             @click="toggleBoardsPanel"
-            data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"
           >
             <YIcon
               :name="
@@ -112,6 +112,7 @@
                 v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
+                data-tour-id="ProjectPage-Button-DobavitDosku-2"
                 size="small"
                 type="primary"
                 :class="{
@@ -119,7 +120,6 @@
                     state.isBoardsPanelCollapsed
                 }"
                 @click="openCreateBoard"
-                data-tour-id="ProjectPage-Button-DobavitDosku-2"
               >
                 <template v-slot:left-icon>
                   <YIcon height="16" name="plus" width="16" />
@@ -167,8 +167,8 @@
                       v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
-                      @click.stop="openEditBoard(board)"
                       data-tour-id="ProjectPage-Button-Deistvie3-3"
+                      @click.stop="openEditBoard(board)"
                     >
                       <YIcon
                         color="var(--text-secondary)"
@@ -203,15 +203,15 @@
 
             <YButton
               class="project-page__archive-boards"
+              data-testid="ProjectPage-ArchiveBoardsBtn"
               size="small"
               type="ghost"
-              data-testid="ProjectPage-ArchiveBoardsBtn"
               :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
               :disabled="state.isBoardLoading"
               @click="toggleArchivedBoards"
             >
               <template #left-icon
-                ><YIcon name="delete-small" :width="16" :height="16"
+                ><YIcon name="delete-small" :height="16" :width="16"
               /></template>
               <span v-if="!state.isBoardsPanelCollapsed">{{
                 taskBoardStore.boardArchiveMode === 'archived'
@@ -311,13 +311,13 @@
                 <button
                   v-if="taskView === 'list'"
                   class="board-column__collapse"
+                  data-tour-id="ProjectPage-Button-Deistvie4-4"
                   type="button"
                   :aria-controls="`task-column-${col.id}`"
                   :aria-expanded="!collapsedColumnIds.has(col.id)"
                   :aria-label="`${collapsedColumnIds.has(col.id) ? 'Развернуть' : 'Свернуть'} колонку ${col.title}`"
                   :data-testid="`ProjectPage-ColumnToggle-${col.id}`"
                   @click.stop="toggleTaskColumn(col.id)"
-                  data-tour-id="ProjectPage-Button-Deistvie4-4"
                 >
                   <YIcon name="chevron-right" :height="16" :width="16" />
                 </button>
@@ -338,6 +338,7 @@
                     v-if="state.editingColumnId === col.id"
                     ref="editColumnInput"
                     class="board-column__title-input"
+                    data-tour-id="ProjectPage-Field-Pole1-1"
                     :value="col.title"
                     @blur="
                       saveColumnTitle(
@@ -347,7 +348,6 @@
                     "
                     @click.stop
                     @keydown.enter="($event.target as HTMLInputElement).blur()"
-                    data-tour-id="ProjectPage-Field-Pole1-1"
                   />
                   <YTooltip
                     v-else
@@ -382,16 +382,16 @@
                 <button
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
-                  @click.stop="toggleColumnMenu(col.id, $event)"
                   data-tour-id="ProjectPage-Button-Deistvie5-5"
+                  @click.stop="toggleColumnMenu(col.id, $event)"
                 >
                   <YIcon name="more-vertical" :height="16" :width="16" />
                 </button>
                 <button
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnAdd"
-                  @click.stop="openCreateTask(col.id)"
                   data-tour-id="ProjectPage-Button-Deistvie6-6"
+                  @click.stop="openCreateTask(col.id)"
                 >
                   <YIcon name="plus" :height="16" :width="16" />
                 </button>
@@ -412,12 +412,12 @@
                   :key="c.var"
                   v-permission-disabled="PROJECTS_PERMISSIONS.update"
                   class="column-popover__color"
+                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
                   :class="{
                     'column-popover__color--active': col.color === c.var
                   }"
                   :style="{ background: c.var }"
                   @click="setColumnColor(col.id, c.var)"
-                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
                 >
                   <YIcon
                     v-if="col.color === c.var"
@@ -437,9 +437,9 @@
                 title=""
                 show-clear-button
                 :aria-busy="savingColumnStatuses.has(col.id)"
-                :inert="savingColumnStatuses.has(col.id) || undefined"
                 :data-testid="`ProjectPage-ColumnStatus-${col.id}`"
                 :icon-name="''"
+                :inert="savingColumnStatuses.has(col.id) || undefined"
                 :multiply="false"
                 :options="columnStatusOptions"
                 :selected-values="col.status ? [col.status] : []"
@@ -500,9 +500,9 @@
                 "
               >
                 <TaskCard
-                  :read-only="filterState.archive === 'archived'"
                   draggable="false"
                   :prefix="projectPrefix"
+                  :read-only="filterState.archive === 'archived'"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
@@ -558,11 +558,11 @@
               v-model="state.newColumnTitle"
               class="board-column__add-input"
               data-testid="ProjectPage-AddColumnInput"
+              data-tour-id="ProjectPage-Field-NazvanieKolonki-2"
               placeholder="Название колонки"
               @blur="cancelAddColumn"
               @keydown.enter.prevent="confirmAddColumn"
               @keydown.esc="cancelAddColumn"
-              data-tour-id="ProjectPage-Field-NazvanieKolonki-2"
             />
             <!-- Режим кнопки -->
             <button
@@ -654,10 +654,10 @@
   <!-- Модал создания/редактирования задачи -->
   <ModalTask
     ref="taskModalRef"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
@@ -685,10 +685,10 @@
   <!-- Модал подзадачи (открывается поверх родительского) -->
   <ModalTask
     ref="subtaskModalRef"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"

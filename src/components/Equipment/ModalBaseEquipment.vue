@@ -2,6 +2,7 @@
   <BaseModal
     v-model="state.equipments"
     class="modal-base-equipment"
+    data-tour-id="ModalBaseEquipment-Main"
     title="Добавление Оборудования"
     :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
@@ -14,7 +15,6 @@
     @response="response"
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
-    data-tour-id="ModalBaseEquipment-Main"
     @unmount-support="startThisTour"
   >
     <template #filters>

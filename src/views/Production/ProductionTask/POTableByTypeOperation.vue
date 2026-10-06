@@ -142,12 +142,12 @@
             <YBaseFilter
               class="editor__information-responsible table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
               default-option="Не выбран"
               is-search
               :model-value="defaultUser?.[inx]?.login || ''"
               :options="state.getUsersForMultiselect"
               @change="val => handleSelectUser(val, item)"
-              data-tour-id="POTableByTypeOperation-Filter-Filtr1-1"
             />
           </YTableTd>
 
@@ -159,6 +159,7 @@
               v-model="defaultEquipment[`${item.id}-${inx}`]"
               class="table-by-type-operation__filter"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
               default-option="Не выбран"
               tooltip-position="top-right"
               is-posible-to-clear
@@ -166,7 +167,6 @@
               :options="getEquipmentOptions(item)"
               @change="val => handleSelectEquipment(val, item)"
               @disabled-click="val => handleSelectDisabledValue(val)"
-              data-tour-id="POTableByTypeOperation-Filter-Filtr2-2"
             />
           </YTableTd>
         </YTableRow>

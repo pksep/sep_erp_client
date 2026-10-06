@@ -3,6 +3,7 @@
     v-model="state.material"
     class="modal-base-material"
     data-testid="ModalBaseMaterial"
+    data-tour-id="ModalBaseMaterial-Main"
     is-designation-possible-to-edit
     :get-one="props.getOneMaterial"
     :is-disabled="state.isDisabled"
@@ -14,7 +15,6 @@
     @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
-    data-tour-id="ModalBaseMaterial-Main"
     @unmount-support="startThisTour"
   >
     <MaterialTableList

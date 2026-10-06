@@ -30,11 +30,11 @@
             v-model="stateTable.type"
             class="consumption-sclad__customer"
             data-testid="ConsumptionSclad-Content-Filters-Type"
+            data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"
             title="Заказчик:"
             show-clear-button
             :multipy="false"
             :options="stateTable.optionsType"
-            data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"
           />
         </div>
 
@@ -81,8 +81,8 @@
 
           <TableExcelExportControl
             class="consumption-sclad__button"
-            data-tour-id="ConsumptionSclad-Button-ExcelExport"
             data-testid="ConsumptionSclad-ExcelExport"
+            data-tour-id="ConsumptionSclad-Button-ExcelExport"
             side-panel-target=".consumption-sclad__table-wrapper"
             side-panel
             :column-definitions="

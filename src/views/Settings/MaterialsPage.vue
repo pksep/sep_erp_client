@@ -73,9 +73,9 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
+            data-tour-id="MaterialsPage-Button-SozdatTip-1"
             size="small"
             @click="createMat(MaterialTypeEnity.TYPE)"
-            data-tour-id="MaterialsPage-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -99,10 +99,10 @@
               v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.create"
               class="materials-page__button"
               data-testid="MaterialsPage-Content-Buttons-Button-2"
+              data-tour-id="MaterialsPage-Button-SozdatPodtip-2"
               size="small"
               :disabled="isTypeMaterialId"
               @click="createMat(MaterialTypeEnity.SUBTYPE)"
-              data-tour-id="MaterialsPage-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -121,10 +121,10 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.update"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-3"
+            data-tour-id="MaterialsPage-Button-Redaktirovat-3"
             size="small"
             :disabled="isEditDisabled"
             @click="editMat()"
-            data-tour-id="MaterialsPage-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -142,10 +142,10 @@
             v-permission-disabled="SETTINGS_MATERIALS_PERMISSIONS.archive"
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
+            data-tour-id="MaterialsPage-Button-Arhiv-4"
             size="small"
             :disabled="isEditDisabled"
             @click="showConfirmRemove"
-            data-tour-id="MaterialsPage-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon

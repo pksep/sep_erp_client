@@ -12,20 +12,20 @@
           <YBaseFilter
             v-model="state.selectedRoleId"
             class="roli-user-page__filter"
+            data-tour-id="RoliUserPage-Filter-Rol-1"
             title="Роль:"
             is-search
             :options="state.roles"
             @change="loadSelectedRole"
-            data-tour-id="RoliUserPage-Filter-Rol-1"
           />
           <YButton
             class="roli-user-page__button"
+            data-tour-id="RoliUserPage-Button-Sohranit-1"
             size="small"
             :aria-disabled="saveDisabled"
             :disabled="saveDisabled"
             :title="saveDisabledReason"
             @click="savePermissions"
-            data-tour-id="RoliUserPage-Button-Sohranit-1"
           >
             Сохранить
           </YButton>

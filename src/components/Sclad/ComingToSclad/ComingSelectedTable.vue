@@ -7,48 +7,48 @@
       >
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_article"
-          :data-testid="`${dataTestid}-HeadRow-ThArticle`"
           data-tour-id="ComingSelectedTable-Column-Oboznachenie-1"
+          :data-testid="`${dataTestid}-HeadRow-ThArticle`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_name"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="ComingSelectedTable-Column-Naimenovanie-2"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_count-parish"
-          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
           data-tour-id="ComingSelectedTable-Column-KolVoNaPrihod-3"
+          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
         >
           Кол-во на приход
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_max"
-          :data-testid="`${dataTestid}-HeadRow-ThMax`"
           data-tour-id="ComingSelectedTable-Column-MaksDostupnoePoOtmetkam-4"
+          :data-testid="`${dataTestid}-HeadRow-ThMax`"
         >
           Макс.доступное по отметкам
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_plane"
-          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
           data-tour-id="ComingSelectedTable-Column-PlanDataPrihoda-5"
+          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
         >
           План. дата прихода
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_delete"
-          :data-testid="`${dataTestid}-HeadRow-ThDelete`"
           data-tour-id="ComingSelectedTable-Column-Stolbec6-6"
+          :data-testid="`${dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
     </template>

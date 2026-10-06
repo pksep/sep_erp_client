@@ -56,10 +56,10 @@
           <YButton
             class="diff-sclad__button"
             data-testid="diffSclad-Content-Column-Main-Button"
+            data-tour-id="DiffSklad-Button-Obnovit-1"
             size="small"
             :disabled="isOldValues || !state.hasAcess"
             @click="unmountsSetUpdate"
-            data-tour-id="DiffSklad-Button-Obnovit-1"
           >
             Обновить
           </YButton>

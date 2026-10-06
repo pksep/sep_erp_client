@@ -10,13 +10,13 @@
     >
       <OrderFilter
         class="table-operation-body__order-filter"
+        data-tour-id="TableOperationBody-Filter-Filtr1-1"
         :data-testid="`${props.dataTestid}-OrderFilter`"
         :selected-ids="staticOrderIds"
         :subtype-entity="[IzdType.detal]"
         :type-entity="stateOperations.orderTypeEntity"
         @unmount-select="unmountSelectOrderFilter"
         @unmount-type="unmountChangeTypeOrderFilter"
-        data-tour-id="TableOperationBody-Filter-Filtr1-1"
       />
 
       <div
@@ -25,22 +25,22 @@
       >
         <ParentFilter
           class="table-operation-body__parent-filter"
+          data-tour-id="TableOperationBody-Filter-Filtr2-2"
           multiple
           :data-testid="`${props.dataTestid}-ParentFilter`"
           :initial-ids="stateOperations.initialParentIds"
           @unmount-select="unmountChangePrantData"
-          data-tour-id="TableOperationBody-Filter-Filtr2-2"
         />
 
         <FilterType
           v-model="stateOperations.status"
           class="table-operation-body__filter-type"
+          data-tour-id="TableOperationBody-Filter-Status-3"
           title="Статус:"
           show-clear-button
           :data-testid="`${props.dataTestid}-FilterType`"
           :multiply="false"
           :options="stateOperations.typeOptions"
-          data-tour-id="TableOperationBody-Filter-Status-3"
         />
       </div>
 
@@ -77,9 +77,9 @@
         >
           <YButton
             class="table-operation-body__button"
+            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             size="small"
             :data-testid="`${props.dataTestid}-Button-Columns`"
-            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             :disabled="isPrintColumnSelectionOpen"
             @click="handleClickShowColumnsSelect"
           >
@@ -99,6 +99,7 @@
 
         <TableExcelExportControl
           class="table-operation-body__button"
+          data-tour-id="TableOperationBody-Button-EksportVExcel-2"
           disabled-reason="Дождитесь загрузки выбранной операции"
           side-panel-target=".table-operation-body__table-wrapper"
           side-panel
@@ -107,17 +108,16 @@
           "
           :create-request="createExcelExportRequest"
           :data-testid="`${props.dataTestid}-ExcelExport`"
-          data-tour-id="TableOperationBody-Button-EksportVExcel-2"
           :disabled="stateOperations.loader || !props.typeOperationId"
           @selection-change="handleExcelColumnSelection"
         />
 
         <YButton
           class="table-operation-body__button"
+          data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"
           size="small"
           disabled
           :data-testid="`${props.dataTestid}-Button-Request`"
-          data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"
         >
           Сформировать заявку
         </YButton>

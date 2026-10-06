@@ -1,11 +1,11 @@
 <template>
   <Filter
     v-if="!props.noFilter"
+    data-tour-id="MaterialTableList-Filter-Filtr1-1"
     disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
-    data-tour-id="MaterialTableList-Filter-Filtr1-1"
   />
   <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
     <YSwitch

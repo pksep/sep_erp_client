@@ -2,10 +2,10 @@
   <CreatorMaterial
     :is="ActionEntityTypes.material"
     v-model="state.entity"
+    data-tour-id="BaseMaterialAdd-Main"
     title="Создание материала"
     :action="ActionsEnum.create"
     @save="saveMaterial"
-    data-tour-id="BaseMaterialAdd-Main"
     @unmount-support="startThisTour"
   />
 </template>

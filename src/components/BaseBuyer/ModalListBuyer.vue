@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="modal-buyers"
+    data-tour-id="ModalListBuyer-Main"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @close="closeModal"
-    data-tour-id="ModalListBuyer-Main"
     @unmount-support="startThisTour"
   >
     <div
@@ -14,23 +14,23 @@
       <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
       <FilterType
         is="companyType"
+        data-tour-id="ModalListBuyer-Filter-PoTipu-1"
         label="По типу:"
         placeholder="Тип:"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
         :selected-values="state.params.filterByTypes"
         @change="unmountFilterTypes"
-        data-tour-id="ModalListBuyer-Filter-PoTipu-1"
       />
 
       <FilterByFeatures
         class="base_company__content__filter_component"
+        data-tour-id="ModalListBuyer-Filter-PoOsobennostyam-2"
         label="По особенностям:"
         disable-sort-by-own
         is-visible-inbound-supplier
         :data-testid="`${props.dataTestid}-FilterByFeatures`"
         @unmount="unmountFilterParams"
-        data-tour-id="ModalListBuyer-Filter-PoOsobennostyam-2"
       />
 
       <BuyersTable
@@ -54,18 +54,18 @@
           :data-testid="`${props.dataTestid}-ButtonsReturn`"
         >
           <YButton
+            data-tour-id="ModalListBuyer-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalListBuyer-Button-Otmenit-1"
           >
             Отменить
           </YButton>
           <YButton
+            data-tour-id="ModalListBuyer-Button-Dobavit-2"
             :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
             :disabled="!state.selectedBuyer"
             @click="selectBuyer"
-            data-tour-id="ModalListBuyer-Button-Dobavit-2"
           >
             Добавить
           </YButton>

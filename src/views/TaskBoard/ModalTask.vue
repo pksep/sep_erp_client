@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="task-modal short-information__modal"
+    data-tour-id="ModalTask-Main"
     :class="{ 'task-modal--expanded': state.isExpanded }"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
@@ -13,7 +14,6 @@
     @keydown.capture="handleSaveShortcut"
     @keyup.capture="handleTaskFieldClickCapture"
     @unmount-close="handleCancel"
-    data-tour-id="ModalTask-Main"
     @unmount-support="startThisTour"
   >
     <template #default>
@@ -30,10 +30,10 @@
           >
             <YButton
               class="task-modal__expand-btn"
+              data-tour-id="ModalTask-Button-Deistvie1-1"
               type="secondary"
               :data-testid="`${props.dataTestid}-ExpandBtn`"
               @click="toggleExpanded"
-              data-tour-id="ModalTask-Button-Deistvie1-1"
             >
               <YIcon
                 color="var(--text-disabled)"
@@ -73,10 +73,10 @@
               <YButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
                 class="task-modal__header-action"
+                data-tour-id="ModalTask-Button-Deistvie2-2"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DetachBtn`"
                 @click.stop="emit('detach-subtask', props.task!.id)"
-                data-tour-id="ModalTask-Button-Deistvie2-2"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -93,10 +93,10 @@
             >
               <YButton
                 class="task-modal__header-action"
+                data-tour-id="ModalTask-Button-Deistvie3-3"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-LinkBtn`"
                 @click.stop="copyTaskLink"
-                data-tour-id="ModalTask-Button-Deistvie3-3"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -111,8 +111,8 @@
               v-permission-disabled="PROJECTS_PERMISSIONS.update"
               size="small"
               type="outline"
-              :disabled="props.boardArchived || props.isSaving"
               :data-testid="`${props.dataTestid}-RestoreBtn`"
+              :disabled="props.boardArchived || props.isSaving"
               @click.stop="emit('unmount-restore', props.task!.id)"
               >Вернуть из архива</YButton
             >
@@ -125,10 +125,10 @@
               <YButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
                 class="task-modal__header-action"
+                data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-DeleteBtn`"
                 @click.stop="emit('unmount-delete', state.taskNumber)"
-                data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
               >
                 <YIcon
                   color="var(--text-disabled)"
@@ -160,10 +160,10 @@
                 ref="titleInputRef"
                 v-model="state.form.title"
                 class="task-modal__title-input"
+                data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
                 maxlength="255"
                 placeholder="Наименование задачи"
                 :data-testid="`${props.dataTestid}-TitleInput`"
-                data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
               />
 
               <!-- Атрибуты -->
@@ -248,6 +248,7 @@
                   <YBaseFilter
                     v-model="parentTaskFilterValue"
                     class="task-modal__compact-filter task-modal__parent-filter"
+                    data-tour-id="ModalTask-Filter-Filtr1-1"
                     default-option="Не выбрана"
                     title=""
                     is-posible-to-clear
@@ -257,7 +258,6 @@
                     :options="parentTaskFilterOptions"
                     @change="handleParentTaskFilterChange"
                     @unmount-open="handleParentTaskFilterOpenChange"
-                    data-tour-id="ModalTask-Filter-Filtr1-1"
                   />
                 </div>
 
@@ -273,6 +273,7 @@
                   </div>
                   <YFilterTag
                     class="task-modal__approval-tag"
+                    data-tour-id="ModalTask-Filter-NeVybran-2"
                     title="Не выбран"
                     show-clear-button
                     :data-testid="`${props.dataTestid}-ApprovalFilter`"
@@ -287,7 +288,6 @@
                     @change="
                       vals => (state.form.approvalStatus = vals[0] || '')
                     "
-                    data-tour-id="ModalTask-Filter-NeVybran-2"
                   />
                 </div>
 
@@ -320,10 +320,10 @@
                   <BoardUserFilter
                     v-model="state.form.assigneeIds"
                     class="task-modal__compact-filter"
+                    data-tour-id="ModalTask-Filter-Filtr3-3"
                     default-option="Не выбран"
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
-                    data-tour-id="ModalTask-Filter-Filtr3-3"
                   />
                 </div>
 
@@ -433,11 +433,11 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
-                :editable="!isArchived"
                 placeholder="Описание задачи"
                 media-slider
                 mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
+                :editable="!isArchived"
                 :emit-model-sync="false"
                 :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
@@ -465,11 +465,11 @@
                   v-if="canCreateSubtasks && !isArchived"
                   v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="task-modal__add-subtask-btn"
+                  data-tour-id="ModalTask-Button-Otmenit-5"
                   size="small"
                   type="primary"
                   :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
                   @click="handleAddSubtask"
-                  data-tour-id="ModalTask-Button-Otmenit-5"
                 >
                   <template v-slot:left-icon>
                     <YIcon name="plus" :height="14" :width="14" />
@@ -605,7 +605,6 @@
             :to="activeCommentsTarget"
           >
             <TaskComments
-              :read-only="isArchived"
               :key="props.task?.id ?? 'draft'"
               :board-id="props.boardId"
               :data-testid="
@@ -615,6 +614,7 @@
               "
               :mention-participants="mentionParticipants"
               :project-id="props.projectId"
+              :read-only="isArchived"
               :tags="props.tagOptions"
               :task-id="props.task?.id"
               :users="props.users"
@@ -626,11 +626,11 @@
     <template v-if="!props.task" #bottom>
       <div class="task-modal__bottom-buttons">
         <YButton
+          data-tour-id="ModalTask-Button-Sohranit-6"
           type="outline"
           :data-testid="`${props.dataTestid}-CancelBtn`"
           :disabled="props.isSaving"
           @click="handleCancel"
-          data-tour-id="ModalTask-Button-Sohranit-6"
         >
           Отмена
         </YButton>

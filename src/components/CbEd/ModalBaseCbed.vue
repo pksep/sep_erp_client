@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="stateSelect.selected"
+    data-tour-id="ModalBaseCbed-Main"
     title="База сборочных единиц"
     :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
@@ -12,7 +13,6 @@
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
-    data-tour-id="ModalBaseCbed-Main"
     @unmount-support="startThisTour"
   >
     <TableProduct

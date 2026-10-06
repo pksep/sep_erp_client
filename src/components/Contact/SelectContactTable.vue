@@ -3,17 +3,17 @@
     <div class="select_contact_filters">
       <FilterType
         is="companyType"
+        data-tour-id="SelectContactTable-Filter-PoTipu-1"
         label="По типу:"
         placeholder="Тип:"
         @change="unmountFilterTypes"
-        data-tour-id="SelectContactTable-Filter-PoTipu-1"
       />
       <Filter
         class="base_contact__content__filter_component"
+        data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"
         label="По особенностям:"
         disable-sort-by-own
         @unmount="unmountFilterParams"
-        data-tour-id="SelectContactTable-Filter-PoOsobennostyam-2"
       />
     </div>
 
@@ -54,10 +54,10 @@
         <template #search>
           <YSearch
             v-model="state.searchString"
+            data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"
             placeholder="Поиск по наименованию"
             show-history
             @enter="keySearch"
-            data-tour-id="SelectContactTable-Filter-PoiskPoNaimenovaniyu-3"
           />
         </template>
         <template #body>
@@ -118,10 +118,10 @@
 
     <YButton
       class="add_button"
+      data-tour-id="SelectContactTable-Button-Dobavit-1"
       size="small"
       :disabled="!state.checkedContacts.length"
       @click="setSelected"
-      data-tour-id="SelectContactTable-Button-Dobavit-1"
     >
       <template v-slot:left-icon>
         <YIcon height="16" name="plus" width="16" />

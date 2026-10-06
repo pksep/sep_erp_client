@@ -7,64 +7,64 @@
       >
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_name"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="ComingProviderSelectedTable-Column-Naimenovanie-1"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_type"
-          :data-testid="`${dataTestid}-HeadRow-ThType`"
           data-tour-id="ComingProviderSelectedTable-Column-Tip-2"
+          :data-testid="`${dataTestid}-HeadRow-ThType`"
         >
           Тип
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_unit"
-          :data-testid="`${dataTestid}-HeadRow-ThUnit`"
           data-tour-id="ComingProviderSelectedTable-Column-Ei-3"
+          :data-testid="`${dataTestid}-HeadRow-ThUnit`"
         >
           ЕИ
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_count"
-          :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
           data-tour-id="ComingProviderSelectedTable-Column-KolVoVZakaze-4"
+          :data-testid="`${dataTestid}-HeadRow-ThCountOrdered`"
         >
           Кол-во в заказе
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_count-parish"
-          :data-testid="`${dataTestid}-HeadRow-ThCount`"
           data-tour-id="ComingProviderSelectedTable-Column-KolVoNaPrihod-5"
+          :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во на приход
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_sum"
-          :data-testid="`${dataTestid}-HeadRow-ThSum`"
           data-tour-id="ComingProviderSelectedTable-Column-SummaRub-6"
+          :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_note"
-          :data-testid="`${dataTestid}-HeadRow-ThNote`"
           data-tour-id="ComingProviderSelectedTable-Column-Primechanie-7"
+          :data-testid="`${dataTestid}-HeadRow-ThNote`"
         >
           Примечание
         </YTableTh>
 
         <YTableTh
           class="coming-provider-selected-table__th coming-provider-selected-table__th_delete"
-          :data-testid="`${dataTestid}-HeadRow-ThDelete`"
           data-tour-id="ComingProviderSelectedTable-Column-Stolbec8-8"
+          :data-testid="`${dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
     </template>
@@ -151,9 +151,9 @@
           <YInput
             v-model="coming.note"
             class="coming-provider-selected-table__input minor"
+            data-tour-id="ComingProviderSelectedTable-Field-VveditePrimechanie-1"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-Row${coming.id}-TdNote-Input`"
-            data-tour-id="ComingProviderSelectedTable-Field-VveditePrimechanie-1"
           />
         </YTableTd>
 

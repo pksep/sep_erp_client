@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="short-information__modal"
+    data-tour-id="ModalCbed-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateCbedForModal"
-    data-tour-id="ModalCbed-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о Cборочной единице </template>
@@ -113,40 +113,40 @@
         <div class="short-information__btns">
           <YButton
             v-if="state.selectedCbEd"
+            data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"
             type="outline"
             :data-testid="`${props.dataTestid}-FullInfoButton`"
             @click="openInNewTabHandle"
-            data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"
           >
             Полная информация
           </YButton>
 
           <YButton
             v-if="state.selectedCbEd?.techProcesses"
+            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"
             type="outline"
             :data-testid="`${props.dataTestid}-TechProcessButton`"
             @click="showTechProcess"
-            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"
           >
             Технологический процесс ({{ countOperation }})
           </YButton>
 
           <YButton
             v-else
+            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"
             type="outline"
             :data-testid="`${props.dataTestid}-AddTechProcessButton`"
             @click="createTechProcess"
-            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"
           >
             Технологический процесс
           </YButton>
 
           <YButton
             class="short-information__btns-icon"
+            data-tour-id="ModalCbed-Button-Deistvie4-4"
             type="outline"
             disabled
             @click="openDrafts"
-            data-tour-id="ModalCbed-Button-Deistvie4-4"
           >
             <YIcon name="external-link" />
           </YButton>
@@ -371,12 +371,12 @@
           </h4>
           <YTextarea
             v-model="state.selectedCbEd.description"
+            data-tour-id="ModalCbed-Field-Otsutstvuet-1"
             maxlength="250"
             placeholder="Отсутствует"
             title="Описание"
             readonly
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-            data-tour-id="ModalCbed-Field-Otsutstvuet-1"
           />
         </div>
         <Accessory
@@ -387,33 +387,33 @@
         <div class="center_block">
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalCbed-Button-Sebestoimost-5"
             size="small"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-CostButton`"
-            data-tour-id="ModalCbed-Button-Sebestoimost-5"
           >
             Себестоимость
           </YButton>
 
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalCbed-Button-IstoriyaIzmenenii-6"
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="state.historyShow = true"
-            data-tour-id="ModalCbed-Button-IstoriyaIzmenenii-6"
           >
             История изменений
           </YButton>
 
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalCbed-Button-Komplektaciya-7"
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="handleClickOnComplectation"
-            data-tour-id="ModalCbed-Button-Komplektaciya-7"
           >
             Комплектация
           </YButton>
@@ -452,9 +452,9 @@
       <div class="short-information__buttons">
         <YButton
           class="short-information__button"
+          data-tour-id="ModalCbed-Button-Zakryt-8"
           type="outline"
           @click="closeModal"
-          data-tour-id="ModalCbed-Button-Zakryt-8"
         >
           Закрыть
         </YButton>

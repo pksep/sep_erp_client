@@ -2,11 +2,11 @@
   <ModalRight
     v-bind="props"
     class="template-modal-order-suppliers"
+    data-tour-id="TemplateModalOrderSuppliers-Main"
     width="910px"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
-    data-tour-id="TemplateModalOrderSuppliers-Main"
     @unmount-support="startThisTour"
   >
     <template #title><slot name="title" /></template>
@@ -31,10 +31,10 @@
         >
           <YButton
             class="template-modal-order-suppliers__button"
+            data-tour-id="TemplateModalOrderSuppliers-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="unmountClose"
-            data-tour-id="TemplateModalOrderSuppliers-Button-Otmenit-1"
           >
             Отменить
           </YButton>
@@ -42,10 +42,10 @@
           <YButton
             v-permission-disabled="props.actionPermission"
             class="template-modal-order-suppliers__button"
+            data-tour-id="TemplateModalOrderSuppliers-Button-VProizvodstvo-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="actionDisabled"
             @click="unmountSave"
-            data-tour-id="TemplateModalOrderSuppliers-Button-VProizvodstvo-2"
           >
             В производство
           </YButton>
@@ -58,11 +58,11 @@
           <YButton
             v-if="isCanPrint"
             class="template-modal-order-suppliers__button"
+            data-tour-id="TemplateModalOrderSuppliers-Button-Pechat-3"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print`"
             @click="unmountPrint"
-            data-tour-id="TemplateModalOrderSuppliers-Button-Pechat-3"
           >
             <template #left-icon>
               <YIcon

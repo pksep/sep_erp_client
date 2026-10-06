@@ -1,10 +1,10 @@
 <template>
   <YModal
     class="basefile__modal"
+    data-tour-id="ModalAddFile-Main"
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
-    data-tour-id="ModalAddFile-Main"
     @unmount-support="startThisTour"
   >
     <h3
@@ -36,11 +36,11 @@
               position="top-right"
             >
               <YButton
+                data-tour-id="ModalAddFile-Button-Deistvie1-1"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-Button-Delete`"
                 @click="removeFile(index)"
-                data-tour-id="ModalAddFile-Button-Deistvie1-1"
               >
                 <YIcon
                   height="30"
@@ -97,9 +97,9 @@
             <YTextarea
               v-model="state.arrItemsFile[index].DescriptionDocument"
               class="initial"
+              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea-Description`"
-              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
             />
             <span
               class="basefile__modal-inputs__span"
@@ -158,6 +158,7 @@
               <YInput
                 id="file"
                 v-model="state.arrItemsFile[index].NameDocument"
+                data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
                 placeholder="Введите наименование"
                 type="text"
                 required
@@ -175,7 +176,6 @@
                     : 'Введите наименование'
                 "
                 @update:model-value="checkUniqueName()"
-                data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
               />
             </span>
 
@@ -232,10 +232,10 @@
     >
       <YButton
         class="cancel-btn"
+        data-tour-id="ModalAddFile-Button-Otmenit-2"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
         @click="closeModal"
-        data-tour-id="ModalAddFile-Button-Otmenit-2"
       >
         Отменить
       </YButton>
@@ -249,10 +249,10 @@
             props.uploadPermission || FILE_LIBRARY_CREATE_PERMISSION
           "
           class="upload-btn"
+          data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
           :data-testid="`${props.dataTestid}-Button-Upload`"
           :disabled="isOverCountLimitFiles"
           @click="addFiles"
-          data-tour-id="ModalAddFile-Button-ZagruzitVseFaily-3"
         >
           Загрузить все файлы
         </YButton>

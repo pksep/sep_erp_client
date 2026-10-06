@@ -2,10 +2,10 @@
   <ModalRight
     class="modal-operation-teh"
     data-testid="ModalOperationTeh"
+    data-tour-id="ModalOperationTeh-Main"
     width="587px"
     :open
     @unmount-close="handleCancel"
-    data-tour-id="ModalOperationTeh-Main"
     @unmount-support="startThisTour"
   >
     <template #title><slot /></template>
@@ -29,10 +29,10 @@
             v-model="state.form.name"
             class="minor modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
+            data-tour-id="ModalOperationTeh-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             hide-clear-button
             @change="checkNameExistingHandle"
-            data-tour-id="ModalOperationTeh-Field-VvediteNaimenovanie-1"
           />
         </div>
 
@@ -50,13 +50,13 @@
           <YBaseFilter
             v-model="state.form.workStartCalcType"
             class="modal-operation-teh__filter-start-time"
+            data-tour-id="ModalOperationTeh-Filter-TipRascheta-1"
             default-option="Автоматический"
             title="Тип расчета:"
             is-search
             is-use-anchor
             :disabled="isDisabledTypeStartTime"
             :options="optionsStartTime"
-            data-tour-id="ModalOperationTeh-Filter-TipRascheta-1"
           />
         </div>
 
@@ -215,12 +215,12 @@
               v-model="state.form.usersId"
               class="modal-operation-teh__filter"
               data-testid="ModalOperationTeh-Content-Block-3-Filter"
+              data-tour-id="ModalOperationTeh-Filter-Otvetstvennye-2"
               default-option="Не выбран"
               title="Ответственные:"
               is-posible-to-clear
               is-search
               :options="usersOptions"
-              data-tour-id="ModalOperationTeh-Filter-Otvetstvennye-2"
             />
           </div>
         </div>
@@ -300,9 +300,9 @@
 
           <YButton
             class="modal-operation-teh__equipment-button"
+            data-tour-id="ModalOperationTeh-Button-DobavitIzBazy-1"
             size="small"
             @click="handleClickOnAddEquipment"
-            data-tour-id="ModalOperationTeh-Button-DobavitIzBazy-1"
           >
             <template #left-icon>
               <YIcon height="16" name="plus" width="16" />
@@ -329,10 +329,10 @@
         <YButton
           class="modal-operation-teh__button"
           data-testid="ModalOperationTeh-BOttom-Button-Cancle"
+          data-tour-id="ModalOperationTeh-Button-Otmenit-2"
           type="outline"
           autofocus
           @click="handleCancel"
-          data-tour-id="ModalOperationTeh-Button-Otmenit-2"
         >
           Отменить
         </YButton>
@@ -341,9 +341,9 @@
           v-permission-disabled="savePermission"
           class="modal-operation-teh__button"
           data-testid="ModalOperationTeh-BOttom-Confirm"
+          data-tour-id="ModalOperationTeh-Button-Sohranit-3"
           :disabled="!canSave"
           @click="handleSave"
-          data-tour-id="ModalOperationTeh-Button-Sohranit-3"
         >
           Сохранить
         </YButton>

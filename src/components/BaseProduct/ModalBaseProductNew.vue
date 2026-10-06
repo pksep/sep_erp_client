@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.selected"
+    data-tour-id="ModalBaseProductNew-Main"
     title="База продукции"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
@@ -12,7 +13,6 @@
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
-    data-tour-id="ModalBaseProductNew-Main"
     @unmount-support="startThisTour"
   >
     <TableProduct
@@ -47,10 +47,10 @@
       <ParentFilterTable
         v-if="state.list?.length"
         class="base-product__filter-table"
+        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
         :items="state.list"
         :multiple="props.selectIsMany"
         @unmount-remove="deleteList"
-        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
       />
     </template>
   </BaseModal>

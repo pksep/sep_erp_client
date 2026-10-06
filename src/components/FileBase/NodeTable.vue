@@ -34,10 +34,10 @@
       :data-testid="`${props.dataTestid}-NodeTable-Buttons`"
     >
       <YButton
+        data-tour-id="NodeTable-Button-SohranitVVideOtchetaExel-1"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-NodeTable-SaveToExcel`"
-        data-tour-id="NodeTable-Button-SohranitVVideOtchetaExel-1"
       >
         <template v-slot:left-icon>
           <YIcon height="16" name="upload-cloud" width="16" />

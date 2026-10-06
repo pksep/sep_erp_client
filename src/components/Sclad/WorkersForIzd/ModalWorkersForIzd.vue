@@ -2,6 +2,7 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-workers-for-izd"
+    data-tour-id="ModalWorkersForIzd-Main"
     width="780px"
     :action-permission="updatePermission"
     :data-testid="`${props.dataTestid}`"
@@ -9,7 +10,6 @@
     :loader="state.loader"
     @unmount-action="unmountSave"
     @unmount-close="unmountClose"
-    data-tour-id="ModalWorkersForIzd-Main"
     @unmount-support="startThisTour"
   >
     <template #title>Редактирование заказа</template>
@@ -133,11 +133,11 @@
         <YButton
           v-permission-disabled="archivePermission"
           class="modal-workers-for-izd__button"
+          data-tour-id="ModalWorkersForIzd-Button-Arhiv-1"
           type="outline"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
           :disabled="!isCanArchive"
           @click="unmountOpenDialog"
-          data-tour-id="ModalWorkersForIzd-Button-Arhiv-1"
         >
           <template #left-icon>
             <YIcon

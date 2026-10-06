@@ -21,10 +21,10 @@
           <YButton
             class="price-hors-page__button"
             data-testid="diffSclad-Content-Column-Main-Button"
+            data-tour-id="PriceHorsPage-Button-Sohranit-1"
             size="small"
             :disabled="isOldValue || !hasAcess"
             @click="unmountsUpdate"
-            data-tour-id="PriceHorsPage-Button-Sohranit-1"
           >
             Сохранить
           </YButton>
