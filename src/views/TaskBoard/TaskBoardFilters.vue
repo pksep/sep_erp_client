@@ -207,8 +207,8 @@
 
           <div
             v-else-if="activeFilter === 'date'"
-            class="task-board-filters__optional-filter task-board-filters__date-filter"
             aria-label="Период задач"
+            class="task-board-filters__optional-filter task-board-filters__date-filter"
           >
             <YCalendar
               is-range
@@ -217,9 +217,9 @@
               @change="setDateRange"
             />
             <button
+              aria-label="Убрать фильтр дат"
               class="task-board-filters__remove-filter"
               type="button"
-              aria-label="Убрать фильтр дат"
               @click="removeFilter('date')"
             >
               <YIcon height="16" name="cross-large" width="16" />
@@ -233,8 +233,8 @@
             <YBaseFilter
               v-model="archiveModel"
               class="task-board-filters__filter task-board-filters__filter--archive"
-              title="Тип:"
               default-option="Активные"
+              title="Тип:"
               :data-testid="`${props.dataTestid}-Archive`"
               :options="archiveOptions"
             />

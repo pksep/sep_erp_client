@@ -25,13 +25,13 @@
       <!-- Для комментариев задачи используется общий ActionEntityTypes.tasks. -->
       <KeepAlive v-else>
         <CommentsPanel
-          :inert="props.readOnly || undefined"
           v-if="state.activeView === 'comments' && isCommentsReady"
           class="task-comments__panel"
           :active="isCurrentTaskComments"
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
           :entity-type="ActionEntityTypes.tasks"
+          :inert="props.readOnly || undefined"
           :mention-participants="props.mentionParticipants"
         />
 
@@ -46,9 +46,9 @@
         />
 
         <TaskTime
-          :read-only="props.readOnly"
           v-else-if="state.activeView === 'time'"
           :data-testid="`${props.dataTestid}-Time`"
+          :read-only="props.readOnly"
           :task-id="props.taskId"
         />
       </KeepAlive>

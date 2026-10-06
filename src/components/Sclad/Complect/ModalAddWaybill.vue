@@ -2435,23 +2435,27 @@
         class="action-buttons"
         data-testid="ModalAddWaybill-ControlButtons-Container"
       >
-        <YButton
-          v-if="props.typeOpen !== 'see'"
-          data-testid="ModalAddWaybill-ControlButtons-CancelButton"
-          data-tour-id="ModalAddWaybill-CancelButton"
-          type="outline"
-          @click="closeModal"
-        >
-          Отменить
-        </YButton>
-        <YButton
-          v-if="props.typeOpen !== 'see'"
-          data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"
-          data-tour-id="ModalAddWaybill-RefreshButton"
-          @click="initFetch(true)"
-        >
-          Обновить
-        </YButton>
+        <div></div>
+
+        <div>
+          <YButton
+            v-if="props.typeOpen !== 'see'"
+            data-testid="ModalAddWaybill-ControlButtons-CancelButton"
+            data-tour-id="ModalAddWaybill-CancelButton"
+            type="outline"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+          <YButton
+            v-if="props.typeOpen !== 'see'"
+            data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"
+            data-tour-id="ModalAddWaybill-RefreshButton"
+            @click="initFetch(true)"
+          >
+            Обновить
+          </YButton>
+        </div>
 
         <div>
           <YButton
@@ -4046,6 +4050,19 @@ h3 {
     flex-wrap: wrap;
     margin-left: auto;
     gap: 15px;
+  }
+
+  & > div:first-child {
+    flex: 1 1 0;
+  }
+
+  & > div:nth-child(2) {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  & > div:last-child {
+    flex: 1 1 4%;
   }
 }
 

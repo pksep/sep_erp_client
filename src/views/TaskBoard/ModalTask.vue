@@ -111,8 +111,8 @@
               v-permission-disabled="PROJECTS_PERMISSIONS.update"
               size="small"
               type="outline"
-              :disabled="props.boardArchived || props.isSaving"
               :data-testid="`${props.dataTestid}-RestoreBtn`"
+              :disabled="props.boardArchived || props.isSaving"
               @click.stop="emit('unmount-restore', props.task!.id)"
               >Вернуть из архива</YButton
             >
@@ -433,11 +433,11 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
-                :editable="!isArchived"
                 placeholder="Описание задачи"
                 media-slider
                 mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
+                :editable="!isArchived"
                 :emit-model-sync="false"
                 :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
@@ -605,7 +605,6 @@
             :to="activeCommentsTarget"
           >
             <TaskComments
-              :read-only="isArchived"
               :key="props.task?.id ?? 'draft'"
               :board-id="props.boardId"
               :data-testid="
@@ -615,6 +614,7 @@
               "
               :mention-participants="mentionParticipants"
               :project-id="props.projectId"
+              :read-only="isArchived"
               :tags="props.tagOptions"
               :task-id="props.task?.id"
               :users="props.users"
