@@ -299,11 +299,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
-import {
-  getQueryNumberArray,
-  getQueryString
-} from '@/extensions/filters/query-filter-utils';
-import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import { getQueryString } from '@/extensions/filters/query-filter-utils';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
