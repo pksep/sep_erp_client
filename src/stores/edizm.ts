@@ -1,5 +1,4 @@
 import useMesaruments from '@/api/measurments';
-import Req from '@/utils/req';
 import {
   CreateEdizmDtoZodType,
   ModelEdizm,
@@ -39,62 +38,60 @@ export const useEdizmStore = defineStore('edizm', {
       return eType;
     },
 
-    async createEdizm(edizm: CreateEdizmDtoZodType): Promise<void> {
-      const res = await Req(`api/settings/edizm`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: edizm.name,
-          short_name: edizm.short_name,
-          typeEdizmId: edizm.typeEdizmId
-        })
-      });
+    /** Создаёт единицу измерения и добавляет ответ сервера в список. */
+    async createEdizm(edizm: CreateEdizmDtoZodType): Promise<void | null> {
+      // API отправляет прежние поля серверному DTO.
+      const res = await useMesaruments().createEdizm(edizm);
       if (!res) return null;
 
+      // Успешно созданная единица добавляется без перезагрузки списка.
       this.addEdizm(res);
     },
 
-    async removeEdizm(id: number) {
-      const res = await Req(`api/settings/edizm/${id}`, {
-        method: 'delete'
-      });
+    /** Вызывает прежний путь удаления и обновляет список при успехе. */
+    async removeEdizm(id: number): Promise<Response | null> {
+      // Сохраняем запрос к тому же пути и прежнюю проверку результата.
+      const res = await useMesaruments().removeEdizm(id);
 
       if (!res) return null;
 
+      // Перезагрузка списка остаётся фоновой, как в исходном действии.
       this.getAllEdizm();
 
       return res;
     },
-    async fetchUpdateEdizm(ez: UpdateEdizmDtoZodType): Promise<void> {
-      const res = await Req(`api/settings/edizm/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          id: ez.id,
-          name: ez.name,
-          short_name: ez.short_name
-        })
-      });
+
+    /** Обновляет единицу измерения в сервере и локальном списке. */
+    async fetchUpdateEdizm(ez: UpdateEdizmDtoZodType): Promise<void | null> {
+      // API передаёт прежние id, name и short_name.
+      const res = await useMesaruments().updateEdizm(ez);
       if (!res) return null;
 
+      // Локально меняем только отображаемые название и сокращение.
       this.updateEdizmOne(res);
     },
-    updateTypeEdizm(edizm) {
+
+    /** Заменяет список типов единиц измерения. */
+    updateTypeEdizm(edizm: ModelTypeEdizm[]): void {
+      // Данные типов доступны всем потребителям store.
       this._typeEdizm = edizm;
     },
-    updateEdizm(edizm) {
+
+    /** Заменяет список единиц измерения. */
+    updateEdizm(edizm: ModelEdizm[]): void {
+      // Успешный ответ сервера становится текущим списком.
       this._edizm = edizm;
     },
-    addEdizm(edizm) {
+
+    /** Добавляет созданную единицу в конец списка. */
+    addEdizm(edizm: ModelEdizm): void {
+      // Сохраняем прежний порядок элементов.
       this._edizm.push(edizm);
     },
-    updateEdizmOne(ez) {
+
+    /** Меняет название и сокращение существующей единицы. */
+    updateEdizmOne(ez: ModelEdizm): void {
+      // Сохраняем исходный обход списка и изменение найденного объекта.
       this._edizm.map(ediz => {
         if (ediz.id == ez.id) {
           ediz.name = ez.name;
