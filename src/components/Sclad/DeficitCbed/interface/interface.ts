@@ -13,6 +13,7 @@ import { IDataTestidProp } from '@/utils/types/types';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   EntityCommonSpecificationArray,
+  ModelShipments,
   OrderTypeEnum,
   ProductionPlanSortField,
   statusWorkingsDeficit
@@ -81,6 +82,7 @@ export interface IDeficitCbedItem extends ITableItemState {
   shipmentsCount: number;
   listCbed: EntityCommonSpecificationArray | null;
   warehouseReadinessDate: string;
+  actualShipment?: ModelShipments;
 }
 
 export interface IDeficitCbedTableItem

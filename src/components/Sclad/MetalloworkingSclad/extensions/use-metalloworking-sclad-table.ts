@@ -489,6 +489,7 @@ const useMetalloworkinScladTable = (options?: {
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
       id: item?.id,
+      shipmentId: item?.shipment_id,
       image: item?.detal?.ava_path || '',
       minRemainingDeficit: Number(
         summaryDeficit ??

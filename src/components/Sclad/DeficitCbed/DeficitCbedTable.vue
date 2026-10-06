@@ -323,6 +323,9 @@
           <!-- Обозначение -->
           <YTableTd
             class="deficit-cbed-table__td"
+            :class="{
+              color_red: !cbed.actualShipment
+            }"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdDesignation`"
           >
             {{ cbed.designation }}

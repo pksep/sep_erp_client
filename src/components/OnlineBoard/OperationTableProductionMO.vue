@@ -1108,7 +1108,9 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTourId: 'OperationTableProductionMO-thDesignation',
           render: (data: OperationTableRenderData) =>
             renderSimpleCell(
-              '',
+              {
+                color_red: !data.item.detalShipment
+              },
               'OperationTable-tdDesignation',
               data.item.detalDesignation
             )

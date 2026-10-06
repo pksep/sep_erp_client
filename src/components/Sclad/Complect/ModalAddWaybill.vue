@@ -101,6 +101,9 @@
                     <!-- Обозначение сборки -->
                     <YTableTd
                       data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
+                      :class="{
+                        color_red: isMissingShipment(mainShipmentSource)
+                      }"
                     >
                       {{
                         state.ass?.cbed?.designation ||
@@ -832,6 +835,9 @@
                   <!-- Обозначение -->
                   <YTableTd
                     class="left"
+                    :class="{
+                      color_red: isMissingActualShipment(cbed)
+                    }"
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DesignationCell`"
                   >
                     {{ cbed.designation }}
@@ -1352,6 +1358,9 @@
                   <!-- Обозначение -->
                   <YTableTd
                     class="left"
+                    :class="{
+                      color_red: isMissingActualShipment(det)
+                    }"
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DesignationCell`"
                   >
                     {{ det.designation }}
@@ -1835,6 +1844,9 @@
                       getCatalogEntityViewPermission(ActionEntityTypes.material)
                     "
                     class="link left"
+                    :class="{
+                      color_red: isMissingActualShipment(mat)
+                    }"
                     :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
                     @click.stop="openMaterial(mat.id)"
                   >
@@ -2284,6 +2296,9 @@
                       getCatalogEntityViewPermission(ActionEntityTypes.material)
                     "
                     class="link left"
+                    :class="{
+                      color_red: isMissingActualShipment(mat)
+                    }"
                     :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
                     @click.stop="openMaterial(mat.id)"
                   >
@@ -2652,7 +2667,8 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalAddNewWaybillEmits,
-  IModalAddNewWaybillProps
+  IModalAddNewWaybillProps,
+  IModalAddWaybillShipmentSource
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   ActionEntityTypes,
@@ -2791,6 +2807,53 @@ const mainIsOrderedByStockOrder = computed(() => {
       state.product?.isOrderedByStockOrder
   );
 });
+
+const mainShipmentSource = computed<IModalAddWaybillShipmentSource>(() => {
+  // Основная строка показывает дату из отгрузок сборки или текущей сущности.
+  return {
+    ...(state.ass?.cbed || state.ass?.product || state.product || {}),
+    shipments: state.ass?.shipments || state.shipmentsList || []
+  };
+});
+
+/**
+ * Проверяет, что у строки отсутствует привязка к shipment.
+ * @param entity - Строка основной информации или комплектации.
+ * @returns true, если связь с shipment не найдена.
+ */
+const isMissingShipment = (
+  entity?: IModalAddWaybillShipmentSource | null
+): boolean => {
+  // Без строки нельзя подтвердить наличие отгрузки.
+  if (!entity) return true;
+
+  // Для деталей и материалов API часто отдает только id актуальной отгрузки.
+  if ('actual_shipment_id' in entity) return !entity.actual_shipment_id;
+
+  // Для сборок часть ответов содержит объект актуальной отгрузки.
+  if ('actual_shipment' in entity) return !entity.actual_shipment;
+
+  // Старые ответы могут содержать одиночный shipment.
+  if ('shipment' in entity) return !entity.shipment;
+
+  // Основная информация и часть справочников могут содержать массив shipments.
+  if ('shipments' in entity) return !entity.shipments?.length;
+
+  // Если поле shipment не пришло вовсе, считаем связь отсутствующей.
+  return true;
+};
+
+/**
+ * Проверяет отсутствие актуальной отгрузки у строки комплектации.
+ * @param entity - Строка таблицы комплектации.
+ * @returns true, если actual_shipment_id отсутствует.
+ */
+const isMissingActualShipment = (
+  entity?: Pick<IModalAddWaybillShipmentSource, 'actual_shipment_id'> | null
+): boolean => {
+  // Таблицы комплектации должны ориентироваться только на actual_shipment_id.
+  return !entity?.actual_shipment_id;
+};
 
 /** Проверяет право на создание нового скомплектованного набора. */
 const canUpdateCompletedKits = computed(() =>

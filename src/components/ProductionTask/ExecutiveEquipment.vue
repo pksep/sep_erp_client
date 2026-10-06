@@ -1656,7 +1656,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
-              'executive-table__td',
+              [
+                'executive-table__td',
+                !data.item.mainShipment ? 'color_red' : ''
+              ],
               `${props.dataTestid}-Row${data.item.id}-Designation`,
               data.item.designation
             )

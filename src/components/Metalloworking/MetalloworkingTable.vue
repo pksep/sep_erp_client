@@ -889,7 +889,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           dataTourId: 'MetalloworkingTable-HeadRow-Designation',
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              'metalloworking-table__td',
+              [
+                'metalloworking-table__td',
+                {
+                  color_red: !data?.item?.shipment
+                }
+              ],
               `${props.dataTestid}-Row${data.idx}-Designation`,
               data.item.designation
             )

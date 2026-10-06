@@ -456,6 +456,9 @@
                       <!-- Обозначение -->
                       <YTableTd
                         data-testid="ComplectKit-TableCell-Designation"
+                        :class="{
+                          color_red: !ass.shipment_id
+                        }"
                         :rowspan="kitsLength(ass) + 1"
                       >
                         {{ ass.cbed?.designation || '-' }}

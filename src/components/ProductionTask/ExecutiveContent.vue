@@ -1731,7 +1731,18 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, null, { default: () => data.position.designation })
+            h(
+              TableTd,
+              {
+                class: {
+                  // Красим только строки, где источник данных передал mainShipment.
+                  color_red:
+                    data.position.mainShipment !== undefined &&
+                    !data.position.mainShipment
+                }
+              },
+              { default: () => data.position.designation }
+            )
         });
         break;
 
