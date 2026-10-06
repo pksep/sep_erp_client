@@ -1,7 +1,8 @@
-import { Reqi } from '@/utils/req';
+import useCommentEntityApi from '@/api/comment-entity';
+import type { TCreateCommentEntityRequest } from '@/api/interface/comment-entity.interface';
+import { presignDocumentPut } from '@/api/documents';
 import type { ICommentDocument } from '@/components/Comments/interfaces/comment-document';
 import {
-  AddCommentEntityDtoType,
   UpdateCommentEntityDtoType,
   IPaginationReturnData,
   ModelComment,
@@ -12,26 +13,13 @@ import {
   compareComments,
   mergeCommentTreeUpdate
 } from '@/components/Comments/utils/comment-tree';
-
-type TCommentSortOptions = {
-  reversedByCss?: boolean;
-};
-
-type TCommentEntityContext = Pick<
-  ThreadEntityPaginationDtoType,
-  'entityId' | 'entityType'
->;
-
-type TCommentFileMetadata = ICommentDocument;
-
-type TUploadTarget = {
-  objectName: string;
-  putUrl?: string;
-  uploadUrl?: string;
-  publicUrl?: string;
-};
+import type {
+  TCommentEntityContext,
+  TCommentSortOptions
+} from '@/stores/interfaces/comment-entity.interface';
 
 const MEDIA_DIMENSIONS_TIMEOUT_MS = 5000;
+const commentEntityApi = useCommentEntityApi();
 
 /** Формирует стабильный ключ владельца общего списка комментариев. */
 const getCommentEntityContextKey = (data: TCommentEntityContext): string =>
@@ -185,7 +173,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
      */
     async uploadCommentDocuments(
       files: File[] = []
-    ): Promise<TCommentFileMetadata[]> {
+    ): Promise<ICommentDocument[]> {
       if (!files.length) return [];
 
       // Metadata is optional for rendering, so it must not delay the start of the upload.
@@ -193,22 +181,15 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         files.map(file => this.getMediaDimensions(file))
       );
 
-      const presigned = (await Promise.all(
+      const presigned = await Promise.all(
         files.map(file =>
-          Reqi(`api/documents/presign`, {
-            headers: {
-              Accept: 'application/json',
-              'Content-Type': 'application/json'
-            },
-            method: 'post',
-            body: JSON.stringify({
-              originalName: file.name,
-              contentType: file.type,
-              bucketName: 'comments-prod'
-            })
+          presignDocumentPut({
+            originalName: file.name,
+            contentType: file.type,
+            bucketName: 'comments-prod'
           })
         )
-      )) as Array<TUploadTarget | null>;
+      );
 
       const preparedUploads = presigned.map((item, index) => {
         const file = files[index];
@@ -252,7 +233,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         sync_s3: false,
         hash: undefined,
         responsible_user_id: null
-      })) as TCommentFileMetadata[];
+      }));
     },
 
     normalizeComment(
@@ -284,6 +265,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       });
     },
 
+    /** Загружает страницу комментариев и применяет её к активной панели. */
     async fetchCommentEntities(
       data: ThreadEntityPaginationDtoType
     ): Promise<IPaginationReturnData<ModelComment>> {
@@ -304,10 +286,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         this._commentEntityContextKey === requestContextKey;
       if (ownsCommentList) this._loading = true;
 
-      const result = await Reqi(
-        `api/comments/by-entity/${data.entityType}/${data.entityId}`,
-        { query: { page: data.page } }
-      );
+      // API отправляет прежний маршрут и только параметр page.
+      const result = await commentEntityApi.fetchCommentEntities(data);
 
       // Ответ предыдущей задачи не может перезаписать уже открытую панель.
       if (
@@ -337,10 +317,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       const requestContextKey = getCommentEntityContextKey(data);
       const requestContextVersion = this._commentEntityContextVersion;
       // Фоновый запрос не включает общий loader, чтобы список не мигал при синхронизации.
-      const result = await Reqi(
-        `api/comments/by-entity/${data.entityType}/${data.entityId}`,
-        { query: { page: 0 } }
-      );
+      const result = await commentEntityApi.fetchCommentEntities({
+        ...data,
+        page: 0
+      });
 
       // Polling скрытой или уже закрытой задачи не меняет активный список.
       if (
@@ -373,11 +353,13 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
-    async fetchOneThread(id: string): Promise<ModelComment> {
+    /** Загружает ветку ответов только для ещё открытой панели. */
+    async fetchOneThread(id: string): Promise<ModelComment | null> {
       const requestContextKey = this._commentEntityContextKey;
       const requestContextVersion = this._commentEntityContextVersion;
       if (requestContextKey) this._loading = true;
-      const result = await Reqi(`api/comments/by-thread/${id}`);
+      // Отсутствующая ветка возвращается сервером как null.
+      const result = await commentEntityApi.fetchOneThread(id);
 
       if (
         this.isCommentEntityContextCurrent(
@@ -391,19 +373,14 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    /** Создаёт комментарий и добавляет его в текущую ветку или список. */
     async createCommentEntity(
-      data: AddCommentEntityDtoType & { documents?: ICommentDocument[] }
+      data: TCreateCommentEntityRequest
     ): Promise<ModelComment> {
       const requestContextKey = getCommentEntityContextKey(data);
       const requestContextVersion = this._commentEntityContextVersion;
-      const result = await Reqi(`api/comments/create`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(data)
-      });
+      // DTO вложений передаётся серверу вместе с содержимым комментария.
+      const result = await commentEntityApi.createCommentEntity(data);
 
       if (!result) {
         throw new Error('Не удалось создать комментарий');
@@ -428,20 +405,15 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    /** Сохраняет изменение комментария и обновляет локальное дерево. */
     async updateCommentEntity(
       id: string,
       data: UpdateCommentEntityDtoType
     ): Promise<ModelComment> {
       const requestContextKey = this._commentEntityContextKey;
       const requestContextVersion = this._commentEntityContextVersion;
-      const result = await Reqi(`api/comments/${id}`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'put',
-        body: JSON.stringify(data)
-      });
+      // Сохраняем прежний порядок: сначала ответ сервера, затем локальное дерево.
+      const result = await commentEntityApi.updateCommentEntity(id, data);
 
       if (
         this.isCommentEntityContextCurrent(
@@ -455,12 +427,12 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
-    async deleteCommentEntity(id: string): Promise<ModelComment> {
+    /** Удаляет комментарий и обновляет только текущую панель. */
+    async deleteCommentEntity(id: string): Promise<ModelComment | null> {
       const requestContextKey = this._commentEntityContextKey;
       const requestContextVersion = this._commentEntityContextVersion;
-      const result = await Reqi(`api/comments/${id}`, {
-        method: 'delete'
-      });
+      // Сервер может вернуть null при отсутствии комментария.
+      const result = await commentEntityApi.deleteCommentEntity(id);
 
       if (
         this.isCommentEntityContextCurrent(
@@ -474,12 +446,12 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    /** Закрепляет комментарий и обновляет локальное дерево. */
     async pinCommentEntity(id: string): Promise<ModelComment> {
       const requestContextKey = this._commentEntityContextKey;
       const requestContextVersion = this._commentEntityContextVersion;
-      const result = await Reqi(`api/comments/${id}/pin`, {
-        method: 'put'
-      });
+      // Дерево обновляется только после успешного закрепления на сервере.
+      const result = await commentEntityApi.pinCommentEntity(id);
 
       if (
         this.isCommentEntityContextCurrent(
@@ -493,12 +465,12 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
+    /** Открепляет комментарий и обновляет локальное дерево. */
     async unpinCommentEntity(id: string): Promise<ModelComment> {
       const requestContextKey = this._commentEntityContextKey;
       const requestContextVersion = this._commentEntityContextVersion;
-      const result = await Reqi(`api/comments/${id}/unpin`, {
-        method: 'put'
-      });
+      // Дерево обновляется только после успешного открепления на сервере.
+      const result = await commentEntityApi.unpinCommentEntity(id);
 
       if (
         this.isCommentEntityContextCurrent(
@@ -524,13 +496,14 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       this._loading = false;
     },
 
-    setThreadEntity(data: ModelComment): void {
+    /** Подменяет загруженную ветку, если сервер вернул комментарий. */
+    setThreadEntity(data: ModelComment | null): void {
       const normalized = this.normalizeComment(data, { reversedByCss: true });
       if (!normalized) return;
 
       this._commentEntities = this.sortComments(
         this._commentEntities.map(item =>
-          item.thread_id === data.thread_id ? normalized : item
+          item.thread_id === normalized.thread_id ? normalized : item
         )
       );
     },
