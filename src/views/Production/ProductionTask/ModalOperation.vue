@@ -55,11 +55,15 @@ import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByT
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
 import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
+import type {
+  IParallelAssignmentDraft,
+  IOperationResourceSelection
+} from './interfaces/parallel-assignment';
 
 const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
 
-const prevProductionOperatioins = ref(null);
+const prevProductionOperatioins = ref<IOperationResourceSelection[]>([]);
 
 /**
  * Собирает занятое оборудование по id детали из других операций.
@@ -90,7 +94,12 @@ const usedEquipmentsByEntityId = computed<Record<number, number[]>>(() => {
       equipmentsByEntityId[item.entity.id] ||= [];
 
       // Добавляем выбранные станки другой операции к этой детали.
-      equipmentsByEntityId[item.entity.id].push(...item.selectedEquipments);
+      equipmentsByEntityId[item.entity.id].push(
+        ...item.selectedEquipments,
+        ...(item.extraAssignments || [])
+          .map((assignment: IParallelAssignmentDraft) => assignment.equipmentId)
+          .filter((id: number | null): id is number => Boolean(id))
+      );
     });
   });
 
@@ -108,21 +117,81 @@ const usedEquipmentsByEntityId = computed<Record<number, number[]>>(() => {
 /**
  * Проверяет, можно ли сохранить выбранные исполнители и оборудование.
  */
-const isDisableSave = computed(
-  () =>
-    !props.operation.productionOperatioins.every(
-      item => item.selectedUsers.length > 0
-    ) ||
-    (props.workType === StockOrderType.metall &&
-      !props.operation.productionOperatioins.every(
-        item => item.selectedEquipments.length > 0
-      ))
-);
+const isDisableSave = computed<boolean>(() => {
+  const usedEquipmentByEntity = new Map<number, Set<number>>();
+
+  for (const item of props.operation.productionOperatioins) {
+    if (!item.selectedUsers?.[0]) return true;
+    if (
+      props.workType === StockOrderType.metall &&
+      !item.selectedEquipments?.[0]
+    ) {
+      return true;
+    }
+
+    const entityId = Number(item.entity?.id);
+    const usedEquipment =
+      usedEquipmentByEntity.get(entityId) || new Set<number>();
+    const primaryEquipmentId = Number(item.selectedEquipments?.[0]);
+
+    if (props.workType === StockOrderType.metall) {
+      if (
+        usedEquipment.has(primaryEquipmentId) ||
+        usedEquipmentsByEntityId.value[entityId]?.includes(primaryEquipmentId)
+      ) {
+        return true;
+      }
+
+      usedEquipment.add(primaryEquipmentId);
+      usedEquipmentByEntity.set(entityId, usedEquipment);
+    }
+
+    const extras: IParallelAssignmentDraft[] = item.extraAssignments || [];
+    if (!extras.length) continue;
+
+    const primaryQuantity =
+      Number(item.myQuantity) -
+      extras.reduce((sum, assignment) => sum + Number(assignment.quantity), 0);
+    if (primaryQuantity < 1) return true;
+
+    const usedUsers = new Set<number>(item.selectedUsers);
+
+    for (const assignment of extras) {
+      if (
+        !assignment.userId ||
+        !Number.isInteger(Number(assignment.quantity)) ||
+        Number(assignment.quantity) < 1 ||
+        (props.workType === StockOrderType.ass &&
+          usedUsers.has(assignment.userId))
+      ) {
+        return true;
+      }
+
+      usedUsers.add(assignment.userId);
+
+      if (props.workType === StockOrderType.metall) {
+        if (
+          !assignment.equipmentId ||
+          usedEquipment.has(assignment.equipmentId) ||
+          usedEquipmentsByEntityId.value[entityId]?.includes(
+            assignment.equipmentId
+          )
+        ) {
+          return true;
+        }
+
+        usedEquipment.add(assignment.equipmentId);
+      }
+    }
+  }
+
+  return false;
+});
 
 /**
  * Закрывает модалку с сохранением выбранных исполнителей и оборудования.
  */
-const unmountClose = () => {
+const unmountClose = (): void => {
   // Сообщаем родителю, что модалку нужно закрыть.
   emits('unmount-close');
 };
@@ -130,15 +199,20 @@ const unmountClose = () => {
 /**
  * Закрывает модалку и откатывает изменения к состоянию на момент открытия.
  */
-const unmountCancel = () => {
+const unmountCancel = (): void => {
   // Сначала закрываем модалку через родительский компонент.
   emits('unmount-close');
 
   // Возвращаем каждой позиции исполнителей и оборудование из сохраненной копии.
   props.operation?.productionOperatioins.forEach((item, index) => {
-    item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
-    item.selectedEquipments =
-      prevProductionOperatioins.value[index].selectedEquipments;
+    const previous = prevProductionOperatioins.value[index];
+    if (!previous) return;
+
+    item.selectedUsers = [...previous.selectedUsers];
+    item.selectedEquipments = [...previous.selectedEquipments];
+    item.extraAssignments = previous.extraAssignments.map(assignment => ({
+      ...assignment
+    }));
   });
 };
 
@@ -147,9 +221,14 @@ watch(
   () => {
     // При открытии модалки сохраняем копию выбора для возможного отката.
     if (props.open) {
-      prevProductionOperatioins.value = JSON.parse(
-        JSON.stringify(props.operation.productionOperatioins)
-      );
+      prevProductionOperatioins.value =
+        props.operation.productionOperatioins.map(item => ({
+          selectedUsers: [...(item.selectedUsers || [])],
+          selectedEquipments: [...(item.selectedEquipments || [])],
+          extraAssignments: (item.extraAssignments || []).map(assignment => ({
+            ...assignment
+          }))
+        }));
     }
   }
 );

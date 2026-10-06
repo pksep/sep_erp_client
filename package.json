@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start:dev": "vite --mode development --open",
+    "start:parallel-preview": "cross-env VITE_PATH_TO_SERVER=http://localhost:5055 VITE_PARALLEL_ASSIGNMENTS_PREVIEW=true vite --mode development --port 8090 --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "permissions:routes": "node scripts/report-route-permissions.mjs",
@@ -95,6 +96,6 @@
     "prosemirror-model": "1.25.11"
   },
   "patchedDependencies": {
-    "@pksep/yui@0.1.327": "patches/@pksep%2Fyui@0.1.327.patch"
+    "@pksep/yui@0.1.330": "patches/@pksep%2Fyui@0.1.330.patch"
   }
 }

@@ -530,6 +530,8 @@ const handleInputQuantity = (id: number, value: number | null): void => {
  */
 const getTransferableQuantity = (item: IProductionTaskPosition): number => {
   // Backend применяет то же правило: отметки перераспределяются после разделения.
+  if (item.hasParallelAssignments) return 0;
+
   return Math.max(0, Number(item.myQuantity || 0) - 1);
 };
 
@@ -564,8 +566,12 @@ const getItemWithAction = (
               ? [
                   {
                     value: 'Разделить ПЗ',
-                    disabled: getTransferableQuantity(item) <= 0,
-                    disabledReason: 'Нет доступного количества для разделения',
+                    disabled:
+                      Boolean(item.hasParallelAssignments) ||
+                      getTransferableQuantity(item) <= 0,
+                    disabledReason: item.hasParallelAssignments
+                      ? 'Позицию с разделёнными операциями нельзя разделить между ПЗ'
+                      : 'Нет доступного количества для разделения',
                     function: () => {
                       // Родитель определяет допустимое количество по операциям позиции.
                       emit('unmount-split', item.id);

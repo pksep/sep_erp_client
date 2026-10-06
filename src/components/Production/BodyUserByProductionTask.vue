@@ -84,7 +84,7 @@
         class="body-user-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
-        Производственные задания по пользователю
+        Производственные задания по исполнителю
       </div>
 
       <div

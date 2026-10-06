@@ -1,7 +1,7 @@
 export const useFormatPosition = (
   productionOperations: any,
   operations: any
-) => {
+): any[] => {
   for (const item of productionOperations) {
     item.operationPositions = operations
       .map(operation => {
@@ -21,6 +21,8 @@ export const useFormatPosition = (
               tOperationId: operation.tOperationId,
               employeeIds: el.selectedUsers,
               equipmentIds: el.selectedEquipments,
+              quantity: Number(el.myQuantity),
+              extraAssignments: el.extraAssignments || [],
               employeePositions: el.selectedUsers.map((userId: number) => ({
                 userId
               })),

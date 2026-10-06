@@ -344,42 +344,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
         '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-MarkOfCompletion"]'
-    },
-    content: {
-      title: 'Отметки о выполнении',
-      description: 'Столбцы с отметками о выполнении: дата, время, количество.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Дата исполнения отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время выполнения отметки в часах/минутах.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество выполненных отметок.'
-    }
-  },
+
   // Button
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
@@ -450,13 +415,7 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByTOperationMetalloworkingFooterTourSelectors = [
