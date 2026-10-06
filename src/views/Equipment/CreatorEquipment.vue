@@ -36,6 +36,15 @@
                   class="editor__information-attention"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
                 >
+                  <YButton
+                    data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
+                    type="outline"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
+                    :disabled="props.action !== ActionsEnum.update"
+                    @click="state.modals.historyModal = true"
+                    >История изменений</YButton
+                  >
+
                   <label
                     class="editor__information-attention__label"
                     for="attention"
@@ -51,14 +60,6 @@
                     size="big"
                     :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
                   />
-                  <YButton
-                    data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
-                    type="outline"
-                    :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
-                    :disabled="props.action !== ActionsEnum.update"
-                    @click="state.modals.historyModal = true"
-                    >История изменений</YButton
-                  >
                 </div>
               </div>
               <div class="editor__equipment-preview">
