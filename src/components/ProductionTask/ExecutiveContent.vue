@@ -512,7 +512,8 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     'unmount-edit-start-time',
     position.operationPositionId,
     position.startTimeValue || null,
-    Boolean(position.isManualStartTime)
+    Boolean(position.isManualStartTime),
+    position.assignmentId ?? null
   );
 };
 

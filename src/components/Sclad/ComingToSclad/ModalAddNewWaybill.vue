@@ -1,8 +1,8 @@
 <template>
   <WaybillTemplateModal
     v-bind="props"
-    height="auto"
     data-tour-id="ModalAddNewWaybill-Main"
+    height="auto"
     is-edit
     :class="classes"
     :description="state.description"

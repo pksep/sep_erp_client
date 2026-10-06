@@ -311,3 +311,89 @@ test('split selector uses nested technical indexes when the entity process is un
     ['11', '12']
   );
 });
+
+for (const [component, idKey] of [
+  ['ExecutiveContent', 'operationPositionId'],
+  ['ExecutiveEquipment', 'operationPosId']
+]) {
+  test(`${component}: manual start editor carries the selected resource assignment`, () => {
+    const events = [];
+    const { openManualStartTimeEditor } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      {
+        props: { manageManualStartTime: true },
+        WorkStartCalcType: { automatic: 'automatic' },
+        emit: (...args) => events.push(args)
+      }
+    );
+    const start = new Date('2026-10-06T08:00:00Z');
+    openManualStartTimeEditor({
+      [idKey]: 71,
+      assignmentId: 82,
+      workStartCalcType: 'automatic',
+      startTimeValue: start,
+      isManualStartTime: true
+    });
+    assert.deepEqual(events, [
+      ['unmount-edit-start-time', 71, start, true, 82]
+    ]);
+  });
+}
+
+for (const [page, routeParam] of [
+  ['TaskByUser', 'userId'],
+  ['TaskByEquipment', 'equipmentId']
+]) {
+  test(`${page}: saves and resets the selected share, reloads the page, and clears its identity`, async () => {
+    const state = {
+      isOpen: false,
+      operationPositionId: null,
+      assignmentId: null,
+      startTime: null,
+      isManualStartTime: false
+    };
+    const requests = [];
+    const reloads = [];
+    const handlers = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      [
+        'openManualStartTimeModal',
+        'closeManualStartTimeModal',
+        'submitManualStartTime'
+      ],
+      {
+        manualStartTimeModal: state,
+        fetchSetOperationPositionStartTime: async request =>
+          requests.push(request),
+        reloadTables: async id => reloads.push(id),
+        route: { params: { [routeParam]: '9' } },
+        isClientError: () => false
+      }
+    );
+    const manualStart = new Date('2026-10-06T08:00:00Z');
+    handlers.openManualStartTimeModal(71, null, false, 82);
+    await handlers.submitManualStartTime(manualStart);
+    assert.deepEqual(requests[0], {
+      operationPositionId: 71,
+      assignmentId: 82,
+      time: manualStart
+    });
+    assert.equal(state.assignmentId, null);
+    handlers.openManualStartTimeModal(71, manualStart, true, 82);
+    await handlers.submitManualStartTime(null);
+    assert.deepEqual(requests[1], {
+      operationPositionId: 71,
+      assignmentId: 82,
+      time: null
+    });
+    handlers.openManualStartTimeModal(72, null, false);
+    await handlers.submitManualStartTime(manualStart);
+    assert.deepEqual(requests[2], {
+      operationPositionId: 72,
+      time: manualStart
+    });
+    assert.deepEqual(reloads, [9, 9, 9]);
+    assert.equal(state.isOpen, false);
+  });
+}

@@ -656,6 +656,7 @@ const decompositionModal = reactive({
   productionTaskId: null as number | null
 });
 const manualStartTimeModal = reactive({
+  assignmentId: null as number | null,
   isManualStartTime: false,
   isOpen: false,
   operationPositionId: null as number | null,
@@ -1271,14 +1272,17 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param operationPositionId - Id позиции операции.
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
+ * @param assignmentId - Доля текущего оборудования для разделённой операции.
  */
 const openManualStartTimeModal = (
   operationPositionId: number,
   startTime: Date | string | null,
-  isManualStartTime: boolean
+  isManualStartTime: boolean,
+  assignmentId: number | null = null
 ): void => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
@@ -1289,6 +1293,7 @@ const closeManualStartTimeModal = (): void => {
   // Следующее открытие должно начинаться с нового контекста.
   manualStartTimeModal.isOpen = false;
   manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
 };
@@ -1305,6 +1310,9 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
     await fetchSetOperationPositionStartTime({
       operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
       time
     });
 

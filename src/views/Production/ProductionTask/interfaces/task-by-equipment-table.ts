@@ -49,6 +49,7 @@ export type TaskByEquipmentOperation = ModelOperation &
   };
 
 export type TaskByEquipmentPosition = IGetByEquipment & {
+  assignmentId?: number | null;
   productionPositionQuantity?: number;
   calculatedStartTimeDelay?: number | null;
   deltaTime?: number;

@@ -39,6 +39,7 @@ export type TaskByUserOperation = ModelOperation &
   };
 
 export type TaskByUserPosition = IGetByUser & {
+  assignmentId?: number | null;
   productionPositionQuantity?: number;
   calculatedStartTimeDelay?: number | null;
   isManualStartTime?: boolean;

@@ -95,6 +95,7 @@ export interface IExecutiveTableItem {
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  assignmentId?: number | null;
   workStartCalcType?: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
@@ -240,6 +241,7 @@ export interface IExecutiveContentItem
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  assignmentId?: number | null;
   workStartCalcType?: string;
   workStartReadinessDelay?: string;
   startTimeDelay?: string;
@@ -308,7 +310,8 @@ export interface IExecutiveContentEmit
     e: 'unmount-edit-start-time',
     operationPositionId: number,
     startTime: Date | string | null,
-    isManualStartTime: boolean
+    isManualStartTime: boolean,
+    assignmentId?: number | null
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (
@@ -374,7 +377,8 @@ export interface IExecutiveEquipmentEmit
     e: 'unmount-edit-start-time',
     operationPositionId: number,
     startTime: Date | string | null,
-    isManualStartTime: boolean
+    isManualStartTime: boolean,
+    assignmentId?: number | null
   ): void;
   (e: 'reorder-production-tasks', data: ReorderProductionTasksDtoZodType): void;
   (

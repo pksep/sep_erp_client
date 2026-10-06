@@ -213,7 +213,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения операции. Календарь позволяет задать или сбросить ручное начало для текущего исполнителя. У разделённой операции время каждой доли задаётся независимо.'
     }
   },
   {

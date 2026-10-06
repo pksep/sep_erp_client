@@ -23,6 +23,17 @@ const adapters = [
   ]
 ];
 
+for (const [name, path, mapper] of adapters.slice(0, 2)) {
+  test(`${name}: maps assignment identity for independent manual start editing`, () => {
+    const map = loadAdapter(path, mapper);
+    const source = fixture(1);
+    source.assignmentId = 82;
+    assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, 82);
+    delete source.assignmentId;
+    assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, null);
+  });
+}
+
 /** Loads the actual adapter functions without mounting pages or calling ERP APIs. */
 function loadAdapter(relativePath, mapperName) {
   const source = readFileSync(
