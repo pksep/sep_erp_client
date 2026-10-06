@@ -189,7 +189,7 @@
           :to="{ name: 'chat-access' }"
         >
           <Card class="setting-card">
-            <template #default>Доступ к Чату и AI</template>
+            <template #default>Роли чата</template>
           </Card>
         </router-link>
 

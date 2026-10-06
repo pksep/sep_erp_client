@@ -81,7 +81,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'chat-access',
     component: () => import('@/views/Settings/UserFeatureAccessPage.vue'),
     meta: {
-      title: 'Доступ к Чату и AI',
+      title: 'Роли чата',
       permission: { resource: 'settings.chat-access', action: 'view' }
     }
   },

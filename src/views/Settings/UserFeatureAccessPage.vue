@@ -1,145 +1,109 @@
 <template>
-  <BasePage class="user-feature-access-page">
-    <template #title>Доступ к Чату и AI</template>
+  <BasePage
+    class="user-feature-access-page"
+    data-testid="UserFeatureAccessPage"
+    data-tour-id="UserFeatureAccessPage-Main"
+    @unmount-support="startThisTour"
+  >
+    <template #title>Роли чата</template>
 
     <template #default>
       <div class="user-feature-access-page__content">
-        <p class="user-feature-access-page__description">
-          Разрешения назначаются конкретным сотрудникам и не зависят от их роли.
-          Доступ к AI не открывает чужие проекты на доске.
-        </p>
+        <div class="user-feature-access-page__list-wrapper">
+          <YTable
+            class="user-feature-access-page__table"
+            data-testid="UserFeatureAccess-Table"
+            is-show-vertical-scroll
+          >
+            <template #head>
+              <YHeadTableRow>
+                <YTableTh
+                  class="user-feature-access-page__th user-feature-access-page__cell"
+                  data-tour-id="UserFeatureAccessPage-Column-Tabel"
+                >
+                  Табельный номер
+                </YTableTh>
+                <YTableTh
+                  class="user-feature-access-page__th user-feature-access-page__cell"
+                  data-tour-id="UserFeatureAccessPage-Column-Employee"
+                >
+                  Сотрудник
+                </YTableTh>
+                <YTableTh
+                  class="user-feature-access-page__th user-feature-access-page__cell"
+                  data-tour-id="UserFeatureAccessPage-Column-Permission"
+                >
+                  Разрешение
+                </YTableTh>
+              </YHeadTableRow>
+            </template>
 
-        <div class="user-feature-access-page__toolbar">
-          <input
-            v-model="search"
-            class="user-feature-access-page__search"
-            data-testid="UserFeatureAccess-Search"
-            placeholder="Поиск по ФИО или табельному номеру"
-            type="search"
-          />
+            <template #search>
+              <YSearch
+                v-model="searchInput"
+                class="user-feature-access-page__search"
+                data-testid="UserFeatureAccess-Search"
+                data-tour-id="UserFeatureAccessPage-Search"
+                placeholder="Поиск по табельному номеру или ФИО"
+                show-history
+                @enter="handleSearch"
+              />
+            </template>
 
-          <div class="user-feature-access-page__bulk-actions">
-            <YButton
-              size="small"
-              :disabled="bulkActionsDisabled"
-              @click="applyFeatureToSelected('chat.ai', true)"
-            >
-              Разрешить AI
-            </YButton>
-            <YButton
-              size="small"
-              type="secondary"
-              :disabled="bulkActionsDisabled"
-              @click="applyFeatureToSelected('chat.ai', false)"
-            >
-              Запретить AI
-            </YButton>
-            <YButton
-              size="small"
-              :disabled="bulkActionsDisabled"
-              @click="applyFeatureToSelected('chat.clients', true)"
-            >
-              Разрешить клиентов
-            </YButton>
-            <YButton
-              size="small"
-              type="secondary"
-              :disabled="bulkActionsDisabled"
-              @click="applyFeatureToSelected('chat.clients', false)"
-            >
-              Запретить клиентов
-            </YButton>
-          </div>
+            <template #body>
+              <YTableRow
+                v-for="user in filteredUsers"
+                :key="user.userId"
+                :data-testid="`UserFeatureAccess-Row-${user.userId}`"
+              >
+                <YTableTd
+                  class="user-feature-access-page__td user-feature-access-page__cell"
+                >
+                  {{ user.tabel }}
+                </YTableTd>
+                <YTableTd
+                  class="user-feature-access-page__td user-feature-access-page__cell"
+                >
+                  {{ user.initial }}
+                </YTableTd>
+                <YTableTd
+                  class="user-feature-access-page__td user-feature-access-page__cell"
+                >
+                  <YBaseFilter
+                    default-option="Выберите разрешения"
+                    title=""
+                    is-posible-to-clear
+                    is-show-mini-options
+                    :data-testid="`UserFeatureAccess-Permissions-${user.userId}`"
+                    :disabled="selectionDisabled"
+                    :model-value="user.features"
+                    :options="featureOptions"
+                    @update:model-value="setUserFeatures(user.userId, $event)"
+                  />
+                </YTableTd>
+              </YTableRow>
 
-          <YButton size="small" :disabled="saveDisabled" @click="saveChanges">
+              <YTableRow v-if="!loading && filteredUsers.length === 0">
+                <YTableTd class="user-feature-access-page__empty" :colspan="3">
+                  Сотрудники не найдены.
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+        </div>
+
+        <div class="user-feature-access-page__buttons">
+          <YButton
+            class="user-feature-access-page__button"
+            data-testid="UserFeatureAccess-Save"
+            data-tour-id="UserFeatureAccessPage-Save"
+            size="small"
+            :disabled="saveDisabled"
+            @click="saveChanges"
+          >
             Сохранить
           </YButton>
         </div>
-
-        <div
-          v-if="!canEdit"
-          class="user-feature-access-page__notice"
-          role="status"
-        >
-          У вас есть право просмотра, но нет права изменять доступы.
-        </div>
-
-        <YTable class="user-feature-access-page__table table-yui-kit">
-          <template #colspan>
-            <col style="width: 56px" />
-            <col style="width: 160px" />
-            <col />
-            <col style="width: 180px" />
-            <col style="width: 220px" />
-          </template>
-
-          <template #head>
-            <YHeadTableRow class="table-yui-kit__tr">
-              <YTableTh class="table-yui-kit__th colored">
-                <YCheckbox
-                  size="small"
-                  :disabled="!canEdit || filteredUsers.length === 0"
-                  :model-value="allFilteredSelected"
-                  @update:model-value="toggleAllFiltered"
-                />
-              </YTableTh>
-              <YTableTh class="table-yui-kit__th colored">
-                Табельный номер
-              </YTableTh>
-              <YTableTh class="table-yui-kit__th colored">Сотрудник</YTableTh>
-              <YTableTh class="table-yui-kit__th colored">
-                AI-ассистент
-              </YTableTh>
-              <YTableTh class="table-yui-kit__th colored">
-                Работа с клиентами
-              </YTableTh>
-            </YHeadTableRow>
-          </template>
-
-          <template #body>
-            <YTableRow
-              v-for="user in filteredUsers"
-              :key="user.userId"
-              class="table-yui-kit__tr"
-            >
-              <YTableTd class="table-yui-kit__td">
-                <YCheckbox
-                  size="small"
-                  :disabled="!canEdit"
-                  :model-value="selectedUserIds.has(user.userId)"
-                  @update:model-value="toggleUserSelection(user.userId)"
-                />
-              </YTableTd>
-              <YTableTd class="table-yui-kit__td">{{ user.tabel }}</YTableTd>
-              <YTableTd class="table-yui-kit__td">{{ user.initial }}</YTableTd>
-              <YTableTd class="table-yui-kit__td">
-                <YCheckbox
-                  size="small"
-                  :disabled="!canEdit"
-                  :model-value="hasFeature(user, 'chat.ai')"
-                  @update:model-value="toggleFeature(user.userId, 'chat.ai')"
-                />
-              </YTableTd>
-              <YTableTd class="table-yui-kit__td">
-                <YCheckbox
-                  size="small"
-                  :disabled="!canEdit"
-                  :model-value="hasFeature(user, 'chat.clients')"
-                  @update:model-value="
-                    toggleFeature(user.userId, 'chat.clients')
-                  "
-                />
-              </YTableTd>
-            </YTableRow>
-          </template>
-        </YTable>
-
-        <p
-          v-if="!loading && filteredUsers.length === 0"
-          class="user-feature-access-page__empty"
-        >
-          Сотрудники не найдены.
-        </p>
       </div>
 
       <Loader v-if="loading || saving" />
@@ -157,7 +121,10 @@ import type {
   IUserFeatureAccessUser,
   TUserFeatureAccess
 } from '@/stores/interfaces/permissions/interface';
+import type { OptionsObject } from '@pksep/yui';
 import { showMessage } from '@/utils';
+import { useTour } from '@/extensions/use-tour';
+import { userFeatureAccessPageTour } from './user-feature-access-page.tour';
 import { computed, onMounted, ref } from 'vue';
 
 defineOptions({ name: 'UserFeatureAccessPage' });
@@ -166,19 +133,34 @@ const authorizationApi = useAuthorizationApi();
 const permissionsStore = usePermissionsStore();
 const snapshot = ref<IUserFeatureAccessSnapshot>({ revision: 0, users: [] });
 const initialFeatures = ref(new Map<number, Set<TUserFeatureAccess>>());
-const selectedUserIds = ref(new Set<number>());
+const searchInput = ref('');
 const search = ref('');
 const loading = ref(false);
 const saving = ref(false);
+const featureOptions = [
+  { key: 'chat.ai' as const, value: 'AI-ассистент' },
+  { key: 'chat.clients' as const, value: 'Работа с клиентами' }
+] satisfies OptionsObject[];
+
+const { startThisTour } = useTour(
+  'user-feature-access-page-tour',
+  userFeatureAccessPageTour
+);
 
 /** Разрешает редактирование только пользователю с отдельным правом update. */
 const canEdit = computed<boolean>(() =>
   permissionsStore.can('settings.chat-access', 'update')
 );
 
+/** Блокирует выбор без права редактирования и во время серверного запроса. */
+const selectionDisabled = computed<boolean>(
+  () => !canEdit.value || loading.value || saving.value
+);
+
 /** Фильтрует сотрудников по ФИО и табельному номеру. */
 const filteredUsers = computed<IUserFeatureAccessUser[]>(() => {
   const query = search.value.trim().toLocaleLowerCase('ru');
+
   if (!query) return snapshot.value.users;
 
   // Поиск одинаково работает для ФИО и табельного номера.
@@ -187,13 +169,11 @@ const filteredUsers = computed<IUserFeatureAccessUser[]>(() => {
   );
 });
 
-/** Определяет состояние общего флажка для видимых строк. */
-const allFilteredSelected = computed<boolean>(() =>
-  Boolean(
-    filteredUsers.value.length &&
-      filteredUsers.value.every(user => selectedUserIds.value.has(user.userId))
-  )
-);
+/** Применяет поиск по Enter или выбору записи из стандартной истории поиска. */
+const handleSearch = (value: string): void => {
+  // Очистка штатного YSearch также передаёт сюда пустую строку.
+  search.value = value;
+};
 
 /** Вычисляет минимальный набор изменений относительно серверного снимка. */
 const pendingChanges = computed<IUserFeatureAccessChange[]>(() => {
@@ -204,6 +184,7 @@ const pendingChanges = computed<IUserFeatureAccessChange[]>(() => {
 
     for (const feature of ['chat.ai', 'chat.clients'] as const) {
       const allowed = user.features.includes(feature);
+
       if (previous.has(feature) !== allowed) {
         changes.push({ userId: user.userId, feature, allowed });
       }
@@ -213,22 +194,14 @@ const pendingChanges = computed<IUserFeatureAccessChange[]>(() => {
   return changes;
 });
 
-/** Блокирует массовые действия без выбранных строк или права update. */
-const bulkActionsDisabled = computed<boolean>(
-  () => !canEdit.value || selectedUserIds.value.size === 0 || saving.value
-);
-
 /** Блокирует сохранение, пока фактических изменений нет. */
 const saveDisabled = computed<boolean>(
-  () =>
-    !canEdit.value ||
-    pendingChanges.value.length === 0 ||
-    loading.value ||
-    saving.value
+  () => selectionDisabled.value || pendingChanges.value.length === 0
 );
 
 /** Запоминает серверный снимок как новую базовую версию формы. */
 const applySnapshot = (next: IUserFeatureAccessSnapshot): void => {
+  // Копии массивов сохраняют исходный ответ и базу для сравнения независимыми.
   snapshot.value = {
     revision: next.revision,
     users: next.users.map(user => ({ ...user, features: [...user.features] }))
@@ -236,7 +209,6 @@ const applySnapshot = (next: IUserFeatureAccessSnapshot): void => {
   initialFeatures.value = new Map(
     next.users.map(user => [user.userId, new Set(user.features)])
   );
-  selectedUserIds.value = new Set();
 };
 
 /** Загружает актуальные персональные доступы из ERP. */
@@ -258,69 +230,26 @@ const loadAccess = async (): Promise<void> => {
   }
 };
 
-/** Проверяет выбранный флаг у строки сотрудника. */
-const hasFeature = (
-  user: IUserFeatureAccessUser,
-  feature: TUserFeatureAccess
-): boolean => user.features.includes(feature);
+/** Меняет набор разрешений одной строки, не отправляя его до сохранения. */
+const setUserFeatures = (userId: number, values: string | string[]): void => {
+  // Защита действует и при программном событии, а не только в disabled-контроле.
+  if (selectionDisabled.value || !Array.isArray(values)) return;
 
-/** Меняет один флаг без сохранения на сервер до нажатия общей кнопки. */
-const setFeature = (
-  userId: number,
-  feature: TUserFeatureAccess,
-  allowed: boolean
-): void => {
   const user = snapshot.value.users.find(item => item.userId === userId);
+
   if (!user) return;
 
-  // В строке хранится только два разрешённых стабильных кода разделов.
-  const features = new Set(user.features);
-  if (allowed) features.add(feature);
-  else features.delete(feature);
-  user.features = [...features];
-};
-
-/** Переключает персональный флаг одной строки. */
-const toggleFeature = (userId: number, feature: TUserFeatureAccess): void => {
-  const user = snapshot.value.users.find(item => item.userId === userId);
-  if (!user) return;
-
-  setFeature(userId, feature, !hasFeature(user, feature));
-};
-
-/** Добавляет или удаляет сотрудника из набора массовой операции. */
-const toggleUserSelection = (userId: number): void => {
-  const next = new Set(selectedUserIds.value);
-  if (next.has(userId)) next.delete(userId);
-  else next.add(userId);
-  selectedUserIds.value = next;
-};
-
-/** Выбирает или снимает все строки, которые видны после поиска. */
-const toggleAllFiltered = (selected: boolean): void => {
-  const next = new Set(selectedUserIds.value);
-
-  for (const user of filteredUsers.value) {
-    if (selected) next.add(user.userId);
-    else next.delete(user.userId);
-  }
-
-  selectedUserIds.value = next;
-};
-
-/** Применяет один флаг ко всем явно выбранным сотрудникам. */
-const applyFeatureToSelected = (
-  feature: TUserFeatureAccess,
-  allowed: boolean
-): void => {
-  for (const userId of selectedUserIds.value) {
-    setFeature(userId, feature, allowed);
-  }
+  // Множественный выбор сохраняет оба разрешения; неизвестные коды исключаются.
+  user.features = [...new Set(values)].filter(
+    (value): value is TUserFeatureAccess =>
+      value === 'chat.ai' || value === 'chat.clients'
+  );
 };
 
 /** Сохраняет только фактически изменённые флаги с проверкой версии. */
 const saveChanges = async (): Promise<void> => {
   if (saveDisabled.value) return;
+
   saving.value = true;
 
   try {
@@ -328,6 +257,7 @@ const saveChanges = async (): Promise<void> => {
       revision: snapshot.value.revision,
       changes: pendingChanges.value
     });
+
     applySnapshot(next);
     showMessage('', 'Персональные доступы сохранены', 's');
   } catch (error) {
@@ -351,61 +281,66 @@ onMounted(loadAccess);
 .user-feature-access-page__content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-right: 70px;
-}
-
-.user-feature-access-page__description {
-  margin: 0;
-  color: var(--text-secondary, #667085);
-}
-
-.user-feature-access-page__toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 10px;
+  max-width: 1100px;
 }
 
-.user-feature-access-page__search {
-  min-width: 320px;
-  min-height: 36px;
-  padding: 8px 12px;
-  border: 1px solid var(--border-color, #d0d5dd);
-  border-radius: 8px;
-  font: inherit;
-}
-
-.user-feature-access-page__bulk-actions {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.user-feature-access-page__notice {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--background-warning, #fff7e6);
+.user-feature-access-page__list-wrapper {
+  padding: 15px 3px 12px 12px;
+  border-radius: 5px;
+  background-color: var(--surface-overlay);
 }
 
 .user-feature-access-page__table {
-  min-width: 760px;
+  height: calc(100vh - 245px);
+  min-height: 260px;
+}
+
+.user-feature-access-page__th {
+  word-wrap: break-word;
+  hyphens: auto;
+  --th-vertical-padding: 26px;
+  --th-horizontal-padding: 2px;
+}
+
+.user-feature-access-page__cell:first-child {
+  width: 140px;
+}
+
+.user-feature-access-page__cell:nth-child(2) {
+  width: 350px;
+}
+
+.user-feature-access-page__cell:nth-child(3) {
+  width: 400px;
+}
+
+.user-feature-access-page__td {
+  height: 40px;
+  hyphens: auto;
+}
+
+.user-feature-access-page__search {
+  max-height: 40px;
+}
+
+:deep(.table__search-th) {
+  --th-vertical-padding: 4.5px;
+}
+
+.user-feature-access-page__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 40px;
+}
+
+.user-feature-access-page__button {
+  padding: 10.5px 13px;
 }
 
 .user-feature-access-page__empty {
-  margin: 24px 0;
+  height: 40px;
   text-align: center;
-}
-
-@media (max-width: 900px) {
-  .user-feature-access-page__content {
-    padding-right: 0;
-    overflow-x: auto;
-  }
-
-  .user-feature-access-page__search {
-    min-width: 100%;
-  }
 }
 </style>
