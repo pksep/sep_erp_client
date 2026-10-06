@@ -21,13 +21,15 @@
       >
         <MaterialTableList
           v-if="props.typeRecource === RecourcesEntityEnum.material"
+          ref="tableMaterial"
           :hidden-ids="state.list.map(item => item.id)"
-          @unmount-set="unmountSetAttachment"
+          @unmount-set="selectMaterial"
         />
         <TableEquipmentList
           v-if="props.typeRecource === RecourcesEntityEnum.equipment"
+          ref="tableEquipment"
           :hidden-ids="state.list.map(item => item.id)"
-          @unmount-set="unmountSetAttachment"
+          @unmount-set="selectEquipment"
         />
         <TableInstrumentList
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
@@ -35,7 +37,7 @@
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
           :instance-type-index="props.filterInstanceTypeIndex"
-          @unmount-set="unmountSetAttachment"
+          @unmount-set="selectInstrument"
         />
         <TableInventaryList
           v-if="props.typeRecource === RecourcesEntityEnum.inventary"
@@ -112,10 +114,14 @@ import { selectAttachmentModalTour } from './select-attachment-modal.tour';
 import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
+import type { IMaterialTableListRef } from '@/components/Materials/interfaces/interfaces';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
+import type { ITableInstrumentListRef } from '@/components/Instrument/interfaces/interfaces';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
+import type { ITableEquipmentListRef } from '@/components/Equipment/interfaces/interfaces';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import IconButton from '@/UI/Button/IconButton.vue';
 
 const emits = defineEmits(['unmount', 'response', 'unmount-end-animation']);
@@ -140,7 +146,10 @@ const state = reactive<IStateType>({
   selectedItem: null
 });
 
-const tableInstrumentRef = useTemplateRef('tableInstrument');
+const tableInstrumentRef =
+  useTemplateRef<ITableInstrumentListRef>('tableInstrument');
+const tableEquipment = useTemplateRef<ITableEquipmentListRef>('tableEquipment');
+const tableMaterial = useTemplateRef<IMaterialTableListRef>('tableMaterial');
 
 const titles = ref({
   [RecourcesEntityEnum.material]: 'Фильтр по материалу',
@@ -193,6 +202,39 @@ const unmountSetAttachment = (res: any) => {
   if (res?.id) {
     state.selectedItem = res;
   }
+};
+
+/** Выбирает оборудование по id среди уже загруженных строк таблицы. */
+const selectEquipment = (id: number | null): void => {
+  // Повторный клик сохраняет выбранную запись, как в прежнем сценарии.
+  if (id === null) return;
+
+  // Передаём существующему сценарию добавления объект из таблицы.
+  const equipment = tableEquipment.value?.getEquipmentById(id);
+  if (equipment) unmountSetAttachment(equipment);
+};
+
+/** Выбирает инструмент по id среди уже загруженных строк таблицы. */
+const selectInstrument = (id: number | null): void => {
+  // Повторный клик сохраняет прежний выбор в модальном окне.
+  if (id === null) return;
+
+  // Существующее добавление получает найденную запись без нового запроса.
+  const instrument = tableInstrumentRef.value?.getInstrumentById(id);
+  if (instrument) unmountSetAttachment(instrument);
+};
+
+/** Выбирает материал по id среди уже загруженных строк таблицы. */
+const selectMaterial = (
+  id: number | null,
+  type: PaginationTableTypes
+): void => {
+  // Служебный сброс и выбор типа или подтипа не меняют вложение.
+  if (id === null || type !== PaginationTableTypes.item) return;
+
+  // Передаём найденный материал существующему сценарию добавления.
+  const material = tableMaterial.value?.getMaterialById(id);
+  if (material) unmountSetAttachment(material);
 };
 
 watch(

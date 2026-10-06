@@ -1,11 +1,13 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { ParametrsType } from '@/UI/types/pagination-table';
 import {
   InstansTypeInstrument,
   ModelPInstrument,
   TypeSubTypeEntities
 } from '@pksep/zod-shared';
+import type { ModelNameInstrument } from '@pksep/zod-shared';
 
 export interface IModalAddEditInstrumentProps extends IDataTestidProp, IYModal {
   parametrs?: {
@@ -34,6 +36,19 @@ export interface ITableInstrumentList extends IDataTestidProp {
   instanceTypeIndex?: number;
   noFilter?: boolean;
   hiddenIds?: number[];
+}
+
+export interface ITableInstrumentListEmits {
+  (e: 'unmount-set', id: number | null): void;
+}
+
+export type TInstrumentSelectionParams = Omit<ParametrsType, 'id'> & {
+  id: number | null;
+};
+
+export interface ITableInstrumentListRef {
+  subtypeInstrument: number;
+  getInstrumentById(id: number): ModelNameInstrument | undefined;
 }
 
 export interface IModalInstrumentActionDto {

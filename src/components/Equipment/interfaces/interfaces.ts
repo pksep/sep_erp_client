@@ -2,6 +2,8 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { TypeSubTypeEntities } from '@pksep/zod-shared';
+import type { ModelEquipment } from '@pksep/zod-shared';
+import type { ParametrsType } from '@/UI/types/pagination-table';
 
 export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
   parametrs?: {
@@ -39,6 +41,18 @@ export interface ITableEquipmentList extends IDataTestidProp {
   isSortedByAttention?: boolean;
   isSortedByDate?: boolean;
   isSortedByOwn?: boolean;
+}
+
+export interface ITableEquipmentListEmits {
+  (e: 'unmount-set', id: number | null): void;
+}
+
+export type TEquipmentSelectionParams = Omit<ParametrsType, 'id'> & {
+  id: number | null;
+};
+
+export interface ITableEquipmentListRef {
+  getEquipmentById(id: number): ModelEquipment | undefined;
 }
 
 export type TEquipmentTableKey = 'type' | 'subType' | 'equipment';
