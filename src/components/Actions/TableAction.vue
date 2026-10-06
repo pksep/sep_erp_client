@@ -15,11 +15,13 @@
         >
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-Stolbec1-1"
             :data-testid="`TableAction-${state.id}-th-1`"
           />
 
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-DataIVremya-2"
             :data-testid="`TableAction-${state.id}-th-2`"
           >
             Дата и время
@@ -27,6 +29,7 @@
 
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-Sotrudnik-3"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
             Сотрудник
@@ -34,6 +37,7 @@
 
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-TipSuschnosti-4"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
             Тип сущности
@@ -41,6 +45,7 @@
 
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-IdentifikatorSuschnosti-5"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
             Идентификатор сущности
@@ -48,6 +53,7 @@
 
           <YTableTh
             class="table-action__th table-action__cell"
+            data-tour-id="TableAction-Column-Deistvie-6"
             :data-testid="`TableAction-${state.id}-th-1`"
           >
             Действие

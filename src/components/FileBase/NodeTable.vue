@@ -34,6 +34,7 @@
       :data-testid="`${props.dataTestid}-NodeTable-Buttons`"
     >
       <YButton
+        data-tour-id="NodeTable-Button-SohranitVVideOtchetaExel-1"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-NodeTable-SaveToExcel`"

@@ -33,6 +33,7 @@
         v-if="state.isEdit"
         v-permission-disabled="attachPermission"
         class="attach-file-component__dnd"
+        data-tour-id="AttachFileComponent-DragAndDrop"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
         <FileLoader
@@ -47,6 +48,7 @@
         v-if="state.isEdit"
         v-permission-disabled="addFromLibraryPermission"
         class="attach-file-component__btn no-print"
+        data-tour-id="AttachFileComponent-Button-DobavitIzBazy-1"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
         @click="addFileModal"

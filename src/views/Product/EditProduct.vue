@@ -4,6 +4,7 @@
     :is="ActionEntityTypes.product"
     v-else
     v-model="state.entity"
+    data-tour-id="EditProduct-Main"
     route-name="product-edit"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -11,6 +12,7 @@
     :store="productStore"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
     @save="saveProduct"
+    @unmount-support="startThisTour"
   />
 
   <ModalConfirm
@@ -28,6 +30,8 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { editProductTour } from './edit-product.tour';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
@@ -272,4 +276,6 @@ onMounted(async () => {
 onBeforeRouteUpdate(async to => {
   await init(Number(to?.params?.id));
 });
+
+const { startThisTour } = useTour('edit-product-tour', editProductTour);
 </script>

@@ -13,10 +13,12 @@
                 <YInput
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
+                  data-tour-id="CreatorInventary-Field-VvediteNaimenovanie-1"
                   placeholder="Введите наименование"
                 />
               </div>
               <YButton
+                data-tour-id="CreatorInventary-Button-IstoriyaIzmenenii-1"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
@@ -32,6 +34,7 @@
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
+                  data-tour-id="CreatorInventary-Checkbox-VydelitVPoiske-1"
                   size="big"
                 />
               </div>
@@ -41,6 +44,7 @@
             <div class="editor__specification__header">
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
               <YButton
+                data-tour-id="CreatorInventary-Button-Izmenit-2"
                 size="small"
                 type="secondary"
                 :disabled="!state.entity.parentId && !state.editedParent"
@@ -52,6 +56,7 @@
             <div>
               <DynamicComponentTableNew
                 class="creator-inventary__table"
+                tour-id-prefix="CreatorInventary-Type"
                 :items="getRootParentItems"
                 :selected-item-id="state.entity.rootParentId"
                 :title="'Тип (инструмента или оснастки)'"
@@ -60,6 +65,7 @@
               />
               <DynamicComponentTableNew
                 class="creator-inventary__table"
+                tour-id-prefix="CreatorInventary-Subtype"
                 :items="getParentItems"
                 :selected-item-id="state.entity.parentId"
                 :title="'Подтип'"
@@ -69,13 +75,17 @@
             </div>
           </section>
           <section class="editor__additional">
-            <div class="editor__parameters">
+            <div
+              class="editor__parameters"
+              data-tour-id="CreatorInventary-Parameters"
+            >
               <h3 class="editor__headings">Параметры</h3>
               <div class="editor__row">
                 <span>Ответственный:</span>
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
+                  data-tour-id="CreatorInventary-Filter-Otvetstvennyi-1"
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-posible-to-clear
@@ -89,6 +99,7 @@
                 <YInputNumber
                   v-model="state.entity.deliveryTime"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-SrokPostavki-2"
                   :min="0"
                 />
               </div>
@@ -97,6 +108,7 @@
                 <YInputNumber
                   v-model="state.entity.mountUsed"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-SrednemesyachnoePotreblenie-3"
                   :min="0"
                 />
               </div>
@@ -105,6 +117,7 @@
                 <YInputNumber
                   v-model="state.entity.minRemaining"
                   class="editor__parameters__input minor"
+                  data-tour-id="CreatorInventary-Field-MinimalnyiOstatok-4"
                   :min="0"
                 />
               </div>
@@ -126,11 +139,12 @@
             <YTextarea
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
+              data-tour-id="CreatorInventary-Field-VvediteOpisaniePrimechanie-2"
               maxlength="250"
               placeholder="Введите описание / примечание"
             />
           </section>
-          <section class="editor__media">
+          <section class="editor__media" data-tour-id="CreatorInventary-Media">
             <h3 class="editor__description-headings">Медиа файлы</h3>
             <AttachFileComponent
               v-model="state.entity.documents"

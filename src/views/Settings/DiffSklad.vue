@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="diff-sclad" data-testid="diffSclad">
+  <BasePage
+    class="diff-sclad"
+    data-testid="diffSclad"
+    data-tour-id="DiffSklad-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>Дефицит на складе</template>
 
     <template #default>
@@ -51,6 +56,7 @@
           <YButton
             class="diff-sclad__button"
             data-testid="diffSclad-Content-Column-Main-Button"
+            data-tour-id="DiffSklad-Button-Obnovit-1"
             size="small"
             :disabled="isOldValues || !state.hasAcess"
             @click="unmountsSetUpdate"
@@ -63,6 +69,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { diffSkladTour } from './diff-sklad.tour';
 import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useDeficitStore } from '@/stores/deficit';
@@ -144,6 +152,8 @@ onMounted(async () => {
     state.id = state.getDeficit.id;
   }
 });
+
+const { startThisTour } = useTour('diff-sklad-tour', diffSkladTour);
 </script>
 
 <style scoped>

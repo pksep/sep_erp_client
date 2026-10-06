@@ -10,6 +10,7 @@
       >
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_designation"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Oboznachenie-1"
           :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
@@ -17,6 +18,7 @@
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_name"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Naimenovanie-2"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
@@ -24,6 +26,7 @@
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_count-by-ordere-company"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"
           :data-testid="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
         >
           Кол-во по заказам покупателя
@@ -31,6 +34,7 @@
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_recommendation"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-RekomendaciyaKZakazu-4"
           :data-testid="`${props.dataTestid}-HeadRow-ThRecommendation`"
         >
           Рекомендация к заказу
@@ -38,6 +42,7 @@
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_quantity"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-SvoeKolVo-5"
           :data-testid="`${props.dataTestid}-HeadRow-ThQuantity`"
         >
           Свое кол-во
@@ -45,6 +50,7 @@
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_delete"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-Stolbec6-6"
           :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>

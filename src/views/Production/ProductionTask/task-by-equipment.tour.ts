@@ -271,13 +271,7 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByEquipmentColumnTourSelectors =
@@ -362,7 +356,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Меню действий',
         description:
-          'При клике по троеточию доступно открытие модальных окон: Список заказов, ПЗ по родителям.'
+          'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение операции между оборудованием. После сохранения разделения данные страницы обновляются.'
       }
     },
     {
@@ -467,7 +461,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Начало работ',
         description:
-          'Начало работ это самая ранняя дата начала работ на самое раннее производственное задание.'
+          'Начало работ по операции текущего оборудования. Календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо.'
       }
     },
     {
@@ -505,7 +499,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Просрочка начала работ, ч',
         description:
-          'Разница между фактическим или текущим моментом и началом работ по операции.'
+          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
       }
     },
     {
@@ -515,7 +509,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Просрочка расчетного начала работ, ч',
         description:
-          'Просрочка относительно расчетного времени начала работ по операции.'
+          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
       }
     },
     {
@@ -542,7 +536,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Просрочка изготовления, ч',
         description:
-          'Отклонение расчетной даты изготовления от требуемой даты готовности.'
+          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
       }
     },
     {
@@ -590,33 +584,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Следующая операция',
         description: 'Следующая операция маршрута.'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-      },
-      content: {
-        title: 'Дата исполнения',
-        description: 'Дата отметки выполнения по операции.'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-      },
-      content: {
-        title: 'Время ч/мин',
-        description: 'Время, указанное в отметке выполнения.'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-      },
-      content: {
-        title: 'Кол-во, собрано',
-        description: 'Количество, закрытое этой отметкой.'
       }
     }
   ];

@@ -2,10 +2,12 @@
   <UserContactInfo
     class="stable-contact-info"
     :data-testid="`StableContactInfo-${state.id}`"
+    :data-tour-id="props.dataTourId"
   >
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Role` : undefined"
       :is-show-delete="false"
     >
       <template #title>Должность</template>
@@ -32,6 +34,7 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-2`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Tabel` : undefined"
       :is-show-delete="false"
     >
       <template #title>Табельный номер</template>
@@ -45,6 +48,7 @@
           <YInput
             v-model="user.tabel"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteTn-1"
             placeholder="Введите ТН"
             :class="errorClass.tabel"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-2-Input`"
@@ -56,6 +60,7 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-3`"
+      :data-tour-id="props.dataTourId ? `${props.dataTourId}-Login` : undefined"
       :is-show-delete="false"
     >
       <template #title>Логин</template>
@@ -69,6 +74,7 @@
           <YInput
             v-model="user.login"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteLogin-2"
             placeholder="Введите логин"
             :class="errorClass.login"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-3-input`"
@@ -80,6 +86,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-4`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-DateWork` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>Дата приема на работу</template>
@@ -103,6 +112,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-5`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Birthday` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>День рождения</template>
@@ -127,6 +139,9 @@
       v-if="!isShow"
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo-6`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Password` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>{{ passwordName }}</template>
@@ -140,6 +155,7 @@
           <YInput
             v-model="user.newPassword"
             class="stable-contact-info__row-input minor"
+            data-tour-id="StableContactInfo-Field-VvediteParol-3"
             placeholder="Введите пароль"
             :class="errorClass.newPassword"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-6-input`"
@@ -151,6 +167,9 @@
     <UserRowInfo
       :can-edit="!isShow && hasAccess"
       :data-testid="`StableContactInfo-${state.id}-RowInfo`"
+      :data-tour-id="
+        props.dataTourId ? `${props.dataTourId}-Subdivision` : undefined
+      "
       :is-show-delete="false"
     >
       <template #title>Подразделение</template>
@@ -189,7 +208,7 @@ defineOptions({
   name: 'StableContactInfo'
 });
 
-withDefaults(defineProps<IStableContactInfoProps>(), {
+const props = withDefaults(defineProps<IStableContactInfoProps>(), {
   isShow: true,
   isCreated: false,
   isEdit: false,

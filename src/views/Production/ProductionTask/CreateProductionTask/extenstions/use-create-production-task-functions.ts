@@ -18,9 +18,11 @@ import {
   EntityTypes,
   PlanForProductionTaskDtoZodType,
   ModelProductionOperationPos,
-  ProductionTaskDeficitFilterEnum
+  ProductionTaskDeficitFilterEnum,
+  SortReadinesEnum
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
@@ -29,6 +31,13 @@ import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
 import { CreateProductionTaskMode } from '../interfaces/interface';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -42,6 +51,7 @@ export const useCreateProductionTaskFunctions = (
   const { state, props, emits } = options;
 
   const { fetchAddingProductionTaskPosition } = useProductionTask();
+  const { setQueries } = useFilters();
 
   // Массив для элементов свитча
   const switchItem: ISwtichItem<ProductionTaskDeficitFilterEnum>[] = [
@@ -65,7 +75,20 @@ export const useCreateProductionTaskFunctions = (
   }
 
   // Инициализация функционала switch
-  const { types, handleSwitch: switchAction } = useSwitch(switchItem);
+  const {
+    types,
+    handleSwitch: switchAction,
+    getLabelByValue
+  } = useSwitch(switchItem);
+
+  /**
+   * Возвращает подпись активного фильтра дефицитов для YSwitch.
+   * @returns Label текущего фильтра дефицитов.
+   */
+  const selectedSwitchLabel = computed((): string => {
+    // YSwitch ожидает отображаемую подпись, а не enum-значение.
+    return getLabelByValue(state.deficitFilter);
+  });
 
   const productionTaskStore = useProductionTaskStore();
 
@@ -83,6 +106,103 @@ export const useCreateProductionTaskFunctions = (
       ? productionTaskStore.getProductionTaskMoCount
       : productionTaskStore.getProductionTaskAssCount
   );
+
+  /**
+   * Возвращает массив выбранных заказов из объекта фильтра.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   * @returns Массив числовых идентификаторов заказов.
+   */
+  const getOrderIds = (filters: IFilterObjectProdTask): number[] => {
+    // В фильтре заказ может храниться одиночным значением или массивом.
+    const orderIds = filters.byOrder?.orderId;
+
+    // Пустое значение означает отсутствие фильтра по заказам.
+    if (!orderIds) return [];
+
+    // Нормализуем значение к массиву для единой сериализации query.
+    return (Array.isArray(orderIds) ? orderIds : [orderIds]).filter(
+      (orderId): orderId is number => typeof orderId === 'number'
+    );
+  };
+
+  /**
+   * Возвращает query-значение даты из фильтра периода.
+   * @param value Значение границы периода из календаря или подготовленного DTO.
+   * @returns ISO-строка даты или undefined для очистки query.
+   */
+  const getRangeDateQueryValue = (value: unknown): string | undefined => {
+    // Пустую границу периода не сохраняем в URL.
+    if (!value) return undefined;
+
+    // Date сериализуем стабильно, чтобы восстановление работало после reload.
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
+    }
+
+    // Подготовленный DTO может содержать уже сериализованную строку даты.
+    if (typeof value === 'string') return value || undefined;
+
+    // Остальные форматы в query не пишем.
+    return undefined;
+  };
+
+  /**
+   * Сохраняет активные фильтры создания ПЗ в query-параметры URL.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   */
+  const setPath = (filters: IFilterObjectProdTask): void => {
+    // Модальные сценарии не должны переписывать URL основной страницы.
+    if (
+      props.mode === CreateProductionTaskMode.decomposition ||
+      state.inModal
+    ) {
+      return;
+    }
+
+    // Родительские объекты сохраняются в формате, который понимает ParentFilter.
+    const parentIds: IParentItems[] = [
+      ...(filters.byParents?.cbedIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.cbed
+      })),
+      ...(filters.byParents?.productIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.product
+      })),
+      ...(filters.byParents?.detalIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.detal
+      }))
+    ];
+
+    // Выбранные заказы сериализуются отдельно от типа заказа.
+    const ordersIds = getOrderIds(filters);
+
+    // Query хранит только активные фильтры, чтобы очистка UI очищала URL.
+    setQueries({
+      q: setQueryString(state.searchStr),
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds: setQueryNumberArray(ordersIds),
+      orderType: ordersIds.length ? filters.byOrder?.customer : undefined,
+      typeOperationIds: setQueryNumberArray(filters.typeOperationIds),
+      productionTaskIds: setQueryNumberArray(
+        filters.childrenByProductionTaskIds
+      ),
+      rangeStart: getRangeDateQueryValue(filters.range?.start),
+      rangeEnd: getRangeDateQueryValue(filters.range?.end),
+      sortReadiness:
+        filters.sortReadiness && filters.sortReadiness !== SortReadinesEnum.any
+          ? filters.sortReadiness
+          : undefined,
+      deficitFilter:
+        state.deficitFilter !== ProductionTaskDeficitFilterEnum.all
+          ? state.deficitFilter
+          : undefined,
+      shouldReadinessToComplectation: setQueryBoolean(
+        Boolean(filters.shouldReadinessToComplectation)
+      )
+    });
+  };
 
   const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
@@ -150,6 +270,9 @@ export const useCreateProductionTaskFunctions = (
       requestedQuantityRecommendationFilterKey;
 
     try {
+      // Поиск приходит из HeadFilter при инициализации query и из таблицы при вводе.
+      state.searchStr = filters.searchStr ?? state.searchStr;
+
       state.filterObject = {
         byParents: filters?.byParents,
         byOrder: filters?.byOrder,
@@ -172,6 +295,12 @@ export const useCreateProductionTaskFunctions = (
           state.filterObject?.sort ??
           getDefaultProductionTaskPlanSort(state.productionOperationType)
       };
+
+      setPath({
+        ...filters,
+        range: state.filterObject.range,
+        searchStr: state.searchStr
+      });
 
       const detailSorting: IDescriptionFilters = {
         byOrder: filters.byOrder,
@@ -246,7 +375,12 @@ export const useCreateProductionTaskFunctions = (
     }
   };
 
+  /**
+   * Перезагружает список доступных позиций по строке поиска.
+   * @param searchStr Строка поиска из таблицы.
+   */
   const handleSearch = async (searchStr: string): Promise<void> => {
+    // Строка поиска хранится отдельно, потому что серверный DTO собирается ниже.
     state.searchStr = searchStr;
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
@@ -262,10 +396,34 @@ export const useCreateProductionTaskFunctions = (
       operations
     ).map(({ id, idx, myQuantity, operationPositions }) => {
       let formatedOperations = operationPositions.map(operPos => {
+        const extraAssignments = operPos.extraAssignments || [];
+        const primaryQuantity =
+          Number(operPos.quantity) -
+          extraAssignments.reduce(
+            (sum, assignment) => sum + Number(assignment.quantity),
+            0
+          );
+
         return {
           operationId: operPos.id,
           employeeId: operPos.employeeIds[0],
-          equipmentId: operPos.equipmentIds[0]
+          equipmentId: operPos.equipmentIds[0],
+          ...(extraAssignments.length
+            ? {
+                assignments: [
+                  {
+                    userId: operPos.employeeIds[0],
+                    equipmentId: operPos.equipmentIds[0] || null,
+                    quantity: primaryQuantity
+                  },
+                  ...extraAssignments.map(assignment => ({
+                    userId: assignment.userId,
+                    equipmentId: assignment.equipmentId || null,
+                    quantity: Number(assignment.quantity)
+                  }))
+                ]
+              }
+            : {})
         };
       });
 
@@ -290,14 +448,64 @@ export const useCreateProductionTaskFunctions = (
     });
 
     for (const pos of productionOperationPos) {
+      const usedEquipmentIds = new Set<number>();
+
       for (const element of pos.operationPositions) {
+        if (element.assignments?.length) {
+          if (!PARALLEL_ASSIGNMENTS_ENABLED) {
+            state.isFectching = false;
+            return showMessage('', 'Разделение операции ещё не доступно', 'e');
+          }
+
+          if (
+            element.assignments.some(
+              assignment =>
+                !assignment.userId ||
+                !Number.isInteger(assignment.quantity) ||
+                assignment.quantity < 1 ||
+                (state.productionOperationType === StockOrderType.metall &&
+                  !assignment.equipmentId)
+            ) ||
+            element.assignments.reduce(
+              (sum, assignment) => sum + assignment.quantity,
+              0
+            ) !== pos.quantity
+          ) {
+            state.isFectching = false;
+            return showMessage(
+              '',
+              'Проверьте исполнителей и распределённое количество',
+              'e'
+            );
+          }
+        }
+
         if (!element.employeeId) {
-          return showMessage('', 'Выберите сотрудника для операций', 'e');
+          state.isFectching = false;
+          return showMessage('', 'Выберите исполнителя для операций', 'e');
         }
 
         if (state.productionOperationType === StockOrderType.metall) {
           if (!element.equipmentId) {
+            state.isFectching = false;
             return showMessage('', 'Выберите оборудование для операций', 'e');
+          }
+
+          const equipmentIds = element.assignments?.length
+            ? element.assignments.map(assignment => assignment.equipmentId)
+            : [element.equipmentId];
+
+          for (const equipmentId of equipmentIds) {
+            if (usedEquipmentIds.has(equipmentId)) {
+              state.isFectching = false;
+              return showMessage(
+                '',
+                'Оборудование повторяется внутри производственной позиции',
+                'e'
+              );
+            }
+
+            usedEquipmentIds.add(equipmentId);
           }
         }
       }
@@ -424,7 +632,12 @@ export const useCreateProductionTaskFunctions = (
     item: ISwitchEmitItem<ProductionTaskDeficitFilterEnum>
   ): Promise<void> => {
     const value = switchAction(item);
+
+    if (!value) return;
+
     state.deficitFilter = value;
+
+    if (!state.filterObject) return;
 
     await unmountRefreshFilter(state.filterObject);
   };
@@ -441,6 +654,7 @@ export const useCreateProductionTaskFunctions = (
     updateOperationList,
     clearAllState,
     handleSwitch,
+    selectedSwitchLabel,
     arrayByWorkType,
     types
   };

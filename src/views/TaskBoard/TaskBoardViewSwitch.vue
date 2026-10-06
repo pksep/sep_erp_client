@@ -118,7 +118,7 @@ const model = defineModel<TTaskBoardView>({ required: true });
   padding: 0;
   border: 0;
   border-radius: 5px;
-  background: #fff;
+  background: var(--surface-overlay, #fff);
   color: var(--text-secondary);
   cursor: pointer;
 }

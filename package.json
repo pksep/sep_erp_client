@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start:dev": "vite --mode development --open",
+    "start:parallel-preview": "cross-env VITE_PATH_TO_SERVER=http://localhost:5055 VITE_PARALLEL_ASSIGNMENTS_PREVIEW=true vite --mode development --port 8090 --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "permissions:routes": "node scripts/report-route-permissions.mjs",
@@ -19,7 +20,7 @@
     "@hocuspocus/provider": "^3.4.4",
     "@pksep/reqi": "^0.0.26",
     "@pksep/zod-shared": "0.0.585",
-    "@pksep/yui": "0.1.329",
+    "@pksep/yui": "0.1.330",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",
@@ -93,5 +94,8 @@
   },
   "overrides": {
     "prosemirror-model": "1.25.11"
+  },
+  "patchedDependencies": {
+    "@pksep/yui@0.1.330": "patches/@pksep%2Fyui@0.1.330.patch"
   }
 }

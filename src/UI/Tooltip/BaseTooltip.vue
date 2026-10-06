@@ -430,14 +430,14 @@ defineExpose({
 }
 
 .base-tooltip__hint::before {
-  top: 100%;
+  top: calc(100% - 1px);
   width: 19px;
   height: 17px;
   background: white; /* граница */
 }
 
 .base-tooltip__hint::after {
-  top: calc(100% - 1px);
+  top: calc(100% - 2px);
   width: 18px;
   height: 16px;
   background: var(--tooltip-background-color);

@@ -13,6 +13,7 @@
       </h3>
       <YButton
         class="specification__btns-full"
+        data-tour-id="ShipmentComplect-Button-PolnayaSpecifikaciya-1"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-Button-Full`"
@@ -31,6 +32,7 @@
       <YButton
         v-if="!props.inEditor"
         class="print-btn small"
+        data-tour-id="ShipmentComplect-Button-Pechat-2"
         :data-testid="`${props.dataTestid}-Print-Button`"
         @click="printComplit"
       >

@@ -67,7 +67,7 @@
         </div>
         <div class="comment-attachments__file-body">
           <p class="comment-attachments__file-name">
-            {{ getShortName(document.original_name || document.name) }}
+            {{ document.original_name || document.name }}
           </p>
         </div>
       </button>
@@ -227,22 +227,6 @@ const closeMediaSlider = (): void => {
   isMediaSliderOpen.value = false;
 };
 
-/** Сокращает длинное имя файла, сохраняя видимым его расширение. */
-const getShortName = (name: string): string => {
-  // Пустое имя не требует форматирования.
-  if (!name) return '';
-
-  const lastDot = name.lastIndexOf('.');
-  if (lastDot === -1) return name;
-
-  const base = name.slice(0, lastDot);
-  const ext = name.slice(lastDot);
-
-  if (base.length <= 15) return name;
-
-  return `${base.slice(0, 12)} ... ${ext}`;
-};
-
 /** Сохраняет исходные пропорции медиа, если сервер вернул размеры. */
 const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   // Для старых вложений размеры могли не сохраняться.
@@ -358,20 +342,18 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 }
 
 .comment-attachments__file-body {
+  flex: 1;
   min-width: 0;
 }
 
 .comment-attachments__file-name {
   margin: 0;
   color: var(--surface-overlay);
-}
-
-.comment-attachments__file-name {
   font-size: 14px;
   line-height: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Полное исходное имя переносится, а не сокращается в тексте или стилях. */
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 </style>

@@ -4,34 +4,41 @@
       <YHeadTableRow class="deliveries-by-company-table__head-row">
         <YTableTh
           class="table-yui-kit__th colored deliveries-by-company-table__th deliveries-by-company-table__th_checkbox"
+          data-tour-id="DeliveriesByCompanyTable-Column-Stolbec1-1"
         />
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_number-order"
+          data-tour-id="DeliveriesByCompanyTable-Column-Zakaza-2"
         >
           № Заказа
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_date-create"
+          data-tour-id="DeliveriesByCompanyTable-Column-DataSozdaniya-3"
         >
           Дата создания
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_number-check"
+          data-tour-id="DeliveriesByCompanyTable-Column-SchetaIData-4"
         >
           № Счёта и дата
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_sum"
+          data-tour-id="DeliveriesByCompanyTable-Column-SummaRub-5"
         >
           Сумма, руб
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_date-shipments"
+          data-tour-id="DeliveriesByCompanyTable-Column-PlaniruemayaDataPrihoda-6"
         >
           Планируемая дата прихода
         </YTableTh>
         <YTableTh
           class="table-yui-kit__th colored center deliveries-by-company-table__th deliveries-by-company-table__th_status"
+          data-tour-id="DeliveriesByCompanyTable-Column-Status-7"
         >
           Статус
         </YTableTh>
@@ -41,6 +48,7 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        data-tour-id="DeliveriesByCompanyTable-Filter-PoiskPoNomeruZakazaIMaterialu-1"
         placeholder="Поиск по номеру заказа и материалу"
         show-history
       />

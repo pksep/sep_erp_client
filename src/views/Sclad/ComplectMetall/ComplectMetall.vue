@@ -2,7 +2,8 @@
   <BasePage
     class="complect-metall"
     data-testid="CuttingMetall"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="ComplectMetall-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация Металлообработки </template>
 
@@ -120,6 +121,7 @@
 
               <YButton
                 class="complect-metalloworking__button"
+                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                 size="small"
                 disabled
                 :data-testid="`${props.dataTestid}-Button-Request`"
@@ -148,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { complectMetallTour } from './complect-metall.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -354,6 +357,7 @@ onMounted(async () => {
 
   init();
 });
+const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 </script>
 
 <style scoped>

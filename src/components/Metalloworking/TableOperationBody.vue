@@ -112,6 +112,7 @@
 
           <YButton
             class="table-operation-body__button"
+            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
             size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-Request`"

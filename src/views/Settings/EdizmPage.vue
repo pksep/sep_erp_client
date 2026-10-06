@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="edizm-page" data-testid="EdizmPage">
+  <BasePage
+    class="edizm-page"
+    data-testid="EdizmPage"
+    data-tour-id="EdizmPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> {{ $t('views.settings.unitsOfMeasurement') }}</template>
 
     <template #default>
@@ -19,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { edizmPageTour } from './edizm-page.tour';
 import { random } from 'lodash';
 import { onMounted, reactive } from 'vue';
 import { useEdizmStore } from '@/stores/edizm';
@@ -65,6 +72,8 @@ onMounted(async () => {
 
   state.loader = false;
 });
+
+const { startThisTour } = useTour('edizm-page-tour', edizmPageTour);
 </script>
 <style>
 .edizm-page__row {

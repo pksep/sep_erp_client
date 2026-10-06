@@ -1,9 +1,11 @@
 <template>
   <ModalRight
     class="tag-modal short-information__modal"
+    data-tour-id="ModalTag-Main"
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #default>
       <section
@@ -20,6 +22,7 @@
           <YInput
             v-model="state.form.label"
             class="minor"
+            data-tour-id="ModalTag-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
             :placeholder="isEditMode ? '' : 'Введите название'"
@@ -34,6 +37,7 @@
               v-for="c in TAG_COLORS"
               :key="c.var"
               class="tag-modal__color-btn"
+              data-tour-id="ModalTag-Button-Deistvie1-1"
               :class="{
                 'tag-modal__color-btn--active': state.form.color === c.var
               }"
@@ -56,6 +60,7 @@
           <h4 class="short-information__category-title">Описание</h4>
           <YTextarea
             v-model="state.form.description"
+            data-tour-id="ModalTag-Field-VvediteOpisanie-2"
             maxlength="300"
             placeholder="Введите описание"
             type="minor"
@@ -69,6 +74,7 @@
       <div class="tag-modal__buttons">
         <div class="tag-modal__buttons-left">
           <YButton
+            data-tour-id="ModalTag-Button-Otmenit-2"
             type="outline"
             :data-testid="`${props.dataTestid}-CancelBtn`"
             @click="handleCancel"
@@ -78,6 +84,7 @@
 
           <YButton
             v-permission-disabled="tagSavePermission"
+            data-tour-id="ModalTag-Button-Sohranit-3"
             :data-testid="`${props.dataTestid}-SaveBtn`"
             :disabled="state.isSubmitted || !state.form.label.trim()"
             @click="handleSave"
@@ -89,6 +96,7 @@
         <YButton
           v-if="isEditMode"
           v-permission-disabled="PROJECTS_PERMISSIONS.archive"
+          data-tour-id="ModalTag-Button-Udalit-4"
           type="outline"
           :data-testid="`${props.dataTestid}-DeleteBtn`"
           @click="state.isConfirmOpen = true"
@@ -111,6 +119,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalTagTour } from './modal-tag.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -219,6 +229,8 @@ const handleDelete = (): void => {
     emit('unmount-delete', props.tag.value);
   }
 };
+
+const { startThisTour } = useTour('modal-tag-tour', modalTagTour);
 </script>
 
 <style scoped>

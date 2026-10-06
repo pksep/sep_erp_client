@@ -412,6 +412,11 @@
             <YTableTd
               v-if="isFull"
               class="deficit-complectation-table__td"
+              :class="{
+                color_red:
+                  item.parent?.actualShipmentId !== undefined &&
+                  !item.parent.actualShipmentId
+              }"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubDesignation`"
             >
               {{ item?.parent?.designation }}
@@ -442,6 +447,10 @@
             <!-- обозначение -->
             <YTableTd
               class="deficit-complectation-table__td"
+              :class="{
+                color_red:
+                  item.actualShipmentId !== undefined && !item.actualShipmentId
+              }"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Designation`"
             >
               {{ item.designation }}

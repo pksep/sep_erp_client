@@ -1,9 +1,14 @@
 <template>
-  <BasePage data-testid="OperationAssemble">
+  <BasePage
+    data-testid="OperationAssemble"
+    data-tour-id="OperationAssemble-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> Операция: {{ state.operationName }} </template>
     <TableOperationBody
       v-if="state.operationId && state.operationName"
       v-bind="state"
+      data-tour-id="OperationAssemble-Content"
     />
   </BasePage>
 </template>
@@ -15,8 +20,14 @@ import { useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableOperationBody from '@/components/Assembly/TableOperationBody.vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
+import { useTour } from '@/extensions/use-tour';
+import { operationAssembleTour } from '@/views/Assembly/operation-assemble.tour';
 
 const router = useRouter();
+const { startThisTour } = useTour(
+  'operation-assemble-tour',
+  operationAssembleTour
+);
 
 const props = defineProps<{
   operationId: string;

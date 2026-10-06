@@ -49,6 +49,7 @@ async function main() {
   let slowDownload = false;
   let apiError = false;
   let exportStatus = 'cancelled';
+  let historyRequests = 0;
   const removed = [];
   const seen = new Set();
   let rows = Array.from({ length: 16 }, (_, index) => ({
@@ -99,6 +100,7 @@ async function main() {
         }
       });
     if (tail === '' && route.request().method() === 'GET') {
+      historyRequests++;
       if (apiError)
         return route.fulfill({
           status: 503,
@@ -277,6 +279,12 @@ async function main() {
     await mount();
     const button = page.getByTestId('Header-UserMenu-Downloads');
     await page.waitForFunction(() => window.downloads.entries.length === 16);
+    const activeHistoryRequests = historyRequests;
+    await page.waitForTimeout(3500);
+    assert(
+      historyRequests > activeHistoryRequests,
+      'Active export keeps polling its history'
+    );
     const badge = await button
       .locator('.header__downloads-badge')
       .boundingBox();
@@ -566,6 +574,24 @@ async function main() {
     await page.waitForFunction(
       () => window.downloads.entries[0].status === 'cancelled'
     );
+    await page.waitForFunction(
+      () => window.downloads.activeCount === 0 && !window.downloads.isLoading
+    );
+    const idleHistoryRequests = historyRequests;
+    await page.waitForTimeout(3500);
+    assert.equal(
+      historyRequests,
+      idleHistoryRequests,
+      'Idle downloads do not poll, even while the panel is open'
+    );
+    const focusedHistory = page.waitForResponse(
+      response =>
+        response.url().includes('/excel-exports') &&
+        response.request().method() === 'GET'
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await focusedHistory;
+    assert.equal(historyRequests, idleHistoryRequests + 1);
     assert.equal(await button.locator('.download-progress').count(), 0);
     await page.mouse.move(0, 0);
     const iconColors = await page.evaluate(() =>

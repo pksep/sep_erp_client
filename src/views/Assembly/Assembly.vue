@@ -45,6 +45,7 @@
             is-one
             multiple
             :data-testid="`Assembly-ParentFilter`"
+            :initial-ids="initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
           />
@@ -499,6 +500,7 @@
 
               <template #search>
                 <YSearch
+                  v-model="state.searchString"
                   class="large-table__search"
                   data-tour-id="Assembly-Search"
                   show-history
@@ -619,7 +621,8 @@
                       id="th4"
                       class="assembly__td--long-names"
                       :class="{
-                        'no-print': !state.checkColumns.has('designation')
+                        'no-print': !state.checkColumns.has('designation'),
+                        color_red: !assemble.shipmentId
                       }"
                       :data-testid="`Assembly-TableBody-TdDesignation`"
                     >
@@ -1187,6 +1190,11 @@ import {
   PRODUCTION_OPERATION_ASSEMBLY_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import useFilters from '@/extensions/filters/use-filter';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import useUsers from '@/api/users';
+import { getQueryString } from '@/extensions/filters/query-filter-utils';
 
 const ModalShipmentsToIzed = defineAsyncComponent(
   () => import('@/components/Sclad/ModalShipmentsToIzed.vue')
@@ -1237,10 +1245,53 @@ const { signal, createUpdateDataSignal } = useSignal();
 const { canViewCatalogEntity } = useCatalogEntityPermissions();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
+const { setQueries } = useFilters();
+const { fetchGetUserById } = useUsers();
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable();
 
 const { startThisTour } = useTour('Assembly-Tour', assemblyTour);
+
+const props = withDefaults(
+  defineProps<{
+    q?: string;
+    parentIds?: string;
+    ordersIds?: string[] | string;
+    orderType?: OrderTypeEnum;
+    sortType?: AssembleIzdEnum;
+    sortReadiness?: SortReadinesEnum;
+    userId?: string;
+  }>(),
+  {
+    q: '',
+    orderType: OrderTypeEnum.buyer,
+    sortType: AssembleIzdEnum.all
+  }
+);
+
+const initialOrdersIds = props.ordersIds
+  ? Array.isArray(props.ordersIds)
+    ? props.ordersIds.map(order => Number(order))
+    : [Number(props.ordersIds)]
+  : undefined;
+
+const initialParentIds = parseInitialParentIds(props.parentIds || '');
+
+/**
+ * Возвращает начальный фильтр готовности к сборке из query-параметра.
+ * @returns Валидное значение фильтра готовности или дефолт "Все".
+ */
+const getInitialSortReadiness = (): SortReadinesEnum => {
+  // Нормализуем query к одиночной строке перед сравнением с enum.
+  const sortReadiness = getQueryString(props.sortReadiness);
+
+  // Разрешаем только значения, которые есть в вариантах фильтра.
+  if (sortReadiness === SortReadinesEnum.yes) return SortReadinesEnum.yes;
+  if (sortReadiness === SortReadinesEnum.no) return SortReadinesEnum.no;
+
+  // Пустой или неизвестный query сохраняет прежний дефолт страницы.
+  return SortReadinesEnum.any;
+};
 
 const state = reactive({
   description: '',
@@ -1276,13 +1327,14 @@ const state = reactive({
       type: 'contrast-blue'
     }
   ],
-  sortTypeValue: AssembleIzdEnum.all,
+  sortTypeValue: props.sortType,
 
-  filteringType: OrderTypeEnum.buyer,
-  shipmentIds: null,
-  stockIds: null,
+  filteringType: props.orderType,
+  shipmentIds:
+    props.orderType === OrderTypeEnum.buyer ? initialOrdersIds : null,
+  stockIds: props.orderType === OrderTypeEnum.sclad ? initialOrdersIds : null,
 
-  sortReadiness: SortReadinesEnum.any,
+  sortReadiness: getInitialSortReadiness(),
   sortReadinesTypes: [
     {
       label: 'Нет',
@@ -1312,7 +1364,7 @@ const state = reactive({
   currentPage: 0,
   isScrolling: false,
   isArchive: false,
-  searchString: '',
+  searchString: props.q,
   checkColumns: new Set<string>(),
 
   showShipments: false,
@@ -1321,11 +1373,13 @@ const state = reactive({
   isExcelColumnSelectionOpen: false,
   openPopover: {},
   checkAss: new Set<number>(),
-  byParents: {
-    productIds: [],
-    cbedIds: [],
-    detalIds: []
-  },
+  byParents: props.parentIds
+    ? getInitialByParents(props.parentIds)
+    : {
+        productIds: [],
+        cbedIds: [],
+        detalIds: []
+      },
   notOrderedAssembleCount: 0,
 
   getAssembles: [],
@@ -1489,6 +1543,7 @@ const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
   clearPaginationData();
   state.searchString = str;
+  setPath();
   await updateData();
 };
 
@@ -1653,6 +1708,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 
   // Загружаем таблицу один раз с актуальным фильтром заказов.
   clearPaginationData();
+  setPath();
   await updateData();
 };
 
@@ -1848,12 +1904,84 @@ watch(
   async () => {
     state.loader = true;
     clearPaginationData();
+    setPath();
     await updateData();
   },
   {
     deep: true
   }
 );
+
+/**
+ * Сохраняет активные фильтры страницы сборки в query-параметры URL.
+ */
+const setPath = (): void => {
+  // Родительские объекты сохраняются в формате, который понимает ParentFilter.
+  const parentIds: IParentItems[] = [
+    ...state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    })),
+    ...state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    })),
+    ...state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }))
+  ];
+
+  // Выбранные заказы зависят от активного типа заказов.
+  const ordersIds =
+    state.filteringType === OrderTypeEnum.buyer
+      ? state.shipmentIds
+      : state.stockIds;
+
+  // Query хранит только активные фильтры, чтобы пустые значения очищали URL.
+  setQueries({
+    q: state.searchString || undefined,
+    parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+    ordersIds: ordersIds?.length
+      ? ordersIds.map(id => id.toString())
+      : undefined,
+    orderType: ordersIds?.length ? state.filteringType : undefined,
+    sortType: state.sortTypeValue,
+    sortReadiness:
+      state.sortReadiness && state.sortReadiness !== SortReadinesEnum.any
+        ? state.sortReadiness
+        : undefined,
+    userId: state.choosenUsers?.length ? state.choosenUsers[0] : undefined
+  });
+};
+
+/**
+ * Восстанавливает выбранного исполнителя из query-параметра userId.
+ */
+const initUser = async (): Promise<void> => {
+  // Без userId нечего восстанавливать.
+  if (!props.userId) return;
+
+  // Загружаем минимальные поля пользователя для отображения в YBaseFilter.
+  const user = await fetchGetUserById({
+    id: Number(props.userId),
+    attributes: ['id', 'login', 'initial'],
+    includes: []
+  });
+
+  // Заполняем option фильтра в том же формате, что и при ручном выборе.
+  state.userInitials = [
+    {
+      key: String(user.id),
+      value: user.login,
+      hint: user.initial
+    }
+  ];
+
+  // Синхронизируем model-value фильтра и API-фильтр.
+  state.choosenUsers = [String(user.id)];
+  state.userIds = user.id;
+};
 
 const updateAssemblyItems = (): AssembleTableBodyItem[] => {
   const existingIds = new Set();
@@ -2090,8 +2218,8 @@ const unmountPrint = (): void => {
 
 onMounted(async () => {
   state.loader = true;
-  state.searchString = '';
   clearPaginationData();
+  await initUser();
   await updateData();
 });
 

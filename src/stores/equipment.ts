@@ -354,22 +354,31 @@ export const useEquipmentStore = defineStore('equipment', {
 
       return res;
     },
-    async banEquipment(id: number): Promise<void> {
+    /** Архивирует оборудование и сообщает вызывающему коду об успехе операции. */
+    async banEquipment(id: number): Promise<boolean> {
+      // Сохраняем прежний серверный запрос по id оборудования.
       const res = await Req(`api/equipment/ban/${id}`, {
         method: 'delete'
       });
+
+      // Ошибка оставляет список и выбранную запись без изменений.
       if (!res) {
         showMessage(
           'Ошибка',
           'К сожалению, на сервер оборудоавние не дошло, мы работаем над исправлением',
           'e'
         );
-        return null;
+        return false;
       }
+
+      // Успешная архивация по прежнему обновляет коллекцию и уведомляет пользователя.
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
       this._equipment = null;
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
+
+      // Возвращаем статус родительской странице для сброса локального выбора.
+      return true;
     },
 
     clearEquipment() {

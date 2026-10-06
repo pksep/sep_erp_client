@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="Rack">
+  <BasePage
+    data-testid="Rack"
+    data-tour-id="Rack-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title> {{ $tt('views.racks.title') }} </template>
     <template #default>
       <div class="racks" data-testid="Rack-Div-MainContainer">
@@ -26,6 +30,7 @@
               action: 'create'
             }"
             data-testid="Rack-Button-Create"
+            data-tour-id="Rack-Button-ViewsButtonsCreate-1"
             size="small"
             @click="createRack"
           >
@@ -38,6 +43,7 @@
               action: 'update'
             }"
             data-testid="Rack-Button-Edit"
+            data-tour-id="Rack-Button-ViewsButtonsEdit-2"
             size="small"
             :disabled="!state.selectedRackId"
             @click="editRack"
@@ -53,6 +59,7 @@
               action: 'archive'
             }"
             data-testid="Rack-Button-Archive"
+            data-tour-id="Rack-Button-ViewsButtonsArchive-3"
             size="small"
             :disabled="!state.selectedRackId"
             @click="state.banDialogOpen = true"
@@ -81,6 +88,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { rackTour } from './rack.tour';
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
@@ -180,6 +189,8 @@ const editRack = (): void => {
 
   openInNewTab(route.fullPath);
 };
+
+const { startThisTour } = useTour('rack-tour', rackTour);
 </script>
 
 <style scoped>

@@ -3,6 +3,7 @@
     id="assemble-operation"
     class="assembly-operation"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTourId"
   >
     <div
       class="order-filter__with-filters"
@@ -56,6 +57,9 @@
             :selected="state.checkColumns"
             :table-body="state.assemblyOperationBodyItems"
             :table-header="operationTableHead"
+            :tour-id-prefix="
+              props.dataTourId ? `${props.dataTourId}-Table` : undefined
+            "
             @unmount-pagination="callPagination"
             @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
@@ -72,6 +76,11 @@
               class="assembly__button"
               data-testid="TableOperationBody-Button-PrintColumns"
               size="small"
+              :data-tour-id="
+                props.dataTourId
+                  ? `${props.dataTourId}-PrintColumnsButton`
+                  : undefined
+              "
               :disabled="state.openPrintMode || state.openPrint"
               @click="handlePrint"
             >
@@ -91,6 +100,11 @@
               class="assembly__button"
               data-testid="TableOperationBody-Button-SelectTableColumns"
               size="small"
+              :data-tour-id="
+                props.dataTourId
+                  ? `${props.dataTourId}-ExportExcelButton`
+                  : undefined
+              "
               :disabled="state.openPrintMode || state.openPrint || isExporting"
               @click="openExcelColumnSelection"
             >
@@ -102,6 +116,11 @@
             data-testid="TableOperationBody-Button-ShapeBid"
             size="small"
             disabled
+            :data-tour-id="
+              props.dataTourId
+                ? `${props.dataTourId}-ShapeBidButton`
+                : undefined
+            "
             @click="shapeBid"
           >
             Сформировать заявку

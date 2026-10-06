@@ -4,6 +4,7 @@
     :is="ActionEntityTypes.cbed"
     v-else
     v-model="state.entity"
+    data-tour-id="EditCbed-Main"
     route-name="cbed-edit"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -11,6 +12,7 @@
     :store="cbedStore"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     @save="saveCbed"
+    @unmount-support="startThisTour"
   />
   <ModalConfirm
     :open="state.isOpenConfirm"
@@ -27,6 +29,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { editCbedTour } from './edit-cbed.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
@@ -257,4 +261,6 @@ onMounted(async () => {
 onBeforeRouteUpdate(async to => {
   await init(Number(to?.params?.id));
 });
+
+const { startThisTour } = useTour('edit-cbed-tour', editCbedTour);
 </script>

@@ -495,6 +495,9 @@
               <!-- Обозначение -->
               <YTableTd
                 class="table-complect__td"
+                :class="{
+                  color_red: !item.shipmentId
+                }"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >

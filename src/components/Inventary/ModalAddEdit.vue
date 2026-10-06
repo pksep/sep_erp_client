@@ -1,10 +1,12 @@
 <template>
   <ModalRight
     class="modal-add-edit"
+    data-tour-id="ModalAddEdit-Main"
     width="589px"
     :data-testid="dataTestid"
     :open
     @unmount-close="unmountsCancel"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} непроизв. техники и
@@ -44,6 +46,7 @@
           <YInput
             v-model="state.nameInventary"
             class="minor"
+            data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
           />
@@ -58,6 +61,7 @@
       >
         <YButton
           data-testid="ModalAddEditInventary-Content-Buttons-Button-1"
+          data-tour-id="ModalAddEdit-Button-Otmenit-1"
           type="outline"
           autofocus
           @click="unmountsCancel"
@@ -66,6 +70,7 @@
         <YButton
           v-permission-disabled="savePermission"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
+          data-tour-id="ModalAddEdit-Button-Sohranit-2"
           @click="unmountsSave"
         >
           Сохранить
@@ -75,6 +80,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddEditTour } from './modal-add-edit.tour';
 /**
  * [TemplateDiscovery]:
  * /basetech База непроизводственной техники и инвентаря
@@ -179,6 +186,8 @@ const unmountsSave = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+const { startThisTour } = useTour('modal-add-edit-tour', modalAddEditTour);
 </script>
 
 <style scoped>

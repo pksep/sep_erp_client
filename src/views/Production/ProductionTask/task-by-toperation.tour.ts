@@ -145,7 +145,7 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'При клике открывается модальное окно отметки о выполнении.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -224,7 +224,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ, ч',
       description:
-        'Разница между фактическим или текущим моментом и началом работ по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -234,7 +234,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Просрочка расчетного начала работ, ч',
       description:
-        'Просрочка относительно расчетного времени начала работ по операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -261,7 +261,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        'Отклонение расчетной даты изготовления от требуемой даты готовности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -317,33 +317,7 @@ export const taskByTOperationTour: TourStep[] = [
       description: 'Следующая операция технологического процесса.'
     }
   },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Дата исполнения отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время выполнения отметки в часах/минутах.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество выполненных отметок.'
-    }
-  },
+
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
     content: {
@@ -408,13 +382,7 @@ export const taskByTOperationColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByTOperationFooterTourSelectors = [

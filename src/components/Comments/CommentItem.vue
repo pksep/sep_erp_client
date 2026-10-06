@@ -91,12 +91,16 @@
         </div>
       </template>
 
-      <YContentEditor
-        v-else
-        v-model="editedText"
-        class="comment-item-edit"
-        @unmount-send="() => handleUpdateComment(editedText)"
-      />
+      <div v-else class="comment-item-edit">
+        <YContentEditor
+          v-model="editedText"
+          :active-select-user="mentionParticipants.length > 0"
+          :mention-config="mentionConfig"
+          :mention-items="editMentionItems"
+          @mention-change="handleEditMentionChange"
+          @unmount-send="() => handleUpdateComment(editedText)"
+        />
+      </div>
     </div>
 
     <div v-if="isReplying" class="comment-reply-editor">
@@ -105,6 +109,10 @@
         ref="editor"
         v-model="commentText"
         active-attach-file
+        :active-select-user="mentionParticipants.length > 0"
+        :mention-config="mentionConfig"
+        :mention-items="replyMentionItems"
+        @mention-change="handleReplyMentionChange"
         @unmount-attach-file="handleAttachFiles"
         @unmount-send="handleEditorReply"
       />
@@ -146,7 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@pksep/zod-shared';
@@ -160,8 +168,29 @@ import type {
 import { getCommentEditorFiles } from './utils/comment-files';
 import { useAuthStore } from '@/stores/auth';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
+import { useEditorMentions } from '@/components/TiptapEditor/composables/useEditorMentions';
+import { EDITOR_MENTION_PARTICIPANTS_KEY } from '@/components/TiptapEditor/utils/editor-mentions';
+import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
+import '@/components/TiptapEditor/styles/editor-mentions.css';
+import './styles/comment-attachment-names.css';
 
 const commentEntityStore = useCommentEntityStore();
+
+const mentionParticipants = inject(
+  EDITOR_MENTION_PARTICIPANTS_KEY,
+  computed((): IEditorMentionParticipant[] => [])
+);
+
+const {
+  mentionItems: editMentionItems,
+  mentionConfig,
+  handleMentionChange: handleEditMentionChange
+} = useEditorMentions(() => mentionParticipants.value);
+
+const {
+  mentionItems: replyMentionItems,
+  handleMentionChange: handleReplyMentionChange
+} = useEditorMentions(() => mentionParticipants.value);
 
 const props = defineProps<{
   comment: ModelComment;
@@ -257,6 +286,13 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 </script>
 
 <style scoped>
+.comment-item-edit :deep(.editor-component),
+.comment-reply-editor :deep(.editor-component),
+.comment-item-edit :deep(.editor-content),
+.comment-reply-editor :deep(.editor-content) {
+  border-radius: 10px;
+}
+
 /* Сохраняем все оригинальные стили */
 .comment-item {
   border-radius: 10px;

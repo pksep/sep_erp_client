@@ -1,12 +1,14 @@
 <template>
   <ModalRight
     class="short-information__modal"
+    data-tour-id="ModalDetal-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateDetalForModal"
+    @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о детали </template>
 
@@ -112,6 +114,7 @@
         >
           <YButton
             v-if="state.getOneSelectDetal"
+            data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
             @click="openInNewTabHandle"
@@ -121,6 +124,7 @@
 
           <YButton
             v-if="state.getOneSelectDetal?.techProcesses"
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
             @click="showTechProcess"
@@ -130,6 +134,7 @@
 
           <YButton
             v-else
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
             @click="createTechProcess"
@@ -139,6 +144,7 @@
 
           <YButton
             class="short-information__btns-icon"
+            data-tour-id="ModalDetal-Button-Deistvie4-4"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Buttons-Icon`"
@@ -261,6 +267,7 @@
           </h4>
           <YTextarea
             v-model="state.getOneSelectDetal.description"
+            data-tour-id="ModalDetal-Field-Otsutstvuet-1"
             maxlength="250"
             placeholder="Отсутствует"
             title="Описание"
@@ -276,6 +283,7 @@
         <div class="center_block">
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalDetal-Button-Sebestoimost-5"
             size="small"
             type="outline"
             disabled
@@ -284,6 +292,7 @@
           >
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalDetal-Button-IstoriyaIzmenenii-6"
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -314,6 +323,8 @@
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalDetalTour } from './modal-detal.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/false/0 Создать заказ
@@ -546,6 +557,8 @@ onMounted(async () => {
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
+
+const { startThisTour } = useTour('modal-detal-tour', modalDetalTour);
 </script>
 
 <style scoped>

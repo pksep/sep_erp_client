@@ -2,12 +2,14 @@
   <ModalRight
     v-bind="props"
     class="modal-expenditures-complect"
+    data-tour-id="ModalExpendituresComplect-Main"
     width="758px"
     :data-testid="`${props.dataTestid}`"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @close="unmountClose"
     @unmount-refresh="init"
+    @unmount-support="startThisTour"
   >
     <template #title>Расход со склада, заказ</template>
 
@@ -94,6 +96,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalExpendituresComplectTour } from './modal-expenditures-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /consumptionsclad Расход со склада
@@ -312,6 +316,11 @@ watch(
   {
     immediate: true
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-expenditures-complect-tour',
+  modalExpendituresComplectTour
 );
 </script>
 

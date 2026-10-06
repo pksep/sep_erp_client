@@ -1,5 +1,5 @@
 <template>
-  <div ref="commentsRoot" class="task-comments">
+  <div class="task-comments">
     <YSwitch
       class="task-comments__switch"
       theme="contrast"
@@ -31,6 +31,8 @@
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
           :entity-type="ActionEntityTypes.tasks"
+          :inert="props.readOnly || undefined"
+          :mention-participants="props.mentionParticipants"
         />
 
         <TaskHistory
@@ -41,6 +43,13 @@
           :tags="props.tags"
           :task-id="props.taskId"
           :users="props.users"
+        />
+
+        <TaskTime
+          v-else-if="state.activeView === 'time'"
+          :data-testid="`${props.dataTestid}-Time`"
+          :read-only="props.readOnly"
+          :task-id="props.taskId"
         />
       </KeepAlive>
     </div>
@@ -53,6 +62,7 @@ import { computed, onUnmounted, provide, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
+import TaskTime from '@/views/TaskBoard/TaskTime.vue';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import type {
@@ -67,21 +77,23 @@ defineOptions({ name: 'TaskComments' });
 provide(COMMENT_MEDIA_SLIDER_ENABLED_KEY, true);
 
 const props = withDefaults(defineProps<ITaskCommentsProps>(), {
+  readOnly: false,
   boardId: null,
   dataTestid: 'TaskComments',
   projectId: null,
   tags: () => [],
   taskId: null,
+  mentionParticipants: () => [],
   users: () => []
 });
 
 const COMMENTS_REFRESH_INTERVAL_MS = 3000;
 const COMMENTS_LABEL = 'Комментарии';
 const HISTORY_LABEL = 'История';
-const viewLabels = [COMMENTS_LABEL, HISTORY_LABEL];
+const TIME_LABEL = 'Время';
+const viewLabels = [COMMENTS_LABEL, HISTORY_LABEL, TIME_LABEL];
 const route = useRoute();
 const commentEntityStore = useCommentEntityStore();
-const commentsRoot = ref<HTMLElement | null>(null);
 const isCommentsReady = ref(false);
 let commentsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -89,9 +101,12 @@ const state = reactive({
   activeView: 'comments' as TTaskCommentsView
 });
 
-const activeViewLabel = computed(() =>
-  state.activeView === 'comments' ? COMMENTS_LABEL : HISTORY_LABEL
-);
+const activeViewLabel = computed((): string => {
+  if (state.activeView === 'history') return HISTORY_LABEL;
+  if (state.activeView === 'time') return TIME_LABEL;
+
+  return COMMENTS_LABEL;
+});
 
 /** Останавливает запланированное фоновое обновление комментариев. */
 const stopCommentsRefresh = (): void => {
@@ -108,55 +123,13 @@ const isCurrentTaskComments = computed((): boolean => {
   return Number(route.query.task) === props.taskId;
 });
 
-// Панель и её штатный редактор создаются автоматически после показа окна и при прокрутке к комментариям.
+// Данные начинают загружаться вместе с задачей, поэтому при прокрутке список уже готов к показу.
 watch(
-  [
-    commentsRoot,
-    () => props.taskId,
-    isCurrentTaskComments,
-    () => state.activeView
-  ],
-  ([root, taskId, active, view], previous, onCleanup) => {
-    let cancelled = false;
-    let frame = 0;
-    let observer: IntersectionObserver | null = null;
-    onCleanup(() => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-    });
-    if (taskId !== previous?.[1]) isCommentsReady.value = false;
-    if (
-      !root ||
-      !taskId ||
-      !active ||
-      view !== 'comments' ||
-      isCommentsReady.value
-    )
-      return;
-
-    observer = new IntersectionObserver(
-      entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        observer?.disconnect();
-        // Два кадра позволяют сначала нарисовать задачу; тяжёлый редактор не прерывает её анимацию.
-        frame = requestAnimationFrame(() => {
-          frame = requestAnimationFrame(async () => {
-            const dialog = root.closest('dialog');
-            await Promise.allSettled(
-              (dialog?.getAnimations() ?? []).map(
-                animation => animation.finished
-              )
-            );
-            if (!cancelled && root.isConnected) isCommentsReady.value = true;
-          });
-        });
-      },
-      { root: root.closest('dialog'), rootMargin: '0px', threshold: 0 }
-    );
-    observer.observe(root);
+  [() => props.taskId, isCurrentTaskComments, () => state.activeView],
+  ([taskId, active, view]) => {
+    isCommentsReady.value = Boolean(taskId && active && view === 'comments');
   },
-  { immediate: true, flush: 'post' }
+  { immediate: true, flush: 'sync' }
 );
 
 /** Фоново получает новые комментарии и планирует следующий запрос. */
@@ -210,8 +183,14 @@ const scheduleCommentsRefresh = (): void => {
  * Переключает содержимое между комментариями и историей.
  */
 const handleViewChange = (item: ISwitchEmitItem<string>): void => {
-  // YSwitch возвращает выбранную текстовую подпись.
-  state.activeView = item.value === HISTORY_LABEL ? 'history' : 'comments';
+  // YSwitch возвращает выбранную текстовую подпись каждого раздела.
+  if (item.value === HISTORY_LABEL) {
+    state.activeView = 'history';
+  } else if (item.value === TIME_LABEL) {
+    state.activeView = 'time';
+  } else {
+    state.activeView = 'comments';
+  }
 };
 
 watch(

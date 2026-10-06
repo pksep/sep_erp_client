@@ -250,11 +250,13 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_popover no-print"
+          data-tour-id="ComplectMetalloworkingTable-Column-Stolbec2-2"
           :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_number"
+          data-tour-id="ComplectMetalloworkingTable-Column-Element-3"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('number'),
@@ -267,6 +269,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_create-mark no-print"
+          data-tour-id="ComplectMetalloworkingTable-Column-SozdatOtmetku-4"
           :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
@@ -274,6 +277,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_image"
+          data-tour-id="ComplectMetalloworkingTable-Column-Izobrazhenie-5"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('image'),
@@ -286,6 +290,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_designation"
+          data-tour-id="ComplectMetalloworkingTable-Column-Oboznachenie-6"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('designation'),
@@ -298,6 +303,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_name"
+          data-tour-id="ComplectMetalloworkingTable-Column-Naimenovanie-7"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('name'),
@@ -310,6 +316,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_count"
+          data-tour-id="ComplectMetalloworkingTable-Column-ZakazanoNaSklade-8"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('count'),
@@ -445,6 +452,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_patametrs"
+          data-tour-id="ComplectMetalloworkingTable-Column-ParametryZagotovki-10"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('parametrs'),
@@ -457,6 +465,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_workpiece"
+          data-tour-id="ComplectMetalloworkingTable-Column-Zagotovka-11"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('material'),
@@ -469,6 +478,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_prev-operation"
+          data-tour-id="ComplectMetalloworkingTable-Column-PredyduschayaOperaciya-12"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('prevOperation'),
@@ -481,6 +491,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_status"
+          data-tour-id="ComplectMetalloworkingTable-Column-Status-13"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('status'),
@@ -493,6 +504,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_complited"
+          data-tour-id="ComplectMetalloworkingTable-Column-SdelanoSht-14"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('complited'),
@@ -505,6 +517,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_remaining"
+          data-tour-id="ComplectMetalloworkingTable-Column-OstalosSht-15"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('remaining'),
@@ -517,6 +530,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_standart-time"
+          data-tour-id="ComplectMetalloworkingTable-Column-NormaVremeniChMin-16"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('standartTime'),
@@ -530,6 +544,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_date-exexcution"
+          data-tour-id="ComplectMetalloworkingTable-Column-DataIspolneniya-17"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('dataExecution'),
@@ -542,6 +557,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_executer"
+          data-tour-id="ComplectMetalloworkingTable-Column-Ispolnitel-18"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('executer'),
@@ -554,6 +570,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_worked"
+          data-tour-id="ComplectMetalloworkingTable-Column-OtrabotanoChMin-19"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('worked'),
@@ -566,6 +583,7 @@
 
         <YTableTh
           class="complect-metalloworking-table__th complect-metalloworking-table__th_next-operation"
+          data-tour-id="ComplectMetalloworkingTable-Column-SleduschayaOperaciya-20"
           :class="{
             'complect-metalloworking-table__th_selected':
               selectedColumns.has('nextOperation'),
@@ -582,6 +600,7 @@
       <YSearch
         v-model="state.searchValue"
         class="complect-metalloworking-table__search"
+        data-tour-id="ComplectMetalloworkingTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
@@ -718,7 +737,8 @@
           <YTableTd
             class="complect-metalloworking-table__td"
             :class="{
-              'no-print': !selectedColumns.has('designation')
+              'no-print': !selectedColumns.has('designation'),
+              color_red: !item.shipmentId
             }"
             :data-testid="`${props.dataTestid}-TdDesignation-${item.id}`"
           >

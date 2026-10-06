@@ -1,6 +1,7 @@
 <template>
   <Filter
     v-if="!props.noFilter"
+    data-tour-id="MaterialTableList-Filter-Filtr1-1"
     disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
     :initial-filter-params="state.filterParams"
@@ -111,11 +112,12 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { ParametrsType } from '@/UI/types/pagination-table';
 import type {
   IMaterialTableListProps,
-  IMaterialTableListEmits
+  IMaterialTableListEmits,
+  TMaterialSelectionParams
 } from '@/components/Materials/interfaces/interfaces';
+import type { ModelMaterial } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -152,8 +154,6 @@ const state = reactive({
     : props.defaultInstans,
   showModal: false,
   loader: false,
-  material: null,
-  itemFiles: null,
   filterParams: {
     isSortedByAttention:
       shouldUseSavedFilters && getQueryBoolean(route.query.materialAttention),
@@ -208,8 +208,6 @@ const state = reactive({
   selectTypeEntity: null,
   materialModalId: null,
 
-  controller: new AbortController(),
-
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() =>
@@ -250,10 +248,12 @@ const unmountFilterParams = async filter => {
 /**
  * Меняем инстанс и изменяем выбранный материал
  */
-const instansMaterial = (instans: string) => {
+const instansMaterial = (instans: string): void => {
+  // Смена категории очищает выделение типов перед новой загрузкой.
   state.selectEntities.typeId = null;
   state.selectEntities.subTypeId = null;
-  state.material = null;
+
+  // Индекс категории используется существующими запросами таблиц.
   state.instansLet = state.materialCategory.indexOf(instans);
 
   // Сохраняем выбранный switch, чтобы вернуться на тот же раздел материалов.
@@ -432,13 +432,13 @@ const paginationFunction = {
   }
 };
 
-/**
- * взаимодействуем с выбранным материалом при клике
- */
-
-const change = async (parametrs: ParametrsType): Promise<void> => {
+/** Передаёт id выбранной строки без загрузки материала и его связей. */
+const change = (parametrs: TMaterialSelectionParams): void => {
+  // Служебное событие сбрасывает выбранный материал у родителей.
   emits('unmount-set', null, PaginationTableTypes.item);
+
   if (parametrs.type === PaginationTableTypes.type) {
+    // Повторный клик без подтипа снимает выделение типа.
     if (
       state.selectEntities.typeId === parametrs.id &&
       !state.selectEntities.subTypeId
@@ -447,6 +447,8 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
     } else {
       state.selectEntities.typeId = parametrs.id;
     }
+
+    // Смена типа очищает выделение подтипа и материала.
     state.selectEntities.subTypeId = null;
     state.selectEntities.materialId = null;
     emits(
@@ -455,7 +457,9 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       PaginationTableTypes.type
     );
   }
+
   if (parametrs.type === PaginationTableTypes.subtype) {
+    // Повторный клик без материала снимает выделение подтипа.
     if (
       state.selectEntities.subTypeId === parametrs.id &&
       !state.selectEntities.materialId
@@ -464,6 +468,8 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
     } else {
       state.selectEntities.subTypeId = parametrs.id;
     }
+
+    // Смена подтипа очищает выбранную строку материала.
     state.selectEntities.materialId = null;
     emits(
       'unmount-set',
@@ -473,60 +479,36 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
   }
 
   if (parametrs.type === PaginationTableTypes.item) {
+    // Передаём родителю id той же строки, которая выделена в таблице.
     state.selectEntities.materialId = parametrs.id;
-    if (parametrs.id && state.selectEntities?.materialId) {
-      const materialData = await materialStore.fetchGetOneMaterial(
-        {
-          id: parametrs.id,
-          light: props.light
-        },
-        {
-          signal: state.controller.signal
-        }
-      );
-
-      if (!materialData) {
-        emits('unmount-set', null, PaginationTableTypes.item);
-        return;
-      }
-
-      state.material = materialData;
-
-      if (!props.light) {
-        const includes = await materialStore.getIncludeForMaterial({
-          id: materialData.id,
-          includes: ['documents', 'detals', 'cbeds', 'products', 'companies']
-        });
-
-        if (includes) {
-          state.material.documents = includes.documents;
-          state.material.detals = includes.detals;
-          state.material.cbeds = includes.cbeds;
-          state.material.products = includes.products;
-          state.material.providers = includes.providers;
-        }
-      }
-
-      if (state.material?.documents && state.material.documents.length > 0) {
-        state.itemFiles = state.material.documents;
-      }
-      emits('unmount-set', state.material, PaginationTableTypes.item);
+    if (parametrs.id) {
+      emits('unmount-set', parametrs.id, PaginationTableTypes.item);
     }
   }
 };
 
+/** Находит материал по id среди уже загруженных видимых строк. */
+const getMaterialById = (id: number): ModelMaterial | undefined => {
+  // Родители получают запись из того же списка, который отображает таблица.
+  return state.getAllMaterials.find(material => material.id === id);
+};
+
+defineExpose({ getMaterialById });
+
+/** Открывает подробную карточку материала по id. */
 const dbChange = (id: number): void => {
+  // Карточка продолжает загружать нужные ей данные самостоятельно.
   state.materialModalId = id;
   if (state.materialModalId) {
-    if (state.controller) state.controller.abort();
     state.showModal = true;
   }
 };
 
+/** Закрывает подробную карточку и очищает выделение строки. */
 const closeMaterialInformation = (): void => {
+  // Сохраняем прежнее закрытие и сброс выделенного id.
   state.showModal = false;
   state.selectEntities.materialId = null;
-  state.controller = new AbortController();
 };
 
 onMounted(async () => {

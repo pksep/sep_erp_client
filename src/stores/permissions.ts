@@ -4,7 +4,8 @@ import {
   TPermissionPolicy,
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
-import { defineStore } from 'pinia';
+import { acceptHMRUpdate, defineStore } from 'pinia';
+import { isServerUnavailable } from '@/utils/api/server-availability';
 
 const { getMyPermissions } = useAuthorizationApi();
 
@@ -14,7 +15,8 @@ export const usePermissionsStore = defineStore('permissions', {
     _roleId: null as number | null,
     _permissionsVersion: null as number | null,
     _loaded: false,
-    _available: false
+    _available: false,
+    _loadRequestId: 0
   }),
   getters: {
     isLoaded: state => state._loaded,
@@ -66,9 +68,12 @@ export const usePermissionsStore = defineStore('permissions', {
     /** Загружает разрешения один раз для текущей сессии. */
     async loadPermissions(force = false): Promise<void> {
       if (this._loaded && !force) return;
+      const requestId = ++this._loadRequestId;
 
       try {
         const response: IUserPermissionsResponse = await getMyPermissions();
+        // Ответ предыдущего входа не может вернуть его права после очистки.
+        if (requestId !== this._loadRequestId) return;
         this._permissionKeys = response.permissions.map(
           permission => `${permission.resource_code}:${permission.action}`
         );
@@ -76,17 +81,22 @@ export const usePermissionsStore = defineStore('permissions', {
         this._permissionsVersion = response.permissionsVersion;
         this._available = true;
       } catch (error) {
+        if (requestId !== this._loadRequestId) return;
         // Ошибка очищает права и оставляет зарегистрированные действия закрытыми.
-        console.error('Не удалось загрузить разрешения пользователя', error);
+        if (!isServerUnavailable()) {
+          console.error('Не удалось загрузить разрешения пользователя', error);
+        }
         this._permissionKeys = [];
         this._roleId = null;
         this._permissionsVersion = null;
         this._available = false;
       } finally {
-        this._loaded = true;
+        if (requestId === this._loadRequestId) this._loaded = true;
       }
     },
+    /** Очищает матрицу и отменяет применение незавершённой загрузки. */
     clearPermissions(): void {
+      this._loadRequestId += 1;
       this._permissionKeys = [];
       this._roleId = null;
       this._permissionsVersion = null;
@@ -95,3 +105,7 @@ export const usePermissionsStore = defineStore('permissions', {
     }
   }
 });
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(usePermissionsStore, import.meta.hot));
+}

@@ -2,9 +2,11 @@
   <ModalRight
     v-bind="props"
     class="modal-working-operations"
+    data-tour-id="ModalWorkingsOperations-Main"
     width="1105px"
     :data-testid="props.dataTestid"
     @unmount-close="handleClose"
+    @unmount-support="startThisTour"
   >
     <h3
       class="modal-working-operations__title"
@@ -33,6 +35,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalWorkingsOperationsTour } from './modal-workings-operations.tour';
 /**
  * [TemplateDiscovery]:
  * Сборка => Сборка по операциям
@@ -121,6 +125,11 @@ onMounted(async () => {
 
   state.loader = false;
 });
+
+const { startThisTour } = useTour(
+  'modal-workings-operations-tour',
+  modalWorkingsOperationsTour
+);
 </script>
 
 <style scoped>

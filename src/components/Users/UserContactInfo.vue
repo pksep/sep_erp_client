@@ -1,5 +1,9 @@
 <template>
-  <table class="user-contact-info" :data-testid="`UserContactInfo-${id}`">
+  <table
+    class="user-contact-info"
+    :data-testid="`UserContactInfo-${id}`"
+    :data-tour-id="props.dataTourId"
+  >
     <slot></slot>
 
     <tr
@@ -20,6 +24,9 @@
             class="user-contact-info__button"
             type="ghost"
             :data-testid="`UserContactInfo-${id}-rowAdd-td-button`"
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-AddButton` : undefined
+            "
             :disabled="!canCreate"
             @click="unmountsCreate"
           >
@@ -50,7 +57,7 @@ import { useId } from 'vue';
 defineOptions({
   name: 'UserContactInfo'
 });
-withDefaults(defineProps<IUserContactInfoProps>(), {
+const props = withDefaults(defineProps<IUserContactInfoProps>(), {
   canCreate: false
 });
 const emit = defineEmits<IUserContactInfoEmit>();

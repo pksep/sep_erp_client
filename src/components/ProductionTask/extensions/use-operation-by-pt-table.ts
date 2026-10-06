@@ -171,12 +171,13 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
     return {
       id: item.operationId,
+      assignments: item.assignments,
       operationPosId: item.operationPositionId,
       complited: +item.countCreated,
       startTime: item.startTime?.toString(),
       typeOperationId: +item.name,
       productionOperationId: item.productionOperationId,
-      plannedTime: item.calculateNeedsTime,
+      plannedTime: item.calculateNeedsTime?.toString() || null,
       name: item.fullName,
       requiredTime: item.planReadyTime?.toString(),
       timeToPrepare: worksHors(item),

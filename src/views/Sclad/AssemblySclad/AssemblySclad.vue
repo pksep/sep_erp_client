@@ -854,7 +854,8 @@
                       id="th4"
                       class="assembly__td--long-names"
                       :class="{
-                        'no-print': !state.checkColumns.has('designation')
+                        'no-print': !state.checkColumns.has('designation'),
+                        color_red: !assemble.shipmentId
                       }"
                       :data-testid="`${'AssemblySclad'}-TableBody-TdDesignation`"
                     >

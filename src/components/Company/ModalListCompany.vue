@@ -1,10 +1,12 @@
 <template>
   <ModalRight
     class="modal-companies right-menu-modal"
+    data-tour-id="ModalListCompany-Main"
     width="864px"
     :data-testid="props.dataTestid"
     :open="state.openModal"
     @unmount-close="closeModal"
+    @unmount-support="startThisTour"
   >
     <template #title>Компании</template>
 
@@ -28,6 +30,7 @@
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
+                data-tour-id="ModalListCompany-Column-Naimenovanie-1"
                 width="740"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
@@ -36,6 +39,7 @@
 
               <YTableTh
                 class="table-yui-kit__th modal-companies__th colored"
+                data-tour-id="ModalListCompany-Column-Stolbec2-2"
                 width="50"
                 :data-testid="`${props.dataTestid}-Thead-CompanyId`"
               />
@@ -86,6 +90,7 @@
         :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
       >
         <YButton
+          data-tour-id="ModalListCompany-Button-Otmenit-1"
           type="outline"
           :data-testid="`${props.dataTestid}-Button-Cancel`"
           @click="closeModal"
@@ -93,6 +98,7 @@
           Отменить
         </YButton>
         <YButton
+          data-tour-id="ModalListCompany-Button-Dobavit-2"
           :data-testid="`${props.dataTestid}-Button-Add`"
           @click="unmountCompanies"
         >
@@ -103,6 +109,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalListCompanyTour } from './modal-list-company.tour';
 /**
  * [TemplateDiscovery]:
  * /filebase
@@ -159,6 +167,11 @@ onMounted(async () => {
   state.selectedCompanies = props.defaultCompanies;
   state.openModal = true;
 });
+
+const { startThisTour } = useTour(
+  'modal-list-company-tour',
+  modalListCompanyTour
+);
 </script>
 
 <style scoped>

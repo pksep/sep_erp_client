@@ -2,8 +2,10 @@
   <ModalRight
     class="calendar-mark-modal"
     data-testid="CalendarPage-MarkModal"
+    data-tour-id="CalendarMarkModal-Main"
     :open="open"
     @unmount-close="emit('close')"
+    @unmount-support="startThisTour"
   >
     <form class="calendar-mark-form" novalidate @submit.prevent>
       <div class="calendar-mark-form__header">
@@ -12,6 +14,7 @@
           <button
             aria-label="Копировать ссылку на отметку"
             class="calendar-mark-form__toolbar-button"
+            data-tour-id="CalendarMarkModal-Button-KopirovatSsylkuNaOtmetku-1"
             type="button"
             @click="copyMarkLink"
           >
@@ -36,6 +39,7 @@
             v-permission-disabled="CALENDAR_PERMISSIONS.archive"
             aria-label="Архивировать отметку"
             class="calendar-mark-form__toolbar-button"
+            data-tour-id="CalendarMarkModal-Button-UdalitOtmetku-2"
             type="button"
             @click="archiveMark"
           >
@@ -55,6 +59,7 @@
       <input
         v-model="form.title"
         class="calendar-mark-form__title"
+        data-tour-id="CalendarMarkModal-Field-Naimenovanie-1"
         maxlength="300"
         placeholder="Наименование"
       />
@@ -70,6 +75,7 @@
           <YFilterTag
             class="calendar-mark-form__type"
             data-testid="CalendarMarkModal-Type"
+            data-tour-id="CalendarMarkModal-Filter-Filtr1-1"
             default-value="Не выбран"
             show-clear-button
             :class="{ 'calendar-mark-form__type--empty': !form.markType }"
@@ -103,6 +109,7 @@
             <YBaseFilter
               v-model="form.participantKeys"
               class="calendar-mark-form__employee"
+              data-tour-id="CalendarMarkModal-Filter-Filtr2-2"
               default-option="Не выбран"
               is-posible-to-clear
               is-search
@@ -140,6 +147,7 @@
       <YTextarea
         v-model="form.description"
         class="calendar-mark-form__description"
+        data-tour-id="CalendarMarkModal-Field-Primechanie-2"
         maxlength="5000"
         placeholder="Примечание"
       />
@@ -149,6 +157,7 @@
       <div class="calendar-mark-form__footer">
         <YButton
           class="calendar-mark-form__cancel"
+          data-tour-id="CalendarMarkModal-Button-Otmenit-3"
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.outline"
           @click="emit('close')"
@@ -158,6 +167,7 @@
         <YButton
           v-permission-disabled="CALENDAR_MARK_ADMIN_POLICY"
           class="calendar-mark-form__submit"
+          data-tour-id="CalendarMarkModal-Button-Sohranit-4"
           :disabled="!isFormValid"
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.primary"
@@ -171,6 +181,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { calendarMarkModalTour } from './calendar-mark-modal.tour';
 import { computed, reactive, ref, watch } from 'vue';
 import {
   ButtonTypeEnum,
@@ -377,6 +389,10 @@ async function copyMarkLink(): Promise<void> {
 }
 
 watch(() => [props.open, props.event?.id], resetForm, { immediate: true });
+const { startThisTour } = useTour(
+  'calendar-mark-modal-tour',
+  calendarMarkModalTour
+);
 </script>
 
 <style scoped>

@@ -18,7 +18,19 @@
       <HeadFilter
         data-testid="CreateProductionTask-HeadFilter"
         :count-readiness-to-complectation="state.countReadinessToComplectation"
+        :order-type="props.orderType"
+        :orders-ids="props.ordersIds"
+        :parent-ids="props.parentIds"
+        :production-task-ids="props.productionTaskIds"
+        :q="props.q"
+        :range-end="props.rangeEnd"
+        :range-start="props.rangeStart"
+        :should-readiness-to-complectation="
+          props.shouldReadinessToComplectation
+        "
+        :sort-readiness="props.sortReadiness"
         :type="state.productionOperationType"
+        :type-operation-ids="props.typeOperationIds"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
       />
     </div>
@@ -30,6 +42,7 @@
       <YSwitch
         v-if="!isDecomposition"
         class="create-production-task__switch"
+        :default-value="selectedSwitchLabel"
         :disabled="isDisabledTableControls"
         :items="types"
         @change="handleSwitch"
@@ -45,6 +58,7 @@
           :is-loading="state.isLoading"
           :is-paginating="state.isPaginating"
           :items="tableItems"
+          :search-value="state.searchStr"
           :type-working="state.productionOperationType"
           @scroll="event => !isDecomposition && callPagination(event)"
           @unmount-change-position="items => unmountPosition(items)"
@@ -98,6 +112,7 @@ const {
   unmountRefreshFilter,
   handleSearch,
   handleSwitch,
+  selectedSwitchLabel,
   types
 } = useCreateProductionTaskFunctions({
   state: state.value,

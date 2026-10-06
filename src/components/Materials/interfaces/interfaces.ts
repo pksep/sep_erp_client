@@ -7,6 +7,7 @@ import {
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import type { ParametrsType } from '@/UI/types/pagination-table';
 
 export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
@@ -147,9 +148,13 @@ export interface ITableNodeProps extends IDataTestidProp {
 }
 
 export interface IMaterialTableListEmits {
-  (
-    e: 'unmount-set',
-    model: ModelMaterial | null | number,
-    type: PaginationTableTypes
-  ): void;
+  (e: 'unmount-set', id: number | null, type: PaginationTableTypes): void;
+}
+
+export type TMaterialSelectionParams = Omit<ParametrsType, 'id'> & {
+  id: number | null;
+};
+
+export interface IMaterialTableListRef {
+  getMaterialById(id: number): ModelMaterial | undefined;
 }

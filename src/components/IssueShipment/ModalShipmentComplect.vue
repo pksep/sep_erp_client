@@ -1,12 +1,14 @@
 <template>
   <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
+    data-tour-id="ModalShipmentComplect-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
     @unmount-refresh="init"
+    @unmount-support="startThisTour"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
       <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
@@ -17,6 +19,7 @@
         <YButton
           v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
           class="specification__btns-full"
+          data-tour-id="ModalShipmentComplect-Button-PolnayaSpecifikaciya-1"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-Complectation-FullSpecification`"
@@ -42,6 +45,7 @@
       <div class="shipment-short-information__buttons">
         <YButton
           class="print-btn"
+          data-tour-id="ModalShipmentComplect-Button-Pechat-2"
           size="small"
           :data-testid="`${props.dataTestid}-PrintComplit`"
           @click="printComplit"
@@ -77,6 +81,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalShipmentComplectTour } from './modal-shipment-complect.tour';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка далее модальное окно ShipmentsModal
@@ -193,6 +199,10 @@ const closeModal = () => {
 
   emits('close');
 };
+const { startThisTour } = useTour(
+  'modal-shipment-complect-tour',
+  modalShipmentComplectTour
+);
 </script>
 
 <style scoped>

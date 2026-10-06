@@ -113,6 +113,10 @@
         <!-- Обозначение -->
         <YTableTd
           class="deficit-object-table__td"
+          :class="{
+            color_red:
+              item.actualShipmentId !== undefined && !item.actualShipmentId
+          }"
           :data-testid="`${dataTestid}-Row-Designation`"
         >
           {{ item.designation }}

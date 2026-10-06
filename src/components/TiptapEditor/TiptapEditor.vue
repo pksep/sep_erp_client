@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="editorRootRef"
     class="tiptap-editor"
     :class="{
       'tiptap-editor--readonly': !editable,
@@ -18,6 +19,31 @@
       :data-testid="`${dataTestid}-Content`"
       :editor="editor"
     />
+
+    <Teleport :to="mentionMenuTarget">
+      <div
+        v-if="isMentionMenuVisible"
+        ref="mentionMenuRef"
+        class="tiptap-editor__mentions-host"
+        @mousedown.prevent
+      >
+        <ContentEditorMentionList
+          is-fixed
+          :data-testid="`${dataTestid}-Mentions`"
+          :get-avatar-default-image="mentionConfig.getAvatarDefaultImage"
+          :get-avatar-initials="mentionConfig.getAvatarInitials"
+          :get-avatar-url="mentionConfig.getAvatarUrl"
+          :get-is-online="mentionConfig.getIsOnline"
+          :get-key="mentionConfig.getKey"
+          :get-label="mentionConfig.getLabel"
+          :get-subtitle="mentionConfig.getSubtitle"
+          :items="mentionItems"
+          :position-style="mentionMenu.positionStyle"
+          :selected-index="mentionMenu.selectedIndex"
+          @select="selectMention"
+        />
+      </div>
+    </Teleport>
 
     <!-- Drag overlay -->
     <div v-if="isDragOver" class="tiptap-editor__drop-overlay">
@@ -53,13 +79,16 @@
     </div>
 
     <!-- Slash-меню -->
-    <ContentEditorSlashMenu
-      v-if="slashMenu.visible"
-      v-model:active-index="slashMenu.activeIndex"
-      :items="filteredSlashItems"
-      :position-style="slashMenu.style"
-      @select="executeSlashItemByIndex"
-    />
+    <Teleport :to="mentionMenuTarget">
+      <ContentEditorSlashMenu
+        v-if="slashMenu.visible"
+        v-model:active-index="slashMenu.activeIndex"
+        class="tiptap-editor__slash-menu"
+        :items="filteredSlashItems"
+        :position-style="slashMenu.style"
+        @select="executeSlashItemByIndex"
+      />
+    </Teleport>
 
     <div
       v-if="tableToolbar.visible"
@@ -79,6 +108,7 @@
         />
         <button
           class="tiptap-editor__table-toolbar-button"
+          data-tour-id="TiptapEditor-Button-Deistvie1-1"
           type="button"
           :aria-label="action.label"
           :title="action.label"
@@ -92,6 +122,7 @@
     <input
       ref="fileInputRef"
       class="tiptap-editor__file-input"
+      data-tour-id="TiptapEditor-Field-Pole1-1"
       type="file"
       multiple
       @change="onFileSelected"
@@ -128,9 +159,18 @@ import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import {
   ContentEditorFormattingToolbar,
-  ContentEditorSlashMenu
+  ContentEditorSlashMenu,
+  IconNameEnum
 } from '@pksep/yui';
-import type { IContentEditorSlashMenuItem } from '@pksep/yui';
+import type { IEditorSlashCommand } from './interface/editor-slash-commands';
+import {
+  EDITOR_MENTION_SLASH_COMMAND,
+  filterEditorSlashCommands
+} from './utils/editor-slash-commands';
+import { ContentEditorMentionList } from '@pksep/yui/editor-mentions';
+import { MentionNode } from './MentionNode';
+import { useTiptapMentions } from './composables/useTiptapMentions';
+import './styles/editor-mentions.css';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
@@ -150,7 +190,9 @@ const props = withDefaults(defineProps<ITiptapEditorProps>(), {
   uploadFn: undefined,
   lazyImages: false,
   collaboration: null,
-  mediaSlider: false
+  mediaSlider: false,
+  mentionsEnabled: false,
+  mentionParticipants: () => []
 });
 
 const emit = defineEmits<{
@@ -159,6 +201,7 @@ const emit = defineEmits<{
 }>();
 
 // === Refs ===
+const editorRootRef = ref<HTMLDivElement | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const tableToolbarRef = ref<HTMLDivElement | null>(null);
 const isDragOver = ref(false);
@@ -166,6 +209,50 @@ const isMediaSliderOpen = ref(false);
 const activeMediaIndex = ref(0);
 const mediaSliderItems = ref<ITiptapMediaSliderItem[]>([]);
 let activeUploadBatches = 0;
+
+const mentionMenuRef = ref<HTMLDivElement | null>(null);
+
+// Оба меню используют один курсор: slash-команда имеет приоритет до её выбора.
+const slashMenu = reactive({
+  visible: false,
+  style: { top: '0px', left: '0px' } as Record<string, string>,
+  query: '',
+  activeIndex: 0,
+  slashPos: null as number | null
+});
+
+const {
+  mentionItems,
+  mentionConfig,
+  mentionMenu,
+  isMentionMenuVisible,
+  syncMentionMenu,
+  closeMentionMenu,
+  positionMentionMenu,
+  selectMention,
+  insertMentionTrigger,
+  handleMentionKeydown
+} = useTiptapMentions(
+  () => editor.value,
+  () => props.mentionParticipants,
+  () => props.editable && props.mentionsEnabled && !slashMenu.visible
+);
+
+/** При выборе стрелками удерживает активного участника в видимой части списка, как чат. */
+const scrollActiveMentionIntoView = async (): Promise<void> => {
+  await nextTick();
+
+  if (!isMentionMenuVisible.value) return;
+
+  mentionMenuRef.value
+    ?.querySelector('[data-mention-active="true"]')
+    ?.scrollIntoView({ block: 'nearest' });
+};
+
+watch(
+  [isMentionMenuVisible, mentionItems, () => mentionMenu.selectedIndex],
+  scrollActiveMentionIntoView
+);
 
 /** Возвращает понятное имя изображения для заголовка слайдера. */
 const getEditorImageName = (image: HTMLImageElement): string => {
@@ -330,22 +417,11 @@ let tableToolbarAnimationFrameId: number | null = null;
 // ==========================================================================
 // Slash-меню — определяется ДО useEditor (используется в onUpdate/handleKeyDown)
 // ==========================================================================
-interface SlashItem extends IContentEditorSlashMenuItem {
-  action: () => void;
-}
-
-const slashMenu = reactive({
-  visible: false,
-  style: { top: '0px', left: '0px' } as Record<string, string>,
-  query: '',
-  activeIndex: 0,
-  slashPos: null as number | null
-});
-
 const SLASH_MENU_MAX_WIDTH_PX = 280;
 const SLASH_MENU_VIEWPORT_GAP_PX = 8;
-const SLASH_MENU_ITEM_HEIGHT_PX = 36;
-const SLASH_MENU_VERTICAL_PADDING_PX = 16;
+const SLASH_MENU_ITEM_HEIGHT_PX = 26;
+const SLASH_MENU_VERTICAL_PADDING_PX = 10;
+const SLASH_MENU_ITEM_GAP_PX = 2;
 
 /** Закрывает меню команд и очищает контекст введённого slash-запроса. */
 const closeSlashMenu = (): void => {
@@ -493,17 +569,21 @@ const handleFiles = async (files: File[]) => {
 };
 
 // Slash-элементы (используют editor и triggerFileInput — оба lazy)
-const slashItems: SlashItem[] = [
+const slashItems: IEditorSlashCommand[] = [
+  {
+    ...EDITOR_MENTION_SLASH_COMMAND,
+    action: insertMentionTrigger
+  },
   {
     id: 'file',
     label: 'Прикрепить файл',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21.44 11.05L12.25 20.24C11.12 21.37 9.58 22 7.97 22C6.36 22 4.82 21.37 3.69 20.24C2.56 19.11 1.93 17.57 1.93 15.96C1.93 14.35 2.56 12.81 3.69 11.68L12.88 2.49C13.64 1.73 14.67 1.3 15.74 1.3C16.81 1.3 17.84 1.73 18.6 2.49C19.36 3.25 19.79 4.28 19.79 5.35C19.79 6.42 19.36 7.45 18.6 8.21L9.41 17.4C9.03 17.78 8.52 17.99 7.98 17.99C7.44 17.99 6.93 17.78 6.55 17.4C6.17 17.02 5.96 16.51 5.96 15.97C5.96 15.43 6.17 14.92 6.55 14.54L15.74 5.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    iconName: IconNameEnum.paperClip,
     action: () => triggerFileInput()
   },
   {
     id: 'image',
     label: 'Изображение',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M21 15L16 10L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    iconName: IconNameEnum.image,
     action: () => {
       if (fileInputRef.value) {
         fileInputRef.value.accept = 'image/*';
@@ -517,7 +597,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'heading',
     label: 'Заголовок',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12H20M4 6V18M20 6V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    iconName: IconNameEnum.text,
     action: () => {
       (editor.value?.chain().focus() as any).toggleHeading({ level: 2 }).run();
     }
@@ -525,7 +605,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'bullet',
     label: 'Список',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><line x1="9" y1="6" x2="20" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="18" x2="20" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="5" cy="6" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="18" r="1" fill="currentColor"/></svg>',
+    iconName: IconNameEnum.menuOpen,
     action: () => {
       (editor.value?.chain().focus() as any).toggleBulletList().run();
     }
@@ -533,7 +613,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'ordered',
     label: 'Нумерованный список',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><line x1="10" y1="6" x2="20" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="18" x2="20" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><text x="4" y="8" font-size="8" fill="currentColor" font-weight="600">1</text><text x="4" y="14" font-size="8" fill="currentColor" font-weight="600">2</text><text x="4" y="20" font-size="8" fill="currentColor" font-weight="600">3</text></svg>',
+    iconName: IconNameEnum.blockquote,
     action: () => {
       (editor.value?.chain().focus() as any).toggleOrderedList().run();
     }
@@ -541,7 +621,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'code-block',
     label: 'Блок кода',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 8L4 12L8 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 8L20 12L16 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 5L10 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    iconName: IconNameEnum.code,
     action: () => {
       (editor.value?.chain().focus() as any).toggleCodeBlock().run();
     }
@@ -549,7 +629,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'horizontal-rule',
     label: 'Разделительная линия',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    iconName: IconNameEnum.minus,
     action: () => {
       editor.value?.chain().focus().setHorizontalRule().run();
     }
@@ -557,7 +637,7 @@ const slashItems: SlashItem[] = [
   {
     id: 'table',
     label: 'Таблица',
-    icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 10H21M9 4V20M15 4V20" stroke="currentColor" stroke-width="1.5"/></svg>',
+    iconName: IconNameEnum.table,
     action: () => {
       editor.value
         ?.chain()
@@ -568,25 +648,30 @@ const slashItems: SlashItem[] = [
   }
 ];
 
-const filteredSlashItems = computed(() => {
-  if (!slashMenu.query) return slashItems;
-  const q = slashMenu.query.toLowerCase();
-  return slashItems.filter(item => item.label.toLowerCase().includes(q));
-});
+const filteredSlashItems = computed((): IEditorSlashCommand[] =>
+  filterEditorSlashCommands(slashItems, slashMenu.query, props.mentionsEnabled)
+);
 
-/** Открывает меню рядом с курсором и удерживает его внутри viewport. */
-const openSlashMenu = (slashPos: number): void => {
-  // Координаты Tiptap приходят относительно окна, а меню позиционируется в редакторе.
+/** Удерживает общее меню sep-yui рядом с курсором, поверх футера и внутри окна. */
+const positionSlashMenu = (): void => {
+  // Фиксированное меню в активном dialog использует те же координаты окна, что Tiptap.
   if (!editor.value) return;
   const view = editor.value.view;
   const { from } = view.state.selection;
   const coords = view.coordsAtPos(from);
   const editorEl = view.dom.closest('.tiptap-editor');
   if (editorEl) {
-    const rect = editorEl.getBoundingClientRect();
-    const menuHeight =
-      slashItems.length * SLASH_MENU_ITEM_HEIGHT_PX +
-      SLASH_MENU_VERTICAL_PADDING_PX;
+    const itemCount = filterEditorSlashCommands(
+      slashItems,
+      '',
+      props.mentionsEnabled
+    ).length;
+    const menuHeight = Math.min(
+      itemCount * SLASH_MENU_ITEM_HEIGHT_PX +
+        Math.max(0, itemCount - 1) * SLASH_MENU_ITEM_GAP_PX +
+        SLASH_MENU_VERTICAL_PADDING_PX,
+      window.innerHeight - SLASH_MENU_VIEWPORT_GAP_PX * 2
+    );
     const viewportLeft = Math.min(
       Math.max(coords.left, SLASH_MENU_VIEWPORT_GAP_PX),
       Math.max(
@@ -600,13 +685,21 @@ const openSlashMenu = (slashPos: number): void => {
       coords.top - menuHeight >= SLASH_MENU_VIEWPORT_GAP_PX;
 
     slashMenu.style = {
-      top: `${
-        (shouldOpenAbove ? coords.top - menuHeight : coords.bottom + 4) -
-        rect.top
-      }px`,
-      left: `${viewportLeft - rect.left}px`
+      top: `${Math.max(
+        SLASH_MENU_VIEWPORT_GAP_PX,
+        Math.min(
+          shouldOpenAbove ? coords.top - menuHeight : coords.bottom + 4,
+          window.innerHeight - menuHeight - SLASH_MENU_VIEWPORT_GAP_PX
+        )
+      )}px`,
+      left: `${viewportLeft}px`
     };
   }
+};
+
+/** Открывает меню с первой командой, не меняя действие или диапазон slash-запроса. */
+const openSlashMenu = (slashPos: number): void => {
+  positionSlashMenu();
   slashMenu.visible = true;
   slashMenu.activeIndex = 0;
   slashMenu.slashPos = slashPos;
@@ -621,7 +714,7 @@ const deleteSlashQuery = () => {
     .run();
 };
 
-const executeSlashItem = (item: SlashItem) => {
+const executeSlashItem = (item: IEditorSlashCommand): void => {
   deleteSlashQuery();
   closeSlashMenu();
   item.action();
@@ -813,7 +906,12 @@ const runTableToolbarAction = (command: TableToolbarCommand) => {
 /**
  * Перепозиционирует открытую панель при прокрутке или изменении viewport.
  */
-const handleTableToolbarViewportChange = () => {
+const handleTableToolbarViewportChange = (): void => {
+  positionMentionMenu();
+
+  // После переноса в слой dialog меню должно следовать за курсором при прокрутке.
+  if (slashMenu.visible) positionSlashMenu();
+
   if (tableToolbar.visible) {
     updateTableToolbar();
   }
@@ -883,6 +981,8 @@ const editor = useEditor({
     }),
     TableKit,
     FileAttachment,
+    // Без явного включения упоминаний другие потребители сохраняют прежнюю схему.
+    ...(props.mentionsEnabled ? [MentionNode] : []),
     ...(props.collaboration
       ? [
           Collaboration.configure({
@@ -900,11 +1000,13 @@ const editor = useEditor({
       emit('update:modelValue', editor.value.getHTML());
     }
     checkSlashTrigger();
+    syncMentionMenu();
     updateTableToolbar();
   },
   onSelectionUpdate: () => {
     // Перемещение курсора немедленно закрывает меню от старого slash-запроса.
     if (slashMenu.visible) checkSlashTrigger();
+    syncMentionMenu();
     updateTableToolbar();
   },
   onFocus: () => {
@@ -915,6 +1017,7 @@ const editor = useEditor({
       closeSlashMenu();
 
       if (!editor.value?.isFocused) {
+        closeMentionMenu();
         tableToolbar.visible = false;
       }
     }, 200);
@@ -936,10 +1039,19 @@ const editor = useEditor({
     },
     handleKeyDown: (_view, event) => {
       // Slash-меню получает приоритет, затем Tab обрабатывается по контексту блока.
-      return handleSlashKeydown(event) || handleTextTab(event);
+      return (
+        handleMentionKeydown(event) ||
+        handleSlashKeydown(event) ||
+        handleTextTab(event)
+      );
     }
   }
 });
+
+/** Оставляет список в активной модалке: элементы вне native dialog недоступны для клика. */
+const mentionMenuTarget = computed<HTMLElement | string>(
+  () => editorRootRef.value?.closest('dialog') ?? 'body'
+);
 
 // ==========================================================================
 // Event handlers
@@ -1031,6 +1143,63 @@ onBeforeUnmount(() => {
 .tiptap-editor--readonly {
   pointer-events: none;
   opacity: 0.7;
+}
+
+/* Компактные строки с системными иконками и токенами меню sep-yui. */
+.tiptap-editor__slash-menu {
+  position: fixed;
+  z-index: 10010;
+  display: grid;
+  gap: 2px;
+  padding: 5px;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  border: 0.5px solid var(--border-table);
+  border-radius: 5px;
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  box-shadow: 0 4px 9.8px rgb(0 0 0 / 5%);
+}
+
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__item) {
+  min-height: 26px;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__item:hover),
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__item--active) {
+  background: var(--action-secondary-hover-bg);
+  color: var(--text-primary);
+}
+
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__item:active) {
+  background: var(--action-secondary-pressed-bg);
+}
+
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__icon),
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__icon svg) {
+  width: 16px;
+  height: 16px;
+}
+
+/* У каталога разные viewBox: одинаковая тонкая линия сохраняется при размере 16px. */
+.tiptap-editor__slash-menu
+  :deep(.content-editor-slash-menu__icon svg [stroke]) {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.tiptap-editor__slash-menu :deep(.content-editor-slash-menu__empty) {
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
 }
 
 /* === Контент === */

@@ -1,5 +1,10 @@
 <template>
-  <div class="users-block" data-testid="UsersBlock" :class="blockClass">
+  <div
+    class="users-block"
+    data-testid="UsersBlock"
+    :class="blockClass"
+    :data-tour-id="props.dataTourId"
+  >
     <div
       v-if="props.isLoading"
       class="users-block__fetch-state"
@@ -31,7 +36,11 @@
         </div>
       </div>
 
-      <YButton size="small" @click="handleRefreshUsersBlock">
+      <YButton
+        data-tour-id="UsersBlock-Button-ObnovitDannye-1"
+        size="small"
+        @click="handleRefreshUsersBlock"
+      >
         <template #left-icon>
           <div class="users-block__fetch-error-button-icon">
             <YIcon name="rearrange" :height="16" :width="16" />
@@ -46,6 +55,9 @@
       <div class="users-block__block" data-testid="UsersBlock-Block-1">
         <AvatarBlock
           :alt="user.initial"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Avatar` : undefined
+          "
           :edit-permission="avatarEditPermission"
           :is-edit="isCreated || isEdit"
           :url="state.imageSrc"
@@ -64,6 +76,9 @@
               v-if="isShow || !hasAccess"
               class="users-block__name"
               data-testid="UsersBlock-Block-1-Header-Head-Name"
+              :data-tour-id="
+                props.dataTourId ? `${props.dataTourId}-Name` : undefined
+              "
             >
               {{ user.initial }}
             </div>
@@ -76,6 +91,11 @@
               placeholder="Введите ФИО"
               required
               :class="errorClass.initial"
+              :data-tour-id="
+                props.dataTourId
+                  ? `${props.dataTourId}-Name`
+                  : 'UsersBlock-Field-VvediteFio-1'
+              "
               :inputMessage="state.inputMessage"
               @update:model-value="unmountsInputName"
             />
@@ -84,6 +104,9 @@
               v-if="!isCreated"
               class="users-block__online"
               data-testid="UsersBlock-Block-1-Header-Head-online"
+              :data-tour-id="
+                props.dataTourId ? `${props.dataTourId}-Online` : undefined
+              "
             >
               Был в сети:
               {{ onlineDate }}
@@ -100,6 +123,11 @@
               data-testid="UsersBlock-Block-1-Header-Attr-Button"
               size="small"
               type="outline"
+              :data-tour-id="
+                props.dataTourId
+                  ? `${props.dataTourId}-HistoryButton`
+                  : 'UsersBlock-Button-IstoriyaIzmenenii-2'
+              "
               @click="unmountsShowHistoryModal"
             >
               История изменений
@@ -108,6 +136,9 @@
             <label
               class="users-block__label"
               data-testid="UsersBlock-Block-1-Header-Attr-Label"
+              :data-tour-id="
+                props.dataTourId ? `${props.dataTourId}-RemoteWork` : undefined
+              "
             >
               <span
                 class="users-block__label-text"
@@ -136,6 +167,9 @@
           :birthday
           :current-role="currentRole"
           :current-subdivision="currentSubdivision"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-StableInfo` : undefined
+          "
           :date-work-up
           :error-class
           :has-access
@@ -155,6 +189,9 @@
 
         <RequisitsContactInfo
           class="users-block__block-info"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Requisites` : undefined
+          "
           :has-access
           :is-created
           :is-edit
@@ -170,7 +207,13 @@
         class="users-block__block users-block__block_textarea"
         data-testid="UsersBlock-Block-3"
       >
-        <div class="users-block__info" data-testid="UsersBlock-Block-3-Info">
+        <div
+          class="users-block__info"
+          data-testid="UsersBlock-Block-3-Info"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Note` : undefined
+          "
+        >
           <div
             class="users-block__info-title"
             data-testid="UsersBlock-Block-3-Info-Title"
@@ -182,6 +225,7 @@
             v-model="user.primetch"
             class="users-block__textarea"
             data-testid="UsersBlock-Block-3-Info-Textarea"
+            data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
             placeholder="Введите примечание"
             type="minor"
             :class="errorClass.primetch"
@@ -189,7 +233,13 @@
           />
         </div>
 
-        <div class="users-block__info" data-testid="UsersBlock-Block-3-Info-2">
+        <div
+          class="users-block__info"
+          data-testid="UsersBlock-Block-3-Info-2"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-Characteristic` : undefined
+          "
+        >
           <div
             class="users-block__info-title"
             data-testid="UsersBlock-Block-3-Info-2-title"
@@ -201,6 +251,7 @@
             v-model="user.haracteristic"
             class="users-block__textarea"
             data-testid="UsersBlock-Block-3-Info-2-textarea"
+            data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
             placeholder="Введите характеристики"
             type="minor"
             :class="errorClass.haracteristic"
@@ -213,6 +264,9 @@
         v-if="state.files?.length || isEdit || isCreated"
         class="users-block__block"
         data-testid="UsersBlock-Block-4"
+        :data-tour-id="
+          props.dataTourId ? `${props.dataTourId}-MediaFiles` : undefined
+        "
       >
         <div
           class="users-block__info-title"
@@ -246,12 +300,18 @@
           class="users-block__calendar users-block__calendar_results"
           data-testid="UsersBlock-Block-5-Calendar"
           is-range
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-WorkCalendar` : undefined
+          "
           :range="rangeDateJobs"
           @change="handleChangeRange"
         />
 
         <UsersWorkTable
           data-testid="UsersBlock-Block-5-WorkTable"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-WorkTable` : undefined
+          "
           :is-fetch-error="markTable.state.isFetchError"
           :is-loading="markTable.state.isLoading"
           :is-paginating="markTable.state.isPaginating"
@@ -269,6 +329,11 @@
         <YButton
           data-testid="UsersBlock-Bottom-Cancel"
           type="outline"
+          :data-tour-id="
+            props.dataTourId
+              ? `${props.dataTourId}-CancelButton`
+              : 'UsersBlock-Button-Otmenit-3'
+          "
           @click="rejectSave"
         >
           Отменить
@@ -277,6 +342,11 @@
         <YButton
           v-permission-disabled="props.savePermission"
           data-testid="UsersBlock-Bottom-Save"
+          :data-tour-id="
+            props.dataTourId
+              ? `${props.dataTourId}-SaveButton`
+              : 'UsersBlock-Button-Sohranit-4'
+          "
           @click="saveData"
         >
           Сохранить

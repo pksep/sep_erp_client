@@ -2,7 +2,8 @@
   <BasePage
     class="complect-idz"
     data-testid="CompletIzd"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="ComplectIzd-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация изделий на план </template>
 
@@ -11,6 +12,7 @@
         <OrderFilter
           class="complect-idz__order"
           data-testid="CompletIzd-Content-OrderFilter"
+          data-tour-id="ComplectIzd-Filter-Filtr1-1"
           :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.product]"
           :type-entity="stateTable.typeEntity"
@@ -73,6 +75,7 @@
 </template>
 
 <script setup lang="ts">
+import { complectIzdTour } from './complect-izd.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -159,6 +162,7 @@ onMounted(async () => {
   stateTable.loader = true;
   await fetchComplects();
 });
+const { startThisTour } = useTour('complect-izd-tour', complectIzdTour);
 </script>
 
 <style scoped>

@@ -3,6 +3,7 @@
     class="user-row-info"
     :class="state.classRow"
     :data-testid="`UserInfoRow-${state.id}`"
+    :data-tour-id="props.dataTourId"
   >
     <td
       ref="title"
