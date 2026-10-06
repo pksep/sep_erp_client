@@ -6,7 +6,7 @@
   "scripts": {
     "start:dev": "vite --mode development --open",
     "start:parallel-preview": "cross-env VITE_PATH_TO_SERVER=http://localhost:5055 VITE_PARALLEL_ASSIGNMENTS_PREVIEW=true vite --mode development --port 8090 --open",
-    "build": "vite build",
+    "build": "bun run --cwd packages/erp-widgets build && vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "permissions:routes": "node scripts/report-route-permissions.mjs",
     "docs:generate": "node scripts/generate-docs.cjs",
@@ -18,9 +18,12 @@
     "@babel/eslint-parser": "^7.29.7",
     "@fontsource-variable/inter": "^5.3.0",
     "@hocuspocus/provider": "^3.4.4",
+    "@pksep/crm-client": "file:vendor/crm-client.tgz",
+    "@pksep/crm-contracts": "file:vendor/crm-contracts.tgz",
+    "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
-    "@pksep/zod-shared": "0.0.585",
     "@pksep/yui": "0.1.330",
+    "@pksep/zod-shared": "file:vendor/zod-shared-crm.tgz",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",
@@ -99,5 +102,8 @@
   },
   "patchedDependencies": {
     "@pksep/yui@0.1.330": "patches/@pksep%2Fyui@0.1.330.patch"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

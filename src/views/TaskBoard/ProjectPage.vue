@@ -265,7 +265,7 @@
           </div>
 
           <!-- Колонка -->
-          <div
+          <KanbanColumn
             v-for="col in boardColumns"
             v-show="!state.isBoardLoading"
             :key="col.id"
@@ -287,7 +287,7 @@
             @dragstart="onDragStart(col.id, $event)"
             @drop.prevent="onDrop(col.id)"
           >
-            <div
+            <KanbanColumnHeader
               class="board-column__header"
               :draggable="taskView === 'list' && canUpdateProjects"
               :style="
@@ -396,7 +396,7 @@
                   <YIcon name="plus" :height="16" :width="16" />
                 </button>
               </div>
-            </div>
+            </KanbanColumnHeader>
 
             <!-- Popover настройки колонки -->
             <div
@@ -454,7 +454,7 @@
             </div>
 
             <!-- Карточки задач -->
-            <div
+            <KanbanColumnBody
               v-show="taskView !== 'list' || !collapsedColumnIds.has(col.id)"
               :id="`task-column-${col.id}`"
               :ref="element => setColumnBodyRef(col.id, element)"
@@ -539,8 +539,8 @@
                 @click="retryColumnLoading(col.id)"
                 >Повторить загрузку задач</YButton
               >
-            </div>
-          </div>
+            </KanbanColumnBody>
+          </KanbanColumn>
 
           <!-- Плашка добавления колонки -->
           <div
@@ -715,6 +715,13 @@
 </template>
 
 <script setup lang="ts">
+import {
+  KanbanColumn,
+  KanbanColumnHeader,
+  KanbanColumnBody,
+  resolveKanbanElement
+} from '@pksep/erp-widgets';
+import '@pksep/erp-widgets/styles';
 import { useTour } from '@/extensions/use-tour';
 import { projectPageTour } from './project-page.tour';
 import {
@@ -1290,7 +1297,8 @@ const boardSkeletonCount = computed(() => {
 });
 
 /** Запоминает DOM-контейнер колонки и подключает наблюдение за его размером. */
-const setColumnBodyRef = (columnId: number, element: unknown): void => {
+const setColumnBodyRef = (columnId: number, reference: unknown): void => {
+  const element = resolveKanbanElement(reference);
   const previousElement = columnBodyElements.get(columnId);
 
   // Vue передаёт null при удалении колонки или переключении доски.
@@ -3965,16 +3973,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 /* === Колонки === */
-.board-column {
-  width: 300px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  min-height: 0;
-  transition: opacity 0.15s;
-}
 
 .board-column--add {
   height: auto;
@@ -3989,18 +3987,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   outline-offset: 2px;
 }
 
-.board-column__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-shrink: 0;
-  height: 50px;
-  background: var(--surface-overlay);
-  border-radius: 5px;
-  padding: 0 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
 
 .board-column__header-info {
   display: flex;
@@ -4023,78 +4009,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   display: block;
   flex: 1;
   min-width: 0;
-}
-
-.board-column__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  flex: 1;
-  min-height: 0;
-  padding-bottom: 2px;
-  border-radius: 5px;
-  border: 2px dashed transparent;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.board-column__body::-webkit-scrollbar {
-  width: 3px;
-}
-
-.board-column__body::-webkit-scrollbar-button,
-.board-column__body::-webkit-scrollbar-button:single-button,
-.board-column__body::-webkit-scrollbar-button:vertical:decrement,
-.board-column__body::-webkit-scrollbar-button:vertical:increment {
-  display: none !important;
-  width: 0;
-  height: 0;
-  border: 0;
-  background: transparent;
-  -webkit-appearance: none;
-}
-
-.board-column__body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.board-column__body::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(117, 125, 138, 0.2);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 28%,
-    transparent
-  );
-}
-
-.board-column__body::-webkit-scrollbar-thumb:hover {
-  background: rgba(117, 125, 138, 0.25);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 35%,
-    transparent
-  );
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .board-column__body {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
-  }
-}
-
-.board-column__body:empty {
-  min-height: 102px;
-}
-
-.board-column__body--drag-over {
-  background: rgba(156, 190, 255, 0.12);
-  border-color: var(--border-hover);
 }
 
 .board-column__task-skeleton {

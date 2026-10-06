@@ -164,6 +164,7 @@ export default {
     products: 'NPO Products',
     results: 'Work results',
     projects: 'Projects',
+    crm: 'CRM',
     calendar: 'Calendar',
     knowledgeBase: 'Knowledge base',
     tasks: 'Tasks',

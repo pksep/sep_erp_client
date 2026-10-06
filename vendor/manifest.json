@@ -1,0 +1,28 @@
+{
+  "artifacts": [
+    {
+      "name": "crm-contracts",
+      "file": "crm-contracts.tgz",
+      "sha256": "2a0493274ebe2aac0bf7aaefa80adb35f57c8708f35c987119daaed3c4fd3190",
+      "sourceRepository": "pksep/crm-server",
+      "sourceRevision": "e8330a8804a685af0c146559ee7b135a0f2bfd7c",
+      "sourceDirty": true
+    },
+    {
+      "name": "zod-shared-crm",
+      "file": "zod-shared-crm.tgz",
+      "sha256": "3115a40570085e3450e8e296124ba9b599fe7e7b43f755ffc9cc159c030d7d18",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "eee75054a148d4adfd578cc2e0a724233ac09ed1",
+      "sourceDirty": true
+    },
+    {
+      "name": "crm-client",
+      "file": "crm-client.tgz",
+      "sha256": "612b431196c2936fabc4f52112d406bce924f0a74633da8609177193c3de1165",
+      "sourceRepository": "pksep/crm-client",
+      "sourceRevision": "2c2132376ae8a76491fb7421e98a3a95a0149b31",
+      "sourceDirty": true
+    }
+  ]
+}

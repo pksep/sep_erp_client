@@ -17,9 +17,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.13'
-      - name: Install exact published packages
+      - name: Install pinned packages including private CRM artifacts
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Build ERP without local library replacements
+      - name: Build ERP with committed shared packages
         run: bun run build
         env:
           CI: '1'

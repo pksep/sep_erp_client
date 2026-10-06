@@ -238,6 +238,7 @@ export default {
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     projects: 'Проекты',
+    crm: 'CRM',
     calendar: 'Календарь',
     knowledgeBase: 'База знаний',
     tasks: 'Задачи',

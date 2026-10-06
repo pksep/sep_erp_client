@@ -8,9 +8,12 @@
         "@babel/eslint-parser": "^7.29.7",
         "@fontsource-variable/inter": "^5.3.0",
         "@hocuspocus/provider": "^3.4.4",
+        "@pksep/crm-client": "file:vendor/crm-client.tgz",
+        "@pksep/crm-contracts": "file:vendor/crm-contracts.tgz",
+        "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.330",
-        "@pksep/zod-shared": "0.0.585",
+        "@pksep/zod-shared": "file:vendor/zod-shared-crm.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -78,6 +81,27 @@
         "typescript": "~5.6.3",
         "vite": "^5.4.21",
         "vue-tsc": "^2.2.12"
+      }
+    },
+    "packages/erp-widgets": {
+      "name": "@pksep/erp-widgets",
+      "version": "0.1.0",
+      "dependencies": {
+        "echarts": "6.1.0",
+        "grid-layout-plus": "1.1.1",
+        "vue-echarts": "8.0.1"
+      },
+      "devDependencies": {
+        "@types/node": "20.19.17",
+        "@vitejs/plugin-vue": "5.2.4",
+        "typescript": "5.6.3",
+        "vite": "5.4.21",
+        "vue": "3.5.40",
+        "vue-tsc": "2.2.12"
+      },
+      "peerDependencies": {
+        "@pksep/yui": ">=0.1.198 <0.2.0",
+        "vue": "^3.5.0"
       }
     }
   },
@@ -845,6 +869,13 @@
       "sha512-tkAuTdaO7uasR5pTzRVnPAdR63nPdnKlHOWQbDJ4t/UJYdFdIfa8zChvDz3ZUjceuJ+k1D118FiLF+ROi6s/xA=="
     ],
 
+    "@interactjs/types": [
+      "@interactjs/types@1.10.28",
+      "",
+      {},
+      "sha512-vPmu4HWmsg0Fub3BPKGk7DuozkhgVK84TVkziY47v8Uh0A14gph55/vVRaQN4oZov0lGNJNK6Jyddim2qd/4vw=="
+    ],
+
     "@intlify/core-base": [
       "@intlify/core-base@9.14.5",
       "",
@@ -924,6 +955,13 @@
         }
       },
       "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="
+    ],
+
+    "@juggle/resize-observer": [
+      "@juggle/resize-observer@3.4.0",
+      "",
+      {},
+      "sha512-dfLbk+PwWvFzSxwk3n5ySL0hfBog779o8h68wK/7/APo/7cgyWp5jcXockbxdk5kFRkbeXWm4Fbi9FrdN381sA=="
     ],
 
     "@konnorr/qr-creator": [
@@ -1424,6 +1462,36 @@
       "sha512-5EXweA5JmJzjb6dkRzB9E/tNkCA3dtTs2YbKLKgsCp2//rqOgI55b99XSPJT9qGF3rqdIPPsYpk09gocAuF/7A=="
     ],
 
+    "@pksep/crm-client": [
+      "@pksep/crm-client@vendor/crm-client.tgz",
+      {
+        "dependencies": {
+          "zod": "3.25.76"
+        },
+        "peerDependencies": {
+          "@pksep/crm-contracts": "^0.1.0",
+          "@pksep/erp-widgets": "^0.1.0",
+          "@pksep/yui": ">=0.1.330 <0.2.0",
+          "vue": "^3.5.40",
+          "vue-router": "^4.6.4"
+        },
+        "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"]
+      },
+      "sha512-HlD7kb2jcKpMkxxtLiEs6Coo1GNet/b69lLIWYb8+vv9x3tTj+NB1oAKjlNxmT1qt1I9MOQSAXNk4FV1XLpDVw=="
+    ],
+
+    "@pksep/crm-contracts": [
+      "@pksep/crm-contracts@vendor/crm-contracts.tgz",
+      {
+        "dependencies": {
+          "zod": "3.25.76"
+        }
+      },
+      "sha512-qpX1nXa9IO6kgJ79frKISPspL6NtDfTDeei9PQy5MHG3YHqY+ztP7el4GA7DEIN8HRkL7vuoqpL87tALS8wTkA=="
+    ],
+
+    "@pksep/erp-widgets": ["@pksep/erp-widgets@workspace:packages/erp-widgets"],
+
     "@pksep/reqi": [
       "@pksep/reqi@0.0.26",
       "",
@@ -1462,8 +1530,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@0.0.585",
-      "",
+      "@pksep/zod-shared@vendor/zod-shared-crm.tgz",
       {
         "dependencies": {
           "@types/lodash": "^4.17.7",
@@ -1472,7 +1539,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-BYrQUZ61L9K2CtfUosBVZI/cHLthev+V/JvrhldTAqAwU4sI4IgZpE5BVmmD20PF4nblIV42vA4whlSJ4T0ejw=="
+      "sha512-D+tmkCndHW03jZp8ne11RKke2Co4x3BdCtwF97Czvc6vIcbBJk6rmhlEVwYgf493qgnyDLKwzwbmOP75q7ejlw=="
     ],
 
     "@pnpm/config.env-replace": [
@@ -2491,6 +2558,29 @@
       "",
       {},
       "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="
+    ],
+
+    "@vexip-ui/hooks": [
+      "@vexip-ui/hooks@2.9.4",
+      "",
+      {
+        "dependencies": {
+          "@floating-ui/dom": "^1.7.0",
+          "@juggle/resize-observer": "^3.4.0",
+          "@vexip-ui/utils": "2.16.4"
+        },
+        "peerDependencies": {
+          "vue": "^3.2.25"
+        }
+      },
+      "sha512-dGUiBAeHIsnSVigGSPHcuHBVqrSGW8LV+zGohvOpBfXs8Ynn5ZcSmybIWJ3G826NsicPu9rqwcJG8uvSgG4k4Q=="
+    ],
+
+    "@vexip-ui/utils": [
+      "@vexip-ui/utils@2.16.4",
+      "",
+      {},
+      "sha512-KX+Q4EsuwDp6ZlRJ7OAkiYxu52D5CVM8zpqQz/FXYV+JUtzl9T3dvxgtA8gQ0wm5Sh/xT6jp8Wo4X7tLAzRh/A=="
     ],
 
     "@vitejs/plugin-vue": [
@@ -4322,6 +4412,18 @@
       "sha512-eh9O+hwRHNbG4BLTjEl3nw044CkGm5X6LoaCf7LPp7UU8Qrt47JYNi6nPX8xjW97TKGKm1ouctg0QSpZe9qrnw=="
     ],
 
+    "echarts": [
+      "echarts@6.1.0",
+      "",
+      {
+        "dependencies": {
+          "tslib": "2.3.0",
+          "zrender": "6.1.0"
+        }
+      },
+      "sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA=="
+    ],
+
     "electron-to-chromium": [
       "electron-to-chromium@1.5.438",
       "",
@@ -5596,6 +5698,22 @@
       "sha512-EtKwoO6kxCL9WO5xipiHTZlSzBm7WLT627TqC/uVRd0HKmq8NXyebnNYxDoBi7wt8eTWrUrKXCOVaFq9x1kgag=="
     ],
 
+    "grid-layout-plus": [
+      "grid-layout-plus@1.1.1",
+      "",
+      {
+        "dependencies": {
+          "@vexip-ui/hooks": "^2.8.0",
+          "@vexip-ui/utils": "^2.16.1",
+          "interactjs": "^1.10.27"
+        },
+        "peerDependencies": {
+          "vue": "^3.0.0"
+        }
+      },
+      "sha512-7CWehJubrVC8Ps5QFUlnDsp0kiREvKfi3Pdjp21EyY8BNzSusqI3Utcxvu1Y9UUKe3YExvbhJzIxHK6rorbRaQ=="
+    ],
+
     "handlebars": [
       "handlebars@4.7.9",
       "",
@@ -5884,6 +6002,17 @@
       "",
       {},
       "sha512-5HZCK1xmD+Cm5q9/Qk1S8tr2BqHtcvseGsg7LKD3WlHRg4OOCl7d6C5raGNXAhfV4NlUcHmAtdJt0b3vJPEuiA=="
+    ],
+
+    "interactjs": [
+      "interactjs@1.10.28",
+      "",
+      {
+        "dependencies": {
+          "@interactjs/types": "1.10.28"
+        }
+      },
+      "sha512-QCa4ksTPd2p/FZ4I6hrH6fogjLqru1TxYywRiKYNuLZtrlAxTIYUa/MYsE7PnUgWZJU3SrGVDjiz065BeaXYng=="
     ],
 
     "internal-slot": [
@@ -9697,6 +9826,18 @@
       "sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg=="
     ],
 
+    "vue-echarts": [
+      "vue-echarts@8.0.1",
+      "",
+      {
+        "peerDependencies": {
+          "echarts": "^6.0.0",
+          "vue": "^3.3.0"
+        }
+      },
+      "sha512-23rJTFLu1OUEGRWjJGmdGt8fP+8+ja1gVgzMYPIPaHWpXegcO1viIAaeu2H4QHESlVeHzUAHIxKXGrwjsyXAaA=="
+    ],
+
     "vue-eslint-parser": [
       "vue-eslint-parser@9.4.3",
       "",
@@ -10127,6 +10268,17 @@
       "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="
     ],
 
+    "zrender": [
+      "zrender@6.1.0",
+      "",
+      {
+        "dependencies": {
+          "tslib": "2.3.0"
+        }
+      },
+      "sha512-oEGMDB6pOP2S6OwRR4PdVv610zrjnA3Bh+JnSG12fYJlBKjtNAoEb5fSUoCOOINlH96I2fU38/A2UpRKs67xYQ=="
+    ],
+
     "@actions/http-client/undici": [
       "undici@6.28.1",
       "",
@@ -10288,6 +10440,25 @@
       "sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w=="
     ],
 
+    "@pksep/erp-widgets/vue": [
+      "vue@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.40",
+          "@vue/compiler-sfc": "3.5.40",
+          "@vue/runtime-dom": "3.5.40",
+          "@vue/server-renderer": "3.5.40",
+          "@vue/shared": "3.5.40"
+        },
+        "peerDependencies": {
+          "typescript": "*"
+        },
+        "optionalPeers": ["typescript"]
+      },
+      "sha512-+8PJ4SJXdn/cHGImF4CKdxlWHIN5Dkt7DoufRREM6h6uVCx2m7QxgcEQmmzyOK8A9mcafg7sFbJFYsdFVubTig=="
+    ],
+
     "@pnpm/network.ca-file/graceful-fs": [
       "graceful-fs@4.2.10",
       "",
@@ -10360,6 +10531,17 @@
         }
       },
       "sha512-MbgfoNPANMdb4oRBNg5eqLbB2t2r+o5Ua1pNt8BqGp4I0FJZhuVSOj3PaBPni4azWuSzEdNn2evevzVmEk1ohQ=="
+    ],
+
+    "@types/yauzl/@types/node": [
+      "@types/node@26.6.2",
+      "",
+      {
+        "dependencies": {
+          "undici-types": "~8.9.0"
+        }
+      },
+      "sha512-X1P21scMv4zGKLYqjdGjaKa7COa0RKVYYZZN/NfvLQ1JegxFhdhpZG/Lyn8AXx6CDUavKAd11v6BvfpkDByK8g=="
     ],
 
     "@typescript-eslint/typescript-estree/minimatch": [
@@ -10680,6 +10862,13 @@
       "",
       {},
       "sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw=="
+    ],
+
+    "echarts/tslib": [
+      "tslib@2.3.0",
+      "",
+      {},
+      "sha512-N82ooyxVNm6h1riLCoyS9e3fuJ3AMG2zIZs2Gd1ATcSFjSA23Q0fzjjZeh0jbJvWVDZ0cJT8yaNNaaXHzueNjg=="
     ],
 
     "env-ci/execa": [
@@ -12733,6 +12922,13 @@
       "sha512-GaPUh5gfdrYzqeVNZvUfT23vYYxXzKYidUcnMtJg/3rxRV63EFZy3k6xfKlmfeJD0176lnUV/Usr3XcwSvFzpg=="
     ],
 
+    "zrender/tslib": [
+      "tslib@2.3.0",
+      "",
+      {},
+      "sha512-N82ooyxVNm6h1riLCoyS9e3fuJ3AMG2zIZs2Gd1ATcSFjSA23Q0fzjjZeh0jbJvWVDZ0cJT8yaNNaaXHzueNjg=="
+    ],
+
     "@lit-labs/ssr/parse5/entities": [
       "entities@6.0.1",
       "",
@@ -12773,6 +12969,71 @@
       "",
       {},
       "sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/compiler-dom": [
+      "@vue/compiler-dom@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-core": "3.5.40",
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-pwkx4vqlqOspFstrcmzwkKLePVMD3PT65imRzLhanU2V1Fj4K13g6OXjanOyzw3aTAuRk84BOmY8f3rEHqPaVA=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/compiler-sfc": [
+      "@vue/compiler-sfc@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.7",
+          "@vue/compiler-core": "3.5.40",
+          "@vue/compiler-dom": "3.5.40",
+          "@vue/compiler-ssr": "3.5.40",
+          "@vue/shared": "3.5.40",
+          "estree-walker": "^2.0.2",
+          "magic-string": "^0.30.21",
+          "postcss": "^8.5.19",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-gIf497P4kpuALcvs5n3AEg1Vdn0pSY4XbjASIfHNYF1/MP3T2Mf2STERTubysBxCRxzJGJYtF/O7vwJrxFB3Vw=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/runtime-dom": [
+      "@vue/runtime-dom@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/reactivity": "3.5.40",
+          "@vue/runtime-core": "3.5.40",
+          "@vue/shared": "3.5.40",
+          "csstype": "^3.2.3"
+        }
+      },
+      "sha512-ZfrX8ssZQds900L9pr8AuK05ddnMsR4MPMZr8cPN9GoqoPWcXLhjvvbIA2SMv+7a97sJ1vv9pj/zxK0Cq/eEFQ=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/server-renderer": [
+      "@vue/server-renderer@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-ssr": "3.5.40",
+          "@vue/runtime-dom": "3.5.40",
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-XNJym9WpevhTVt1HuwOrCRJ5Q+9z4BjTMrDtjTrvx74SmUll8spNTw6whWJa9mEkO4PKn5TihI/bm/8ds2QVJw=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/shared": [
+      "@vue/shared@3.5.40",
+      "",
+      {},
+      "sha512-WxnBtruIqOoV3rA4jeKDWzrYI5h7Cp4+pjwDi8kWGHz+IslhiN+wguLVVhtv2l8VoU02rzDCVfDjgCl1lNpZVg=="
     ],
 
     "@semantic-release/github/aggregate-error/clean-stack": [
@@ -12877,6 +13138,13 @@
       "",
       {},
       "sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA=="
+    ],
+
+    "@types/yauzl/@types/node/undici-types": [
+      "undici-types@8.9.0",
+      "",
+      {},
+      "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="
     ],
 
     "@typescript-eslint/typescript-estree/minimatch/brace-expansion": [
@@ -13317,6 +13585,83 @@
       "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w=="
     ],
 
+    "@pksep/erp-widgets/vue/@vue/compiler-dom/@vue/compiler-core": [
+      "@vue/compiler-core@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.7",
+          "@vue/shared": "3.5.40",
+          "entities": "^7.0.1",
+          "estree-walker": "^2.0.2",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-39E8IgOhTbVDnoJFMKc2DvYnypcZwUqgUhQkccva/0m6FUwtIKSGV7n1hpVmYcFaoRAwf9pBcwnKlCEsN63ZEQ=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/compiler-sfc/@vue/compiler-core": [
+      "@vue/compiler-core@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@babel/parser": "^7.29.7",
+          "@vue/shared": "3.5.40",
+          "entities": "^7.0.1",
+          "estree-walker": "^2.0.2",
+          "source-map-js": "^1.2.1"
+        }
+      },
+      "sha512-39E8IgOhTbVDnoJFMKc2DvYnypcZwUqgUhQkccva/0m6FUwtIKSGV7n1hpVmYcFaoRAwf9pBcwnKlCEsN63ZEQ=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/compiler-sfc/@vue/compiler-ssr": [
+      "@vue/compiler-ssr@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.40",
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-rrE5xiXG663+vHCHa3J9p2z5OcBRjXmoqenprJxAFQxg5pSshzeBiCE6pu46axapRJ2Adk0YDA2BRZVjiHXnhg=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/runtime-dom/@vue/reactivity": [
+      "@vue/reactivity@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-B7ot9UlUZOi1zbq61/LvE88ZLTV8IlajTdiZTAEiDQgrnIMIZoPr9kGw0Zw46ObW62O9+H/Be3kMbfb7kYPQZA=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/runtime-dom/@vue/runtime-core": [
+      "@vue/runtime-core@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/reactivity": "3.5.40",
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-KAZLweuZ6uUJPK1PMSQPgBU5gCjgrrfjUhSglmU9NhH+Zjepa8cnwSydPWDWHDwOgY4g3VcZ+PljbiHlURNCbw=="
+    ],
+
+    "@pksep/erp-widgets/vue/@vue/server-renderer/@vue/compiler-ssr": [
+      "@vue/compiler-ssr@3.5.40",
+      "",
+      {
+        "dependencies": {
+          "@vue/compiler-dom": "3.5.40",
+          "@vue/shared": "3.5.40"
+        }
+      },
+      "sha512-rrE5xiXG663+vHCHa3J9p2z5OcBRjXmoqenprJxAFQxg5pSshzeBiCE6pu46axapRJ2Adk0YDA2BRZVjiHXnhg=="
+    ],
+
     "@semantic-release/github/aggregate-error/clean-stack/escape-string-regexp": [
       "escape-string-regexp@5.0.0",
       "",
@@ -13599,6 +13944,6 @@
       "",
       {},
       "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ=="
-    ]
+    ],
   }
 }

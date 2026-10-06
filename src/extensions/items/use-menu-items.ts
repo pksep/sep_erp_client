@@ -31,6 +31,12 @@ export const useMenuItems: IMenuItem[] = [
     permission: { resource: 'general.calendar', action: 'view' }
   },
   {
+    name: 'crm',
+    icon: 'chartLine',
+    label: 'leftMenu.crm',
+    permission: { resource: 'general.crm', action: 'view' }
+  },
+  {
     name: 'knowledge-base',
     icon: 'fileText',
     label: 'leftMenu.knowledgeBase'

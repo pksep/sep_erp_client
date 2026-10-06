@@ -20,6 +20,7 @@ import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
 import ServerUnavailable from '@/views/UI/ServerUnavailable.vue';
+import crmRoutes from '@/router/routes/crm/crm';
 
 /**
  * Объект со всеми роутами
@@ -30,6 +31,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/MainLayout.vue'),
     path: '/',
     children: [
+      ...crmRoutes,
       {
         path: '',
         name: 'main',

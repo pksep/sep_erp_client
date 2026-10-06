@@ -41,13 +41,27 @@ export default defineConfig(({ mode }) => {
 
   return {
     build: {
-      outDir: 'build'
+      outDir: 'build',
+      commonjsOptions: {
+        include: [
+          /node_modules/,
+          /zod-shared[\\/]dist/,
+          /crm-contracts[\\/]dist/
+        ]
+      }
     },
     server: {
       host: 'localhost',
       port: 8080,
       strictPort: true,
       proxy: {
+        '/crm-api': {
+          target:
+            process.env.CRM_PROXY_TARGET ||
+            env.CRM_PROXY_TARGET ||
+            'http://127.0.0.1:3015',
+          changeOrigin: true
+        },
         '/board-api': {
           target: boardProxyTarget,
           changeOrigin: true,
@@ -122,6 +136,7 @@ export default defineConfig(({ mode }) => {
       })
     ],
     resolve: {
+      dedupe: ['vue', '@pksep/yui'],
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
       alias: [
         ...yuiAliases,
