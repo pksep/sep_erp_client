@@ -196,7 +196,10 @@
               :style="{
                 left: `${item.bar.left}px`,
                 width: `${item.bar.width}px`,
-                '--gantt-bar-color': item.row.entry.color
+                '--gantt-bar-color': getGanttTaskBackground(
+                  item.row.entry,
+                  today
+                )
               }"
               :title="item.bar.label"
               @click="openTask(item.row)"
@@ -247,6 +250,7 @@ import TaskCard from './TaskCard.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import ProjectPage from './ProjectPage.vue';
 import { useGanttPan } from './composables/useGanttPan';
+import { normalizeColumnStatus } from './utils/column-status';
 import type {
   IGanttBoardSummary,
   IGanttColumnSummary,
@@ -269,6 +273,7 @@ import {
   getGanttAssigneeIds,
   getGanttAssigneeOptions,
   getGanttBar,
+  getGanttTaskBackground,
   getGanttDays,
   getGanttMonths,
   getGanttRange,
@@ -454,14 +459,12 @@ async function loadProject(
       );
 
       for (const task of mappedTasks) {
-        const color = columnMap.get(task.columnId ?? 0)?.color;
         entries.push({
           task,
           boardId: board.id,
-          color:
-            color && color !== '#fff' && color !== '#ffffff'
-              ? color
-              : 'var(--text-brand)'
+          columnStatus: normalizeColumnStatus(
+            columnMap.get(task.columnId ?? 0)?.status
+          )
         });
       }
     }
@@ -937,11 +940,7 @@ onUnmounted(() => {
   padding: 0;
   border: 0;
   border-radius: 5px;
-  background: color-mix(
-    in srgb,
-    var(--gantt-bar-color) 35%,
-    var(--surface-overlay)
-  );
+  background: var(--gantt-bar-color);
   cursor: pointer;
 }
 .projects-gantt__bar:hover {

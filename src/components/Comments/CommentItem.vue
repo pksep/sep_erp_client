@@ -172,6 +172,7 @@ import { useEditorMentions } from '@/components/TiptapEditor/composables/useEdit
 import { EDITOR_MENTION_PARTICIPANTS_KEY } from '@/components/TiptapEditor/utils/editor-mentions';
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 import '@/components/TiptapEditor/styles/editor-mentions.css';
+import './styles/comment-attachment-names.css';
 
 const commentEntityStore = useCommentEntityStore();
 

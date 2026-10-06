@@ -1,5 +1,6 @@
 import type { IBoardProjectItem } from '@/stores/task-board-projects';
 import type { ITaskBoardTask } from '@/stores/task-board';
+import type { TColumnStatus } from './column-status';
 
 export interface IProjectsGanttProps {
   projects: IBoardProjectItem[];
@@ -12,7 +13,7 @@ export interface IGanttTaskContext {
 
 export interface IGanttColumnSummary {
   id: number;
-  color?: string;
+  status?: TColumnStatus | null;
   order: number;
 }
 
@@ -24,7 +25,7 @@ export interface IGanttBoardSummary {
 export interface IGanttTask {
   task: ITaskBoardTask;
   boardId: number;
-  color: string;
+  columnStatus: TColumnStatus | null;
 }
 
 export interface IGanttProjectState {

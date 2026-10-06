@@ -1,4 +1,9 @@
 import { acceptHMRUpdate, defineStore } from 'pinia';
+import type {
+  IColumnUpdatePayload,
+  TColumnStatus
+} from '@/views/TaskBoard/interface/column-status';
+import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type { IPendingTaskField } from '@/views/TaskBoard/interface/task-autosave';
 import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
@@ -36,6 +41,7 @@ export interface ITaskBoardColumn {
   id: number;
   title: string;
   color: string;
+  status: TColumnStatus | null;
   boardId: number;
   order: number;
 }
@@ -143,6 +149,7 @@ function mapColumn(column: any, fallbackOrder = 0): ITaskBoardColumn {
     id: column.id,
     title: column.title,
     color: column.color || '',
+    status: normalizeColumnStatus(column.status),
     boardId: column.boardId,
     order: toColumnOrder(column.order ?? column.position, fallbackOrder)
   };
@@ -1330,28 +1337,35 @@ export const useTaskBoardStore = defineStore('task_board', {
 
     async updateColumn(
       columnId: number,
-      payload: { title?: string; color?: string }
+      payload: IColumnUpdatePayload
     ): Promise<IBoardActionResult> {
       try {
         const column = this.columns.find(item => item.id === columnId);
-        const requestPayload = {
-          title: payload.title ?? column?.title ?? '',
-          color: payload.color ?? column?.color ?? ''
-        };
+        // Выбор статуса не перезаписывает название или цвет из устаревшего снимка.
+        const requestPayload =
+          payload.status !== undefined
+            ? { ...payload }
+            : {
+                title: payload.title ?? column?.title ?? '',
+                color: payload.color ?? column?.color ?? ''
+              };
         const result = await boardApi.updateColumn(columnId, requestPayload);
         if (!result.ok) {
           return {
             ok: false,
             message:
-              payload.color !== undefined
-                ? 'Не удалось обновить цвет колонки'
-                : 'Не удалось обновить название колонки'
+              payload.status !== undefined
+                ? 'Не удалось обновить статус колонки'
+                : payload.color !== undefined
+                  ? 'Не удалось обновить цвет колонки'
+                  : 'Не удалось обновить название колонки'
           };
         }
 
         if (column) {
           if (payload.title !== undefined) column.title = payload.title;
           if (payload.color !== undefined) column.color = payload.color;
+          if (payload.status !== undefined) column.status = payload.status;
         }
 
         return { ok: true, message: '' };
@@ -1359,9 +1373,11 @@ export const useTaskBoardStore = defineStore('task_board', {
         return {
           ok: false,
           message:
-            payload.color !== undefined
-              ? 'Не удалось обновить цвет колонки'
-              : 'Не удалось обновить название колонки'
+            payload.status !== undefined
+              ? 'Не удалось обновить статус колонки'
+              : payload.color !== undefined
+                ? 'Не удалось обновить цвет колонки'
+                : 'Не удалось обновить название колонки'
         };
       }
     },
@@ -2011,6 +2027,9 @@ export const useTaskBoardStore = defineStore('task_board', {
       if (existing) {
         existing.title = column.title;
         existing.color = column.color || '';
+        if (column.status !== undefined) {
+          existing.status = normalizeColumnStatus(column.status);
+        }
       }
     },
 

@@ -17,6 +17,7 @@ import {
   getGanttAssigneeIds,
   getGanttAssigneeOptions,
   getGanttBar,
+  getGanttTaskBackground,
   getGanttDays,
   getGanttMonths,
   getGanttRange,
@@ -27,12 +28,16 @@ import {
   shouldRoundGanttProjectBottom
 } from '../src/views/TaskBoard/utils/projects-gantt';
 import { resolveProjectsView } from '../src/views/TaskBoard/utils/projects-view';
+import {
+  COLUMN_STATUS_OPTIONS,
+  normalizeColumnStatus
+} from '../src/views/TaskBoard/utils/column-status';
 
 /** Создаёт независимый снимок задачи без обращения к рабочему серверу. */
 function task(startDate: Date, dueDate: Date | null, id = 1): IGanttTask {
   return {
     boardId: 10,
-    color: 'var(--text-brand)',
+    columnStatus: null,
     task: {
       id,
       taskNumber: id,
@@ -52,6 +57,59 @@ function task(startDate: Date, dueDate: Date | null, id = 1): IGanttTask {
     }
   };
 }
+
+describe('column status colors in Gantt', () => {
+  const today = new Date(2026, 9, 5);
+
+  it('offers only the three requested colored tags and leaves old columns unset', (): void => {
+    expect(
+      COLUMN_STATUS_OPTIONS.map(option => [option.label, option.type])
+    ).toEqual([
+      ['В Очереди', 'orange'],
+      ['В Работе', 'blue'],
+      ['Завершено', 'green']
+    ]);
+    for (const value of [undefined, null, '', 'red', 'В Работе']) {
+      expect(normalizeColumnStatus(value)).toBeNull();
+    }
+  });
+
+  it.each(COLUMN_STATUS_OPTIONS)(
+    'uses the exact $label tag background',
+    (option): void => {
+      const entry = task(today, new Date(2026, 9, 6));
+      entry.columnStatus = option.value;
+      expect(getGanttTaskBackground(entry, today)).toBe(option.background);
+    }
+  );
+
+  it.each([null, 'queued', 'in_progress', 'completed'] as const)(
+    'overrides status %s with red for every overdue task',
+    (status): void => {
+      const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
+      entry.columnStatus = status;
+      expect(getGanttTaskBackground(entry, today)).toBe(
+        'var(--tag-red-bg, #FFD3CA)'
+      );
+    }
+  );
+
+  it('does not mark today overdue and handles a task without an end date', (): void => {
+    const entry = task(today, today);
+    entry.columnStatus = 'completed';
+    expect(getGanttTaskBackground(entry, new Date(2026, 9, 5, 23, 59))).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+    entry.task.dueDate = null;
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+    entry.columnStatus = null;
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      'var(--surface-disabled, #E7E7E7)'
+    );
+  });
+});
 
 /** Создаёт доступный проект для проверки группировки строк. */
 function project(id: number): IBoardProjectItem {

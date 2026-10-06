@@ -13,6 +13,7 @@ import type {
   IGanttWindow,
   TGanttRow
 } from '../interface/projects-gantt';
+import { getColumnStatusBackground } from './column-status';
 
 export const GANTT_DAY_WIDTH = 30;
 export const GANTT_ROW_HEIGHT = 50;
@@ -135,6 +136,18 @@ export function ganttDayOrdinal(date: Date | null): number | null {
 
   // UTC используется только для арифметики; день берётся из локального календаря.
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
+}
+
+/** Просроченный календарный день всегда красный, независимо от статуса колонки. */
+export function getGanttTaskBackground(entry: IGanttTask, today: Date): string {
+  const dueDay = ganttDayOrdinal(entry.task.dueDate);
+  const todayDay = ganttDayOrdinal(today);
+
+  if (dueDay !== null && todayDay !== null && dueDay < todayDay) {
+    return 'var(--tag-red-bg, #FFD3CA)';
+  }
+
+  return getColumnStatusBackground(entry.columnStatus);
 }
 
 /** Формирует диапазон полных месяцев, включающий сроки задач и сегодняшний день. */

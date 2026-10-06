@@ -372,7 +372,6 @@
                 class="board-column__actions"
               >
                 <button
-                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
                   @click.stop="toggleColumnMenu(col.id, $event)"
@@ -418,6 +417,23 @@
                   />
                 </button>
               </div>
+              <div class="column-popover__section-title">Статус колонки</div>
+              <YFilterTag
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                aria-label="Статус колонки"
+                class="column-popover__status"
+                default-value=""
+                title=""
+                show-clear-button
+                :aria-busy="savingColumnStatuses.has(col.id)"
+                :inert="savingColumnStatuses.has(col.id) || undefined"
+                :data-testid="`ProjectPage-ColumnStatus-${col.id}`"
+                :icon-name="''"
+                :multiply="false"
+                :options="columnStatusOptions"
+                :selected-values="col.status ? [col.status] : []"
+                @change="values => setColumnStatus(col.id, values)"
+              />
               <hr class="column-popover__divider" />
               <DeleteButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
@@ -697,6 +713,11 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
+import { BadgesTypeEnum } from '@pksep/yui';
+import {
+  COLUMN_STATUS_OPTIONS,
+  normalizeColumnStatus
+} from './utils/column-status';
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -2422,6 +2443,31 @@ const cancelAddColumn = () => {
 };
 
 // === Меню колонки ===
+const columnStatusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
+  value: option.value,
+  label: option.label,
+  type: BadgesTypeEnum[option.type]
+}));
+
+const savingColumnStatuses = reactive(new Set<number>());
+
+/** Сохраняет выбор или сброс статуса; до ответа сервера повторный выбор заблокирован. */
+const setColumnStatus = async (id: number, values: string[]): Promise<void> => {
+  if (savingColumnStatuses.has(id)) return;
+
+  savingColumnStatuses.add(id);
+
+  try {
+    const result = await taskBoardStore.updateColumn(id, {
+      status: normalizeColumnStatus(values[0])
+    });
+
+    if (!result.ok) showError(result.message);
+  } finally {
+    savingColumnStatuses.delete(id);
+  }
+};
+
 const toggleColumnMenu = (id: number, e: MouseEvent) => {
   e.stopPropagation();
   state.columnMenuId = state.columnMenuId === id ? null : id;
@@ -4215,6 +4261,10 @@ const confirmDeleteTask = async () => {
   font-size: 13px;
   color: var(--text-secondary);
   margin-bottom: 10px;
+}
+
+.column-popover__status {
+  margin-bottom: 12px;
 }
 
 .column-popover__colors {
