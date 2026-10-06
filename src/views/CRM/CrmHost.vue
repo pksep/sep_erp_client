@@ -39,9 +39,12 @@ import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
 import CrmComments from './CrmComments.vue';
 import CrmDocuments from './CrmDocuments.vue';
 import type { CrmPickerState } from './interface/crm-host';
+import { useTour } from '@/extensions/use-tour';
+import { crmHostTour } from './crm-host.tour';
 
 const auth = useAuthStore();
 const picker = shallowRef<CrmPickerState | null>(null);
+const { startThisTour } = useTour('crm-workspace', crmHostTour);
 
 /** Отмена выбора не создаёт и не изменяет справочник ERP. */
 function cancelPicker(): void {
@@ -85,6 +88,7 @@ const host: CrmWorkspaceHost = {
   selectProduct: (): Promise<CrmReference | null> => choose('product'),
   commentsComponent: markRaw(CrmComments),
   documentsComponent: markRaw(CrmDocuments),
+  onHelp: startThisTour,
   onUnauthorized: (): void => auth.handleUnauthorized()
 };
 
