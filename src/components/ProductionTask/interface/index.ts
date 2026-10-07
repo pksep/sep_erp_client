@@ -79,6 +79,7 @@ export interface IExecutiveTableItem {
     id: number;
     characteristics: DetalWorkpieceCharacteristics;
   };
+  workpieceCharacteristics?: DetalWorkpieceCharacteristics | null;
   dateShipment: string;
   dateExecution: string;
   countByProductionTask: number;

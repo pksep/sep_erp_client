@@ -1249,6 +1249,12 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки параметров заготовки.
  */
 const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+  // У детали используем параметры самой заготовки; для других типов — прежний источник.
+  const characteristics =
+    data.item.workpieceCharacteristics === undefined
+      ? data.item.material?.characteristics
+      : data.item.workpieceCharacteristics;
+
   return h(
     TableTd,
     {
@@ -1256,10 +1262,10 @@ const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
       'data-testid': `${props.dataTestid}-Row${data.item.id}-WorkpieceParameters`
     },
     () =>
-      data.item.material
+      characteristics
         ? h(TableZag, {
             // TableZag выводит только существующие параметры заготовки.
-            characteristics: data.item.material.characteristics
+            characteristics
           })
         : h('div', '-')
   );
