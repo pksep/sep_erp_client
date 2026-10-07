@@ -8,8 +8,8 @@ const source = readFileSync(
   'utf8'
 );
 const { descriptor, errors } = parse(source);
-const actions = descriptor.template!.content
-  .split('<div class="task-time-modal__buttons">')[1]
+const actions = descriptor
+  .template!.content.split('<div class="task-time-modal__buttons">')[1]
   .split('</div>')[0];
 const buttons = actions.match(/<YButton\b[\s\S]*?<\/YButton>/g) ?? [];
 
