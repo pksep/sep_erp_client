@@ -211,6 +211,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { showMessage } from '@/utils';
+import type { IUniqueOperation } from './interfaces/production-task-extenstions';
 
 const route = useRoute();
 
@@ -298,12 +299,22 @@ const unmountStep = (step: number): void => {
   }
 };
 
-const isOperationsWithUsers = operationsParam => {
-  if (!operationsParam) return;
+/** Определяет, можно ли сохранить позиции с актуальными назначенными операциями. */
+const isOperationsWithUsers = (
+  operationsParam: IUniqueOperation[]
+): boolean => {
+  // Пустой список после удаления операций не должен разрешать сохранение ПЗ.
+  if (!operationsParam?.length) return false;
+
+  if (
+    state.selectedPositionPO.some(item => item.expectedOperations?.length === 0)
+  ) {
+    return false;
+  }
 
   return operationsParam.every(item => {
     if (!item.productionOperatioins) return false;
-    return item.productionOperatioins.every(op => op.selectedUsers.length > 0);
+    return item.productionOperatioins.every(op => op.selectedUsers?.length > 0);
   });
 };
 
@@ -501,8 +512,10 @@ const { startThisTour } = useTour(
     }
 
     & .create-production-task__action-buttons {
-      position: absolute;
-      bottom: 30px;
+      /* Панель занимает место в потоке и не перекрывает карточки операций. */
+      position: static;
+      margin-top: auto;
+      flex-shrink: 0;
       width: 100%;
       gap: 20px;
       box-shadow: 0 0 22px 0 #00000012;
@@ -555,6 +568,13 @@ const { startThisTour } = useTour(
     & > div {
       background-color: var(--surface-overlay);
     }
+  }
+
+  & .step-3 {
+    /* При коротком списке сохраняем кнопки внизу области модального окна. */
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 2 * var(--modal-right-vertical-padding, 30px));
   }
 }
 
