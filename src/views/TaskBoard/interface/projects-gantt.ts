@@ -1,6 +1,7 @@
 import type { IBoardProjectItem } from '@/stores/task-board-projects';
 import type { ITaskBoardTask } from '@/stores/task-board';
 import type { TColumnStatus } from './column-status';
+import type { Ref } from 'vue';
 
 export interface IProjectsGanttProps {
   projects: IBoardProjectItem[];
@@ -11,15 +12,52 @@ export interface IGanttTaskContext {
   taskId: number;
 }
 
-export interface IGanttColumnSummary {
+/** Облегчённый серверный снимок не содержит HTML, вложений и графа подзадач. */
+export interface IGanttTaskSummary {
   id: number;
-  status?: TColumnStatus | null;
+  taskNumber: number;
+  title: string;
+  priority: string;
+  startDate: string;
+  dueDate: string | null;
+  columnId: number;
+  boardId: number;
+  columnStatus: TColumnStatus | null;
+  createdById: number;
   order: number;
+  updatedAt: string;
+  assignees: { userId: number }[];
 }
 
-export interface IGanttBoardSummary {
-  id: number;
-  tasksCount: number;
+export interface IGanttProjectSnapshot {
+  items: IGanttTaskSummary[];
+  total: number;
+}
+
+export interface IGanttProjectQuery {
+  assigneeIds: string[];
+  summaryOnly: boolean;
+}
+
+export interface IGanttDataSource {
+  projects: () => IBoardProjectItem[];
+  assigneeIds: () => string[];
+  sessionRevision: () => number;
+  onReset: () => void;
+  fetchProject: (
+    projectId: number,
+    query: IGanttProjectQuery
+  ) => Promise<{ ok: boolean; data?: IGanttProjectSnapshot }>;
+}
+
+export interface IGanttData {
+  projectStates: Record<number, IGanttProjectState>;
+  expanded: Ref<Set<number>>;
+  loadProject: (
+    projectId: number,
+    withTasks?: boolean,
+    refresh?: boolean
+  ) => Promise<void>;
 }
 
 export interface IGanttTask {

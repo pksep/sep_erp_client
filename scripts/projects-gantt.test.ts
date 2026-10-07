@@ -83,8 +83,8 @@ describe('column status colors in Gantt', () => {
     }
   );
 
-  it.each([null, 'queued', 'in_progress', 'completed'] as const)(
-    'overrides status %s with red for every overdue task',
+  it.each([null, 'queued', 'in_progress'] as const)(
+    'marks unfinished overdue status %s red',
     (status): void => {
       const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
       entry.columnStatus = status;
@@ -93,6 +93,23 @@ describe('column status colors in Gantt', () => {
       );
     }
   );
+
+  it('keeps completed tasks green even after their execution date', (): void => {
+    const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
+    entry.columnStatus = 'completed';
+
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+    entry.columnStatus = 'in_progress';
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      'var(--tag-red-bg, #FFD3CA)'
+    );
+    entry.columnStatus = 'completed';
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+  });
 
   it('does not mark today overdue and handles a task without an end date', (): void => {
     const entry = task(today, today);
@@ -548,9 +565,9 @@ describe('projects Gantt calendar', () => {
     expect(gantt).not.toContain('Нет активных задач');
     expect(gantt).toContain('ref<string[]>([GANTT_SELF_ASSIGNEE])');
     expect(gantt).toContain('selectedAssignees.value = [GANTT_SELF_ASSIGNEE]');
-    expect(gantt).toContain(
-      'filterGanttProjectStates(projectStates, assigneeIds.value)'
-    );
+    expect(gantt).toContain('fetchProject: api.fetchProjectGantt');
+    expect(gantt).not.toContain('api.fetchBoardTasks');
+    expect(gantt).not.toContain('api.fetchBoard(');
     expect(gantt).toContain('grid-template-columns: 550px minmax(0, 1fr);');
     expect(gantt).toContain('width: 550px;');
     expect(gantt).toContain('gap: 10px;');
@@ -646,7 +663,14 @@ describe('projects Gantt calendar', () => {
     expect(gantt).toContain('<TaskCard');
     expect(gantt).toContain('summary-only');
     expect(gantt).toContain('projectsStore.sessionRevision');
-    expect(gantt).toContain('version === generation');
+    const loader = readFileSync(
+      new URL(
+        '../src/views/TaskBoard/composables/useProjectsGanttData.ts',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    expect(loader).toContain('version === generation');
     expect(gantt).toContain(
       'background-size: var(--gantt-day-width) var(--gantt-row-height)'
     );

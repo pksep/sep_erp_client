@@ -360,7 +360,16 @@ const state = reactive({
   }
 });
 
-onMounted(async () => {
+onMounted(async (): Promise<void> => {
+  // Эти независимые чтения не должны ждать друг друга: Ганту нужен пользователь для «Я».
+  const usersLoad = taskBoardProjectsStore.loadUsers().then(usersResult => {
+    state.isUsersLoading = false;
+    if (!usersResult.ok) {
+      state.usersLoadError = usersResult.message;
+      showError(usersResult.message);
+    }
+  });
+
   try {
     const projectsResult = await taskBoardProjectsStore.fetchProjects();
     if (!projectsResult.ok) {
@@ -370,12 +379,7 @@ onMounted(async () => {
     state.isProjectsLoading = false;
   }
 
-  const usersResult = await taskBoardProjectsStore.loadUsers();
-  state.isUsersLoading = false;
-  if (!usersResult.ok) {
-    state.usersLoadError = usersResult.message;
-    showError(usersResult.message);
-  }
+  await usersLoad;
 });
 
 const toggleFavorite = async (project: IBoardProjectItem) => {

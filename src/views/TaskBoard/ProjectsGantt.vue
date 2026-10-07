@@ -227,19 +227,10 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  reactive,
-  ref,
-  watch
-} from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import useBoardApi from '@/api/board';
 import { useAuthStore } from '@/stores/auth';
-import { mapTaskBoardTask } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import type {
   IBoardProjectItem,
@@ -250,13 +241,10 @@ import TaskCard from './TaskCard.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import ProjectPage from './ProjectPage.vue';
 import { useGanttPan } from './composables/useGanttPan';
-import { normalizeColumnStatus } from './utils/column-status';
+import { useProjectsGanttData } from './composables/useProjectsGanttData';
 import type {
-  IGanttBoardSummary,
-  IGanttColumnSummary,
   IGanttDay,
   IGanttMonth,
-  IGanttProjectState,
   IGanttRange,
   IGanttTask,
   IGanttTaskContext,
@@ -268,7 +256,6 @@ import {
   GANTT_DAY_WIDTH,
   GANTT_ROW_HEIGHT,
   GANTT_SELF_ASSIGNEE,
-  filterGanttProjectStates,
   ganttDayOrdinal,
   getGanttAssigneeIds,
   getGanttAssigneeOptions,
@@ -292,8 +279,6 @@ const projectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
 const selectedProjectId = ref('');
 const selectedAssignees = ref<string[]>([GANTT_SELF_ASSIGNEE]);
-const expanded = ref(new Set<number>());
-const projectStates = reactive<Record<number, IGanttProjectState>>({});
 const today = ref(new Date());
 const sidebarRef = ref<HTMLElement | null>(null);
 const timelineRef = ref<HTMLElement | null>(null);
@@ -305,7 +290,6 @@ const {
 const viewportHeight = ref(400);
 const scrollTop = ref(0);
 const scrollLeft = ref(0);
-let generation = 0;
 let hasPositionedTaskDates = false;
 let resizeObserver: ResizeObserver | null = null;
 let todayTimer: ReturnType<typeof setInterval> | null = null;
@@ -326,9 +310,28 @@ const assigneeOptions = computed<IBoardUserOption[]>(() =>
 const assigneeIds = computed<string[]>(() =>
   getGanttAssigneeIds(selectedAssignees.value, selfUser.value)
 );
-const filteredProjectStates = computed<Record<number, IGanttProjectState>>(() =>
-  filterGanttProjectStates(projectStates, assigneeIds.value)
+
+watch(
+  () => projectsStore.sessionRevision,
+  () => {
+    // Новый аккаунт начинает с «Я», а не с исполнителей предыдущей сессии.
+    selectedAssignees.value = [GANTT_SELF_ASSIGNEE];
+  },
+  { flush: 'sync' }
 );
+
+const { projectStates, expanded, loadProject } = useProjectsGanttData({
+  projects: () => props.projects,
+  assigneeIds: () => assigneeIds.value,
+  sessionRevision: () => projectsStore.sessionRevision,
+  fetchProject: api.fetchProjectGantt,
+  onReset: (): void => {
+    selectedProjectId.value = '';
+    hasPositionedTaskDates = false;
+  }
+});
+// Счётчики и задачи уже отобраны одним и тем же серверным запросом.
+const filteredProjectStates = projectStates;
 
 const projectOptions = computed<ITaskBoardSelectOption[]>(() =>
   props.projects.map(project => ({
@@ -344,15 +347,11 @@ const filteredProjects = computed<IBoardProjectItem[]>(() =>
     : props.projects
 );
 const rows = computed<TGanttRow[]>(() =>
-  getGanttRows(
-    filteredProjects.value,
-    expanded.value,
-    filteredProjectStates.value
-  )
+  getGanttRows(filteredProjects.value, expanded.value, filteredProjectStates)
 );
 const allTasks = computed<IGanttTask[]>(() =>
   filteredProjects.value.flatMap(
-    project => filteredProjectStates.value[project.id]?.tasks ?? []
+    project => filteredProjectStates[project.id]?.tasks ?? []
   )
 );
 const range = computed<IGanttRange>(() =>
@@ -393,94 +392,6 @@ const visibleRows = computed<IGanttVisibleRow[]>(() => {
     bar: row.kind === 'task' ? getGanttBar(row.entry, range.value) : null
   }));
 });
-
-/** Проверяет, что ответ всё ещё относится к этому экрану и текущему аккаунту. */
-function isCurrentRequest(version: number, projectId: number): boolean {
-  return (
-    version === generation &&
-    props.projects.some(project => project.id === projectId)
-  );
-}
-
-/** Загружает активные доски и задачи через существующие операции с проверкой доступа. */
-async function loadProject(
-  projectId: number,
-  withTasks = true,
-  refresh = false
-): Promise<void> {
-  const previous = projectStates[projectId];
-  if (previous?.loading || (!refresh && withTasks && previous?.loaded)) return;
-
-  const version = generation;
-  projectStates[projectId] = {
-    tasks: refresh ? previous?.tasks ?? [] : [],
-    count: previous?.count ?? null,
-    loading: true,
-    loaded: refresh ? previous?.loaded ?? false : false,
-    error: false
-  };
-
-  try {
-    const boardResult = await api.fetchProjectBoards(projectId);
-    if (!isCurrentRequest(version, projectId)) return;
-    if (!boardResult.ok || !Array.isArray(boardResult.data))
-      throw new Error('boards');
-
-    const boards: IGanttBoardSummary[] = boardResult.data;
-    projectStates[projectId].count = boards.reduce(
-      (count, board) => count + Number(board.tasksCount || 0),
-      0
-    );
-    if (!withTasks && !expanded.value.has(projectId)) return;
-
-    const entries: IGanttTask[] = [];
-    // Доски обрабатываются последовательно: большой проект не создаёт лавину запросов.
-    for (const board of boards) {
-      const [details, tasks] = await Promise.all([
-        api.fetchBoard(board.id),
-        api.fetchBoardTasks(board.id)
-      ]);
-      if (!isCurrentRequest(version, projectId)) return;
-      if (!details.ok || !tasks.ok || !Array.isArray(tasks.data))
-        throw new Error('tasks');
-
-      const columns: IGanttColumnSummary[] = details.data?.columns ?? [];
-      const columnMap = new Map(columns.map(column => [column.id, column]));
-      // Сохраняем порядок досок, колонок и задач, принятый в списочном виде.
-      const mappedTasks = tasks.data
-        .map(mapTaskBoardTask)
-        .filter(task => !task.isArchived);
-      mappedTasks.sort(
-        (left, right) =>
-          (columnMap.get(left.columnId ?? 0)?.order ?? 0) -
-            (columnMap.get(right.columnId ?? 0)?.order ?? 0) ||
-          left.order - right.order ||
-          left.id - right.id
-      );
-
-      for (const task of mappedTasks) {
-        entries.push({
-          task,
-          boardId: board.id,
-          columnStatus: normalizeColumnStatus(
-            columnMap.get(task.columnId ?? 0)?.status
-          )
-        });
-      }
-    }
-
-    // Показываем готовый снимок целиком: задачи не меняют порядок по мере ответов.
-    projectStates[projectId].tasks = entries;
-    projectStates[projectId].count = entries.length;
-    projectStates[projectId].loaded = true;
-  } catch {
-    if (isCurrentRequest(version, projectId))
-      projectStates[projectId].error = true;
-  } finally {
-    if (isCurrentRequest(version, projectId))
-      projectStates[projectId].loading = false;
-  }
-}
 
 /** Сворачивает проект либо загружает его задачи при раскрытии. */
 function toggleProject(projectId: number): void {
@@ -537,44 +448,6 @@ watch(taskContext, (current, previous) => {
   }
 });
 
-/** Загружает счётчики проектов и первые раскрытые группы с ограниченной параллельностью. */
-async function initializeProjects(): Promise<void> {
-  const version = ++generation;
-  hasPositionedTaskDates = false;
-  for (const id of Object.keys(projectStates)) delete projectStates[Number(id)];
-  expanded.value = new Set(
-    props.projects.slice(0, 2).map(project => project.id)
-  );
-  selectedProjectId.value = '';
-  const projects = [...props.projects];
-
-  for (let index = 0; index < projects.length; index += 2) {
-    await Promise.all(
-      projects
-        .slice(index, index + 2)
-        .map(project => loadProject(project.id, expanded.value.has(project.id)))
-    );
-    if (version !== generation) return;
-  }
-}
-
-watch(
-  () => projectsStore.sessionRevision,
-  () => {
-    // Новый аккаунт начинает с «Я», а не с исполнителей предыдущей сессии.
-    selectedAssignees.value = [GANTT_SELF_ASSIGNEE];
-  }
-);
-
-watch(
-  () =>
-    `${projectsStore.sessionRevision}:${props.projects.map(project => project.id).join(',')}`,
-  () => {
-    void initializeProjects();
-  },
-  { immediate: true }
-);
-
 // Изменение начала диапазона сохраняет день на экране, а не сдвигает календарь.
 watch(
   () => range.value.start,
@@ -624,8 +497,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  // Поздние ответы не попадают в снятый экран или в следующий аккаунт.
-  generation += 1;
   resizeObserver?.disconnect();
   if (todayTimer) clearInterval(todayTimer);
 });
