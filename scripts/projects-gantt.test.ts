@@ -526,15 +526,15 @@ describe('projects Gantt calendar', () => {
     const page = readFileSync(
       new URL('../src/views/TaskBoard/ProjectsPage.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     const gantt = readFileSync(
       new URL('../src/views/TaskBoard/ProjectsGantt.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     const card = readFileSync(
       new URL('../src/views/TaskBoard/TaskCard.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     expect(page).toContain('<YSwitch');
     expect(page).toContain("['Основной вид', 'Диаграмма Ганта']");
     expect(page).toContain('margin-top: 15px;');
