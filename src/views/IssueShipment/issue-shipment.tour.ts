@@ -267,7 +267,8 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

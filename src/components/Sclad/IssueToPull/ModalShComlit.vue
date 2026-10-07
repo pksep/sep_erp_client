@@ -556,17 +556,16 @@
         </YButton>
       </YTooltip>
 
-      <YButton
+      <HtmlTablePrintControl
+        button-size="medium"
         class="print-button"
+        print-target="#modal-shComplit"
         type="outline"
+        right-modal
         :data-testid="`${props.dataTestid}-Button-Print`"
-        @click="printModal"
-      >
-        <template #left-icon>
-          <YIcon height="16" name="printer" width="16" />
-        </template>
-        Печать
-      </YButton>
+        :disabled="Boolean(excelDisabledReason)"
+        :print-action="printModal"
+      />
 
       <TableExcelExportControl
         v-if="props.open"
@@ -637,6 +636,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * Склад Задачи на отгрузку
@@ -665,7 +665,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentDispatchExcelExportSchema,
@@ -1006,8 +1006,11 @@ watch(
 /**
  * Печатает прежнее представление позиций отгрузки.
  */
-const printModal = (): void => {
-  printSafely({
+const printModal = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'modal-shComplit',
     type: 'html',
     targetStyles: ['*'],

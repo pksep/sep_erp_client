@@ -514,7 +514,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   getVisibleExcelColumnDefinitions,
@@ -661,7 +661,10 @@ watch(isOpen, opened => {
  * Печатает содержимое выбранного блока производственных заданий.
  * @param printTargetId Идентификатор блока для печати.
  */
-const handlePrint = (printTargetId: string, columns: string[]): boolean => {
+const handlePrint = async (
+  printTargetId: string,
+  columns: string[]
+): Promise<boolean> => {
   if (columns.length === 0) return false;
 
   if (!document.getElementById(printTargetId)) {
@@ -669,7 +672,8 @@ const handlePrint = (printTargetId: string, columns: string[]): boolean => {
     return false;
   }
 
-  printHtmlSafely({
+  await printTableSafely({
+    type: 'html',
     printable: printTargetId,
     columnSelection: new Set(columns),
     targetStyles: ['*'],

@@ -207,19 +207,23 @@
             @unmount-refresh="loadChildren"
           />
           <div class="shipment-full-info__export-actions no-print">
-            <YButton
+            <HtmlTablePrintControl
               v-if="props.shipmentSclad"
+              button-size="small"
               class="print-button"
-              size="small"
+              print-target="#print-content"
               type="outline"
+              right-modal
               :data-testid="`${props.dataTestid}-HandlePrint`"
-              @click="printShipments"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
+              :disabled="
+                state.loader ||
+                state.isMainFetchError ||
+                state.isChildrenFetchError ||
+                !orderTable ||
+                orderTable.isExcelExportDisabled
+              "
+              :print-action="printShipments"
+            />
 
             <TableExcelExportControl
               disabled-reason="Сначала загрузите позиции заказа"
@@ -281,20 +285,17 @@
             @delete="handleDeleteShipment"
           />
           <div class="shipment-full-info__export-actions no-print">
-            <YButton
+            <HtmlTablePrintControl
               v-if="props.shipmentSclad"
+              button-size="small"
               class="print-button"
-              size="small"
+              print-target="#selected-print-content"
               type="outline"
+              right-modal
               :data-testid="`${props.dataTestid}-HandlePrintSelected`"
               :disabled="!state.addedShipments.length"
-              @click="printSelectedShipments"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать с выбранными
-            </YButton>
+              :print-action="printSelectedShipments"
+            />
 
             <TableExcelExportControl
               disabled-reason="Сначала загрузите выбранные позиции"
@@ -362,6 +363,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка
@@ -385,7 +387,7 @@ import { isAbortError, showMessage, toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentExcelExportColumnDefinitions,
@@ -698,8 +700,11 @@ const createSelectedExcelRequest = (
 /**
  * Печатает прежнее представление остальных позиций заказа.
  */
-const printShipments = (): void => {
-  printSafely({
+const printShipments = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'print-content',
     type: 'html',
     targetStyles: ['*'],
@@ -722,8 +727,11 @@ const printShipments = (): void => {
 /**
  * Печатает прежнее представление выбранных позиций отгрузки.
  */
-const printSelectedShipments = (): void => {
-  printSafely({
+const printSelectedShipments = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'selected-print-content',
     type: 'html',
     targetStyles: ['*'],

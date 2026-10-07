@@ -46,12 +46,26 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
     HTMLElement: window.HTMLElement,
     HTMLTableElement: window.HTMLTableElement,
     HTMLTableCellElement: window.HTMLTableCellElement,
+    HTMLTableColElement: window.HTMLTableColElement,
     HTMLIFrameElement: window.HTMLIFrameElement,
     HTMLImageElement: window.HTMLImageElement,
     Element: window.Element,
     MutationObserver: window.MutationObserver,
     performance: { now: () => 1000 },
     require: name => {
+      if (name === '@/utils/helpers/show-message') {
+        return dependencies[name] ?? { showMessage: () => {} };
+      }
+      if (
+        name === './html-table-columns' ||
+        name === '@/utils/print/html-table-columns'
+      ) {
+        return loadModule('src/utils/print/html-table-columns.ts', window);
+      }
+
+      if (name === './create-json-print-table') {
+        return loadModule('src/utils/print/create-json-print-table.ts', window);
+      }
       if (name === './filter-print-columns') {
         return loadModule('src/utils/print/filter-print-columns.ts', window);
       }
@@ -1499,5 +1513,368 @@ test('обновлённые страницы сборки и МО компил�
     assert.deepEqual(compiled.errors, []);
     assert.ok(sourceOf(file).includes('Столбцы для печати'));
     assert.ok(sourceOf(file).includes('useTour('));
+  }
+});
+
+/** Создаёт многоуровневую таблицу с повторяющимися подписями и итогом. @returns {HTMLElement} */
+function groupedPrintFixture(window) {
+  const root = window.document.createElement('div');
+
+  root.innerHTML = `<table>
+    <colgroup><col><col><col><col><col></colgroup>
+    <thead>
+      <tr><th rowspan="2"></th><th rowspan="2">Изображение</th><th rowspan="2">Наименование</th><th>За 1 шт.</th><th>За партию</th></tr>
+      <tr><th>Время</th><th>Время</th></tr>
+      <tr class="table__search-tr"><th colspan="5">Поиск</th></tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="2">меню</td><td><img src="/unavailable.jpg"></td><td>A</td><td>2</td><td>20</td></tr>
+      <tr><td>фото B</td><td>B<table><tbody><tr><td>вложенные данные</td></tr></tbody></table></td><td>3</td><td>30</td></tr>
+      <tr><td colspan="5">Группа</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="3">Итого</td><td>5</td><td>50</td></tr></tfoot>
+  </table>`;
+  window.document.body.append(root);
+
+  return root;
+}
+
+test('общий выбор различает одинаковые подписи по группам и пропускает пустые служебные столбцы', t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const { getHtmlPrintColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+  const original = root.outerHTML;
+  const columns = getHtmlPrintColumns(root);
+
+  assert.deepEqual(
+    Object.keys(columns),
+    [1, 2, 3, 4].map(index => `print-table-0-column-${index}`)
+  );
+  assert.equal(columns['print-table-0-column-3'].header, 'Время');
+  assert.equal(columns['print-table-0-column-3'].group, 'За 1 шт.');
+  assert.equal(columns['print-table-0-column-4'].group, 'За партию');
+  assert.equal(root.outerHTML, original);
+});
+
+test('физическое исключение сохраняет rowspan, итог, colgroup и вложенные данные', t => {
+  const window = shipmentWindow(t);
+  const source = groupedPrintFixture(window);
+  const original = source.outerHTML;
+  const copy = source.cloneNode(true);
+  const { filterHtmlTableColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+
+  filterHtmlTableColumns(
+    copy,
+    new Set(['print-table-0-column-2', 'print-table-0-column-4'])
+  );
+
+  const table = copy.querySelector('table');
+
+  assert.equal(table.tHead.rows.length, 2);
+  assert.equal(table.tHead.rows[0].cells[0].textContent, 'Наименование');
+  assert.equal(table.tHead.rows[0].cells[0].rowSpan, 2);
+  assert.equal(table.tHead.rows[0].cells[1].textContent, 'За партию');
+  assert.equal(table.tBodies[0].rows[0].cells[1].textContent, '20');
+  assert.equal(table.tBodies[0].rows[1].cells[1].textContent, '30');
+  assert.equal(table.tBodies[0].rows[2].cells[0].colSpan, 2);
+  assert.equal(table.tFoot.rows[0].cells[0].colSpan, 1);
+  assert.equal(table.tFoot.rows[0].cells[1].textContent, '50');
+  assert.equal(table.querySelector('colgroup').children.length, 2);
+  assert.equal(copy.querySelectorAll('img').length, 0);
+  assert.equal(
+    table.querySelector('td table td').textContent,
+    'вложенные данные'
+  );
+  assert.equal(source.outerHTML, original);
+});
+
+test('при выборе только обычного столбца пустой уровень групп не остаётся в заголовке', t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const { filterHtmlTableColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+
+  filterHtmlTableColumns(root, new Set(['print-table-0-column-2']));
+
+  assert.equal(root.querySelector('table').tHead.rows.length, 1);
+  assert.equal(root.querySelector('th').rowSpan, 1);
+});
+
+test('выбор столбцов нескольких таблиц независим и не захватывает no-print', t => {
+  const window = shipmentWindow(t);
+  const root = window.document.createElement('div');
+
+  root.innerHTML = `<div class="no-print"><table><thead><tr><th>Панель</th></tr></thead></table></div>
+    <table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>a</td><td>b</td></tr></tbody></table>
+    <table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>c</td><td>d</td></tr></tbody></table>`;
+  const { getHtmlPrintColumns, filterHtmlTableColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+
+  assert.equal(Object.keys(getHtmlPrintColumns(root)).length, 4);
+  filterHtmlTableColumns(
+    root,
+    new Set(['print-table-0-column-0', 'print-table-1-column-1'])
+  );
+
+  assert.equal(root.querySelectorAll('table')[1].tBodies[0].textContent, 'a');
+  assert.equal(root.querySelectorAll('table')[2].tBodies[0].textContent, 'd');
+  assert.equal(root.querySelector('.no-print th').textContent, 'Панель');
+});
+
+test('клик на одинаковые подзаголовки выбирает именно свой физический столбец', t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const { getHtmlPrintColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+  const { attachColumnHeaderSelection } = loadModule(
+    'src/utils/table/attach-column-header-selection.ts',
+    window
+  );
+  const selected = new Set();
+  const selection = attachColumnHeaderSelection({
+    root,
+    getColumns: () =>
+      Object.entries(getHtmlPrintColumns(root)).map(([field, definition]) => ({
+        field,
+        label: definition.header
+      })),
+    getSelected: () => selected,
+    onToggle: field => selected.add(field)
+  });
+  const headers = root.querySelector('table').tHead.rows[1].cells;
+
+  headers[1].click();
+  assert.deepEqual([...selected], ['print-table-0-column-4']);
+  headers[0].dispatchEvent(
+    new window.KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true
+    })
+  );
+  assert.deepEqual(
+    [...selected],
+    ['print-table-0-column-4', 'print-table-0-column-3']
+  );
+  selection.dispose();
+  assert.equal(root.querySelectorAll('[data-column-choice]').length, 0);
+});
+
+test('ускоренная печать двух текстовых столбцов не ждёт исключённые изображения и не сканирует стили', async t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  root
+    .querySelector('th:nth-child(3)')
+    .classList.add(
+      'excel-export-column-selected',
+      'result-work__table-th_selected'
+    );
+  const original = root.outerHTML;
+  let printed = 0;
+  let ended = 0;
+  window.getComputedStyle = () => {
+    throw new Error('Нельзя обходить вычисленные стили');
+  };
+  window.print = () => {
+    printed += 1;
+    window.dispatchEvent(new window.Event('beforeprint'));
+    const host = window.document.getElementById('in-page-print-host');
+
+    assert.equal(host.querySelectorAll('img').length, 0);
+    assert.equal(
+      host.querySelectorAll(
+        '.excel-export-column-selected, .result-work__table-th_selected'
+      ).length,
+      0
+    );
+    assert.equal(
+      host.querySelector('table').tBodies[0].rows[0].cells.length,
+      2
+    );
+    assert.match(
+      window.document.getElementById('in-page-print-style').textContent,
+      /A4 landscape/
+    );
+    window.dispatchEvent(new window.Event('afterprint'));
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    {
+      'print-js': {
+        default: () => assert.fail('Старый iframe не используется')
+      }
+    }
+  );
+
+  await printTableSafely({
+    type: 'html',
+    printable: root,
+    columnSelection: new Set([
+      'print-table-0-column-2',
+      'print-table-0-column-4'
+    ]),
+    onLoadingEnd: () => (ended += 1)
+  });
+
+  assert.equal(printed, 1);
+  assert.equal(ended, 1);
+  assert.equal(root.outerHTML, original);
+  assert.equal(window.document.getElementById('in-page-print-host'), null);
+});
+
+test('старый выбор no-print сохраняет правильные физические индексы colgroup при ускоренной печати', async t => {
+  const window = shipmentWindow(t);
+  const root = window.document.createElement('div');
+  root.innerHTML =
+    '<table><colgroup><col width="10"><col width="20"><col width="30"></colgroup><thead><tr><th class="no-print">A</th><th>B</th><th class="no-print">C</th></tr></thead><tbody><tr><td class="no-print">a</td><td>b</td><td class="no-print">c</td></tr></tbody></table>';
+  window.document.body.append(root);
+  window.print = () => {
+    window.dispatchEvent(new window.Event('beforeprint'));
+    const table = window.document.querySelector('#in-page-print-host table');
+
+    assert.equal(table.querySelector('colgroup').children.length, 1);
+    assert.equal(table.querySelector('col').getAttribute('width'), '20');
+    assert.equal(table.tBodies[0].textContent, 'b');
+    window.dispatchEvent(new window.Event('afterprint'));
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    { 'print-js': { default: () => assert.fail() } }
+  );
+
+  await printTableSafely({ type: 'html', printable: root });
+});
+
+test('ускоренная печать восстанавливает документ и один раз сообщает ошибку системной печати', async t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  let errors = 0;
+  let ended = 0;
+  window.print = () => {
+    throw new Error('Системная ошибка');
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    { 'print-js': { default: () => assert.fail() } }
+  );
+
+  await printTableSafely({
+    type: 'html',
+    printable: root,
+    columnSelection: new Set(['print-table-0-column-2']),
+    onLoadingEnd: () => (ended += 1),
+    onError: () => (errors += 1)
+  });
+
+  assert.equal(errors, 1);
+  assert.equal(ended, 1);
+  assert.equal(window.document.getElementById('in-page-print-host'), null);
+});
+
+test('ускоренная печать сообщает о неподдерживаемом встроенном браузере и сохраняет собственный обработчик', async t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const messages = [];
+  let unsupported = 0;
+  window.print = () => {
+    window.dispatchEvent(new window.Event('beforeprint'));
+    window.dispatchEvent(new window.Event('afterprint'));
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    {
+      'print-js': { default: () => assert.fail() },
+      '@/utils/helpers/show-message': {
+        showMessage: (...args) => messages.push(args)
+      }
+    }
+  );
+
+  await printTableSafely({
+    type: 'html',
+    printable: root,
+    columnSelection: new Set(['print-table-0-column-2'])
+  });
+
+  assert.equal(messages.length, 1);
+  assert.match(messages[0][1], /не поддерживает системную печать/);
+  assert.equal(window.document.getElementById('in-page-print-host'), null);
+
+  await printTableSafely({
+    type: 'html',
+    printable: root,
+    columnSelection: new Set(['print-table-0-column-2']),
+    onUnsupported: () => (unsupported += 1)
+  });
+
+  assert.equal(messages.length, 1);
+  assert.equal(unsupported, 1);
+});
+
+test('новые кнопки выбора компилируются во всех подключённых страницах и таблицах', () => {
+  for (const file of [
+    'src/components/ExcelExport/HtmlTablePrintControl.vue',
+    'src/views/Sclad/OrderComplit/OrderComplit.vue',
+    'src/views/Sclad/OrderToWay/OrderToWay.vue',
+    'src/views/Sclad/ComingToSclad/ComingToSclad.vue',
+    'src/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue',
+    'src/views/Sclad/MovementObject/MovementObject.vue',
+    'src/views/ResultWork/ResultWork.vue',
+    'src/views/IssueShipment/IssueShipment.vue',
+    'src/views/IssueShipment/AddOrder.vue',
+    'src/views/OnlineBoard/OnlineBoard.vue',
+    'src/views/OnlineBoard/OnlineBoardProduction.vue',
+    'src/views/OnlineBoard/OnlineBoardProductionMO.vue',
+    'src/views/Production/ProductionTask/TaskByUser.vue',
+    'src/views/Production/ProductionTask/TaskByTOperation.vue',
+    'src/views/Production/ProductionTask/TaskByTOperationMetalloworking.vue',
+    'src/components/Production/BodyEquipmentByProductionTask.vue',
+    'src/components/Production/BodyUserByProductionTask.vue',
+    'src/components/Production/BodyProductionResultWork.vue',
+    'src/components/BaseDetal/ModalTechProcess.vue',
+    'src/components/BaseDetal/ModalAddOperation.vue',
+    'src/components/BaseProduct/ModalComplect.vue',
+    'src/components/Assembly/ModalOperationPath.vue',
+    'src/components/Metalloworking/ModalOperationPathMetaloworking.vue',
+    'src/components/IssueShipment/ModalComplect.vue',
+    'src/components/IssueShipment/ModalShipmentComplect.vue',
+    'src/components/IssueShipment/ModalShipments.vue',
+    'src/components/Sclad/IssueToPull/ModalShComlit.vue',
+    'src/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue',
+    'src/components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject.vue'
+  ]) {
+    const filename = fileURLToPath(new URL(`../${file}`, import.meta.url));
+    const { descriptor } = parse(sourceOf(file), { filename });
+    const script = compileScript(descriptor, {
+      id: file,
+      fs: {
+        fileExists: existsSync,
+        readFile: path => readFileSync(path, 'utf8')
+      }
+    });
+    const result = compileTemplate({
+      source: descriptor.template.content,
+      filename,
+      id: file,
+      compilerOptions: { bindingMetadata: script.bindings }
+    });
+
+    assert.deepEqual(result.errors, [], file);
   }
 });

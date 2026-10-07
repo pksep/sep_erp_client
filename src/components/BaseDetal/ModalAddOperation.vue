@@ -526,18 +526,16 @@
         </div>
 
         <div class="base-modal__section-button">
-          <YButton
+          <HtmlTablePrintControl
+            button-size="medium"
             class="base-modal__button base-modal__button_print"
+            print-target="#modal-operation-content"
             type="outline"
+            right-modal
             :data-testid="`${dataTestid}-PrintButton`"
-            @click="handlePrint"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default>Печать</template>
-          </YButton>
+            :disabled="Boolean(excelDisabledReason)"
+            :print-action="handlePrint"
+          />
 
           <TableExcelExportControl
             v-if="props.open"
@@ -556,6 +554,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -587,7 +586,7 @@ import {
   OperationWorkStartCalcLabels
 } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -705,21 +704,18 @@ const createExcelRequest = (columns: string[]) =>
   });
 
 /** Печатает карточку операции в прежнем формате. */
-const handlePrint = (): void => {
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (!contentRef.value) return;
 
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+  await printTableSafely({
+    columnSelection,
     printable: contentRef.value,
     type: 'html',
     targetStyles: ['*'],
     font_size: '14pt',
-    style: styles,
+    style: '',
     documentTitle: 'Типы операций'
   });
 };

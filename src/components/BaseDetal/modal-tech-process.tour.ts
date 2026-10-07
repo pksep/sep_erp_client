@@ -170,7 +170,8 @@ export const modalTechProcessTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalTechProcess-Button-Pechat-7"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

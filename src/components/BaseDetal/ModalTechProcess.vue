@@ -431,19 +431,17 @@
         </div>
 
         <div class="modal-tech-process__btns-section">
-          <YButton
+          <HtmlTablePrintControl
+            button-size="medium"
             class="print-button"
             data-tour-id="ModalTechProcess-Button-Pechat-7"
+            print-target="#operation-table"
             type="outline"
+            right-modal
             :data-testid="`${props.dataTestid}-Button-Print`"
-            @click="printPage"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default>Печать</template>
-          </YButton>
+            :disabled="Boolean(excelDisabledReason)"
+            :print-action="printPage"
+          />
 
           <TableExcelExportControl
             v-if="props.open"
@@ -519,6 +517,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalTechProcessTour } from './modal-tech-process.tour';
 /**
@@ -546,7 +545,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateTechProcessExcelExportSchema,
@@ -827,8 +826,11 @@ const createExcelRequest = (columns: string[]) =>
   });
 
 /** Печатает таблицу технологического процесса в прежнем формате. */
-const printPage = (): void => {
-  printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'operation-table',
     type: 'html',
     targetStyles: ['*'],

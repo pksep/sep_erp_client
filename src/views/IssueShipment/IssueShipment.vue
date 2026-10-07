@@ -77,18 +77,16 @@
           Редактировать
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           data-testid="IssueShipment-ActionsButtons-Print"
           data-tour-id="IssueShipment-Buttons-Print"
-          size="small"
+          print-target="#issue-shipment"
+          side-panel-target=".shipments-table-block__table-wrapper"
           type="primary"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon name="printer" :height="16" :width="16" />
-          </template>
-          Печать
-        </YButton>
+          :disabled="shipmentTableBlockRef?.isExcelExportDisabled ?? true"
+          :print-action="printPage"
+        />
 
         <TableExcelExportControl
           data-testid="IssueShipment-ExcelExport"
@@ -149,6 +147,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { computed, reactive, ref, useTemplateRef } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useShipmentStore } from '@/stores/shipments';
@@ -163,7 +162,7 @@ import {
   type CreateShipmentExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -230,8 +229,11 @@ const createExcelExportRequest = (
 /**
  * Печатает прежнее представление задач на отгрузку.
  */
-const printPage = (): void => {
-  printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'issue-shipment',
     type: 'html',
     targetStyles: ['*'],

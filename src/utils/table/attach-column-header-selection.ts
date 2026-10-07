@@ -3,6 +3,7 @@ import type {
   ColumnHeaderSelection,
   ColumnHeaderSelectionOptions
 } from './interface/column-header-selection';
+import { getHtmlPrintHeaderFields } from '@/utils/print/html-table-columns';
 
 export type {
   ColumnHeaderChoice,
@@ -84,6 +85,11 @@ export const attachColumnHeaderSelection = (
   const refresh = (): void => {
     const columns = options.getColumns();
     const available = new Set(columns.map(column => column.field));
+    const printFields = columns.some(column =>
+      column.field.startsWith('print-table-')
+    )
+      ? getHtmlPrintHeaderFields(options.root)
+      : new Map<HTMLElement, string>();
     const fieldsByLabel = new Map<string, string | null>();
 
     for (const column of columns) {
@@ -106,7 +112,8 @@ export const attachColumnHeaderSelection = (
         normalizeLabel(header.innerText || header.textContent || '')
       );
       const field =
-        markedField && available.has(markedField) ? markedField : labelField;
+        printFields.get(header) ??
+        (markedField && available.has(markedField) ? markedField : labelField);
 
       if (!field || !available.has(field)) continue;
 

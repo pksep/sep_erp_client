@@ -40,25 +40,15 @@
       />
 
       <div class="body-user-by-production-task__export-actions no-print">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="body-user-by-production-task__button"
           data-tour-id="UserTask-Print"
-          size="small"
+          print-target="#body-user-by-production-task"
           :data-testid="`${dataTestid}-ButtonPrint`"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="body-user-by-production-task__icon"
-              height="16"
-              name="printer"
-              width="16"
-              :data-testid="`${dataTestid}-ButtonPrint-Icon`"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          :disabled="state.loader || stateTable.isFetchError"
+          :print-action="handlePrint"
+        />
 
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
@@ -107,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { ProductionUserSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import useTableTaskByUser from '@/components/Production/extensions/use-table-task-by-user';

@@ -356,19 +356,15 @@
             v-if="route.params.edit === 'true'"
             class="add-order__card-actions"
           >
-            <YButton
+            <HtmlTablePrintControl
+              button-size="medium"
               class="editor-buttons__button"
-              size="medium"
+              print-target="#addOrderComponents"
               type="outline"
               :data-testid="`${props.dataTestid}-ButtonSaveAndCancel-ButtonsRight-Print`"
-              @click="printPage"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-
-              Печать
-            </YButton>
+              :disabled="state.loader || hasUnsavedOrderChanges"
+              :print-action="printPage"
+            />
 
             <TableExcelExportControl
               button-size="medium"
@@ -439,6 +435,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { addOrderTour } from './add-order.tour';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
@@ -483,7 +480,7 @@ import {
   COMPANIES_VIEW_PERMISSION,
   PRODUCTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   ShipmentOrderCardExcelColumnDefinitions,
@@ -599,14 +596,17 @@ const state = reactive({
 });
 
 /** Печатает сохранённую карточку заказа в прежнем формате. */
-const printPage = (): void => {
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   const styles = Array.from(
     document.querySelectorAll('link[rel="stylesheet"], style')
   )
     .map(node => node.outerHTML)
     .join('\n');
 
-  printSafely({
+  await printTableSafely({
+    columnSelection,
     printable: 'addOrderComponents',
     type: 'html',
     targetStyles: ['*'],

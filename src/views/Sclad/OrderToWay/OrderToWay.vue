@@ -61,30 +61,20 @@
           </div>
 
           <div class="order-to-way__buttons">
-            <YButton
+            <HtmlTablePrintControl
               class="order-to-way__button"
               data-testid="OrderToWay-Main-Content-Button"
-              size="small"
+              data-tour-id="OrderToWay-Button-Pechat-1"
+              print-target=".order-to-way__table-wrapper"
+              :column-definitions="OrderToWayExcelExportColumnDefinitions"
               :disabled="!isCanPrint"
-              @click="handlePrint"
-            >
-              <template #default>Печать</template>
-
-              <template #left-icon>
-                <YIcon
-                  class="order-to-way__icon"
-                  data-testid="OrderToWay-Main-Content-Button-Icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-            </YButton>
+              :print-action="handlePrint"
+            />
 
             <TableExcelExportControl
               class="order-to-way__button"
               data-testid="OrderToWay-ExcelExport"
-              data-tour-id="OrderToWay-Button-Pechat-1"
+              data-tour-id="OrderToWay-ExcelExport"
               side-panel-target=".order-to-way__table-wrapper"
               side-panel
               :column-definitions="OrderToWayExcelExportColumnDefinitions"
@@ -119,6 +109,7 @@ import {
   type CreateOrderToWayExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
@@ -204,12 +195,14 @@ const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
 /**
  * Передаёт отмеченные заказы прежнему механизму печати.
  */
-const handlePrint = (): void => {
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   const orders = getStockOrders.value.filter(order =>
     state.selectedIds.includes(order.id)
   );
 
-  printOrders(orders);
+  await printOrders(orders, columnSelection);
 };
 
 /** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */

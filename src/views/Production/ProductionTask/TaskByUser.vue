@@ -129,25 +129,23 @@
                       @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
-                      <YButton
+                      <HtmlTablePrintControl
                         id="task-by-user-print-operations"
+                        button-size="small"
                         class="task-by-user__button"
                         data-testid="TaskByUser-Content-List-OperationsExecutiveContent-PrintButton"
                         data-tour-id="TaskByUser-PrintButton"
-                        size="small"
-                        @click="handlePrint"
-                      >
-                        <template #left-icon>
-                          <YIcon
-                            class="task-by-user__icon"
-                            height="16"
-                            name="printer"
-                            width="16"
-                          />
-                        </template>
-
-                        <template #default>Печать</template>
-                      </YButton>
+                        print-target="#task-by-user-operations-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :disabled="operationTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-operations-print-content'
+                            )
+                        "
+                      />
 
                       <TableExcelExportControl
                         ref="operationExcelExport"
@@ -247,25 +245,23 @@
                       @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
-                      <YButton
+                      <HtmlTablePrintControl
                         id="task-by-user-print-automatic"
+                        button-size="small"
                         class="task-by-user__button"
                         data-testid="TaskByUser-Content-List-AutomaticExecutiveContent-PrintButton"
                         data-tour-id="TaskByUser-PrintButton"
-                        size="small"
-                        @click="handlePrint"
-                      >
-                        <template #left-icon>
-                          <YIcon
-                            class="task-by-user__icon"
-                            height="16"
-                            name="printer"
-                            width="16"
-                          />
-                        </template>
-
-                        <template #default>Печать</template>
-                      </YButton>
+                        print-target="#task-by-user-automatic-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :disabled="automaticTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-automatic-print-content'
+                            )
+                        "
+                      />
 
                       <TableExcelExportControl
                         ref="automaticExcelExport"
@@ -335,6 +331,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -349,7 +346,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
@@ -419,9 +416,14 @@ watch(isOpen, opened => {
 });
 
 /** Печатает страницу производственных заданий по сотруднику в прежнем формате. */
-const handlePrint = (): void => {
-  printHtmlSafely({
-    printable: 'task-by-user-content',
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>,
+  printTargetId: string
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
+    printable: printTargetId,
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [

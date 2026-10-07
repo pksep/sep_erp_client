@@ -109,21 +109,18 @@
             </div>
 
             <div class="modal-complect__actions no-print">
-              <YButton
+              <HtmlTablePrintControl
                 id="print-button"
+                button-size="small"
                 class="print-button"
-                size="small"
                 type="primary"
+                right-modal
                 :aria-busy="state.printLoader"
                 :data-testid="`${props.dataTestid}-HandlePrint`"
                 :disabled="state.loader || state.printLoader"
-                @click="handlePrint"
-              >
-                <template #left-icon>
-                  <YIcon height="16" name="printer" width="16" />
-                </template>
-                Печать
-              </YButton>
+                :print-action="handlePrint"
+                :print-target="`#modal-complect-${props.id}`"
+              />
 
               <TableExcelExportControl
                 disabled-reason="Сначала загрузите полную спецификацию"
@@ -1173,6 +1170,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /cbed База сборочных единиц
@@ -1199,7 +1197,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -1270,7 +1268,9 @@ const waitPrintLoaderRender = async (): Promise<void> => {
 };
 
 /** Открывает прежнюю печать полной спецификации текущей модалки. */
-const handlePrint = async (): Promise<void> => {
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (state.printLoader) return;
 
   const printable = `modal-complect-${props.id}`;
@@ -1284,7 +1284,8 @@ const handlePrint = async (): Promise<void> => {
   await waitPrintLoaderRender();
 
   try {
-    printSafely({
+    await printTableSafely({
+      columnSelection,
       printable,
       type: 'html',
       targetStyles: ['*'],

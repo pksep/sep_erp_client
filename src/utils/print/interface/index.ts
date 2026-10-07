@@ -11,6 +11,13 @@ export type SafePrintConfiguration = printJS.Configuration & {
 
 export type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
 
+export interface PrintFromHtmlOptions {
+  changesStyles?: TPrinterChangesStyles;
+  ignoreElements?: string[];
+  documentTitle?: string;
+  columnSelection?: ReadonlySet<string>;
+}
+
 export type TPrinterChangesStyles = Record<
   string,
   TChangeStyleProperties<string>

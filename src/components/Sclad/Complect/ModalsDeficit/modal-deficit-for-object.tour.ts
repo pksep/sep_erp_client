@@ -324,7 +324,8 @@ export const modalDeficitForObjectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalDeficitForObject-PrintButton"]' },
     content: {
       title: 'Печать',
-      description: 'Печатает текущее содержимое модального окна.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

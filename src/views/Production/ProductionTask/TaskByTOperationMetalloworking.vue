@@ -145,25 +145,17 @@
           </div>
 
           <div class="task-by-operation__export-actions no-print">
-            <YButton
+            <HtmlTablePrintControl
               id="task-by-operation-print"
+              button-size="small"
               class="task-by-operation__button"
               data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="task-by-operation__icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>Печать</template>
-            </YButton>
+              print-target="#task-by-operation-content"
+              side-panel-target=".task-by-operation__list"
+              :disabled="isOpen || state.isLoading || state.loader"
+              :print-action="handlePrint"
+            />
 
             <TableExcelExportControl
               ref="excelExport"
@@ -189,6 +181,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
   CreateProductionTaskMetalOperationExcelExportSchema,
@@ -199,7 +192,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -271,8 +264,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает задания металлообработки по технологической операции. */
-const handlePrint = (): void => {
-  printHtmlSafely({
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
     printable: 'task-by-operation-content',
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',

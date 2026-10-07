@@ -66,19 +66,16 @@
       </div>
 
       <div class="action-buttons" data-testid="OnlineBoard-btnControl">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="no-print"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoardProductionMO-PrintButton"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          Печать
-        </YButton>
+          print-target="#online-tablo"
+          side-panel-target=".content-block"
+          :disabled="isOpen || state.loader || state.isErrorFetch"
+          :print-action="printPage"
+        />
 
         <TableExcelExportControl
           ref="excelExport"
@@ -100,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -108,7 +106,7 @@ import {
   type CreateOnlineBoardMetalByAssemblyExcelExport
 } from '@pksep/zod-shared';
 import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -653,9 +651,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает онлайн-табло металлообработки с прежним масштабом. */
-const printPage = (): void => {
-  nextTick(() => {
-    printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],

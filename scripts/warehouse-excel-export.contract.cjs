@@ -114,13 +114,13 @@ for (const [prefix, table, page] of cases) {
   assert(!source.includes('<TableExcelExportButton'));
   const firstExcelControlIndex = source.indexOf('<TableExcelExportControl');
   const printButtonIndex = source.lastIndexOf(
-    '<YButton',
+    prefix === 'WarehouseShipment' ? '<YButton' : '<HtmlTablePrintControl',
     firstExcelControlIndex
   );
 
   assert(
     printButtonIndex >= 0 &&
-      /Печать|Столбцы для печати|name="printer"/.test(
+      /Печать|Столбцы для печати|name="printer"|:print-action=/.test(
         source.slice(printButtonIndex, firstExcelControlIndex)
       ),
     `${page}: печать должна находиться слева от Excel`
@@ -133,7 +133,7 @@ for (const [prefix, table, page] of cases) {
     assert(source.includes('printElementInPage({'));
   } else {
     assert(
-      /@click="(?:printPage|printOrder|handlePrint)"/.test(source),
+      /:print-action="(?:printPage|printOrder|handlePrint)"/.test(source),
       `${page}: обработчик печати должен быть восстановлен`
     );
   }
