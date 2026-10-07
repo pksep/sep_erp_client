@@ -19,7 +19,6 @@ import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation'
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
-import ServerUnavailable from '@/views/UI/ServerUnavailable.vue';
 
 /**
  * Объект со всеми роутами
@@ -284,21 +283,6 @@ export const routes: RouteRecordRaw[] = [
       title: 'Страница не найдена',
       public: true
     }
-  },
-
-  {
-    path: '/500',
-    name: 'server-unavailable',
-    component: ServerUnavailable,
-    meta: {
-      title: 'Сервис временно недоступен',
-      public: true
-    }
-  },
-
-  {
-    path: '/deploy',
-    redirect: { name: 'server-unavailable' }
   },
 
   {

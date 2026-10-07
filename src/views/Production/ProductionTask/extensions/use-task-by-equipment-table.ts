@@ -382,6 +382,11 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       discontinued: item.mainEntity?.discontinued || false,
       image: item.mainEntity?.avaPath,
       material: getMaterial(item),
+      // Для детали показываем параметры её заготовки из того же поля, что и карточка.
+      workpieceCharacteristics:
+        type === IzdType.detal
+          ? item.mainEntity.workpiece_characterization ?? null
+          : undefined,
       operationPosId: item.operationPostionsId || 0,
       idxByCurrentEquipment: item.detalIdx,
       entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),

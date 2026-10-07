@@ -789,6 +789,11 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entity: item.entity,
+    // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
+    workpieceCharacteristics:
+      type === IzdType.detal
+        ? item.entity.workpiece_characterization ?? null
+        : undefined,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     // При отсутствии новых полей API разделение остаётся недоступным.
