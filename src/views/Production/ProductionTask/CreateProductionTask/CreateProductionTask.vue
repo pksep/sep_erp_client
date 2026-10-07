@@ -465,10 +465,10 @@ const { startThisTour } = useTour(
   }
 
   &.step-2 {
-    height: calc(var(--height) + 32px);
+    height: calc(var(--height) - 37px);
 
     & .create-production-task__content {
-      height: calc(var(--height) - 81px);
+      height: calc(var(--height) - 154px);
       margin-top: 10px;
     }
   }
