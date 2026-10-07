@@ -5,7 +5,6 @@ import {
   SHOW_MESSAGE_STORAGE_KEY
 } from '@/utils/constants/show-message';
 import type { IStoredShowMessage } from '@/utils/interface/show-message';
-import { isServerUnavailable } from '@/utils/api/server-availability';
 
 const MESSAGE_TYPE_TITLES: Record<string, string> = {
   w: 'Предупреждение',
@@ -133,9 +132,6 @@ const showMessage = (
   id = v4(),
   isNeedPersist = true
 ): void => {
-  // На экране недоступности уведомления об ошибках ERP не показываются.
-  if (isServerUnavailable()) return;
-
   const notificationStore = useNotificationsStore();
 
   if (!message) return;
