@@ -30,6 +30,17 @@ const createFilteredHtmlClone = (
     .querySelectorAll<HTMLElement>('.no-print')
     .forEach(element => element.remove());
 
+  // Снимаем только оформление выбора, прежде чем PrintJS считает стили копии.
+  clone
+    .querySelectorAll<HTMLElement>(
+      '.selected-th, [data-column-choice], [data-column-choice-selected]'
+    )
+    .forEach(element => {
+      element.classList.remove('selected-th');
+      element.removeAttribute('data-column-choice');
+      element.removeAttribute('data-column-choice-selected');
+    });
+
   // PrintJS считывает вычисленные стили синхронно, поэтому копия должна на
   // короткое время находиться рядом с исходным элементом в том же контексте.
   source.parentNode.insertBefore(clone, source.nextSibling);

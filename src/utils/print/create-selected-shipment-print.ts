@@ -47,6 +47,9 @@ const resetScreenTableStyles = (table: HTMLTableElement): void => {
   table.querySelectorAll<HTMLElement>('*').forEach(element => {
     element.removeAttribute('class');
     element.removeAttribute('style');
+    // В текущем окне эти атрибуты включают синюю рамку даже без экранных классов.
+    element.removeAttribute('data-column-choice');
+    element.removeAttribute('data-column-choice-selected');
   });
 };
 

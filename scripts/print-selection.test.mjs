@@ -651,6 +651,106 @@ test('общая HTML-печать исключает целиком скрыт�
   window.dispatchEvent(new window.Event('afterprint'));
 });
 
+for (const withSelection of [false, true]) {
+  test(`HTML-печать снимает рамку и подсветку только с копии: явный выбор ${withSelection}`, t => {
+    const window = equipmentWindow(t);
+    const source = window.document.querySelector('#lower .printable');
+    const header = source.querySelector('th[data-column-select-key="article"]');
+    const group = source.querySelector('th[data-column-select-group]');
+    const style = window.document.createElement('style');
+
+    style.textContent =
+      'th { background-color: rgb(245, 245, 245); border: 1px solid rgb(190, 190, 190); } .selected-th { background-color: rgb(200, 210, 255); } [data-column-choice-selected="true"] { box-shadow: inset 0 0 0 2px blue; }';
+    window.document.head.append(style);
+    header.classList.add('selected-th', 'normal-header');
+    header.setAttribute('data-column-choice', '');
+    header.setAttribute('data-column-choice-selected', 'true');
+    group.classList.add('selected-th');
+
+    const before = source.outerHTML;
+    const screenStyle = window.getComputedStyle(header);
+    let printed;
+    const { printHtmlSafely } = loadModule(
+      'src/utils/print/print-html-safely.ts',
+      window,
+      {
+        'print-js': {
+          default: configuration => {
+            const clone = configuration.printable;
+            const printedHeader = clone.querySelector(
+              'th[data-column-select-key="article"]'
+            );
+            const computedStyle = window.getComputedStyle(printedHeader);
+
+            // Проверяется оформление до того, как PrintJS копирует вычисленные стили.
+            assert.notEqual(
+              computedStyle.backgroundColor,
+              screenStyle.backgroundColor
+            );
+            assert.equal(computedStyle.boxShadow, '');
+            assert.equal(computedStyle.border, screenStyle.border);
+            assert.ok(printedHeader.classList.contains('normal-header'));
+            printed = clone.cloneNode(true);
+          }
+        }
+      }
+    );
+
+    printHtmlSafely({
+      printable: source,
+      ...(withSelection
+        ? { columnSelection: new Set(['article', 'date']) }
+        : {})
+    });
+
+    assert.equal(
+      printed.querySelector(
+        '.selected-th, [data-column-choice], [data-column-choice-selected]'
+      ),
+      null
+    );
+    assert.equal(
+      printed.querySelector('th[data-column-select-key="article"]').textContent,
+      'Артикул'
+    );
+    assert.equal(
+      printed.querySelector('td[data-column-select-key="article"]').textContent,
+      'lower-001'
+    );
+    assert.equal(source.outerHTML, before);
+    window.dispatchEvent(new window.Event('afterprint'));
+    assert.equal(source.outerHTML, before);
+  });
+}
+
+test('задачи на отгрузку печатаются без служебной рамки, экранный выбор сохранён', t => {
+  const window = shipmentWindow(t, 1);
+  const source = window.document.querySelector('#tableshipments table');
+  const header = source.querySelector('th[data-excel-column="article"]');
+
+  header.classList.add('selected-th');
+  header.setAttribute('data-column-choice', '');
+  header.setAttribute('data-column-choice-selected', 'true');
+
+  const before = source.outerHTML;
+  const { createSelectedShipmentPrint } = loadModule(
+    'src/utils/print/create-selected-shipment-print.ts',
+    window
+  );
+  const printable = createSelectedShipmentPrint(new Set(['article']));
+
+  assert.equal(
+    printable.querySelector(
+      '.selected-th, [data-column-choice], [data-column-choice-selected]'
+    ),
+    null
+  );
+  assert.equal(printable.querySelectorAll('thead th').length, 1);
+  assert.equal(printable.querySelector('thead th').textContent, 'article');
+  assert.equal(printable.querySelector('tbody tr td').textContent, '0-article');
+  assert.equal(source.outerHTML, before);
+});
+
 test('клик и клавиатура выбирают те же поля, а закрытие восстанавливает заголовки', t => {
   const window = shipmentWindow(t, 1);
   const root = window.document.querySelector('table');
