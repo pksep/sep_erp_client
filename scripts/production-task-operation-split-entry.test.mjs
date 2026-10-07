@@ -112,6 +112,70 @@ for (const productionOperationType of ['ass', 'metall']) {
   }
 }
 
+for (const isNew of [true, false]) {
+  for (const clientError of [true, false]) {
+    test(`${isNew ? 'creation' : 'adding a position'}: ${clientError ? 'ownership rejection' : 'network failure'} releases the form without success effects`, async () => {
+      const state = {
+        selectedPositionPO: [{ id: 81, myQuantity: 6 }],
+        productionOperationType: 'metall'
+      };
+      const error = new Error(
+        clientError
+          ? 'Состав операций не принадлежит техпроцессу выбранной сущности'
+          : 'Failed to fetch'
+      );
+      const messages = [];
+      const events = [];
+      const timers = [];
+      const rejectRequest = async () => {
+        throw error;
+      };
+      const { saveProductionTask } = loadHandlers(
+        'views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions.ts',
+        ['saveProductionTask'],
+        {
+          state,
+          useFormatPosition: () => [
+            {
+              id: 81,
+              idx: 0,
+              myQuantity: 6,
+              operationPositions: [
+                { id: 9021, employeeIds: [61], equipmentIds: [20] }
+              ]
+            }
+          ],
+          StockOrderType: { metall: 'metall' },
+          props: { productionTaskId: 884 },
+          productionTaskStore: { fetchCreateProductionTask: rejectRequest },
+          fetchAddingProductionTaskPosition: rejectRequest,
+          showMessage: (...args) => messages.push(args),
+          emits: (...args) => events.push(args),
+          setTimeout: callback => timers.push(callback),
+          isClientError: () => clientError
+        }
+      );
+
+      if (clientError) {
+        await saveProductionTask(isNew, []);
+        assert.deepEqual(messages, [['', error.message, 'e']]);
+      } else {
+        await assert.rejects(saveProductionTask(isNew, []), error);
+      }
+
+      assert.equal(state.isFectching, false);
+      assert.equal(timers.length, 1);
+      timers[0]();
+      assert.equal(state.loader, false);
+      assert.deepEqual(events, []);
+      assert.equal(
+        messages.some(message => message[2] === 's'),
+        false
+      );
+    });
+  }
+}
+
 for (const [component, row, popoverKey] of [
   [
     'ExecutiveContent',

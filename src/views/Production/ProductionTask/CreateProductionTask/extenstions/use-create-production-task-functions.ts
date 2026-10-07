@@ -384,6 +384,7 @@ export const useCreateProductionTaskFunctions = (
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
 
+  /** Сохраняет ПЗ или позицию и освобождает форму после отказа сервера. */
   const saveProductionTask = async (
     isNew: boolean = true,
     operations: ModelProductionOperationPos
@@ -463,16 +464,16 @@ export const useCreateProductionTaskFunctions = (
 
     let result: any = false;
 
-    if (isNew) {
-      result = await productionTaskStore.fetchCreateProductionTask(data);
-      if (result) {
-        showMessage('', 'Производственное задание успешно создано', 's');
-        setTimeout(() => window.location.reload(), 1000);
+    try {
+      if (isNew) {
+        result = await productionTaskStore.fetchCreateProductionTask(data);
+        if (result) {
+          showMessage('', 'Производственное задание успешно создано', 's');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showMessage('', 'Ошибка при создании', 'e');
+        }
       } else {
-        showMessage('', 'Ошибка при создании', 'e');
-      }
-    } else {
-      try {
         const promises = data.productionOperationPos.map(pos =>
           fetchAddingProductionTaskPosition({
             type: state.productionOperationType,
@@ -489,20 +490,20 @@ export const useCreateProductionTaskFunctions = (
 
         showMessage('', 'Позиция успешно создано', 's');
         emits('unmount-add-position');
-      } catch (error) {
-        if (isClientError(error)) {
-          showMessage('', error.message, 'e');
-          return;
-        }
-
-        throw error;
-      } finally {
-        state.isFectching = false;
       }
-    }
+    } catch (error) {
+      // Причина отказа относится к выбранным операциям, поэтому остаёмся в форме.
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+        return;
+      }
 
-    setTimeout(() => (state.loader = false), 1000);
-    state.isFectching = false;
+      throw error;
+    } finally {
+      // Освобождаем обе блокировки и при HTTP-ошибке, и при сетевом исключении.
+      setTimeout(() => (state.loader = false), 1000);
+      state.isFectching = false;
+    }
 
     return result;
   };
