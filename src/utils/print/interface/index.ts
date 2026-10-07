@@ -28,5 +28,10 @@ export interface PrintElementInPageConfiguration {
 
 export interface JsonPrintTableConfiguration {
   rows: readonly object[];
-  columns: readonly { field: string; displayName: string }[];
+  columns: readonly {
+    field: string;
+    displayName: string;
+    /** Поле содержит имя файла BaseImage, а не текст для печати. */
+    image?: boolean;
+  }[];
 }

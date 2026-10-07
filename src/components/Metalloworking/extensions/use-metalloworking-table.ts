@@ -28,8 +28,10 @@ import {
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
 import { printElementInPage } from '@/utils/print/print-element-in-page';
-import { createJsonPrintTable } from '@/utils/print/create-json-print-table';
-import { $tt } from '@/utils/translate';
+import {
+  createJsonPrintTable,
+  waitForPrintImages
+} from '@/utils/print/create-json-print-table';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import useTablesStore from '@/stores/tables';
@@ -922,7 +924,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   /**
    * Печатает прежние строки и столбцы МО напрямую из текущего окна.
    */
-  const handlePrint = (): void => {
+  const handlePrint = async (): Promise<void> => {
     if (!state.selectColumns.size) return;
 
     let items: Partial<IMetalloworkingTableItem>[] = state.items;
@@ -938,20 +940,28 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       state.selectColumns.has(column.field)
     );
 
+    const printable = createJsonPrintTable({
+      rows: items,
+      columns: availableColumns.flatMap(column =>
+        column.field === undefined
+          ? []
+          : [
+              {
+                field: column.field,
+                displayName: column.label,
+                image: column.field === tablesEnumConfig.image
+              }
+            ]
+      )
+    });
+
+    // Без изображений печать запускается сразу, с ними — после ограниченной подготовки.
+    if (state.selectColumns.has(tablesEnumConfig.image)) {
+      await waitForPrintImages(printable);
+    }
+
     printElementInPage({
-      printable: createJsonPrintTable({
-        rows: items,
-        columns: availableColumns.flatMap(column =>
-          column.field === undefined
-            ? []
-            : [
-                {
-                  field: column.field,
-                  displayName: $tt(`metalloworkingTable.${column.label}`)
-                }
-              ]
-        )
-      }),
+      printable,
       documentTitle: 'Металлобработка',
       style: '@page { size: landscape; margin: 10mm; }',
       onPrintDialogClose: (): void => unmountCloseSelectTablePrint(),

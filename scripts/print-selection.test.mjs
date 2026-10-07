@@ -14,6 +14,7 @@ import {
 import { computed, nextTick, ref, watch } from 'vue';
 import {
   getVisibleExcelColumnDefinitions,
+  isImage,
   ProductionTaskEquipmentExcelExportColumnDefinitions,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -46,6 +47,7 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
     HTMLTableElement: window.HTMLTableElement,
     HTMLTableCellElement: window.HTMLTableCellElement,
     HTMLIFrameElement: window.HTMLIFrameElement,
+    HTMLImageElement: window.HTMLImageElement,
     Element: window.Element,
     MutationObserver: window.MutationObserver,
     performance: { now: () => 1000 },
@@ -56,6 +58,17 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
 
       if (name === './print-element-in-page') {
         return loadModule('src/utils/print/print-element-in-page.ts', window);
+      }
+
+      if (name === '@/utils/image-source') {
+        return loadModule('src/utils/image-source.ts', window, {
+          '@pksep/zod-shared': { isImage },
+          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+        });
+      }
+
+      if (name === '@/assets/img/not_fount_img.jpg') {
+        return { default: '/missing-image.jpg' };
       }
 
       assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
@@ -1009,6 +1022,205 @@ test('текстовая печать МО сохраняет строки, по
   assert.equal(rows[0].hidden, 42);
 });
 
+test('печать изображения использует адрес BaseImage и заглушку, не изменяя исходные данные', t => {
+  const window = shipmentWindow(t);
+  const { createJsonPrintTable } = loadModule(
+    'src/utils/print/create-json-print-table.ts',
+    window
+  );
+  const rows = [
+    { image: 'part.jpg', name: 'Вал' },
+    { image: '', name: 'Деталь без изображения' },
+    { image: 'drawing.pdf', name: 'Чертёж' }
+  ];
+  const originalRows = JSON.stringify(rows);
+  const table = createJsonPrintTable({
+    rows,
+    columns: [
+      { field: 'image', displayName: 'Изображение', image: true },
+      { field: 'name', displayName: 'Наименование' }
+    ]
+  });
+  const images = [...table.querySelectorAll('img')];
+
+  assert.deepEqual(
+    images.map(image => image.getAttribute('src')),
+    [
+      'https://files.example.test/part.jpg',
+      '/missing-image.jpg',
+      '/missing-image.jpg'
+    ]
+  );
+  assert.ok(images.every(image => image.style.objectFit === 'contain'));
+  assert.equal(table.textContent.includes('part.jpg'), false);
+  images[0].dispatchEvent(new window.Event('error'));
+  assert.equal(images[0].getAttribute('src'), '/missing-image.jpg');
+  assert.equal(JSON.stringify(rows), originalRows);
+
+  const textOnly = createJsonPrintTable({
+    rows,
+    columns: [{ field: 'name', displayName: 'Наименование' }]
+  });
+
+  assert.equal(textOnly.querySelector('img'), null);
+});
+
+test('BaseImage и печать одинаково обрабатывают CDN, локальные превью и неподходящие файлы', t => {
+  const window = shipmentWindow(t);
+  const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
+    '@pksep/zod-shared': { isImage },
+    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+  });
+
+  assert.equal(
+    getImageSource('part.jpg'),
+    'https://files.example.test/part.jpg'
+  );
+  assert.equal(getImageSource('blob:local-image'), 'blob:local-image');
+  assert.equal(
+    getImageSource('data:image/png;base64,AA=='),
+    'data:image/png;base64,AA=='
+  );
+  assert.equal(getImageSource('drawing.pdf'), null);
+  assert.equal(getImageSource(''), null);
+  assert.equal(getImageSource(null), null);
+  assert.equal(getImageSource(), null);
+  assert.match(
+    sourceOf('src/UI/Files/BaseImage.vue'),
+    /getImageSource\(props.src\)/
+  );
+});
+
+test('ожидание выбранных изображений заканчивается после загрузки и не ждёт текстовую таблицу', async t => {
+  const window = shipmentWindow(t);
+  const { createJsonPrintTable, waitForPrintImages } = loadModule(
+    'src/utils/print/create-json-print-table.ts',
+    window
+  );
+  const table = createJsonPrintTable({
+    rows: [{ image: 'one.jpg' }, { image: 'two.jpg' }],
+    columns: [{ field: 'image', displayName: 'Изображение', image: true }]
+  });
+  let finished = false;
+  const ready = waitForPrintImages(table).then(() => {
+    finished = true;
+  });
+  const images = [...table.querySelectorAll('img')];
+
+  assert.equal(finished, false);
+  Object.defineProperty(images[0], 'complete', {
+    value: true,
+    configurable: true
+  });
+  images[0].dispatchEvent(new window.Event('load'));
+  await Promise.resolve();
+  assert.equal(finished, false);
+  Object.defineProperty(images[1], 'complete', {
+    value: true,
+    configurable: true
+  });
+  images[1].dispatchEvent(new window.Event('load'));
+  await ready;
+  assert.equal(finished, true);
+  assert.equal(
+    images[0].getAttribute('src'),
+    'https://files.example.test/one.jpg'
+  );
+
+  await waitForPrintImages(window.document.createElement('table'));
+});
+
+test('недоступные картинки ограничены одним таймаутом на всю таблицу', async t => {
+  const window = shipmentWindow(t);
+  const { createJsonPrintTable, waitForPrintImages } = loadModule(
+    'src/utils/print/create-json-print-table.ts',
+    window
+  );
+  const table = createJsonPrintTable({
+    rows: Array.from({ length: 100 }, (_, index) => ({
+      image: `${index}.jpg`
+    })),
+    columns: [{ field: 'image', displayName: 'Изображение', image: true }]
+  });
+  const scheduled = [];
+  const originalSetTimeout = window.setTimeout.bind(window);
+
+  window.setTimeout = (callback, timeout) => {
+    scheduled.push(timeout);
+    return originalSetTimeout(callback, 10);
+  };
+  await waitForPrintImages(table);
+
+  assert.deepEqual(scheduled, [2000]);
+  assert.ok(
+    [...table.querySelectorAll('img')].every(
+      image => image.getAttribute('src') === '/missing-image.jpg'
+    )
+  );
+});
+
+test('остальные переводимые печатные заголовки используют существующие подписи системы', () => {
+  const source = sourceOf('src/langs/ru.js');
+  const ast = ts.createSourceFile(
+    'ru.js',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS
+  );
+  const dictionary = ast.statements.find(ts.isExportAssignment).expression;
+
+  /** Извлекает реальный раздел переводов, без подмены подписей тестовым переводчиком. @returns {Record<string, string>} */
+  function captions(path) {
+    let node = dictionary;
+
+    for (const key of path.split('.')) {
+      node = node.properties.find(
+        property => property.name?.getText(ast) === key
+      )?.initializer;
+      assert.ok(node, `Раздел переводов ${path}`);
+    }
+
+    const exports = {};
+
+    runInNewContext(`exports.value = ${node.getText(ast)};`, { exports });
+
+    return exports.value;
+  }
+
+  for (const [file, translationPath, ignore] of [
+    [
+      'src/components/Assembly/extenstions/use-operation-table.ts',
+      'tableOperation',
+      ['popover1', 'popover2']
+    ],
+    ['src/components/ResultWork/result-work-items.ts', 'resultWork.table', []]
+  ]) {
+    const labels = [...sourceOf(file).matchAll(/label:\s*'([^']+)'/g)].map(
+      match => match[1]
+    );
+    const translations = captions(translationPath);
+
+    for (const label of labels.filter(label => !ignore.includes(label))) {
+      assert.equal(typeof translations[label], 'string', `${file}: ${label}`);
+      assert.ok(translations[label].length);
+    }
+  }
+
+  const orderCaptions = captions('orderToWay.table.headers');
+  const orderPrintSource = sourceOf(
+    'src/components/Sclad/OrderToWay/extensions/use-order-to-way-table.ts'
+  );
+  const keys = [
+    ...orderPrintSource.matchAll(
+      /displayName:\s*\$tt\('orderToWay\.table\.headers\.([^']+)'\)/g
+    )
+  ].map(match => match[1]);
+
+  assert.equal(keys.length, 5);
+  keys.forEach(key => assert.equal(typeof orderCaptions[key], 'string', key));
+});
+
 test('недоступная системная печать завершает попытку и сообщает об ограничении', async t => {
   const window = shipmentWindow(t);
   const { printElementInPage } = loadModule(
@@ -1038,7 +1250,7 @@ test('недоступная системная печать завершает 
   assert.equal(window.document.getElementById('in-page-print-host'), null);
 });
 
-test('настоящий запуск МО печатает выбранные поля и строки, не мутируя экран и Excel', t => {
+test('настоящий запуск МО печатает выбранные поля и строки, не мутируя экран и Excel', async t => {
   const window = shipmentWindow(t);
   const source = sourceOf(
     'src/components/Metalloworking/extensions/use-metalloworking-table.ts'
@@ -1073,7 +1285,7 @@ test('настоящий запуск МО печатает выбранные �
       }
     }
   );
-  const { createJsonPrintTable } = loadModule(
+  const { createJsonPrintTable, waitForPrintImages } = loadModule(
     'src/utils/print/create-json-print-table.ts',
     window
   );
@@ -1084,9 +1296,12 @@ test('настоящий запуск МО печатает выбранные �
   const exports = {};
   const state = {
     selectColumns: new Set(),
-    items: [{ designation: 'A-001', name: 'Вал', ordered: 4 }],
+    items: [
+      { designation: 'A-001', name: 'Вал', ordered: 4, image: 'part.jpg' }
+    ],
     optionsSelectColumn: [
       { field: 'number', label: '№' },
+      { field: 'image', label: 'Изображение' },
       { field: 'designation', label: 'Обозначение' },
       { field: 'name', label: 'Наименование' },
       { field: 'ordered', label: 'Количество' }
@@ -1105,18 +1320,19 @@ test('настоящий запуск МО печатает выбранные �
     tablesEnumConfig,
     createJsonPrintTable,
     printElementInPage,
-    $tt: value => value.replace('metalloworkingTable.', ''),
+    waitForPrintImages,
+    $tt: value => value,
     unmountCloseSelectTablePrint: () => {
       closed += 1;
     },
     showMessage: () => assert.fail('Печать поддерживается')
   });
 
-  exports.handlePrint();
+  await exports.handlePrint();
   assert.equal(printed, 0);
 
   state.selectColumns = new Set(['name', 'number', 'designation']);
-  exports.handlePrint();
+  await exports.handlePrint();
 
   const host = window.document.getElementById('in-page-print-host');
 
@@ -1136,6 +1352,25 @@ test('настоящий запуск МО печатает выбранные �
 
   window.dispatchEvent(new window.Event('afterprint'));
   assert.equal(closed, 1);
+
+  state.selectColumns = new Set(['image', 'designation']);
+  const originalSetTimeout = window.setTimeout.bind(window);
+
+  window.setTimeout = (callback, timeout) =>
+    originalSetTimeout(callback, timeout === 2000 ? 10 : timeout);
+  await exports.handlePrint();
+
+  const imageHost = window.document.getElementById('in-page-print-host');
+
+  assert.deepEqual(
+    Array.from(imageHost.querySelectorAll('th'), cell => cell.textContent),
+    ['Изображение', 'Обозначение']
+  );
+  assert.equal(imageHost.querySelectorAll('img').length, 1);
+  assert.equal(state.items[0].image, 'part.jpg');
+  assert.equal(printed, 2);
+  window.dispatchEvent(new window.Event('afterprint'));
+  assert.equal(closed, 2);
 });
 
 const pageSource = sourceOf('src/views/Sclad/IssueToPull/IssueToPull.vue');
