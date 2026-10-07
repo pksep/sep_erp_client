@@ -16,12 +16,12 @@ import type {
 } from './interface/crm-artifact';
 
 const erpClient = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [crmServer, crmClient, smartpress, erpServer] = process.argv
+const [crmServer, crmClient, erpServer] = process.argv
   .slice(2)
   .map(value => resolve(value));
-if (!crmServer || !crmClient || !smartpress || !erpServer) {
+if (!crmServer || !crmClient || !erpServer) {
   throw new Error(
-    'Usage: bun scripts/crm-packages.ts <crm-server> <crm-client> <sp-client> <erp-server>'
+    'Usage: bun scripts/crm-packages.ts <crm-server> <crm-client> <erp-server>'
   );
 }
 
@@ -165,7 +165,7 @@ pack(
   resolve(erpClient, 'packages/erp-widgets'),
   'pksep/sep_erp_client',
   'erp-widgets',
-  [crmClient, smartpress]
+  [crmClient]
 );
 pack(
   resolve(erpServer, 'packages/zod-shared'),
@@ -196,7 +196,6 @@ for (const [consumer, artifacts] of manifests) {
   );
 }
 run('bun', ['install', '--ignore-scripts'], erpClient);
-run('bun', ['install', '--ignore-scripts'], smartpress);
 
 /** Verifies canonical outputs without reinstalling or rebuilding packages. */
 function verifyArtifacts(): void {
@@ -208,14 +207,12 @@ function verifyArtifacts(): void {
       'dist/domain.js'
     );
   }
-  for (const consumer of [crmClient, smartpress]) {
-    verifyInstalled(
-      resolve(erpClient, 'packages/erp-widgets/dist/erp-widgets.js'),
-      consumer,
-      '@pksep/erp-widgets',
-      'dist/erp-widgets.js'
-    );
-  }
+  verifyInstalled(
+    resolve(erpClient, 'packages/erp-widgets/dist/erp-widgets.js'),
+    crmClient,
+    '@pksep/erp-widgets',
+    'dist/erp-widgets.js'
+  );
   verifyInstalled(
     resolve(crmClient, 'dist/crm-client.js'),
     erpClient,
