@@ -1269,8 +1269,14 @@ const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
 /**
  * Рендерит ячейку параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
-  h(
+const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) => {
+  // У МО берем параметры детали; для остальных строк сохраняем прежний источник.
+  const characteristics =
+    data.workpieceCharacteristics === undefined
+      ? data.material?.characteristics
+      : data.workpieceCharacteristics;
+
+  return h(
     TableTd,
     {
       class: 'metalloworking-table__td center',
@@ -1278,13 +1284,14 @@ const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
     },
     {
       default: () =>
-        data.material
+        characteristics
           ? h(TableZag, {
-              characteristics: data.material.characteristics
+              characteristics
             })
           : h('div', '-')
     }
   );
+};
 
 /**
  * Рендерит ячейку планируемой готовности.
