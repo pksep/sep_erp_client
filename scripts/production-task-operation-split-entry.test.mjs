@@ -159,13 +159,16 @@ for (const isNew of [true, false]) {
       if (clientError) {
         await saveProductionTask(isNew, []);
         assert.deepEqual(messages, [['', error.message, 'e']]);
+      } else if (isNew) {
+        await saveProductionTask(isNew, []);
+        assert.deepEqual(messages, [['', 'Ошибка при создании', 'e']]);
       } else {
         await assert.rejects(saveProductionTask(isNew, []), error);
       }
 
       assert.equal(state.isFectching, false);
-      assert.equal(timers.length, 1);
-      timers[0]();
+      assert.equal(timers.length, isNew ? 0 : 1);
+      if (!isNew) timers[0]();
       assert.equal(state.loader, false);
       assert.deepEqual(events, []);
       assert.equal(

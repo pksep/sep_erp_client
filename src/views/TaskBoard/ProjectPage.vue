@@ -4282,6 +4282,13 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   margin-bottom: 12px;
 }
 
+/* Пустая кнопка не должна сужать фон списка до ширины одного пустого тега. */
+.column-popover__status :deep(.filter-yui-kit__select-wrapper) {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+}
+
 .column-popover__colors {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
