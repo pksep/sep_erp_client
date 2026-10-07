@@ -1,0 +1,354 @@
+import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc';
+import ts from 'typescript';
+import { reactive, ref } from 'vue';
+import { createPinia, getActivePinia, setActivePinia } from 'pinia';
+import { useNotificationsStore } from '../src/stores/notifications';
+import { useBoardNotifications } from '../src/views/TaskBoard/composables/useBoardNotifications';
+import type { ITaskDateValidationHarness } from './interface/task-date-validation';
+
+const source = readFileSync(
+  new URL('../src/views/TaskBoard/ModalTask.vue', import.meta.url),
+  'utf8'
+);
+const { descriptor, errors } = parse(source);
+const script = descriptor.scriptSetup!.content;
+const ast = ts.createSourceFile(
+  'ModalTask.vue.ts',
+  script,
+  ts.ScriptTarget.Latest,
+  true
+);
+
+/** Исполняет настоящий обработчик компонента с управляемыми зависимостями. */
+function initializer<T>(
+  name: string,
+  dependencies: Record<string, unknown>
+): T {
+  let expression = '';
+
+  ast.forEachChild(node => {
+    if (!ts.isVariableStatement(node)) return;
+
+    for (const declaration of node.declarationList.declarations) {
+      if (declaration.name.getText(ast) === name) {
+        expression = declaration.initializer!.getText(ast);
+      }
+    }
+  });
+
+  if (!expression) throw new Error(`Missing component handler: ${name}`);
+
+  const compiled = ts.transpileModule(`const result = ${expression}; result;`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 }
+  });
+  const result: unknown = runInNewContext(compiled.outputText, dependencies, {
+    timeout: 1000
+  });
+
+  if (typeof result !== 'function') throw new Error(`Invalid handler: ${name}`);
+
+  return result as T;
+}
+
+/** Создаёт карточку без серверных записей, сохраняя реальные Vue-состояния. */
+function createHarness(): ITaskDateValidationHarness {
+  const harness: ITaskDateValidationHarness = {
+    props: reactive({ open: true, isSaving: false, task: { id: 29 } }),
+    form: reactive({
+      startDate: new Date('2026-10-07T00:00:00Z'),
+      dueDate: new Date('2026-10-08T00:00:00Z')
+    }),
+    isArchived: ref(false),
+    isClosing: ref(false),
+    messages: [],
+    events: [],
+    flushCalls: 0,
+    draftSaveCalls: 0,
+    flushChanges: async (): Promise<boolean> => true,
+    close: async (): Promise<void> => {},
+    validateDates: (): boolean => true
+  };
+  const dependencies = {
+    props: harness.props,
+    state: { form: harness.form },
+    isArchived: harness.isArchived,
+    isClosing: harness.isClosing,
+    showError: (message: string): void => {
+      harness.messages.push(message);
+    },
+    flushChanges: (): Promise<boolean> => {
+      harness.flushCalls += 1;
+
+      return harness.flushChanges();
+    },
+    emit: (event: string): void => {
+      harness.events.push(event);
+    },
+    draftSaveTimer: null,
+    persistDraftNow: async (): Promise<void> => {
+      harness.draftSaveCalls += 1;
+    }
+  };
+
+  harness.validateDates = initializer(
+    'validateRequiredTaskDates',
+    dependencies
+  );
+  harness.close = initializer('handleCancel', {
+    ...dependencies,
+    validateRequiredTaskDates: harness.validateDates
+  });
+
+  return harness;
+}
+
+describe('required task dates on explicit close', () => {
+  it.each([
+    ['startDate', 'Укажите дату начала работ'],
+    ['dueDate', 'Укажите дату исполнения'],
+    ['both', 'Укажите дату начала работ и дату исполнения']
+  ])(
+    'keeps the task open and identifies missing %s on every close',
+    async (field, message) => {
+      const harness = createHarness();
+      if (field === 'startDate' || field === 'both')
+        harness.form.startDate = null;
+      if (field === 'dueDate' || field === 'both') harness.form.dueDate = null;
+
+      // Ошибка фоновой записи не должна поглотить следующее явное закрытие.
+      await harness.close();
+      await harness.close();
+
+      expect(harness.messages).toEqual([message, message]);
+      expect(harness.events).toEqual([]);
+      expect(harness.flushCalls).toBe(0);
+      expect(harness.isClosing.value).toBe(false);
+    }
+  );
+
+  it('closes normally after both missing dates are filled', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.form.startDate = null;
+    harness.form.dueDate = null;
+    await harness.close();
+
+    harness.form.startDate = new Date('2026-10-07T00:00:00Z');
+    harness.form.dueDate = new Date('2026-10-08T00:00:00Z');
+    await harness.close();
+
+    expect(harness.messages).toHaveLength(1);
+    expect(harness.flushCalls).toBe(1);
+    expect(harness.events).toEqual(['unmount-close']);
+  });
+
+  it.each([
+    ['startDate', 'Укажите дату начала работ'],
+    ['dueDate', 'Укажите дату исполнения'],
+    ['both', 'Укажите дату начала работ и дату исполнения']
+  ])(
+    'blocks creation with missing %s using the same validation',
+    (field, message) => {
+      const harness = createHarness();
+      harness.props.task = null;
+      if (field === 'startDate' || field === 'both')
+        harness.form.startDate = null;
+      if (field === 'dueDate' || field === 'both') harness.form.dueDate = null;
+      const save = initializer<() => void>('handleSave', {
+        props: harness.props,
+        state: { form: { ...harness.form, title: 'Новая задача' } },
+        isTaskContentUploading: ref(false),
+        validateRequiredTaskDates: harness.validateDates,
+        emit: (event: string): void => {
+          harness.events.push(event);
+        }
+      });
+
+      save();
+      expect(harness.messages).toEqual([message]);
+      expect(harness.events).toEqual([]);
+    }
+  );
+
+  it('shows the missing date again after autosave already reported and deduplicated it', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.form.dueDate = null;
+    const saveError = ref('');
+    const flush = initializer<() => Promise<boolean>>('flushChanges', {
+      props: harness.props,
+      isArchived: harness.isArchived,
+      autosaveTimer: null,
+      autosaveInFlight: null,
+      isHydratingDraft: false,
+      isTextComposing: ref(false),
+      isTaskContentUploading: ref(false),
+      getPendingTaskPatch: (): { dueDate: null } => ({ dueDate: null }),
+      resolveLocation: (): {
+        location: { columnId: number };
+        isIncompleteChange: boolean;
+      } => ({
+        location: { columnId: 7 },
+        isIncompleteChange: false
+      }),
+      canChangeLocation: ref(false),
+      saveStatus: ref('pending'),
+      saveError,
+      showError: (message: string): void => {
+        harness.messages.push(message);
+      },
+      persistDraftNow: async (): Promise<void> => {}
+    });
+
+    expect(await flush()).toBe(false);
+    expect(await flush()).toBe(false);
+    expect(harness.messages).toEqual([
+      'Укажите дату исполнения — изменения пока не сохранены'
+    ]);
+    expect(saveError.value).toBe(harness.messages[0]);
+
+    await harness.close();
+    await harness.close();
+    expect(harness.messages.slice(1)).toEqual([
+      'Укажите дату исполнения',
+      'Укажите дату исполнения'
+    ]);
+    expect(harness.events).toEqual([]);
+  });
+
+  it('recreates the standard notification after the previous toast disappeared', async (): Promise<void> => {
+    const previousPinia = getActivePinia();
+    setActivePinia(createPinia());
+
+    try {
+      const notifications = useNotificationsStore();
+      const { showError } = useBoardNotifications();
+      const harness = createHarness();
+      harness.form.dueDate = null;
+      const validateRequiredTaskDates = initializer<() => boolean>(
+        'validateRequiredTaskDates',
+        {
+          state: { form: harness.form },
+          showError
+        }
+      );
+      const close = initializer<() => Promise<void>>('handleCancel', {
+        props: harness.props,
+        isArchived: harness.isArchived,
+        isClosing: harness.isClosing,
+        validateRequiredTaskDates
+      });
+
+      await close();
+      expect(notifications.getUserActionNotified).toHaveLength(1);
+      const firstToastId = notifications.getUserActionNotified[0].id;
+      notifications.removeAllUserActionNotified();
+
+      await close();
+      expect(notifications.getUserActionNotified).toHaveLength(1);
+      expect(notifications.getUserActionNotified[0]).toMatchObject({
+        title: 'Ошибка',
+        message: 'Укажите дату исполнения',
+        type: 'e'
+      });
+      expect(notifications.getUserActionNotified[0].id).toBeGreaterThan(
+        firstToastId
+      );
+    } finally {
+      setActivePinia(previousPinia);
+    }
+  });
+
+  it('waits for saving and ignores a second close while it is in flight', async (): Promise<void> => {
+    const harness = createHarness();
+    let finishSaving!: (saved: boolean) => void;
+    harness.flushChanges = (): Promise<boolean> =>
+      new Promise(resolve => {
+        finishSaving = resolve;
+      });
+
+    const closing = harness.close();
+    expect(harness.isClosing.value).toBe(true);
+    await harness.close();
+    expect(harness.flushCalls).toBe(1);
+    expect(harness.events).toEqual([]);
+
+    finishSaving(true);
+    await closing;
+    expect(harness.isClosing.value).toBe(false);
+    expect(harness.events).toEqual(['unmount-close']);
+    expect(harness.messages).toEqual([]);
+  });
+
+  it('does not close when the existing save operation fails', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.flushChanges = async (): Promise<boolean> => false;
+    await harness.close();
+
+    expect(harness.events).toEqual([]);
+    expect(harness.isClosing.value).toBe(false);
+  });
+
+  it('still allows closing read-only archived tasks without dates', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.isArchived.value = true;
+    harness.form.startDate = null;
+    harness.form.dueDate = null;
+    await harness.close();
+
+    expect(harness.events).toEqual(['unmount-close']);
+    expect(harness.messages).toEqual([]);
+  });
+
+  it('keeps cancellation and local draft persistence for a new task', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.props.task = null;
+    harness.form.startDate = null;
+    harness.form.dueDate = null;
+    await harness.close();
+
+    expect(harness.draftSaveCalls).toBe(1);
+    expect(harness.flushCalls).toBe(0);
+    expect(harness.events).toEqual(['unmount-close']);
+    expect(harness.messages).toEqual([]);
+  });
+
+  it.each(['closed', 'saving'])(
+    'preserves the %s modal guard',
+    async status => {
+      const harness = createHarness();
+      harness.props.open = status !== 'closed';
+      harness.props.isSaving = status === 'saving';
+      harness.form.dueDate = null;
+      await harness.close();
+
+      expect(harness.messages).toEqual([]);
+      expect(harness.events).toEqual([]);
+      expect(harness.flushCalls).toBe(0);
+    }
+  );
+
+  it('connects close and Escape to the same guard and reuses validation on creation', (): void => {
+    expect(errors).toEqual([]);
+    expect(descriptor.template!.content).toContain(
+      '@unmount-close="handleCancel"'
+    );
+    expect(script).toContain('void handleCancel();');
+    const saveHandler = script.slice(
+      script.indexOf('const handleSave ='),
+      script.indexOf('const handleSaveShortcut =')
+    );
+    expect(saveHandler).toContain('if (!validateRequiredTaskDates()) return;');
+
+    const compiled = compileTemplate({
+      filename: 'ModalTask.vue',
+      id: 'data-v-required-task-dates',
+      source: descriptor.template!.content
+    });
+    expect(compiled.errors).toEqual([]);
+    expect(() =>
+      compileScript(descriptor, { id: 'required-task-dates' })
+    ).not.toThrow();
+  });
+});

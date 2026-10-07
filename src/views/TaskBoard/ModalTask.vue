@@ -2042,12 +2042,32 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
   void handleCancel();
 };
 
-const handleCancel = async () => {
+/** Проверяет обязательные даты и объясняет пользователю, что нужно заполнить. */
+const validateRequiredTaskDates = (): boolean => {
+  if (state.form.startDate && state.form.dueDate) return true;
+
+  // Явное действие пользователя повторяет уведомление независимо от ошибки автосохранения.
+  const message = !state.form.startDate
+    ? !state.form.dueDate
+      ? 'Укажите дату начала работ и дату исполнения'
+      : 'Укажите дату начала работ'
+    : 'Укажите дату исполнения';
+
+  showError(message);
+
+  return false;
+};
+
+/** Закрывает сохранённую задачу только после проверки дат и подтверждения правок. */
+const handleCancel = async (): Promise<void> => {
   if (!props.open || props.isSaving || isClosing.value) {
     return;
   }
 
   if (props.task) {
+    // Архив доступен только для просмотра; его закрытие не требует редактирования дат.
+    if (!isArchived.value && !validateRequiredTaskDates()) return;
+
     isClosing.value = true;
     try {
       if (await flushChanges()) emit('unmount-close');
@@ -2110,14 +2130,7 @@ const handleSave = (): void => {
   }
 
   if (props.isSaving || !state.form.title.trim()) return;
-  if (!state.form.startDate) {
-    showError('Укажите дату начала работ');
-    return;
-  }
-  if (!state.form.dueDate) {
-    showError('Укажите дату исполнения');
-    return;
-  }
+  if (!validateRequiredTaskDates()) return;
 
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
