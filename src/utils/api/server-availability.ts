@@ -1,4 +1,5 @@
 import PATH_TO_SERVER from '@/utils/path';
+import { isTelemetryExportRequest } from '@/telemetry/otel-logs';
 
 const SERVER_UNAVAILABLE_PATH = '/500';
 const RETURN_PATH_KEY = 'erp-return-after-deploy';
@@ -16,6 +17,9 @@ export const isServerUnavailable = (): boolean => isUnavailable;
 
 /** Определяет запросы ERP API, исключая проверку готовности. */
 const isErpRequest = (input: RequestInfo | URL): boolean => {
+  // Сбой экспортёра логов не должен открывать экран недоступности ERP.
+  if (isTelemetryExportRequest(input)) return false;
+
   // Сторонние сервисы и health-check не должны менять состояние ERP.
   const requestUrl = input instanceof Request ? input.url : String(input);
   const url = new URL(requestUrl, window.location.href);

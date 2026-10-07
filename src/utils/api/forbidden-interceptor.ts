@@ -1,5 +1,6 @@
 import { showMessage } from '@/utils/helpers/show-message';
 import type { TForbiddenAccessListener } from '@/utils/api/interface/forbidden-interceptor.interface';
+import { isTelemetryExportRequest } from '@/telemetry/otel-logs';
 
 const FORBIDDEN_STATUS_CODE = 403;
 const FORBIDDEN_NOTIFICATION_DEBOUNCE_MS = 1000;
@@ -73,7 +74,11 @@ export const installForbiddenInterceptor = (): void => {
   window.fetch = async (...args): Promise<Response> => {
     const response = await originalFetch(...args);
 
-    if (response.status === FORBIDDEN_STATUS_CODE) {
+    // Отказ gateway в приёме логов не означает отказ пользователю в ERP.
+    if (
+      response.status === FORBIDDEN_STATUS_CODE &&
+      !isTelemetryExportRequest(args[0])
+    ) {
       notifyForbiddenResponse();
     }
 

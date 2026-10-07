@@ -1,5 +1,6 @@
 import { onUnmounted, ref } from 'vue';
 import { io, Socket } from 'socket.io-client';
+import { telemetryError } from '@/telemetry/otel-logs';
 import type {
   ICalendarCommentCreatedSocketPayload,
   ICalendarEvent
@@ -25,6 +26,11 @@ export function useCalendarSocket() {
     });
 
     socket.value.on('connect_error', err => {
+      // Диагностируем сбой без адреса и данных авторизации сокета.
+      telemetryError('websocket.connect_error', err, {
+        'socket.service': 'calendar'
+      });
+
       console.warn('[Calendar WS] Connection error:', err.message);
     });
   }

@@ -1,6 +1,7 @@
 import App from '@/App.vue';
 import router from '@/router/index';
 import { createApp } from 'vue';
+import { SeverityNumber } from '@opentelemetry/api-logs';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
 import i18n from '@/langs/config';
@@ -30,11 +31,21 @@ import {
   installServerAvailabilityInterceptor,
   isServerUnavailable
 } from '@/utils/api/server-availability';
+import {
+  installGlobalErrorTelemetry,
+  telemetryError,
+  telemetryLog
+} from '@/telemetry/otel-logs';
 
 // @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
 let permissionsRefreshPromise: Promise<void> | null = null;
+
+// Для логов берём шаблон Vue Router, чтобы не передавать значения URL-параметров.
+installGlobalErrorTelemetry(
+  () => router.currentRoute.value.matched.at(-1)?.path || '/unknown'
+);
 
 /** Обновляет разрешения после серверного 403 без повторной отправки запроса. */
 const refreshPermissionsAfterForbidden = (): void => {
@@ -96,6 +107,16 @@ const handleGlobalError = (err: unknown): boolean => {
 // глобальная обработка ошибок
 // Сработает, если ошибка не была обработана в компоненте
 app.config.errorHandler = (err, instance, trace) => {
+  // Сохраняем контекст компонента без сообщения ошибки и пользовательских данных.
+  const componentName =
+    instance?.$options?.name || instance?.$options?.__name || 'unknown';
+
+  telemetryError('vue.error', err, {
+    'vue.component': /^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(componentName)
+      ? componentName
+      : 'unknown'
+  });
+
   handleGlobalError(err);
 
   // Отладочный лог
@@ -113,6 +134,9 @@ installServerAvailabilityInterceptor();
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
  */
 window.addEventListener('unhandledrejection', event => {
+  // Логируем причину через существующий обработчик, не добавляя второй listener.
+  telemetryError('browser.unhandled_rejection', event.reason);
+
   // Передаём причину отклонения Promise в общий обработчик.
   const isHandled = handleGlobalError(event.reason);
 
@@ -150,3 +174,6 @@ app
   .directive('numberColored', vNumberColored)
   .directive('permissionDisabled', vPermissionDisabled)
   .mount('#app');
+
+// Событие отправляется только после успешного монтирования приложения.
+telemetryLog(SeverityNumber.INFO, 'app.started', 'Application started');

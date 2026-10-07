@@ -1,6 +1,8 @@
 import { ref, shallowRef, onUnmounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
+import { telemetryError, telemetryLog } from '@/telemetry/otel-logs';
+import { SeverityNumber } from '@opentelemetry/api-logs';
 import type {
   ITaskMovedEvent,
   ITaskRelocatedEvent
@@ -113,6 +115,11 @@ export function useBoardSocket() {
     });
 
     socket.value.on('connect_error', err => {
+      // Передаём только тип сбоя и имя сервиса, без URL или токена сокета.
+      telemetryError('websocket.connect_error', err, {
+        'socket.service': 'board'
+      });
+
       if (!socket.value?.active) retryConnection();
       console.warn('[Доска] Ошибка подключения к доске.', {
         message: err.message
@@ -122,6 +129,14 @@ export function useBoardSocket() {
     });
 
     socket.value.io.on('reconnect_failed', () => {
+      // Отдельное событие фиксирует исчерпание автоматических попыток.
+      telemetryLog(
+        SeverityNumber.ERROR,
+        'websocket.reconnect_failed',
+        'WebSocket reconnect failed',
+        { 'socket.service': 'board' }
+      );
+
       // Консоль сообщает разработчику, что автоматические попытки закончились.
       console.error(
         '[Доска] Связь с доской потеряна. Автоматическое восстановление не удалось.'
