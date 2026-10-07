@@ -39,6 +39,7 @@
             />
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="number"
               data-tour-id="ModalTechProcess-Column-Element-2"
               width="40"
               :class="{ 'selected-th': selectedExcelColumns.has('number') }"
@@ -48,6 +49,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="operation"
               data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
               width="180"
               :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
@@ -57,6 +59,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="preTime"
               data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
@@ -66,6 +69,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="helperTime"
               data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
@@ -75,6 +79,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="mainTime"
               data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
@@ -84,6 +89,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="equipment"
               data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
@@ -93,6 +99,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="instrument"
               data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
@@ -102,6 +109,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="tooling"
               data-tour-id="ModalTechProcess-Column-Osnastka-9"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
@@ -111,6 +119,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="measuringInstrument"
               data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
               width="100"
               :class="{
@@ -438,6 +447,7 @@
             print-target="#operation-table"
             type="outline"
             right-modal
+            :column-definitions="TechProcessExcelExportColumnDefinitions"
             :data-testid="`${props.dataTestid}-Button-Print`"
             :disabled="Boolean(excelDisabledReason)"
             :print-action="printPage"

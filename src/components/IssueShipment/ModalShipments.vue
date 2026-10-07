@@ -214,6 +214,7 @@
               print-target="#print-content"
               type="outline"
               right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
               :data-testid="`${props.dataTestid}-HandlePrint`"
               :disabled="
                 state.loader ||
@@ -292,6 +293,7 @@
               print-target="#selected-print-content"
               type="outline"
               right-modal
+              :column-definitions="ShipmentExcelExportColumnDefinitions"
               :data-testid="`${props.dataTestid}-HandlePrintSelected`"
               :disabled="!state.addedShipments.length"
               :print-action="printSelectedShipments"

@@ -153,6 +153,7 @@
               data-tour-id="TaskByTOperation-Print"
               print-target="#task-by-operation-content"
               side-panel-target=".task-by-operation__list"
+              :column-definitions="table?.excelColumnDefinitions ?? {}"
               :disabled="isOpen || state.isLoading || state.loader"
               :print-action="handlePrint"
             />

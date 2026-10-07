@@ -73,6 +73,7 @@
           data-tour-id="OnlineBoardProductionMO-PrintButton"
           print-target="#online-tablo"
           side-panel-target=".content-block"
+          :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
           :disabled="isOpen || state.loader || state.isErrorFetch"
           :print-action="printPage"
         />

@@ -76,6 +76,7 @@
               data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
               print-target="#coming-to-sclad"
               side-panel-target=".coming-to-sclad__table-wrapper"
+              :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
               :disabled="stateTable.loader || stateTable.isErrorFetch"
               :print-action="handlePrint"
             />

@@ -66,8 +66,10 @@
               data-testid="OrderToWay-Main-Content-Button"
               data-tour-id="OrderToWay-Button-Pechat-1"
               print-target=".order-to-way__table-wrapper"
+              selection-mode="fields"
+              side-panel-target=".order-to-way__table-wrapper"
               :column-definitions="OrderToWayExcelExportColumnDefinitions"
-              :disabled="!isCanPrint"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
               :print-action="handlePrint"
             />
 
@@ -190,19 +192,17 @@ const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
 };
 
-const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
-
 /**
- * Передаёт отмеченные заказы прежнему механизму печати.
+ * Печатает отмеченные заказы; без отметок — загруженную выборку, как в Excel.
  */
 const handlePrint = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
-  const orders = getStockOrders.value.filter(order =>
-    state.selectedIds.includes(order.id)
+  const orders = getStockOrders.value.filter(
+    order => !state.selectedIds.length || state.selectedIds.includes(order.id)
   );
 
-  await printOrders(orders, columnSelection);
+  await printOrders(orders, columnSelection, new Set(state.selectedIds));
 };
 
 /** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */

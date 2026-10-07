@@ -4,6 +4,8 @@ export interface HtmlTablePrintControlProps {
   printTarget: string;
   printAction: (columns: ReadonlySet<string>) => void | Promise<void>;
   columnDefinitions?: HtmlPrintColumns;
+  /** HTML сопоставляется по ключам заголовков; JSON-отчёт принимает ключи напрямую. */
+  selectionMode?: 'html' | 'fields';
   sidePanelTarget?: string;
   sidePanelContainer?: string;
   disabled?: boolean;

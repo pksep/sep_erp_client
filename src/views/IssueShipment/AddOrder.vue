@@ -361,6 +361,8 @@
               class="editor-buttons__button"
               print-target="#addOrderComponents"
               type="outline"
+              right-modal
+              :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
               :data-testid="`${props.dataTestid}-ButtonSaveAndCancel-ButtonsRight-Print`"
               :disabled="state.loader || hasUnsavedOrderChanges"
               :print-action="printPage"

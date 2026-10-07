@@ -137,6 +137,10 @@
                         data-tour-id="TaskByUser-PrintButton"
                         print-target="#task-by-user-operations-print-content"
                         side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          operationExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
                         :disabled="operationTable.state.loader || isOpen"
                         :print-action="
                           columns =>
@@ -253,6 +257,10 @@
                         data-tour-id="TaskByUser-PrintButton"
                         print-target="#task-by-user-automatic-print-content"
                         side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          automaticExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
                         :disabled="automaticTable.state.loader || isOpen"
                         :print-action="
                           columns =>

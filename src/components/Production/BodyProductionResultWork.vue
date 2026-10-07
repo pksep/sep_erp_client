@@ -53,6 +53,10 @@
           class="body-production-result-work__button no-print"
           data-tour-id="Results-Print"
           print-target="#body-production-result-work"
+          right-modal
+          :column-definitions="
+            ProductionResultSummaryExcelExportColumnDefinitions
+          "
           :data-testid="`${dataTestid}-ButtonPrint`"
           :disabled="state.loader || stateTable.isFetchError"
           :print-action="handlePrint"

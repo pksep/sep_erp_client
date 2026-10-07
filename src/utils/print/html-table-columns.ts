@@ -81,6 +81,45 @@ export const getHtmlPrintHeaderFields = (
   return fields;
 };
 
+/** Связывает выбор из штатного списка Excel с физическими ячейками печатной копии. */
+export const getHtmlPrintColumnSelection = (
+  root: HTMLElement,
+  selected: ReadonlySet<string>
+): Set<string> => {
+  const physicalSelection = new Set<string>();
+
+  // Ключ приходит из той же конфигурации колонки, что и в Excel, не из её подписи.
+  getTables(root).forEach((table, tableIndex) => {
+    const grid = getGrid(
+      Array.from(table.tHead?.rows ?? []).filter(
+        row => !row.matches('.table__search-tr, .no-print')
+      )
+    );
+
+    grid.forEach(({ element, start, end }) => {
+      const field =
+        element.dataset.excelColumn || element.dataset.columnSelectKey;
+
+      if (!field || !selected.has(field)) return;
+
+      // Одна колонка Excel может занимать объединённый заголовок экранной таблицы.
+      for (let column = start; column < end; column += 1) {
+        physicalSelection.add(columnKey(tableIndex, column));
+      }
+    });
+  });
+
+  // Карточка операции содержит те же поля Excel вне таблицы: тип, время, описание.
+  root.querySelectorAll<HTMLElement>('[data-print-field]').forEach(element => {
+    const field = element.dataset.printField;
+
+    if (field && selected.has(field))
+      physicalSelection.add(`print-field-${field}`);
+  });
+
+  return physicalSelection;
+};
+
 /** Собирает видимые заголовки, не изменяя исходную таблицу или её сортировку. */
 export const getHtmlPrintColumns = (root: HTMLElement): HtmlPrintColumns => {
   const definitions: HtmlPrintColumns = {};
@@ -188,5 +227,10 @@ export const filterHtmlTableColumns = (
           else element.span = count;
         });
       });
+  });
+
+  root.querySelectorAll<HTMLElement>('[data-print-field]').forEach(element => {
+    if (!selected.has(`print-field-${element.dataset.printField}`))
+      element.remove();
   });
 };

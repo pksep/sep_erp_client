@@ -100,6 +100,7 @@
           print-target=".modal-deep-deficit-for-object__complectation-content"
           type="outline"
           right-modal
+          :column-definitions="selectedColumnDefinitions"
           :disabled="isDisabledComplectationPrintButton"
           :print-action="handlePrintComplectation"
         />
@@ -125,6 +126,7 @@
           print-target="#modal-deep-deficit-for-object-content"
           type="outline"
           right-modal
+          :column-definitions="excelColumnDefinitions"
           :disabled="excelDisabled"
           :print-action="handlePrintModal"
         />

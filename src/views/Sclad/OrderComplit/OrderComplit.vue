@@ -41,6 +41,7 @@
               data-tour-id="OrderComplit-Button-Pechat-1"
               print-target="#order-complect"
               side-panel-target=".order-complect__table-wrapper"
+              :column-definitions="ShippedOrderExcelExportColumnDefinitions"
               :disabled="
                 stateOrderComplitTable.loader ||
                 stateOrderComplitTable.isErrorFetch

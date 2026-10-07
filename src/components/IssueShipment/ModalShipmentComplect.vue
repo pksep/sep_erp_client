@@ -49,6 +49,9 @@
           data-tour-id="ModalShipmentComplect-Button-Pechat-2"
           print-target="#table"
           right-modal
+          :column-definitions="
+            ShipmentSpecificationExcelExportColumnDefinitions
+          "
           :data-testid="`${props.dataTestid}-PrintComplit`"
           :disabled="state.loader || state.isFetchError || !props.shipment?.id"
           :print-action="printComplit"

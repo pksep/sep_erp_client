@@ -710,6 +710,7 @@ const renderProductionHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         currentTimeClass,
@@ -754,6 +755,7 @@ const renderProductionSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         { 'selected-th': data.selected },

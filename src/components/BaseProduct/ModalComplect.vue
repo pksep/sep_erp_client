@@ -116,6 +116,7 @@
                 type="primary"
                 right-modal
                 :aria-busy="state.printLoader"
+                :column-definitions="FullSpecificationExcelColumnDefinitions"
                 :data-testid="`${props.dataTestid}-HandlePrint`"
                 :disabled="state.loader || state.printLoader"
                 :print-action="handlePrint"
@@ -175,6 +176,7 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.number"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.number')
                       }"
@@ -184,6 +186,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.parentType"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.parentType')
@@ -194,6 +197,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.parentImage"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.parentImage')
@@ -204,6 +208,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.parentDesignation"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'cbeds.parentDesignation'
@@ -215,6 +220,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.parentQuantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'cbeds.parentQuantity'
@@ -226,6 +232,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.image"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.image')
                       }"
@@ -235,6 +242,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.designation"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('cbeds.designation')
@@ -245,6 +253,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.name"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.name')
                       }"
@@ -254,6 +263,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="cbeds.needs"
                       :class="{
                         'selected-th': selectedExcelColumns.has('cbeds.needs')
                       }"
@@ -480,6 +490,7 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th center"
+                      data-excel-column="detals.number"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.number')
                       }"
@@ -489,6 +500,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.parentType"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parentType')
@@ -499,6 +511,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.parentImage"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parentImage')
@@ -509,6 +522,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.parentDesignation"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'detals.parentDesignation'
@@ -520,6 +534,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.parentQuantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'detals.parentQuantity'
@@ -531,6 +546,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.image"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.image')
                       }"
@@ -540,6 +556,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.designation"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.designation')
@@ -550,6 +567,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.name"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.name')
                       }"
@@ -559,6 +577,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.workpiece"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.workpiece')
@@ -569,6 +588,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored table-in-column modal-complect-table__th"
+                      data-excel-column="detals.parameters"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('detals.parameters')
@@ -579,6 +599,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="detals.needs"
                       :class="{
                         'selected-th': selectedExcelColumns.has('detals.needs')
                       }"
@@ -805,6 +826,7 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="bought.number"
                       :class="{
                         'selected-th': selectedExcelColumns.has('bought.number')
                       }"
@@ -814,6 +836,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="bought.name"
                       :class="{
                         'selected-th': selectedExcelColumns.has('bought.name')
                       }"
@@ -823,6 +846,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="bought.quantity"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('bought.quantity')
@@ -928,6 +952,7 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="raw.number"
                       :class="{
                         'selected-th': selectedExcelColumns.has('raw.number')
                       }"
@@ -937,6 +962,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="raw.name"
                       :class="{
                         'selected-th': selectedExcelColumns.has('raw.name')
                       }"
@@ -947,6 +973,7 @@
 
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="raw.parameters"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('raw.parameters')
@@ -1054,6 +1081,7 @@
                   >
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="consumables.number"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('consumables.number')
@@ -1064,6 +1092,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="consumables.name"
                       :class="{
                         'selected-th':
                           selectedExcelColumns.has('consumables.name')
@@ -1074,6 +1103,7 @@
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th colored modal-complect-table__th"
+                      data-excel-column="consumables.quantity"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'consumables.quantity'

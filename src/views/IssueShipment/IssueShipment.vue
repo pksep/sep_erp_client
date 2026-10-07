@@ -84,6 +84,7 @@
           print-target="#issue-shipment"
           side-panel-target=".shipments-table-block__table-wrapper"
           type="primary"
+          :column-definitions="ShipmentExcelExportColumnDefinitions"
           :disabled="shipmentTableBlockRef?.isExcelExportDisabled ?? true"
           :print-action="printPage"
         />

@@ -86,6 +86,7 @@
             data-tour-id="ResultWork-Print"
             print-target="#result-work"
             side-panel-target=".result-work__table-wrapper"
+            :column-definitions="ResultWorkExcelExportColumnDefinitions"
             :disabled="stateTable.loader"
             :print-action="printPage"
           />

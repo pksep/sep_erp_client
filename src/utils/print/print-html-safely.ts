@@ -40,8 +40,9 @@ const createFilteredHtmlClone = (
 
   if (columnSelection) {
     if (
-      Array.from(columnSelection).some(field =>
-        field.startsWith('print-table-')
+      Array.from(columnSelection).some(
+        field =>
+          field.startsWith('print-table-') || field.startsWith('print-field-')
       )
     ) {
       filterHtmlTableColumns(clone, columnSelection);

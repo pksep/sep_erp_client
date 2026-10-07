@@ -16,6 +16,7 @@
             <template #head>
               <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
                 <YTableTh
+                  data-excel-column="number"
                   data-testid="ModalKomplect-TableHead-Number"
                   :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                   >№</YTableTh
@@ -32,6 +33,7 @@
                   />
                 </YTableTh>
                 <YTableTh
+                  data-excel-column="designation"
                   data-testid="ModalKomplect-TableHead-Designation"
                   :class="{
                     'selected-th': selectedExcelColumns.has('designation')
@@ -40,11 +42,13 @@
                   Обозначение
                 </YTableTh>
                 <YTableTh
+                  data-excel-column="name"
                   data-testid="ModalKomplect-TableHead-Name"
                   :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                   >Наименование</YTableTh
                 >
                 <YTableTh
+                  data-excel-column="quantity"
                   data-testid="ModalKomplect-TableHead-Quantity"
                   :class="{
                     'selected-th': selectedExcelColumns.has('quantity')
@@ -137,6 +141,7 @@
           data-testid="ModalKomplect-Button-Print"
           print-target="#komplect"
           right-modal
+          :column-definitions="excelColumnDefinitions"
           :disabled="
             !props.shipmentId ||
             Boolean(props.change_complect || props.is_change_komplit)

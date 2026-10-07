@@ -319,11 +319,14 @@ const useOrderToWayTable = (
    */
   const printOrders = async (
     orders: ModelStockOrder[],
-    columnSelection: ReadonlySet<string>
+    columnSelection: ReadonlySet<string>,
+    selectedIds: ReadonlySet<number>
   ): Promise<void> => {
     const ordersToWay =
       state.type === 3
-        ? getAllDeliveries.value.map(getItemByDelivery)
+        ? getAllDeliveries.value
+            .filter(item => !selectedIds.size || selectedIds.has(item.id))
+            .map(getItemByDelivery)
         : getStockOrdersToWay(orders);
 
     const printedOrders = ordersToWay.map((order, index) => ({

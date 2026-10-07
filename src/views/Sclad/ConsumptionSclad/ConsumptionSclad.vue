@@ -66,6 +66,9 @@
             data-tour-id="ConsumptionSclad-Button-Pechat-1"
             print-target="#consumption-sclad"
             side-panel-target=".consumption-sclad__table-wrapper"
+            :column-definitions="
+              WarehouseConsumptionExcelExportColumnDefinitions
+            "
             :disabled="stateTable.loader || stateTable.isErrorFetch"
             :print-action="printPage"
           />

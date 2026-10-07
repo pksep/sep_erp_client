@@ -49,6 +49,10 @@
           class="body-equipment-by-production-task__button"
           data-tour-id="EquipmentTask-Print"
           print-target="#body-equipment-by-production-task"
+          right-modal
+          :column-definitions="
+            ProductionEquipmentSummaryExcelExportColumnDefinitions
+          "
           :data-testid="`${dataTestid}-ButtonPrint`"
           :disabled="state.loader || stateTable.isFetchError"
           :print-action="handlePrint"

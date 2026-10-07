@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
@@ -12,6 +12,7 @@ import {
   registerTS
 } from '@vue/compiler-sfc';
 import { computed, nextTick, ref, watch } from 'vue';
+import { baseParse } from '@vue/compiler-dom';
 import {
   getVisibleExcelColumnDefinitions,
   isImage,
@@ -1857,7 +1858,23 @@ test('новые кнопки выбора компилируются во вс�
     'src/components/IssueShipment/ModalShipments.vue',
     'src/components/Sclad/IssueToPull/ModalShComlit.vue',
     'src/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue',
-    'src/components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject.vue'
+    'src/components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject.vue',
+    'src/components/ResultWork/ResultWorkTable.vue',
+    'src/components/Production/TableEquipmentByProductionTask.vue',
+    'src/components/Production/TableUserByProductionTask.vue',
+    'src/components/Production/TableProductionResultWork.vue',
+    'src/components/OnlineBoard/OperationTable.vue',
+    'src/components/OnlineBoard/OperationTableProduction.vue',
+    'src/components/OnlineBoard/OperationTableProductionMO.vue',
+    'src/components/ProductionTask/ExecutiveContent.vue',
+    'src/components/ProductionTask/ExecutiveTableNew.vue',
+    'src/components/Assembly/TableAssemblyOrders.vue',
+    'src/components/Specification/TableSpecification.vue',
+    'src/components/IssueShipment/ShipmentsTable.vue',
+    'src/components/IssueShipment/ShipmentsIssueTable.vue',
+    'src/components/Sclad/ComingToSclad/UpComingTable.vue',
+    'src/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue',
+    'src/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue'
   ]) {
     const filename = fileURLToPath(new URL(`../${file}`, import.meta.url));
     const { descriptor } = parse(sourceOf(file), { filename });
@@ -1877,4 +1894,349 @@ test('новые кнопки выбора компилируются во вс�
 
     assert.deepEqual(result.errors, [], file);
   }
+});
+
+test('штатные ключи Excel выбирают физические ячейки независимо от подписи и порядка списка', t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const { getHtmlPrintColumnSelection, filterHtmlTableColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+  const headers = root.querySelectorAll('thead th');
+
+  headers[1].dataset.excelColumn = 'image';
+  headers[2].dataset.excelColumn = 'name';
+  headers[5].dataset.excelColumn = 'oneItemTime';
+  headers[6].dataset.columnSelectKey = 'batchTime';
+  const original = root.outerHTML;
+  const selected = getHtmlPrintColumnSelection(
+    root,
+    new Set(['batchTime', 'name'])
+  );
+
+  assert.deepEqual(
+    [...selected],
+    ['print-table-0-column-2', 'print-table-0-column-4']
+  );
+  assert.equal(root.outerHTML, original);
+  const copy = root.cloneNode(true);
+
+  filterHtmlTableColumns(copy, selected);
+  assert.equal(
+    copy.querySelector('table').tBodies[0].rows[0].cells[1].textContent,
+    '20'
+  );
+  assert.equal(copy.querySelector('img'), null);
+  assert.equal(
+    copy.querySelector('table').tHead.rows[0].cells[1].textContent,
+    'За партию'
+  );
+  assert.equal(root.outerHTML, original);
+});
+
+test('объединённый заголовок со штатным ключом сохраняет все свои физические ячейки', t => {
+  const window = shipmentWindow(t);
+  const root = window.document.createElement('div');
+
+  root.innerHTML =
+    '<table><thead><tr><th data-excel-column="name" colspan="2">Наименование</th><th data-excel-column="count">Количество</th></tr></thead><tbody><tr><td>Вал</td><td>Примечание</td><td>12</td></tr></tbody></table>';
+  const { getHtmlPrintColumnSelection, filterHtmlTableColumns } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+  const selected = getHtmlPrintColumnSelection(root, new Set(['name']));
+
+  assert.deepEqual(
+    [...selected],
+    ['print-table-0-column-0', 'print-table-0-column-1']
+  );
+  filterHtmlTableColumns(root, selected);
+  assert.equal(root.querySelector('th').colSpan, 2);
+  assert.deepEqual(
+    Array.from(root.querySelectorAll('td'), cell => cell.textContent),
+    ['Вал', 'Примечание']
+  );
+});
+
+test('неизвестный ключ Excel не угадывается по подписи и не включает чужой столбец', t => {
+  const window = shipmentWindow(t);
+  const root = groupedPrintFixture(window);
+  const { getHtmlPrintColumnSelection } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+
+  assert.equal(
+    getHtmlPrintColumnSelection(root, new Set(['Наименование'])).size,
+    0
+  );
+});
+
+test('карточка операции печатает выбранное поле вне таблицы и скрывает остальные поля и ресурсы', async t => {
+  const window = shipmentWindow(t);
+  const root = window.document.createElement('div');
+
+  root.innerHTML = `<h3>Операция</h3><div data-print-field="operation">Токарная</div>
+    <div data-print-field="preTime">10 минут</div>
+    <div data-print-field="equipment"><table><thead><tr><th data-excel-column="equipment">Оборудование</th></tr></thead><tbody><tr><td>Станок</td></tr></tbody></table></div>`;
+  window.document.body.append(root);
+  const original = root.outerHTML;
+  const { getHtmlPrintColumnSelection } = loadModule(
+    'src/utils/print/html-table-columns.ts',
+    window
+  );
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    {
+      'print-js': { default: () => assert.fail('Не нужен старый iframe') }
+    }
+  );
+  let printed = 0;
+
+  window.print = () => {
+    printed += 1;
+    window.dispatchEvent(new window.Event('beforeprint'));
+  };
+  await printTableSafely({
+    type: 'html',
+    printable: root,
+    columnSelection: getHtmlPrintColumnSelection(root, new Set(['preTime']))
+  });
+  const host = window.document.getElementById('in-page-print-host');
+
+  assert.equal(printed, 1);
+  assert.equal(
+    host.querySelector('[data-print-field="preTime"]').textContent,
+    '10 минут'
+  );
+  assert.equal(host.querySelector('[data-print-field="operation"]'), null);
+  assert.equal(host.querySelector('table'), null);
+  assert.equal(root.outerHTML, original);
+  window.dispatchEvent(new window.Event('afterprint'));
+});
+
+/** Возвращает настоящие Vue-файлы для аудита всех пар кнопок, а не только известных страниц. @returns {string[]} */
+function vueFiles(relative = 'src') {
+  return readdirSync(new URL(`../${relative}/`, import.meta.url), {
+    withFileTypes: true
+  }).flatMap(entry =>
+    entry.isDirectory()
+      ? vueFiles(`${relative}/${entry.name}`)
+      : entry.name.endsWith('.vue')
+        ? [`${relative}/${entry.name}`]
+        : []
+  );
+}
+
+test('во всех парах печать использует тот же список Excel и тот же способ открытия без новых групп', () => {
+  let pairs = 0;
+
+  for (const file of vueFiles()) {
+    const source = sourceOf(file);
+
+    if (!source.includes('HtmlTablePrintControl')) continue;
+    const { descriptor } = parse(source);
+
+    /** Читает значение существующего атрибута из исходного шаблона. @returns {string | undefined} */
+    const prop = (node, name) => {
+      const attribute = node.props.find(
+        item => item.name === name || item.arg?.content === name
+      );
+
+      return attribute
+        ? (
+            attribute.value?.content ??
+            attribute.exp?.content ??
+            'true'
+          ).replace(/\s+/g, '')
+        : undefined;
+    };
+
+    /** Проверяет каждую соседнюю пару штатных кнопок. @returns {void} */
+    const visit = node => {
+      const children = node.children ?? [];
+
+      children.forEach((child, index) => {
+        if (child.tag === 'HtmlTablePrintControl') {
+          const sibling = children
+            .slice(index + 1)
+            .find(item => item.type === 1);
+
+          if (sibling?.tag === 'TableExcelExportControl') {
+            pairs += 1;
+            assert.ok(prop(sibling, 'column-definitions'), file);
+            for (const name of [
+              'column-definitions',
+              'right-modal',
+              'side-panel-target',
+              'side-panel-container'
+            ]) {
+              assert.equal(
+                prop(child, name),
+                prop(sibling, name),
+                `${file}: ${name}`
+              );
+            }
+          }
+        }
+
+        visit(child);
+      });
+    };
+
+    visit(baseParse(descriptor.template.content));
+  }
+
+  assert.equal(pairs, 29);
+  const source = sourceOf(
+    'src/components/ExcelExport/HtmlTablePrintControl.vue'
+  );
+
+  assert.match(source, /props\.columnDefinitions \?\? fallbackColumns\.value/);
+  assert.match(source, /if \(!isOpen \|\| props\.columnDefinitions\) return/);
+  assert.match(source, /:column-definitions="columns"/);
+});
+
+/** Извлекает и исполняет реальное локальное объявление функции с изолированными зависимостями. @returns {Function} */
+function actualFunction(source, name, context) {
+  const ast = ts.createSourceFile(
+    'print.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  let declaration;
+
+  /** Находит объявление без замены его реализации тестовой копией. @returns {void} */
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === name)
+      declaration = node;
+    ts.forEachChild(node, visit);
+  }
+
+  visit(ast);
+  assert.ok(declaration, name);
+  const { outputText } = ts.transpileModule(
+    `const ${declaration.getText(ast)}; export { ${name} };`,
+    {
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS
+      }
+    }
+  );
+  const exports = {};
+
+  runInNewContext(outputText, { exports, ...context });
+
+  return exports[name];
+}
+
+test('Заказано/в пути: без отметок печатаются загруженные заказы, с отметкой — только выбранный', async () => {
+  const { descriptor } = parse(
+    sourceOf('src/views/Sclad/OrderToWay/OrderToWay.vue')
+  );
+  const orders = [{ id: 1 }, { id: 2 }];
+  const state = { selectedIds: [] };
+  const calls = [];
+  const print = actualFunction(descriptor.scriptSetup.content, 'handlePrint', {
+    state,
+    getStockOrders: { value: orders },
+    printOrders: async (...args) => calls.push(args)
+  });
+  const selectedColumns = new Set(['order', 'sum']);
+
+  await print(selectedColumns);
+  assert.deepEqual(
+    Array.from(calls[0][0], item => item.id),
+    [1, 2]
+  );
+  assert.equal(calls[0][1], selectedColumns);
+  assert.equal(calls[0][2].size, 0);
+  state.selectedIds = [2];
+  await print(selectedColumns);
+  assert.deepEqual(
+    Array.from(calls[1][0], item => item.id),
+    [2]
+  );
+  assert.deepEqual([...calls[1][2]], [2]);
+  assert.deepEqual(orders, [{ id: 1 }, { id: 2 }]);
+  const template = baseParse(descriptor.template.content);
+  let printNode;
+
+  /** Находит кнопку печати, чтобы проверить доступность без выбранных строк. @returns {void} */
+  function visit(node) {
+    if (node.tag === 'HtmlTablePrintControl') printNode = node;
+    (node.children ?? []).forEach(visit);
+  }
+
+  visit(template);
+  assert.equal(
+    printNode.props.find(item => item.arg?.content === 'disabled').exp.content,
+    'stateTable.loader || stateTable.isErrorFetch'
+  );
+});
+
+test('Заказано/в пути: поставки компаний тоже соблюдают отметки и печатают только выбранные столбцы', async t => {
+  const window = shipmentWindow(t);
+  const deliveries = [
+    { id: 11, name: 'Компания 1', numberOrder: 'D-11', sum: 100 },
+    { id: 12, name: 'Компания 2', numberOrder: 'D-12', sum: 200 }
+  ];
+  const original = JSON.stringify(deliveries);
+  const state = { type: 3 };
+  const captured = [];
+  const print = actualFunction(
+    sourceOf(
+      'src/components/Sclad/OrderToWay/extensions/use-order-to-way-table.ts'
+    ),
+    'printOrders',
+    {
+      state,
+      document: window.document,
+      getAllDeliveries: { value: deliveries },
+      getItemByDelivery: item => ({ ...item }),
+      getStockOrdersToWay: items => items,
+      $tt: key => key,
+      getLocalDate: value => value,
+      createJsonPrintTable: configuration => {
+        captured.push(configuration);
+
+        return window.document.createElement('table');
+      },
+      printTableSafely: async () => {}
+    }
+  );
+
+  await print([], new Set(['order', 'sum']), new Set([12]));
+  assert.deepEqual(
+    Array.from(captured[0].rows, item => item.numberOrder),
+    ['D-12']
+  );
+  assert.deepEqual(
+    Array.from(captured[0].columns, column => column.field),
+    ['numberOrder', 'sum']
+  );
+  await print([], new Set(['provider']), new Set());
+  assert.deepEqual(
+    Array.from(captured[1].rows, item => item.type),
+    ['Компания 1', 'Компания 2']
+  );
+  assert.deepEqual(
+    Array.from(captured[1].columns, column => column.field),
+    ['type']
+  );
+  state.type = 1;
+  await print(
+    [{ id: 31, numberOrder: 'S-31' }],
+    new Set(['order']),
+    new Set([31])
+  );
+  assert.deepEqual(
+    Array.from(captured[2].rows, item => item.numberOrder),
+    ['S-31']
+  );
+  assert.equal(JSON.stringify(deliveries), original);
 });

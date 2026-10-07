@@ -383,6 +383,7 @@
               print-target="#movement-object"
               side-panel-target=".movement-object__section"
               type="primary"
+              :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :data-testid="`MovementObject-ButtonsRight-Print`"
               :disabled="state.loader || !state.isCanFetch"
               :print-action="printPage"

@@ -45,6 +45,10 @@
           class="body-user-by-production-task__button"
           data-tour-id="UserTask-Print"
           print-target="#body-user-by-production-task"
+          right-modal
+          :column-definitions="
+            ProductionUserSummaryExcelExportColumnDefinitions
+          "
           :data-testid="`${dataTestid}-ButtonPrint`"
           :disabled="state.loader || stateTable.isFetchError"
           :print-action="handlePrint"

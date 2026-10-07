@@ -93,6 +93,7 @@
           print-target=".modal-deficit-for-object__content"
           type="outline"
           right-modal
+          :column-definitions="excelColumnDefinitions"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
           :disabled="excelDisabled"
           :print-action="handleClickPrint"

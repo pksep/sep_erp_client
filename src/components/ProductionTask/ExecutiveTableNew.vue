@@ -808,6 +808,7 @@ const renderExecutiveHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'executive-table__th',
         {
@@ -844,6 +845,7 @@ const renderSortableExecutiveHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'executive-table__th',
         {

@@ -12,6 +12,7 @@
       >
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_image"
+          data-excel-column="object.image"
           :class="{ 'selected-th': props.selectedColumns?.has('object.image') }"
           :data-testid="`${dataTestid}-HeadRow-Image`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectImageColumn`"
@@ -21,6 +22,7 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_designation"
+          data-excel-column="object.designation"
           :class="{
             'selected-th': props.selectedColumns?.has('object.designation')
           }"
@@ -32,6 +34,7 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_name"
+          data-excel-column="object.name"
           :class="{ 'selected-th': props.selectedColumns?.has('object.name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectNameColumn`"
@@ -41,6 +44,7 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_date-shipment"
+          data-excel-column="object.shipmentDate"
           :class="{
             'selected-th': props.selectedColumns?.has('object.shipmentDate')
           }"
@@ -53,6 +57,7 @@
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_ordered"
+          data-excel-column="object.ordered"
           :class="{
             'selected-th': props.selectedColumns?.has('object.ordered')
           }"
@@ -65,6 +70,7 @@
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_completed-kits"
+          data-excel-column="object.collected"
           :class="{
             'selected-th': props.selectedColumns?.has('object.collected')
           }"
@@ -76,6 +82,7 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_required-kits"
+          data-excel-column="object.required"
           :class="{
             'selected-th': props.selectedColumns?.has('object.required')
           }"
