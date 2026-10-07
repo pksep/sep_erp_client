@@ -209,7 +209,6 @@ import {
 } from '@/components/ProductionTask/interface';
 import {
   IzdType,
-  MaterialCharacteristicsItem,
   ModelMarks,
   ModelOperation,
   ProductionPlanSortField,
@@ -773,19 +772,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
-  const material = item?.entity?.mat_za_obj;
-
-  if (material && material.characteristics) {
-    const characteristics = {};
-    for (const [key, value] of Object.entries(material.characteristics)) {
-      if (material.characteristics[key].used) {
-        characteristics[key] = (value as MaterialCharacteristicsItem).znach;
-      }
-    }
-
-    material.characteristics = characteristics;
-  }
-
   return {
     typeLabel,
     designation: item.entity.designation,
@@ -837,6 +823,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
     material: item?.entity?.mat_za_obj,
+    // Параметры заготовки принадлежат детали и совпадают с данными краткой карточки.
+    workpieceCharacteristics: item.entity.workpiece_characterization ?? null,
     executerEntity: item.mainEquipment
       ? {
           id: item.mainEquipment.id,

@@ -77,6 +77,15 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'chat-access',
+    name: 'chat-access',
+    component: () => import('@/views/Settings/UserFeatureAccessPage.vue'),
+    meta: {
+      title: 'Роли чата',
+      permission: { resource: 'settings.chat-access', action: 'view' }
+    }
+  },
+  {
     path: 'basetech',
     name: 'basetech',
     component: () => import('@/views/Settings/BaseTechInvPage'),

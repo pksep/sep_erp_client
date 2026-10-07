@@ -10,7 +10,7 @@
         "@hocuspocus/provider": "^3.4.4",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.330",
-        "@pksep/zod-shared": "0.0.585",
+        "@pksep/zod-shared": "0.0.591",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1462,7 +1462,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@0.0.585",
+      "@pksep/zod-shared@0.0.591",
       "",
       {
         "dependencies": {
@@ -1472,7 +1472,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-BYrQUZ61L9K2CtfUosBVZI/cHLthev+V/JvrhldTAqAwU4sI4IgZpE5BVmmD20PF4nblIV42vA4whlSJ4T0ejw=="
+      "sha512-6gA7HpUnNIa4d6JKXgT/jNsqVpvOoU4DIWEBgoxJ27vo4ZQF2o3hYZXbAtEkhIKyBXGxP8QX5HW1f/KzVPShdQ=="
     ],
 
     "@pnpm/config.env-replace": [
