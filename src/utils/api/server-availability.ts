@@ -4,6 +4,7 @@ const SERVER_UNAVAILABLE_PATH = '/500';
 const RETURN_PATH_KEY = 'erp-return-after-deploy';
 const API_URL = new URL(`${PATH_TO_SERVER}api/`, window.location.href);
 const READY_URL = new URL('health/ready', API_URL);
+const NOTIFICATIONS_PATH = new URL('notifications', API_URL).pathname;
 const UNAVAILABLE_STATUSES = new Set([502, 503, 504]);
 const PENDING_REQUEST_PROBE_DELAY_MS = 5000;
 
@@ -14,7 +15,7 @@ let readinessProbe: Promise<boolean> | null = null;
 /** Показывает, что запросы ERP API перенаправлены на экран недоступности. */
 export const isServerUnavailable = (): boolean => isUnavailable;
 
-/** Определяет запросы ERP API, исключая проверку готовности. */
+/** Определяет запросы ERP API, исключая проверку готовности и уведомления. */
 const isErpRequest = (input: RequestInfo | URL): boolean => {
   // Сторонние сервисы и health-check не должны менять состояние ERP.
   const requestUrl = input instanceof Request ? input.url : String(input);
@@ -23,7 +24,10 @@ const isErpRequest = (input: RequestInfo | URL): boolean => {
   return (
     url.origin === API_URL.origin &&
     url.pathname.startsWith(API_URL.pathname) &&
-    url.pathname !== READY_URL.pathname
+    url.pathname !== READY_URL.pathname &&
+    // Сервис уведомлений на том же адресе не определяет доступность ERP.
+    url.pathname !== NOTIFICATIONS_PATH &&
+    !url.pathname.startsWith(`${NOTIFICATIONS_PATH}/`)
   );
 };
 
