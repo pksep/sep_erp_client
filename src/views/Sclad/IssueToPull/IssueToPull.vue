@@ -106,7 +106,7 @@
         @unmount-print="printPage"
         @unmount-select="selectPrintColumns"
       >
-        <template #title>Выбор столбцов для печати</template>
+        <template #title>Выбор столбцов</template>
       </ExportTable>
     </div>
     <Loader v-if="state.loader" data-testid="IssueToPull-Loader-Loading" />
@@ -334,7 +334,7 @@ const savePrintColumns = (selectedColumns: ReadonlySet<string>): void => {
   }
 };
 
-/** Opens the choices for the columns that are actually visible in this table. */
+/** Открывает видимые столбцы в том же порядке и с теми же названиями, что и Excel. */
 const openPrintSelection = async (): Promise<void> => {
   excelExportControlRef.value?.closeColumnSelection();
 
@@ -342,10 +342,15 @@ const openPrintSelection = async (): Promise<void> => {
     '#tableshipments thead tr [data-excel-column]'
   );
 
-  printColumns.value = Array.from(headers, header => ({
-    field: header.dataset.excelColumn || '',
-    label: header.innerText.trim()
-  })).filter(column => column.field);
+  const availableFields = new Set(
+    Array.from(headers, header => header.dataset.excelColumn)
+  );
+
+  printColumns.value = Object.entries(
+    WarehouseShipmentExcelExportColumnDefinitions
+  )
+    .filter(([field]) => availableFields.has(field))
+    .map(([field, definition]) => ({ field, label: definition.header }));
 
   if (!printColumns.value.length) return;
 

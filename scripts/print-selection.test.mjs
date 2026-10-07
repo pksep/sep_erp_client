@@ -17,7 +17,8 @@ import {
   getVisibleExcelColumnDefinitions,
   isImage,
   ProductionTaskEquipmentExcelExportColumnDefinitions,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WarehouseShipmentExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
 
 registerTS(() => ts);
@@ -2133,6 +2134,69 @@ function actualFunction(source, name, context) {
 
   return exports[name];
 }
+
+test('Выдать в работу: печать повторяет список Excel и сохраняет ранее выбранные столбцы', async t => {
+  const window = shipmentWindow(t);
+  const { descriptor } = parse(
+    sourceOf('src/views/Sclad/IssueToPull/IssueToPull.vue')
+  );
+  const fields = Object.keys(
+    WarehouseShipmentExcelExportColumnDefinitions
+  ).slice(0, 3);
+
+  window.document.body.innerHTML = `<table id="tableshipments"><thead><tr>${[
+    ...fields
+  ]
+    .reverse()
+    .map(field => `<th data-excel-column="${field}">Экранная подпись</th>`)
+    .join('')}</tr></thead></table>`;
+  const original = window.document.body.innerHTML;
+  const printColumns = { value: [] };
+  const selectedPrintColumns = { value: new Set() };
+  const isPrintSelectionOpen = { value: false };
+  let closedExcel = 0;
+  const open = actualFunction(
+    descriptor.scriptSetup.content,
+    'openPrintSelection',
+    {
+      document: window.document,
+      WarehouseShipmentExcelExportColumnDefinitions,
+      excelExportControlRef: {
+        value: { closeColumnSelection: () => (closedExcel += 1) }
+      },
+      printColumns,
+      selectedPrintColumns,
+      isPrintSelectionOpen,
+      getAvailablePrintColumnFields: () =>
+        printColumns.value.map(column => column.field),
+      readStoredPrintColumns: available => {
+        assert.deepEqual(Array.from(available), fields);
+
+        return new Set([fields[1]]);
+      },
+      nextTick: async () => {
+        // Пользователь закрыл панель до установки наблюдателей разметки.
+        isPrintSelectionOpen.value = false;
+      }
+    }
+  );
+
+  await open();
+  assert.equal(closedExcel, 1);
+  assert.deepEqual(
+    Array.from(printColumns.value, column => ({ ...column })),
+    fields.map(field => ({
+      field,
+      label: WarehouseShipmentExcelExportColumnDefinitions[field].header
+    }))
+  );
+  assert.deepEqual([...selectedPrintColumns.value], [fields[1]]);
+  assert.equal(window.document.body.innerHTML, original);
+  assert.match(
+    descriptor.template.content,
+    /#title>Выбор столбцов<\/template>/
+  );
+});
 
 test('Заказано/в пути: без отметок печатаются загруженные заказы, с отметкой — только выбранный', async () => {
   const { descriptor } = parse(
