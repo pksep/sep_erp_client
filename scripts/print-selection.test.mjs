@@ -54,6 +54,10 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
         return loadModule('src/utils/print/filter-print-columns.ts', window);
       }
 
+      if (name === './print-element-in-page') {
+        return loadModule('src/utils/print/print-element-in-page.ts', window);
+      }
+
       assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
 
       return dependencies[name];
@@ -920,6 +924,220 @@ test('ошибка системной печати очищает разметк
   assert.equal(window.document.getElementById('in-page-print-host'), null);
 });
 
+test('сборка вызывает печать текущего окна даже с незагрузившимся изображением', t => {
+  const window = shipmentWindow(t);
+  const source = window.document.createElement('section');
+
+  source.id = 'assembly-template';
+  source.innerHTML = `<table><thead><tr>
+    <th class="selected-th assembly__table-checked" data-column-choice>Изображение</th>
+    <th class="no-print">Не выбрано</th></tr></thead>
+    <tbody><tr><td><img src="missing-image.png"></td><td class="no-print">Скрыто</td></tr></tbody></table>`;
+  window.document.body.append(source);
+
+  let printed = 0;
+  let closed = 0;
+
+  window.getComputedStyle = () => assert.fail('Не обходим вычисленные стили');
+  window.print = () => {
+    printed += 1;
+    window.dispatchEvent(new window.Event('beforeprint'));
+  };
+
+  const { printHtmlSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    { 'print-js': () => assert.fail('Не создаём скрытый iframe') }
+  );
+
+  printHtmlSafely({
+    printable: 'assembly-template',
+    inCurrentWindow: true,
+    documentTitle: 'Сборка',
+    onPrintDialogClose: () => {
+      closed += 1;
+    }
+  });
+
+  const host = window.document.getElementById('in-page-print-host');
+
+  assert.equal(printed, 1);
+  assert.equal(host.querySelectorAll('th').length, 1);
+  assert.equal(host.querySelectorAll('td').length, 1);
+  assert.ok(host.querySelector('img'));
+  assert.equal(
+    host.querySelector('.assembly__table-checked, .selected-th'),
+    null
+  );
+  assert.equal(window.document.getElementById('printJS'), null);
+  assert.equal(source.querySelectorAll('th').length, 2);
+  assert.ok(source.querySelector('.assembly__table-checked'));
+
+  window.dispatchEvent(new window.Event('afterprint'));
+
+  assert.equal(closed, 1);
+  assert.equal(window.document.getElementById('in-page-print-host'), null);
+});
+
+test('текстовая печать МО сохраняет строки, порядок выбранных полей и безопасный текст', t => {
+  const window = shipmentWindow(t);
+  const { createJsonPrintTable } = loadModule(
+    'src/utils/print/create-json-print-table.ts',
+    window
+  );
+  const rows = [
+    { number: 1, name: '<img src="bad.png">', ordered: 0, hidden: 42 }
+  ];
+  const table = createJsonPrintTable({
+    rows,
+    columns: [
+      { field: 'name', displayName: 'Наименование' },
+      { field: 'number', displayName: '№' },
+      { field: 'ordered', displayName: 'Заказано' }
+    ]
+  });
+
+  assert.deepEqual(
+    Array.from(table.querySelectorAll('th'), cell => cell.textContent),
+    ['Наименование', '№', 'Заказано']
+  );
+  assert.deepEqual(
+    Array.from(table.querySelectorAll('td'), cell => cell.textContent),
+    ['<img src="bad.png">', '1', '0']
+  );
+  assert.equal(table.querySelector('img'), null);
+  assert.equal(rows[0].hidden, 42);
+});
+
+test('недоступная системная печать завершает попытку и сообщает об ограничении', async t => {
+  const window = shipmentWindow(t);
+  const { printElementInPage } = loadModule(
+    'src/utils/print/print-element-in-page.ts',
+    window
+  );
+  let closed = 0;
+  let unsupported = 0;
+
+  window.print = () => {};
+  printElementInPage({
+    printable: window.document.createElement('table'),
+    style: '',
+    documentTitle: 'МО',
+    onPrintDialogClose: () => {
+      closed += 1;
+    },
+    onUnsupported: () => {
+      unsupported += 1;
+    }
+  });
+
+  await new Promise(resolve => window.setTimeout(resolve, 550));
+
+  assert.equal(closed, 1);
+  assert.equal(unsupported, 1);
+  assert.equal(window.document.getElementById('in-page-print-host'), null);
+});
+
+test('настоящий запуск МО печатает выбранные поля и строки, не мутируя экран и Excel', t => {
+  const window = shipmentWindow(t);
+  const source = sourceOf(
+    'src/components/Metalloworking/extensions/use-metalloworking-table.ts'
+  );
+  const ast = ts.createSourceFile(
+    'metalloworking.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  let declaration;
+
+  /** Находит исходное объявление обработчика, не подменяя его реализацию. @returns {void} */
+  function visit(node) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.name.getText(ast) === 'handlePrint'
+    )
+      declaration = node;
+    ts.forEachChild(node, visit);
+  }
+
+  visit(ast);
+  assert.ok(declaration);
+
+  const { outputText } = ts.transpileModule(
+    `const ${declaration.getText(ast)}; export { handlePrint };`,
+    {
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS
+      }
+    }
+  );
+  const { createJsonPrintTable } = loadModule(
+    'src/utils/print/create-json-print-table.ts',
+    window
+  );
+  const { printElementInPage } = loadModule(
+    'src/utils/print/print-element-in-page.ts',
+    window
+  );
+  const exports = {};
+  const state = {
+    selectColumns: new Set(),
+    items: [{ designation: 'A-001', name: 'Вал', ordered: 4 }],
+    optionsSelectColumn: [
+      { field: 'number', label: '№' },
+      { field: 'designation', label: 'Обозначение' },
+      { field: 'name', label: 'Наименование' },
+      { field: 'ordered', label: 'Количество' }
+    ]
+  };
+  let printed = 0;
+  let closed = 0;
+
+  window.print = () => {
+    printed += 1;
+    window.dispatchEvent(new window.Event('beforeprint'));
+  };
+  runInNewContext(outputText, {
+    exports,
+    state,
+    tablesEnumConfig,
+    createJsonPrintTable,
+    printElementInPage,
+    $tt: value => value.replace('metalloworkingTable.', ''),
+    unmountCloseSelectTablePrint: () => {
+      closed += 1;
+    },
+    showMessage: () => assert.fail('Печать поддерживается')
+  });
+
+  exports.handlePrint();
+  assert.equal(printed, 0);
+
+  state.selectColumns = new Set(['name', 'number', 'designation']);
+  exports.handlePrint();
+
+  const host = window.document.getElementById('in-page-print-host');
+
+  assert.equal(printed, 1);
+  assert.deepEqual(
+    Array.from(host.querySelectorAll('th'), cell => cell.textContent),
+    ['№', 'Обозначение', 'Наименование']
+  );
+  assert.deepEqual(
+    Array.from(host.querySelectorAll('td'), cell => cell.textContent),
+    ['1', 'A-001', 'Вал']
+  );
+  assert.equal(state.items[0].number, undefined);
+  assert.equal(state.items[0].ordered, 4);
+  assert.equal(state.selectColumns.size, 3);
+  assert.equal(window.document.getElementById('printJS'), null);
+
+  window.dispatchEvent(new window.Event('afterprint'));
+  assert.equal(closed, 1);
+});
+
 const pageSource = sourceOf('src/views/Sclad/IssueToPull/IssueToPull.vue');
 const { descriptor } = parse(pageSource);
 const pageAst = ts.createSourceFile(
@@ -1020,4 +1238,31 @@ test('страница с выбором печати компилируется
   assert.deepEqual(compiled.errors, []);
   assert.match(pageSource, /useTour\('issue-to-pull-tour', issueToPullTour\)/);
   assert.match(pageSource, /Подготавливаем печать…/);
+});
+
+test('обновлённые страницы сборки и МО компилируются, сохраняя панель и туры', () => {
+  for (const file of [
+    'src/views/Assembly/Assembly.vue',
+    'src/views/Metalloworking/Metalloworking.vue'
+  ]) {
+    const filename = fileURLToPath(new URL(`../${file}`, import.meta.url));
+    const { descriptor } = parse(sourceOf(file), { filename });
+    const script = compileScript(descriptor, {
+      id: file,
+      fs: {
+        fileExists: existsSync,
+        readFile: path => readFileSync(path, 'utf8')
+      }
+    });
+    const compiled = compileTemplate({
+      source: descriptor.template.content,
+      filename,
+      id: file,
+      compilerOptions: { bindingMetadata: script.bindings }
+    });
+
+    assert.deepEqual(compiled.errors, []);
+    assert.ok(sourceOf(file).includes('Столбцы для печати'));
+    assert.ok(sourceOf(file).includes('useTour('));
+  }
 });

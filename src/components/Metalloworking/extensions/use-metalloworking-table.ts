@@ -27,7 +27,8 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printElementInPage } from '@/utils/print/print-element-in-page';
+import { createJsonPrintTable } from '@/utils/print/create-json-print-table';
 import { $tt } from '@/utils/translate';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
@@ -919,9 +920,11 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   };
 
   /**
-   * Печатает прежнее представление металлообработки с выбранными столбцами.
+   * Печатает прежние строки и столбцы МО напрямую из текущего окна.
    */
   const handlePrint = (): void => {
+    if (!state.selectColumns.size) return;
+
     let items: Partial<IMetalloworkingTableItem>[] = state.items;
 
     if (state.selectColumns.has(tablesEnumConfig.number)) {
@@ -935,15 +938,37 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       state.selectColumns.has(column.field)
     );
 
-    printSafely({
-      printable: items,
-      properties: availableColumns.map(column => ({
-        field: column.field,
-        displayName: $tt(`metalloworkingTable.${column.label}`)
-      })),
-      type: 'json',
+    printElementInPage({
+      printable: createJsonPrintTable({
+        rows: items,
+        columns: availableColumns.flatMap(column =>
+          column.field === undefined
+            ? []
+            : [
+                {
+                  field: column.field,
+                  displayName: $tt(`metalloworkingTable.${column.label}`)
+                }
+              ]
+        )
+      }),
       documentTitle: 'Металлобработка',
-      onPrintDialogClose: (): void => unmountCloseSelectTablePrint()
+      style: '@page { size: landscape; margin: 10mm; }',
+      onPrintDialogClose: (): void => unmountCloseSelectTablePrint(),
+      onUnsupported: (): void => {
+        showMessage(
+          'Печать недоступна',
+          'Откройте страницу в Chrome или Edge: встроенный браузер не открыл окно печати.',
+          'e'
+        );
+      },
+      onError: (): void => {
+        showMessage(
+          '',
+          'Не удалось открыть окно печати. Попробуйте ещё раз.',
+          'e'
+        );
+      }
     });
   };
 

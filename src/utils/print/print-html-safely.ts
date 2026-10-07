@@ -4,6 +4,7 @@ import type {
   SafePrintConfiguration
 } from './interface';
 import { filterPrintColumns } from './filter-print-columns';
+import { printElementInPage } from './print-element-in-page';
 
 /**
  * Создаёт печатную копию без элементов, которые пользователь исключил.
@@ -11,7 +12,8 @@ import { filterPrintColumns } from './filter-print-columns';
  */
 const createFilteredHtmlClone = (
   printable: unknown,
-  columnSelection?: ReadonlySet<string>
+  columnSelection?: ReadonlySet<string>,
+  connectClone = true
 ): HTMLElement | null => {
   const source =
     printable instanceof HTMLElement
@@ -33,17 +35,18 @@ const createFilteredHtmlClone = (
   // Снимаем только оформление выбора, прежде чем PrintJS считает стили копии.
   clone
     .querySelectorAll<HTMLElement>(
-      '.selected-th, [data-column-choice], [data-column-choice-selected]'
+      '.selected-th, .assembly__table-checked, [data-column-choice], [data-column-choice-selected]'
     )
     .forEach(element => {
       element.classList.remove('selected-th');
+      element.classList.remove('assembly__table-checked');
       element.removeAttribute('data-column-choice');
       element.removeAttribute('data-column-choice-selected');
     });
 
   // PrintJS считывает вычисленные стили синхронно, поэтому копия должна на
   // короткое время находиться рядом с исходным элементом в том же контексте.
-  source.parentNode.insertBefore(clone, source.nextSibling);
+  if (connectClone) source.parentNode.insertBefore(clone, source.nextSibling);
 
   return clone;
 };
@@ -54,6 +57,37 @@ const createFilteredHtmlClone = (
  * which can leave the interface focused on its hidden iframe.
  */
 export const printSafely = (configuration: SafePrintConfiguration): void => {
+  // Оптимизированный путь включается только для явно переведённых HTML-страниц.
+  if (configuration.inCurrentWindow && configuration.type === 'html') {
+    const printable = createFilteredHtmlClone(
+      configuration.printable,
+      configuration.columnSelection,
+      false
+    );
+
+    if (!printable) {
+      const error = new Error('Не найдена таблица для печати.');
+
+      if (configuration.onError) configuration.onError(error);
+      else throw error;
+
+      return;
+    }
+
+    configuration.onLoadingStart?.();
+    printElementInPage({
+      printable,
+      documentTitle: configuration.documentTitle ?? document.title,
+      style: configuration.style ?? '',
+      onLoadingEnd: configuration.onLoadingEnd,
+      onPrintDialogClose: configuration.onPrintDialogClose,
+      onUnsupported: configuration.onUnsupported,
+      onError: configuration.onError
+    });
+
+    return;
+  }
+
   const frameId = configuration.frameId ?? 'printJS';
   const previouslyFocusedElement =
     document.activeElement instanceof HTMLElement

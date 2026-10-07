@@ -4,6 +4,9 @@ import type printJS from 'print-js';
 export type SafePrintConfiguration = printJS.Configuration & {
   /** Временный выбор для печати; не меняет сохранённую конфигурацию таблицы. */
   columnSelection?: ReadonlySet<string>;
+  /** Печать HTML без скрытого iframe и обхода вычисленных стилей. */
+  inCurrentWindow?: boolean;
+  onUnsupported?: () => void;
 };
 
 export type HtmlPrintConfiguration = Omit<SafePrintConfiguration, 'type'>;
@@ -21,4 +24,9 @@ export interface PrintElementInPageConfiguration {
   onPrintDialogClose?: () => void;
   onUnsupported?: () => void;
   onError?: (error: unknown) => void;
+}
+
+export interface JsonPrintTableConfiguration {
+  rows: readonly object[];
+  columns: readonly { field: string; displayName: string }[];
 }
