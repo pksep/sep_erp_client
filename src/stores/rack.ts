@@ -1,4 +1,5 @@
 import useRackApi from '@/api/rack';
+import { showMessage } from '@/utils';
 import {
   CreateRackDto,
   GetAllRacksDto,
@@ -8,7 +9,6 @@ import {
   UpdateRackDto
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
-import { showMessage } from '@/utils';
 
 const rackApi = useRackApi();
 

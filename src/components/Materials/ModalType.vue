@@ -567,18 +567,14 @@ const create = async (): Promise<void> => {
 }
 
 .modal-type__row {
-  --text-primary: #1d2433;
-}
-
-.modal-type__row_disabled {
   --text-primary: var(--text-secondary);
 }
 
 .modal-type__row_disabled .modal-type__td {
-  background-color: var(--table-background-color);
+  background-color: var(--surface-main-modal);
 }
 .modal-type__row_disabled .modal-type__td {
-  background-color: var(--button-neutral-color);
+  background-color: var(--action-disabled-bg);
 }
 
 .modal-type__row_disabled .modal-type__radio-label {

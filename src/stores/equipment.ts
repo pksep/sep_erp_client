@@ -327,12 +327,17 @@ export const useEquipmentStore = defineStore('equipment', {
           'К сожалению, на сервер оборудоавние не дошло, мы работаем над исправлением',
           'e'
         );
-        return null;
+        return;
       }
+
+      // Успешная архивация по прежнему обновляет коллекцию и уведомляет пользователя.
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
       this._equipment = null;
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
+
+      // Возвращаем статус родительской странице для сброса локального выбора.
+      return;
     },
 
     clearEquipment() {

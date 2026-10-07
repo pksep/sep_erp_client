@@ -26,7 +26,6 @@ export const useRolesStore = defineStore('roles', {
       if (!res) return null;
 
       this.updateRoles(res);
-
       return res;
     },
 

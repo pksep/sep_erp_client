@@ -626,7 +626,7 @@ const { startThisTour } = useTour(
 }
 
 .modal-sh-complit-list__attachment:not(:has(> *:nth-child(2))) > *:first-child {
-  width: 489px;
+  /* width: 489px; */
 }
 
 .modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {

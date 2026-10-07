@@ -1,4 +1,3 @@
-import serverApi from '@/utils/api/server-api';
 import type {
   IMaterialAlias,
   IMaterialMeasurementCoefficientRestrictionsInfo
@@ -8,22 +7,23 @@ import type {
   TArchivedMaterial,
   TMaterialPaginationRequest
 } from '@/api/interface/material.interface';
+import serverApi from '@/utils/api/server-api';
 import {
   CheckNameUniqueMaterialDtoZodType,
   CreateMaterialDtoZodType,
-  type GetMaterialIncludeDtoZodType,
+  CreateSubtypeMaterialDtoZodType,
+  GetMaterialDeficitDtoType,
+  GetMaterialsPaginateDtoZodType,
+  IPaginationReturnData,
   IResponseRowsPagination,
   ModelMaterial,
   ModelMaterialShipmentsResponse,
-  GetMaterialDeficitDtoType,
-  IPaginationReturnData,
   ModelSubtypeMaterial,
   ModelTypeMaterial,
-  GetMaterialsPaginateDtoZodType,
   GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
-  CreateSubtypeMaterialDtoZodType,
   UpCreateTypeMaterialDtoZodType,
+  type GetMaterialIncludeDtoZodType,
   type IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
@@ -114,23 +114,6 @@ const useMaterials = () => {
     id: number
   ): Promise<IMaterialAlias[]> => {
     const result = await serverApi.get(`/material/aliases/${id}`, {
-      parsed: true
-    });
-
-    return result;
-  };
-
-  /**
-   * Создает алиас материала
-   * @param data
-   * @returns
-   */
-  const createMaterialAlias = async (data: {
-    material_id: number;
-    alias: string;
-    default?: boolean;
-  }): Promise<IMaterialAlias> => {
-    const result = await serverApi.post(`/material/aliases`, data, {
       parsed: true
     });
 
@@ -563,7 +546,6 @@ const useMaterials = () => {
     fetchMaterialById,
     fetchMaterialIncludes,
     fetchMaterialAliases,
-    createMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
     fetchAllSubtypeMaterialPagination,

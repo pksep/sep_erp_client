@@ -16,7 +16,6 @@ export const useMainCreateProductionTask = (
 
   const {
     unmountPosition,
-    unmountOpenOrderFilter,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,
@@ -54,7 +53,6 @@ export const useMainCreateProductionTask = (
     unmountPosition,
     handleAddPositions: enhancedHandleAddPositions,
     deletePosition: enhancedDeletePosition,
-    unmountOpenOrderFilter,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,

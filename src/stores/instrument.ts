@@ -266,9 +266,16 @@ export const useInstrumentStore = defineStore('instrument', {
       const res = await instrumentApi.fetchArchiveNameInstrument(id);
       if (!res) return null;
 
+      // Не меняем состояние клиента при неуспешном ответе.
+      if (!res) return;
+
+      // Сохраняем прежние уведомление и очистку store после успеха.
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
       this._nameInstrument = null;
       this.hideNameInstrument(id);
+
+      // Родитель использует результат для сброса локального выбора.
+      return;
     },
     /** Загружает все активные карточки инструмента. */
     async fetchAllInstruments(): Promise<void> {

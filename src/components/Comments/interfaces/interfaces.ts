@@ -1,4 +1,16 @@
-import { ModelComment } from '@pksep/zod-shared';
+import { ActionEntityTypes, ModelComment } from '@pksep/zod-shared';
+import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
+
+export interface ICommentsPanelProps {
+  entityId: number;
+  entityType: ActionEntityTypes;
+  active?: boolean;
+  mentionParticipants?: IEditorMentionParticipant[];
+}
+
+export interface ICommentsPanelEmit {
+  (e: 'unmount-change-first-comment', comment: ModelComment | null): void;
+}
 
 export interface ICommentItemEmit {
   (e: 'unmount-reply', params: ICommentsUnmountReplyEmitParams): void;

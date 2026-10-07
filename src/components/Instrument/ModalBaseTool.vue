@@ -13,6 +13,7 @@
     @unmount-support="startThisTour"
   >
     <TableInstrumentList
+      ref="tableInstrument"
       no-filter
       :instance-type-index="props.typeInstrument"
       @unmount-set="unmountSetAttachment"
@@ -22,11 +23,13 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalBaseToolTour } from './modal-base-tool.tour';
-import { watch, reactive } from 'vue';
+import { watch, reactive, ref } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import TableInstrumentList from './TableInstrumentList.vue';
-import type { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
-import { ModelInstrument } from '@pksep/zod-shared';
+import type {
+  IModalBaseToolProps,
+  ITableInstrumentListRef
+} from '@/components/Instrument/interfaces/interfaces';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 
@@ -34,13 +37,24 @@ const props = withDefaults(defineProps<IModalBaseToolProps>(), {
   typeInstrument: 0
 });
 
+const tableInstrument = ref<ITableInstrumentListRef | null>(null);
+
 const state = reactive({
   isDisabled: true,
   instrumentList: [],
   instrumentListId: []
 });
 
-const unmountSetAttachment = (entity: ModelInstrument): void => {
+/** Добавляет выбранный по id инструмент из уже загруженной таблицы. */
+const unmountSetAttachment = (id: number | null): void => {
+  // Повторный клик не создаёт выбор без id.
+  if (id === null) return;
+
+  // Получаем запись из строк таблицы без отдельного запроса.
+  const entity = tableInstrument.value?.getInstrumentById(id);
+  if (!entity) return;
+
+  // Сохраняем существующее добавление записи в список модального окна.
   state.isDisabled = false;
   state.instrumentList = [...state.instrumentList, entity];
 };

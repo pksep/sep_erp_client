@@ -113,6 +113,55 @@
           </div>
         </div>
 
+        <!-- Атрибуты задач -->
+        <div class="short-information__category project-modal__attributes">
+          <h4 class="short-information__category-title">Атрибуты:</h4>
+          <div
+            v-for="definition in state.form.taskAttributeDefinitions"
+            :key="definition.id"
+            class="project-modal__attribute-row"
+          >
+            <YInput
+              v-model="definition.name"
+              class="minor project-modal__attribute-name"
+              maxlength="100"
+              placeholder="Название атрибута"
+              hide-clear-button
+              :data-testid="`${props.dataTestid}-AttributeName-${definition.id}`"
+            />
+            <YBaseFilter
+              v-model="definition.type"
+              class="project-modal__attribute-type"
+              default-option="Тип атрибута"
+              title=""
+              is-use-anchor
+              :data-testid="`${props.dataTestid}-AttributeType-${definition.id}`"
+              :options="taskAttributeTypeOptions"
+            />
+            <button
+              v-permission-disabled="taskAttributePermission"
+              class="project-modal__attribute-remove"
+              type="button"
+              :aria-label="`Удалить атрибут ${definition.name}`"
+              @click="removeTaskAttribute(definition.id)"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="project-modal__tags">
+            <button
+              v-permission-disabled="taskAttributePermission"
+              class="project-modal__tag-add"
+              type="button"
+              :data-testid="`${props.dataTestid}-AddAttributeBtn`"
+              @click="addTaskAttribute"
+            >
+              + Добавить атрибут
+            </button>
+          </div>
+        </div>
+
         <!-- Описание проекта -->
         <div class="short-information__category">
           <h4 class="short-information__category-title">Описание проекта</h4>
@@ -147,7 +196,7 @@
             }"
             data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="props.isSaving"
+            :disabled="props.isSaving || hasInvalidTaskAttributes"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -217,6 +266,10 @@ import { useAuthStore } from '@/stores/auth';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { generateProjectPrefix } from '@/utils/project-prefix';
+import type {
+  ITaskAttributeDefinition,
+  TTaskAttributeType
+} from '@/views/TaskBoard/interface/task-attribute';
 
 export interface TagItem {
   value: string;
@@ -239,6 +292,7 @@ export interface IProjectModalProps {
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
+    taskAttributeDefinitions?: ITaskAttributeDefinition[];
   } | null;
 }
 
@@ -259,6 +313,7 @@ const emit = defineEmits<{
       description: string;
       membersIds: string[];
       tags: TagItem[];
+      taskAttributeDefinitions: ITaskAttributeDefinition[];
     }
   ): void;
   (e: 'unmount-delete', id: number): void;
@@ -268,6 +323,10 @@ const isEditMode = computed(() => !!props.project);
 /** Удаление сохранённого тега является архивированием, локального — отменой создания. */
 const tagArchivePermission = computed(() =>
   isEditMode.value ? PROJECTS_PERMISSIONS.archive : PROJECTS_PERMISSIONS.create
+);
+/** Выбирает разрешение для изменения атрибутов в зависимости от режима формы. */
+const taskAttributePermission = computed(() =>
+  isEditMode.value ? PROJECTS_PERMISSIONS.update : PROJECTS_PERMISSIONS.create
 );
 
 const authStore = useAuthStore();
@@ -297,8 +356,29 @@ const state = reactive({
     prefix: '',
     description: '',
     membersIds: [String(authStore.getAuth?.id || '1')] as string[],
-    tags: [] as TagItem[]
+    tags: [] as TagItem[],
+    taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
+});
+
+const taskAttributeTypeOptions: Array<{
+  key: TTaskAttributeType;
+  value: string;
+}> = [
+  { key: 'boolean', value: 'Булево значение' },
+  { key: 'participants', value: 'Выбор участников' },
+  { key: 'date', value: 'Выбор даты' },
+  { key: 'text', value: 'Текстовое поле' },
+  { key: 'number', value: 'Числовое поле' }
+];
+
+/** Запрещает сохранение пустых и повторяющихся названий атрибутов. */
+const hasInvalidTaskAttributes = computed(() => {
+  const names = state.form.taskAttributeDefinitions.map(definition =>
+    definition.name.trim().toLocaleLowerCase('ru')
+  );
+
+  return names.some(name => !name) || new Set(names).size !== names.length;
 });
 
 watch(
@@ -311,12 +391,16 @@ watch(
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
         state.form.tags = props.project.tags ? [...props.project.tags] : [];
+        state.form.taskAttributeDefinitions = (
+          props.project.taskAttributeDefinitions || []
+        ).map(definition => ({ ...definition }));
       } else {
         state.form.name = '';
         state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];
         state.form.tags = [];
+        state.form.taskAttributeDefinitions = [];
       }
     }
   }
@@ -338,7 +422,26 @@ const handleCancel = (): void => {
 
 const handleSave = (): void => {
   if (props.isSaving) return;
+  if (hasInvalidTaskAttributes.value) return;
   emit('unmount-save', { ...state.form });
+};
+
+/** Добавляет локальное определение атрибута до общего сохранения проекта. */
+const addTaskAttribute = (): void => {
+  const suffix = Math.random().toString(36).slice(2, 8);
+  state.form.taskAttributeDefinitions.push({
+    id: `attribute-${Date.now()}-${suffix}`,
+    name: '',
+    type: 'text'
+  });
+};
+
+/** Удаляет определение из формы; значения старых задач остаются архивными данными. */
+const removeTaskAttribute = (attributeId: string): void => {
+  state.form.taskAttributeDefinitions =
+    state.form.taskAttributeDefinitions.filter(
+      definition => definition.id !== attributeId
+    );
 };
 
 const handleArchive = (): void => {
@@ -556,6 +659,53 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 
 .project-modal__tag-add:hover {
   border-color: var(--text-brand);
+  color: var(--text-brand);
+}
+
+/* === Атрибуты задач === */
+.project-modal__attribute-row {
+  display: grid;
+  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.project-modal__attribute-name {
+  min-width: 0;
+  width: 100%;
+}
+
+.project-modal__attribute-type {
+  --width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding-block: 1px;
+}
+
+.project-modal__attribute-type :deep(.filter__header) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.project-modal__attribute-type :deep(.filter__options) {
+  width: 200px;
+  min-width: 200px;
+  max-width: 200px;
+}
+
+.project-modal__attribute-remove {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.project-modal__attribute-remove:hover {
   color: var(--text-brand);
 }
 </style>

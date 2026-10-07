@@ -223,10 +223,6 @@ export const useCreateProductionTaskFunctions = (
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
   };
 
-  const unmountOpenOrderFilter = (open: boolean): void => {
-    state.openOrderFilter = open;
-  };
-
   const unmountRefreshFilter = async (
     filters: IFilterObjectProdTask,
     newPage = 0
@@ -398,13 +394,11 @@ export const useCreateProductionTaskFunctions = (
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
     ).map(({ id, idx, myQuantity, operationPositions }) => {
-      let formatedOperations = operationPositions.map(operPos => {
-        return {
-          operationId: operPos.id,
-          employeeId: operPos.employeeIds[0],
-          equipmentId: operPos.equipmentIds[0]
-        };
-      });
+      let formatedOperations = operationPositions.map(operPos => ({
+        operationId: operPos.id,
+        employeeId: operPos.employeeIds[0],
+        equipmentId: operPos.equipmentIds[0]
+      }));
 
       // Где-то появляются дубликаты, я не смог найти (правда, очень старался)
       // Отсекаем дубликаты операций
@@ -427,15 +421,30 @@ export const useCreateProductionTaskFunctions = (
     });
 
     for (const pos of productionOperationPos) {
+      const usedEquipmentIds = new Set<number>();
+
       for (const element of pos.operationPositions) {
         if (!element.employeeId) {
-          return showMessage('', 'Выберите сотрудника для операций', 'e');
+          state.isFectching = false;
+          return showMessage('', 'Выберите исполнителя для операций', 'e');
         }
 
         if (state.productionOperationType === StockOrderType.metall) {
           if (!element.equipmentId) {
+            state.isFectching = false;
             return showMessage('', 'Выберите оборудование для операций', 'e');
           }
+
+          if (usedEquipmentIds.has(element.equipmentId)) {
+            state.isFectching = false;
+            return showMessage(
+              '',
+              'Оборудование повторяется внутри производственной позиции',
+              'e'
+            );
+          }
+
+          usedEquipmentIds.add(element.equipmentId);
         }
       }
     }
@@ -575,7 +584,6 @@ export const useCreateProductionTaskFunctions = (
     unmountPosition,
     handleAddPositions,
     deletePosition,
-    unmountOpenOrderFilter,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,

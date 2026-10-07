@@ -112,10 +112,6 @@ const onAttachmentChange = (entity: IFilterAttachmentList): void => {
   }
 }
 
-.filter__attachment {
-  width: 400px;
-}
-
 .filter__features {
   display: flex;
   flex-wrap: wrap;

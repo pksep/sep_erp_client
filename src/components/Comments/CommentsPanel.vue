@@ -12,6 +12,10 @@
         v-model="commentText"
         class="modal-comment__input__editor"
         active-attach-file
+        :active-select-user="props.mentionParticipants.length > 0"
+        :mention-config="mentionConfig"
+        :mention-items="mentionItems"
+        @mention-change="handleMentionChange"
         @unmount-attach-file="handleAttachFiles"
         @unmount-send="handleSend"
       />
@@ -28,32 +32,48 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-import { ActionEntityTypes, ModelComment } from '@pksep/zod-shared';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  provide,
+  reactive,
+  ref,
+  watch
+} from 'vue';
+import { ModelComment } from '@pksep/zod-shared';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import type {
   ICommentEditorExposed,
-  ICommentEditorSendPayload
+  ICommentEditorSendPayload,
+  ICommentsPanelEmit,
+  ICommentsPanelProps
 } from '@/components/Comments/interfaces/interfaces';
 import { getCommentEditorFiles } from '@/components/Comments/utils/comment-files';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import useSubmitLock from '@/extensions/actions/use-submit-lock';
 import { showMessage } from '@/utils';
-
-interface ICommentsPanelProps {
-  entityId: number;
-  entityType: ActionEntityTypes;
-  active?: boolean;
-}
-
-interface ICommentsPanelEmit {
-  (e: 'unmount-change-first-comment', comment: ModelComment | null): void;
-}
+import { useEditorMentions } from '@/components/TiptapEditor/composables/useEditorMentions';
+import { EDITOR_MENTION_PARTICIPANTS_KEY } from '@/components/TiptapEditor/utils/editor-mentions';
+import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
+import '@/components/TiptapEditor/styles/editor-mentions.css';
+import './styles/comment-attachment-names.css';
 
 const props = withDefaults(defineProps<ICommentsPanelProps>(), {
-  active: true
+  active: true,
+  mentionParticipants: () => []
 });
 const emits = defineEmits<ICommentsPanelEmit>();
+
+// Ответы и редактирование наследуют только участников этой панели, не глобальный справочник.
+provide(
+  EDITOR_MENTION_PARTICIPANTS_KEY,
+  computed((): IEditorMentionParticipant[] => props.mentionParticipants)
+);
+
+const { mentionItems, mentionConfig, handleMentionChange } = useEditorMentions(
+  () => props.mentionParticipants
+);
 
 const commentText = ref('');
 const rootEditorKey = ref(0);
@@ -221,9 +241,14 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.modal-comment__input__editor {
+.modal-comment__input :deep(.editor-component) {
+  border-radius: 10px;
   width: 100%;
   bottom: 0;
   word-break: break-word;
+}
+
+.modal-comment__input :deep(.editor-content) {
+  border-radius: 10px;
 }
 </style>

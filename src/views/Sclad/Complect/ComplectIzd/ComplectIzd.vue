@@ -167,14 +167,9 @@ const { startThisTour } = useTour('complect-izd-tour', complectIzdTour);
 
 <style scoped>
 .complect-idz__content {
-  display: grid;
-  grid-template-areas: 'order filter' 'table table';
-  grid-template-columns: 380px auto;
-  gap: 15px 10px;
-}
-
-.complect-idz__content:has(.order-filter_open) {
-  grid-template-areas: 'order filter' 'order table';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .complect-idz__order {

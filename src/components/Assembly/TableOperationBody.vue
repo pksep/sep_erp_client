@@ -9,46 +9,39 @@
       class="order-filter__with-filters"
       :data-testid="`${props.dataTestid}-WithFilters`"
     >
-      <OrderFilter
-        class="order-filter"
-        data-testid="DeficitCbed-Filters-OrderFilter"
-        :data-tour-id="
-          props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
-        "
-        :selected-ids="selectedOrderIds"
-        :subtype-entity="[IzdType.cbed, IzdType.product]"
-        :type-entity="state.filteringType"
-        @unmount-select="orderFiltering"
-        @unmount-type="typeOrderFiltering"
-      />
-
-      <div
-        class="order-filter-wrapper__filters"
-        :data-testid="`${props.dataTestid}-Filters`"
-      >
-        <ParentFilter
-          is-one
-          multiple
-          :data-testid="`${props.dataTestid}-ParentFilter`"
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-ParentFilter` : undefined
-          "
-          :initial-ids="state.initialParentIds"
-          :is-show-detal="false"
-          @unmount-select="unmountParentFilter"
+      <div class="order-filter-controls">
+        <OrderFilter
+          class="order-filter"
+          data-testid="DeficitCbed-Filters-OrderFilter"
+          :selected-ids="selectedOrderIds"
+          :subtype-entity="[IzdType.cbed, IzdType.product]"
+          :type-entity="state.filteringType"
+          @unmount-select="orderFiltering"
+          @unmount-type="typeOrderFiltering"
         />
 
-        <YFilterTag
-          data-testid="DeficitCbed-Filters-Status"
-          title="Статус: "
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
-          "
-          :multiply="false"
-          :options="state.statusOperation"
-          :selected-values="[state.selectStatusOperation]"
-          @change="handleFilterTag"
-        />
+        <div
+          class="order-filter-wrapper__filters"
+          :data-testid="`${props.dataTestid}-Filters`"
+        >
+          <ParentFilter
+            is-one
+            multiple
+            :data-testid="`${props.dataTestid}-ParentFilter`"
+            :initial-ids="state.initialParentIds"
+            :is-show-detal="false"
+            @unmount-select="unmountParentFilter"
+          />
+
+          <YFilterTag
+            data-testid="DeficitCbed-Filters-Status"
+            title="Статус: "
+            :multiply="false"
+            :options="state.statusOperation"
+            :selected-values="[state.selectStatusOperation]"
+            @change="handleFilterTag"
+          />
+        </div>
       </div>
 
       <div class="assembly-operation__table-layout">
@@ -881,18 +874,6 @@ onUnmounted(async () => {
   display: flex;
   justify-content: start;
   gap: 10px;
-}
-
-.order-filter__with-filters {
-  grid-template-areas:
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'filter filters'
-    'filter table-layout';
 }
 
 .assembly-operation__table-layout {

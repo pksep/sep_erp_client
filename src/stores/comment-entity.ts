@@ -344,10 +344,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       const preservedComments = this._commentEntities.filter(
         comment => !refreshedThreadIds.has(comment.thread_id)
       );
-      this._commentEntities = this.sortComments(
-        [...preservedComments, ...refreshedComments],
-        { reversedByCss: true }
-      );
+      this._commentEntities = this.sortComments([
+        ...preservedComments,
+        ...refreshedComments
+      ]);
       this._commentEntitiesCount = result.count;
 
       return result;

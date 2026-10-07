@@ -72,7 +72,6 @@ export const useDeficitStore = defineStore('deficit', {
       const materialStore = useMaterialStore();
 
       materialStore.unsetSortMaterial();
-      materialStore.setDeficitToPlan(res);
 
       return res;
     },

@@ -1,4 +1,3 @@
-import { defineStore } from 'pinia';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
@@ -15,14 +14,15 @@ import type {
   IScladMenuIndicatorsResponse
 } from '@/stores/interfaces/sclad';
 import {
-  ModelRevision,
-  IResponseRowsPagination,
-  GetRemainsDtoZodType,
-  EntityTypes,
   DtoNeedsByParentZodType,
+  EntityTypes,
+  GetRemainsDtoZodType,
   GetRevisionHistoryDtoZodType,
-  ModelRemain
+  IResponseRowsPagination,
+  ModelRemain,
+  ModelRevision
 } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 const scladApi = useScladApi();
 

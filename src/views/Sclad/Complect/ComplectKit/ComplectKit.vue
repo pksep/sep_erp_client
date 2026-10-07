@@ -8,50 +8,48 @@
 
     <template #default>
       <div class="complect-kit__area">
-        <OrderFilter
-          class="complect-kit__order-filter"
-          data-testid="ComplectKit-Filters-OrderFilter"
-          data-tour-id="ComplectKit-Filter-Filtr1-1"
-          is-single
-          :access-type-entity="[]"
-          :selected-ids="state.shipmentId ? [state.shipmentId] : []"
-          @unmount-open="open => (state.openOrderFilter = open)"
-          @unmount-select="toSetOrders"
-        />
-
-        <div
-          class="complect-kit__filters"
-          data-testid="ComplectKit-Block-Filter"
-        >
-          <FilterSelect
-            data-testid="ComplectKit-Filters-FilterResponsible"
-            data-tour-id="ComplectKit-Filter-Sborschik-2"
-            title="Сборщик: "
-            :selected-label="state.responsibleUser?.login"
-            @clear="unmountUser(null)"
-            @click="selectUser('filter_responsible')"
+        <div class="order-filter-controls">
+          <OrderFilter
+            class="complect-kit__order-filter"
+            data-testid="ComplectKit-Filters-OrderFilter"
+            is-single
+            :access-type-entity="[]"
+            :selected-ids="state.shipmentId ? [state.shipmentId] : []"
+            @unmount-select="toSetOrders"
           />
 
-          <YFilterTag
-            data-testid="ComplectKit-Filters-Status"
-            data-tour-id="ComplectKit-Filter-PoNaboram-3"
-            title="По наборам: "
-            :multiply="false"
-            :options="[
-              {
-                label: 'Не переданы на производство',
-                value: 'no_transfer',
-                type: 'blue'
-              },
-              {
-                label: 'Не отгружены полностью',
-                value: 'no_ship',
-                type: 'blue'
-              }
-            ]"
-            :selected-values="[state.sortKitCount]"
-            @change="values => (state.sortKitCount = values[0])"
-          />
+          <div
+            class="complect-kit__filters"
+            data-testid="ComplectKit-Block-Filter"
+          >
+            <FilterSelect
+              data-testid="ComplectKit-Filters-FilterResponsible"
+              title="Сборщик: "
+              :selected-label="state.responsibleUser?.login"
+              @clear="unmountUser(null)"
+              @click="selectUser('filter_responsible')"
+            />
+
+            <YFilterTag
+              data-testid="ComplectKit-Filters-Status"
+              title="По наборам: "
+              :multiply="false"
+              :options="[
+                {
+                  label: 'Не переданы на производство',
+                  value: 'no_transfer',
+                  type: 'blue'
+                },
+                {
+                  label: 'Не отгружены полностью',
+                  value: 'no_ship',
+                  type: 'blue'
+                }
+              ]"
+              :selected-values="[state.sortKitCount]"
+              @change="values => (state.sortKitCount = values[0])"
+            />
+          </div>
         </div>
 
         <div
@@ -456,6 +454,9 @@
                       <!-- Обозначение -->
                       <YTableTd
                         data-testid="ComplectKit-TableCell-Designation"
+                        :class="{
+                          color_red: !ass.shipment_id
+                        }"
                         :rowspan="kitsLength(ass) + 1"
                       >
                         {{ ass.cbed?.designation || '-' }}
@@ -947,7 +948,6 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   listType: props.listType,
   openPopover: {},
-  openOrderFilter: false,
   selectedEntityId: null
 });
 
@@ -1527,23 +1527,10 @@ const { startThisTour } = useTour('complect-kit-tour', complectKitTour);
 }
 
 .complect-kit__area {
-  display: grid;
-  gap: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
   width: 100%;
-  grid-template-columns: 382px auto;
-  grid-template-rows: 44px auto;
-
-  grid-template-areas:
-    'order filter'
-    'table table'
-    'footer footer';
-}
-
-.complect-kit:has(.order-filter_open) .complect-kit__area {
-  grid-template-areas:
-    'order filter'
-    'order table'
-    'footer footer';
 }
 
 .complect-kit__filters {
@@ -1571,7 +1558,6 @@ const { startThisTour } = useTour('complect-kit-tour', complectKitTour);
 }
 
 .complect-kit__order-filter {
-  width: 383px;
   overflow: hidden;
   padding-block: 9px;
   --order-filter-table-height: calc(100vh - 290px);

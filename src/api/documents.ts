@@ -9,7 +9,6 @@ import {
   ModelDocuments,
   ModuleIncludeForDocumentEnum,
   QueryPaginationDtoType,
-  UnpinDocumentDtoType,
   UpdateDocumentDtoType
 } from '@pksep/zod-shared';
 
@@ -172,22 +171,6 @@ const useDocuments = () => {
     return res;
   };
 
-  /**
-   * Открепляет документы от сущности.
-   * @param data данные сущности и документов для открепления
-   */
-  const unpinFile = async (
-    data: UnpinDocumentDtoType
-  ): Promise<ModelDocuments[] | null> => {
-    // Отправляем PUT-запрос на открепление документов от сущности.
-    const res = await serverApi.put(`/documents/unpin-documents`, data, {
-      parsed: true
-    });
-
-    // Возвращаем обновленный список документов.
-    return res;
-  };
-
   return {
     fetchFilesByParams,
     fetchArchiveFiles,
@@ -196,8 +179,7 @@ const useDocuments = () => {
     bannedFiles,
     fetchFileById,
     updateDataFile,
-    attachFileByIdToEntity,
-    unpinFile
+    attachFileByIdToEntity
   };
 };
 
