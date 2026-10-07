@@ -70,3 +70,28 @@ export interface IUpdateRolePermissionsPayload {
   permissionsVersion: number;
   permissionIds: number[];
 }
+
+export type TUserFeatureAccess = 'chat.ai' | 'chat.clients';
+
+export interface IUserFeatureAccessUser {
+  userId: number;
+  initial: string;
+  tabel: string;
+  features: TUserFeatureAccess[];
+}
+
+export interface IUserFeatureAccessSnapshot {
+  revision: number;
+  users: IUserFeatureAccessUser[];
+}
+
+export interface IUserFeatureAccessChange {
+  userId: number;
+  feature: TUserFeatureAccess;
+  allowed: boolean;
+}
+
+export interface IUpdateUserFeatureAccessPayload {
+  revision: number;
+  changes: IUserFeatureAccessChange[];
+}
