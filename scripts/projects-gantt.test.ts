@@ -463,6 +463,21 @@ describe('projects Gantt calendar', () => {
     ).toBeNull();
   });
 
+  it('shows the original named dates in the standard tooltip, not clipped or reordered endpoints', (): void => {
+    expect(getGanttBar(task(new Date(2026, 8, 30), today), range)?.hint).toBe(
+      'Дата начала работ: 30.09.2026\nДата исполнения: 02.10.2026'
+    );
+    expect(getGanttBar(task(new Date(2026, 9, 5), today), range)?.hint).toBe(
+      'Дата начала работ: 05.10.2026\nДата исполнения: 02.10.2026'
+    );
+    expect(getGanttBar(task(today, null), range)?.hint).toBe(
+      'Дата начала работ: 02.10.2026\nДата исполнения: —'
+    );
+    expect(getGanttBar(task(new Date('invalid'), today), range)?.hint).toBe(
+      'Дата начала работ: —\nДата исполнения: 02.10.2026'
+    );
+  });
+
   it('keeps menu and calendar order identical and respects collapsed projects', (): void => {
     const state: IGanttProjectState = {
       tasks: [task(today, today)],
@@ -553,13 +568,18 @@ describe('projects Gantt calendar', () => {
       'utf8'
     );
     expect(page).toContain('<YSwitch');
-    expect(page).toContain("['Основной вид', 'Диаграмма Ганта']");
+    expect(page).toContain("['Основной вид', 'Диаграмма']");
+    expect(page).not.toContain('Диаграмма Ганта');
     expect(page).toContain('margin-top: 15px;');
     expect(page).toContain('margin-bottom: 10px;');
     expect(page).toContain("route.query.view === 'gantt'");
     expect(page).toContain('router.replace');
     expect(gantt).toContain('<YBaseFilter');
     expect(gantt).toContain('<BoardUserFilter');
+    expect(gantt).toContain('class="projects-gantt__bar-tooltip"');
+    expect(gantt).toContain(':hint="item.bar.hint"');
+    expect(gantt).toContain(':is-can-show="!isPanning"');
+    expect(gantt).not.toContain(':title="item.bar.label"');
     expect(gantt).toContain('title="Исполнители:"');
     expect(gantt).not.toContain('Нет задач для выбранных исполнителей');
     expect(gantt).not.toContain('Нет активных задач');

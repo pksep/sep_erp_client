@@ -1,6 +1,6 @@
 <template>
   <section
-    aria-label="Диаграмма Ганта проектов"
+    aria-label="Диаграмма проектов"
     class="projects-gantt"
     data-testid="ProjectsGantt"
   >
@@ -187,23 +187,35 @@
             class="projects-gantt__calendar-row"
             :style="{ top: `${item.index * GANTT_ROW_HEIGHT}px` }"
           >
-            <button
+            <YTooltip
               v-if="item.row.kind === 'task' && item.bar"
-              class="projects-gantt__bar"
-              type="button"
-              :aria-label="item.bar.label"
-              :data-testid="`ProjectsGantt-Bar-${item.row.entry.task.id}`"
+              class="projects-gantt__bar-tooltip"
+              position="top-center"
+              size="small"
+              type="black"
+              :data-testid="`ProjectsGantt-BarTooltip-${item.row.entry.task.id}`"
+              :hint="item.bar.hint"
+              :hint-gap="0"
+              :is-can-show="!isPanning"
               :style="{
                 left: `${item.bar.left}px`,
-                width: `${item.bar.width}px`,
-                '--gantt-bar-color': getGanttTaskBackground(
-                  item.row.entry,
-                  today
-                )
+                width: `${item.bar.width}px`
               }"
-              :title="item.bar.label"
-              @click="openTask(item.row)"
-            />
+            >
+              <button
+                class="projects-gantt__bar"
+                type="button"
+                :aria-label="item.bar.label"
+                :data-testid="`ProjectsGantt-Bar-${item.row.entry.task.id}`"
+                :style="{
+                  '--gantt-bar-color': getGanttTaskBackground(
+                    item.row.entry,
+                    today
+                  )
+                }"
+                @click="openTask(item.row)"
+              />
+            </YTooltip>
           </div>
           <!-- Та же красная точка и линия, что в календаре, повёрнутая по оси дней. -->
           <div
@@ -804,10 +816,16 @@ onUnmounted(() => {
   background: var(--border-hover, #9cbeff);
   pointer-events: none;
 }
-.projects-gantt__bar {
+.projects-gantt__bar-tooltip {
   position: absolute;
   top: 10px;
+  display: block;
   height: 30px;
+}
+.projects-gantt__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: 5px;

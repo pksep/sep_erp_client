@@ -101,6 +101,7 @@ export interface IGanttBar {
   left: number;
   width: number;
   label: string;
+  hint: string;
 }
 
 export interface IGanttWindow {

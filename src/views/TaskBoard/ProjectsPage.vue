@@ -12,7 +12,7 @@
         data-testid="ProjectsPage-ViewSwitch"
         theme="contrast"
         :default-value="activeView"
-        :items="['Основной вид', 'Диаграмма Ганта']"
+        :items="['Основной вид', 'Диаграмма']"
         @change="handleViewChange"
       />
       <Loader
@@ -20,7 +20,7 @@
         data-testid="ProjectsPage-Loader"
       />
       <ProjectsGantt
-        v-else-if="activeView === 'Диаграмма Ганта'"
+        v-else-if="activeView === 'Диаграмма'"
         :projects="projects"
       />
       <div v-else class="projects-page" data-testid="ProjectsPage-Main">
@@ -319,13 +319,13 @@ watch(
 
 const activeView = computed<string>(() =>
   resolveProjectsView(route.query.view, savedView.value) === 'gantt'
-    ? 'Диаграмма Ганта'
+    ? 'Диаграмма'
     : 'Основной вид'
 );
 
 /** Переключает представление, не меняя проекты и их персональный порядок. */
 function handleViewChange(event: ISwitchEmitItem<string>): void {
-  const view = event.value === 'Диаграмма Ганта' ? 'gantt' : 'main';
+  const view = event.value === 'Диаграмма' ? 'gantt' : 'main';
   rememberView(view);
 
   // Явное значение сохраняет корректными ссылки и кнопки истории браузера.

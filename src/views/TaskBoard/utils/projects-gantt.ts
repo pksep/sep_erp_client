@@ -239,13 +239,21 @@ export function getGanttBar(
   if (last < range.start || first > range.end) return null;
 
   const dateLabel = `${ganttDateFormatter.format(new Date(first * DAY_MS))} — ${ganttDateFormatter.format(new Date(last * DAY_MS))}`;
+  // Подсказка сохраняет назначение и полные даты, независимо от обрезки или старого обратного диапазона.
+  const startLabel =
+    start === null
+      ? '—'
+      : ganttDateFormatter.format(new Date(start * DAY_MS));
+  const endLabel =
+    end === null ? '—' : ganttDateFormatter.format(new Date(end * DAY_MS));
 
   return {
     left: (Math.max(first, range.start) - range.start) * GANTT_DAY_WIDTH,
     width:
       (Math.min(last, range.end) - Math.max(first, range.start) + 1) *
       GANTT_DAY_WIDTH,
-    label: `${entry.task.title}: ${dateLabel}`
+    label: `${entry.task.title}: ${dateLabel}`,
+    hint: `Дата начала работ: ${startLabel}\nДата исполнения: ${endLabel}`
   };
 }
 
