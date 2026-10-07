@@ -12,7 +12,7 @@
         data-testid="ProjectsPage-ViewSwitch"
         theme="contrast"
         :default-value="activeView"
-        :items="['Основной вид', 'Диаграмма Ганта']"
+        :items="['Основной вид', 'Диаграмма']"
         @change="handleViewChange"
       />
       <Loader
@@ -20,7 +20,7 @@
         data-testid="ProjectsPage-Loader"
       />
       <ProjectsGantt
-        v-else-if="activeView === 'Диаграмма Ганта'"
+        v-else-if="activeView === 'Диаграмма'"
         :projects="projects"
       />
       <div v-else class="projects-page" data-testid="ProjectsPage-Main">
@@ -319,13 +319,13 @@ watch(
 
 const activeView = computed<string>(() =>
   resolveProjectsView(route.query.view, savedView.value) === 'gantt'
-    ? 'Диаграмма Ганта'
+    ? 'Диаграмма'
     : 'Основной вид'
 );
 
 /** Переключает представление, не меняя проекты и их персональный порядок. */
 function handleViewChange(event: ISwitchEmitItem<string>): void {
-  const view = event.value === 'Диаграмма Ганта' ? 'gantt' : 'main';
+  const view = event.value === 'Диаграмма' ? 'gantt' : 'main';
   rememberView(view);
 
   // Явное значение сохраняет корректными ссылки и кнопки истории браузера.
@@ -360,7 +360,16 @@ const state = reactive({
   }
 });
 
-onMounted(async () => {
+onMounted(async (): Promise<void> => {
+  // Эти независимые чтения не должны ждать друг друга: Ганту нужен пользователь для «Я».
+  const usersLoad = taskBoardProjectsStore.loadUsers().then(usersResult => {
+    state.isUsersLoading = false;
+    if (!usersResult.ok) {
+      state.usersLoadError = usersResult.message;
+      showError(usersResult.message);
+    }
+  });
+
   try {
     const projectsResult = await taskBoardProjectsStore.fetchProjects();
     if (!projectsResult.ok) {
@@ -370,12 +379,7 @@ onMounted(async () => {
     state.isProjectsLoading = false;
   }
 
-  const usersResult = await taskBoardProjectsStore.loadUsers();
-  state.isUsersLoading = false;
-  if (!usersResult.ok) {
-    state.usersLoadError = usersResult.message;
-    showError(usersResult.message);
-  }
+  await usersLoad;
 });
 
 const toggleFavorite = async (project: IBoardProjectItem) => {

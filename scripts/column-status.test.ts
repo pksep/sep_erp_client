@@ -1,9 +1,50 @@
 import { describe, expect, it } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { parse } from '@vue/compiler-sfc';
+import { compileStyle, parse } from '@vue/compiler-sfc';
+import postcss from 'postcss';
 
 describe('column settings layout', () => {
+  it('sizes only the column-status popup by its content instead of the empty trigger', (): void => {
+    const source = readFileSync(
+      new URL('../src/views/TaskBoard/ProjectPage.vue', import.meta.url),
+      'utf8'
+    );
+    const { descriptor } = parse(source);
+    const result = compileStyle({
+      filename: 'ProjectPage.vue',
+      id: 'data-v-status-test',
+      scoped: true,
+      source: descriptor.styles.find(style => style.scoped)!.content
+    });
+    expect(result.errors).toEqual([]);
+
+    const stylesheet = postcss.parse(result.code);
+    const declarations: Record<string, string> = {};
+    let selector = '';
+    stylesheet.walkRules(rule => {
+      if (!rule.selector.includes('.column-popover__status[')) return;
+      if (!rule.selector.includes('.filter-yui-kit__select-wrapper')) return;
+
+      selector = rule.selector;
+      rule.walkDecls(declaration => {
+        declarations[declaration.prop] = declaration.value;
+      });
+    });
+
+    // Настоящий scoped CSS должен достигать внутреннего списка стандартного компонента.
+    expect(selector).toBe(
+      '.column-popover__status[data-v-status-test] .filter-yui-kit__select-wrapper'
+    );
+    expect(declarations).toEqual({
+      'box-sizing': 'border-box',
+      width: 'max-content',
+      'min-width': '100%'
+    });
+    expect(declarations).not.toHaveProperty('background');
+    expect(declarations).not.toHaveProperty('color');
+  });
+
   it('places the status selector after colors and before archive controls', (): void => {
     const source = readFileSync(
       new URL('../src/views/TaskBoard/ProjectPage.vue', import.meta.url),
