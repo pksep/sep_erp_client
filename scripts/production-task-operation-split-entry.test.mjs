@@ -187,33 +187,65 @@ for (const [component, row, popoverKey] of [
   ],
   ['ExecutiveEquipment', { id: 81, productionTaskId: 473 }, '81-473']
 ]) {
-  test(`${component}: menu passes task and entity, independently of transferable quantity`, () => {
+  test(`${component}: plus splits the operation and menu splits the task with its quantity restriction`, () => {
     const events = [];
     const props = { allowOperationSplit: true };
-    const { getOperationSplitOptions } = loadHandlers(
+    let canView = true;
+    const { getDecompositionOptions, getExecuterSplitBindings } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['getOperationSplitOptions'],
+      ['getDecompositionOptions', 'getExecuterSplitBindings'],
       {
         props,
         PARALLEL_ASSIGNMENTS_ENABLED: true,
-        PRODUCTION_TASKS_VIEW_PERMISSION: {},
+        PRODUCTION_TASKS_VIEW_PERMISSION: { reason: 'Нет доступа к ПЗ' },
+        permissionsStore: { canRequirement: () => canView },
         closePopover: key => events.push(['close', key]),
         emit: (...args) => events.push(args)
       }
     );
 
-    const options = getOperationSplitOptions({
+    const completedRow = {
       ...row,
       transferableQuantity: 0
-    });
-    assert.equal(options[0].value, 'Разделить операцию');
+    };
+    const plus = getExecuterSplitBindings(completedRow);
+    assert.equal(plus.splitLabel, 'Разделить операцию');
+    assert.equal(plus.splitDisabledReason, '');
+    plus.onSplit();
+    assert.deepEqual(events, [['unmount-split-operation', 473, 81]]);
+
+    events.length = 0;
+    const disabledOptions = getDecompositionOptions(completedRow);
+    assert.equal(disabledOptions[0].value, 'Разделить ПЗ');
+    assert.equal(disabledOptions[0].disabled, true);
+    disabledOptions[0].function();
+    assert.deepEqual(events, []);
+
+    const transferableRow = { ...row, transferableQuantity: 7 };
+    const options = getDecompositionOptions(transferableRow);
+    assert.equal(options[0].disabled, false);
     options[0].function();
     assert.deepEqual(events, [
       ['close', popoverKey],
-      ['unmount-split-operation', 473, 81]
+      ['unmount-decompose', 473, 81]
     ]);
+
+    events.length = 0;
+    canView = false;
+    const forbiddenPlus = getExecuterSplitBindings(transferableRow);
+    assert.equal(forbiddenPlus.splitDisabledReason, 'Нет доступа к ПЗ');
+    forbiddenPlus.onSplit();
+    assert.deepEqual(events, []);
+
     props.allowOperationSplit = false;
-    assert.deepEqual(getOperationSplitOptions(row), []);
+    assert.deepEqual(getDecompositionOptions(transferableRow), []);
+    const previousPlus = getExecuterSplitBindings(transferableRow);
+    assert.equal(previousPlus.splitLabel, 'Разделить ПЗ');
+    previousPlus.onSplit();
+    assert.deepEqual(events, [['unmount-decompose', 473, 81]]);
+    events.length = 0;
+    getExecuterSplitBindings(completedRow).onSplit();
+    assert.deepEqual(events, []);
   });
 }
 

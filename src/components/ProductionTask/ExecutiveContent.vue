@@ -186,7 +186,7 @@
                             openModalPTByParents(position);
                           }
                         },
-                        ...getOperationSplitOptions(position),
+                        ...getDecompositionOptions(position),
                         ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
@@ -393,6 +393,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -597,23 +598,62 @@ const getManualStartTimeOptions = (
   ];
 };
 
-/** Добавляет разделение операции только на страницах, поддерживающих этот сценарий. */
-const getOperationSplitOptions = (
+/** Возвращает разделение ПЗ в меню страниц пользователя и оборудования. */
+const getDecompositionOptions = (
   position: IExecutiveContentItem
 ): ITableItemPopoverOption[] => {
-  if (!props.allowOperationSplit || !PARALLEL_ASSIGNMENTS_ENABLED) return [];
+  // Остальные страницы сохраняют прежнюю точку входа через плюс.
+  if (!props.allowOperationSplit) return [];
 
   return [
     {
-      value: 'Разделить операцию',
+      value: 'Разделить ПЗ',
       permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: position.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
       function: (): void => {
-        // Полные назначения будут загружены существующей карточкой выбранного ПЗ.
+        // Сохраняем проверку остатка при программном вызове пункта меню.
+        if (position.transferableQuantity <= 0) return;
+
         closePopover(position.operationPositionId);
-        emit('unmount-split-operation', position.productionTaskId, position.id);
+        emit('unmount-decompose', position.productionTaskId, position.id);
       }
     }
   ];
+};
+
+/** Настраивает плюс для штатной формы разделения на текущей странице. */
+const getExecuterSplitBindings = (
+  position: IExecutiveContentItem
+): IProductionTaskExecuterCellBindings => {
+  // Деление операции не зависит от количества, переносимого в другое ПЗ.
+  const splitDisabledReason = props.allowOperationSplit
+    ? !PARALLEL_ASSIGNMENTS_ENABLED
+      ? 'Разделение операции ещё не доступно'
+      : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+        ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+        : ''
+    : position.transferableQuantity <= 0
+      ? 'Нет доступного количества для разделения'
+      : '';
+
+  return {
+    splitLabel: props.allowOperationSplit
+      ? 'Разделить операцию'
+      : 'Разделить ПЗ',
+    splitDisabledReason,
+    /** Открывает существующую форму с идентификаторами выбранной строки. */
+    onSplit: (): void => {
+      // Недоступное действие не запускается даже без обработчика кнопки.
+      if (splitDisabledReason) return;
+
+      if (props.allowOperationSplit) {
+        emit('unmount-split-operation', position.productionTaskId, position.id);
+      } else {
+        emit('unmount-decompose', position.productionTaskId, position.id);
+      }
+    }
+  };
 };
 
 type TaskDelaySortField =
@@ -1136,24 +1176,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             render: (data: { position: IExecutiveContentItem }) =>
               h(
                 ProductionTaskExecuterCell,
-                {
-                  splitDisabledReason:
-                    data.position.transferableQuantity <= 0
-                      ? 'Нет доступного количества для разделения'
-                      : '',
-                  /** Открывает прежний мастер для выбранной производственной сущности. */
-                  onSplit: () => {
-                    // Сохраняем запрет и при программном вызове обработчика.
-                    if (data.position.transferableQuantity <= 0) return;
-
-                    // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
-                    emit(
-                      'unmount-decompose',
-                      data.position.productionTaskId,
-                      data.position.id
-                    );
-                  }
-                },
+                getExecuterSplitBindings(data.position),
                 {
                   default: () =>
                     h(
