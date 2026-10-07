@@ -702,12 +702,11 @@ export const useCreateProductionTaskFunctions = (
 
         throw error;
       } finally {
+        // При отказе добавления позиции также освобождаем индикатор загрузки.
+        setTimeout(() => (state.loader = false), 1000);
         state.isFectching = false;
       }
     }
-
-    setTimeout(() => (state.loader = false), 1000);
-    state.isFectching = false;
 
     return result;
   };
