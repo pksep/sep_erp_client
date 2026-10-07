@@ -4,6 +4,7 @@ import {
   OrdersSummaryByEntityRowZodType,
   ModelDetal,
   ModelProduct,
+  ModelOperation,
   StockOrderType
 } from '@pksep/zod-shared';
 import {
@@ -40,6 +41,8 @@ export type IProductionTaskItem = Partial<
   > &
     Partial<Pick<ModelProduct, 'articl'>> & {
       techProcesses?: {
+        id?: number | null;
+        ban?: boolean;
         operations?: any[];
       };
     };
@@ -50,6 +53,8 @@ export type IProductionTaskItem = Partial<
     number,
     ProductionTaskDecompositionAssignmentZodType
   >;
+  /** Независимый снимок операций на момент формирования шага назначения. */
+  expectedOperations?: ModelOperation[];
 };
 
 export interface IUniqueOperation {

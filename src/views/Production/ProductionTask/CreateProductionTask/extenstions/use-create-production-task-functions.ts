@@ -17,6 +17,8 @@ import {
   copyObject,
   EntityTypes,
   PlanForProductionTaskDtoZodType,
+  ModelOperation,
+  OperationSchema,
   ModelProductionOperationPos,
   ProductionTaskDeficitFilterEnum,
   SortReadinesEnum
@@ -26,6 +28,7 @@ import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useProductionTask from '@/api/production-task';
+import useTechProcess from '@/api/tech-process';
 import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
@@ -37,6 +40,7 @@ import {
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import type { IOperationResourceSelection } from '../../interfaces/parallel-assignment';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -50,6 +54,7 @@ export const useCreateProductionTaskFunctions = (
   const { state, props, emits } = options;
 
   const { fetchAddingProductionTaskPosition } = useProductionTask();
+  const { fetchGetTechProcess } = useTechProcess();
   const { setQueries } = useFilters();
 
   // Массив для элементов свитча
@@ -384,16 +389,170 @@ export const useCreateProductionTaskFunctions = (
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
 
+  /**
+   * Сравнивает настройки операции по полям общего контракта операций.
+   * @param expected Независимый снимок с начала назначения исполнителей.
+   * @param current Актуальная операция техпроцесса.
+   * @returns true для новой операции или изменённых переданных настроек.
+   */
+  const isOperationChanged = (
+    expected: ModelOperation | undefined,
+    current: ModelOperation
+  ): boolean => {
+    if (!expected) return true;
+
+    // Как на сервере, расчётные поля и отметки не относятся к настройкам операции.
+    return OperationSchema.keyof().options.some(field => {
+      if (
+        [
+          'ban',
+          'startTime',
+          'calculatedStartTime',
+          'calculateNeedsTime',
+          'planReadyDate',
+          'startTimeDelay',
+          'calculatedStartTimeDelay',
+          'workStartReadinessDelay',
+          'marks'
+        ].includes(field)
+      ) {
+        return false;
+      }
+
+      // План может содержать сокращённые операции; отсутствующие поля не сравниваем.
+      return (
+        expected[field] !== undefined && expected[field] !== current[field]
+      );
+    });
+  };
+
+  /**
+   * Обновляет техпроцессы, сохраняя назначения неизменённых операций.
+   * @returns true, если новые или изменённые операции требуют назначения.
+   */
+  const refreshSelectedOperations = async (): Promise<boolean> => {
+    // Грузим общий техпроцесс один раз, даже если он относится к нескольким строкам.
+    const techProcessIds = new Set<number>();
+    const previousOperations = new Map<string, ModelOperation>();
+    const previousAssignments = new Map<string, IOperationResourceSelection>();
+
+    for (const item of state.selectedPositionPO) {
+      const techProcessId = item.entity?.techProcesses?.id;
+
+      if (!techProcessId) throw new Error('Не найден техпроцесс позиции');
+
+      techProcessIds.add(techProcessId);
+
+      for (const operation of item.expectedOperations || []) {
+        previousOperations.set(`${item.id}:${operation.id}`, operation);
+      }
+    }
+
+    // Один тип операции может объединять разные сущности и несколько операций.
+    for (const operation of arrayByWorkType(state.productionOperationType)) {
+      for (const position of operation.productionOperatioins) {
+        previousAssignments.set(`${position.id}:${position.operationId}`, {
+          selectedUsers: [...(position.selectedUsers || [])],
+          selectedEquipments: [...(position.selectedEquipments || [])]
+        });
+      }
+    }
+
+    const refreshedProcesses = new Map<
+      number,
+      Awaited<ReturnType<typeof fetchGetTechProcess>>
+    >();
+
+    // Последовательное чтение не создаёт всплеска запросов при большом ПЗ.
+    for (const id of techProcessIds) {
+      const techProcess = await fetchGetTechProcess(id);
+
+      if (!techProcess) throw new Error('Не удалось загрузить техпроцесс');
+
+      refreshedProcesses.set(id, techProcess);
+    }
+
+    // Применяем только полный результат, чтобы ошибка чтения не обновила часть снимков.
+    for (const item of [...state.items, ...state.selectedPositionPO]) {
+      const techProcessId = item.entity?.techProcesses?.id;
+      const techProcess = techProcessId
+        ? refreshedProcesses.get(techProcessId)
+        : null;
+
+      if (!techProcess) continue;
+
+      item.entity.techProcesses = {
+        ...copyObject(techProcess),
+        operations: techProcess.ban
+          ? []
+          : copyObject(techProcess.operations || []).filter(
+              operation => !operation.ban
+            )
+      };
+      item.selectedUsers = [];
+      item.selectedEquipments = [];
+    }
+
+    state.userPositions = [];
+    // Штатная сборка обновляет снимки и удаляет отсутствующие операции.
+    updateOperationList();
+
+    let needsReassignment = false;
+
+    for (const operation of arrayByWorkType(state.productionOperationType)) {
+      for (const position of operation.productionOperatioins) {
+        const key = `${position.id}:${position.operationId}`;
+        const current = position.entity.techProcesses.operations.find(
+          item => item.id === position.operationId
+        );
+        const previousAssignment = previousAssignments.get(key);
+
+        if (
+          !previousAssignment ||
+          isOperationChanged(previousOperations.get(key), current)
+        ) {
+          needsReassignment = true;
+          continue;
+        }
+
+        // Переносим только эту операцию этой позиции, а не весь общий тип операции.
+        position.selectedUsers = [...previousAssignment.selectedUsers];
+        position.selectedEquipments = [
+          ...previousAssignment.selectedEquipments
+        ];
+      }
+    }
+
+    return needsReassignment;
+  };
+
+  /** Сохраняет ПЗ или обновляет операции при конфликте актуальности. */
   const saveProductionTask = async (
     isNew: boolean = true,
     operations: ModelProductionOperationPos
   ): Promise<any> => {
     if (state.isFectching) return;
+
+    // После удаления всех операций нельзя отправлять позицию без назначений.
+    if (
+      isNew &&
+      state.selectedPositionPO.some(
+        item => item.expectedOperations?.length === 0
+      )
+    ) {
+      showMessage(
+        '',
+        'У выбранной позиции нет активных операций. Измените выбранные позиции или добавьте операции в техпроцесс.',
+        'w'
+      );
+      return false;
+    }
+
     state.isFectching = true;
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
-    ).map(({ id, idx, myQuantity, operationPositions }) => {
+    ).map(({ id, idx, myQuantity, operationPositions, expectedOperations }) => {
       let formatedOperations = operationPositions.map(operPos => ({
         operationId: operPos.id,
         employeeId: operPos.employeeIds[0],
@@ -416,7 +575,9 @@ export const useCreateProductionTaskFunctions = (
         id,
         idx,
         quantity: Number(myQuantity),
-        operationPositions: formatedOperations
+        operationPositions: formatedOperations,
+        // Снимок берём с начала назначения, а не из изменяемой карточки сущности.
+        ...(isNew ? { expectedOperations } : {})
       };
     });
 
@@ -449,27 +610,71 @@ export const useCreateProductionTaskFunctions = (
       }
     }
 
-    const data = isNew
-      ? {
-          dueDate: state.dueDate,
-          typeWork: state.productionOperationType,
-          details_filters: state.historySearch,
-          description: state.description,
-          productionOperationPos
-        }
-      : { productionTaskId: props.productionTaskId, productionOperationPos };
+    const data = {
+      productionTaskId: props.productionTaskId,
+      productionOperationPos
+    };
 
     state.loader = true;
 
     let result: any = false;
 
     if (isNew) {
-      result = await productionTaskStore.fetchCreateProductionTask(data);
-      if (result) {
-        showMessage('', 'Производственное задание успешно создано', 's');
-        setTimeout(() => window.location.reload(), 1000);
-      } else {
-        showMessage('', 'Ошибка при создании', 'e');
+      try {
+        result = await productionTaskStore.fetchCreateProductionTask({
+          // Сохраняем ISO-формат, который ранее получался при JSON.stringify(Date).
+          dueDate:
+            state.dueDate instanceof Date
+              ? state.dueDate.toISOString()
+              : state.dueDate,
+          typeWork: state.productionOperationType,
+          details_filters: state.historySearch,
+          description: state.description,
+          productionOperationPos
+        });
+        if (result) {
+          showMessage('', 'Производственное задание успешно создано', 's');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showMessage('', 'Ошибка при создании', 'e');
+        }
+      } catch (error) {
+        if (
+          isClientError(error) &&
+          error.status === 409 &&
+          error.message.startsWith(
+            'Операции технологического процесса были изменены.'
+          )
+        ) {
+          try {
+            const needsReassignment = await refreshSelectedOperations();
+            showMessage(
+              '',
+              needsReassignment
+                ? 'Операции технологического процесса изменились. Данные обновлены. Назначьте исполнителей и оборудование для новых и изменённых операций. Назначения остальных операций сохранены.'
+                : 'Операции технологического процесса изменились. Данные обновлены, назначения оставшихся операций сохранены.',
+              'w'
+            );
+          } catch {
+            // Сохраняем прежний снимок: следующая попытка снова проверит его на сервере.
+            showMessage(
+              '',
+              'Операции технологического процесса изменились, но не удалось обновить данные. Повторите сохранение, чтобы загрузить актуальные операции.',
+              'e'
+            );
+          }
+        } else {
+          // Другие конфликты и сетевые ошибки сохраняют текущие назначения.
+          showMessage(
+            '',
+            isClientError(error) ? error.message : 'Ошибка при создании',
+            'e'
+          );
+        }
+      } finally {
+        // Разрешаем повторную отправку после обновления данных или сетевой ошибки.
+        state.loader = false;
+        state.isFectching = false;
       }
     } else {
       try {
@@ -516,6 +721,7 @@ export const useCreateProductionTaskFunctions = (
     operations: ModelProductionOperationPos
   ): Promise<boolean> => saveProductionTask(false, operations);
 
+  /** Формирует назначения и фиксирует исходные операции каждой выбранной сущности. */
   const updateOperationList = (): void => {
     state.uniqueOperationsAss.length = 0;
     state.uniqueOperationsMo.length = 0;
@@ -524,6 +730,10 @@ export const useCreateProductionTaskFunctions = (
 
     for (const item of state.selectedPositionPO) {
       const opers = item.entity?.techProcesses?.operations;
+      // Глубокая копия не изменится при редактировании открытой карточки техпроцесса.
+      item.expectedOperations = copyObject(
+        (opers || []).filter(operation => !operation.ban)
+      );
       if (!opers) continue;
 
       // Формируем список уникальных операций

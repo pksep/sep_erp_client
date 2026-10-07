@@ -186,21 +186,18 @@ export const useProductionTaskStore = defineStore('production_task', {
       // Возвращаем ответ для вычисления готовности к комплектации.
       return result;
     },
+    /** Создаёт ПЗ и передаёт серверный конфликт актуальности в форму. */
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
     ): Promise<ModelProductionTask> {
-      const result: QueueResponseType<ModelProductionTask> = await Reqi(
-        `api/production-task/`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      if (!result) return null;
+      // serverApi сохраняет сообщение несжатой HTTP-ошибки и разбирает успешный ответ.
+      const result = await serverApi.post<
+        QueueResponseType<ModelProductionTask>
+      >('/production-task/', data, { parsed: true });
+      // Ответ этого endpoint — JSON-конверт, а не текст, Blob или FormData.
+      if (!result || typeof result !== 'object' || !('data' in result)) {
+        return null;
+      }
 
       return result.data;
     },
