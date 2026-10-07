@@ -275,7 +275,7 @@ onBeforeRouteUpdate(to => {
   left: 240px;
   right: 24px;
   width: calc(100vw - 270px);
-  z-index: 2;
+  z-index: 5;
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 0.5px solid var(--border-table);
