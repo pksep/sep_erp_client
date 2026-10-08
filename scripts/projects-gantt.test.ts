@@ -322,6 +322,30 @@ describe('projects Gantt assignees', () => {
       getGanttRows([project(1)], new Set([1]), filtered).map(row => row.key)
     ).toEqual(['project-1', 'task-1']);
   });
+
+  it('keeps matching list rows and counts independently of whether a calendar bar exists', (): void => {
+    const withoutDates = task(new Date('invalid'), null, 3);
+    const withoutDueDate = task(today, null, 1);
+    const dated = task(today, today, 2);
+    const other = task(today, null, 4);
+    withoutDates.task.assigneeIds = ['42'];
+    withoutDueDate.task.assigneeIds = ['42', '7'];
+    dated.task.assigneeIds = ['7'];
+    other.task.assigneeIds = ['9'];
+    const filtered = filterGanttProjectStates(
+      { 1: loadedState([withoutDates, withoutDueDate, dated, other]) },
+      ['42', '7']
+    );
+
+    expect(filtered[1].tasks.map(entry => entry.task.id)).toEqual([3, 1, 2]);
+    expect(filtered[1].count).toBe(3);
+    expect(getGanttBar(withoutDates, range)).toBeNull();
+    expect(
+      getGanttRows([project(1)], new Set([1]), filtered).map(row => row.key)
+    ).toEqual(['project-1', 'task-3', 'task-1', 'task-2']);
+    expect(getGanttBar(withoutDueDate, range)).not.toBeNull();
+    expect(other.task.dueDate).toBeNull();
+  });
 });
 
 describe('projects Gantt calendar', () => {
