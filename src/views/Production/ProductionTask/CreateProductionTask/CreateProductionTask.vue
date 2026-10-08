@@ -438,7 +438,6 @@ const { startThisTour } = useTour(
   border-radius: 10px;
 
   & .create-production-task__content {
-    padding: 10px;
     background-color: var(--surface-overlay);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
@@ -578,7 +577,7 @@ const { startThisTour } = useTour(
 }
 
 :deep(.create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 109px);
+  max-height: calc(var(--height) - 155px);
 }
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
