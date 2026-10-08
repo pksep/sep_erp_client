@@ -174,10 +174,50 @@ const isDisabledTableControls = computed((): boolean => {
  * Загружает следующую страницу доступных позиций с пагинационным skeleton.
  */
 const paginationFetch = async (): Promise<void> => {
-  // Следующая страница определяется до запроса, чтобы composable включил isPaginating.
-  state.value.currentPage++;
-  await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
+  // Запоминаем видимые строки: следующая страница может состоять из выбранных позиций.
+  const visibleItemsCount = tableItems.value.length;
+
+  while (
+    state.value.items.length < state.value.allCount &&
+    tableItems.value.length === visibleItemsCount &&
+    !state.value.isErrorFetch
+  ) {
+    // При отсутствии новых строк останавливаем догрузку, чтобы не повторять пустые запросы.
+    const loadedItemsCount = state.value.items.length;
+
+    // Используем штатную загрузку страницы с текущими фильтрами и сортировкой.
+    state.value.currentPage++;
+    await unmountRefreshFilter(
+      state.value.filterObject,
+      state.value.currentPage
+    );
+
+    if (state.value.items.length <= loadedItemsCount) break;
+  }
 };
+
+/**
+ * Догружает доступные позиции после возврата на первый шаг с пустой таблицей.
+ */
+const ensureAvailablePositions = async (): Promise<void> => {
+  // Разделение ПЗ работает с фиксированным набором позиций без серверной пагинации.
+  if (isDecomposition.value || tableItems.value.length > 0) return;
+
+  // Повторный запрос остается за штатным обработчиком ошибки таблицы.
+  if (
+    !state.value.filterObject ||
+    state.value.isLoading ||
+    state.value.isPaginating ||
+    state.value.isErrorFetch
+  ) {
+    return;
+  }
+
+  // Если загруженные строки все выбраны, переходим к следующей странице плана.
+  await paginationFetch();
+};
+
+defineExpose({ ensureAvailablePositions });
 
 /**
  * Повторяет ошибочный запрос доступных позиций с текущими фильтрами и страницей.

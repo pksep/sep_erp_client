@@ -27,6 +27,7 @@
             {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
+            ref="taskSectionRef"
             v-model="state"
             v-bind="props"
             @unmount-positions="handleUnmountPositions"
@@ -225,6 +226,10 @@ const props = withDefaults(defineProps<ICreateProductionTask>(), {
 
 const stepsRef =
   useTemplateRef<InstanceType<(typeof PageSteps)['default']>>('stepsRef');
+const taskSectionRef =
+  useTemplateRef<InstanceType<typeof CreateProductionTaskSection>>(
+    'taskSectionRef'
+  );
 
 const {
   state,
@@ -292,7 +297,14 @@ const canGenerateOperations = computed((): boolean => {
   return state.selectedPositionPO.some(item => Number(item.myQuantity) > 0);
 });
 
+/** Обновляет данные мастера после перехода на выбранный шаг. */
 const unmountStep = (step: number): void => {
+  // После возврата к выбору позиций заполняем таблицу, если все строки уже добавлены.
+  if (step === 1) {
+    void taskSectionRef.value?.ensureAvailablePositions();
+  }
+
+  // На шаге операций сохраняем прежнее формирование списка операций.
   if (step === 3) {
     updateOperationList();
   }
