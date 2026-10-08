@@ -125,10 +125,12 @@ const useResultWorkTable = (
       // Блокируем автоматические повторные запросы, пока текущий запрос не завершен.
       state.isCanFetch = false;
 
+      const page = state.page;
+
       // Получаем строки результата работ с учетом фильтров и текущей страницы.
       const res = await fetchResultWorkMarks({
         ...getExcelExportFilters(),
-        page: state.page
+        page
       });
 
       // Добавляем полученную страницу к текущим строкам таблицы.
@@ -137,8 +139,8 @@ const useResultWorkTable = (
       // Сохраняем общее количество строк для проверки возможности пагинации.
       state.itemsTotalCount = res.count;
 
-      // Обновляем суммарное время для итоговой строки таблицы.
-      state.resultTime = res.resultTime;
+      // Общий итог приходит только с первой страницей текущей выборки.
+      if (page === 0) state.resultTime = res.resultTime;
 
       nextTick(() => {
         // Возвращаем возможность запускать следующие запросы после обновления реактивного состояния.
@@ -178,17 +180,12 @@ const useResultWorkTable = (
     // Переключаем отдельный флаг пагинации, чтобы таблица показывала нижний скелетон.
     state.isPaginating = true;
 
-    const oldResultTime = state.resultTime;
-
     // Перед запросом увеличиваем номер страницы для получения следующей порции данных.
     state.page += 1;
 
     try {
       // Запрашиваем и добавляем новые строки к уже загруженным результатам работы.
       await fetchMarks();
-
-      // Увеличиваем суммарное время для итоговой строки таблицы.
-      state.resultTime = state.resultTime + oldResultTime;
     } finally {
       // Снимаем флаг пагинации даже при ошибке запроса.
       state.isPaginating = false;
@@ -222,6 +219,7 @@ const useResultWorkTable = (
     state.page = 0;
     state.items = [];
     state.itemsTotalCount = 0;
+    state.resultTime = 0;
   };
 
   /**
