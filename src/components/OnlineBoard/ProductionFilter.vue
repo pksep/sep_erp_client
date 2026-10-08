@@ -1,5 +1,5 @@
 <template>
-  <div class="production-filter" :class="filterClass">
+  <div ref="filterRef" class="production-filter" :class="filterClass">
     <div class="production-filter__header" @click="handleClick">
       <div class="production-filter__label">Фильтр по ПЗ</div>
 
@@ -21,7 +21,11 @@
       </Teleport>
     </div>
 
-    <div class="production-filter__options">
+    <div
+      ref="optionsRef"
+      class="production-filter__options"
+      :style="{ left: `${optionsLeft}px` }"
+    >
       <div class="production-filter__buttons">
         <YButton size="little" @click="state.productionTaskModal = true">
           Выбрать
@@ -63,7 +67,9 @@ import {
   computed,
   defineAsyncComponent,
   onMounted,
+  onUnmounted,
   reactive,
+  ref,
   watch
 } from 'vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
@@ -100,6 +106,45 @@ const state = reactive({
   selectProductionTasks: [] as ModelProductionTask[]
 });
 
+const filterRef = ref<HTMLElement | null>(null);
+const optionsRef = ref<HTMLElement | null>(null);
+const optionsLeft = ref(0);
+
+/** Удерживает панель ПЗ в пределах видимой ширины страницы. */
+const updateOptionsPosition = (): void => {
+  const filter = filterRef.value;
+  const options = optionsRef.value;
+
+  // До монтирования измерять фильтр и панель невозможно.
+  if (!filter || !options) return;
+
+  const viewportGap = 8;
+  const filterLeft = filter.getBoundingClientRect().left;
+  const optionsWidth = options.getBoundingClientRect().width;
+  const viewportWidth = document.documentElement.clientWidth;
+
+  // Оставляем обычное выравнивание слева, пока панель помещается справа.
+  const leftLimit = viewportGap - filterLeft;
+  const rightLimit = viewportWidth - viewportGap - optionsWidth - filterLeft;
+
+  optionsLeft.value = Math.max(leftLimit, Math.min(0, rightLimit));
+};
+
+/** Следит за положением фильтра при прокрутке и изменении размера окна. */
+const startPositionTracking = (): void => {
+  // Скрытая панель тоже имеет ширину и может расширять страницу.
+  updateOptionsPosition();
+  window.addEventListener('resize', updateOptionsPosition);
+  document.addEventListener('scroll', updateOptionsPosition, true);
+};
+
+/** Освобождает слушатели после удаления фильтра. */
+const stopPositionTracking = (): void => {
+  // Удаляем те же слушатели, которые были добавлены при монтировании.
+  window.removeEventListener('resize', updateOptionsPosition);
+  document.removeEventListener('scroll', updateOptionsPosition, true);
+};
+
 const selectProductionTask = (productionTask?: ModelProductionTask): void => {
   state.selectProductionTasks = productionTask ? [productionTask] : [];
   state.productionTaskModal = false;
@@ -112,7 +157,11 @@ const handleRemoveTask = (): void => {
   emit('unmount-select', []);
 };
 
+/** Открывает или закрывает панель ПЗ с учётом текущего края страницы. */
 const handleClick = (): void => {
+  // Перед открытием учитываем возможное изменение положения фильтра.
+  updateOptionsPosition();
+
   state.isOpen = !state.isOpen;
 };
 
@@ -138,9 +187,15 @@ watch(
   }
 );
 
-onMounted(async () => {
+/** Восстанавливает выбранное задание после монтирования фильтра. */
+const initializeSelectedProductionTask = async (): Promise<void> => {
+  // Оставляем прежнее восстановление по идентификатору из свойств.
   await initSelectedProductionTask();
-});
+};
+
+onMounted(startPositionTracking);
+onMounted(initializeSelectedProductionTask);
+onUnmounted(stopPositionTracking);
 </script>
 
 <style scoped>
@@ -191,10 +246,11 @@ onMounted(async () => {
 .production-filter__options {
   position: absolute;
 
-  width: 410px;
+  box-sizing: border-box;
+  width: 432px;
+  max-width: calc(100vw - 40px);
 
   top: calc(100% + 5px);
-  left: 0;
   z-index: 10;
 
   display: flex;
@@ -206,11 +262,14 @@ onMounted(async () => {
   border: 1px solid var(--border-hover);
   border-radius: 10px;
   padding: 7px 10px;
+  overflow-x: auto;
 
   opacity: 0;
   visibility: hidden;
 
-  transition: all 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 .production-filter__buttons {
