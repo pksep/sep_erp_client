@@ -35,6 +35,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_tabel-number"
+          data-excel-column="tabel"
           data-tour-id="UserTable-Th-Tabel"
           rowspan="2"
           :class="{ 'selected-th': props.selectedColumns?.has('tabel') }"
@@ -45,6 +46,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_name"
+          data-excel-column="name"
           data-tour-id="UserTable-Th-Name"
           rowspan="2"
           :class="{ 'selected-th': props.selectedColumns?.has('name') }"
@@ -71,6 +73,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_operations"
+          data-excel-column="operations"
           data-tour-id="UserTable-Th-Operations"
           rowspan="2"
           :class="{ 'selected-th': props.selectedColumns?.has('operations') }"
@@ -86,6 +89,7 @@
       >
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          data-excel-column="positions"
           data-tour-id="UserTable-Th-Workload-CountPos"
           :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
@@ -103,6 +107,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          data-excel-column="entities"
           data-tour-id="UserTable-Th-Workload-CountEntity"
           :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
@@ -120,6 +125,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-excel-column="storageTime"
           data-tour-id="UserTable-Th-Workload-TimeStorage"
           :class="{ 'selected-th': props.selectedColumns?.has('storageTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
@@ -129,6 +135,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-excel-column="time"
           data-tour-id="UserTable-Th-Workload-TimePT"
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
@@ -138,6 +145,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          data-excel-column="currentPositions"
           data-tour-id="UserTable-Th-Current-CountPos"
           :class="{
             'selected-th': props.selectedColumns?.has('currentPositions')
@@ -157,6 +165,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          data-excel-column="currentEntities"
           data-tour-id="UserTable-Th-Current-CountEntity"
           :class="{
             'selected-th': props.selectedColumns?.has('currentEntities')
@@ -176,6 +185,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-excel-column="currentStorageTime"
           data-tour-id="UserTable-Th-Current-TimeStorage"
           :class="{
             'selected-th': props.selectedColumns?.has('currentStorageTime')
@@ -187,6 +197,7 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          data-excel-column="currentTime"
           data-tour-id="UserTable-Th-Current-TimePT"
           :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"

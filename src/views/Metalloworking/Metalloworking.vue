@@ -37,7 +37,13 @@
               class="metalloworking__order"
               data-testid="Metalloworking-Content-WithFilters-OrderFilter"
               data-tour-id="Metalloworking-OrderFilter"
+              :selected-ids="
+                stateMetalloworkinTable.typeEntity === OrderTypeEnum.buyer
+                  ? stateMetalloworkinTable.shipmentsIds || []
+                  : stateMetalloworkinTable.stockIds
+              "
               :subtype-entity="[IzdType.detal]"
+              :type-entity="stateMetalloworkinTable.typeEntity"
               @unmount-select="unmountSelectOrderFilter"
               @unmount-type="unmountChangeTypeOrderFilter"
             />

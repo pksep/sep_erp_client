@@ -152,10 +152,11 @@
                       function: () => {
                         openModalPTByParents(position);
                       }
-                    }
+                    },
+                    ...getDecompositionOptions(position)
                   ]"
                   @click.stop="togglePopover(position.operationPosId, $event)"
-                  @close="closePopover"
+                  @close="closePopover(position.operationPosId)"
                 />
               </div>
             </YTableTd>
@@ -239,11 +240,12 @@
       <Teleport to="body">
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
-          decomposition-only
+          :decomposition-only="!decompositionModal.operationSplitOnly"
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
-          @unmount-updated="emit('unmount-updated')"
+          @unmount-updated="handleSplitCompleted"
         />
 
         <ModalProduct
@@ -363,6 +365,8 @@ import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
@@ -406,6 +410,7 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
+  ITableItemPopoverOption,
   ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
@@ -500,7 +505,8 @@ const emit = defineEmits<IExecutiveTableEmit>();
 const decompositionModal = reactive({
   productionTaskId: null as number | null,
   entityId: null as number | null,
-  isOpen: false
+  isOpen: false,
+  operationSplitOnly: false
 });
 
 /** Открывает штатный мастер, который проверяет остаток исходного ПЗ. */
@@ -513,6 +519,7 @@ const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
   if (!entityId) return;
 
   // Сохраняем выбранное ПЗ и сущность до асинхронной загрузки мастера.
+  decompositionModal.operationSplitOnly = false;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -524,6 +531,79 @@ const closeDecompositionModal = (): void => {
   decompositionModal.isOpen = false;
   decompositionModal.productionTaskId = null;
   decompositionModal.entityId = null;
+  decompositionModal.operationSplitOnly = false;
+};
+
+/** Открывает готовую форму разделения операции выбранной производственной сущности. */
+const openOperationSplitModal = (position: IExecutiveTableItemNew): void => {
+  // Сохраняем доступность и права прежнего сценария разделения операции.
+  if (
+    !PARALLEL_ASSIGNMENTS_ENABLED ||
+    !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+  )
+    return;
+
+  // Передаём id ass/metall; полные назначения загружает существующая карточка ПЗ.
+  const entityId = getOperationEntityId(position);
+  if (!entityId) return;
+
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = position.id;
+  decompositionModal.entityId = entityId;
+  decompositionModal.isOpen = true;
+};
+
+/** Закрывает самостоятельную форму и запускает штатное обновление страницы. */
+const handleSplitCompleted = (): void => {
+  // Очищаем контекст, чтобы повторное открытие загрузило актуальное ПЗ.
+  closeDecompositionModal();
+  emit('unmount-updated');
+};
+
+/** Возвращает деление ПЗ в меню с прежним ограничением по доступному количеству. */
+const getDecompositionOptions = (
+  position: IExecutiveTableItemNew
+): ITableItemPopoverOption[] => {
+  // Права меню применяются штатным ActionPopover.
+  return [
+    {
+      value: 'Разделить ПЗ',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: position.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
+      function: (): void => {
+        // Сохраняем проверку остатка также при программном вызове.
+        if (position.transferableQuantity <= 0) return;
+
+        closePopover(position.operationPosId);
+        openDecompositionModal(position);
+      }
+    }
+  ];
+};
+
+/** Настраивает плюс для деления операции независимо от переносимого в другое ПЗ количества. */
+const getExecuterSplitBindings = (
+  position: IExecutiveTableItemNew
+): IProductionTaskExecuterCellBindings => {
+  // Проверки активных операций и количеств выполняет готовая форма по актуальному ПЗ.
+  const splitDisabledReason = !PARALLEL_ASSIGNMENTS_ENABLED
+    ? 'Разделение операции ещё не доступно'
+    : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+      ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+      : '';
+
+  return {
+    splitLabel: 'Разделить операцию',
+    splitDisabledReason,
+    /** Открывает штатную форму только для доступного действия. */
+    onSplit: (): void => {
+      // Защищаем обработчик при программном вызове.
+      if (splitDisabledReason) return;
+
+      openOperationSplitModal(position);
+    }
+  };
 };
 
 const route = useRoute();
@@ -808,6 +888,7 @@ const renderExecutiveHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'executive-table__th',
         {
@@ -844,6 +925,7 @@ const renderSortableExecutiveHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'executive-table__th',
         {
@@ -1092,17 +1174,7 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
 const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
   return h(
     ProductionTaskExecuterCell,
-    {
-      splitDisabledReason:
-        data.position.transferableQuantity <= 0
-          ? 'Нет доступного количества для разделения'
-          : '',
-      /** Передаёт выбранную строку существующему мастеру разделения. */
-      onSplit: () => {
-        // Проверки выполняются мастером по актуальным данным полного ПЗ.
-        openDecompositionModal(data.position);
-      }
-    },
+    getExecuterSplitBindings(data.position),
     {
       default: () =>
         h(

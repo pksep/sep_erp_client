@@ -649,6 +649,7 @@ const renderOperationHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -698,6 +699,7 @@ const renderOperationSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],

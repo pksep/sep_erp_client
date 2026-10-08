@@ -21,6 +21,7 @@
       >
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="number"
           data-tour-id="ResultsTable-Th-Number"
           :class="{ 'selected-th': props.selectedColumns?.has('number') }"
           :data-testid="`${dataTestid}-HeadRow-Number`"
@@ -30,6 +31,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="tabel"
           data-tour-id="ResultsTable-Th-Tabel"
           :class="{ 'selected-th': props.selectedColumns?.has('tabel') }"
           :data-testid="`${dataTestid}-HeadRow-Tabel`"
@@ -39,6 +41,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="name"
           data-tour-id="ResultsTable-Th-Name"
           :class="{ 'selected-th': props.selectedColumns?.has('name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
@@ -48,6 +51,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="positions"
           data-tour-id="ResultsTable-Th-CountPos"
           :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-CountPosition`"
@@ -57,6 +61,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="entities"
           data-tour-id="ResultsTable-Th-CountEntity"
           :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-CountEntity`"
@@ -66,6 +71,7 @@
 
         <YTableTh
           class="table-production-result-work__th"
+          data-excel-column="time"
           data-tour-id="ResultsTable-Th-Time"
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
