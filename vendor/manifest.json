@@ -5,7 +5,7 @@
       "file": "crm-contracts-2a0493274ebe2aac.tgz",
       "sha256": "2a0493274ebe2aac0bf7aaefa80adb35f57c8708f35c987119daaed3c4fd3190",
       "sourceRepository": "pksep/crm-server",
-      "sourceRevision": "fa293edbc50e2060888b6b3f801b24803482e3a8",
+      "sourceRevision": "6d2e3718bfe219dd7662bd3209106bed2ccd3e4b",
       "sourceDirty": false
     },
     {
@@ -13,15 +13,15 @@
       "file": "zod-shared-crm-3115a40570085e34.tgz",
       "sha256": "3115a40570085e3450e8e296124ba9b599fe7e7b43f755ffc9cc159c030d7d18",
       "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "c1299a908b820959c99573da024604984470a7b2",
-      "sourceDirty": true
+      "sourceRevision": "b7ae46673e06efd37016c289803077afdcdf592a",
+      "sourceDirty": false
     },
     {
       "name": "crm-client",
-      "file": "crm-client-3f0d184cda24b5f7.tgz",
-      "sha256": "3f0d184cda24b5f7062e8b391cb78aef751e7e2fd74900fa0cc52c807edeb26f",
+      "file": "crm-client-3c81d4baa8fe87b0.tgz",
+      "sha256": "3c81d4baa8fe87b09efcf8efee18b41264bc39fc463b98c8e594b054fbdddd19",
       "sourceRepository": "pksep/crm-client",
-      "sourceRevision": "b88b351fdb4a5b9e1e86895d37af4086495822f7",
+      "sourceRevision": "bf31f7625012646c74abaad29d18724d92cd66b9",
       "sourceDirty": true
     }
   ]
