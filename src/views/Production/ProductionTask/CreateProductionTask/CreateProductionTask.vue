@@ -431,6 +431,9 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-pt-sort .create-production-task__content {
+  padding: 10px;
+}
 .create-production-task {
   --height: calc(100vh - 105px);
   padding: 15px;
@@ -533,7 +536,8 @@ const { startThisTour } = useTour(
   position: relative;
   & .create-production-task {
     padding: 0;
-    --height: calc(100vh - 40px);
+    --height: calc(100vh - 0px);
+    background-color: transparent;
   }
   & .create-production-task__title-modal {
     font-weight: 700;
@@ -545,6 +549,7 @@ const { startThisTour } = useTour(
 
     & .create-production-task__content {
       margin-top: 0 !important;
+      height: calc(var(--height) - 103px);
     }
   }
 
@@ -581,7 +586,7 @@ const { startThisTour } = useTour(
 }
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 135px);
+  max-height: calc(var(--height) - 165px);
 }
 
 :deep(.in-modal .create-production-task__table .scroll-wrapper__slot:focus) {
