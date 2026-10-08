@@ -249,6 +249,151 @@ for (const [component, row, popoverKey] of [
   });
 }
 
+for (const [entityField, entityId] of [
+  ['assembleId', 81],
+  ['metalloworkinId', 92]
+]) {
+  test(`operation page ${entityField}: plus and menu keep separate split modes, restrictions, and lifecycle`, () => {
+    const decompositionModal = {};
+    const events = [];
+    let canView = true;
+    const handlers = loadHandlers(
+      'components/ProductionTask/ExecutiveTableNew.vue',
+      [
+        'getOperationEntityId',
+        'getExecuterSplitBindings',
+        'getDecompositionOptions',
+        'openOperationSplitModal',
+        'openDecompositionModal',
+        'closeDecompositionModal',
+        'handleSplitCompleted'
+      ],
+      {
+        decompositionModal,
+        PARALLEL_ASSIGNMENTS_ENABLED: true,
+        permissionsStore: { canRequirement: () => canView },
+        PRODUCTION_TASKS_VIEW_PERMISSION: { reason: 'Нет доступа к ПЗ' },
+        closePopover: key => events.push(['close', key]),
+        emit: (...args) => events.push(args)
+      }
+    );
+    const row = {
+      id: 473,
+      operationPosId: 42,
+      entityId: 999,
+      [entityField]: entityId,
+      transferableQuantity: 0
+    };
+
+    // The plus opens the operation form even when no quantity can move to another task.
+    const plus = handlers.getExecuterSplitBindings(row);
+    assert.equal(plus.splitLabel, 'Разделить операцию');
+    assert.equal(plus.splitDisabledReason, '');
+    plus.onSplit();
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: true,
+      productionTaskId: 473,
+      entityId,
+      isOpen: true
+    });
+    handlers.closeDecompositionModal();
+    assert.deepEqual(events, []);
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: false,
+      productionTaskId: null,
+      entityId: null,
+      isOpen: false
+    });
+
+    // The menu preserves the quantity restriction and original task decomposition.
+    const disabledOption = handlers.getDecompositionOptions(row)[0];
+    assert.equal(disabledOption.value, 'Разделить ПЗ');
+    assert.equal(disabledOption.disabled, true);
+    disabledOption.function();
+    handlers.openDecompositionModal(row);
+    assert.equal(decompositionModal.isOpen, false);
+    const option = handlers.getDecompositionOptions({
+      ...row,
+      transferableQuantity: 7
+    })[0];
+    assert.equal(option.disabled, false);
+    option.function();
+    assert.deepEqual(events, [['close', 42]]);
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: false,
+      productionTaskId: 473,
+      entityId,
+      isOpen: true
+    });
+    events.length = 0;
+    handlers.handleSplitCompleted();
+    assert.equal(decompositionModal.isOpen, false);
+    assert.deepEqual(events, [['unmount-updated']]);
+
+    // Reopening loads a fresh operation context; saving also clears the hidden card.
+    events.length = 0;
+    plus.onSplit();
+    handlers.handleSplitCompleted();
+    assert.equal(decompositionModal.productionTaskId, null);
+    assert.equal(decompositionModal.entityId, null);
+    assert.equal(decompositionModal.operationSplitOnly, false);
+    assert.deepEqual(events, [['unmount-updated']]);
+
+    canView = false;
+    const forbiddenPlus = handlers.getExecuterSplitBindings(row);
+    assert.equal(forbiddenPlus.splitDisabledReason, 'Нет доступа к ПЗ');
+    forbiddenPlus.onSplit();
+    handlers.openOperationSplitModal(row);
+    assert.equal(decompositionModal.isOpen, false);
+    canView = true;
+    handlers.openOperationSplitModal({ id: 473, entityId: 999 });
+    assert.equal(decompositionModal.isOpen, false);
+  });
+}
+
+for (const [page, type] of [
+  ['TaskByTOperation', 'ass'],
+  ['TaskByTOperationMetalloworking', 'metall']
+]) {
+  test(`${page}: split completion reloads operation rows and waits for resource workload`, async () => {
+    const calls = [];
+    let finishWorkload;
+    const workload = new Promise(resolve => {
+      finishWorkload = resolve;
+    });
+    const { init } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['init'],
+      {
+        props: { tOperationId: '71' },
+        StockOrderType: { ass: 'ass', metall: 'metall' },
+        loadEquipmentForFilter: async () => calls.push('equipment'),
+        reloadOperation: async () => calls.push('rows'),
+        fetchWorkload: async (stockOrderType, resource) => {
+          calls.push(['workload', stockOrderType, resource]);
+          await workload;
+        },
+        showMessage: () => assert.fail('valid operation must reload'),
+        router: { go: () => assert.fail('valid operation must stay open') }
+      }
+    );
+    let completed = false;
+    const reload = init().then(() => {
+      completed = true;
+    });
+    await Promise.resolve();
+    assert.deepEqual(calls, [
+      'equipment',
+      'rows',
+      ['workload', type, { typeOperationId: 71 }]
+    ]);
+    assert.equal(completed, false);
+    finishWorkload();
+    await reload;
+    assert.equal(completed, true);
+  });
+}
+
 for (const [page, routeParam, tableCount] of [
   ['TaskByUser', 'userId', 2],
   ['TaskByEquipment', 'equipmentId', 3]
