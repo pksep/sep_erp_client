@@ -1455,7 +1455,7 @@ const getItemWithAction = (
     isSelected: false,
     popover: [
       {
-        value: 'Заказ',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedShipmentId = item.detalId;

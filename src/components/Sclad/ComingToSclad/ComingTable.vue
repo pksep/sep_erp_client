@@ -159,7 +159,7 @@
           >
             <ActionPopover
               class="coming-table__popver"
-              tooltip="Заказы, операции"
+              tooltip="Список заказов, операции"
               :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[coming.id]"
               :options="coming.popover"
@@ -554,7 +554,7 @@ const getComings = (): IComingWithPopover[] => {
     ...coming,
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(coming);
