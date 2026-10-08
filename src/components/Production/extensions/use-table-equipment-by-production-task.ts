@@ -129,8 +129,11 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   /**
    * Печатает прежнее представление оборудования по производственным заданиям.
    */
-  const handlePrint = (): void => {
-    printFromHtml('#body-equipment-by-production-task', {
+  const handlePrint = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#body-equipment-by-production-task', {
+      columnSelection,
       documentTitle: 'Оборудование по производственным заданиям'
     });
   };

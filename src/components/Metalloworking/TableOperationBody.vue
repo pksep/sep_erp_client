@@ -159,7 +159,7 @@ import {
   MetalloworkingOperationExcelExportColumn,
   MetalloworkingOperationExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { computed, onMounted, ref, watch } from 'vue';
 
 defineOptions({
@@ -280,21 +280,13 @@ const unmountSelectColumns = (
 };
 
 /** Печатает таблицу операций металлообработки в прежнем формате. */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
     printable: 'metalloworking-operation',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

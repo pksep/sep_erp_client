@@ -97,7 +97,8 @@ export const taskByEquipmentTour: TourStep[] = [
     },
     content: {
       title: 'Печать остальных типов',
-      description: 'Печать таблицы остальных типов расчета.'
+      description:
+        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор не меняет настройки таблицы.'
     }
   },
   {
@@ -134,7 +135,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
     content: {
       title: 'Печать автоматического расчета',
-      description: 'Печать таблицы автоматического расчета.'
+      description:
+        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
     }
   },
   {
@@ -172,7 +174,8 @@ export const taskByEquipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
     content: {
       title: 'Печать сборок и изделий',
-      description: 'Печать таблицы сборочных единиц и изделий.'
+      description:
+        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
     }
   },
   {

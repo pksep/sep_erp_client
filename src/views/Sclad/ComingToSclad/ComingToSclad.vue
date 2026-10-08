@@ -69,27 +69,17 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
-            <YButton
+            <HtmlTablePrintControl
+              button-size="small"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
               data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="coming-to-sclad__icon"
-                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>
-                {{ $t('comingToSclad.buttons.print') }}
-              </template>
-            </YButton>
+              print-target="#coming-to-sclad"
+              side-panel-target=".coming-to-sclad__table-wrapper"
+              :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              :print-action="handlePrint"
+            />
 
             <TableExcelExportControl
               class="coming-to-sclad__button"
@@ -128,6 +118,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { comingToScladTour } from './coming-to-sclad.tour';
 import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
@@ -224,8 +215,11 @@ const unmountCloseComing = (): void => {
 /**
  * Печатает прежнее представление журнала приходов.
  */
-const handlePrint = (): void => {
-  printFromHtml('#coming-to-sclad', {
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printFromHtml('#coming-to-sclad', {
+    columnSelection,
     changesStyles: {
       '.coming-to-sclad__table': {
         'max-height': 'none'

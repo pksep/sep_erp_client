@@ -86,25 +86,18 @@
           Обновить
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           class="modal-deficit-for-object__button"
           data-tour-id="ModalDeficitForObject-PrintButton"
+          print-target=".modal-deficit-for-object__content"
           type="outline"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
-          @click="handleClickPrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="modal-deficit-for-object__icon"
-              height="16"
-              name="printer"
-              width="16"
-              :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          :disabled="excelDisabled"
+          :print-action="handleClickPrint"
+        />
 
         <TableExcelExportControl
           v-if="props.open"
@@ -124,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
@@ -141,7 +135,7 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
@@ -218,22 +212,17 @@ const handleClickOnDeepDeficit = (): void => {
 /**
  * Печатает прежнее представление краткого дефицита.
  */
-const handleClickPrint = (): void => {
+const handleClickPrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (!contentRef.value) return;
 
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
-    printable: contentRef.value.outerHTML,
-    type: 'raw-html',
+  await printTableSafely({
+    columnSelection,
+    printable: contentRef.value,
+    type: 'html',
     documentTitle: 'Полный дефицит на комплектацию',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

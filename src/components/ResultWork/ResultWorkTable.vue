@@ -40,6 +40,7 @@
 
         <YTableTh
           class="result-work__table-number"
+          data-excel-column="number"
           data-testid="ResultWork-TheadRow1-Number"
           data-tour-id="ResultWork-TheadRow1-Number"
           rowspan="2"
@@ -63,6 +64,7 @@
             }
           ]"
           :colspan="item?.colspan"
+          :data-excel-column="resultWorkHeaderColumnFields[item.label]"
           :data-testid="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :rowspan="item.rowspan || 1"
@@ -86,6 +88,7 @@
                 isResultWorkSubHeaderSelected(inx)
             }
           ]"
+          :data-excel-column="resultWorkSubHeaderColumnFields[inx]"
           :data-testid="`ResultWork-TheadRow2-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow2-${toPascalCase(item.label)}-${inx}`"
         >

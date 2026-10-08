@@ -145,7 +145,8 @@ export const consumptionScladTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ConsumptionSclad-Button-Pechat-1"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод журнала расходов со склада на печать.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

@@ -4,6 +4,7 @@
       <YHeadTableRow class="up-coming-table__head-row">
         <YTableTh
           class="up-coming-table__th up-coming-table__th_designation"
+          data-excel-column="designation"
           :class="{ 'selected-th': props.selectedColumns?.has('designation') }"
         >
           Обозначение
@@ -11,6 +12,7 @@
 
         <YTableTh
           class="up-coming-table__th up-coming-table__th_name"
+          data-excel-column="name"
           :class="{ 'selected-th': props.selectedColumns?.has('name') }"
         >
           Наименование
@@ -19,6 +21,7 @@
         <YTableTh
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
+          data-excel-column="type"
           :class="{
             'up-coming-table__th_type-wide': isProvider,
             'selected-th': props.selectedColumns?.has('type')
@@ -30,6 +33,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
+          data-excel-column="unit"
           :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
         >
           ЕИ
@@ -37,6 +41,7 @@
 
         <YTableTh
           class="up-coming-table__th up-coming-table__th_count"
+          data-excel-column="quantity"
           :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
         >
           Кол-во
@@ -45,6 +50,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
+          data-excel-column="description"
           :class="{ 'selected-th': props.selectedColumns?.has('description') }"
         >
           Примечание
@@ -53,6 +59,7 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
+          data-excel-column="sum"
           :class="{ 'selected-th': props.selectedColumns?.has('sum') }"
         >
           Сумма

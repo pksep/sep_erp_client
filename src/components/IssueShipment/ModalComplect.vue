@@ -16,6 +16,7 @@
             <template #head>
               <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
                 <YTableTh
+                  data-excel-column="number"
                   data-testid="ModalKomplect-TableHead-Number"
                   :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                   >№</YTableTh
@@ -32,6 +33,7 @@
                   />
                 </YTableTh>
                 <YTableTh
+                  data-excel-column="designation"
                   data-testid="ModalKomplect-TableHead-Designation"
                   :class="{
                     'selected-th': selectedExcelColumns.has('designation')
@@ -40,11 +42,13 @@
                   Обозначение
                 </YTableTh>
                 <YTableTh
+                  data-excel-column="name"
                   data-testid="ModalKomplect-TableHead-Name"
                   :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                   >Наименование</YTableTh
                 >
                 <YTableTh
+                  data-excel-column="quantity"
                   data-testid="ModalKomplect-TableHead-Quantity"
                   :class="{
                     'selected-th': selectedExcelColumns.has('quantity')
@@ -131,17 +135,19 @@
     </div>
     <template v-if="state.komplect.length" #bottom>
       <div class="btn-control" data-testid="ModalKomplect-Button-Control">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
-          size="small"
-          @click="printComplit"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          print-target="#komplect"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :disabled="
+            !props.shipmentId ||
+            Boolean(props.change_complect || props.is_change_komplit)
+          "
+          :print-action="printComplit"
+        />
 
         <TableExcelExportControl
           button-size="medium"
@@ -173,6 +179,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /assembly Сборка далее модальное окно ShipmentsModal
@@ -188,7 +195,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -215,8 +222,11 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
 };
 
-const printComplit = (): void => {
-  printSafely({
+const printComplit = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'komplect',
     type: 'html',
     targetStyles: ['*'],
