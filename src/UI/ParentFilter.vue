@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="filterRef"
     class="parent-filter"
     :class="{
       'parent-filter_active': state.isParentFilterOpened
@@ -50,7 +51,11 @@
       </Teleport>
     </div>
 
-    <div class="parent-filter__options">
+    <div
+      ref="optionsRef"
+      class="parent-filter__options"
+      :style="{ left: `${optionsLeft}px` }"
+    >
       <ParentFilterTable
         v-if="state.items?.length"
         :items="state.items"
@@ -69,7 +74,14 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive, watch } from 'vue';
+import {
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import type {
   IParentFilterType,
   IParentFilterEmits,
@@ -108,6 +120,48 @@ const state = reactive({
   isParentFilterOpened: false,
   items: []
 });
+
+const filterRef = ref<HTMLElement | null>(null);
+const optionsRef = ref<HTMLElement | null>(null);
+const optionsLeft = ref(0);
+
+/** Удерживает список внутри видимой ширины страницы при прокрутке и изменении окна. */
+const updateOptionsPosition = (): void => {
+  const filter = filterRef.value;
+  const options = optionsRef.value;
+
+  // До монтирования измерять положение и ширину списка невозможно.
+  if (!filter || !options) return;
+
+  const viewportGap = 8;
+  const filterLeft = filter.getBoundingClientRect().left;
+  const optionsWidth = options.getBoundingClientRect().width;
+  const viewportWidth = document.documentElement.clientWidth;
+
+  // По умолчанию список начинается слева от фильтра; у края сдвигаем его влево.
+  const leftLimit = viewportGap - filterLeft;
+  const rightLimit = viewportWidth - viewportGap - optionsWidth - filterLeft;
+
+  optionsLeft.value = Math.max(leftLimit, Math.min(0, rightLimit));
+};
+
+/** Подписывает фильтр на изменения положения внутри страницы. */
+const startPositionTracking = (): void => {
+  // Скрытый список тоже участвует в расчёте ширины страницы.
+  updateOptionsPosition();
+  window.addEventListener('resize', updateOptionsPosition);
+  document.addEventListener('scroll', updateOptionsPosition, true);
+};
+
+/** Снимает подписки при удалении фильтра со страницы. */
+const stopPositionTracking = (): void => {
+  // Убираем глобальные слушатели вместе с фильтром.
+  window.removeEventListener('resize', updateOptionsPosition);
+  document.removeEventListener('scroll', updateOptionsPosition, true);
+};
+
+onMounted(startPositionTracking);
+onUnmounted(stopPositionTracking);
 
 const fetchInitialItems = async () => {
   if (!props.initialIds || props.initialIds.length === 0) {
@@ -163,6 +217,9 @@ watch(
 );
 
 const handleClickHeader = (): void => {
+  // Перед открытием учитываем текущее положение фильтра после перестроения страницы.
+  updateOptionsPosition();
+
   state.isParentFilterOpened = !state.isParentFilterOpened;
 
   console.log(state.isParentFilterOpened);
@@ -251,13 +308,15 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   position: absolute;
 
   top: calc(100% + 5px);
-  left: 0;
 
   z-index: 10;
 
-  width: 400px;
+  box-sizing: border-box;
+  width: 412px;
+  max-width: calc(100vw - 40px);
 
   padding: 7px 5px;
+  overflow-x: auto;
 
   opacity: 0;
   visibility: hidden;
@@ -266,7 +325,9 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   border: 1px solid var(--border-hover);
   border-radius: 10px;
 
-  transition: all 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 .parent-filter_active .parent-filter__options {
