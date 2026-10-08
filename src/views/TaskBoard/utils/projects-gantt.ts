@@ -241,9 +241,7 @@ export function getGanttBar(
   const dateLabel = `${ganttDateFormatter.format(new Date(first * DAY_MS))} — ${ganttDateFormatter.format(new Date(last * DAY_MS))}`;
   // Подсказка сохраняет назначение и полные даты, независимо от обрезки или старого обратного диапазона.
   const startLabel =
-    start === null
-      ? '—'
-      : ganttDateFormatter.format(new Date(start * DAY_MS));
+    start === null ? '—' : ganttDateFormatter.format(new Date(start * DAY_MS));
   const endLabel =
     end === null ? '—' : ganttDateFormatter.format(new Date(end * DAY_MS));
 

@@ -186,7 +186,7 @@
                           openModalPTByParents(item);
                         }
                       },
-                      ...getOperationSplitOptions(item),
+                      ...getDecompositionOptions(item),
                       ...getManualStartTimeOptions(item)
                     ]"
                     @click.stop="
@@ -383,6 +383,7 @@ import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -620,23 +621,62 @@ const getManualStartTimeOptions = (
     }
   ];
 };
-/** Добавляет разделение операции в меню сущности на странице оборудования. */
-const getOperationSplitOptions = (
+/** Возвращает разделение ПЗ в меню страниц пользователя и оборудования. */
+const getDecompositionOptions = (
   item: IExecutiveTableItem
 ): ITableItemPopoverOption[] => {
-  if (!props.allowOperationSplit || !PARALLEL_ASSIGNMENTS_ENABLED) return [];
+  // Остальные страницы сохраняют прежнюю точку входа через плюс.
+  if (!props.allowOperationSplit) return [];
 
   return [
     {
-      value: 'Разделить операцию',
+      value: 'Разделить ПЗ',
       permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: item.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
       function: (): void => {
-        // Сохраняем пару ПЗ/производственная сущность, включая разделённые назначения.
+        // Сохраняем проверку остатка при программном вызове пункта меню.
+        if (item.transferableQuantity <= 0) return;
+
         closePopover(`${item.id}-${item.productionTaskId}`);
-        emit('unmount-split-operation', item.productionTaskId, item.id);
+        emit('unmount-decompose', item.productionTaskId, item.id);
       }
     }
   ];
+};
+
+/** Настраивает плюс для штатной формы разделения на текущей странице. */
+const getExecuterSplitBindings = (
+  item: IExecutiveTableItem
+): IProductionTaskExecuterCellBindings => {
+  // Деление операции не зависит от количества, переносимого в другое ПЗ.
+  const splitDisabledReason = props.allowOperationSplit
+    ? !PARALLEL_ASSIGNMENTS_ENABLED
+      ? 'Разделение операции ещё не доступно'
+      : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+        ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+        : ''
+    : item.transferableQuantity <= 0
+      ? 'Нет доступного количества для разделения'
+      : '';
+
+  return {
+    splitLabel: props.allowOperationSplit
+      ? 'Разделить операцию'
+      : 'Разделить ПЗ',
+    splitDisabledReason,
+    /** Открывает существующую форму с идентификаторами выбранной строки. */
+    onSplit: (): void => {
+      // Недоступное действие не запускается даже без обработчика кнопки.
+      if (splitDisabledReason) return;
+
+      if (props.allowOperationSplit) {
+        emit('unmount-split-operation', item.productionTaskId, item.id);
+      } else {
+        emit('unmount-decompose', item.productionTaskId, item.id);
+      }
+    }
+  };
 };
 
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
@@ -974,15 +1014,7 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
     {
       class: 'executive-table__td center',
       'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
-      splitDisabledReason:
-        data.item.transferableQuantity <= 0
-          ? 'Нет доступного количества для разделения'
-          : '',
-      /** Открывает прежний мастер для выбранной производственной сущности. */
-      onSplit: () => {
-        // Сохраняем идентификаторы из прежнего пункта меню.
-        emit('unmount-decompose', data.item.productionTaskId, data.item.id);
-      }
+      ...getExecuterSplitBindings(data.item)
     },
     () =>
       h(
