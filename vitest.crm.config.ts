@@ -9,6 +9,7 @@ export default defineConfig({
     dedupe: ['vue', '@pksep/yui']
   },
   test: {
+    server: { deps: { inline: ['@pksep/crm-client', '@pksep/erp-widgets'] } },
     environment: 'jsdom',
     setupFiles: ['crm-test/setup.ts'],
     include: ['crm-test/**/*.spec.ts'],

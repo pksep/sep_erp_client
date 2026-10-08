@@ -159,7 +159,7 @@ pack(
   resolve(crmServer, 'packages/crm-contracts'),
   'pksep/crm-server',
   'crm-contracts',
-  [crmClient, erpClient]
+  [crmClient, erpClient, erpServer]
 );
 pack(
   resolve(erpClient, 'packages/erp-widgets'),
@@ -196,10 +196,11 @@ for (const [consumer, artifacts] of manifests) {
   );
 }
 run('bun', ['install', '--ignore-scripts'], erpClient);
+run('bun', ['install', '--ignore-scripts'], erpServer);
 
 /** Verifies canonical outputs without reinstalling or rebuilding packages. */
 function verifyArtifacts(): void {
-  for (const consumer of [crmClient, erpClient]) {
+  for (const consumer of [crmClient, erpClient, erpServer]) {
     verifyInstalled(
       resolve(crmServer, 'packages/crm-contracts/dist/domain.js'),
       consumer,

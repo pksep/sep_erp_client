@@ -6,10 +6,11 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const crmHostTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="CrmWorkspace-Navigation"]' },
+    attachTo: { element: '[data-tour-id="MenuLeft-Navigation"]' },
     content: {
       title: 'Разделы CRM',
-      description: 'Переключение между Dashboard, сделками и обращениями.'
+      description:
+        'Раздел CRM в левом меню содержит Панель, Сделки и Обращения.'
     }
   },
   {
@@ -60,18 +61,11 @@ export const crmHostTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="CrmRecords-Table"]' },
+    attachTo: { element: '[data-tour-id="CrmRecords-View"]' },
     content: {
-      title: 'Таблица',
+      title: 'Список и канбан',
       description:
-        'Возвращает сделки к табличному виду с тем же поиском и фильтрами.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="CrmRecords-Kanban"]' },
-    content: {
-      title: 'Канбан',
-      description: 'Показывает сделки в девяти фиксированных колонках стадий.'
+        'Переключает сделки между таблицей и девятью фиксированными колонками стадий. Поиск и фильтры сохраняются.'
     }
   },
   {
@@ -109,7 +103,7 @@ export const crmHostTour: TourStep[] = [
     content: {
       title: 'Сумма',
       description:
-        'Сумма сделки. Кнопка в заголовке открывает фильтр диапазона.'
+        'Кнопка открывает диапазон суммы, а значок сортировки переключает убывание, возрастание и исходный порядок.'
     }
   },
   {
@@ -153,6 +147,14 @@ export const crmHostTour: TourStep[] = [
     content: {
       title: 'Email',
       description: 'Основной адрес электронной почты обращения.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="CrmRecords-Export"]' },
+    content: {
+      title: 'Экспорт в Excel',
+      description:
+        'Выберите столбцы для выгрузки. Файл содержит всю доступную выборку по текущему поиску, фильтрам и сортировке; состояние и скачивание доступны в общей истории экспорта ERP.'
     }
   },
   {

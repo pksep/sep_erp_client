@@ -1,5 +1,6 @@
 <template>
   <YDropdown
+    v-if="options.length > 1"
     :key="dropdownKey"
     :default-option="options[0]"
     :options="options"

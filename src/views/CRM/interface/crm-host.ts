@@ -1,4 +1,9 @@
-import type { CrmAccess, CrmReference } from '@pksep/crm-contracts';
+import type {
+  CrmAccess,
+  CrmListQuery,
+  CrmRecordKind,
+  CrmReference
+} from '@pksep/crm-contracts';
 
 export interface CrmPickerState {
   kind: 'contact' | 'company' | 'product';
@@ -13,4 +18,10 @@ export interface CrmCommentsProps {
 export interface CrmDocumentsProps {
   editable: boolean;
   access: CrmAccess;
+}
+
+export interface CrmExcelProps {
+  kind: CrmRecordKind;
+  filters: CrmListQuery | null;
+  disabled: boolean;
 }

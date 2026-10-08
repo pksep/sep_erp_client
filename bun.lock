@@ -8,12 +8,12 @@
         "@babel/eslint-parser": "^7.29.7",
         "@fontsource-variable/inter": "^5.3.0",
         "@hocuspocus/provider": "^3.4.4",
-        "@pksep/crm-client": "file:vendor/crm-client-3c81d4baa8fe87b0.tgz",
-        "@pksep/crm-contracts": "file:vendor/crm-contracts-2a0493274ebe2aac.tgz",
+        "@pksep/crm-client": "file:vendor/crm-client-88590fb47cc1ca64.tgz",
+        "@pksep/crm-contracts": "file:vendor/crm-contracts-3d40e11624822a92.tgz",
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.330",
-        "@pksep/zod-shared": "file:vendor/zod-shared-crm-3115a40570085e34.tgz",
+        "@pksep/zod-shared": "file:vendor/zod-shared-crm-6eaabe05c0276169.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1484,9 +1484,9 @@
       "sha512-5EXweA5JmJzjb6dkRzB9E/tNkCA3dtTs2YbKLKgsCp2//rqOgI55b99XSPJT9qGF3rqdIPPsYpk09gocAuF/7A=="
     ],
 
-    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-3c81d4baa8fe87b0.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-5UccShEHbFZq0EJquGvTfqthLi38hSZr698nhx42Bvv1gQsos8zehdaptPsXdNJsIXyPpVSWhHkZM0aPI/miZA=="],
+    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-88590fb47cc1ca64.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-X1GeTx4dUiZMiRhK0BE0J9iZMsHCAyiPNNZWaZ7oadnxHOjMIJ9cJCS7JqB1ZY9UH2gd50vOv6ylndB4jfZPuA=="],
 
-    "@pksep/crm-contracts": ["@pksep/crm-contracts@vendor/crm-contracts-2a0493274ebe2aac.tgz", { "dependencies": { "zod": "3.25.76" } }, "sha512-RJIk8l2EWLdZk51uAG6r8lFTKGvQPCdWqBQotYt2dLwjFEi3gStRK40MTH+L4FtZK+Ym73xLRH04TYMGX/uk9Q=="],
+    "@pksep/crm-contracts": ["@pksep/crm-contracts@vendor/crm-contracts-3d40e11624822a92.tgz", { "dependencies": { "zod": "3.25.76" } }, "sha512-3daMvN2l17scx1L2Ym9PmSvSEsetC5FOC8jx4TRAiUoluGZDW/NmwxSa/WNvjflII9s3p0+VD2k+Wb9Jrv62vw=="],
 
     "@pksep/erp-widgets": ["@pksep/erp-widgets@workspace:packages/erp-widgets"],
 
@@ -1527,7 +1527,7 @@
       "sha512-uTeJf1oY1d24B/bjVCn4KnLIuixK26DJffXkCFehnE9T6GqQeOTBa7hz0lXpYp/lvD/DnNCsevtD2KS2U/CP5A=="
     ],
 
-    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-crm-3115a40570085e34.tgz", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-D+tmkCndHW03jZp8ne11RKke2Co4x3BdCtwF97Czvc6vIcbBJk6rmhlEVwYgf493qgnyDLKwzwbmOP75q7ejlw=="],
+    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-crm-6eaabe05c0276169.tgz", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-JkO4DsZE47JfUjjrLNYB7qv+DAewauvMqFPMmuB4ZkwjOVwgc13Bjvb6zm78XAqgZBpqG60f0Eaw8EAyxyqXKQ=="],
 
     "@pnpm/config.env-replace": [
       "@pnpm/config.env-replace@1.1.0",

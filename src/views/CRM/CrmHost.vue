@@ -39,6 +39,10 @@ import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
 import CrmComments from './CrmComments.vue';
 import CrmDocuments from './CrmDocuments.vue';
+import CrmExcelExport from './CrmExcelExport.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import type { CrmPickerState } from './interface/crm-host';
 import { useTour } from '@/extensions/use-tour';
 import { crmHostTour } from './crm-host.tour';
@@ -89,6 +93,10 @@ const host: CrmWorkspaceHost = {
   selectProduct: (): Promise<CrmReference | null> => choose('product'),
   commentsComponent: markRaw(CrmComments),
   documentsComponent: markRaw(CrmDocuments),
+  pageComponent: markRaw(BasePage),
+  tableSortComponent: markRaw(TableThSort),
+  viewSwitchComponent: markRaw(TaskBoardViewSwitch),
+  exportComponent: markRaw(CrmExcelExport),
   onHelp: startThisTour,
   onUnauthorized: (): void => auth.handleUnauthorized()
 };

@@ -1,6 +1,7 @@
 <template>
   <nav
     data-testid="LeftMenu"
+    data-tour-id="MenuLeft-Navigation"
     :class="{ menu: true, menu__collapsed: state.isCollapsed }"
   >
     <div class="menu__top" data-testid="Header-Logotype">
