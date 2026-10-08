@@ -532,13 +532,8 @@
                     Требуемое время готовности
                   </TableThSort>
 
-                  <TableThSort
+                  <YTableTh
                     id="assembly-table-warehouseReadyDate"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.warehouseReadinessDate
-                      ].sortDesc
-                    "
                     class="assembly__table-th"
                     data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"
                     :class="[
@@ -551,12 +546,6 @@
                       }
                     ]"
                     :data-testid="`${'AssemblySclad'}-TableHead-Warehousereadydate`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(
-                        ProductionPlanSortField.warehouseReadinessDate
-                      )
-                    "
                   >
                     <YTooltip
                       class="assembly__table-tooltip"
@@ -567,7 +556,7 @@
                     >
                       Дата требуемой готовности склада
                     </YTooltip>
-                  </TableThSort>
+                  </YTableTh>
 
                   <TableThSort
                     id="assembly-table-calculatedCreateTime"
@@ -1423,6 +1412,7 @@ import {
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
 import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
+import type { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import {
   getWarehouseReadinessDateFilter,
   getWarehouseReadinessDateFilterByActiveState,
@@ -1450,11 +1440,11 @@ import type {
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 /**
- * Возвращает исходное состояние сортировки таблицы складской сборки.
+ * Возвращает исходное состояние сортировки без даты готовности склада.
  * @returns Новый объект с настройками сортировки по умолчанию.
  */
 const getDefaultSortedThColumns = (): Record<
-  ProductionPlanSortField,
+  TOrderedCalculatedCreatedAndNeedTimeSortField,
   ITableSortThItemWithNumber<ProductionPlanSortField>
 > => {
   // Каждый вызов создаёт независимый объект для безопасного реактивного обновления.
@@ -1467,11 +1457,6 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.orderedByProduction,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortDesc: false,
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
       number: 0
     },
     [ProductionPlanSortField.productionDelay]: {
@@ -2326,7 +2311,9 @@ const getSortItemsForRequest =
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeSortTh = (sortType: ProductionPlanSortField): void => {
+const handleChangeSortTh = (
+  sortType: TOrderedCalculatedCreatedAndNeedTimeSortField
+): void => {
   const sortColumn = state.sortedThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
