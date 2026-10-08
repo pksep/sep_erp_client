@@ -94,13 +94,6 @@
             class="basefile__modal-inputs"
             :data-testid="`${props.dataTestid}-Inputs`"
           >
-            <YTextarea
-              v-model="state.arrItemsFile[index].DescriptionDocument"
-              class="initial"
-              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
-              placeholder="Введите примечание"
-              :data-testid="`${props.dataTestid}-Textarea-Description`"
-            />
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Main`"
@@ -134,7 +127,7 @@
               <YInputNumber
                 id="version"
                 v-model="state.arrItemsFile[index].VersionDocument"
-                class="initial basefile__modal-inputs__number"
+                class="minor basefile__modal-inputs__number"
                 min="1"
                 :data-testid="`${props.dataTestid}-InputNumber-Version`"
                 :disabled="
@@ -158,6 +151,7 @@
               <YInput
                 id="file"
                 v-model="state.arrItemsFile[index].NameDocument"
+                class="minor"
                 data-tour-id="ModalAddFile-Field-VvediteNaimenovanie-2"
                 placeholder="Введите наименование"
                 type="text"
@@ -222,6 +216,14 @@
                 "
               />
             </span>
+
+            <YTextarea
+              v-model="state.arrItemsFile[index].DescriptionDocument"
+              class="minor"
+              data-tour-id="ModalAddFile-Field-VveditePrimechanie-1"
+              placeholder="Введите примечание"
+              :data-testid="`${props.dataTestid}-Textarea-Description`"
+            />
           </div>
         </div>
       </template>

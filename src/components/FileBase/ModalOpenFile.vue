@@ -154,30 +154,6 @@
             v-else
             :data-testid="`${props.dataTestid}-FileModalInfo-Empty`"
           ></div>
-          <div
-            class="file-modal__info__block__parameters first"
-            :data-testid="`${props.dataTestid}-FileModalInfo-Note`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
-              for="description"
-              :data-testid="`${props.dataTestid}-Note-Label`"
-              >Примечание:
-            </label>
-            <YTextarea
-              id="description"
-              v-model="state.description"
-              class="initial"
-              cols="30"
-              data-tour-id="ModalOpenFile-Field-Pole1-1"
-              maxlength="250"
-              rows="10"
-              :data-testid="`${props.dataTestid}-Note-Textarea`"
-              :disabled="!state.isEdit"
-              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
-              :readonly="!state.isEdit"
-            />
-          </div>
 
           <div
             class="file-modal__info__block__parameters"
@@ -221,7 +197,7 @@
               v-else
               id="version"
               v-model="state.version"
-              class="initial basefile__modal-inputs__number"
+              class="minor basefile__modal-inputs__number"
               :data-testid="`${props.dataTestid}-InputNumber`"
               :min="props.parametrs.version"
             />
@@ -275,7 +251,7 @@
               v-else
               id="file"
               v-model="state.name"
-              class="initial"
+              class="minor"
               data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
               placeholder="Введите наименование"
               type="text"
@@ -312,6 +288,31 @@
               :default-option="state.typeDocument"
               :options="Object.values(state.fileTypeMap)"
               @change="item => (state.typeDocument = item)"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters first"
+            :data-testid="`${props.dataTestid}-FileModalInfo-Note`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
+              for="description"
+              :data-testid="`${props.dataTestid}-Note-Label`"
+              >Примечание:
+            </label>
+            <YTextarea
+              id="description"
+              v-model="state.description"
+              class="minor"
+              cols="30"
+              data-tour-id="ModalOpenFile-Field-Pole1-1"
+              maxlength="250"
+              rows="10"
+              :data-testid="`${props.dataTestid}-Note-Textarea`"
+              :disabled="!state.isEdit"
+              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
+              :readonly="!state.isEdit"
             />
           </div>
 
