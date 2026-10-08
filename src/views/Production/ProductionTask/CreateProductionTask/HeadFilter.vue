@@ -50,6 +50,14 @@
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
+          :selected-ids="
+            Array.isArray(state.filterObject.byOrder?.orderId)
+              ? state.filterObject.byOrder.orderId
+              : state.filterObject.byOrder?.orderId != null
+                ? [state.filterObject.byOrder.orderId]
+                : []
+          "
+          :type-entity="state.filterObject.byOrder?.customer || undefined"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />

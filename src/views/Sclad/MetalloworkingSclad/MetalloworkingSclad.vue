@@ -40,6 +40,11 @@
               :key="state.keyModal"
               class="metalloworking-sclad__order"
               data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
+              :selected-ids="
+                stateMetalloworkinTable.typeEntity === OrderTypeEnum.buyer
+                  ? stateMetalloworkinTable.shipmentsIds || []
+                  : stateMetalloworkinTable.stockIds
+              "
               :subtype-entity="[IzdType.detal]"
               :type-entity="
                 stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer

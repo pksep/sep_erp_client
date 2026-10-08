@@ -35,7 +35,13 @@
             class="order-filter"
             data-tour-id="Assembly-OrderFilter"
             :data-testid="`Assembly-Filters-OrderFilter`"
+            :selected-ids="
+              state.filteringType === OrderTypeEnum.buyer
+                ? state.shipmentIds || []
+                : state.stockIds || []
+            "
             :subtype-entity="[IzdType.cbed, IzdType.product]"
+            :type-entity="state.filteringType"
             @unmount-select="orderFiltering"
             @unmount-type="typeOrderFiltering"
           />
