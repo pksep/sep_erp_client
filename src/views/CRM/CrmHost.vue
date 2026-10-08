@@ -26,6 +26,7 @@
 import { markRaw, onUnmounted, shallowRef } from 'vue';
 import { CrmWorkspace, type CrmWorkspaceHost } from '@pksep/crm-client';
 import '@pksep/crm-client/styles';
+import '@pksep/erp-widgets/styles';
 import type { CrmReference } from '@pksep/crm-contracts';
 import type {
   ModelCompany,
