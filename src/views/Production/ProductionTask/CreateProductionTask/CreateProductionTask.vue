@@ -516,11 +516,16 @@ const { startThisTour } = useTour(
 
     & .create-production-task__action-buttons {
       position: absolute;
-      bottom: 30px;
+      top: calc(100dvh - 150px);
       width: 100%;
       gap: 20px;
-      box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
+
+      background-color: var(--surface-input-primary);
+
+      border-radius: 10px;
+
+      border: 0.5px solid var(--border-table);
 
       & button {
         margin: 0;
