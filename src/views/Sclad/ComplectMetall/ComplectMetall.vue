@@ -164,7 +164,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 
 import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
 import FilterType from '@/UI/Filters/FilterType.vue';
@@ -276,21 +276,13 @@ const unmountClosePrintColumnSelection = (): void => {
 /**
  * Печатает прежнее представление комплектации металлообработки.
  */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
     printable: 'metalloworking-operation',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

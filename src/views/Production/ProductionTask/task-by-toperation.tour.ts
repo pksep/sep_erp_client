@@ -322,7 +322,8 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Кнопка для печати списка заданий.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

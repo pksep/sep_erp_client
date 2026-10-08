@@ -292,7 +292,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -470,21 +470,13 @@ const closePrintColumns = (): void => {
 /**
  * Печатает прежнее представление заказа склада на металлообработку.
  */
-const handlePrint = (id: string): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+const handlePrint = async (id: string): Promise<void> => {
+  await printTableSafely({
     printable: id || 'metalloworking-sclad-table',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Заказ склада на металлобработку',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

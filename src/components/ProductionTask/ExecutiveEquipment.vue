@@ -25,6 +25,7 @@
         v-for="column in sortedColgroupItems"
         :key="column.key"
         :class="column.colClass"
+        :data-column-select-key="column.key"
         :data-testid="`${dataTestid}-Table-Column${column.key}`"
         :style="{ width: `${column.width}px` }"
       />
@@ -70,6 +71,9 @@
               )
             }"
             :colspan="markCountColumn"
+            :data-column-select-group="
+              markColumnItems.map(column => column.key).join(' ')
+            "
             :data-testid="`${dataTestid}-HeadRow1-ThMarkOfCompletion`"
           >
             Отметки о выполнении
@@ -197,7 +201,12 @@
                 v-for="column in sortedColumnItemsBody"
                 :key="column.key"
               >
-                <component :is="column.render({ item, idx })" />
+                <component
+                  :is="column.render({ item, idx })"
+                  :data-column-select-key="
+                    isMarkColumn(column.key) ? undefined : column.key
+                  "
+                />
               </template>
             </template>
 
@@ -898,6 +907,7 @@ const renderEquipmentHeader = (
       ],
       'data-testid': `${props.dataTestid}-HeadRow${isMarkHeader ? 2 : 1}-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
+      'data-column-select-key': data.key,
       rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1
     },
     {
@@ -934,6 +944,7 @@ const renderSortableEquipmentHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': `${props.dataTestid}-HeadRow1-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
+      'data-column-select-key': data.key,
       rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
@@ -1505,6 +1516,9 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
     {
       class: 'executive-table__td center p-0',
       colspan: markCountColumn.value,
+      'data-column-select-group': markColumnItems.value
+        .map(column => column.key)
+        .join(' '),
       'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks`
     },
     () =>
@@ -1528,6 +1542,7 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
                     'div',
                     {
                       key: markColumn.key,
+                      'data-column-select-key': markColumn.key,
                       class: ['center_block', getMarkCellClass(markColumn.key)],
                       'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Mark${mark.id}-${markColumn.key}`
                     },
@@ -1546,6 +1561,7 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
                   'div',
                   {
                     key: markColumn.key,
+                    'data-column-select-key': markColumn.key,
                     class: ['center_block', getMarkCellClass(markColumn.key)],
                     'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Empty-${markColumn.key}`
                   },
@@ -2755,7 +2771,19 @@ const excelColumnDefinitions = computed(() =>
   )
 );
 
-defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
+/** Для печати доступны все видимые поля, а не только поддерживаемые серверным Excel. */
+const printColumnKeys = computed<string[]>(() =>
+  sortedColgroupItems.value
+    .filter(column => column.colClass !== 'no-print')
+    .map(column => String(column.key))
+);
+
+defineExpose({
+  excelColumnDefinitions,
+  printColumnKeys,
+  init,
+  unmountCloseModal
+});
 </script>
 
 <style scoped>

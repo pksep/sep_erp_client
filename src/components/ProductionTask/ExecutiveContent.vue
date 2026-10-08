@@ -841,6 +841,7 @@ const renderExecutiveContentHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       'data-testid': isMarkHeader
         ? `${props.dataTestid}-${getMarkHeaderTestId(data.key)}`
@@ -875,6 +876,7 @@ const renderSortableExecutiveContentHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       disabled: false,
       modelValue: state.sortThColumns[sortType].sortDesc,
