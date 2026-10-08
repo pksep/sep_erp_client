@@ -3,7 +3,8 @@
     id="metalloworking-sclad"
     class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="MetalloworkingSclad-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title>Заказ склада на металлообработку</template>
 
@@ -34,143 +35,190 @@
           class="metalloworking-sclad__with-filters"
           data-testid="MetalloworkingSclad-Content-WithFilters"
         >
-          <OrderFilter
-            :key="state.keyModal"
-            class="metalloworking-sclad__order"
-            data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
-            :subtype-entity="[IzdType.detal]"
-            :type-entity="
-              stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer
-            "
-            @unmount-select="unmountSelectOrderFilter"
-            @unmount-type="unmountChangeTypeOrderFilter"
-          />
-
-          <div
-            class="metalloworking-sclad__filters"
-            data-testid="MetalloworkingSclad-Content-WithFilters-Filters"
-          >
-            <ParentFilter
+          <div class="order-filter-controls">
+            <OrderFilter
               :key="state.keyModal"
-              class="metalloworking-sclad__objects"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
-              multiple
-              @unmount-select="unmountChangePrantData"
-            />
-
-            <YBaseFilter
-              v-model="stateMetalloworkinTable.usersId"
-              class="metalloworking-sclad__executor"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
-              default-option="Все"
-              title="Исполнитель:"
-              is-posible-to-clear
-              is-search
-              is-show-mini-options
-              :is-opened="state.isShowExecuter"
-              :options="stateMetalloworkinTable.usersOptions"
-              @click="unmountClickExecuterFilter"
-            />
-
-            <Chip
-              class="metalloworking-sclad__warehouse-readiness"
-              data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
-              name="warehouseReadinessDateFilter"
-              :model-value="
-                stateMetalloworkinTable.warehouseReadinessDateFilter ===
-                WarehouseReadinessDateFilterEnum.requiredDateMismatch
+              class="metalloworking-sclad__order"
+              data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
+              :selected-ids="
+                stateMetalloworkinTable.typeEntity === OrderTypeEnum.buyer
+                  ? stateMetalloworkinTable.shipmentsIds || []
+                  : stateMetalloworkinTable.stockIds
               "
-              :value="true"
-              @update:model-value="unmountWarehouseReadinessDateFilter"
-            >
-              Несоответствие требуемой дате
-            </Chip>
+              :subtype-entity="[IzdType.detal]"
+              :type-entity="
+                stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer
+              "
+              @unmount-select="unmountSelectOrderFilter"
+              @unmount-type="unmountChangeTypeOrderFilter"
+            />
 
-            <Chip
-              v-model="stateMetalloworkinTable.isDiscontinued"
-              class="metalloworking-sclad__discontinued"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-Discontinued"
-              data-tour-id="MetalloworkingSclad-DiscontinuedFilter"
-              name="isDiscontinued"
-              :value="true"
+            <div
+              class="metalloworking-sclad__filters"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters"
             >
-              Снято с производства
-            </Chip>
+              <ParentFilter
+                :key="state.keyModal"
+                class="metalloworking-sclad__objects"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
+                multiple
+                @unmount-select="unmountChangePrantData"
+              />
 
-            <YButton
-              class="metalloworking-sclad__reset-button"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ResetButton"
-              size="small"
-              pill
-              :disabled="isResetFiltersDisabled"
-              @click="resetFilters"
-            >
-              Сбросить
-            </YButton>
+              <YBaseFilter
+                v-model="stateMetalloworkinTable.usersId"
+                class="metalloworking-sclad__executor"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
+                default-option="Все"
+                title="Исполнитель:"
+                is-posible-to-clear
+                is-search
+                is-show-mini-options
+                :is-opened="state.isShowExecuter"
+                :options="stateMetalloworkinTable.usersOptions"
+                @click="unmountClickExecuterFilter"
+              />
+
+              <Chip
+                class="metalloworking-sclad__warehouse-readiness"
+                data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
+                name="warehouseReadinessDateFilter"
+                :model-value="
+                  stateMetalloworkinTable.warehouseReadinessDateFilter ===
+                  WarehouseReadinessDateFilterEnum.requiredDateMismatch
+                "
+                :value="true"
+                @update:model-value="unmountWarehouseReadinessDateFilter"
+              >
+                Несоответствие требуемой дате
+              </Chip>
+
+              <Chip
+                v-model="stateMetalloworkinTable.isDiscontinued"
+                class="metalloworking-sclad__discontinued"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Filters-Discontinued"
+                data-tour-id="MetalloworkingSclad-DiscontinuedFilter"
+                name="isDiscontinued"
+                :value="true"
+              >
+                Снято с производства
+              </Chip>
+
+              <YButton
+                class="metalloworking-sclad__reset-button"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ResetButton"
+                size="small"
+                pill
+                :disabled="isResetFiltersDisabled"
+                @click="resetFilters"
+              >
+                Сбросить
+              </YButton>
+            </div>
           </div>
 
-          <div
-            class="metalloworking-sclad__table-wrapper"
-            data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper"
-          >
-            <MetalloworkingScladTable
-              id="metalloworking-sclad-table"
-              class="metalloworking-sclad__table"
-              data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
-              :is-error-fetch="stateMetalloworkinTable.isErrorFetch"
-              :is-loading="stateMetalloworkinTable.loader"
-              :is-paginating="stateMetalloworkinTable.isPaginating"
-              :items="stateMetalloworkinTable.items"
-              :selected-columns="selectedExcelColumns"
-              @unmount-delete-all="unmountDeleteMetalloworking"
-              @unmount-refresh="unmountRefresh"
-              @unmount-scroll="unmountScroll"
-              @unmount-search="unmountSearch"
-              @unmount-select="unmountSelectMetalloworking"
-              @unmount-sort="unmountSort"
-              @unmount-update="unmountUpdateByDetalId"
-            />
-          </div>
-
-          <div
-            class="metalloworking-sclad__buttons no-print"
-            data-testid="MetalloworkingSclad-Content-WithFilters-Buttons"
-          >
-            <TableExcelExportControl
-              class="metalloworking-sclad__button"
-              data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
-              disabled-reason="Дождитесь загрузки заказов склада"
-              side-panel-target=".metalloworking-sclad__table-wrapper"
-              side-panel
-              :column-definitions="
-                MetalloworkingStockOrderExcelExportColumnDefinitions
-              "
-              :create-request="createExcelExportRequest"
-              :disabled="stateMetalloworkinTable.loader"
-              @selection-change="handleExcelColumnSelection"
-            />
-
-            <YButton
-              v-permission-disabled="
-                WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.archive
-              "
-              class="metalloworking-sclad__button"
-              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
-              size="small"
-              :disabled="state.selectedMetalloworkingIds.length === 0"
-              @click="handleClickArchive"
+          <div class="metalloworking-sclad__table-layout">
+            <div
+              class="metalloworking-sclad__table-wrapper"
+              data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper"
             >
-              <template #left-icon>
-                <YIcon
-                  class="metalloworking__icon"
-                  height="16"
-                  name="archive"
-                  width="16"
-                />
-              </template>
+              <MetalloworkingScladTable
+                id="metalloworking-sclad-table"
+                class="metalloworking-sclad__table"
+                data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
+                :is-error-fetch="stateMetalloworkinTable.isErrorFetch"
+                :is-loading="stateMetalloworkinTable.loader"
+                :is-paginating="stateMetalloworkinTable.isPaginating"
+                :items="stateMetalloworkinTable.items"
+                :selected-columns="activeSelectedColumns"
+                @unmount-delete-all="unmountDeleteMetalloworking"
+                @unmount-refresh="unmountRefresh"
+                @unmount-scroll="unmountScroll"
+                @unmount-search="unmountSearch"
+                @unmount-select="unmountSelectMetalloworking"
+                @unmount-sort="unmountSort"
+                @unmount-update="unmountUpdateByDetalId"
+              />
+            </div>
 
-              <template #default> Архив </template>
-            </YButton>
+            <ShiftTransition>
+              <ExportTable
+                v-if="isPrintColumnsOpen"
+                class="metalloworking-sclad__select-print no-print"
+                data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
+                :check-columns="selectedPrintColumns"
+                :columns="printColumnDefinitions"
+                @unmount-cancel="closePrintColumns"
+                @unmount-print="handlePrint('metalloworking-sclad-table')"
+                @unmount-select="handlePrintColumnSelection"
+              />
+            </ShiftTransition>
+
+            <div
+              class="metalloworking-sclad__buttons no-print"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons"
+            >
+              <YTooltip
+                class="metalloworking-sclad__tooltip"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-Tooltip"
+                hint="Сначала закончите настройку столбцов"
+                position="top-center"
+                :is-can-show="isPrintColumnsOpen"
+              >
+                <YButton
+                  class="metalloworking-sclad__button"
+                  data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ColumnButton"
+                  size="small"
+                  :disabled="isPrintColumnsOpen"
+                  @click="isPrintColumnsOpen = true"
+                >
+                  <template #left-icon>
+                    <YIcon
+                      class="metalloworking__icon"
+                      height="16"
+                      name="printer"
+                      width="16"
+                    />
+                  </template>
+
+                  <template #default> Столбцы для печати </template>
+                </YButton>
+              </YTooltip>
+
+              <TableExcelExportControl
+                class="metalloworking-sclad__button"
+                data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
+                disabled-reason="Дождитесь загрузки заказов склада"
+                side-panel-target=".metalloworking-sclad__table-wrapper"
+                side-panel
+                :column-definitions="metalloworkingScladExcelColumnDefinitions"
+                :create-request="createExcelExportRequest"
+                :disabled="stateMetalloworkinTable.loader"
+                @selection-change="handleExcelColumnSelection"
+              />
+
+              <YButton
+                v-permission-disabled="
+                  WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS.archive
+                "
+                class="metalloworking-sclad__button"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
+                size="small"
+                :disabled="state.selectedMetalloworkingIds.length === 0"
+                @click="handleClickArchive"
+              >
+                <template #left-icon>
+                  <YIcon
+                    class="metalloworking__icon"
+                    height="16"
+                    name="archive"
+                    width="16"
+                  />
+                </template>
+
+                <template #default> Архив </template>
+              </YButton>
+            </div>
           </div>
         </div>
       </div>
@@ -246,12 +294,17 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
 import type { IMetalloworkingScladTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
+import { getQueryString } from '@/extensions/filters/query-filter-utils';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
@@ -266,6 +319,7 @@ import {
   PRODUCTION_OPERATION_METALWORKING_PERMISSIONS,
   WAREHOUSE_METALWORKING_ORDERS_PERMISSIONS
 } from '@/utils/permissions/permission-policies';
+import useUsers from '@/api/users';
 
 const defaultSortedThColumns = [
   {
@@ -298,11 +352,50 @@ const { setQueries } = useFilters();
 const selectedExcelColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
   new Set()
 );
+const selectedPrintColumns = ref<Set<keyof IMetalloworkingScladTableItem>>(
+  new Set()
+);
+const isPrintColumnsOpen = ref(false);
+const activeSelectedColumns = computed<
+  Set<keyof IMetalloworkingScladTableItem>
+>(() =>
+  isPrintColumnsOpen.value
+    ? selectedPrintColumns.value
+    : selectedExcelColumns.value
+);
+const removedMetalloworkingScladColumn = 'complectataionReadiness';
+
+/**
+ * Возвращает определения Excel-колонок, которые остались в складской таблице.
+ */
+const metalloworkingScladExcelColumnDefinitions = computed(() => {
+  // Удалённая из таблицы колонка не должна попадать в выбор столбцов и экспорт.
+  const { [removedMetalloworkingScladColumn]: removedColumn, ...definitions } =
+    MetalloworkingStockOrderExcelExportColumnDefinitions;
+  void removedColumn;
+
+  return definitions;
+});
+const printColumnDefinitions: IExportTableItems<
+  keyof IMetalloworkingScladTableItem
+>[] = Object.entries(metalloworkingScladExcelColumnDefinitions.value).map(
+  ([field, definition]) => ({
+    field: field as keyof IMetalloworkingScladTableItem,
+    label: definition.header
+  })
+);
 
 const props = defineProps<{
+  q?: LocationQueryValue | LocationQueryValue[];
+  parentIds?: LocationQueryValue | LocationQueryValue[];
+  ordersIds?: LocationQueryValue | LocationQueryValue[];
+  orderType?: LocationQueryValue | LocationQueryValue[];
+  userId?: LocationQueryValue | LocationQueryValue[];
   isDiscontinued?: LocationQueryValue;
   warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
+
+const { fetchGetUserById } = useUsers();
 
 const {
   state: stateMetalloworkinTable,
@@ -317,6 +410,11 @@ const {
   clearPagination
 } = useMetalloworkinScladTable({
   filters: {
+    q: props.q,
+    parentIds: props.parentIds,
+    ordersIds: props.ordersIds,
+    orderType: props.orderType,
+    userId: props.userId,
     isDiscontinued: props.isDiscontinued,
     warehouseReadinessDateFilter: props.warehouseReadinessDateFilter
   },
@@ -349,9 +447,67 @@ const createExcelExportRequest = (
 });
 
 const handleExcelColumnSelection = (columns: Set<string>): void => {
+  columns.delete(removedMetalloworkingScladColumn);
   selectedExcelColumns.value = columns as Set<
     keyof IMetalloworkingScladTableItem
   >;
+};
+
+/**
+ * Передаёт выбранные столбцы прежнему сценарию печати.
+ */
+const handlePrintColumnSelection = (columns: Set<string | number>): void => {
+  selectedPrintColumns.value = new Set(
+    Array.from(columns, column =>
+      String(column)
+    ) as (keyof IMetalloworkingScladTableItem)[]
+  );
+};
+
+/**
+ * Закрывает прежнюю панель печати и снимает подсветку столбцов.
+ */
+const closePrintColumns = (): void => {
+  selectedPrintColumns.value.clear();
+  isPrintColumnsOpen.value = false;
+};
+
+/**
+ * Печатает прежнее представление заказа склада на металлообработку.
+ */
+const handlePrint = async (id: string): Promise<void> => {
+  await printTableSafely({
+    printable: id || 'metalloworking-sclad-table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Заказ склада на металлобработку',
+    style: `
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+
+        body {
+          zoom: 0.7;
+        }
+
+        body .link {
+          text-decoration: none !important;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 const responsibleUserId = computed(() =>
@@ -474,6 +630,33 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
   );
 };
 
+/**
+ * Восстанавливает выбранного исполнителя из query-параметра userId.
+ */
+const initUser = async (): Promise<void> => {
+  // Без userId нечего восстанавливать.
+  const userId = getQueryString(props.userId);
+
+  // Пустой query не требует загрузки пользователя.
+  if (!userId) return;
+
+  // Загружаем минимальные поля пользователя для отображения в YBaseFilter.
+  const user = await fetchGetUserById({
+    id: Number(userId),
+    attributes: ['id', 'login', 'initial'],
+    includes: []
+  });
+
+  // Компонент фильтра отображает выбранного исполнителя через options.
+  stateMetalloworkinTable.usersOptions = [
+    {
+      hint: user.initial,
+      key: String(user.id),
+      value: user.login
+    }
+  ];
+};
+
 const handleClickDetalByOperation = (): void => {
   state.isShowDetalByOperation = true;
 };
@@ -531,6 +714,11 @@ const resetFilters = async (): Promise<void> => {
   state.keyModal += 1;
   // Удаляем фильтры страницы из query-параметров маршрута.
   setQueries({
+    q: undefined,
+    parentIds: undefined,
+    ordersIds: undefined,
+    orderType: undefined,
+    userId: undefined,
     isDiscontinued: undefined,
     warehouseReadinessDateFilter: undefined
   });
@@ -553,12 +741,17 @@ const resetFilters = async (): Promise<void> => {
 onMounted(async () => {
   clearPagination();
   stateMetalloworkinTable.loader = true;
+  await initUser();
   await fetchOrderPagination();
 });
 
 onUnmounted(() => {
   clearPagination();
 });
+const { startThisTour } = useTour(
+  'metalloworking-sclad-tour',
+  metalloworkingScladTour
+);
 </script>
 <style scoped>
 .metalloworking-sclad__main,
@@ -575,17 +768,22 @@ onUnmounted(() => {
 }
 
 .metalloworking-sclad__with-filters {
-  --order-filter-width: 383px;
   position: relative;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.metalloworking-sclad__table-layout {
+  width: 100%;
+  min-width: 0;
   display: grid;
-  gap: 15px 10px;
-  grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
-  /* grid-template-rows: 44px auto auto; */
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'order filter filter'
-    'table table table'
-    'footer footer footer';
+    'table'
+    'footer';
 }
 
 :global(
@@ -605,27 +803,11 @@ onUnmounted(() => {
   margin-right: 322px;
 }
 
-.metalloworking-sclad__with-filters:has(.order-filter_open) {
+.metalloworking-sclad__table-layout:has(.metalloworking-sclad__select-print) {
+  grid-template-columns: minmax(0, 1fr) 312px;
   grid-template-areas:
-    'order filter filter'
-    'order table table'
-    'order footer footer';
-}
-
-.metalloworking-sclad__with-filters:has(.metalloworking-sclad__select-print) {
-  grid-template-areas:
-    'order filter filter'
-    'table table select'
-    'footer footer select';
-}
-
-.metalloworking-sclad__with-filters:has(
-    .metalloworking-sclad__select-print
-  ).metalloworking-sclad__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter filter'
-    'order table select'
-    'order footer select';
+    'table select'
+    'footer select';
 }
 
 .metalloworking-sclad__select-print {
@@ -649,7 +831,6 @@ onUnmounted(() => {
   --order-filter-table-height: calc(100vh - 378px);
   grid-area: order;
   padding: 9px 0;
-  width: var(--order-filter-width, 380px);
 }
 
 .metalloworking-sclad__objects {

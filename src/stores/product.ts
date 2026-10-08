@@ -17,6 +17,7 @@ import {
   IPaginationReturnData
 } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
+import type { PaginationApplyGuard } from '@/stores/interfaces/tables';
 
 const defaultState = {
   _product: [],
@@ -169,10 +170,14 @@ export const useProductStore = defineStore('product', {
 
     async _getAllProductPagination(
       data: ProductPaginationDtoZodType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: PaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelProduct> | null> {
       const res = await useProductApi().fetchAllProductPagination(data);
       if (!res) return null;
+
+      // Устаревший ответ не должен заменять результат более нового поиска.
+      if (shouldApply && !shouldApply()) return res;
 
       if (deleteOlds || data.page === 0) {
         this.setProductsPagination(res);
@@ -187,13 +192,15 @@ export const useProductStore = defineStore('product', {
      * Загружает страницу изделий без debounce и возвращает результат запроса.
      * @param data Параметры пагинации и фильтрации изделий.
      * @param deleteOlds Флаг очистки старых строк перед записью результата.
+     * @param shouldApply Проверка актуальности ответа перед записью в store.
      */
     async fetchAllProductPagination(
       data: ProductPaginationDtoZodType,
-      deleteOlds = false
+      deleteOlds = false,
+      shouldApply?: PaginationApplyGuard
     ): Promise<IPaginationReturnData<ModelProduct> | null> {
       // Используем существующую реализацию записи результата в стор без задержки debounce.
-      return await this._getAllProductPagination(data, deleteOlds);
+      return await this._getAllProductPagination(data, deleteOlds, shouldApply);
     },
 
     getAllProductPagination(data, deleteOlds = false) {

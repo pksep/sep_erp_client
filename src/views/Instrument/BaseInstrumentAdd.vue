@@ -1,12 +1,16 @@
 <template>
   <CreatorInstrument
     :is="ActionEntityTypes.instrument"
+    data-tour-id="BaseInstrumentAdd-Main"
     title="Создание инструмента или оснастки"
     :action="ActionsEnum.create"
     @save="saveInstrument"
+    @unmount-support="startThisTour"
   />
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseInstrumentAddTour } from './base-instrument-add.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
@@ -45,4 +49,9 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
     }, 1000);
   }
 };
+
+const { startThisTour } = useTour(
+  'base-instrument-add-tour',
+  baseInstrumentAddTour
+);
 </script>

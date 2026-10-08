@@ -90,7 +90,7 @@
     </template>
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 6" :key="l" class="operation-table__row">
+        <YTableRow v-for="l in 10" :key="l" class="operation-table__row">
           <!-- popover -->
           <YTableTd class="operation-table__td">
             <YSkeleton class="operation-table__skeleton" />
@@ -649,6 +649,7 @@ const renderOperationHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -698,6 +699,7 @@ const renderOperationSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -1139,7 +1141,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           width: 140,
           render: (data: OperationRenderData) =>
             renderTextCell(
-              '',
+              data.item.shipment ? '' : 'color_red',
               'OperationTable-tdDesignation',
               data.item.entity?.designation || ''
             )
@@ -1236,7 +1238,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationSortHeader(
               data,
-              'Дата плановой готовности склада',
+              'Дата требуемой готовности склада',
               'OperationTable-thWarehouseReadinessDate',
               'OperationTable-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
@@ -1279,10 +1281,10 @@ const visibleItems = computed<OperationColumn[]>(() => {
           headerLabel: data =>
             renderOperationHeader(
               data,
-              'Заказано на складе',
+              'Заказано на производстве',
               'OperationTable-thOrdered',
               'OperationTable-thOrdered',
-              false
+              true
             ),
           width: 80,
           render: (data: OperationRenderData) =>

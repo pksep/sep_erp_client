@@ -1,57 +1,56 @@
 <template>
-  <YSelectList
+  <div
     class="filter-by-attachment"
-    :data-testid="`${props.dataTestid}`"
-    :is-opened="state.isFilterByAttachmentOpened"
-    @change="val => (state.isFilterByAttachmentOpened = val)"
+    :class="{ 'filter-by-attachment_active': state.isFilterByAttachmentOpened }"
+    :data-testid="props.dataTestid"
   >
-    <template #header>
+    <div class="filter-by-attachment__header" @click="handleClickHeader">
       <p v-if="props.label" data-testid="FilterByAttachment-Header-Label">
         {{ props.label }}
       </p>
 
-      <YButton
-        data-testid="FilterByAttachment-Button-Choose"
-        size="little"
-        type="primary"
-        @click="() => (state.showDialog = true)"
+      <div class="filter-by-attachment__buttons">
+        <YButton
+          data-testid="FilterByAttachment-Button-Choose"
+          size="little"
+          type="primary"
+          @click="state.showDialog = true"
+        >
+          Выбрать поставки
+        </YButton>
+
+        <YButton
+          data-testid="FilterByAttachment-Button-Clear"
+          size="little"
+          type="outline"
+          :disabled="!hasSelectedItems"
+          @click.stop="removeAllItems"
+        >
+          Сбросить
+        </YButton>
+      </div>
+
+      <div
+        class="filter-by-attachment__icon"
+        type="button"
+        :aria-expanded="state.isFilterByAttachmentOpened"
+        :aria-label="
+          state.isFilterByAttachmentOpened
+            ? 'Скрыть выбранные поставки'
+            : 'Показать выбранные поставки'
+        "
       >
-        Выбрать поставки
-      </YButton>
+        <YIcon
+          class="filter-by-attachment__arrow"
+          data-testid="FilterByAttachment-Icon-Down"
+          height="16"
+          name="chevron-down"
+          width="16"
+        />
+      </div>
+    </div>
 
-      <YButton
-        data-testid="FilterByAttachment-Button-Clear"
-        size="little"
-        type="outline"
-        :disabled="!hasSelectedItems"
-        @click.stop="removeAllItems"
-      >
-        Сбросить
-      </YButton>
-
-      <YIcon
-        v-if="state.isFilterByAttachmentOpened"
-        class="parent-filter__close-icon"
-        data-testid="FilterByAttachment-Icon-Up"
-        name="chevron-up"
-      />
-
-      <YIcon
-        v-else
-        class="parent-filter__close-icon"
-        data-testid="FilterByAttachment-Icon-Down"
-        name="chevron-down"
-      />
-
-      <ModalAttachmentCompanyEntity
-        :list="state.obj"
-        :open="state.showDialog"
-        @unmount-close="state.showDialog = false"
-        @unmount-select="setAttachment"
-      />
-    </template>
-
-    <template #options>
+    <div class="filter-by-attachment__options">
       <YTable
         v-if="hasSelectedItems"
         class="parent-filter__table"
@@ -116,19 +115,28 @@
         class="parent-filter__description"
         data-testid="FilterByAttachment-Empty"
       >
-        <span class="red">*</span>
+        <span class="color_red">*</span>
         Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.
       </span>
-    </template>
-  </YSelectList>
+    </div>
+
+    <ModalAttachmentCompanyEntity
+      :list="state.obj"
+      :open="state.showDialog"
+      @unmount-close="state.showDialog = false"
+      @unmount-select="setAttachment"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import { IFilterProps } from '@/UI/interfaces/interfaces';
+import type {
+  IFilterAttachmentList,
+  IFilterByAttachmentProps
+} from '@/components/Company/interfaces/interface';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
-import type { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import { useMaterialStore } from '@/stores/material';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -146,15 +154,6 @@ const equipmentStore = useEquipmentStore();
 const instrumentStore = useInstrumentStore();
 const inventaryStore = useInventaryStore();
 let syncRequestId = 0;
-
-interface IFilterByAttachmentProps extends IFilterProps {
-  initialAttachmentIds?: {
-    equipmentIds?: number[];
-    instrumentIds?: number[];
-    inventaryIds?: number[];
-    materialIds?: number[];
-  };
-}
 
 const state = reactive({
   showDialog: false,
@@ -198,6 +197,12 @@ const hasSelectedItems = computed((): boolean => {
   // Хотя бы один непустой список означает активный фильтр.
   return Object.values(state.obj).some(arr => arr.length > 0);
 });
+
+/** Переключает панель выбранных связанных объектов. */
+const handleClickHeader = (): void => {
+  // Меняем только видимость выпадающей панели, не влияя на фильтрацию таблицы.
+  state.isFilterByAttachmentOpened = !state.isFilterByAttachmentOpened;
+};
 
 /**
  * Возвращает пустую структуру выбранных связанных объектов.
@@ -359,7 +364,7 @@ const removeAllItems = (): void => {
  * Устанавливает выбранные в модальном окне связанные объекты.
  * @param res Новое состояние выбранных объектов по категориям.
  */
-const setAttachment = (res: any): void => {
+const setAttachment = (res: IFilterAttachmentList): void => {
   // Модальное окно возвращает полный объект выбранных категорий.
   state.obj = res;
 
@@ -402,41 +407,98 @@ watch(
 
 <style scoped>
 .filter-by-attachment {
-  width: inherit;
+  position: relative;
+  align-self: flex-start;
+  width: max-content;
 }
 
-.filter-by-attachment :deep(.select-list-yui-kit__current) {
+.filter-by-attachment_active {
+  z-index: 10;
+}
+
+.filter-by-attachment__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.filter-by-attachment__header:hover,
+.filter-by-attachment_active .filter-by-attachment__header {
+  border-color: var(--border-hover);
+}
+
+.filter-by-attachment__header > p {
+  margin: 0;
+}
+
+.filter-by-attachment__buttons {
   display: flex;
   gap: 10px;
-  justify-content: flex-start;
-  padding: 6px 5px;
 }
 
-.filter-by-attachment :deep(.select-list-yui-kit__current.active-yui-kit) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  border-bottom: 0;
+.filter-by-attachment__icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
 }
 
-.parent-filter__close-icon {
-  margin-left: auto;
-  font-size: 16px;
+.filter-by-attachment__icon:focus-visible {
+  outline: 2px solid var(--border-hover);
+  outline-offset: 2px;
 }
 
-.filter-by-attachment :deep(.select-list-yui-kit__list) {
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
-  margin-top: -1px;
-  padding: 5px;
+.filter-by-attachment__arrow {
+  transition: transform 0.3s ease;
+}
+
+.filter-by-attachment_active .filter-by-attachment__arrow {
+  transform: rotatex(180deg);
+}
+
+/* Выбранные объекты раскрываются поверх таблицы, не меняя её размеры. */
+.filter-by-attachment__options {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 400px;
+  padding: 7px 5px;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}
+
+.filter-by-attachment_active .filter-by-attachment__options {
+  opacity: 1;
+  visibility: visible;
 }
 
 .parent-filter__description {
   font-size: 12px;
   cursor: pointer;
-}
-
-.parent-filter__description .red {
-  color: var(--status-error);
 }
 
 .parent-filter__table {

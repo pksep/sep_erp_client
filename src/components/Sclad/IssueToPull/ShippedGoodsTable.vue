@@ -34,23 +34,38 @@
 
     <template #head>
       <YHeadTableRow class="shipped-goods-table__head-row">
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-ZakazaPodzakaza-1"
+        >
           № Заказа / подзаказа
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-ArtikulZakazaPodzakaza-2"
+        >
           Артикул заказа / подзаказа
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-NaimenovanieZakazaPodzakaza-3"
+        >
           Наименование заказа / подзаказа
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-NaimenovanieIzdeliya-4"
+        >
           Наименование изделия
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-OtgruzhenoPoEtoiOtgruzke-5"
+        >
           <YTooltip
             class="shipped-goods-table__tooltip"
             hint="Отгружено по этой отгрузке"
@@ -60,11 +75,24 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th"> Отгружено всего </YTableTh>
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-OtgruzhenoVsego-6"
+        >
+          Отгружено всего
+        </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th"> Оставшееся кол-во </YTableTh>
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-OstavsheesyaKolVo-7"
+        >
+          Оставшееся кол-во
+        </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th">
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-DataFakticheskoiOtgruzki-8"
+        >
           <YTooltip
             class="shipped-goods-table__tooltip"
             hint="Дата фактической отгрузки"
@@ -74,9 +102,19 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th"> ФИО сборщика </YTableTh>
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-FioSborschika-9"
+        >
+          ФИО сборщика
+        </YTableTh>
 
-        <YTableTh class="shipped-goods-table__th"> ФИО контроль </YTableTh>
+        <YTableTh
+          class="shipped-goods-table__th"
+          data-tour-id="ShippedGoodsTable-Column-FioKontrol-10"
+        >
+          ФИО контроль
+        </YTableTh>
       </YHeadTableRow>
     </template>
 

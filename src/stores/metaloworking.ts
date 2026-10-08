@@ -42,10 +42,17 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return res;
     },
 
+    /**
+     * Получает металлообработку с данными выбранного ПЗ при его наличии.
+     * @param id Идентификатор металлообработки.
+     * @param productionTaskId Идентификатор выбранного производственного задания.
+     */
     async fetchMetaloworkingById(
-      id: number
+      id: number,
+      productionTaskId?: number | null
     ): Promise<ModelMetaloworking | null> {
-      return await useMetalloworkingApi().fetchById(id);
+      // Сохраняем единую точку загрузки для обычного и контекстного открытия.
+      return await useMetalloworkingApi().fetchById(id, productionTaskId);
     },
 
     async fetchMetaloworkingByIdLight(

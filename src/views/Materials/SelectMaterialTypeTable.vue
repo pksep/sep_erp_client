@@ -17,6 +17,7 @@
             <YTableTh
               class="select-material-type-table__th"
               :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-Tr-Th`"
+              :data-tour-id="`${tourIdPrefix}-Column-Stolbec1-1`"
             >
               {{ title }}
             </YTableTh>
@@ -29,6 +30,7 @@
             placeholder="Поиск по наименованию"
             show-history
             :data-testid="`${dataTestid}-Wrapper-Border-Table-Thead-TrSearch-Td-Search`"
+            :data-tour-id="`${tourIdPrefix}-Filter-PoiskPoNaimenovaniyu-1`"
           />
         </template>
 
@@ -76,7 +78,8 @@ const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   typeId: 0,
   type: PaginationTableTypes.type,
   defaultSelected: null,
-  dataTestid: 'SelectMaterialTypeTable'
+  dataTestid: 'SelectMaterialTypeTable',
+  tourIdPrefix: 'SelectMaterialTypeTable'
 });
 
 const emit = defineEmits(['change']);

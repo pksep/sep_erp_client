@@ -12,6 +12,7 @@
       >
         <YTableTh
           class="table-demand-order__th table-demand-order__th_number"
+          data-tour-id="TableDemandOrder-Column-Element-1"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
@@ -19,6 +20,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_designation"
+          data-tour-id="TableDemandOrder-Column-Oboznachenie-2"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
@@ -26,6 +28,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_name"
+          data-tour-id="TableDemandOrder-Column-Naimenovanie-3"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
@@ -33,6 +36,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_image"
+          data-tour-id="TableDemandOrder-Column-Foto-4"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Фото
@@ -40,6 +44,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
+          data-tour-id="TableDemandOrder-Column-ZakazaPokupatelyaZp-5"
           :data-testid="`${props.dataTestid}-HeadRow-NumberCustomerOrder`"
         >
           № Заказа покупателя (ЗП)
@@ -47,6 +52,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
+          data-tour-id="TableDemandOrder-Column-ZakazaSkladaZs-6"
           :data-testid="`${props.dataTestid}-HeadRow-NumberStockOrder`"
         >
           № Заказа склада (ЗС)
@@ -54,6 +60,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_order-number"
+          data-tour-id="TableDemandOrder-Column-Pz-7"
           :data-testid="`${props.dataTestid}-HeadRow-NumberProductionTask`"
         >
           № ПЗ
@@ -61,6 +68,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_orders"
+          data-tour-id="TableDemandOrder-Column-Zakazy-8"
           :data-testid="`${props.dataTestid}-HeadRow-Orders`"
         >
           Заказы
@@ -68,6 +76,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_required-time"
+          data-tour-id="TableDemandOrder-Column-TrebuemoeVremyaGotovnostiTekuscheiSuschnosti-9"
           :data-testid="`${props.dataTestid}-HeadRow-RequiredTime`"
         >
           <YTooltip
@@ -82,6 +91,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_count"
+          data-tour-id="TableDemandOrder-Column-KolVoNaZakaz-10"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnOrder`"
         >
           Кол-во на заказ
@@ -89,6 +99,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_demand"
+          data-tour-id="TableDemandOrder-Column-PotrebNostNaZakaz-11"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
           Потреб-ность на заказ
@@ -96,6 +107,7 @@
 
         <YTableTh
           class="table-demand-order__th table-demand-order__th_deficit"
+          data-tour-id="TableDemandOrder-Column-DeficitNaZakaz-12"
           :data-testid="`${props.dataTestid}-HeadRow-DeficitOnOrder`"
         >
           Дефицит на заказ
@@ -199,6 +211,13 @@
                 :attention="item.entityAttention"
                 :description="item.entityDescription"
                 :discontinued="item.entityDiscontinued"
+                :operations="item.operationsCount"
+                @unmount-click-operation="
+                  handleClickOnOperationCount(
+                    item.assembleId || item.metalloworkingId,
+                    item.entityType
+                  )
+                "
               >
                 <template #default>
                   {{ item.entityName }}
@@ -378,6 +397,18 @@
             :open="state.isShowProducionModal"
             @unmount-close="unmountCloseModal"
           />
+
+          <ModalOperationPath
+            :assemble-id="state.selectedId"
+            :open="state.isShowOperationPathModal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalOperationPathMetaloworking
+            :metaloworking-id="state.selectedId"
+            :open="state.isShowOperationPathMetalloworkingModal"
+            @unmount-close="unmountCloseModal"
+          />
         </Teleport>
       </template>
     </template>
@@ -409,6 +440,9 @@ import { IzdType, PlanningOrderDocument } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { showMessage } from '@/utils';
 
 defineOptions({
   name: 'TableDemandOrder'
@@ -437,6 +471,8 @@ const state = reactive<{
   isShowStockOrderModal: boolean;
   isShowProducionModal: boolean;
   isShowMaterialInformationModal: boolean;
+  isShowOperationPathModal: boolean;
+  isShowOperationPathMetalloworkingModal: boolean;
   items: ITableDemandOrderTransformItem[];
 }>({
   selectedId: null,
@@ -447,6 +483,8 @@ const state = reactive<{
   isShowStockOrderModal: false,
   isShowProducionModal: false,
   isShowMaterialInformationModal: false,
+  isShowOperationPathModal: false,
+  isShowOperationPathMetalloworkingModal: false,
   items: []
 });
 
@@ -516,6 +554,12 @@ const unmountCloseModal = (): void => {
 
   // Скрываем модальное окно заказа на производство.
   state.isShowProducionModal = false;
+
+  // Скрываем модальное окно пути сборки.
+  state.isShowOperationPathModal = false;
+
+  // Скрываем модальное окно пути металлообработки.
+  state.isShowOperationPathMetalloworkingModal = false;
 
   // Очищаем выбранный идентификатор сущности.
   state.selectedId = null;
@@ -623,6 +667,17 @@ const getTransformItem = (
     stockOrders: Array.from(stockOrdersMap.values()),
     productionTasks: Array.from(productionTasksMap.values())
   };
+};
+
+const handleClickOnOperationCount = (id?: number, type?: IzdType): void => {
+  if (!id || !type) return showMessage('', 'Нет производственного пути', 'w');
+
+  state.selectedId = id;
+  if (type === IzdType.detal) {
+    state.isShowOperationPathMetalloworkingModal = true;
+  } else {
+    state.isShowOperationPathModal = true;
+  }
 };
 
 watch(

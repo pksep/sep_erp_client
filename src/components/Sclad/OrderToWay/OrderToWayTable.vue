@@ -13,6 +13,7 @@
       >
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_checkbox"
+          data-tour-id="OrderToWayTable-Column-Stolbec1-1"
           :data-testid="`${dataTestid}-HeadRow-ThCheckbox`"
         >
           <div
@@ -32,6 +33,7 @@
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_count"
           data-excel-column="number"
+          data-tour-id="OrderToWayTable-Column-Element-2"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('number')
           }"
@@ -43,6 +45,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number"
           data-excel-column="order"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumber-3"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('order')
           }"
@@ -54,6 +57,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_date-create"
           data-excel-column="date"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersDatacreate-4"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('date')
           }"
@@ -65,6 +69,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_provider"
           data-excel-column="provider"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersProvider-5"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('provider')
@@ -77,6 +82,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_number-waybill"
           data-excel-column="bill"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersNumberwaybillanddate-6"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('bill')
           }"
@@ -88,6 +94,7 @@
         <YTableTh
           class="order-to-way-table order-to-way-table__th_sum"
           data-excel-column="sum"
+          data-tour-id="OrderToWayTable-Column-OrdertowayTableHeadersSum-7"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('sum')
           }"
@@ -102,6 +109,7 @@
       <YSearch
         v-model="state.searchString"
         class="order-to-way-table__search"
+        data-tour-id="OrderToWayTable-Filter-Filtr1-1"
         show-history
         :data-testid="`${dataTestid}-Search`"
         :placeholder="$t('orderToWay.table.search.placeholder')"

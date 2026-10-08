@@ -1,3 +1,4 @@
+import excelExport from './excel-export/ru';
 import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
@@ -13,6 +14,7 @@ import {
 } from '@pksep/zod-shared';
 
 export default {
+  excelExport,
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения (изменено)',
@@ -251,6 +253,7 @@ export default {
     issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
     production: 'Производство',
+    productionModel: 'Симуляция',
     actions: 'Действия',
     waste: 'Отходы',
     writeOff: 'Списание',
@@ -312,7 +315,7 @@ export default {
     readness: 'Готовность в %',
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
-    warehouseReadinessDate: 'Дата плановой готовности склада',
+    warehouseReadinessDate: 'Дата требуемой готовности склада',
     requiredDate: 'Требуемое время готовности',
     calculateNeedsTime: 'Требуемое время готовности'
   },
@@ -370,7 +373,7 @@ export default {
     productionDelay: 'Просрочка изготовления, ч',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
-    orderDemand: 'Потребность...',
+    orderDemand: 'Потребность по заказам склада и покупателя',
     orderDemandTooltip: 'Потребность по заказам склада или покупателя',
     deficit: 'Дефицит',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
@@ -383,7 +386,7 @@ export default {
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин',
     readinessToComplectation: 'Готово к комплектации',
-    warehouseReadyDate: 'Дата плановой готовности склада'
+    warehouseReadyDate: 'Дата требуемой готовности склада'
   },
   fileTable: {
     number: '№',
@@ -651,7 +654,7 @@ export default {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
         storage: 'Заказ склада',
-        planeDate: 'Дата плановой готовности склада'
+        planeDate: 'Дата требуемой готовности склада'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -815,7 +818,7 @@ export default {
         dateOrder: 'Дата заказа',
         requiredTime: 'Требуемое время готовности',
         datePlane: 'Дата плановой отгрузки',
-        warehouseReadinessDate: 'Дата плановой готовности склада',
+        warehouseReadinessDate: 'Дата требуемой готовности склада',
         countProduct: 'Кол-во на заказ',
         countTask: 'Кол-во на заказ',
         deficit: 'Дефицит на заказ',

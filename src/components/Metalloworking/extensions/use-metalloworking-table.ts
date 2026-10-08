@@ -1,10 +1,13 @@
 import { IOptionWithHint } from '@/components/interface';
-import { IMetalloworkingExtensionTableItem } from '@/components/Metalloworking/interfaces/interfaces';
+import {
+  IMetalloworkingExtensionTableItem,
+  IMetalloworkingTableItem,
+  IMetalloworkingTableOptions
+} from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
-import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
@@ -24,6 +27,11 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
+import { printElementInPage } from '@/utils/print/print-element-in-page';
+import {
+  createJsonPrintTable,
+  waitForPrintImages
+} from '@/utils/print/create-json-print-table';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import useTablesStore from '@/stores/tables';
@@ -33,12 +41,12 @@ import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { TOrderedCalculatedCreatedAndNeedTimeSortField } from '@/utils/interface/sorting';
 import { isClientError } from '@pksep/reqi';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import useFilters from '@/extensions/filters/use-filter';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
+import useUsers from '@/api/users';
 
-const useMetalloworkinTable = (options?: {
-  decorators: IExtensionDecorators & {
-    archive?: <T extends () => any>(calle: T) => () => Promise<void>;
-  };
-}) => {
+const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   type MetalloworkingTableSourceItem = ModelMetaloworking & {
     calculatedStartTimeDelay?: number | null;
     calculateNeedsTime: string;
@@ -53,11 +61,38 @@ const useMetalloworkinTable = (options?: {
   const { configTables, isSending } = storeToRefs(tablesStore);
   const { exportDisabledReason, isExporting, startExcelExport } =
     useExcelExport();
+  const { setQueries } = useFilters();
+  const { fetchGetUserById } = useUsers();
+
+  /**
+   * Преобразует query-значение исполнителя в строковый ключ фильтра.
+   * @returns Ключ пользователя или пустую строку.
+   */
+  const getInitialUserId = (): string => {
+    // В query может прийти массив, но фильтр исполнителя поддерживает один id.
+    const rawUserId = Array.isArray(options?.filters?.userId)
+      ? options?.filters?.userId[0]
+      : options?.filters?.userId;
+
+    // Пустой query не должен включать фильтр исполнителя.
+    return rawUserId ? String(rawUserId) : '';
+  };
+
+  const initialUserId = getInitialUserId();
+  const initialParentIds = parseInitialParentIds(
+    options?.filters?.parentIds || ''
+  );
 
   const {
     isOpen: isOpenSelectTablePrint,
     handleClose: handleCloseSelectTablePrint,
     handleOpen: handleOpenSelectTablePrint
+  } = useExportTable();
+
+  const {
+    isOpen: isOpenSelectTableExcel,
+    handleClose: handleCloseSelectTableExcel,
+    handleOpen: handleOpenSelectTableExcel
   } = useExportTable();
 
   const {
@@ -89,35 +124,39 @@ const useMetalloworkinTable = (options?: {
       field: tablesEnumConfig.name,
       position: 3
     },
+
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 4
+    },
+
     {
       label: 'Требуемое время готовности',
       field: tablesEnumConfig.calculatedCreateTime,
-      position: 4
+      position: 5
     },
     {
       label: 'Расчётная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
-      position: 5
-    },
-    {
-      label: 'Заказано по ПЗ',
-      field: tablesEnumConfig.orderedByProduction,
       position: 6
-    },
-    {
-      label: 'Заказано на складе',
-      field: tablesEnumConfig.ordered,
-      position: 7
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
+      position: 7
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.orderedByProduction,
       position: 8
     },
+
     {
-      label: 'Просрочка расчётного начала работ, ч',
-      field: tablesEnumConfig.calculatedStartTimeDelay,
+      label: 'Заказано на складе',
+      field: tablesEnumConfig.ordered,
       position: 9
     },
 
@@ -164,7 +203,7 @@ const useMetalloworkinTable = (options?: {
     stockIds: number[];
     searchString: string;
     selectColumns: Set<tablesEnumConfig>;
-    typeEntity: OrderTypeEnum | null;
+    typeEntity: OrderTypeEnum;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     isLoading: boolean;
@@ -181,20 +220,22 @@ const useMetalloworkinTable = (options?: {
     items: [],
     page: 0,
     childrenByProductionTaskIds: [],
-    shipmentsIds: [],
-    stockIds: [],
-    searchString: '',
-    typeEntity: OrderTypeEnum.buyer,
+    shipmentsIds:
+      options?.filters?.orderType === OrderTypeEnum.buyer
+        ? options?.filters?.ordersIds || []
+        : [],
+    stockIds:
+      options?.filters?.orderType === OrderTypeEnum.sclad
+        ? options?.filters?.ordersIds || []
+        : [],
+    searchString: options?.filters?.q || '',
+    typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     selectColumns: new Set(),
     optionsSelectColumn: cloneDefaultExportColumns(),
     isCanWatch: true,
     usersOptions: [],
-    usersId: [],
-    byParents: {
-      productIds: [],
-      cbedIds: [],
-      detalIds: []
-    },
+    usersId: initialUserId ? [initialUserId] : [],
+    byParents: getInitialByParents(options?.filters?.parentIds || ''),
     sortThColumns: [
       {
         sortField: ProductionPlanSortField.calculateNeedsTime,
@@ -220,6 +261,9 @@ const useMetalloworkinTable = (options?: {
       }
     ]
   });
+
+  // Используется для первой инициализации фильтра заказов из сохраненных query-параметров.
+  const staticOrderIds = options?.filters?.ordersIds || [];
 
   /**
    * Возвращает конфиг таблицы металлообработки.
@@ -337,9 +381,9 @@ const useMetalloworkinTable = (options?: {
         item => item.columnName === tablesEnumConfig.calculatedStartTimeDelay
       )
     ) {
-      const delayIndex = columns.indexOf(tablesEnumConfig.productionDelay);
+      const nameIndex = columns.indexOf(tablesEnumConfig.name);
       columns.splice(
-        delayIndex < 0 ? columns.length : delayIndex + 1,
+        nameIndex < 0 ? columns.length : nameIndex + 1,
         0,
         tablesEnumConfig.calculatedStartTimeDelay
       );
@@ -439,6 +483,89 @@ const useMetalloworkinTable = (options?: {
     Object.assign(item, formtedItem);
   };
 
+  /**
+   * Создает query-представление фильтра родительских объектов.
+   * @returns Список выбранных объектов для сохранения в URL.
+   */
+  const getParentIdsQuery = (): IParentItems[] => {
+    // Собираем цеховые сборки из внутренней DTO-структуры фильтра.
+    const cbedIds = state.byParents.cbedIds.map(id => ({
+      id,
+      type: EntityTypes.cbed as EntityTypes
+    }));
+
+    // Собираем изделия из внутренней DTO-структуры фильтра.
+    const productIds = state.byParents.productIds.map(id => ({
+      id,
+      type: EntityTypes.product as EntityTypes
+    }));
+
+    // Собираем детали из внутренней DTO-структуры фильтра.
+    const detalIds = state.byParents.detalIds.map(id => ({
+      id,
+      type: EntityTypes.detal as EntityTypes
+    }));
+
+    // Возвращаем единый формат, который понимает ParentFilter.
+    return [...cbedIds, ...productIds, ...detalIds];
+  };
+
+  /**
+   * Сохраняет активные фильтры металлообработки в query-параметры URL.
+   */
+  const setPath = (): void => {
+    // Выбранные заказы зависят от текущего типа фильтра заказов.
+    const ordersIds =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds || []
+        : state.stockIds;
+
+    // Родительские объекты храним JSON-строкой, как в связанных таблицах.
+    const parentIds = getParentIdsQuery();
+
+    // Query содержит только непустые фильтры, чтобы URL очищался при сбросе.
+    setQueries({
+      q: state.searchString || undefined,
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds: ordersIds.length
+        ? ordersIds.map(order => order.toString())
+        : undefined,
+      orderType: ordersIds.length ? state.typeEntity : undefined,
+      userId: state.usersId[0] || undefined
+    });
+  };
+
+  /**
+   * Загружает подпись исполнителя для восстановленного из URL фильтра.
+   */
+  const fetchInitialUserOption = async (): Promise<void> => {
+    // Без сохраненного userId нечего восстанавливать.
+    if (!initialUserId) return;
+
+    try {
+      // Запрашиваем пользователя существующей API-точкой, чтобы показать login/initial.
+      const user = await fetchGetUserById({
+        id: Number(initialUserId),
+        attributes: ['id', 'login', 'initial'],
+        includes: []
+      });
+
+      // Формируем option в контракте YBaseFilter.
+      state.usersOptions = [
+        {
+          hint: user.initial,
+          key: String(user.id),
+          value: user.login
+        }
+      ];
+    } catch (error) {
+      // Если подпись не загрузилась, сам фильтр по id всё равно остается активным.
+      if (isClientError(error)) {
+        showMessage('', error.message, 'e');
+      }
+    }
+  };
+
   watch(
     [
       () => state.searchString,
@@ -449,6 +576,8 @@ const useMetalloworkinTable = (options?: {
       () => state.sortThColumns
     ],
     async () => {
+      setPath();
+
       if (!state.isCanWatch) return;
       clearPagination();
       state.isLoading = true;
@@ -467,6 +596,7 @@ const useMetalloworkinTable = (options?: {
       state.shipmentsIds = [];
       state.stockIds = [];
       state.isLoading = true;
+      setPath();
       await fetchOrderPagination();
       state.isCanWatch = true;
     }
@@ -621,6 +751,7 @@ const useMetalloworkinTable = (options?: {
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
       isOrderedByStockOrder: item?.isOrderedByStockOrder,
+      shipment: item?.shipment,
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
       calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,
@@ -652,6 +783,11 @@ const useMetalloworkinTable = (options?: {
   const unmountCloseSelectTablePrint = (): void => {
     state.selectColumns.clear();
     handleCloseSelectTablePrint();
+  };
+
+  const unmountCloseSelectTableExcel = (): void => {
+    state.selectColumns.clear();
+    handleCloseSelectTableExcel();
   };
 
   const unmountCloseSelectTableVisible = (): void => {
@@ -782,7 +918,68 @@ const useMetalloworkinTable = (options?: {
       filters: getMetalloworkingFilters()
     });
 
-    if (isQueued) unmountCloseSelectTablePrint();
+    if (isQueued) unmountCloseSelectTableExcel();
+  };
+
+  /**
+   * Печатает прежние строки и столбцы МО напрямую из текущего окна.
+   */
+  const handlePrint = async (): Promise<void> => {
+    if (!state.selectColumns.size) return;
+
+    let items: Partial<IMetalloworkingTableItem>[] = state.items;
+
+    if (state.selectColumns.has(tablesEnumConfig.number)) {
+      items = items.map((item, index) => ({
+        ...item,
+        number: index + 1
+      }));
+    }
+
+    const availableColumns = state.optionsSelectColumn.filter(column =>
+      state.selectColumns.has(column.field)
+    );
+
+    const printable = createJsonPrintTable({
+      rows: items,
+      columns: availableColumns.flatMap(column =>
+        column.field === undefined
+          ? []
+          : [
+              {
+                field: column.field,
+                displayName: column.label,
+                image: column.field === tablesEnumConfig.image
+              }
+            ]
+      )
+    });
+
+    // Без изображений печать запускается сразу, с ними — после ограниченной подготовки.
+    if (state.selectColumns.has(tablesEnumConfig.image)) {
+      await waitForPrintImages(printable);
+    }
+
+    printElementInPage({
+      printable,
+      documentTitle: 'Металлобработка',
+      style: '@page { size: landscape; margin: 10mm; }',
+      onPrintDialogClose: (): void => unmountCloseSelectTablePrint(),
+      onUnsupported: (): void => {
+        showMessage(
+          'Печать недоступна',
+          'Откройте страницу в Chrome или Edge: встроенный браузер не открыл окно печати.',
+          'e'
+        );
+      },
+      onError: (): void => {
+        showMessage(
+          '',
+          'Не удалось открыть окно печати. Попробуйте ещё раз.',
+          'e'
+        );
+      }
+    });
   };
 
   const handleSaveConfig = async (
@@ -810,12 +1007,17 @@ const useMetalloworkinTable = (options?: {
 
   return {
     state,
+    initialParentIds,
+    staticOrderIds,
     isOpenSelectTablePrint,
     unmountSelectColumn,
     unmountCloseSelectTablePrint,
     unmountSearch,
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
+    isOpenSelectTableExcel,
+    unmountCloseSelectTableExcel,
+    handleOpenSelectTableExcel,
     unmountChangePrantData,
     callPagination,
     clearPagination,
@@ -823,6 +1025,7 @@ const useMetalloworkinTable = (options?: {
     paginationFetch,
     unmountArchive,
     handleExcelExport,
+    handlePrint,
     unmountCloseSelectTableVisible,
     isOpenSelectTableVisible,
     unmountOpenSelectTableVisible,
@@ -832,7 +1035,8 @@ const useMetalloworkinTable = (options?: {
     isSending,
     exportDisabledReason,
     isExporting,
-    unmountChangeSortTh
+    unmountChangeSortTh,
+    fetchInitialUserOption
   };
 };
 

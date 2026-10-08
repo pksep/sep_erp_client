@@ -3,7 +3,8 @@
     ref="control"
     class="table-excel-export-control"
     :class="{
-      'table-excel-export-control_side-panel': props.sidePanel
+      'table-excel-export-control_side-panel': props.sidePanel,
+      'table-excel-export-control_medium-button': props.buttonSize === 'medium'
     }"
     :data-testid="props.dataTestid"
   >
@@ -14,12 +15,15 @@
     >
       <YButton
         class="table-excel-export-control__button"
-        size="small"
         :data-testid="`${props.dataTestid}-Button`"
         :disabled="isTriggerDisabled"
+        :size="props.buttonSize"
         @click="openColumnSelection"
       >
-        Экспорт в EXCEL
+        <template v-if="props.buttonIcon" #left-icon>
+          <YIcon height="16" width="16" :name="props.buttonIcon" />
+        </template>
+        {{ props.buttonLabel }}
       </YButton>
     </YTooltip>
 
@@ -59,6 +63,7 @@
             :check-columns="selectedColumns"
             :columns="columns"
             :data-testid="props.dataTestid"
+            :interactive-headers="false"
             :show-description="false"
             :type="ExportTypesEnum.excel"
             @unmount-cancel="closeColumnSelection"
@@ -75,15 +80,17 @@
                   class="export-table__table-button"
                   :aria-label="
                     exportButtonDisabledReason
-                      ? `Экспортировать. ${exportButtonDisabledReason}`
-                      : 'Экспортировать'
+                      ? `${props.submitLabel}. ${exportButtonDisabledReason}`
+                      : props.submitLabel
                   "
                   :data-testid="`${props.dataTestid}-ExportButton`"
-                  :disabled="selectedColumns.size === 0 || isExporting"
+                  :disabled="
+                    selectedColumns.size === 0 || isSubmitting || props.disabled
+                  "
                   :size="props.rightModal ? 'medium' : 'little'"
                   @click="handleExport"
                 >
-                  Экспортировать
+                  {{ props.submitLabel }}
                 </YButton>
               </YTooltip>
             </template>
@@ -105,9 +112,16 @@ import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import {
+  attachColumnHeaderSelection,
+  type ColumnHeaderSelection
+} from '@/utils/table/attach-column-header-selection';
 
 const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
   dataTestid: 'TableExcelExport',
+  buttonLabel: 'Экспорт в EXCEL',
+  buttonSize: 'small',
+  submitLabel: 'Экспортировать',
   disabled: false,
   disabledReason: '',
   sidePanel: false,
@@ -116,22 +130,31 @@ const props = withDefaults(defineProps<TableExcelExportControlProps>(), {
 });
 const emit = defineEmits<{
   selectionChange: [columns: Set<string>];
+  selectionVisibilityChange: [isOpen: boolean];
 }>();
 const control = ref<HTMLElement | null>(null);
 const modalButtonsContainer = ref<HTMLElement | null>(null);
 const sidePanelContainer = ref<HTMLElement | null>(null);
 const selectedColumns = ref<Set<string>>(new Set());
 const isColumnSelectionOpen = ref(false);
+const isLocalActionRunning = ref(false);
 const sidePanelTop = ref<number | null>(null);
 const sidePanelHeight = ref<number | null>(null);
 let sidePanelResizeObserver: ResizeObserver | null = null;
+let headerSelection: ColumnHeaderSelection | null = null;
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
+
+// Локальная печать не ставит задание в очередь и не зависит от состояния Excel.
+const isSubmitting = computed<boolean>(() =>
+  props.submitSelection ? isLocalActionRunning.value : isExporting.value
+);
 
 const columns = computed(() =>
   Object.entries(props.columnDefinitions).map(([field, definition]) => ({
     field,
-    label: definition.header
+    label: definition.header,
+    group: definition.group
   }))
 );
 
@@ -143,11 +166,20 @@ const triggerDisabledReason = computed(() => {
     return 'Сначала закончите настройку столбцов';
   }
 
-  return exportDisabledReason.value;
+  if (!props.submitSelection && !props.createRequest) {
+    return 'Действие недоступно';
+  }
+
+  return props.submitSelection ? '' : exportDisabledReason.value;
 });
 
 const exportButtonDisabledReason = computed(() => {
-  if (isExporting.value) return exportDisabledReason.value;
+  if (props.disabled)
+    return props.disabledReason || 'Экспорт временно недоступен';
+  if (isSubmitting.value)
+    return props.submitSelection
+      ? 'Дождитесь завершения действия'
+      : exportDisabledReason.value;
   if (selectedColumns.value.size === 0) {
     return 'Выберите хотя бы один столбец';
   }
@@ -156,7 +188,11 @@ const exportButtonDisabledReason = computed(() => {
 });
 
 const isTriggerDisabled = computed(
-  () => props.disabled || isColumnSelectionOpen.value || isExporting.value
+  () =>
+    props.disabled ||
+    isColumnSelectionOpen.value ||
+    isSubmitting.value ||
+    (!props.submitSelection && !props.createRequest)
 );
 
 const sidePanelStyle = computed(() => {
@@ -236,46 +272,108 @@ const startSidePanelAlignment = async (): Promise<void> => {
   window.addEventListener('resize', updateSidePanelAlignment);
 };
 
+/** Подключает выбор только к таблице своего блока, не к соседним аккордеонам. */
+const startHeaderSelection = async (): Promise<void> => {
+  if (!props.sidePanel) return;
+
+  await nextTick();
+
+  if (!isColumnSelectionOpen.value) return;
+
+  const scope = props.sidePanelContainer
+    ? control.value?.closest<HTMLElement>(props.sidePanelContainer)
+    : (control.value?.offsetParent as HTMLElement | null);
+  const target = props.sidePanelTarget
+    ? scope?.querySelector<HTMLElement>(props.sidePanelTarget)
+    : scope;
+
+  if (!target) return;
+
+  headerSelection?.dispose();
+  headerSelection = attachColumnHeaderSelection({
+    root: target,
+    getColumns: () => columns.value,
+    getSelected: () => selectedColumns.value,
+    onToggle: (field: string): void => {
+      const nextSelection = new Set(selectedColumns.value);
+
+      if (nextSelection.has(field)) nextSelection.delete(field);
+      else nextSelection.add(field);
+
+      selectedColumns.value = nextSelection;
+      emit('selectionChange', new Set(nextSelection));
+    }
+  });
+};
+
 /** Выносит выбор рядом с аккордеоном, если экран задал внешний контейнер. */
 const openColumnSelection = (): void => {
+  if (isTriggerDisabled.value) return;
+
   // Поиск от своей кнопки изолирует панели нескольких аккордеонов на одной странице.
   sidePanelContainer.value =
     props.sidePanel && props.sidePanelContainer
       ? control.value?.closest<HTMLElement>(props.sidePanelContainer) ?? null
       : null;
   isColumnSelectionOpen.value = true;
+  emit('selectionVisibilityChange', true);
   void startSidePanelAlignment();
+  void startHeaderSelection();
 };
 
+/** Синхронизирует чекбоксы и подсветку заголовков, не меняя настройки таблицы. */
 const handleSelectColumns = (columns: Set<string | number>): void => {
   selectedColumns.value = new Set(Array.from(columns, String));
   emit('selectionChange', new Set(selectedColumns.value));
+  headerSelection?.refresh();
 };
 
+/** Закрывает только этот выбор и снимает его временную подсветку. */
 const closeColumnSelection = (): void => {
   stopSidePanelAlignment();
+  headerSelection?.dispose();
+  headerSelection = null;
   sidePanelTop.value = null;
   sidePanelHeight.value = null;
   selectedColumns.value = new Set();
   emit('selectionChange', new Set());
   isColumnSelectionOpen.value = false;
+  emit('selectionVisibilityChange', false);
 };
 
+/** Подтверждает выбранные столбцы через локальную печать либо прежний серверный экспорт. */
 const handleExport = async (): Promise<void> => {
-  if (selectedColumns.value.size === 0 || isExporting.value) return;
+  if (props.disabled || selectedColumns.value.size === 0 || isSubmitting.value)
+    return;
 
-  const isQueued = await startExcelExport(
-    props.createRequest(
-      Object.keys(props.columnDefinitions).filter(key =>
-        selectedColumns.value.has(key)
-      )
-    )
+  // Порядок столбцов совпадает с исходной таблицей, а не с порядком кликов.
+  const selected = Object.keys(props.columnDefinitions).filter(key =>
+    selectedColumns.value.has(key)
   );
+
+  if (props.submitSelection) {
+    isLocalActionRunning.value = true;
+
+    try {
+      if (await props.submitSelection(selected)) closeColumnSelection();
+    } finally {
+      isLocalActionRunning.value = false;
+    }
+
+    return;
+  }
+
+  if (!props.createRequest) return;
+
+  const isQueued = await startExcelExport(props.createRequest(selected));
 
   if (isQueued) closeColumnSelection();
 };
 
-onBeforeUnmount(stopSidePanelAlignment);
+onBeforeUnmount((): void => {
+  stopSidePanelAlignment();
+  headerSelection?.dispose();
+});
 
 /** Скрытая в основной таблице колонка не должна остаться выбранной для Excel. */
 watch(columns, () => {
@@ -284,6 +382,7 @@ watch(columns, () => {
     [...selectedColumns.value].filter(key => available.has(key))
   );
   emit('selectionChange', new Set(selectedColumns.value));
+  headerSelection?.refresh();
 });
 
 defineExpose({ closeColumnSelection });
@@ -296,6 +395,16 @@ defineExpose({ closeColumnSelection });
 
 .table-excel-export-control_side-panel {
   position: static;
+}
+
+/* В панели flex/grid обёртка подсказки не оставляет кнопку короче соседей. */
+.table-excel-export-control_medium-button,
+.table-excel-export-control_medium-button > :deep(.tooltip-yui-kit) {
+  display: flex;
+  align-items: stretch;
+}
+.table-excel-export-control_medium-button .table-excel-export-control__button {
+  height: auto;
 }
 
 /* Наведение принимает оболочка подсказки: disabled-кнопка не должна его перехватывать. */

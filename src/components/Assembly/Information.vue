@@ -1,34 +1,104 @@
 <template>
-  <div>
-    <YButton
-      size="small"
-      type="outline"
-      :data-testid="`${props.dataTestid}-ButtonHistory`"
-      @click="state.historyShow = true"
-      >История изменений</YButton
-    >
-  </div>
   <MiniLoader v-if="state.loadingShipments" />
   <div
     v-else
     class="header-waybill"
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
   >
-    <div>
-      <h3>Информация по {{ state.title }}</h3>
+    <div
+      class="information__operation"
+      :data-testid="`${props.dataTestid}-OperationInfo`"
+    >
+      <RowLabel :data-testid="`${props.dataTestid}-OperationName`">
+        <template #title>Операция:</template>
+        <template #default>
+          <span class="link">{{ props.operation?.full_name || '-' }}</span>
+        </template>
+      </RowLabel>
 
-      <TableAssemblyOrders
-        class="information__orders-table"
-        :shipemnt-orders="state.shipments"
-        :storage-orders="state.stockOrders"
-        :total-shipment-count="state.shipmentsKolvo"
-        :total-storage-count="state.allKolvo"
-      />
+      <RowLabel
+        class="information__executer-row"
+        :data-testid="`${props.dataTestid}-OperationExecuter`"
+      >
+        <template #title>{{ executerTitle }}:</template>
+        <template #default>
+          <YBaseFilter
+            v-if="canChangeExecuter"
+            class="information__executer-filter"
+            is-search
+            is-use-anchor
+            :data-testid="`${props.dataTestid}-OperationExecuter-Filter`"
+            :options="executerOptions"
+            :title="executerTitle"
+            @change="handleChangeExecuter"
+            @unmount-open.once="loadExecuterOptions"
+            @unmount-pagination="handleExecuterPagination"
+          >
+            <template #body="{ closeOpenList }">
+              <div
+                v-if="executerName !== '-'"
+                class="information__executer-wrapper"
+              >
+                <button
+                  class="information__executer link"
+                  type="button"
+                  :aria-label="`Изменить: ${executerTitle.toLowerCase()}`"
+                  :disabled="state.isExecuterSaving"
+                  @click="closeOpenList"
+                >
+                  {{ executerName }}
+                </button>
+
+                <YButton
+                  class="information__executer-button"
+                  size="little"
+                  type="secondary"
+                  :aria-label="`Изменить: ${executerTitle.toLowerCase()}`"
+                  :data-testid="`${props.dataTestid}-OperationExecuter-Filter-Reset`"
+                  :disabled="state.isExecuterSaving"
+                  @click="closeOpenList"
+                >
+                  <YIcon
+                    height="16"
+                    name="reset"
+                    width="16"
+                    :data-testid="`${props.dataTestid}-OperationExecuter-Filter-Reset-Icon`"
+                  />
+                </YButton>
+              </div>
+
+              <YButton
+                v-else
+                class="information__executer-button"
+                size="little"
+                type="secondary"
+                :disabled="state.isExecuterSaving"
+                @click="closeOpenList"
+              >
+                Выбрать
+              </YButton>
+            </template>
+          </YBaseFilter>
+
+          <span v-else class="link">{{ executerName }}</span>
+        </template>
+      </RowLabel>
+
+      <RowLabel :data-testid="`${props.dataTestid}-Ordered`">
+        <template #title>Заказано:</template>
+        <template #default>{{ ordered }}</template>
+      </RowLabel>
+
+      <RowLabel :data-testid="`${props.dataTestid}-OrderedByProductionTask`">
+        <template #title>Заказано по ПЗ:</template>
+        <template #default>{{ orderedByProductionTask ?? '—' }}</template>
+      </RowLabel>
     </div>
 
-    <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
-      <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading"></h3>
-
+    <div
+      class="information__entity"
+      data-testid="ModalAddWaybill-WaybillDetails-InfoBlock"
+    >
       <YTable data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable">
         <template #colspan>
           <col style="width: 140px" />
@@ -187,19 +257,24 @@
 </template>
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
-import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IComplectationTableProps,
+  IInformationEmit,
+  ILegacyOperationEquipment
+} from '@/components/Assembly/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import { useTechProcess } from '@/stores/techprocess';
 import MiniLoader from '@/UI/MiniLoader.vue';
-import { useProductStore } from '@/stores/product';
-import { useCbedStore } from '@/stores/cbed';
-import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
-import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
-import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import RowLabel from '@/UI/Labels/RowLabel.vue';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
+import useProductionTask from '@/api/production-task';
+import useUsersFilter from '@/extensions/users/use-users-filter';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import type { IOption } from '@/components/interface';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal.vue')
@@ -222,16 +297,23 @@ const ModalHistoryAction = defineAsyncComponent(
   () => import('@/components/Editor/ModalHistoryAction.vue')
 );
 
-const techProcessStore = useTechProcess();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const productionTaskStore = useProductionTaskStore();
-const { getShipmentOrder, getStorageOrder } = useAssemblyOrders();
+const {
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
+} = useProductionTask();
+const { state: stateUsers, getUserById, loadUsersForFilter } = useUsersFilter();
+const {
+  state: stateEquipment,
+  getEquipmentById,
+  loadEquipmentForFilter,
+  paginate: paginateEquipment
+} = useEquipemntesFilter();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
 });
+const emit = defineEmits<IInformationEmit>();
 
 const state = reactive({
   entityId: null,
@@ -241,15 +323,12 @@ const state = reactive({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
-  shipmentsKolvo: 0,
-  allKolvo: 0,
   allKolvoLeftToDo: 0,
-  title: '',
-  shipments: [],
-  stockOrders: [],
   showedModalShipmentId: null,
   showedScladOrderId: null,
   loadingShipments: true,
+  isExecuterOptionsLoading: false,
+  isExecuterSaving: false,
   historyShow: false,
   perecentCreated: 0,
   historyActionName: computed(() => [
@@ -259,6 +338,219 @@ const state = reactive({
     }
   ])
 });
+
+/**
+ * Возвращает производственную позицию, уже загруженную родительской модалкой.
+ */
+const productionSource = computed(() => {
+  // В один момент времени передается либо сборка, либо металлообработка.
+  return props.metalloworkin || props.assemble || null;
+});
+
+/**
+ * Возвращает необходимое количество по текущему заказу склада.
+ */
+const ordered = computed(() => {
+  // Не допускаем отрицательного остатка после полного изготовления позиции.
+  return Math.max(
+    Number(productionSource.value?.kolvo_shipments || 0) -
+      Number(productionSource.value?.kolvo_create || 0),
+    0
+  );
+});
+
+/**
+ * Возвращает количество по ПЗ из основного ответа производственной позиции.
+ */
+const orderedByProductionTask = computed<number | null>(() => {
+  // Отсутствующее поле старого ответа не подменяем складским количеством.
+  return productionSource.value?.orderedByProductionTask ?? null;
+});
+
+/**
+ * Возвращает подпись типа исполнителя для текущего вида производства.
+ */
+const executerTitle = computed(() => {
+  // Металлообработка назначается на оборудование, сборка — на исполнителя.
+  return props.metalloworkin ? 'Оборудование' : 'Исполнитель';
+});
+
+/**
+ * Определяет, меняется ли в заголовке оборудование, а не пользователь.
+ */
+const isEquipmentExecuter = computed<boolean>(() => {
+  // Деталь выполняется на оборудовании, сборки и изделия — пользователем.
+  return Boolean(props.metalloworkin);
+});
+
+/**
+ * Возвращает варианты исполнителей из общих кешей производственных таблиц.
+ */
+const executerOptions = computed<IOption<string>[]>(() => {
+  const typeOperationId = props.operation?.tOperationId;
+
+  // Без типа операции используем общий список соответствующего ресурса.
+  if (!typeOperationId) {
+    return isEquipmentExecuter.value
+      ? stateEquipment.options
+      : stateUsers.options;
+  }
+
+  // Профильный список сохраняет приоритет квалифицированных ресурсов.
+  return isEquipmentExecuter.value
+    ? stateEquipment.optionsByTypeOperationId[typeOperationId] || []
+    : stateUsers.optionsByTypeOperationId[typeOperationId] || [];
+});
+
+/**
+ * Разрешает выбор только для созданной позиции операции выбранного ПЗ.
+ */
+const canChangeExecuter = computed<boolean>(() => {
+  // Канонические endpoints назначения принимают id позиции операции.
+  return Boolean(props.operation?.operationPositionId);
+});
+
+/**
+ * Возвращает название назначенного оборудования из устаревшего JSON-поля.
+ */
+const getLegacyEquipmentName = (): string | null => {
+  try {
+    const equipmentList: ILegacyOperationEquipment[] = JSON.parse(
+      props.operation?.eqList || '[]'
+    );
+    const selectedEquipment = equipmentList.find(
+      equipment => equipment.id === props.operation?.equipmentId
+    );
+
+    // При наличии назначения не подменяем его первым допустимым станком.
+    if (props.operation?.equipmentId) return selectedEquipment?.name || null;
+
+    return equipmentList[0]?.name || null;
+  } catch {
+    // Некорректный старый список не должен ломать заголовок модалки.
+    return null;
+  }
+};
+
+/**
+ * Возвращает имя назначенного исполнителя из уже загруженной операции.
+ */
+const executerName = computed(() => {
+  // Сервер может вернуть как готовую подпись, так и связанную сущность.
+  if (props.metalloworkin) {
+    const executer =
+      props.operation?.equipmentName ||
+      props.operation?.equipment?.name ||
+      getEquipmentById(props.operation?.equipmentId || 0)?.name ||
+      props.operation?.equipments?.find(
+        equipment => equipment.id === props.operation?.equipmentId
+      )?.name;
+
+    if (executer) return executer;
+
+    return getLegacyEquipmentName() || '-';
+  }
+
+  const selectedUser =
+    props.operation?.userLogin ||
+    props.operation?.user?.login ||
+    getUserById(props.operation?.userId || 0)?.login ||
+    props.operation?.typeOperation?.users?.find(
+      user => user.id === props.operation?.userId
+    )?.login;
+
+  return selectedUser || '-';
+});
+
+/**
+ * Лениво загружает доступные ресурсы при первом открытии выбора.
+ */
+const loadExecuterOptions = async (): Promise<void> => {
+  // Не создаём повторный запрос до завершения текущей загрузки.
+  if (state.isExecuterOptionsLoading) return;
+
+  state.isExecuterOptionsLoading = true;
+
+  try {
+    const typeOperationId = props.operation?.tOperationId || undefined;
+
+    if (isEquipmentExecuter.value) {
+      // Оборудование фильтруется по типу выбранной операции.
+      await loadEquipmentForFilter(typeOperationId);
+      return;
+    }
+
+    // Пользователи сортируются с приоритетом квалификации по операции.
+    await loadUsersForFilter(typeOperationId);
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.isExecuterOptionsLoading = false;
+  }
+};
+
+/**
+ * Подгружает следующую страницу оборудования в открытом списке.
+ */
+const handleExecuterPagination = (): void => {
+  // Пользовательский список загружается целиком и пагинации не требует.
+  if (!isEquipmentExecuter.value) return;
+
+  void paginateEquipment(props.operation?.tOperationId || undefined);
+};
+
+/**
+ * Сохраняет выбранного ответственного и обновляет данные модального окна.
+ *
+ * @param executerId Идентификатор пользователя или оборудования из фильтра.
+ */
+const handleChangeExecuter = async (executerId: string): Promise<void> => {
+  const operationPositionId = props.operation?.operationPositionId;
+  const normalizedExecuterId = Number(executerId);
+
+  // Защищаем API от неполных данных и повторного сохранения.
+  if (
+    !operationPositionId ||
+    !Number.isSafeInteger(normalizedExecuterId) ||
+    state.isExecuterSaving
+  )
+    return;
+
+  state.isExecuterSaving = true;
+
+  try {
+    if (isEquipmentExecuter.value) {
+      // Деталь сохраняет назначение через канонический equipment endpoint.
+      await fetchSetEquipmentToProductionTaskItem(
+        operationPositionId,
+        normalizedExecuterId
+      );
+    } else {
+      // Сборки и изделия используют канонический responsible endpoint.
+      await fetchSetResponsibleToProductionTaskItem({
+        productionPosId: operationPositionId,
+        userId: normalizedExecuterId
+      });
+    }
+
+    // Родитель перечитает основную сущность и уже открытый процесс ПЗ.
+    emit('unmount-refresh');
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  } finally {
+    state.isExecuterSaving = false;
+  }
+};
 
 const isStorageOrder = computed(() => {
   let isStorage = false;
@@ -278,6 +570,14 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
   state.openEntityId = null;
+};
+
+/**
+ * Открывает историю изменений текущей производственной сущности.
+ */
+const openHistory = (): void => {
+  // Кнопка истории расположена в нижней панели родительской модалки.
+  state.historyShow = true;
 };
 
 const handleClickOnName = (id: number): void => {
@@ -305,71 +605,30 @@ const getTypeObject = (is: string): string => {
 };
 
 onMounted(async () => {
-  if (!props.entity) return;
-  let result;
-
-  if (props.techProcessId) {
-    const techprocess = await techProcessStore.fetchTechProcess(
-      props.techProcessId
-    );
-    if (techprocess.cbed) {
-      state.entityType = ActionEntityTypes.cbed;
-      state.izd = techprocess.cbed;
-      state.title = 'сборочной единице';
-    } else if (techprocess.product) {
-      state.entityType = ActionEntityTypes.product;
-      state.izd = techprocess.product;
-      state.title = 'изделию';
-    } else if (techprocess.detal) {
-      state.entityType = ActionEntityTypes.detal;
-      state.izd = techprocess.detal;
-      state.title = 'детали';
-    }
+  if (!props.entity) {
+    // Пустые входные данные не должны оставлять локальный loader активным.
+    state.loadingShipments = false;
+    return;
   }
 
-  switch (props.entityType) {
-    case ActionEntityTypes.detal:
-      result = await detalStore.fetchGetShipmentsAndOrders(props.entity?.id);
-      break;
-    case ActionEntityTypes.product:
-      result = await productStore.fetchIncludesProduct({
-        id: props.entity?.id,
-        includes: ['shipments', 'stock_orders_items']
-      });
-      break;
-    case ActionEntityTypes.cbed:
-      result = await cbedStore.fetchIncludesCbed({
-        id: props.entity?.id,
-        includes: ['shipments', 'stock_orders_items']
-      });
-      break;
-  }
+  // Каталожная сущность и ее тип уже получены родительской модалкой.
+  state.entityType = props.entityType;
+  state.izd = props.entity;
+  state.allKolvoLeftToDo = ordered.value;
 
-  if (result) {
-    state.shipments = result.shipments.map(getShipmentOrder) || [];
-    state.stockOrders = result.stock_orders_items.map(getStorageOrder) || [];
-
-    state.shipmentsKolvo = result.shipments.reduce(
-      (sum, shipment) => sum + shipment.kol,
-      0
-    );
-    state.allKolvo = result.stock_orders_items.reduce(
-      (sum, stockOrders) =>
-        sum + stockOrders.count_shipments - stockOrders.count_create,
-      0
-    );
-
-    const perecentCreated = Number(
-      await productionTaskStore.fetchCalculatePercentByProductionTask({
-        id: props.entity?.id,
-        productionType: props.entityType as any
-      })
-    );
-    state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
-  }
-
-  state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
+  // Единственный отдельный запрос сохраняет прежний бизнес-расчет комплектации.
+  const perecentCreated = Number(
+    await productionTaskStore.fetchCalculatePercentByProductionTask({
+      id: props.entity.id,
+      productionType: props.entityType as any
+    })
+  );
+  state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
   state.loadingShipments = false;
+});
+
+defineExpose({
+  openHistory
 });
 </script>
 <style scoped>
@@ -390,8 +649,64 @@ h3 {
 }
 
 .header-waybill {
-  display: flex;
+  display: grid;
+  grid-template-columns: 501px minmax(520px, 1fr) 400px;
+  align-items: start;
   gap: 15px;
+}
+
+.information__operation {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.information__operation :deep(.row-label) {
+  gap: 5px;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.information__executer-filter {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.information__executer-row :deep(.row-label__label) {
+  align-self: center;
+}
+
+.information__executer-wrapper {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 5px;
+}
+
+.information__executer {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.information__executer:disabled {
+  cursor: wait;
+}
+
+.information__executer-button {
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.information__entity {
+  min-width: 0;
 }
 
 h3 {
@@ -408,11 +723,6 @@ h3 {
 
 .table-td {
   word-break: break-word;
-}
-
-.information__orders-table {
-  width: 495px;
-  --table-assembly-orders-th-customer-width: 230px;
 }
 
 .information__slider {

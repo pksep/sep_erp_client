@@ -2,6 +2,7 @@
   <div
     class="editor__specification-characteristic__table"
     :data-testid="props.dataTestid"
+    :data-tour-id="props.dataTestid"
   >
     <h3
       class="editor__specification-headings"
@@ -19,6 +20,7 @@
             class="table-yui-kit__th"
             width="45%"
             :data-testid="`${props.dataTestid}-Thead-Name`"
+            :data-tour-id="`${props.dataTestid}-Thead-Name`"
           >
             Наименование
           </YTableTh>
@@ -27,6 +29,7 @@
             class="table-yui-kit__th"
             width="20%"
             :data-testid="`${props.dataTestid}-Thead-Ez`"
+            :data-tour-id="`${props.dataTestid}-Thead-Ez`"
           >
             ЕИ
           </YTableTh>
@@ -35,6 +38,7 @@
             class="table-yui-kit__th"
             width="25%"
             :data-testid="`${props.dataTestid}-Thead-Znach`"
+            :data-tour-id="`${props.dataTestid}-Thead-Znach`"
           >
             Значение
           </YTableTh>
@@ -43,6 +47,7 @@
             class="table-yui-kit__th"
             width="10%"
             :data-testid="`${props.dataTestid}-Thead-Recycle`"
+            :data-tour-id="`${props.dataTestid}-Thead-Recycle`"
           />
         </YHeadTableRow>
       </template>
@@ -55,6 +60,7 @@
           <YTableTd
             class="table-yui-kit__td left"
             :data-testid="`${props.dataTestid}-Tbody-MaterialZag`"
+            :data-tour-id="`${props.dataTestid}-Tbody-MaterialZag`"
           >
             Материал заготовки
           </YTableTd>
@@ -69,6 +75,7 @@
           <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-Tbody-SelectedMaterialName`"
+            :data-tour-id="`${props.dataTestid}-Tbody-SelectedMaterialName`"
           >
             <span
               v-if="state.selectedMaterial"
@@ -120,6 +127,7 @@
           <YTableTd
             class="table-yui-kit__td left"
             :data-testid="`${props.dataTestid}-MaterialZagZam-Title`"
+            :data-tour-id="`${props.dataTestid}-MaterialZagZam-Title`"
           >
             {{ 'Материал заготовки(Заменитель)' }}
           </YTableTd>
@@ -134,6 +142,7 @@
           <YTableTd
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-MaterialZagZam-Name`"
+            :data-tour-id="`${props.dataTestid}-MaterialZagZam-Name`"
           >
             <span
               v-if="state.selectedZamMaterial"
@@ -295,7 +304,9 @@ import {
   UnitsEnum
 } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
+import { useMaterialStore } from '@/stores/material';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
+import { showMessage } from '@/utils';
 
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
@@ -333,6 +344,7 @@ const emits = defineEmits([
 ]);
 
 const detalStore = useDetalStore();
+const materialStore = useMaterialStore();
 
 const isAllVariableRecord = (checkedValues): boolean => {
   if (!state.selectedMaterial?.characteristics) return true;
@@ -589,17 +601,36 @@ const openInformationModal = (material): void => {
   state.selectedMaterialShow = true;
 };
 
-const unmountMaterial = (materials: ModelMaterial[] | null): void => {
-  state.selectedMaterial = materials[0];
-  emits('change-mat-zag', state.selectedMaterial);
-  if (state.selectedMaterial?.characteristics) {
+/** Загружает выбранный материал вместе с типом перед обновлением таблицы. */
+const unmountMaterial = async (
+  materials: ModelMaterial[] | null
+): Promise<void> => {
+  // Строка из списка содержит ID, но не содержит настройки переменных размеров.
+  const materialId = materials?.[0]?.id;
+
+  try {
+    // Запрашиваем полную запись через существующий путь загрузки материала.
+    const material = materialId
+      ? await materialStore.fetchGetOneMaterial({ id: materialId, light: true })
+      : null;
+
+    if (!material) throw new Error('Не удалось загрузить выбранный материал');
+
+    // Передаем родителю полную запись и строим строки по характеристикам ее типа.
+    state.selectedMaterial = material;
+    emits('change-mat-zag', material);
     state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial,
+      material,
       null
     );
     syncWorkpieceCharacterization();
+
+    state.showMaterialListModal = false;
+  } catch {
+    // Оставляем прежние данные детали и даем повторить выбор после ошибки.
+    showMessage('', 'Не удалось загрузить выбранный материал', 'e');
+    state.showMaterialListModal = true;
   }
-  state.showMaterialListModal = false;
 };
 
 const unmountZamMaterial = (materials: ModelMaterial[]): void => {

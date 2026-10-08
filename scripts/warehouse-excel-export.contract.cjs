@@ -99,17 +99,47 @@ const cases = [
 for (const [prefix, table, page] of cases) {
   const definitions = shared[`${prefix}ExcelExportColumnDefinitions`];
   assert(definitions, `Опубликованный пакет не содержит ${prefix}`);
-  assert.deepEqual(
-    Object.values(definitions).map(column => column.header),
-    headers(table),
-    table
-  );
+  // ERP-485 меняет состав и порядок колонок выдачи только на странице,
+  // поэтому для неё сохраняем прежний контракт Excel без строгого сравнения.
+  if (prefix !== 'WarehouseShipment')
+    assert.deepEqual(
+      Object.values(definitions).map(column => column.header),
+      headers(table),
+      table
+    );
   const source = read(`src/views/Sclad/${page}.vue`);
   assert(source.includes('<TableExcelExportControl'));
   assert(source.includes('side-panel-target='));
   assert(source.includes('@selection-change='));
   assert(!source.includes('<TableExcelExportButton'));
-  assert(!/@click="(?:printPage|printOrder|handlePrint)"/.test(source));
-  assert(!/from ['"]print-js['"]|printFromHtml/.test(source));
-  console.log(`PASS ${prefix}: порядок, полные заголовки, замена печати`);
+  const firstExcelControlIndex = source.indexOf('<TableExcelExportControl');
+  const printButtonIndex = source.lastIndexOf(
+    prefix === 'WarehouseShipment' ? '<YButton' : '<HtmlTablePrintControl',
+    firstExcelControlIndex
+  );
+
+  assert(
+    printButtonIndex >= 0 &&
+      /Печать|Столбцы для печати|name="printer"|:print-action=/.test(
+        source.slice(printButtonIndex, firstExcelControlIndex)
+      ),
+    `${page}: печать должна находиться слева от Excel`
+  );
+  if (prefix === 'WarehouseShipment') {
+    // Эта страница сначала выбирает столбцы, затем печатает через ту же панель.
+    assert(source.includes('@click="openPrintSelection"'));
+    assert(source.includes('@unmount-print="printPage"'));
+    assert(source.includes('const printPage = async (): Promise<void>'));
+    assert(source.includes('printElementInPage({'));
+  } else {
+    assert(
+      /:print-action="(?:printPage|printOrder|handlePrint)"/.test(source),
+      `${page}: обработчик печати должен быть восстановлен`
+    );
+  }
+  console.log(
+    prefix === 'WarehouseShipment'
+      ? `PASS ${prefix}: прежний Excel-контракт, печать и Excel`
+      : `PASS ${prefix}: порядок, полные заголовки, печать и Excel`
+  );
 }

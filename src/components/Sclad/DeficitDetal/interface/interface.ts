@@ -16,7 +16,8 @@ import {
   OrderTypeEnum,
   ProductionPlanSortField,
   ModelTechProcess,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  ModelShipments
 } from '@pksep/zod-shared';
 import type { LocationQueryValue } from 'vue-router';
 
@@ -63,6 +64,8 @@ export interface IDeficitDetalTableItem extends ITableItemState {
   document: ModelDocuments[];
   parametrs: detalParametrsField;
   shipmentsCount: number;
+  shipment: ModelShipments | undefined | null;
+  actualShipmentId: number | null;
   warehouseReadinessDate: string;
 }
 

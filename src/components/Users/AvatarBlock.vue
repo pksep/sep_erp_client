@@ -1,5 +1,9 @@
 <template>
-  <div class="avatar-block" data-testid="AvatarBlock">
+  <div
+    class="avatar-block"
+    data-testid="AvatarBlock"
+    :data-tour-id="props.dataTourId"
+  >
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
       <Avatar
         ref="avatarRef"
@@ -18,6 +22,7 @@
       <input
         accept=".jpg, .png, .webp, .jpeg"
         class="avatar-block__input"
+        data-tour-id="AvatarBlock-Field-Pole1-1"
         type="file"
         @change="handleEdit"
       />
@@ -153,7 +158,7 @@ onMounted(() => {
   height: var(--width);
 
   border-radius: 50%;
-  background-color: var(--surface-input-secondary);
+  background-color: #f8f9fd;
   color: var(--text-secondary);
 
   cursor: pointer;

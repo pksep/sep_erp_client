@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deploy</title>
+    <title>Сервис временно недоступен</title>
     <style>
       .wrapper {
         width: 100vw;
@@ -20,8 +20,9 @@
       }
 
       .wrapper img {
-        max-width: 1546px;
-        max-height: 90vh;
+        width: min(100%, 1500px);
+        max-height: 100dvh;
+        object-fit: contain;
       }
 
       body {
@@ -33,7 +34,10 @@
   </head>
   <body>
     <div class="wrapper">
-      <img src="./deploy-bg.svg" alt="" />
+      <img
+        src="/500.svg"
+        alt="Что-то пошло не так. Пожалуйста, подождите: соединение с сервером восстанавливается."
+      />
     </div>
   </body>
 </html>

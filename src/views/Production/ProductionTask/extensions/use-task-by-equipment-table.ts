@@ -30,6 +30,7 @@ import {
   ModelMarks,
   ModelOperation,
   ProductionOperationType,
+  ProductionPlanSortField,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
@@ -38,10 +39,12 @@ import { useRoute } from 'vue-router';
 import {
   ITaskByEquipmentResponse,
   ITaskByEquipmentTableOptions,
+  TaskByEquipmentRequest,
   TaskByEquipmentOperation,
   TaskByEquipmentPosition
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
 import { ProductTypeEnum } from '@/utils/enums';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -106,6 +109,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     loader: boolean;
     page: number;
     searchString: string;
+    sort: ITableSortThItem<ProductionPlanSortField>[];
     tasks: IExecutiveTableItem[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
@@ -115,6 +119,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     loader: false,
     page: 0,
     searchString: options.filters.q || '',
+    sort: [],
     tasks: [],
     totalInfo: createEmptyTotalInfo()
   });
@@ -166,6 +171,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     taskId: getTaskId(),
     range: range.value,
     searchString: state.searchString,
+    sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
     isShowCbed: options.filters.isShowCbed
   });
@@ -189,7 +195,10 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     if (!equipmentId) return;
 
     // Локальная переменная позволяет передать page без расширения shared DTO-типа.
-    const requestData = { ...getTableFilters(equipmentId), page: state.page };
+    const requestData: TaskByEquipmentRequest = {
+      ...getTableFilters(equipmentId),
+      page: state.page
+    };
 
     // Получаем данные только для фильтра расчета текущего accordion.
     state.data = await fetchGetTaskByEquipment(requestData);
@@ -272,7 +281,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       id: dataOperation.id,
       typeOperationId: Number(dataOperation.name),
       name: String(dataOperation.fullName || dataOperation.name),
-      complited: dataOperation.countCreated || 0,
+      // UI не показывает выполнение сверх количества этой операции.
+      complited: Math.min(dataOperation.countCreated || 0, myQuantity),
       total: myQuantity,
       dateExecute:
         dataOperation.calculateNeedsTime instanceof Date
@@ -372,6 +382,11 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       discontinued: item.mainEntity?.discontinued || false,
       image: item.mainEntity?.avaPath,
       material: getMaterial(item),
+      // Для детали показываем параметры её заготовки из того же поля, что и карточка.
+      workpieceCharacteristics:
+        type === IzdType.detal
+          ? item.mainEntity.workpiece_characterization ?? null
+          : undefined,
       operationPosId: item.operationPostionsId || 0,
       idxByCurrentEquipment: item.detalIdx,
       entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
@@ -402,16 +417,24 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       prevOperation: item.prevOperation
         ? getOperation(
             item.prevOperation,
-            item.orderedByCurrentTask,
-            item.remainingByProductionTask,
+            item.productionPositionQuantity ?? item.orderedByCurrentTask,
+            Math.max(
+              0,
+              (item.productionPositionQuantity ?? item.orderedByCurrentTask) -
+                (item.prevOperation.countCreated || 0)
+            ),
             !!item.isHasMaterial
           )
         : null,
       nextOperation: item.nextOperation
         ? getOperation(
             item.nextOperation,
-            item.orderedByCurrentTask,
-            item.remainingByProductionTask,
+            item.productionPositionQuantity ?? item.orderedByCurrentTask,
+            Math.max(
+              0,
+              (item.productionPositionQuantity ?? item.orderedByCurrentTask) -
+                (item.nextOperation.countCreated || 0)
+            ),
             !!item.isHasMaterial
           )
         : null,
@@ -424,10 +447,26 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       startTime: item.startTime
         ? getLocalDateAndTime(item.startTime, true)
         : '-',
+      startTimeValue: item.startTime,
+      isManualStartTime: item.isManualStartTime,
+      assignmentId: item.assignmentId ?? null,
+      workStartCalcType: item.workStartCalcType,
       workStartReadinessDelay:
         item.workStartReadinessDelay == null
           ? '-'
           : getTimeHoursFromMinutes(item.workStartReadinessDelay),
+      startTimeDelay:
+        item.startTimeDelay == null
+          ? '-'
+          : getTimeHoursFromMinutes(item.startTimeDelay),
+      calculatedStartTimeDelay:
+        item.calculatedStartTimeDelay == null
+          ? '-'
+          : getTimeHoursFromMinutes(item.calculatedStartTimeDelay),
+      productionDelay:
+        item.productionDelay == null
+          ? '-'
+          : getTimeHoursFromMinutes(item.productionDelay),
       deltaTime: getTimeHoursFromMinutes(item.deltaTime || 0),
       usedEquipmentsId: item.equipmentIds || []
     };
@@ -497,6 +536,20 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     setPath();
 
     // Перезагружаем только текущую таблицу.
+    await reload(Number(route.params.equipmentId));
+  };
+
+  /**
+   * Обновляет сортировку таблицы и перезагружает первую страницу.
+   * @param sort - Активные правила сортировки в порядке приоритета.
+   */
+  const handleSort = async (
+    sort: ITableSortThItem<ProductionPlanSortField>[]
+  ): Promise<void> => {
+    // Сохраняем правила сортировки текущей табличной секции.
+    state.sort = sort;
+
+    // Новая сортировка должна загрузить первую страницу.
     await reload(Number(route.params.equipmentId));
   };
 
@@ -575,6 +628,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     changeEquipment,
     handleRange,
     handleSearch,
+    handleSort,
     range,
     reload,
     reset,

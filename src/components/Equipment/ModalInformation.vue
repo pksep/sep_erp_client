@@ -2,9 +2,11 @@
   <ModalRight
     v-bind="props"
     class="short-information__modal"
+    data-tour-id="ModalInformation-Main"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadEquipment"
+    @unmount-support="startThisTour"
   >
     <section
       v-if="state.equipment && state.equipment.name"
@@ -67,6 +69,7 @@
       <div class="short-information__btns">
         <YButton
           v-if="state.equipment"
+          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
           type="outline"
           @click="handleClickFullInformation"
         >
@@ -96,6 +99,7 @@
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
           class="short-information__textarea"
+          data-tour-id="ModalInformation-Field-Otsutsvuet-1"
           maxlength="250"
           placeholder="Отсутсвует"
           title="Описание"
@@ -105,6 +109,7 @@
       </div>
       <YButton
         class="w-full center_block"
+        data-tour-id="ModalInformation-Button-IstoriyaIzmenenii-2"
         size="small"
         type="outline"
         :data-testid="`${props.dataTestid}-HistoryButton`"
@@ -124,6 +129,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalInformationTour } from './modal-information.tour';
 /**
  * [TemplateDiscovery]:
  * /baseequipment База Оборудования
@@ -223,6 +230,11 @@ watch(
       state.isFetchError = false;
     }
   }
+);
+
+const { startThisTour } = useTour(
+  'modal-information-tour',
+  modalInformationTour
 );
 </script>
 

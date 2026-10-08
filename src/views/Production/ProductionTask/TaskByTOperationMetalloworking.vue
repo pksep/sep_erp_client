@@ -120,6 +120,7 @@
                 @unmount-change-idx="unmountChangePosition"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
+                @unmount-sort="handleSort"
                 @unmount-updated="init"
               />
             </div>
@@ -144,6 +145,19 @@
           </div>
 
           <div class="task-by-operation__export-actions no-print">
+            <HtmlTablePrintControl
+              id="task-by-operation-print"
+              button-size="small"
+              class="task-by-operation__button"
+              data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
+              data-tour-id="TaskByTOperation-Print"
+              print-target="#task-by-operation-content"
+              side-panel-target=".task-by-operation__list"
+              :column-definitions="table?.excelColumnDefinitions ?? {}"
+              :disabled="isOpen || state.isLoading || state.loader"
+              :print-action="handlePrint"
+            />
+
             <TableExcelExportControl
               ref="excelExport"
               data-testid="TaskByTOperationMetalloworking-ExcelExport"
@@ -168,6 +182,8 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
   CreateProductionTaskMetalOperationExcelExportSchema,
   ExcelExportReportType,
@@ -177,6 +193,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -186,10 +203,9 @@ import {
 } from '@/components/ProductionTask/interface';
 import {
   IzdType,
-  MaterialCharacteristicsItem,
   ModelMarks,
   ModelOperation,
-  productionTaskByOperationTableConfig,
+  ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig,
   worksHors
@@ -225,6 +241,7 @@ import { storeToRefs } from 'pinia';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
 import SettingsChip from '@/UI/Chips/SettingsChip/SettingsChip.vue';
 import { ITableSettingsItems } from '@/UI/Table/interface';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import TableSettings from '@/UI/Table/TableSettings.vue';
 import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
@@ -245,6 +262,41 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает задания металлообработки по технологической операции. */
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
+    printable: 'task-by-operation-content',
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: [
+      'task-by-operation-print',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
 
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -294,13 +346,13 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
   { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    label: 'Параметры заготовки',
+    field: tablesEnumConfig.workpieceParameters,
     position: 11
   },
   {
-    label: 'Параметры заготовки',
-    field: tablesEnumConfig.workpieceParameters,
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 12
   },
   {
@@ -309,77 +361,80 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
     position: 14
   },
   {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 15
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 15.5
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 16
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 17
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 18
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 16
+    position: 19
   },
   {
-    label: 'Расчётное время выполнения ч/мин',
+    label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 17
+    position: 20
+  },
+  {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 21
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 18
+    position: 22
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 19
+    position: 23
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 20
+    position: 24
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 22
+    position: 25
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 23
+    position: 26
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 24
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 25,
-    rowspan: 3
-  },
-  {
-    label: 'Время ч/мин',
-    field: tablesEnumConfig.totalTime,
-    position: 26
-  },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
     position: 27
   }
 ];
+
+const taskByOperationMetalloworkingDefaultColumnOrder = defaultExportColumns
+  .map(column => column.field)
+  .filter((field): field is tablesEnumConfig => field !== undefined);
 
 /**
  * Создает независимую копию дефолтных колонок экспорта.
@@ -418,6 +473,7 @@ const state = reactive<{
   page: number;
   totalInfo: IExecutiveBodyTotalProps;
   searchString: string;
+  sort: ITableSortThItem<ProductionPlanSortField>[];
   selectedColumns: Set<tablesEnumConfig>;
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
 }>({
@@ -440,6 +496,7 @@ const state = reactive<{
     timeToPrepare: 0
   },
   searchString: '',
+  sort: [],
   selectedColumns: new Set(),
   exportColumns: cloneDefaultExportColumns()
 });
@@ -464,8 +521,9 @@ const { startThisTour: startTour } = useTour(
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_operation ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -566,13 +624,27 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) {
-    return productionTaskByOperationTableConfig;
+    return taskByOperationMetalloworkingDefaultColumnOrder;
   }
 
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns =
+    taskByOperationMetalloworkingDefaultColumnOrder.filter(
+      column => !savedColumnFields.has(column)
+    );
+
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -588,6 +660,20 @@ const unmountChangePosition = async (): Promise<void> => {
 
 const unmountSearch = (value: string): void => {
   state.searchString = value;
+};
+
+/**
+ * Обновляет сортировку таблицы и перезагружает первую страницу.
+ * @param sort - Активные правила сортировки в порядке приоритета.
+ */
+const handleSort = async (
+  sort: ITableSortThItem<ProductionPlanSortField>[]
+): Promise<void> => {
+  // Сохраняем правила сортировки текущей таблицы.
+  state.sort = sort;
+
+  // Новая сортировка должна загрузить первую страницу.
+  await reloadOperation();
 };
 
 /**
@@ -684,22 +770,10 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
 
   const timeToPrepareDeficit = item.metalloworkingTime + item.assembleTime;
 
-  const material = item?.entity?.mat_za_obj;
-
-  if (material && material.characteristics) {
-    const characteristics = {};
-    for (const [key, value] of Object.entries(material.characteristics)) {
-      if (material.characteristics[key].used) {
-        characteristics[key] = (value as MaterialCharacteristicsItem).znach;
-      }
-    }
-
-    material.characteristics = characteristics;
-  }
-
   return {
     typeLabel,
     designation: item.entity.designation,
+    entity: item.entity,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     // При отсутствии новых полей API разделение остаётся недоступным.
@@ -724,6 +798,18 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
       item.workStartReadinessDelay == null
         ? '-'
         : getTimeHoursFromMinutes(item.workStartReadinessDelay),
+    startTimeDelay:
+      item.startTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.startTimeDelay),
+    calculatedStartTimeDelay:
+      item.calculatedStartTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.calculatedStartTimeDelay),
+    productionDelay:
+      item.productionDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(item.productionDelay),
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
@@ -735,6 +821,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
     assembleId: item.assembleId,
     material: item?.entity?.mat_za_obj,
+    // Параметры заготовки принадлежат детали и совпадают с данными краткой карточки.
+    workpieceCharacteristics: item.entity.workpiece_characterization ?? null,
     executerEntity: item.mainEquipment
       ? {
           id: item.mainEquipment.id,
@@ -759,16 +847,24 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     prevOperation: item.prevOperation
       ? getOperation(
           item.prevOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.prevOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
     nextOperation: item.nextOperation
       ? getOperation(
           item.nextOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.nextOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
@@ -816,7 +912,8 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
-    complited: dataOperation.countCreated,
+    // Ограничиваем представление счётчика, не изменяя сохранённые отметки.
+    complited: Math.min(dataOperation.countCreated || 0, myQuantity),
     total: myQuantity,
     dateExecute: dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),
@@ -844,6 +941,7 @@ const getTableFilters = () => ({
     props.productionOperationType ?? StockOrderType.metall,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
+  sort: state.sort.length ? state.sort : undefined,
   searchString: state.searchString
 });
 
@@ -1113,6 +1211,7 @@ onMounted(async () => {
 .task-by-operation__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

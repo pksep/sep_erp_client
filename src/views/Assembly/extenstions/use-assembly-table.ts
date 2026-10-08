@@ -6,8 +6,6 @@ import { getTimeMinutes } from '@/utils/date/default-date';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 
 type ModifiedAssemble = ModelAssemble & {
-  cbed: { orderedByPz: number };
-  timeComplite: number;
   precentCreated?: number;
   quantityToComplect?: number;
 };
@@ -79,16 +77,16 @@ export const useAssembleTable = (): {
       designation: item?.cbed?.designation || '-',
       description: item?.cbed?.description,
       name: item?.cbed?.name,
-      ordered: item?.cbed?.production_ordered,
+      ordered: item?.orderedByProduction || 0,
       startTime: item.startTime,
       productionDelay: item.productionDelay,
-      complectataionReadiness: serverItem.childrenCalculateNeedsTime,
       startTimeDelay: serverItem.startTimeDelay,
       calculatedStartTimeDelay: serverItem.calculatedStartTimeDelay ?? null,
-      prevStartTime: item.calculatedCreateTime,
+      // В основной таблице исторически эти колонки отображают значения в порядке заголовков.
+      calculateNeedsTime: item.calculatedCreateTime,
+      calculatedCreateTime: item?.calculateNeedsTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
       shipmentId: item?.shipment_id,
-      estimateDate: new Date(),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
       operationsArr: item?.cbed?.techProcesses?.operations,
       completionPercent: Number(item?.precentCreated) || 0,
@@ -99,8 +97,7 @@ export const useAssembleTable = (): {
       ...defaultObject,
       collected: item?.collected,
       completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-      timeComplete: getTimeMinutes(totalTime),
-      totalTime: item?.calculateNeedsTime
+      timeComplete: getTimeMinutes(totalTime)
     };
   };
 

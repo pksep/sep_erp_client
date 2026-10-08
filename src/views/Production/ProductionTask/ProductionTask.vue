@@ -399,17 +399,18 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
 };
 
 /**
- * Переводит производственное задание в архив и обновляет локальную строку таблицы
+ * Переводит производственное задание в архив и перечитывает изменившуюся семью ПЗ.
  * @param item - данные строки с id производственного задания
  */
 const banProductionTask = async (item: any): Promise<void> => {
   if (item?.id) {
     try {
-      // Backend отличает ручную попытку от автоматического завершения семьи.
+      // Backend отвечает после атомарного возврата остатка и архивирования ПЗ.
       await productionTaskStore.fetchBanProductionTask(item.id);
-      const task = stateTaskTable.items.find(task => task.id === item.id);
 
-      if (task) task.ban = true;
+      // Первая страница текущего фильтра возвращает новые количества родителя.
+      stateTaskTable.page = 0;
+      await fetchProductionTask();
     } catch (error) {
       if (isClientError(error)) {
         // Сервер отклонил архивацию: возвращаем строке канонический активный статус.

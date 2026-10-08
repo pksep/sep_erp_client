@@ -18,7 +18,12 @@
           >
             <th
               class="table-yui-kit__th"
+              data-tour-id="RequisiteTable-Column-Stolbec1-1"
               width="175"
+              :class="{
+                'selected-th':
+                  props.selectedExcelColumns?.has('requisites.title')
+              }"
               :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
             >
               <YDropdown
@@ -40,6 +45,7 @@
                 v-if="state.isEdit"
                 v-model="state.entity.requisites[i].value"
                 class="initial"
+                data-tour-id="RequisiteTable-Field-Pole1-1"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
               />
@@ -61,6 +67,7 @@
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
+                  data-tour-id="RequisiteTable-Button-Deistvie1-1"
                   size="small"
                   type="ghost"
                   :data-testid="`${props.dataTestid}-DeleteButton`"
@@ -86,6 +93,7 @@
             <div :data-testid="`${props.dataTestid}-AddButton-Wrapper`">
               <YButton
                 class="table-yui-kit__button"
+                data-tour-id="RequisiteTable-Button-Dobavit-2"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-AddButton`"
@@ -105,6 +113,7 @@
 </template>
 
 <script setup lang="ts">
+import { CompanyRequisiteLabels } from '@pksep/zod-shared';
 import { onMounted, reactive, ref, shallowReactive, watch } from 'vue';
 import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
@@ -114,13 +123,7 @@ const props = withDefaults(defineProps<IRequisiteTable>(), {
   dataTestid: 'RequistTable'
 });
 
-const requisiteLabel = ref({
-  address: 'Юр. адрес',
-  phone: 'Телефон',
-  website: 'Сайт',
-  email: 'Эл. почта',
-  telegram: 'Telegram'
-});
+const requisiteLabel = ref(CompanyRequisiteLabels);
 
 const requisitePlaceholders = ref({
   address: 'Введите юр. адрес',

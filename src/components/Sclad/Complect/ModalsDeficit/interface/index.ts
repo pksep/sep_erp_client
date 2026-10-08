@@ -19,6 +19,14 @@ import {
   SpetificationEntityKeys
 } from '@pksep/zod-shared';
 
+export interface IActualShipmentSource {
+  actual_shipment_id?: number | null;
+}
+
+export interface IRelativeActualShipmentSource {
+  relativeActualShipmentId?: number | null;
+}
+
 export interface IDeficitObjectItem extends ITableItemState {
   id: number;
   assemblyId: number;
@@ -26,6 +34,7 @@ export interface IDeficitObjectItem extends ITableItemState {
   name: string;
   image: string;
   designation: string;
+  actualShipmentId?: number | null;
   dateShipment: string;
   ordered?: number;
   completedKits?: number;
@@ -33,6 +42,7 @@ export interface IDeficitObjectItem extends ITableItemState {
 }
 
 export interface IDeficitObjectTableProps extends IDataTestidProp, ITableProps {
+  selectedColumns?: ReadonlySet<string>;
   item?: IDeficitObjectItem;
   isFull?: boolean;
   dataTourPrefix?: string;
@@ -94,6 +104,7 @@ export interface IParentDeficitComplectation extends ITableItemState {
   type: EntityTypes;
   name: string;
   designation: string;
+  actualShipmentId?: number | null;
   countCompleted?: number;
 }
 
@@ -102,6 +113,7 @@ export interface IDeficitCompectationItem extends ITableItemState {
   parent?: IParentDeficitComplectation;
   assembleId?: number;
   metalloworkingId?: number;
+  actualShipmentId?: number | null;
   type: SpetificationEntityKeys;
   entityType:
     | ActionEntityTypes.cbed
@@ -136,6 +148,7 @@ export interface IDeficitComplectationArrItems<T> {
   items: T[] | undefined | null;
 }
 export interface IDeficitCompectationTableProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   items: IDeficitComplectationArrItems<IDeficitCompectationItem>[] | undefined;
   isFull?: boolean;
   isSelect?: boolean;

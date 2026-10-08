@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="actions">
+  <BasePage
+    class="actions"
+    data-tour-id="Actions-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>История изменений</template>
 
     <template #default>
@@ -16,6 +20,7 @@
           <YBaseFilter
             v-model="state.choosenUser"
             class="actions__select actions__select_user"
+            data-tour-id="Actions-Filter-Sotrudniki-1"
             default-option="Все"
             title="Сотрудники:"
             is-posible-to-clear
@@ -28,10 +33,12 @@
           <FilterActionType
             v-model="state.choosenCategory"
             class="actions__select actions__select_type"
+            data-tour-id="Actions-Filter-Filtr2-2"
           />
 
           <YButton
             class="actions__button"
+            data-tour-id="Actions-Button-Sbrosit-1"
             size="small"
             :disabled="state.isDefaultValue"
             @click="resetFilters"
@@ -63,6 +70,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { actionsTour } from './actions.tour';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
 import {
@@ -305,6 +314,8 @@ onMounted(async () => {
 
   checkDefaultFilters();
 });
+
+const { startThisTour } = useTour('actions-tour', actionsTour);
 </script>
 <style scoped>
 .actions {

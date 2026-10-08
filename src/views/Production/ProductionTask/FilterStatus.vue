@@ -1,5 +1,6 @@
 <template>
   <YFilterTag
+    data-tour-id="FilterStatus-Filter-Status-1"
     title="Статус: "
     disallow-null
     :multiply="false"

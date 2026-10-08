@@ -52,6 +52,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="metalloworking-table__search"
         data-tour-id="MetalloworkingTable-Search"
         placeholder="Поиск по обозначению и наименованию"
@@ -356,6 +357,7 @@ const unmountRefreshTable = (): void => {
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const state = reactive<{
+  searchValue: string;
   items: IMetalloworkingTableItemWithActions[];
   isTotalSelect: boolean;
   isShowOrders: boolean;
@@ -379,6 +381,7 @@ const state = reactive<{
     ITableSortThItemWithNumber<TOrderedCalculatedCreatedAndNeedTimeSortField>
   >;
 }>({
+  searchValue: props.searchValue || '',
   items: [],
   isTotalSelect: false,
   isShowOrders: false,
@@ -886,7 +889,12 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
           dataTourId: 'MetalloworkingTable-HeadRow-Designation',
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              'metalloworking-table__td',
+              [
+                'metalloworking-table__td',
+                {
+                  color_red: !data?.item?.shipment
+                }
+              ],
               `${props.dataTestid}-Row${data.idx}-Designation`,
               data.item.designation
             )
@@ -1167,6 +1175,14 @@ watch(
   },
   {
     deep: true
+  }
+);
+
+watch(
+  () => props.searchValue,
+  () => {
+    // Синхронизируем поле поиска с сохраненным значением из родительского state/query.
+    state.searchValue = props.searchValue || '';
   }
 );
 

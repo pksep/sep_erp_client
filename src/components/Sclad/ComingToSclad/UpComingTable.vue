@@ -2,18 +2,30 @@
   <YTable class="up-coming-table" :data-testid>
     <template #head>
       <YHeadTableRow class="up-coming-table__head-row">
-        <YTableTh class="up-coming-table__th up-coming-table__th_designation">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_designation"
+          data-excel-column="designation"
+          :class="{ 'selected-th': props.selectedColumns?.has('designation') }"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_name">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_name"
+          data-excel-column="name"
+          :class="{ 'selected-th': props.selectedColumns?.has('name') }"
+        >
           Наименование
         </YTableTh>
 
         <YTableTh
           v-if="isProvider || isAssemble"
           class="up-coming-table__th up-coming-table__th_type"
-          :class="{ 'up-coming-table__th_type-wide': isProvider }"
+          data-excel-column="type"
+          :class="{
+            'up-coming-table__th_type-wide': isProvider,
+            'selected-th': props.selectedColumns?.has('type')
+          }"
         >
           Тип
         </YTableTh>
@@ -21,17 +33,25 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_ez"
+          data-excel-column="unit"
+          :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
         >
           ЕИ
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_count">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_count"
+          data-excel-column="quantity"
+          :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"
+        >
           Кол-во
         </YTableTh>
 
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_note"
+          data-excel-column="description"
+          :class="{ 'selected-th': props.selectedColumns?.has('description') }"
         >
           Примечание
         </YTableTh>
@@ -39,6 +59,8 @@
         <YTableTh
           v-if="isProvider"
           class="up-coming-table__th up-coming-table__th_sum"
+          data-excel-column="sum"
+          :class="{ 'selected-th': props.selectedColumns?.has('sum') }"
         >
           Сумма
         </YTableTh>

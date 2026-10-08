@@ -1,5 +1,10 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <div
+    class="right-menu-modal"
+    data-tour-id="ModalNormTimeOperation-Main"
+    :data-testid="props.dataTestid"
+    @unmount-support="startThisTour"
+  >
     <div
       data-testid="ModalNormTimeOperation-DestroyModalLeft"
       :class="destroyModalLeft"
@@ -10,9 +15,12 @@
       :class="destroyModalRight"
     >
       <div data-testid="ModalNormTimeOperation-Hiddens" :style="hiddens">
-        <h3 data-testid="ModalNormTimeOperation-Title">
+        <BaseTitle
+          data-testid="ModalNormTimeOperation-Title"
+          @unmount-support="startThisTour"
+        >
           Норма времени по операциям
-        </h3>
+        </BaseTitle>
         <div class="block" data-testid="ModalNormTimeOperation-Block">
           <table
             v-if="state.operations.length"
@@ -20,10 +28,16 @@
           >
             <thead data-testid="ModalNormTimeOperation-Thead">
               <tr data-testid="ModalNormTimeOperation-Thead-TableRow">
-                <th data-testid="ModalNormTimeOperation-Thead-Operation">
+                <th
+                  data-testid="ModalNormTimeOperation-Thead-Operation"
+                  data-tour-id="ModalNormTimeOperation-Column-Operaciya-1"
+                >
                   Операция
                 </th>
-                <th data-testid="ModalNormTimeOperation-Thead-NormTime">
+                <th
+                  data-testid="ModalNormTimeOperation-Thead-NormTime"
+                  data-tour-id="ModalNormTimeOperation-Column-NormaVremeniCh-2"
+                >
                   Норма времени, ч
                 </th>
               </tr>
@@ -55,6 +69,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalNormTimeOperationTour } from './modal-norm-time-operation.tour';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 /**
  * [TemplateDiscovery]:
  * Дефицит сборочных единиц
@@ -116,6 +133,11 @@ onMounted(async () => {
     if (state.tp) state.operations = state.tp.operations;
   }
 });
+
+const { startThisTour } = useTour(
+  'modal-norm-time-operation-tour',
+  modalNormTimeOperationTour
+);
 </script>
 
 <style scoped>

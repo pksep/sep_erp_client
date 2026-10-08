@@ -7,6 +7,7 @@
       >
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_name"
+          data-tour-id="DeliveryChoosedTable-Column-Naimenovanie-1"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
@@ -14,6 +15,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_type"
+          data-tour-id="DeliveryChoosedTable-Column-Tip-2"
           :data-testid="`${props.dataTestid}-HeadRow-ThType`"
         >
           Тип
@@ -21,6 +23,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_ez"
+          data-tour-id="DeliveryChoosedTable-Column-Ei-3"
           :data-testid="`${props.dataTestid}-HeadRow-ThEz`"
         >
           ЕИ
@@ -28,6 +31,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_count"
+          data-tour-id="DeliveryChoosedTable-Column-KolVo-4"
           :data-testid="`${props.dataTestid}-HeadRow-ThCount`"
         >
           Кол-во
@@ -35,6 +39,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_sum"
+          data-tour-id="DeliveryChoosedTable-Column-SummaRub-5"
           :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
@@ -42,6 +47,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_planned-date"
+          data-tour-id="DeliveryChoosedTable-Column-PlaniruemayaDataPrihoda-6"
           :data-testid="`${props.dataTestid}-HeadRow-ThPlannedDate`"
         >
           Планируемая дата прихода
@@ -49,6 +55,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_note"
+          data-tour-id="DeliveryChoosedTable-Column-Primechanie-7"
           :data-testid="`${props.dataTestid}-HeadRow-ThNote`"
         >
           Примечание
@@ -56,6 +63,7 @@
 
         <YTableTh
           class="delivery-choosed-table__th delivery-choosed-table__th_delete"
+          data-tour-id="DeliveryChoosedTable-Column-Stolbec8-8"
           :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
@@ -162,6 +170,7 @@
           <YInput
             v-model="item.description"
             class="delivery-choosed-table__input minor"
+            data-tour-id="DeliveryChoosedTable-Field-VveditePrimechanie-1"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-Row${idx}-TdNote-Input`"
             @update:modelValue="handleChangeItem(item)"

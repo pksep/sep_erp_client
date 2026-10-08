@@ -101,7 +101,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          Дата требуемой готовности склада
         </TableThSort>
 
         <YTableTh
@@ -346,6 +346,9 @@
           <!-- Обозначение -->
           <YTableTd
             class="deficit-izd-table__td"
+            :class="{
+              color_red: !product.shipment
+            }"
             :data-testid="`${dataTestid}-Row-Designation`"
           >
             {{ product.designation }}
@@ -377,7 +380,7 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата плановой готовности склада -->
+          <!-- Дата требуемой готовности склада -->
           <YTableTd
             class="deficit-izd-table__td center"
             :class="{

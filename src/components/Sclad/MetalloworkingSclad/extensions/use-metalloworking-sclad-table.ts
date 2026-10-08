@@ -8,7 +8,11 @@ import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
   getQueryBoolean,
-  setQueryBoolean
+  getQueryNumberArray,
+  getQueryString,
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString
 } from '@/extensions/filters/query-filter-utils';
 import useFilters from '@/extensions/filters/use-filter';
 import {
@@ -35,12 +39,18 @@ import {
   getWarehouseReadinessDateFilterQuery,
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 
 const useMetalloworkinScladTable = (options?: {
   decorators?: IExtensionDecorators & {
     archive?: <T extends () => any>(calle: T) => () => Promise<void>;
   };
   filters?: {
+    q?: LocationQueryValue | LocationQueryValue[];
+    parentIds?: LocationQueryValue | LocationQueryValue[];
+    ordersIds?: LocationQueryValue | LocationQueryValue[];
+    orderType?: LocationQueryValue | LocationQueryValue[];
+    userId?: LocationQueryValue | LocationQueryValue[];
     isDiscontinued?: LocationQueryValue;
     warehouseReadinessDateFilter?: LocationQueryValue;
   };
@@ -49,6 +59,27 @@ const useMetalloworkinScladTable = (options?: {
   const { setQueries } = useFilters();
 
   const { signal, createUpdateDataSignal } = useSignal();
+
+  /**
+   * Возвращает начальный тип заказа из query.
+   * @returns Тип заказа для фильтра заказов.
+   */
+  const getInitialOrderType = (): OrderTypeEnum => {
+    // Vue Router может передать массив, поэтому нормализуем значение.
+    const orderType = getQueryString(options?.filters?.orderType);
+
+    // Складской тип восстанавливается только по точному значению enum.
+    if (orderType === OrderTypeEnum.sclad) return OrderTypeEnum.sclad;
+
+    // Покупатель остается дефолтом для пустого и некорректного query.
+    return OrderTypeEnum.buyer;
+  };
+
+  const initialOrderType = getInitialOrderType();
+
+  const initialOrderIds = getQueryNumberArray(options?.filters?.ordersIds);
+
+  const initialUserId = getQueryString(options?.filters?.userId);
 
   const state = reactive<{
     isScrolling: boolean;
@@ -76,18 +107,21 @@ const useMetalloworkinScladTable = (options?: {
     itemsCount: 0,
     page: 0,
     childrenByProductionTaskIds: [],
-    shipmentsIds: [],
-    stockIds: [],
-    searchString: '',
-    typeEntity: OrderTypeEnum.buyer,
+    shipmentsIds:
+      initialOrderType === OrderTypeEnum.buyer ? initialOrderIds : [],
+    stockIds: initialOrderType === OrderTypeEnum.sclad ? initialOrderIds : [],
+    searchString: getQueryString(options?.filters?.q),
+    typeEntity: initialOrderType,
     isCanWatch: true,
     usersOptions: [],
-    usersId: [],
-    byParents: {
-      productIds: [],
-      cbedIds: [],
-      detalIds: []
-    },
+    usersId: initialUserId ? [initialUserId] : [],
+    byParents: options?.filters?.parentIds
+      ? getInitialByParents(getQueryString(options.filters.parentIds))
+      : {
+          productIds: [],
+          cbedIds: [],
+          detalIds: []
+        },
     loader: false,
     isErrorFetch: false,
     isPaginating: false,
@@ -253,11 +287,38 @@ const useMetalloworkinScladTable = (options?: {
   );
 
   /**
-   * Сохраняет фильтр снятых с производства позиций в query-параметры.
+   * Сохраняет активные фильтры складской металлообработки в query-параметры.
    */
   const setPath = (): void => {
-    // Неактивный фильтр удаляется из адресной строки.
+    // Родительские объекты сохраняются в формате, который понимает ParentFilter.
+    const parentIds: IParentItems[] = [
+      ...state.byParents.cbedIds.map(id => ({
+        id,
+        type: EntityTypes.cbed
+      })),
+      ...state.byParents.productIds.map(id => ({
+        id,
+        type: EntityTypes.product
+      })),
+      ...state.byParents.detalIds.map(id => ({
+        id,
+        type: EntityTypes.detal
+      }))
+    ];
+
+    // Выбранные заказы зависят от активного типа заказов.
+    const ordersIds =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds
+        : state.stockIds;
+
+    // Неактивные фильтры удаляются из адресной строки.
     setQueries({
+      q: setQueryString(state.searchString),
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds: setQueryNumberArray(ordersIds),
+      orderType: ordersIds?.length ? state.typeEntity : undefined,
+      userId: state.usersId.length ? state.usersId[0] : undefined,
       isDiscontinued: setQueryBoolean(state.isDiscontinued),
       warehouseReadinessDateFilter: getWarehouseReadinessDateFilterQuery(
         state.warehouseReadinessDateFilter
@@ -366,7 +427,6 @@ const useMetalloworkinScladTable = (options?: {
       precentCreated?: string;
       calculatedCreateTime?: string;
       calculateNeedsTime?: string;
-      childrenCalculateNeedsTime?: string;
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
@@ -386,7 +446,6 @@ const useMetalloworkinScladTable = (options?: {
       precentCreated?: string;
       calculatedCreateTime?: string;
       calculateNeedsTime?: string;
-      childrenCalculateNeedsTime?: string;
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
@@ -430,6 +489,7 @@ const useMetalloworkinScladTable = (options?: {
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
       id: item?.id,
+      shipmentId: item?.shipment_id,
       image: item?.detal?.ava_path || '',
       minRemainingDeficit: Number(
         summaryDeficit ??
@@ -441,7 +501,6 @@ const useMetalloworkinScladTable = (options?: {
       readness: Number(item?.precentCreated || 0),
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
       calculatedNeedTime: item.calculateNeedsTime || '',
-      complectataionReadiness: item.childrenCalculateNeedsTime || '',
       delayProduction: item.productionDelay || 0,
       calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       warehouseReadinessDateValue: item?.warehouseReadinessDate || null,

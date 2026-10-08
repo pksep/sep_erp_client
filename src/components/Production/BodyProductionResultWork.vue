@@ -48,6 +48,20 @@
       />
 
       <div class="body-production-result-work__export-actions no-print">
+        <HtmlTablePrintControl
+          button-size="small"
+          class="body-production-result-work__button no-print"
+          data-tour-id="Results-Print"
+          print-target="#body-production-result-work"
+          right-modal
+          :column-definitions="
+            ProductionResultSummaryExcelExportColumnDefinitions
+          "
+          :data-testid="`${dataTestid}-ButtonPrint`"
+          :disabled="state.loader || stateTable.isFetchError"
+          :print-action="handlePrint"
+        />
+
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
@@ -66,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { ProductionResultSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import useTableProductionResultWork from '@/components/Production/extensions/use-table-production-result-work';
@@ -87,6 +102,7 @@ const {
   range,
   handleChange,
   createExcelExportRequest,
+  handlePrint,
   state: stateTable,
   fetchTasks: fetchResultWorks
 } = useTableProductionResultWork({
@@ -161,6 +177,7 @@ const state = reactive<{
 .body-production-result-work__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

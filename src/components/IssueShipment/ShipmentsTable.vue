@@ -21,6 +21,7 @@
                 v-if="props.enableSelecting"
                 id="check"
                 class="table-yui-kit__th colored"
+                data-tour-id="ShipmentsTable-Column-Stolbec1-1"
                 width="26"
                 :data-testid="`${props.dataTestid}-Thead-Popover`"
               >
@@ -45,6 +46,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="number"
                 data-tour-id="IssueShipment-Table-Number"
                 width="40"
                 :class="{ 'selected-th': props.selectedColumns?.has('number') }"
@@ -55,6 +57,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="order"
                 data-tour-id="IssueShipment-Table-Order"
                 width="100"
                 :class="{ 'selected-th': props.selectedColumns?.has('order') }"
@@ -65,6 +68,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="article"
                 data-tour-id="IssueShipment-Table-Article"
                 width="100"
                 :class="{
@@ -77,6 +81,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="name"
                 data-tour-id="IssueShipment-Table-Name"
                 width="180"
                 :class="{ 'selected-th': props.selectedColumns?.has('name') }"
@@ -87,6 +92,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="quantity"
                 data-tour-id="IssueShipment-Table-QuanityPies"
                 width="80"
                 :class="{
@@ -106,6 +112,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="days"
                 data-tour-id="IssueShipment-Table-QuanityDays"
                 width="70"
                 :class="{ 'selected-th': props.selectedColumns?.has('days') }"
@@ -116,6 +123,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="remainingDays"
                 data-tour-id="IssueShipment-Table-RemainDays"
                 width="70"
                 :class="{
@@ -128,6 +136,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="base"
                 data-tour-id="IssueShipment-Table-Main"
                 width="120"
                 :class="{ 'selected-th': props.selectedColumns?.has('base') }"
@@ -138,6 +147,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="buyer"
                 data-tour-id="IssueShipment-Table-Buyer"
                 width="140"
                 :class="{ 'selected-th': props.selectedColumns?.has('buyer') }"
@@ -148,6 +158,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="completion"
                 data-tour-id="IssueShipment-Table-LevelComplectation"
                 width="80"
                 :class="{
@@ -160,6 +171,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="status"
                 data-tour-id="IssueShipment-Table-Status"
                 width="100"
                 :class="{ 'selected-th': props.selectedColumns?.has('status') }"
@@ -170,6 +182,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored shipments-content__th_warehouse-readiness-date"
+                data-excel-column="warehouseDate"
                 data-tour-id="IssueShipment-Table-DatePlannedStorageReady"
                 :class="{
                   'selected-th': props.selectedColumns?.has('warehouseDate')
@@ -178,16 +191,17 @@
               >
                 <YTooltip
                   class="shipments-table__tooltip"
-                  hint="Дата плановой готовности склада"
+                  hint="Дата требуемой готовности склада"
                   position="top-right"
                   :data-testid="`${props.dataTestid}-Thead-DatePlannedStorageReady-Tooltip`"
                 >
-                  Дата плановой готовности склада
+                  Дата требуемой готовности склада
                 </YTooltip>
               </YTableTh>
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="shipmentDate"
                 data-tour-id="IssueShipment-Table-DatePlannedLoad"
                 width="80"
                 :class="{
@@ -200,6 +214,7 @@
 
               <YTableTh
                 class="table-yui-kit__th colored"
+                data-excel-column="actualDate"
                 data-tour-id="IssueShipment-Table-DateFactShipments"
                 width="80"
                 :class="{
@@ -457,7 +472,7 @@
                   </div>
                 </YTableTd>
 
-                <!-- Дата плановой готовности склада -->
+                <!-- Дата требуемой готовности склада -->
                 <YTableTd
                   class="table-yui-kit__td"
                   :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
@@ -704,7 +719,10 @@ const createExcelExportRequest = (
     return CreateShipmentOrderPositionsExcelExportSchema.parse({
       reportType: ExcelExportReportType.shipmentOrderPositions,
       columns,
-      filters: { shipmentId: props.parentId }
+      filters: {
+        shipmentId: props.parentId,
+        positionIds: rawShipments.value.map(shipment => shipment.id)
+      }
     });
   }
   return CreateShipmentExcelExportSchema.parse({

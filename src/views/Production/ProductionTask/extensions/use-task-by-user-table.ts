@@ -34,10 +34,12 @@ import {
   IzdType,
   ModelMarks,
   ModelUser,
+  ProductionPlanSortField,
   ProductionOperationType,
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
+import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -112,7 +114,8 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: Number(dataOperation.name),
     name: String(dataOperation.fullName || dataOperation.name),
-    complited: dataOperation.countCreated || 0,
+    // Ограничиваем только счётчик UI; исходные отметки сохраняются без изменений.
+    complited: Math.min(dataOperation.countCreated || 0, myQuantity),
     total: myQuantity,
     dateExecute:
       dataOperation.calculateNeedsTime instanceof Date
@@ -196,6 +199,7 @@ const getProductionTaskProps = (
     entityId: position.entity.id,
     description: position.entity?.description,
     shipmentId: position.shipment_id || 0,
+    mainShipment: position.mainShipment,
     designation: position.entity?.designation,
     name: position.entity?.name,
     attention: position.entity?.attention || false,
@@ -223,16 +227,16 @@ const getProductionTaskProps = (
     prevOperation: position.prevOperation
       ? getOperation(
           position.prevOperation,
-          position.myQuantity,
-          position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
           false
         )
       : null,
     nextOperation: position.nextOperation
       ? getOperation(
           position.nextOperation,
-          position.myQuantity,
-          position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
+          position.productionPositionQuantity ?? position.myQuantity,
           false
         )
       : null,
@@ -244,12 +248,28 @@ const getProductionTaskProps = (
     startTime: position.startTime
       ? getLocalDateAndTime(position.startTime, true)
       : '-',
+    startTimeValue: position.startTime,
+    isManualStartTime: position.isManualStartTime,
+    assignmentId: position.assignmentId ?? null,
+    workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),
     workStartReadinessDelay:
       position.workStartReadinessDelay == null
         ? '-'
         : getTimeHoursFromMinutes(position.workStartReadinessDelay),
+    startTimeDelay:
+      position.startTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.startTimeDelay),
+    calculatedStartTimeDelay:
+      position.calculatedStartTimeDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.calculatedStartTimeDelay),
+    productionDelay:
+      position.productionDelay == null
+        ? '-'
+        : getTimeHoursFromMinutes(position.productionDelay),
     deltaTime: String(position.deltaTime)
   };
 };
@@ -286,6 +306,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: number;
     positions: IExecutiveContentItem[];
     searchString: string;
+    sort: ITableSortThItem<ProductionPlanSortField>[];
     totalInfo: IExecutiveBodyTotalProps;
   }>({
     data: {
@@ -298,6 +319,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     page: 0,
     positions: [],
     searchString: options.filters.q || '',
+    sort: [],
     totalInfo: createEmptyTotalInfo()
   });
 
@@ -348,6 +370,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     taskId: getTaskId(),
     range: range.value,
     searchString: state.searchString,
+    sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
   });
 
@@ -478,6 +501,20 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   /**
+   * Обновляет сортировку таблицы и перезагружает первую страницу.
+   * @param sort - Активные правила сортировки в порядке приоритета.
+   */
+  const handleSort = async (
+    sort: ITableSortThItem<ProductionPlanSortField>[]
+  ): Promise<void> => {
+    // Сохраняем правила сортировки текущей табличной секции.
+    state.sort = sort;
+
+    // Новая сортировка должна загрузить первую страницу.
+    await reload(Number(route.params.userId));
+  };
+
+  /**
    * Обновляет диапазон дат и перезагружает таблицу.
    * @param newRange - Новый диапазон из календаря.
    */
@@ -555,6 +592,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     changeResponsible,
     handleRange,
     handleSearch,
+    handleSort,
     range,
     reload,
     reset,

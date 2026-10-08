@@ -1036,7 +1036,7 @@ th.deficit-material-table__th {
 
 .deficit-material-table .deficit-material-table__search {
   position: sticky !important;
-  left: 10px;
+  left: 2px;
   max-width: 580px;
 }
 

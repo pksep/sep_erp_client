@@ -138,6 +138,35 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-StartTime"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата и время начала работ по задаче.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-DatePlannedStorageReady"]'
     },
     content: {
@@ -148,31 +177,21 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-ComplectataionReadiness"]'
+      element: '[data-tour-id="IssueShipment-Table-PlanReadiness"]'
     },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Расчётная дата изготовления',
+      description: 'Расчётная дата изготовления позиции.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
+      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
     },
     content: {
-      title: 'Просрочка расчётного начала работ, ч',
+      title: 'Просрочка изготовления, ч',
       description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description: 'Начало работ - готовность к комплектации.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -196,11 +215,11 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-ExpirationMake"]'
+      element: '[data-tour-id="IssueShipment-Table-Comment"]'
     },
     content: {
-      title: 'Просрочка изготовления, ч',
-      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+      title: 'Комментарии',
+      description: 'Комментарии и вложения по задаче на отгрузку.'
     }
   },
   {
@@ -242,6 +261,14 @@ export const issueShipmentTour: TourStep[] = [
       title: 'Редактировать',
       description:
         'Редактирование выбранного заказа (требуется выбор позиции в таблице). У сохранённого заказа под таблицей «Все позиции по заказу» есть отдельный экспорт в Excel. Он не сохраняет и не выгружает черновик формы; печать формы остаётся самостоятельным действием.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
+    content: {
+      title: 'Печать',
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

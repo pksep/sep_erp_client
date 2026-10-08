@@ -87,7 +87,7 @@
           :disabled="isLoading || isPaginating"
           @unmount-change="handleChangeSortTh"
         >
-          Дата плановой готовности склада
+          Дата требуемой готовности склада
         </TableThSort>
 
         <YTableTh
@@ -323,6 +323,9 @@
           <!-- Обозначение -->
           <YTableTd
             class="deficit-cbed-table__td"
+            :class="{
+              color_red: !cbed.actualShipment
+            }"
             :data-testid="`${dataTestid}-Row${cbed.id}-TdDesignation`"
           >
             {{ cbed.designation }}
@@ -347,7 +350,7 @@
             </TableNameCell>
           </YTableTd>
 
-          <!-- Дата плановой готовности склада -->
+          <!-- Дата требуемой готовности склада -->
           <YTableTd
             class="deficit-cbed-table__td center"
             :class="{

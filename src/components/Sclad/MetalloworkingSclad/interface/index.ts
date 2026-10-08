@@ -26,7 +26,6 @@ export interface IMetalloworkingScladTableItem {
   designation: string;
   name: string;
   calculatedNeedTime: string;
-  complectataionReadiness: string;
   orderedByProduction: number;
   ordered: number;
   demand: number;
@@ -49,6 +48,7 @@ export interface IMetalloworkingScladExtensionTableItem
   attention: boolean;
   discontinued: boolean;
   isOrderedByStockOrder?: boolean;
+  shipmentId?: number | null;
 }
 
 export interface IMetalloworkinScladTableItemWithActions

@@ -35,8 +35,11 @@
       <!-- Начало работ -->
       <col style="width: 90px" />
 
-      <!-- Готовность к комплектации -->
-      <col style="width: 110px" />
+      <!-- Просрочка начала работ,ч -->
+      <col style="width: 100px" />
+
+      <!-- Просрочка расчётного начала работ, ч -->
+      <col style="width: 100px" />
 
       <!-- Требуемое время готовности -->
       <col style="width: 100px" />
@@ -44,15 +47,10 @@
       <!-- Расчётная дата изготовления -->
       <col style="width: 110px" />
 
+      <!-- Просрочка изготовления, ч -->
+      <col style="width: 100px" />
+
       <!-- Дата плановой отгрузки -->
-      <col style="width: 100px" />
-
-      <!-- Готово к комплектации -->
-      <col style="width: 80px" />
-
-      <!-- Просрочка начала работ,ч -->
-      <col style="width: 100px" />
-      <!-- Просрочка расчётного начала работ, ч -->
       <col style="width: 100px" />
 
       <!-- Готово к комплектации -->
@@ -175,13 +173,37 @@
           Начало работ
         </YTableTh>
 
-        <YTableTh
-          class="table-complect__th table-complect__th_readiness-to-complectation"
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_start-time-delay"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-ReadinessToComplectation`"
+          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
         >
-          Готовность к комплектации
-        </YTableTh>
+          Просрочка начала работ,ч
+        </TableThSort>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.calculatedStartTimeDelay]
+              .sortDesc
+          "
+          class="table-complect__th table-complect__th_start-time-delay"
+          data-tour-id="TableComplect-CalculatedStartTimeDelay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-CalculatedStartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
+          "
+        >
+          Просрочка расчётного начала работ, ч
+        </TableThSort>
 
         <TableThSort
           v-model="
@@ -215,6 +237,21 @@
           Расчётная дата изготовления
         </TableThSort>
 
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.productionDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_production-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-ProductionDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
+        </TableThSort>
+
         <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
@@ -222,46 +259,6 @@
         >
           Дата плановой отгрузки
         </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_readness"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Readness`"
-        >
-          Готово к комплектации
-        </YTableTh>
-
-        <TableThSort
-          v-model="
-            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
-          "
-          class="table-complect__th table-complect__th_start-time-delay"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.startTimeDelay)
-          "
-        >
-          Просрочка начала работ,ч
-        </TableThSort>
-
-        <TableThSort
-          v-model="
-            state.sortColumns[ProductionPlanSortField.calculatedStartTimeDelay]
-              .sortDesc
-          "
-          class="table-complect__th table-complect__th_start-time-delay"
-          data-tour-id="TableComplect-CalculatedStartTimeDelay"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-CalculatedStartTimeDelay`"
-          :disabled="isLoading || isPaginating"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.calculatedStartTimeDelay)
-          "
-        >
-          Просрочка расчётного начала работ, ч
-        </TableThSort>
 
         <YTableTh
           class="table-complect__th table-complect__th_readness"
@@ -498,6 +495,9 @@
               <!-- Обозначение -->
               <YTableTd
                 class="table-complect__td"
+                :class="{
+                  color_red: !item.shipmentId
+                }"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
@@ -580,13 +580,27 @@
                 />
               </YTableTd>
 
-              <!-- Готовность к комплектации -->
+              <!-- Просрочка начала работ,ч -->
               <YTableTd
+                v-number-colored.isPositive
                 class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-ReadinessToComplectation`"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
-                {{ getLocalDateAndTime(item.readinessToComplectDate, true) }}
+                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
+              </YTableTd>
+
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-CalculatedStartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{
+                  typeof item.calculatedStartTimeDelay === 'number'
+                    ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
+                    : '-'
+                }}
               </YTableTd>
 
               <!-- Требуемое время готовности -->
@@ -639,6 +653,16 @@
                 />
               </YTableTd>
 
+              <!-- Просрочка изготовления, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-ProductionDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{ getTimeHoursFromMinutes(item.productionDelay) }}
+              </YTableTd>
+
               <!-- Дата плановой отгрузки -->
               <YTableTd
                 class="table-complect__td center"
@@ -646,38 +670,6 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{ item.dataShipment }}
-              </YTableTd>
-
-              <!-- Готово к комплектации -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ item?.quantityToComplect }}
-              </YTableTd>
-
-              <!-- Просрочка начала работ,ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{ getTimeHoursFromMinutes(item.startTimeDelay) }}
-              </YTableTd>
-
-              <YTableTd
-                v-number-colored.isPositive
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-CalculatedStartTimeDelay`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                {{
-                  typeof item.calculatedStartTimeDelay === 'number'
-                    ? getTimeHoursFromMinutes(item.calculatedStartTimeDelay)
-                    : '-'
-                }}
               </YTableTd>
 
               <!-- Готово к комплектации -->
@@ -1136,14 +1128,12 @@ const state = reactive<{
   sortColumns: Record<
     Exclude<
       ProductionPlanSortField,
-      | ProductionPlanSortField.warehouseReadinessDate
-      | ProductionPlanSortField.productionDelay
+      ProductionPlanSortField.warehouseReadinessDate
     >,
     ITableSortThItemWithNumber<
       Exclude<
         ProductionPlanSortField,
-        | ProductionPlanSortField.warehouseReadinessDate
-        | ProductionPlanSortField.productionDelay
+        ProductionPlanSortField.warehouseReadinessDate
       >
     >
   >;
@@ -1188,6 +1178,12 @@ const state = reactive<{
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }
@@ -1315,8 +1311,7 @@ const getItemsWithAction = (
 
 type TableComplectSortField = Exclude<
   ProductionPlanSortField,
-  | ProductionPlanSortField.warehouseReadinessDate
-  | ProductionPlanSortField.productionDelay
+  ProductionPlanSortField.warehouseReadinessDate
 >;
 
 /**
@@ -1493,9 +1488,6 @@ th.table-complect__th {
 }
 
 .table-complect .table-complect__th_search {
-  --th-vertical-padding: 5px;
-  --th-horizontal-padding: 5px;
-
   background-color: var(--surface-overlay);
 }
 .table-complect__th_required-time,

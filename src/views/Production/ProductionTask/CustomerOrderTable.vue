@@ -4,18 +4,29 @@
       <YHeadTableRow class="customer-order-table__head-row">
         <YTableTh
           class="customer-order-table__th customer-order-table__th_number"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('orders.number')
+          }"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_choosed"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has('orders.name')
+          }"
         >
           Выбранные заказы покупателя
         </YTableTh>
 
         <YTableTh
           class="customer-order-table__th customer-order-table__th_data-shipment"
+          :class="{
+            'selected-th': props.selectedExcelColumns?.has(
+              'orders.shipmentDate'
+            )
+          }"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -25,7 +36,7 @@
     <template #body>
       <YTableRow
         v-for="(order, idx) in orders"
-        :key="order.id"
+        :key="`${order.id}-${idx}`"
         class="customer-order-table__row"
         @click="handleClickRow(order.id)"
       >
@@ -36,7 +47,13 @@
 
         <!-- Выбранные заказы покупателя -->
         <YTableTd class="customer-order-table__td">
-          {{ order.name }}
+          <button
+            class="customer-order-table__order-link"
+            type="button"
+            @click.stop="handleClickRow(order.id)"
+          >
+            {{ order.name }}
+          </button>
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
@@ -57,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { IProductionTaskConsumerOrder } from '@/views/Production/ProductionTask/interfaces/production-task';
+import { IProductionTaskCustomerOrderTableProps } from '@/views/Production/ProductionTask/interfaces/production-task';
 import { defineAsyncComponent, reactive } from 'vue';
 
 defineOptions({
@@ -68,9 +85,7 @@ const ModalShipments = defineAsyncComponent(
   () => import('@/components/IssueShipment/ModalShipments.vue')
 );
 
-defineProps<{
-  orders: IProductionTaskConsumerOrder[];
-}>();
+const props = defineProps<IProductionTaskCustomerOrderTableProps>();
 
 const state = reactive<{
   isShowShipmentModal: boolean;
@@ -92,6 +107,10 @@ const handleClickRow = (id: number): void => {
 </script>
 
 <style scoped>
+:deep(th.selected-th) {
+  background-color: var(--table-surface-accent);
+}
+
 .customer-order-table {
   color: var(--text-primary);
   max-height: 236px;
@@ -118,5 +137,15 @@ th.customer-order-table__th {
 
 .customer-order-table__td {
   height: 40px;
+}
+
+.customer-order-table__order-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 </style>

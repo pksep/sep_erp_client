@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-equipment__workload-table"
                 data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.metall"
               />
@@ -107,12 +108,16 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-OperationsTable"
+                      allow-operation-split
+                      manage-manual-start-time
                       :items="stateOperation.tasks"
                       :search-value="stateOperation.searchString"
                       :selected-columns="
                         isOpen
                           ? settingsState.selectedColumns
-                          : excelSelection.operations
+                          : printSelectionVisible.operations
+                            ? printSelection.operations
+                            : excelSelection.operations
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateOperation.totalInfo"
@@ -127,10 +132,44 @@
                       "
                       @unmount-change-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="callPaginationOperation"
                       @unmount-search="handleSearchOperation"
+                      @unmount-sort="handleSortOperation"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        id="task-by-equipment-print-operations"
+                        ref="operationPrintControl"
+                        button-icon="printer"
+                        button-label="Печать"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Operations-Print"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        submit-label="Печать"
+                        side-panel
+                        :column-definitions="operationPrintColumnDefinitions"
+                        :disabled="stateOperation.loader || isOpen || isSending"
+                        :submit-selection="
+                          columns =>
+                            handlePrint(
+                              'task-by-equipment-operations-print-content',
+                              columns
+                            )
+                        "
+                        @selection-change="
+                          printSelection.operations =
+                            $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          printSelectionVisible.operations = $event;
+                          $event &&
+                            operationExcelExport?.closeColumnSelection();
+                        "
+                      />
+
                       <TableExcelExportControl
                         ref="operationExcelExport"
                         data-testid="TaskByEquipment-operations-ExcelExport"
@@ -147,6 +186,10 @@
                         @selection-change="
                           excelSelection.operations =
                             $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          $event &&
+                            operationPrintControl?.closeColumnSelection()
                         "
                       />
                     </div>
@@ -199,12 +242,16 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
+                      allow-operation-split
+                      manage-manual-start-time
                       :items="stateAutomatic.tasks"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
                           ? settingsState.selectedColumns
-                          : excelSelection.automatic
+                          : printSelectionVisible.automatic
+                            ? printSelection.automatic
+                            : excelSelection.automatic
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
@@ -219,10 +266,44 @@
                       "
                       @unmount-change-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="callPaginationAutomatic"
                       @unmount-search="handleSearchAutomatic"
+                      @unmount-sort="handleSortAutomatic"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        id="task-by-equipment-print-automatic"
+                        ref="automaticPrintControl"
+                        button-icon="printer"
+                        button-label="Печать"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Automatic-Print"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        submit-label="Печать"
+                        side-panel
+                        :column-definitions="automaticPrintColumnDefinitions"
+                        :disabled="stateAutomatic.loader || isOpen || isSending"
+                        :submit-selection="
+                          columns =>
+                            handlePrint(
+                              'task-by-equipment-automatic-print-content',
+                              columns
+                            )
+                        "
+                        @selection-change="
+                          printSelection.automatic =
+                            $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          printSelectionVisible.automatic = $event;
+                          $event &&
+                            automaticExcelExport?.closeColumnSelection();
+                        "
+                      />
+
                       <TableExcelExportControl
                         ref="automaticExcelExport"
                         data-testid="TaskByEquipment-automatic-ExcelExport"
@@ -239,6 +320,10 @@
                         @selection-change="
                           excelSelection.automatic =
                             $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          $event &&
+                            automaticPrintControl?.closeColumnSelection()
                         "
                       />
                     </div>
@@ -291,12 +376,15 @@
                       class="task-by-equipment__table"
                       data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-CbedTable"
+                      allow-operation-split
                       :items="stateCbed.tasks"
                       :search-value="stateCbed.searchString"
                       :selected-columns="
                         isOpen
                           ? settingsState.selectedColumns
-                          : excelSelection.cbed
+                          : printSelectionVisible.cbed
+                            ? printSelection.cbed
+                            : excelSelection.cbed
                       "
                       :sort-arr="visibleColumns"
                       :total-info="stateCbed.totalInfo"
@@ -313,8 +401,39 @@
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationCbed"
                       @unmount-search="handleSearchCbed"
+                      @unmount-sort="handleSortCbed"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        id="task-by-equipment-print-cbed"
+                        ref="cbedPrintControl"
+                        button-icon="printer"
+                        button-label="Печать"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Cbed-Print"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        submit-label="Печать"
+                        side-panel
+                        :column-definitions="cbedPrintColumnDefinitions"
+                        :disabled="stateCbed.loader || isOpen || isSending"
+                        :submit-selection="
+                          columns =>
+                            handlePrint(
+                              'task-by-equipment-cbed-print-content',
+                              columns
+                            )
+                        "
+                        @selection-change="
+                          printSelection.cbed = $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          printSelectionVisible.cbed = $event;
+                          $event && cbedExcelExport?.closeColumnSelection();
+                        "
+                      />
+
                       <TableExcelExportControl
                         ref="cbedExcelExport"
                         data-testid="TaskByEquipment-cbed-ExcelExport"
@@ -329,6 +448,9 @@
                         :disabled="stateCbed.loader || isOpen"
                         @selection-change="
                           excelSelection.cbed = $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          $event && cbedPrintControl?.closeColumnSelection()
                         "
                       />
                     </div>
@@ -361,8 +483,17 @@
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
+        />
+
+        <ManualStartTimeModal
+          :is-manual-start-time="manualStartTimeModal.isManualStartTime"
+          :open="manualStartTimeModal.isOpen"
+          :start-time="manualStartTimeModal.startTime"
+          @unmount-close="closeManualStartTimeModal"
+          @unmount-submit="submitManualStartTime"
         />
       </div>
     </template>
@@ -370,6 +501,7 @@
 </template>
 
 <script setup lang="ts">
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
@@ -382,15 +514,19 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
-  productionTaskByEquipmentTableConfig,
+  getVisibleExcelColumnDefinitions,
+  ProductionTaskEquipmentExcelExportColumnDefinitions,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
-  WorkStartCalcTypeFilter
+  WorkStartCalcTypeFilter,
+  type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import useCalendar from '@/extensions/use-calendar';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
@@ -426,6 +562,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionStartTime,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -436,6 +573,33 @@ const excelSelection = reactive({
   automatic: new Set<tablesEnumConfig>(),
   cbed: new Set<tablesEnumConfig>()
 });
+
+// Выбор печати независим для каждого блока и не сохраняется в configTable пользователя.
+const printSelection = reactive({
+  operations: new Set<tablesEnumConfig>(),
+  automatic: new Set<tablesEnumConfig>(),
+  cbed: new Set<tablesEnumConfig>()
+});
+
+const printSelectionVisible = reactive({
+  operations: false,
+  automatic: false,
+  cbed: false
+});
+
+const operationPrintControl = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('operationPrintControl');
+
+const automaticPrintControl = useTemplateRef<
+  InstanceType<typeof TableExcelExportControl>
+>('automaticPrintControl');
+
+const cbedPrintControl =
+  useTemplateRef<InstanceType<typeof TableExcelExportControl>>(
+    'cbedPrintControl'
+  );
+
 const operationExcelExport = useTemplateRef<
   InstanceType<typeof TableExcelExportControl>
 >('operationExcelExport');
@@ -446,14 +610,111 @@ const cbedExcelExport =
   useTemplateRef<InstanceType<typeof TableExcelExportControl>>(
     'cbedExcelExport'
   );
+
+const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
+  tablesEnumConfig.number,
+  tablesEnumConfig.productionTaskId,
+  tablesEnumConfig.responsibleEquipment,
+  tablesEnumConfig.productionTaskDueDate,
+  tablesEnumConfig.description,
+  tablesEnumConfig.createMarkLabel,
+  tablesEnumConfig.entityType,
+  tablesEnumConfig.image,
+  tablesEnumConfig.designation,
+  tablesEnumConfig.name,
+  tablesEnumConfig.material,
+  tablesEnumConfig.workpieceParameters,
+  tablesEnumConfig.entityCalculatedCreateTimeColumn,
+  tablesEnumConfig.startTime,
+  tablesEnumConfig.workStartReadinessDelay,
+  tablesEnumConfig.startTimeDelay,
+  tablesEnumConfig.calculatedStartTimeDelay,
+  tablesEnumConfig.calculatedCreateTime,
+  tablesEnumConfig.calculateNeedsTime,
+  tablesEnumConfig.deltaTime,
+  tablesEnumConfig.calculateAssembleTime,
+  tablesEnumConfig.productionDelay,
+  tablesEnumConfig.orderedByProduction,
+  tablesEnumConfig.remainingByProductionTask,
+  tablesEnumConfig.timeToProduction,
+  tablesEnumConfig.prevOperation,
+  tablesEnumConfig.currentOperation,
+  tablesEnumConfig.nextOperation,
+  tablesEnumConfig.totalTimePerItem,
+  tablesEnumConfig.totalTime,
+  tablesEnumConfig.totalRemainingTime
+];
+
 /** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
 watch(isOpen, opened => {
   if (opened) {
     operationExcelExport.value?.closeColumnSelection();
     automaticExcelExport.value?.closeColumnSelection();
     cbedExcelExport.value?.closeColumnSelection();
+    operationPrintControl.value?.closeColumnSelection();
+    automaticPrintControl.value?.closeColumnSelection();
+    cbedPrintControl.value?.closeColumnSelection();
   }
 });
+
+/**
+ * Печатает содержимое выбранного блока производственных заданий.
+ * @param printTargetId Идентификатор блока для печати.
+ */
+const handlePrint = async (
+  printTargetId: string,
+  columns: string[]
+): Promise<boolean> => {
+  if (columns.length === 0) return false;
+
+  if (!document.getElementById(printTargetId)) {
+    showMessage('', 'Не удалось найти таблицу для печати', 'e');
+    return false;
+  }
+
+  await printTableSafely({
+    type: 'html',
+    printable: printTargetId,
+    columnSelection: new Set(columns),
+    targetStyles: ['*'],
+    documentTitle: 'Производственное задание',
+    ignoreElements: [
+      'task-by-equipment-print-automatic',
+      'task-by-equipment-print-operations',
+      'task-by-equipment-print-cbed',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        div.table__image-div img.table__image {
+          object-fit: cover;
+          width: 86px !important;
+          height: 75px !important;
+        }
+        .executive-equipment__col_image,
+        .executive-table__th_image {
+          width: 140px !important;
+        }
+      }
+    `
+  });
+
+  return true;
+};
 
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
@@ -463,9 +724,17 @@ const accordionOpenState = reactive({
   operations: true
 });
 const decompositionModal = reactive({
+  operationSplitOnly: false,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
+});
+const manualStartTimeModal = reactive({
+  assignmentId: null as number | null,
+  isManualStartTime: false,
+  isOpen: false,
+  operationPositionId: null as number | null,
+  startTime: null as Date | string | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -515,6 +784,7 @@ const {
   state: stateAutomatic,
   reload: reloadAutomatic,
   handleSearch: handleSearchAutomatic,
+  handleSort: handleSortAutomatic,
   changeEquipment: changeEquipmentAutomatic,
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
@@ -539,6 +809,7 @@ const {
   reload: reloadOperation,
   createExcelExportRequest: createOperationExcelExportRequest,
   state: stateOperation,
+  handleSort: handleSortOperation,
   callPagination: callPaginationOperation
 } = useTaskByEquipmentTable({
   filters: {
@@ -565,6 +836,7 @@ const {
   reload: reloadCbed,
   createExcelExportRequest: createCbedExcelExportRequest,
   state: stateCbed,
+  handleSort: handleSortCbed,
   callPagination: callPaginationCbed
 } = useTaskByEquipmentTable({
   filters: {
@@ -603,13 +875,13 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
   { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    label: 'Параметры заготовки',
+    field: tablesEnumConfig.workpieceParameters,
     position: 11
   },
   {
-    label: 'Параметры заготовки',
-    field: tablesEnumConfig.workpieceParameters,
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 12
   },
   {
@@ -618,70 +890,73 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Дата Требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
     position: 14
   },
   {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 15
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 15.5
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 16
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 17
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 18
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 16
+    position: 19
   },
   {
     label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 17
+    position: 20
   },
   {
-    label: 'Осталось сделать',
-    field: tablesEnumConfig.remainingByProductionTask,
-    position: 18
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 21
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 19
+    position: 22
+  },
+  {
+    label: 'Осталось сделать',
+    field: tablesEnumConfig.remainingByProductionTask,
+    position: 23
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 20
+    position: 24
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 22
+    position: 25
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 23
+    position: 26
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 24
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 25,
-    rowspan: 3
-  },
-  { label: 'Время ч/мин', field: tablesEnumConfig.totalTime, position: 26 },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
     position: 27
   }
 ];
@@ -703,6 +978,49 @@ const operationExecutiveEquipment = useTemplateRef<InstanceType<
 const cbedExecutiveEquipment = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('cbedExecutiveEquipment');
+
+/** Дополняет подписи Excel экранными полями, сохраняя порядок и группировку самой таблицы. */
+const getPrintColumnDefinitions = (
+  fields: readonly string[] = []
+): Record<string, ExcelExportColumnDefinition> => {
+  const definitions: Record<string, ExcelExportColumnDefinition> = {
+    ...ProductionTaskEquipmentExcelExportColumnDefinitions
+  };
+
+  for (const column of settingsState.exportColumns) {
+    if (column.field !== undefined && !definitions[column.field]) {
+      definitions[column.field] = {
+        header: column.label,
+        // Общее описание требует ширину; печать использует стили исходной таблицы.
+        width:
+          ProductionTaskEquipmentExcelExportColumnDefinitions[
+            tablesEnumConfig.workStartReadinessDelay
+          ].width
+      };
+    }
+  }
+
+  // Общий алгоритм оставляет только реальные столбцы данного экземпляра в его порядке.
+  return getVisibleExcelColumnDefinitions(definitions, fields);
+};
+
+const operationPrintColumnDefinitions = computed<
+  Record<string, ExcelExportColumnDefinition>
+>(() =>
+  getPrintColumnDefinitions(operationExecutiveEquipment.value?.printColumnKeys)
+);
+
+const automaticPrintColumnDefinitions = computed<
+  Record<string, ExcelExportColumnDefinition>
+>(() =>
+  getPrintColumnDefinitions(automaticExecutiveEquipment.value?.printColumnKeys)
+);
+
+const cbedPrintColumnDefinitions = computed<
+  Record<string, ExcelExportColumnDefinition>
+>(() =>
+  getPrintColumnDefinitions(cbedExecutiveEquipment.value?.printColumnKeys)
+);
 
 const orderedTaskByEquipmentTour = computed(() =>
   createOrderedTour({
@@ -751,8 +1069,9 @@ const cloneDefaultExportColumns =
  */
 const getTaskByEquipmentConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_equipment ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_equipment ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -853,13 +1172,26 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) {
-    return productionTaskByEquipmentTableConfig;
+    return taskByEquipmentDefaultColumnOrder;
   }
 
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByEquipmentDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
+  );
+
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -991,6 +1323,9 @@ const handleChangeDate = async (newDate: Date | null): Promise<void> => {
   // Сохраняем новое время только после emit change от календаря.
   await setTime();
 
+  // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
+  reloadWorkload(Number(route.params.equipmentId));
+
   // Изменение времени влияет на все загруженные таблицы.
   await reloadTables(Number(route.params.equipmentId));
 };
@@ -1023,12 +1358,12 @@ const setTime = async (): Promise<void> => {
  * Перезагружает загрузку оборудования.
  * @param equipmentId - Id оборудования из маршрута.
  */
-const reloadWorkload = (equipmentId: number): void => {
+const reloadWorkload = async (equipmentId: number): Promise<void> => {
   // Без оборудования запрос загрузки не нужен.
   if (!equipmentId) return;
 
   // Загрузка остается общей для страницы.
-  fetchWorkload(StockOrderType.metall, {
+  await fetchWorkload(StockOrderType.metall, {
     equipmentId
   });
 };
@@ -1050,6 +1385,70 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
 };
 
 /**
+ * Открывает редактор ручного начала для выбранной automatic-операции.
+ * @param operationPositionId - Id позиции операции.
+ * @param startTime - Текущее начало работ.
+ * @param isManualStartTime - Признак уже сохранённого переопределения.
+ * @param assignmentId - Доля текущего оборудования для разделённой операции.
+ */
+const openManualStartTimeModal = (
+  operationPositionId: number,
+  startTime: Date | string | null,
+  isManualStartTime: boolean,
+  assignmentId: number | null = null
+): void => {
+  // Сохраняем выбранную строку до открытия модального окна.
+  manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.assignmentId = assignmentId;
+  manualStartTimeModal.startTime = startTime;
+  manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.isOpen = true;
+};
+
+/** Закрывает редактор и очищает выбранную строку. */
+const closeManualStartTimeModal = (): void => {
+  // Следующее открытие должно начинаться с нового контекста.
+  manualStartTimeModal.isOpen = false;
+  manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
+  manualStartTimeModal.startTime = null;
+  manualStartTimeModal.isManualStartTime = false;
+};
+
+/**
+ * Сохраняет ручное начало либо сбрасывает его и перечитывает секции страницы.
+ * @param time - Новая дата или null для возврата в automatic-очередь.
+ */
+const submitManualStartTime = async (time: Date | null): Promise<void> => {
+  // Без id позиции серверный запрос не формируем.
+  if (!manualStartTimeModal.operationPositionId) return;
+
+  try {
+    // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
+    await fetchSetOperationPositionStartTime({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
+      time
+    });
+
+    // После изменения строка может перейти между двумя секциями.
+    closeManualStartTimeModal();
+    await reloadTables(Number(route.params.equipmentId));
+  } catch (error) {
+    // Конфликт актуального типа операции показываем в контексте страницы.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестные ошибки остаются на глобальном обработчике приложения.
+    throw error;
+  }
+};
+
+/**
  * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
  * @param entityPositionId - Id производственной позиции ass/metall для разделения.
@@ -1058,6 +1457,9 @@ const openDecompositionModal = (
   productionTaskId: number,
   entityPositionId: number
 ): void => {
+  // Сохраняем прежний сценарий разделения количества между ПЗ.
+  decompositionModal.operationSplitOnly = false;
+
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
@@ -1065,6 +1467,18 @@ const openDecompositionModal = (
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Открывает существующую форму разделения операции без основной модалки ПЗ. */
+const openOperationSplitModal = (
+  productionTaskId: number,
+  entityPositionId: number
+): void => {
+  // Общее состояние хранит контекст только одного открытого сценария.
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = productionTaskId;
+  decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
 };
 
@@ -1089,7 +1503,7 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   await reloadTables(equipmentId);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  reloadWorkload(equipmentId);
+  await reloadWorkload(equipmentId);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает очереди оборудования. */
@@ -1272,6 +1686,7 @@ const reloadTablesByChangedDates = async (
  */
 const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
   if (!isOpen) automaticExcelExport.value?.closeColumnSelection();
+  if (!isOpen) automaticPrintControl.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
 };
@@ -1282,6 +1697,7 @@ const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
  */
 const handleOperationsAccordionToggle = (isOpen: boolean): void => {
   if (!isOpen) operationExcelExport.value?.closeColumnSelection();
+  if (!isOpen) operationPrintControl.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.operations = isOpen;
 };
@@ -1292,6 +1708,7 @@ const handleOperationsAccordionToggle = (isOpen: boolean): void => {
  */
 const handleCbedAccordionToggle = (isOpen: boolean): void => {
   if (!isOpen) cbedExcelExport.value?.closeColumnSelection();
+  if (!isOpen) cbedPrintControl.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.cbed = isOpen;
 };
@@ -1580,6 +1997,7 @@ onUnmounted(() => {
 .task-by-equipment__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

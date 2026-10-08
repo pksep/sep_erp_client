@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.selected"
+    data-tour-id="ModalBaseProductNew-Main"
     title="База продукции"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
@@ -12,6 +13,7 @@
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
+    @unmount-support="startThisTour"
   >
     <TableProduct
       enable-discontinued-view
@@ -23,8 +25,8 @@
     <TableCbed
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
+      :is-parent-filter-active="state.status.product === 'active'"
       :list-cbed="state.oneProductListCbed"
-      :refetch-data="allowRefetch(state.oneProductListCbed, state.selected)"
       :status="state.status.cbed"
       @unmount-dbl-set="infoModalCbed"
       @unmount-set="setCbed"
@@ -33,8 +35,10 @@
       v-if="props.isShowDetal"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
+      :is-parent-filter-active="
+        state.status.product === 'active' || state.status.cbed === 'active'
+      "
       :list-detal="state.oneProductListDetal"
-      :refetch-data="allowRefetch(state.oneProductListDetal, state.selected)"
       :status="state.status.detal"
       @unmount-dbl-set="infoDetal"
       @unmount-set="setDetals"
@@ -43,6 +47,7 @@
       <ParentFilterTable
         v-if="state.list?.length"
         class="base-product__filter-table"
+        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
         :items="state.list"
         :multiple="props.selectIsMany"
         @unmount-remove="deleteList"
@@ -67,6 +72,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalBaseProductNewTour } from './modal-base-product-new.tour';
 /**
  * [TemplateDiscovery]:
  * /addorder/false/1/0  Прикрепить к заказу
@@ -98,7 +105,6 @@ import type {
 } from '@/components/BaseProduct/interfaces/interfaces';
 import ParentFilterTable from '@/UI/ParentFilterTable.vue';
 
-import { allowRefetch } from '@/utils/helpers/base-product.utils';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
@@ -394,6 +400,11 @@ const response = (list: unknown[]): void => {
 onMounted(() => {
   watchList(props.list);
 });
+
+const { startThisTour } = useTour(
+  'modal-base-product-new-tour',
+  modalBaseProductNewTour
+);
 </script>
 
 <style scoped>

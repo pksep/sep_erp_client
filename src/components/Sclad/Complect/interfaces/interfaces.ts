@@ -5,6 +5,7 @@ import {
   IzdType,
   ModelComment,
   ModelOperation,
+  ModelShipments,
   ProductionPlanSortField
 } from '@pksep/zod-shared';
 import {
@@ -32,6 +33,13 @@ export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
   cbedId?: number;
   productId?: number;
   typeOpen?: 'see' | 'add' | 'change';
+}
+
+export interface IModalAddWaybillShipmentSource {
+  actual_shipment_id?: number | null;
+  actual_shipment?: ModelShipments | null;
+  shipment?: ModelShipments | null;
+  shipments?: ModelShipments[] | null;
 }
 
 export interface IModalListWaybillForStockProps
@@ -70,6 +78,7 @@ export interface ITableComplectItem extends IComment {
   productionTaskNumber: number | string;
   orderedByProductionTask: number;
   remainingByProductionTask: number;
+  shipmentId?: number | null;
   entityId: number;
   image: string;
   discontinued: boolean;
@@ -130,8 +139,7 @@ export interface ITableComplectEmit
     ITableSortEmit<
       Exclude<
         ProductionPlanSortField,
-        | ProductionPlanSortField.warehouseReadinessDate
-        | ProductionPlanSortField.productionDelay
+        ProductionPlanSortField.warehouseReadinessDate
       >
     > {}
 

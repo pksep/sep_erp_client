@@ -12,6 +12,10 @@
       >
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_number-order"
+          data-excel-column="orders.numberOrder"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.numberOrder')
+          }"
           :data-testid="`${dataTestid}-HeadRow-NumberOrder`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersNumberOrderColumn`"
         >
@@ -20,6 +24,10 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_planned-shipment-date"
+          data-excel-column="orders.shipmentDate"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-PlannedShipmentDate`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersPlannedShipmentDateColumn`"
         >
@@ -28,6 +36,8 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_customer"
+          data-excel-column="orders.buyer"
+          :class="{ 'selected-th': props.selectedColumns?.has('orders.buyer') }"
           :data-testid="`${dataTestid}-HeadRow-Customer`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersCustomerColumn`"
         >
@@ -36,6 +46,10 @@
 
         <YTableTh
           class="table-assembly-orders__th table-assembly-orders__th_quantity"
+          data-excel-column="orders.quantity"
+          :class="{
+            'selected-th': props.selectedColumns?.has('orders.quantity')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Quantity`"
           :data-tour-id="`${props.dataTourPrefix}-OrdersQuantityColumn`"
         >

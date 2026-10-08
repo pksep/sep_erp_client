@@ -18,19 +18,19 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-designation"]',
   '[data-tour-id="AssemblyTable-HeadRow-name"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]',
-  '[data-tour-id="AssemblyTable-HeadRow-ordered"]',
-  '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
-  '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]',
+  '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
+  '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
+  '[data-tour-id="AssemblyTable-HeadRow-calculatedCreateTime"]',
   '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]',
+  '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]',
+  '[data-tour-id="AssemblyTable-HeadRow-ordered"]',
   '[data-tour-id="AssemblyTable-HeadRow-orderDemand"]',
   '[data-tour-id="AssemblyTable-HeadRow-deficit"]',
   '[data-tour-id="AssemblyTable-HeadRow-countOfSclad"]',
   '[data-tour-id="Assembly-ScrollTable"]',
+  '[data-tour-id="Assembly-ColumnButton"]',
   '[data-tour-id="Assembly-ExcelExportButton"]',
   '[data-tour-id="Assembly-ArchiveButton"]'
 ];
@@ -52,19 +52,9 @@ export const assemblyScladAdditionalTour: TourStep[] = [
       element: '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]'
     },
     content: {
-      title: 'Дата плановой готовности склада',
+      title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
     }
   },
   {
@@ -73,7 +63,8 @@ export const assemblyScladAdditionalTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка начала работ,ч',
-      description: 'Начало работ - готовность к комплектации.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {

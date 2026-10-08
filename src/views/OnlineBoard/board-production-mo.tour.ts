@@ -1,5 +1,6 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
+import type { ColumnTourSelectors } from '@/extensions/tour/interface/interface';
 
 /**
  * @title Онлайн табло
@@ -38,15 +39,17 @@ export const boardProductionMOTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BoardFilters-OrderFilter"]' },
     content: {
-      title: 'Заказы',
-      description: 'Фильтрация по заказам покупателей и внутренним заказам.'
+      title: 'Фильтр по заказу',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">Фильтр</a> по заказам склада и заказам покупателей из задач на отгрузку.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="BoardFilters-Parents"]' },
     content: {
-      title: 'Родители',
-      description: 'Фильтрация по изделиям, сборочным единицам и деталям.'
+      title: 'Фильтр по родителям',
+      description:
+        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
     }
   },
   {
@@ -147,16 +150,6 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
-    },
-    content: {
-      title: 'Начало работ по ПЗ сборки',
-      description:
-        'Дата начала первой операции ПЗ сборки. Просрочки начала работ рассчитываются по первой операции самой детали.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]'
     },
     content: {
@@ -182,18 +175,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        'Требуемая дата готовности минус расчётная дата изготовления по последней операции выбранного ПЗ детали.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]'
-    },
-    content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -204,7 +186,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        'Расчётное начало первой операции детали минус начало работ той же операции выбранного ПЗ детали, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -214,7 +196,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Просрочка начала работ',
       description:
-        'Начало первой операции выбранного ПЗ детали минус готовность к комплектации, в рабочих часах. Если одной из дат нет, отображается прочерк.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -268,6 +250,16 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thExecutionTime"]'
+    },
+    content: {
+      title: 'Время выполнения',
+      description:
+        'Группа столбцов с временем выполнения на единицу, общим временем и оставшимся временем.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProductionMO-thOperations-allProductionTaskCount"]'
     },
@@ -305,6 +297,16 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OnlineBoardProductionMO-PrintButton"]'
+    },
+    content: {
+      title: 'Печать',
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
     },
     content: {
@@ -315,48 +317,49 @@ export const boardProductionMOTour: TourStep[] = [
   }
 ];
 
-export const boardProductionMOColumnTourSelectors: Partial<
-  Record<tablesEnumConfig, string>
-> = {
-  [tablesEnumConfig.number]:
-    '[data-tour-id="OperationTableProductionMO-thNumber"]',
-  [tablesEnumConfig.relativeProductionTaskId]:
-    '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]',
-  [tablesEnumConfig.productionTaskDueDate]:
-    '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]',
-  [tablesEnumConfig.image]:
-    '[data-tour-id="OperationTableProductionMO-thImage"]',
-  [tablesEnumConfig.designation]:
-    '[data-tour-id="OperationTableProductionMO-thDesignation"]',
-  [tablesEnumConfig.name]: '[data-tour-id="OperationTableProductionMO-thName"]',
-  [tablesEnumConfig.startTime]:
-    '[data-tour-id="OperationTableProductionMO-thStartDate"]',
-  [tablesEnumConfig.calculatedCreateTime]:
-    '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
-  [tablesEnumConfig.calculateNeedsTime]:
-    '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
-  [tablesEnumConfig.childrenCalculateNeedsTime]:
-    '[data-tour-id="OperationTableProductionMO-thChildrenCalculateNeedsTime"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
-  [tablesEnumConfig.calculatedStartTimeDelay]:
-    '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
-  [tablesEnumConfig.productionDelay]:
-    '[data-tour-id="OperationTableProductionMO-thProductionDelay"]',
-  [tablesEnumConfig.deficitByProductionTask]:
-    '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
-  [tablesEnumConfig.orderedByProduction]:
-    '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
-  [tablesEnumConfig.ordered]:
-    '[data-tour-id="OperationTableProductionMO-thOrdered"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="OperationTableProductionMO-thItemTime"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="OperationTableProductionMO-thAllTime"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="OperationTableProductionMO-thLeftTime"]'
-};
+export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnumConfig> =
+  {
+    [tablesEnumConfig.number]:
+      '[data-tour-id="OperationTableProductionMO-thNumber"]',
+    [tablesEnumConfig.relativeProductionTaskId]:
+      '[data-tour-id="OperationTableProductionMO-thProductionTaskNumber"]',
+    [tablesEnumConfig.productionTaskDueDate]:
+      '[data-tour-id="OperationTableProductionMO-thProductionTaskFinishDate"]',
+    [tablesEnumConfig.image]:
+      '[data-tour-id="OperationTableProductionMO-thImage"]',
+    [tablesEnumConfig.designation]:
+      '[data-tour-id="OperationTableProductionMO-thDesignation"]',
+    [tablesEnumConfig.name]:
+      '[data-tour-id="OperationTableProductionMO-thName"]',
+    [tablesEnumConfig.calculatedCreateTime]:
+      '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
+    [tablesEnumConfig.calculateNeedsTime]:
+      '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
+    [tablesEnumConfig.startTimeDelay]:
+      '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
+    [tablesEnumConfig.calculatedStartTimeDelay]:
+      '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
+    [tablesEnumConfig.productionDelay]:
+      '[data-tour-id="OperationTableProductionMO-thProductionDelay"]',
+    [tablesEnumConfig.deficitByProductionTask]:
+      '[data-tour-id="OperationTableProductionMO-thNeedDeficitCount"]',
+    [tablesEnumConfig.orderedByProduction]:
+      '[data-tour-id="OperationTableProductionMO-thOrderedProductionTaskMO"]',
+    [tablesEnumConfig.ordered]:
+      '[data-tour-id="OperationTableProductionMO-thOrdered"]',
+    [tablesEnumConfig.operationList]:
+      '[data-tour-id="OperationTableProductionMO-thOperations"]',
+    [tablesEnumConfig.totalTimePerItem]: [
+      '[data-tour-id="OperationTableProductionMO-thExecutionTime"]',
+      '[data-tour-id="OperationTableProductionMO-thItemTime"]'
+    ],
+    [tablesEnumConfig.totalTime]:
+      '[data-tour-id="OperationTableProductionMO-thAllTime"]',
+    [tablesEnumConfig.totalRemainingTime]:
+      '[data-tour-id="OperationTableProductionMO-thLeftTime"]'
+  };
 
 export const boardProductionMOFooterTourSelectors = [
+  '[data-tour-id="OnlineBoardProductionMO-PrintButton"]',
   '[data-tour-id="OnlineBoardProductionMO-ExcelExport"]'
 ];

@@ -1,14 +1,13 @@
+import { showMessage } from '@/utils';
 import Req from '@/utils/req';
 import {
   CreateRackDto,
   GetAllRacksDto,
   IPaginationReturnData,
   ModelRack,
-  UpdateCellDto,
   UpdateRackDto
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
-import { showMessage } from '@/utils';
 
 export const useRackStore = defineStore('rack', {
   state: () => ({
@@ -37,54 +36,6 @@ export const useRackStore = defineStore('rack', {
 
     async updateRack(data: UpdateRackDto): Promise<ModelRack> {
       const res = await Req(`api/rack/`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      return res;
-    },
-
-    /**
-     * удаляет выбранные id из ячейки, отправленные в дто
-     */
-    async deleteDataByIds(data: UpdateCellDto): Promise<ModelRack> {
-      const res = await Req(`api/rack/delete/cell`, {
-        method: 'delete',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      return res;
-    },
-
-    /**
-     * Присваивает данные для ячейки, отправленные в дто добавляя их к старым
-     */
-    async addDataToCell(data: UpdateCellDto): Promise<ModelRack> {
-      const res = await Req(`api/rack/add/cell`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      return res;
-    },
-
-    /**
-     * Присваивает данные для ячейки, отправленные в дто удаляя старые
-     */
-    async updateCell(data: UpdateRackDto): Promise<ModelRack> {
-      const res = await Req(`api/rack/update/cell`, {
         method: 'put',
         headers: {
           Accept: 'application/json',

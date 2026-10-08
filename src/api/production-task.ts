@@ -47,6 +47,8 @@ import {
 import { IRangeForDatePicker } from '@pksep/yui';
 import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dist/production-tasks/dto/update-responsible.dto';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
+import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -204,18 +206,18 @@ const useProductionTask = () => {
   };
 
   /**
-   * Создаёт разделённое ПЗ из доступной части позиции родительского ПЗ.
-   * @param parentProductionTaskId - идентификатор корневого ПЗ
+   * Создаёт разделённое ПЗ из доступной части позиции выбранного ПЗ.
+   * @param sourceProductionTaskId - идентификатор исходного ПЗ
    * @param data - позиции, количества и назначения ответственных
    * @returns созданное разделённое ПЗ
    */
   const fetchSplitProductionTask = async (
-    parentProductionTaskId: number,
+    sourceProductionTaskId: number,
     data: SplitProductionTaskDtoZodType
   ): Promise<ModelProductionTask> => {
-    // Сервер атомарно уменьшает родительскую позицию и создаёт ребёнка.
+    // Сервер атомарно уменьшает исходную позицию и прикрепляет ребёнка к .0.
     const response = await serverApi.post<ModelProductionTask>(
-      `/production-task/${parentProductionTaskId}/subtasks`,
+      `/production-task/${sourceProductionTaskId}/subtasks`,
       data,
       { parsed: true }
     );
@@ -231,6 +233,33 @@ const useProductionTask = () => {
     }
 
     return response;
+  };
+
+  /**
+   * Передаёт часть сохранённой операции новому назначению.
+   * @param operationPositionId Позиция операции ПЗ.
+   * @param data Исходная доля, новый ресурс и количество.
+   */
+  const fetchSplitOperationPosition = async (
+    operationPositionId: number,
+    data: OperationAssignmentsPayload
+  ): Promise<void> => {
+    const { additionalAssignments, ...firstAssignment } =
+      'assignments' in data ? {} : data;
+    // Пакетная форма несовместима со старым сервером намеренно: он должен отклонить
+    // весь запрос, а не сохранить первую строку, проигнорировав остальные.
+    const payload =
+      'assignments' in data
+        ? data
+        : additionalAssignments?.length
+          ? { assignments: [firstAssignment, ...additionalAssignments] }
+          : firstAssignment;
+
+    await serverApi.post(
+      `/production-task/operation-positions/${operationPositionId}/assignments`,
+      payload,
+      { parsed: true }
+    );
   };
 
   /**
@@ -409,6 +438,24 @@ const useProductionTask = () => {
     });
 
     return res;
+  };
+
+  /**
+   * Устанавливает или сбрасывает ручное начало позиции операции.
+   * @param data - Идентификатор позиции и новая дата либо null для сброса.
+   * @returns Завершение серверного перерасчёта.
+   */
+  const fetchSetOperationPositionStartTime = async (
+    data: ISetOperationPositionStartTimePayload
+  ): Promise<void> => {
+    // Канонический endpoint одновременно сохраняет дату и пересчитывает очередь.
+    await serverApi.put(
+      '/production-task/operation-position/start-time',
+      data,
+      {
+        parsed: true
+      }
+    );
   };
 
   /**
@@ -622,6 +669,7 @@ const useProductionTask = () => {
     fetchPlanForProductionTask,
     fetchProductionTaskById,
     fetchSplitProductionTask,
+    fetchSplitOperationPosition,
     fetchReorderProductionTasks,
     fetchProductionTasksByEntity,
     fetchProductionTasksByFirstLevelParents,
@@ -636,6 +684,7 @@ const useProductionTask = () => {
     fetchGetStartTimeByUserID,
     fetchSetOrderIndex,
     fetchSetStartTimeByUserId,
+    fetchSetOperationPositionStartTime,
     fetchNeedsByProductionTask,
     fetchTaskByOperation,
     fetchSetResponsibleToProductionTaskItem,

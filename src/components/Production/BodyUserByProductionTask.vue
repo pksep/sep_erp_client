@@ -40,6 +40,20 @@
       />
 
       <div class="body-user-by-production-task__export-actions no-print">
+        <HtmlTablePrintControl
+          button-size="small"
+          class="body-user-by-production-task__button"
+          data-tour-id="UserTask-Print"
+          print-target="#body-user-by-production-task"
+          right-modal
+          :column-definitions="
+            ProductionUserSummaryExcelExportColumnDefinitions
+          "
+          :data-testid="`${dataTestid}-ButtonPrint`"
+          :disabled="state.loader || stateTable.isFetchError"
+          :print-action="handlePrint"
+        />
+
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
@@ -64,7 +78,7 @@
         class="body-user-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
-        Производственные задания по пользователю
+        Производственные задания по исполнителю
       </div>
 
       <div
@@ -87,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { ProductionUserSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import useTableTaskByUser from '@/components/Production/extensions/use-table-task-by-user';
@@ -111,6 +126,7 @@ const {
   switchTypes,
   state: stateTable,
   createExcelExportRequest,
+  handlePrint,
   fetchTasks: fetchUsersByProductionTask
 } = useTableUserByProductionTask({
   decorators: {
@@ -225,6 +241,7 @@ const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
 .body-user-by-production-task__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
 }
 </style>

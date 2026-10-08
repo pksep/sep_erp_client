@@ -1,23 +1,23 @@
-import serverApi from '@/utils/api/server-api';
 import type {
   IMaterialAlias,
   IMaterialMeasurementCoefficientRestrictionsInfo
 } from '@/api/interface/interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
+import serverApi from '@/utils/api/server-api';
 import {
   CheckNameUniqueMaterialDtoZodType,
   CreateMaterialDtoZodType,
-  type GetMaterialIncludeDtoZodType,
+  CreateSubtypeMaterialDtoZodType,
+  GetMaterialDeficitDtoType,
+  GetMaterialsPaginateDtoZodType,
+  IPaginationReturnData,
   IResponseRowsPagination,
   ModelMaterial,
   ModelMaterialShipmentsResponse,
-  GetMaterialDeficitDtoType,
-  IPaginationReturnData,
   ModelSubtypeMaterial,
   ModelTypeMaterial,
-  GetMaterialsPaginateDtoZodType,
-  CreateSubtypeMaterialDtoZodType,
   UpCreateTypeMaterialDtoZodType,
+  type GetMaterialIncludeDtoZodType,
   type IWorkpieceMassFormulasResponse
 } from '@pksep/zod-shared';
 
@@ -106,23 +106,6 @@ const useMaterials = () => {
     id: number
   ): Promise<IMaterialAlias[]> => {
     const result = await serverApi.get(`/material/aliases/${id}`, {
-      parsed: true
-    });
-
-    return result;
-  };
-
-  /**
-   * Создает алиас материала
-   * @param data
-   * @returns
-   */
-  const createMaterialAlias = async (data: {
-    material_id: number;
-    alias: string;
-    default?: boolean;
-  }): Promise<IMaterialAlias> => {
-    const result = await serverApi.post(`/material/aliases`, data, {
       parsed: true
     });
 
@@ -350,6 +333,24 @@ const useMaterials = () => {
   };
 
   /**
+   * Восстанавливает материал из архива.
+   * @param id идентификатор материала
+   */
+  const fetchUnarchiveMaterial = async (id: number): Promise<ModelMaterial> => {
+    // Сервер снимает архивный признак у выбранного материала.
+    const result = await serverApi.put(
+      `/material/unarchive/${id}`,
+      {},
+      {
+        parsed: true
+      }
+    );
+
+    // Возвращаем восстановленный материал вызывающему слою.
+    return result;
+  };
+
+  /**
    * Возвращает информацию об активных поставках материала
    * @param id
    * @returns
@@ -416,7 +417,6 @@ const useMaterials = () => {
     fetchMaterialById,
     fetchMaterialIncludes,
     fetchMaterialAliases,
-    createMaterialAlias,
     fetchGetRelativesProductionTask,
     fetchAllTypeMaterialPagination,
     fetchAllSubtypeMaterialPagination,
@@ -429,6 +429,7 @@ const useMaterials = () => {
     fetchDeleteSubtypeMaterial,
     fetchUpdatedSubtypeMaterial,
     fetchCreateOrUpdateMaterial,
+    fetchUnarchiveMaterial,
     fetchActiveDeliveriesInfo,
     fetchMeasurementCoefficientRestrictionsInfo,
     fetchWorkpieceMassSettings,

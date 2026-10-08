@@ -1,10 +1,12 @@
 <template>
   <ModalRight
     class="modal-equipment"
+    data-tour-id="ModalAddEditEquipment-Main"
     width="589px"
     :data-testid="dataTestid"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} оборудования
@@ -43,6 +45,7 @@
           <YInput
             v-model="state.nameEquipment"
             class="minor"
+            data-tour-id="ModalAddEditEquipment-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
           />
@@ -57,6 +60,7 @@
       >
         <YButton
           data-testid="ModalAddEditEquipment-Content-Buttons-Button-1"
+          data-tour-id="ModalAddEditEquipment-Button-Otmenit-1"
           type="outline"
           autofocus
           @click="handleCancel"
@@ -65,6 +69,7 @@
         <YButton
           v-permission-disabled="savePermission"
           data-testid="ModalAddEditEquipment-Content-Buttons-Button-2"
+          data-tour-id="ModalAddEditEquipment-Button-Sohranit-2"
           @click="handleSave"
         >
           Сохранить
@@ -74,6 +79,8 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddEditEquipmentTour } from './modal-add-edit-equipment.tour';
 /**
  * [TemplateDiscovery]:
  * /baseoborud
@@ -191,6 +198,11 @@ const handleSave = async (): Promise<void> => {
     throw error;
   }
 };
+
+const { startThisTour } = useTour(
+  'modal-add-edit-equipment-tour',
+  modalAddEditEquipmentTour
+);
 </script>
 
 <style scoped>

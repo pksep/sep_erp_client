@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="save-base-data">
+  <BasePage
+    class="save-base-data"
+    data-tour-id="SaveBaseData-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       Сохранение баз данных, настроек, истории действий
     </template>
@@ -21,6 +25,7 @@
             <div class="save-base-data__bottom">
               <YButton
                 class="save-base-data__button save-base-data__button_long save-base-data__button_color"
+                data-tour-id="SaveBaseData-Button-GenerirovatNovuyu-1"
                 size="small"
                 type="outline"
                 :disalbed="!hasAccess"
@@ -32,6 +37,7 @@
               <div class="save-base-data__buttons">
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Zapustit-2"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsLoadDb"
@@ -41,6 +47,7 @@
 
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Udalit-3"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDropDB"
@@ -50,6 +57,7 @@
 
                 <YButton
                   class="save-base-data__button"
+                  data-tour-id="SaveBaseData-Button-Skachat-4"
                   size="small"
                   :disabled="!choosedDb"
                   @click="unmountsDownloadDb"
@@ -79,6 +87,7 @@
 
             <YButton
               class="save-base-data__button"
+              data-tour-id="SaveBaseData-Button-Sohranit-5"
               size="small"
               style="height: 44px"
               :disabled="!hasAccess || !isCanChange"
@@ -95,6 +104,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { saveBaseDataTour } from './save-base-data.tour';
 import { computed, onMounted, reactive } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -182,6 +193,8 @@ onMounted(async () => {
   await fetchAllDump();
   state.loader = false;
 });
+
+const { startThisTour } = useTour('save-base-data-tour', saveBaseDataTour);
 </script>
 
 <style scoped>

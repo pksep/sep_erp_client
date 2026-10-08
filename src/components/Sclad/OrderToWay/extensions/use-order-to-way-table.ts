@@ -17,6 +17,8 @@ import {
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, nextTick, reactive, watch } from 'vue';
+import { createJsonPrintTable } from '@/utils/print/create-json-print-table';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from '@pksep/yui';
@@ -312,6 +314,81 @@ const useOrderToWayTable = (
     };
   };
 
+  /**
+   * Печатает прежнее табличное представление выбранных заказов в пути.
+   */
+  const printOrders = async (
+    orders: ModelStockOrder[],
+    columnSelection: ReadonlySet<string>,
+    selectedIds: ReadonlySet<number>
+  ): Promise<void> => {
+    const ordersToWay =
+      state.type === 3
+        ? getAllDeliveries.value
+            .filter(item => !selectedIds.size || selectedIds.has(item.id))
+            .map(getItemByDelivery)
+        : getStockOrdersToWay(orders);
+
+    const printedOrders = ordersToWay.map((order, index) => ({
+      ...order,
+      idx: index + 1,
+      type:
+        state.type !== 3
+          ? $tt(`orderToWay.table.body.providerType.${order.type}`)
+          : order.name,
+      dateOrder: order.dateOrder
+        ? getLocalDate(String(order.dateOrder))
+        : order.numberBill,
+      createdAt: getLocalDate(String(order.createdAt))
+    }));
+
+    const columns = [
+      { field: 'idx', displayName: '№' },
+      {
+        field: 'numberOrder',
+        displayName: $tt('orderToWay.table.headers.number')
+      },
+      {
+        field: 'createdAt',
+        displayName: $tt('orderToWay.table.headers.dataCreate')
+      },
+      {
+        field: 'type',
+        displayName: $tt('orderToWay.table.headers.provider')
+      },
+      {
+        field: 'dateOrder',
+        displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
+      },
+      {
+        field: 'sum',
+        displayName: $tt('orderToWay.table.headers.sum')
+      }
+    ];
+    const keys = ['number', 'order', 'date', 'provider', 'bill', 'sum'];
+    const printable = document.createElement('div');
+    const title = document.createElement('h3');
+
+    title.textContent = 'Заказано/в пути';
+    printable.append(
+      title,
+      createJsonPrintTable({
+        rows: printedOrders,
+        columns: columns.filter((_column, index) =>
+          columnSelection.has(keys[index])
+        )
+      })
+    );
+
+    await printTableSafely({
+      printable,
+      type: 'html',
+      documentTitle: 'Заказано/в пути',
+      style:
+        'td:last-child, td:first-child, td:nth-child(3), td:nth-child(5) { text-align: center }'
+    });
+  };
+
   const getNumberOrder = (item: ModelStockOrder): string => {
     let numberOrder = '-';
 
@@ -401,6 +478,8 @@ const useOrderToWayTable = (
     paginationFetch,
     resetFilter,
     clearPagination,
+    printOrders,
+    getStockOrders,
     getStockOrdersToWay,
     unmountSearch,
     switchType,

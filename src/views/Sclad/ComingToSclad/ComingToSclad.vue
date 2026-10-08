@@ -3,6 +3,8 @@
     id="coming-to-sclad"
     class="coming-to-sclad"
     data-testid="ComingToSclad"
+    data-tour-id="ComingToSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ $t('sclad.warehouse') }}
@@ -22,6 +24,7 @@
             <YCalendar
               class="coming-to-sclad__calendar"
               data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
+              data-tour-id="ComingToSclad-Filter-ArrivalDate"
               is-range
               :range
               @change="handleRange"
@@ -40,6 +43,7 @@
             <YSwitch
               class="coming-to-sclad__switch"
               data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
+              data-tour-id="ComingToSclad-Switch-ReceiptType"
               theme="contrast"
               :default-value="selecteSwitchLabel"
               :disabled="isDiabledFilters"
@@ -65,9 +69,22 @@
             class="coming-to-sclad__buttons"
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
+            <HtmlTablePrintControl
+              button-size="small"
+              class="coming-to-sclad__button"
+              data-testid="ComingToSclad-Main-Content-Buttons-Print"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
+              print-target="#coming-to-sclad"
+              side-panel-target=".coming-to-sclad__table-wrapper"
+              :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              :print-action="handlePrint"
+            />
+
             <TableExcelExportControl
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
+              data-tour-id="ComingToSclad-Button-ExcelExport"
               side-panel-target=".coming-to-sclad__table-wrapper"
               side-panel
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
@@ -80,6 +97,7 @@
               v-permission-disabled="WAREHOUSE_RECEIPTS_PERMISSIONS.create"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+              data-tour-id="ComingToSclad-Button-ComingtoscladButtonsParish-2"
               size="small"
               @click="handleComing"
             >
@@ -100,11 +118,15 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { comingToScladTour } from './coming-to-sclad.tour';
 import { ref, reactive, computed, onMounted, defineAsyncComponent } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
 import {
   WaybilTypeComingEnums,
   ExcelExportReportType,
@@ -190,6 +212,22 @@ const unmountCloseComing = (): void => {
   state.isShowComingModal = false;
 };
 
+/**
+ * Печатает прежнее представление журнала приходов.
+ */
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printFromHtml('#coming-to-sclad', {
+    columnSelection,
+    changesStyles: {
+      '.coming-to-sclad__table': {
+        'max-height': 'none'
+      }
+    }
+  });
+};
+
 /** Выгружает приходы выбранного типа с текущими поиском и датами. */
 const createExcelExportRequest = (
   columns: string[]
@@ -238,6 +276,7 @@ onMounted(async () => {
   // Не заменяем массив данных, если запрос завершился ошибкой.
   if (rows) stateTable.waybills = rows;
 });
+const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 </script>
 
 <style scoped>

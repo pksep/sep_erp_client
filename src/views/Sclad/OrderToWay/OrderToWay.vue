@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="order-to-way" data-testid="OrderToWay">
+  <BasePage
+    class="order-to-way"
+    data-testid="OrderToWay"
+    data-tour-id="OrderToWay-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $t('sclad.transit') }}
     </template>
@@ -56,9 +61,22 @@
           </div>
 
           <div class="order-to-way__buttons">
+            <HtmlTablePrintControl
+              class="order-to-way__button"
+              data-testid="OrderToWay-Main-Content-Button"
+              data-tour-id="OrderToWay-Button-Pechat-1"
+              print-target=".order-to-way__table-wrapper"
+              selection-mode="fields"
+              side-panel-target=".order-to-way__table-wrapper"
+              :column-definitions="OrderToWayExcelExportColumnDefinitions"
+              :disabled="stateTable.loader || stateTable.isErrorFetch"
+              :print-action="handlePrint"
+            />
+
             <TableExcelExportControl
               class="order-to-way__button"
               data-testid="OrderToWay-ExcelExport"
+              data-tour-id="OrderToWay-ExcelExport"
               side-panel-target=".order-to-way__table-wrapper"
               side-panel
               :column-definitions="OrderToWayExcelExportColumnDefinitions"
@@ -74,6 +92,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { orderToWayTour } from './order-to-way.tour';
 import {
   ref,
   reactive,
@@ -91,6 +111,7 @@ import {
   type CreateOrderToWayExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
@@ -113,6 +134,8 @@ const {
   switchType,
   unmountSwitch,
   selecteSwitchLabel,
+  printOrders,
+  getStockOrders,
   state: stateTable
 } = useOrderToWayTable({
   decorators: {
@@ -169,6 +192,19 @@ const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
 };
 
+/**
+ * Печатает отмеченные заказы; без отметок — загруженную выборку, как в Excel.
+ */
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  const orders = getStockOrders.value.filter(
+    order => !state.selectedIds.length || state.selectedIds.includes(order.id)
+  );
+
+  await printOrders(orders, columnSelection, new Set(state.selectedIds));
+};
+
 /** Выгружает отмеченные заказы, а без отметок — всю отфильтрованную выборку. */
 const createExcelExportRequest = (
   columns: string[]
@@ -209,6 +245,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 </script>
 
 <style scoped>
@@ -279,6 +316,7 @@ onUnmounted(() => {
 .order-to-way__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-to-way__content:has(

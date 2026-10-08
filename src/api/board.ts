@@ -1,5 +1,15 @@
 import boardApi from '@/utils/api/board-api';
+import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
+import type {
+  IGanttProjectQuery,
+  IGanttProjectSnapshot
+} from '@/views/TaskBoard/interface/projects-gantt';
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
+import type {
+  ICreateTaskTimeEntryPayload,
+  ITaskTimeEntry,
+  ITaskTimeEntryPage
+} from '@/views/TaskBoard/interface/task-time';
 import type {
   ICreateTaskContentUploadPayload,
   ITaskContentUploadTicket
@@ -88,17 +98,37 @@ const useBoardApi = () => {
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
 
+  /** Отбирает исполнителей на сервере, не скачивая полные карточки всех досок. */
+  const fetchProjectGantt = (
+    projectId: number,
+    options: IGanttProjectQuery
+  ): ReturnType<typeof boardApi.get<IGanttProjectSnapshot>> => {
+    const query = new URLSearchParams();
+    if (options.assigneeIds.length) {
+      query.set('assigneeIds', options.assigneeIds.join(','));
+    }
+    if (options.summaryOnly) query.set('summaryOnly', 'true');
+
+    const suffix = query.size ? `?${query.toString()}` : '';
+
+    return boardApi.get<IGanttProjectSnapshot>(
+      `/projects/${projectId}/gantt${suffix}`
+    );
+  };
+
   /** Загружает ограниченную часть списка досок проекта. */
   const fetchProjectBoardsPage = (
     projectId: number,
     limit: number,
-    offset: number
+    offset: number,
+    archive: TBoardArchiveMode = 'active'
   ) => {
     // Числовые параметры кодируем единообразно для прокси и прямого API.
     const query = new URLSearchParams({
       limit: String(limit),
       offset: String(offset)
     });
+    if (archive === 'archived') query.set('archive', archive);
 
     // Сервер дополнительно возвращает total и hasMore для бесконечного списка.
     return boardApi.get<TBoardListResponse<any>>(
@@ -115,6 +145,12 @@ const useBoardApi = () => {
   const deleteBoard = (boardId: number) =>
     boardApi.delete(`/boards/${boardId}`);
 
+  /** Возвращает доску и задачи через одну серверную операцию. */
+  const restoreBoard = (
+    boardId: number
+  ): ReturnType<typeof boardApi.post<Record<string, unknown>>> =>
+    boardApi.post(`/boards/${boardId}/restore`);
+
   const fetchBoard = (boardId: number) =>
     boardApi.get<any>(`/boards/${boardId}`);
   const fetchBoardTasks = (boardId: number) =>
@@ -124,7 +160,9 @@ const useBoardApi = () => {
   const fetchColumnTasksPage = (
     columnId: number,
     options: IColumnTaskPageQuery
-  ) => {
+  ): ReturnType<
+    typeof boardApi.get<IBoardListPage<Record<string, unknown>>>
+  > => {
     // Offset считается по карточкам выдачи: корням либо задачам вместе с подзадачами.
     const query = new URLSearchParams({
       limit: String(options.limit),
@@ -138,6 +176,9 @@ const useBoardApi = () => {
     if (options.assigneeIds.length) {
       query.set('assigneeIds', options.assigneeIds.join(','));
     }
+    if (options.creatorIds.length) {
+      query.set('creatorIds', options.creatorIds.join(','));
+    }
     if (options.priorities.length) {
       query.set('priorities', options.priorities.join(','));
     }
@@ -148,9 +189,19 @@ const useBoardApi = () => {
       query.set('includeSubtasks', 'true');
       query.set('flatSubtasks', 'true');
     }
+    if (options.archive === 'archived') query.set('archive', 'archived');
+    // Каждая граница независима: допустим период только «от» или только «до».
+    for (const key of [
+      'startDateFrom',
+      'startDateTo',
+      'dueDateFrom',
+      'dueDateTo'
+    ] as const) {
+      if (options[key]) query.set(key, options[key]);
+    }
 
     // Каждая колонка может загружаться независимо от соседних.
-    return boardApi.get<IBoardListPage<any>>(
+    return boardApi.get<IBoardListPage<Record<string, unknown>>>(
       `/columns/${columnId}/tasks?${query.toString()}`
     );
   };
@@ -176,6 +227,12 @@ const useBoardApi = () => {
   const moveTask = (taskId: number, body: Record<string, unknown>) =>
     boardApi.patch<any>(`/tasks/${taskId}/move`, body);
   const deleteTask = (taskId: number) => boardApi.delete(`/tasks/${taskId}`);
+
+  /** Возвращает задачу вместе с подзадачами в её исходное расположение. */
+  const restoreTask = (
+    taskId: number
+  ): ReturnType<typeof boardApi.post<Record<string, unknown>>> =>
+    boardApi.post(`/tasks/${taskId}/restore`);
   const createTaskContentUpload = (body: ICreateTaskContentUploadPayload) =>
     boardApi.post<ITaskContentUploadTicket>('/s3/presign', { ...body });
 
@@ -201,6 +258,30 @@ const useBoardApi = () => {
     );
   };
 
+  /** Загружает страницу записей фактического времени задачи. */
+  const fetchTaskTimeEntries = (
+    taskId: number,
+    beforeId?: number | null,
+    limit = 50
+  ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntryPage }> => {
+    const query = new URLSearchParams({ limit: String(limit) });
+
+    if (beforeId) {
+      query.set('beforeId', String(beforeId));
+    }
+
+    return boardApi.get<ITaskTimeEntryPage>(
+      `/tasks/${taskId}/time-entries?${query.toString()}`
+    );
+  };
+
+  /** Добавляет фактическое время выполнения задачи. */
+  const createTaskTimeEntry = (
+    taskId: number,
+    body: ICreateTaskTimeEntryPayload
+  ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntry }> =>
+    boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
+
   return {
     fetchProjects,
     fetchUsers,
@@ -216,11 +297,13 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchProjectGantt,
     fetchProjectBoardsPage,
     reorderBoards,
     createBoard,
     updateBoard,
     deleteBoard,
+    restoreBoard,
     fetchBoard,
     fetchBoardTasks,
     fetchColumnTasksPage,
@@ -234,8 +317,11 @@ const useBoardApi = () => {
     updateTask,
     moveTask,
     deleteTask,
+    restoreTask,
     createTaskContentUpload,
-    fetchTaskHistory
+    fetchTaskHistory,
+    fetchTaskTimeEntries,
+    createTaskTimeEntry
   };
 };
 

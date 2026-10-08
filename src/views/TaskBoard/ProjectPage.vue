@@ -1,11 +1,14 @@
 <template>
   <BasePage
+    v-if="!props.modalOnly"
     data-testid="ProjectPage"
+    data-tour-id="ProjectPage-Main"
     :style="{
       '--task-board-sidebar-width': state.isBoardsPanelCollapsed
         ? '64px'
         : '263px'
     }"
+    @unmount-support="startThisTour"
   >
     <template #title>{{ projectTitle }}</template>
 
@@ -44,13 +47,17 @@
       </div>
       <TaskBoardFilters
         v-else
+        v-model:archive="filterState.archive"
         v-model:assignee-ids="filterState.assigneeIds"
+        v-model:creator-ids="filterState.creatorIds"
+        v-model:date-range="filterState.dateRange"
         v-model:priorities="filterState.priorities"
         v-model:project-id="filterState.projectId"
         v-model:search="filterState.search"
         v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         v-model:view="taskView"
+        data-tour-id="ProjectPage-Filter-Filtr1-1"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
         :tags="projectTags"
@@ -75,6 +82,7 @@
           <button
             aria-label="Свернуть или развернуть панель досок"
             class="project-page__collapse-button"
+            data-tour-id="ProjectPage-Button-SvernutIliRazvernutPanelDosok-1"
             type="button"
             @click="toggleBoardsPanel"
           >
@@ -94,6 +102,7 @@
           >
             <!-- Кнопка добавить доску -->
             <div
+              v-if="taskBoardStore.boardArchiveMode === 'active'"
               class="project-page__toolbar"
               :class="{
                 'project-page__toolbar--collapsed': state.isBoardsPanelCollapsed
@@ -103,6 +112,7 @@
                 v-permission-disabled="PROJECTS_PERMISSIONS.create"
                 class="project-page__add-board-button"
                 data-testid="ProjectPage-AddBoardBtn"
+                data-tour-id="ProjectPage-Button-DobavitDosku-2"
                 size="small"
                 type="primary"
                 :class="{
@@ -135,7 +145,11 @@
                   'board-item--active': selectedBoardId === board.id,
                   'board-item--drag-over': state.boardDropIndex === idx
                 }"
-                :draggable="!state.isBoardsPanelCollapsed && canUpdateProjects"
+                :draggable="
+                  !state.isBoardsPanelCollapsed &&
+                  canUpdateProjects &&
+                  taskBoardStore.boardArchiveMode !== 'archived'
+                "
                 @click="selectBoard(board.id)"
                 @dragend="onBoardDragEnd"
                 @dragleave="onBoardDragLeave"
@@ -153,6 +167,7 @@
                       v-permission-disabled="PROJECTS_PERMISSIONS.update"
                       class="board-item__menu-btn"
                       data-testid="ProjectPage-BoardEdit"
+                      data-tour-id="ProjectPage-Button-Deistvie3-3"
                       @click.stop="openEditBoard(board)"
                     >
                       <YIcon
@@ -185,6 +200,25 @@
 
               <!-- Пустое состояние -->
             </div>
+
+            <YButton
+              class="project-page__archive-boards"
+              data-testid="ProjectPage-ArchiveBoardsBtn"
+              size="small"
+              type="ghost"
+              :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
+              :disabled="state.isBoardLoading"
+              @click="toggleArchivedBoards"
+            >
+              <template #left-icon
+                ><YIcon name="delete-small" :height="16" :width="16"
+              /></template>
+              <span v-if="!state.isBoardsPanelCollapsed">{{
+                taskBoardStore.boardArchiveMode === 'archived'
+                  ? 'Активные доски'
+                  : 'Архивные доски'
+              }}</span>
+            </YButton>
           </div>
         </div>
 
@@ -255,7 +289,7 @@
           >
             <div
               class="board-column__header"
-              :draggable="taskView === 'list'"
+              :draggable="taskView === 'list' && canUpdateProjects"
               :style="
                 taskView === 'cards' && col.color
                   ? { borderBottom: `3px solid ${col.color}` }
@@ -277,6 +311,7 @@
                 <button
                   v-if="taskView === 'list'"
                   class="board-column__collapse"
+                  data-tour-id="ProjectPage-Button-Deistvie4-4"
                   type="button"
                   :aria-controls="`task-column-${col.id}`"
                   :aria-expanded="!collapsedColumnIds.has(col.id)"
@@ -303,6 +338,7 @@
                     v-if="state.editingColumnId === col.id"
                     ref="editColumnInput"
                     class="board-column__title-input"
+                    data-tour-id="ProjectPage-Field-Pole1-1"
                     :value="col.title"
                     @blur="
                       saveColumnTitle(
@@ -323,7 +359,9 @@
                   >
                     <p
                       class="board-column__title"
-                      @click="state.editingColumnId = col.id"
+                      @click="
+                        canUpdateProjects && (state.editingColumnId = col.id)
+                      "
                     >
                       {{ col.title }}
                     </p>
@@ -337,11 +375,14 @@
                 </div>
               </div>
               <!-- Кнопки справа -->
-              <div class="board-column__actions">
+              <div
+                v-if="filterState.archive !== 'archived'"
+                class="board-column__actions"
+              >
                 <button
-                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnMenu"
+                  data-tour-id="ProjectPage-Button-Deistvie5-5"
                   @click.stop="toggleColumnMenu(col.id, $event)"
                 >
                   <YIcon name="more-vertical" :height="16" :width="16" />
@@ -349,6 +390,7 @@
                 <button
                   class="board-column__action-btn"
                   data-testid="ProjectPage-ColumnAdd"
+                  data-tour-id="ProjectPage-Button-Deistvie6-6"
                   @click.stop="openCreateTask(col.id)"
                 >
                   <YIcon name="plus" :height="16" :width="16" />
@@ -370,6 +412,7 @@
                   :key="c.var"
                   v-permission-disabled="PROJECTS_PERMISSIONS.update"
                   class="column-popover__color"
+                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
                   :class="{
                     'column-popover__color--active': col.color === c.var
                   }"
@@ -385,6 +428,23 @@
                   />
                 </button>
               </div>
+              <div class="column-popover__section-title">Статус колонки</div>
+              <YFilterTag
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                aria-label="Статус колонки"
+                class="column-popover__status"
+                default-value=""
+                title=""
+                show-clear-button
+                :aria-busy="savingColumnStatuses.has(col.id)"
+                :data-testid="`ProjectPage-ColumnStatus-${col.id}`"
+                :icon-name="''"
+                :inert="savingColumnStatuses.has(col.id) || undefined"
+                :multiply="false"
+                :options="columnStatusOptions"
+                :selected-values="col.status ? [col.status] : []"
+                @change="values => setColumnStatus(col.id, values)"
+              />
               <hr class="column-popover__divider" />
               <DeleteButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
@@ -442,6 +502,7 @@
                 <TaskCard
                   draggable="false"
                   :prefix="projectPrefix"
+                  :read-only="filterState.archive === 'archived'"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
@@ -483,7 +544,11 @@
 
           <!-- Плашка добавления колонки -->
           <div
-            v-if="!state.isBoardLoading && selectedBoardId"
+            v-if="
+              !state.isBoardLoading &&
+              selectedBoardId &&
+              filterState.archive !== 'archived'
+            "
             class="board-column board-column--add"
           >
             <!-- Режим ввода названия -->
@@ -493,6 +558,7 @@
               v-model="state.newColumnTitle"
               class="board-column__add-input"
               data-testid="ProjectPage-AddColumnInput"
+              data-tour-id="ProjectPage-Field-NazvanieKolonki-2"
               placeholder="Название колонки"
               @blur="cancelAddColumn"
               @keydown.enter.prevent="confirmAddColumn"
@@ -581,6 +647,7 @@
     :open="state.isEditModalOpen"
     @unmount-close="closeEditModal"
     @unmount-delete="handleDeleteBoard"
+    @unmount-restore="handleRestoreBoard"
     @unmount-save="handleUpdateBoard"
   />
 
@@ -590,16 +657,18 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
-    :board-id="selectedBoardId"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isTaskSaving"
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
-    :project-id="projectId"
+    :project-id="state.taskProjectId"
     :tag-options="projectTags"
     :task="state.editingTask"
+    :task-attribute-definitions="taskAttributeDefinitions"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
@@ -608,6 +677,7 @@
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
     @unmount-delete="askDeleteTask"
+    @unmount-restore="handleRestoreTask"
     @unmount-save="handleCreateTask"
     @update-subtask="updateSubtaskField"
   />
@@ -618,16 +688,18 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
-    :board-id="selectedBoardId"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"
     :draft-parent-task-id="state.pendingParentTaskId"
     :is-saving="state.isSubtaskSaving"
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
-    :project-id="projectId"
+    :project-id="state.subtaskProjectId"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
+    :task-attribute-definitions="taskAttributeDefinitions"
     :users="taskUsersOptions"
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
@@ -636,12 +708,15 @@
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
     @unmount-delete="askDeleteTask"
+    @unmount-restore="handleRestoreTask"
     @unmount-save="handleSaveSubtask"
     @update-subtask="updateSubtaskField"
   />
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { projectPageTour } from './project-page.tour';
 import {
   reactive,
   ref,
@@ -652,6 +727,11 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
+import { BadgesTypeEnum } from '@pksep/yui';
+import {
+  COLUMN_STATUS_OPTIONS,
+  normalizeColumnStatus
+} from './utils/column-status';
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -659,7 +739,12 @@ import {
   useRouter
 } from 'vue-router';
 import type { ITaskModalHandle } from './interface/task-autosave';
+import type { IProjectPageProps } from './interface/projects-view';
 import type { TTaskBoardView } from './interface/task-board-view';
+import type {
+  ITaskModalLocationContext,
+  ITaskModalOpenOptions
+} from './interface/task-modal';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
@@ -691,11 +776,17 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import { getOptionalTimeForRequest } from '@/utils/date/default-date';
+import { matchesTaskDateRange } from './utils/task-date-filter';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type {
   IBoardTaskLookup,
   ITaskBoardQueryFilters
 } from '@/views/TaskBoard/interface/board-pagination';
+
+const props = withDefaults(defineProps<IProjectPageProps>(), {
+  modalOnly: false
+});
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -707,6 +798,7 @@ const {
   tasks,
   projectPrefix,
   projectTags,
+  taskAttributeDefinitions,
   usersOptions,
   boardsHasMore,
   boardsLoading,
@@ -742,7 +834,9 @@ onBeforeRouteUpdate((to, from) => {
   return flushOpenTaskChanges();
 });
 
-const projectId = computed(() => Number(route.params.id));
+const projectId = computed<number>(() =>
+  props.modalOnly ? Number(props.modalProjectId) : Number(route.params.id)
+);
 const currentProject = computed(() =>
   projects.value.find(project => project.id === projectId.value)
 );
@@ -776,23 +870,45 @@ const canEditCurrentProject = computed(
 );
 
 /** Разрешает операции drag-and-drop только роли с правом изменения проектов. */
-const canUpdateProjects = computed(() =>
-  permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+const canUpdateProjects = computed(
+  () =>
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update) &&
+    filterState.archive !== 'archived'
 );
 
 const filterState = reactive<ITaskBoardFilterValues>({
+  dateRange: { start: null, end: null },
+  archive: 'active',
   search: '',
   projectId: String(projectId.value),
   assigneeIds: [],
+  creatorIds: [],
   priorities: [],
   tagIds: [],
   showSubtasks: false
 });
 
+/** Один период: начало работ от первого дня, исполнение до конца последнего дня. */
+const taskDateFilters = computed<
+  Pick<ITaskBoardQueryFilters, 'startDateFrom' | 'dueDateTo'>
+>(() => {
+  const range = getOptionalTimeForRequest(filterState.dateRange);
+
+  return {
+    startDateFrom: filterState.dateRange.start
+      ? range?.start?.toISOString()
+      : undefined,
+    dueDateTo: filterState.dateRange.end ? range?.end?.toISOString() : undefined
+  };
+});
+
 /** Собирает единый снимок фильтров для первой и всех последующих страниц. */
 const getTaskQueryFilters = (): ITaskBoardQueryFilters => ({
+  ...taskDateFilters.value,
+  archive: filterState.archive,
   search: filterState.search,
   assigneeIds: [...filterState.assigneeIds],
+  creatorIds: [...filterState.creatorIds],
   priorities: [...filterState.priorities],
   tagIds: [...filterState.tagIds],
   includeSubtasks: filterState.showSubtasks
@@ -808,6 +924,12 @@ const leaveUnavailableProject = async (message: string): Promise<void> => {
   taskBoardStore.resetProjectState();
   // Уведомление хранится глобально и останется видимым после смены маршрута.
   showError(message);
+
+  if (props.modalOnly) {
+    // Ошибка карточки не уводит пользователя с диаграммы и её текущего отбора.
+    await replaceTaskQuery(null);
+    return;
+  }
 
   // Vue Router хранит предыдущий внутренний URL в состоянии браузерной истории.
   const previousRoute = router.options.history.state.back;
@@ -827,7 +949,8 @@ const leaveUnavailableProject = async (message: string): Promise<void> => {
   }
 };
 
-const getRouteTaskId = () => {
+/** Читает ID карточки одинаково для страницы проекта и окна поверх диаграммы. */
+const getRouteTaskId = (): number | null => {
   const rawTaskId = Array.isArray(route.query.task)
     ? route.query.task[0]
     : route.query.task;
@@ -899,12 +1022,16 @@ const state = reactive({
   deletingColumnTitle: '',
   isTaskModalOpen: false,
   isTaskSaving: false,
+  taskProjectId: null as number | null,
+  taskBoardId: null as number | null,
   taskColumnId: null as number | null,
   editingTask: null as ITaskBoardTask | null,
   pendingParentTaskId: null as number | null,
   // Стек подзадач — второй модал поверх родительского
   isSubtaskModalOpen: false,
   isSubtaskSaving: false,
+  subtaskProjectId: null as number | null,
+  subtaskBoardId: null as number | null,
   subtaskColumnId: null as number | null,
   subtaskEditingTask: null as ITaskBoardTask | null,
   isDeleteTaskConfirmOpen: false,
@@ -918,13 +1045,7 @@ const state = reactive({
     taskId: number;
     position: 'before' | 'after';
   } | null,
-  editingBoard: null as null | {
-    id: number;
-    title: string;
-    createdAt: string;
-    startDate: Date | null;
-    endDate: Date | null;
-  },
+  editingBoard: null as ITaskBoardBoard | null,
   boardDragIndex: null as number | null,
   boardDropIndex: null as number | null,
   isBoardsPanelCollapsed:
@@ -1446,6 +1567,21 @@ const getColumnTasks = (columnId: number) =>
 
 /** Проверяет отдельную карточку внутри отобранного сервером корневого контейнера. */
 const matchesTaskFilters = (task: ITaskBoardTask): boolean => {
+  const dates = taskDateFilters.value;
+  if (
+    !matchesTaskDateRange(task.startDate, dates.startDateFrom) ||
+    !matchesTaskDateRange(task.dueDate, undefined, dates.dueDateTo)
+  )
+    return false;
+
+  // Один создатель задачи должен совпасть с любым выбранным пользователем.
+  if (
+    filterState.creatorIds.length &&
+    !filterState.creatorIds.includes(String(task.createdById))
+  ) {
+    return false;
+  }
+
   // Внутри группы исполнителей достаточно совпадения хотя бы с одним id.
   if (
     filterState.assigneeIds.length &&
@@ -1483,15 +1619,16 @@ const visibleTasksByColumn = computed(() => {
   const columns = new Map<number, ITaskBoardTask[]>();
   for (const column of boardColumns.value) {
     const roots = getColumnTasks(column.id);
-    const children = filterState.showSubtasks
-      ? (getColumnPageState(column.id)?.taskIds ?? [])
-          .map(id => tasksById.get(id))
-          .filter(
-            (task): task is ITaskBoardTask =>
-              !!task?.parentTaskId && task.columnId === column.id
-          )
-          .sort((a, b) => a.taskNumber - b.taskNumber)
-      : [];
+    const children =
+      filterState.showSubtasks || filterState.archive === 'archived'
+        ? (getColumnPageState(column.id)?.taskIds ?? [])
+            .map(id => tasksById.get(id))
+            .filter(
+              (task): task is ITaskBoardTask =>
+                !!task?.parentTaskId && task.columnId === column.id
+            )
+            .sort((a, b) => a.taskNumber - b.taskNumber)
+        : [];
     columns.set(column.id, [...roots, ...children].filter(matchesTaskFilters));
   }
   return columns;
@@ -1577,9 +1714,12 @@ watch(
 watch(
   () => [
     filterState.assigneeIds.join(','),
+    filterState.creatorIds.join(','),
     filterState.priorities.join(','),
     filterState.tagIds.join(','),
-    filterState.showSubtasks
+    filterState.showSubtasks,
+    JSON.stringify(taskDateFilters.value),
+    filterState.archive
   ],
   () => scheduleTaskFilterReload(0)
 );
@@ -1617,7 +1757,8 @@ watch(
   }
 );
 
-const replaceTaskQuery = async (taskId: number | null) => {
+/** Обновляет только ссылку карточки, сохраняя экран, вид и другие параметры. */
+const replaceTaskQuery = async (taskId: number | null): Promise<void> => {
   const currentTaskId = getRouteTaskId();
   if (currentTaskId === taskId) {
     return;
@@ -1626,6 +1767,7 @@ const replaceTaskQuery = async (taskId: number | null) => {
   const nextQuery = { ...route.query };
   if (taskId === null) {
     delete nextQuery.task;
+    if (props.modalOnly) delete nextQuery.taskProject;
   } else {
     nextQuery.task = String(taskId);
   }
@@ -1673,28 +1815,58 @@ const getOpenTaskId = (): number | null =>
       ? state.editingTask?.id
       : null) ?? null;
 
+/** Возвращает расположение текущей страницы или уже открытого родителя подзадачи. */
+const getTaskModalLocation = (
+  task: ITaskBoardTask
+): ITaskModalLocationContext => {
+  if (task.parentTaskId && state.editingTask?.id === task.parentTaskId) {
+    return {
+      projectId: state.taskProjectId ?? projectId.value,
+      boardId: state.taskBoardId ?? selectedBoardId.value
+    };
+  }
+
+  return {
+    projectId: projectId.value,
+    boardId: selectedBoardId.value
+  };
+};
+
 /** Показывает загруженную карточку; ответ фонового запроса не управляет открытием окна. */
-const showTaskModal = (task: ITaskBoardTask): void => {
+const showTaskModal = (
+  task: ITaskBoardTask,
+  location: ITaskModalLocationContext
+): void => {
   if (task.parentTaskId) {
     const parentTask = tasks.value.find(
       parent => parent.id === task.parentTaskId
     );
     if (parentTask) {
       state.editingTask = parentTask;
+      state.taskProjectId = location.projectId;
+      state.taskBoardId = location.boardId;
       state.taskColumnId = parentTask.columnId;
       state.isTaskModalOpen = true;
     } else {
       // Родитель может быть за пределами страницы; чужое родительское окно не сохраняем.
       state.editingTask = null;
+      state.taskProjectId = null;
+      state.taskBoardId = null;
       state.isTaskModalOpen = false;
     }
     state.subtaskEditingTask = task;
+    state.subtaskProjectId = location.projectId;
+    state.subtaskBoardId = location.boardId;
     state.subtaskColumnId = task.columnId;
     state.isSubtaskModalOpen = true;
   } else {
     state.subtaskEditingTask = null;
+    state.subtaskProjectId = null;
+    state.subtaskBoardId = null;
     state.subtaskColumnId = null;
     state.editingTask = task;
+    state.taskProjectId = location.projectId;
+    state.taskBoardId = location.boardId;
     state.taskColumnId = task.columnId;
     state.isSubtaskModalOpen = false;
     state.isTaskModalOpen = true;
@@ -1704,9 +1876,13 @@ const showTaskModal = (task: ITaskBoardTask): void => {
 /** Открывает карточку сразу и сверяет данные в фоне, учитывая только последний выбор. */
 const openTaskModal = async (
   task: ITaskBoardTask,
-  options: { syncUrl?: boolean; refresh?: boolean } = {}
-) => {
-  const { syncUrl = true, refresh = true } = options;
+  options: ITaskModalOpenOptions = {}
+): Promise<void> => {
+  const {
+    syncUrl = true,
+    refresh = true,
+    location = getTaskModalLocation(task)
+  } = options;
   if (getOpenTaskId() === task.id || pendingTaskOpenId === task.id) return;
   const openRequestId = ++taskOpenRequestId;
   pendingTaskOpenId = task.id;
@@ -1718,7 +1894,7 @@ const openTaskModal = async (
       return;
     }
   }
-  showTaskModal(task);
+  showTaskModal(task, location);
   pendingTaskOpenId = null;
   if (syncUrl) void replaceTaskQuery(task.id);
   if (!refresh) return;
@@ -1755,11 +1931,15 @@ const closeTaskLinkModal = async (
   if (modal === 'subtask') {
     state.isSubtaskModalOpen = false;
     state.subtaskEditingTask = null;
+    state.subtaskProjectId = null;
+    state.subtaskBoardId = null;
     state.subtaskColumnId = null;
     state.pendingParentTaskId = null;
   } else {
     state.isTaskModalOpen = false;
     state.editingTask = null;
+    state.taskProjectId = null;
+    state.taskBoardId = null;
   }
 
   if (syncUrl) {
@@ -1810,6 +1990,11 @@ const prepareLinkedTaskBoard = async (
   lookup: IBoardTaskLookup<ITaskBoardTask>,
   requestId: number
 ): Promise<boolean> => {
+  // Прямая ссылка на архивную доску открывает правильный список, а не скрытую активную.
+  if (lookup.boardArchived && taskBoardStore.boardArchiveMode !== 'archived') {
+    filterState.archive = 'archived';
+    await taskBoardStore.setBoardArchiveMode('archived');
+  } else if (lookup.task.isArchived) filterState.archive = 'archived';
   // Целевая доска может ещё не попасть в короткую страницу левого меню.
   const boardsResult = await taskBoardStore.loadAllBoards();
   // Устаревшая ссылка не должна переключать доску или показывать свою ошибку.
@@ -1877,9 +2062,23 @@ const openTaskFromRoute = async (
     return null;
   }
 
+  if (props.modalOnly && lookupResult.data.projectId !== projectId.value) {
+    // Подменённая ссылка не смешивает атрибуты и участников разных проектов.
+    showError('Задача не относится к выбранному проекту');
+    await replaceTaskQuery(null);
+    return null;
+  }
+
   // Модальное окно не ждёт проект, список досок и остальные карточки канбана.
   const linkedTask = mergeLinkedTaskHierarchy(lookupResult.data);
-  await openTaskModal(linkedTask, { syncUrl: false, refresh: false });
+  await openTaskModal(linkedTask, {
+    syncUrl: false,
+    refresh: false,
+    location: {
+      projectId: lookupResult.data.projectId,
+      boardId: lookupResult.data.boardId
+    }
+  });
 
   // Обычная смена query на уже загруженной странице сохраняет прежнее полное поведение.
   if (prepareBoard) {
@@ -2077,6 +2276,7 @@ const openCreateBoard = () => {
 
 const openEditBoard = (board: ITaskBoardBoard) => {
   state.editingBoard = {
+    ...board,
     id: board.id,
     title: board.title,
     createdAt: board.createdAt,
@@ -2153,6 +2353,80 @@ const handleDeleteBoard = async (id: number) => {
   closeEditModal();
 };
 
+/** Переключает левую колонку между активными и архивными досками проекта. */
+const toggleArchivedBoards = async (): Promise<void> => {
+  if (state.isBoardLoading) return;
+  const mode =
+    taskBoardStore.boardArchiveMode === 'archived' ? 'active' : 'archived';
+  state.isBoardLoading = true;
+  filterState.archive = mode;
+  try {
+    const result = await taskBoardStore.setBoardArchiveMode(mode);
+    if (!result.ok) showError(result.message);
+    if (selectedBoardId.value) boardSocket.joinBoard(selectedBoardId.value);
+  } finally {
+    state.isBoardLoading = false;
+  }
+  await nextTick();
+  setupViewportObserver();
+  await initializeViewportLoading();
+};
+
+/** Возвращает всю доску одним запросом и показывает её активные карточки. */
+const handleRestoreBoard = async (id: number): Promise<void> => {
+  if (state.isBoardSaving) return;
+  state.isBoardSaving = true;
+  state.isBoardLoading = true;
+  try {
+    const result = await taskBoardStore.restoreBoard(id);
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+    filterState.archive = 'active';
+    closeEditModal();
+    if (selectedBoardId.value) boardSocket.joinBoard(selectedBoardId.value);
+  } finally {
+    state.isBoardSaving = false;
+    state.isBoardLoading = false;
+  }
+  await nextTick();
+  setupViewportObserver();
+  await initializeViewportLoading();
+};
+
+/** Убирает восстановленную задачу из архивной выдачи и закрывает её архивное окно. */
+const handleRestoreTask = async (id: number): Promise<void> => {
+  if (state.isTaskSaving) return;
+  state.isTaskSaving = true;
+  try {
+    const result = await taskBoardStore.restoreTask(id);
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+    if (state.isSubtaskModalOpen) await closeSubtaskModal();
+    if (state.isTaskModalOpen) await closeTaskModal();
+    await reloadFilteredColumns();
+    await taskBoardStore.reloadLoadedBoards();
+  } finally {
+    state.isTaskSaving = false;
+  }
+};
+
+// Выбор активных задач внутри архива досок возвращает к активному списку досок.
+watch(
+  () => filterState.archive,
+  value => {
+    if (
+      value === 'active' &&
+      taskBoardStore.boardArchiveMode === 'archived' &&
+      !state.isBoardLoading
+    )
+      void toggleArchivedBoards();
+  }
+);
+
 const openAddColumn = async () => {
   state.isAddingColumn = true;
   state.newColumnTitle = '';
@@ -2183,6 +2457,31 @@ const cancelAddColumn = () => {
 };
 
 // === Меню колонки ===
+const columnStatusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
+  value: option.value,
+  label: option.label,
+  type: BadgesTypeEnum[option.type]
+}));
+
+const savingColumnStatuses = reactive(new Set<number>());
+
+/** Сохраняет выбор или сброс статуса; до ответа сервера повторный выбор заблокирован. */
+const setColumnStatus = async (id: number, values: string[]): Promise<void> => {
+  if (savingColumnStatuses.has(id)) return;
+
+  savingColumnStatuses.add(id);
+
+  try {
+    const result = await taskBoardStore.updateColumn(id, {
+      status: normalizeColumnStatus(values[0])
+    });
+
+    if (!result.ok) showError(result.message);
+  } finally {
+    savingColumnStatuses.delete(id);
+  }
+};
+
 const toggleColumnMenu = (id: number, e: MouseEvent) => {
   e.stopPropagation();
   state.columnMenuId = state.columnMenuId === id ? null : id;
@@ -2381,6 +2680,10 @@ function setupWsHandlers() {
   });
   // Задачи
   boardSocket.onTaskCreated((task: any) => {
+    if (filterState.archive === 'archived') {
+      scheduleBoardReconciliation();
+      return;
+    }
     taskBoardStore.applyTaskCreated(task);
   });
 
@@ -2390,6 +2693,10 @@ function setupWsHandlers() {
   });
 
   boardSocket.onTaskDeleted((data: { id: number }) => {
+    if (filterState.archive === 'archived') {
+      scheduleBoardReconciliation();
+      return;
+    }
     taskBoardStore.applyTaskDeleted(data);
   });
 
@@ -2463,11 +2770,13 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
     if (requestId !== projectLoadRequestId) return;
 
     const tagsResult = await taskBoardStore.loadProjectTags(targetProjectId);
+    if (requestId !== projectLoadRequestId) return;
     if (!tagsResult.ok) {
       showError(tagsResult.message);
     }
 
     const usersResult = await taskBoardStore.loadUsers();
+    if (requestId !== projectLoadRequestId) return;
     if (!usersResult.ok) {
       // Список пользователей не блокирует просмотр, но ошибка должна быть заметна.
       showError(usersResult.message);
@@ -2531,6 +2840,11 @@ onMounted(async () => {
   if (reconciliationPending) scheduleBoardReconciliation(true);
 });
 onUnmounted(() => {
+  // Закрытое окно не продолжает загрузку и не открывает карточку поздним ответом.
+  projectLoadRequestId += 1;
+  taskLinkRequestId += 1;
+  taskOpenRequestId += 1;
+  if (props.modalOnly) taskBoardStore.resetProjectState();
   stopDragScroll();
   pageDisposed = true;
   if (reconciliationTimer) clearTimeout(reconciliationTimer);
@@ -2546,7 +2860,7 @@ onUnmounted(() => {
 });
 
 watch(
-  () => route.params.id,
+  () => projectId.value,
   async value => {
     // Vue Router переиспользует компонент для другого id, поэтому перезагружаем данные.
     await loadProjectPage(Number(value));
@@ -2778,10 +3092,12 @@ const handleTaskFieldUpdate = async (
 };
 
 // === Задачи ===
-const openCreateTask = (columnId: number) => {
+const openCreateTask = (columnId: number): void => {
   taskOpenRequestId += 1;
   pendingTaskOpenId = null;
   state.editingTask = null;
+  state.taskProjectId = projectId.value;
+  state.taskBoardId = selectedBoardId.value;
   state.taskColumnId = columnId;
   state.isTaskModalOpen = true;
 };
@@ -2814,6 +3130,8 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
+    startDate: payload.startDate,
+    customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -2868,7 +3186,7 @@ const openSubtask = (taskId: number) => {
   }
 };
 
-const createSubtask = (parentTaskId: number) => {
+const createSubtask = (parentTaskId: number): void => {
   const parentTask = tasks.value.find(t => t.id === parentTaskId);
   if (!parentTask) return;
   if (parentTask.parentTaskId) {
@@ -2877,6 +3195,8 @@ const createSubtask = (parentTaskId: number) => {
   }
   state.pendingParentTaskId = parentTaskId;
   state.subtaskEditingTask = null;
+  state.subtaskProjectId = state.taskProjectId ?? projectId.value;
+  state.subtaskBoardId = state.taskBoardId ?? selectedBoardId.value;
   state.subtaskColumnId = parentTask.columnId;
   state.isSubtaskModalOpen = true;
 };
@@ -2941,6 +3261,8 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     priority: payload.priority,
     approvalStatus: payload.approvalStatus,
     dueDate: payload.dueDate,
+    startDate: payload.startDate,
+    customAttributeValues: payload.customAttributeValues,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };
@@ -3134,9 +3456,20 @@ const confirmDeleteTask = async () => {
   state.isDeleteTaskConfirmOpen = false;
   state.deletingTaskNumber = null;
 };
+const { startThisTour } = useTour('project-page-tour', projectPageTour);
 </script>
 
 <style scoped>
+.project-page__archive-boards {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
 :global(html:has(.project-page)),
 :global(body:has(.project-page)) {
   overflow: hidden;
@@ -3943,6 +4276,17 @@ const confirmDeleteTask = async () => {
   font-size: 13px;
   color: var(--text-secondary);
   margin-bottom: 10px;
+}
+
+.column-popover__status {
+  margin-bottom: 12px;
+}
+
+/* Пустая кнопка не должна сужать фон списка до ширины одного пустого тега. */
+.column-popover__status :deep(.filter-yui-kit__select-wrapper) {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
 }
 
 .column-popover__colors {

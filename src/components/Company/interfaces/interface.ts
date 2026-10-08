@@ -9,7 +9,11 @@ import {
   EnumCompanyType
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import type {
+  IFilterProps,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import { TResource } from '@/utils/interface';
 
@@ -57,6 +61,7 @@ export interface IModalCompanyEntity
 }
 
 export interface ICompanyOrdersProps extends IDataTestidProp {
+  selectedExcelColumns?: Set<string>;
   type?: EnumCompanyType[];
   companyId?: number | null;
   refreshKey?: number;
@@ -82,6 +87,19 @@ export interface ISelectAttachmentModal extends IDataTestidProp, IYModal {
 
 export interface IModalListCompanyProps extends IDataTestidProp {
   defaultCompanies: ModelCompany[];
+}
+
+export interface IFilterByCompanyProps extends IFilterProps {
+  initialCompanyIds?: number[];
+}
+
+export interface IFilterByAttachmentProps extends IFilterProps {
+  initialAttachmentIds?: {
+    equipmentIds?: number[];
+    instrumentIds?: number[];
+    inventaryIds?: number[];
+    materialIds?: number[];
+  };
 }
 
 export interface IModalAttachmentCompanyEntityProps

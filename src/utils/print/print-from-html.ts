@@ -1,6 +1,12 @@
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { TPrinterChangesStyles } from '@/utils/print/interface';
-import printJS from 'print-js';
+import type {
+  TPrinterChangesStyles,
+  PrintFromHtmlOptions
+} from '@/utils/print/interface';
+import {
+  printHtmlSafely,
+  printTableSafely
+} from '@/utils/print/print-html-safely';
 /**
  * Вызывает печать переданного элемента
  * @param html печатуемый элемент
@@ -18,12 +24,8 @@ import printJS from 'print-js';
  */
 export const printFromHtml = (
   html: HTMLElement | string,
-  options?: {
-    changesStyles?: TPrinterChangesStyles;
-    ignoreElements?: string[];
-    documentTitle?: string;
-  }
-): void => {
+  options?: PrintFromHtmlOptions
+): void | Promise<void> => {
   // Получаем элемент для печати из строки или уже переданного элемента
   const element: HTMLElement | null = getHTMLElement(html);
 
@@ -44,8 +46,23 @@ export const printFromHtml = (
   // Инициализируем изменения стилей
   initChangesStyles(container, options?.changesStyles);
 
+  if (options?.columnSelection) {
+    return printTableSafely({
+      type: 'html',
+      printable: container,
+      columnSelection: options.columnSelection,
+      ignoreElements: options.ignoreElements,
+      documentTitle: options.documentTitle,
+      onLoadingEnd: (): void => container.remove(),
+      onError: (error: unknown): void => {
+        container.remove();
+        throw error;
+      }
+    });
+  }
+
   // функция для очистки dom дерева от лишнего элемента после печати
-  const clearFunction = () => {
+  const clearFunction = (): void => {
     document.body.removeChild(container);
   };
 
@@ -57,9 +74,8 @@ export const printFromHtml = (
     .join('\n');
 
   // Печатаем содержимое контейнера
-  printJS({
+  printHtmlSafely({
     printable: 'print-container',
-    type: 'html',
     targetStyles: ['*'],
     ignoreElements: options?.ignoreElements,
     onLoadingEnd: clearFunction,
@@ -96,7 +112,7 @@ export const printFromHtml = (
 const initChangesStyles = (
   root: HTMLElement,
   changes?: TPrinterChangesStyles
-) => {
+): void => {
   const changesStyles = changes || {};
 
   // Дефолтные изменения стилей для печати прокручиваемых элементов

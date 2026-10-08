@@ -79,8 +79,21 @@
         </div>
 
         <div class="result-work__actions">
+          <HtmlTablePrintControl
+            button-size="small"
+            class="result-work__print-button no-print"
+            data-testid="ResultWork-Button-Print"
+            data-tour-id="ResultWork-Print"
+            print-target="#result-work"
+            side-panel-target=".result-work__table-wrapper"
+            :column-definitions="ResultWorkExcelExportColumnDefinitions"
+            :disabled="stateTable.loader"
+            :print-action="printPage"
+          />
+
           <TableExcelExportControl
             data-testid="ResultWork-ExcelExport"
+            data-tour-id="ResultWork-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             side-panel-target=".result-work__table-wrapper"
             side-panel
@@ -104,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import {
   computed,
   defineAsyncComponent,
@@ -121,6 +135,7 @@ import { areDatesEqual } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { useOnboardingStore } from '@/stores/onboarding';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -252,6 +267,35 @@ const createResultWorkExcelExportRequest = (
 
 const handleExcelColumnSelection = (columns: Set<string>): void => {
   selectedExcelColumns.value = columns;
+};
+
+/** Печатает результаты работы в прежнем формате. */
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
+    printable: 'result-work',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 /** Открывает выбор сотрудников только при наличии права на их просмотр. */

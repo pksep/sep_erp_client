@@ -119,7 +119,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Фильтр по выбору позиций',
       description:
-        'Колонка выбора позволяет отметить строки, которые попадут в печать комплектации.'
+        'Колонка выбора позволяет отметить строки для печати комплектации и экспорта выбранных позиций в Excel.'
     }
   },
   {
@@ -131,6 +131,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
       title: 'Меню действий',
       description:
         'При клике по троеточию доступно открытие модального окна: производственный путь.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingColumns"]'
+    },
+    content: {
+      title: 'Принадлежность',
+      description:
+        'Группа колонок показывает родительскую позицию, к которой относится строка.'
     }
   },
   {
@@ -252,6 +263,17 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {
@@ -310,7 +332,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Заказано на складе',
       description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
     }
   },
   {
@@ -339,7 +361,19 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Печать комплектации',
-      description: 'Печатает только выбранные в таблице сущности комплектации.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт выбранных позиций',
+      description:
+        'Открывает выбор столбцов для экспорта только отмеченных позиций комплектации.'
     }
   },
   {
@@ -348,7 +382,18 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Печать страницы',
-      description: 'Печатает все содержимое модального окна.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeepDeficitForObject-PageExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт всего окна',
+      description:
+        'Открывает выбор столбцов для всех таблиц полного дефицита, независимо от выделенных позиций.'
     }
   }
 ];

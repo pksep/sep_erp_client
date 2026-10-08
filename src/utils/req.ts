@@ -41,9 +41,12 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   window.REQUEST_STATE.push(newRequest);
   const result = await newRequest;
-  if (!result.ok && result.statusText == 'Unauthorized') {
-    console.debug("!result.ok && result.statusText == 'Unauthorized'");
-    localStorage.removeItem('auth');
+  if (result.status === 401) {
+    // Общее действие завершает активную сессию только при первом ответе 401.
+    const { useAuthStore } = await import('@/stores/auth');
+    const authStore = useAuthStore();
+
+    authStore.handleUnauthorized();
     localStorage.removeItem('roleAssets');
 
     return result;

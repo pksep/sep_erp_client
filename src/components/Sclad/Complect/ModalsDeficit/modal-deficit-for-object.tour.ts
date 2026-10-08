@@ -231,6 +231,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="ModalDeficitForObject-ComplectationOnStorageColumns"]'
+    },
+    content: {
+      title: 'На складе',
+      description:
+        'Группа столбцов со свободным и общим количеством, количеством в наборах и местом хранения.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="ModalDeficitForObject-ComplectationFreeCountColumn"]'
     },
     content: {
@@ -287,7 +298,7 @@ export const modalDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Заказано на складе',
       description:
-        '"Кол-во сущностей на заказ" - "Оприходованное по заказу кол-во"'
+        'Заказанное <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#zakazano-na-proizvodstve" target="_blank" rel="noopener noreferrer">количество</a> на склад у производства.'
     }
   },
   {
@@ -313,7 +324,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ModalDeficitForObject-PrintButton"]' },
     content: {
       title: 'Печать',
-      description: 'Печатает текущее содержимое модального окна.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeficitForObject-ExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description: 'Открывает выбор столбцов для экспорта таблиц дефицита.'
     }
   }
 ];

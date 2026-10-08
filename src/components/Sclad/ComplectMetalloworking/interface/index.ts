@@ -24,6 +24,7 @@ export type TComplectMetalloworkingTableOperationSortField = Extract<
   | ProductionPlanSortField.orderedByProduction
   | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay
+  | ProductionPlanSortField.productionDelay
 >;
 
 export interface IComplectMetallTableOperationItem {
@@ -35,7 +36,7 @@ export interface IComplectMetallTableOperationItem {
   orderedByProduction: number;
   calculatedCreateTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
-  childrenCalculateNeedsTime?: string | Date | null;
+  productionDelay: number | null;
   dateShipment: string;
   parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;

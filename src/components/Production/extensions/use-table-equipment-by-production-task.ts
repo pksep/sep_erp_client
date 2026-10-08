@@ -13,6 +13,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -125,6 +126,18 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     };
   };
 
+  /**
+   * Печатает прежнее представление оборудования по производственным заданиям.
+   */
+  const handlePrint = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#body-equipment-by-production-task', {
+      columnSelection,
+      documentTitle: 'Оборудование по производственным заданиям'
+    });
+  };
+
   /** Собирает текущие фильтры сводки без изменения таблицы. */
   const getExportFilters = () => ({
     typeOperationId: Number(state.typeOperationId) || null
@@ -154,6 +167,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
     clearPagination,
     fetchTasks,
     createExcelExportRequest,
+    handlePrint,
     stateTypeOperationFilter
   };
 };

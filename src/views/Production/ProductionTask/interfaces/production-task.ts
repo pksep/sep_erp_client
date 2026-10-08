@@ -8,6 +8,7 @@ export interface IModalProductionTaskOneProps extends IDataTestidProp {
 export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null | undefined;
   decompositionOnly?: boolean;
+  operationSplitOnly?: boolean;
   initialSplitEntityId?: number | null;
 }
 
@@ -22,4 +23,9 @@ export interface IProductionTaskConsumerOrder {
   id: number;
   name: string;
   dateShipment: string;
+}
+
+export interface IProductionTaskCustomerOrderTableProps {
+  orders: IProductionTaskConsumerOrder[];
+  selectedExcelColumns?: ReadonlySet<string>;
 }

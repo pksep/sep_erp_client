@@ -2,11 +2,13 @@
   <ModalRight
     v-bind="props"
     class="right-menu-modal"
+    data-tour-id="ModalContact-Main"
     width="587px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadContact"
+    @unmount-support="startThisTour"
   >
     <div v-if="state.entity" class="contact-modal">
       <div
@@ -95,6 +97,7 @@
           <YInput
             v-model="state.entity.initial"
             class="initial"
+            data-tour-id="ModalContact-Field-VvediteFio-1"
             placeholder="Введите ФИО"
             :data-testid="`${props.dataTestid}-Input-Initial`"
           />
@@ -103,6 +106,7 @@
           <YInput
             v-model="state.entity.position"
             class="initial"
+            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
             placeholder="Введите должность"
             :data-testid="`${props.dataTestid}-Input-Position`"
           />
@@ -118,6 +122,7 @@
         <YTextarea
           v-model="state.entity.description"
           class="contact-modal-content__textarea initial"
+          data-tour-id="ModalContact-Field-Pole3-3"
           :data-testid="`${props.dataTestid}-Textarea-Description`"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
@@ -137,6 +142,7 @@
       >
         <template v-if="!state.isEdit">
           <YButton
+            data-tour-id="ModalContact-Button-Otmenit-1"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Button-Cancel`"
@@ -145,10 +151,8 @@
           >
 
           <YButton
-            v-permission-disabled="{
-              resource: 'catalog.contacts',
-              action: 'update'
-            }"
+            v-permission-disabled="contactPermission('update')"
+            data-tour-id="ModalContact-Button-Redaktirovat-2"
             :data-testid="`${props.dataTestid}-Button-Edit`"
             :disabled="!canUpdateContact"
             @click="state.isEdit = true"
@@ -160,23 +164,29 @@
             <template #default> Редактировать </template>
           </YButton>
 
-          <YButton v-if="false" :data-testid="`${props.dataTestid}-Button-Add`"
+          <YButton
+            v-if="false"
+            data-tour-id="ModalContact-Button-Dobavit-3"
+            :data-testid="`${props.dataTestid}-Button-Add`"
             >Добавить</YButton
           >
         </template>
 
         <template v-else>
           <YButton
+            data-tour-id="ModalContact-Button-Otmenit-4"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="cancelEdit"
             >Отменить</YButton
           >
           <YButton
-            v-permission-disabled="{
-              resource: 'catalog.contacts',
-              action: state.action === ActionsEnum.create ? 'create' : 'update'
-            }"
+            v-permission-disabled="
+              contactPermission(
+                state.action === ActionsEnum.create ? 'create' : 'update'
+              )
+            "
+            data-tour-id="ModalContact-Button-Sozdat-5"
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
             >{{
@@ -200,6 +210,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalContactTour } from './modal-contact.tour';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
 import { useContactsStore } from '@/stores/contacts';
@@ -215,6 +227,7 @@ import {
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
 import { usePermissionsStore } from '@/stores/permissions';
+import { contactPermission } from '@/utils/permissions/contact-permissions';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
@@ -223,7 +236,7 @@ const permissionsStore = usePermissionsStore();
 
 /** Определяет доступность перехода к редактированию контакта. */
 const canUpdateContact = computed<boolean>(() =>
-  permissionsStore.can('catalog.contacts', 'update')
+  permissionsStore.canRequirement(contactPermission('update'))
 );
 
 const primetchPlaceholder = computed(() =>
@@ -274,7 +287,7 @@ const loadContact = async (): Promise<void> => {
 };
 
 watch(
-  () => props.open,
+  () => [props.open, props.id],
   async () => {
     if (!props.open) {
       // При закрытии сбрасываем состояние ошибки.
@@ -282,13 +295,16 @@ watch(
       return;
     }
     if (props.id) {
+      // Переход из обращения открывает редактирование; обычный просмотр сохраняется.
+      state.action = ActionsEnum.update;
+      state.isEdit = props.editOnOpen === true;
       // В режиме просмотра и редактирования загружаем контакт.
       await loadContact();
     } else {
       state.action = ActionsEnum.create;
       state.isEdit = true;
       state.entity = {
-        initial: '',
+        initial: props.initialData?.name || '',
         position: '',
         description: '',
         attention: false,
@@ -303,7 +319,7 @@ watch(
             title: {
               type: 'phone'
             },
-            value: ''
+            value: props.initialData?.phone || ''
           },
           {
             title: {
@@ -315,13 +331,15 @@ watch(
             title: {
               type: 'email'
             },
-            value: ''
+            value: props.initialData?.email || ''
           }
         ],
         companies: []
       };
     }
-  }
+  },
+  // Прямая ссылка может открыть карточку до загрузки async-компонента.
+  { immediate: true }
 );
 
 onUnmounted(() => {
@@ -409,6 +427,8 @@ const cancelEdit = (): void => {
   }
   state.entity = JSON.parse(JSON.stringify(state.contact));
 };
+
+const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
 </script>
 
 <style scoped>

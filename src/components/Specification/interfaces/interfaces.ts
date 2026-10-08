@@ -9,6 +9,7 @@ interface ITableSpecification {
 }
 
 export interface ISpecificationProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   title?: string;
   tableSpecification?: ITableSpecification[];
   izd?: any;

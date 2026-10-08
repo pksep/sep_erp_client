@@ -16,16 +16,19 @@
           <section
             class="editor__information"
             :data-testid="`${props.dataTestid}-Information`"
+            :data-tour-id="`${props.dataTestid}-Information`"
           >
             <!-- row 1 -->
             <div
               class="editor__information-top"
               :data-testid="`${props.dataTestid}-Information-Top`"
+              :data-tour-id="`${props.dataTestid}-Information-Top`"
             >
               <div
                 v-if="props.is === ActionEntityTypes.product"
                 class="editor__information-inputs"
                 :data-testid="`${props.dataTestid}-Information-ArticleInput`"
+                :data-tour-id="`${props.dataTestid}-Information-ArticleInput`"
               >
                 <span :data-testid="`${props.dataTestid}-Article-Text`"
                   >Артикул:
@@ -40,6 +43,7 @@
               <div
                 class="editor__information-inputs editor__information-inputs__designation"
                 :data-testid="`${props.dataTestid}-Information-Designation`"
+                :data-tour-id="`${props.dataTestid}-Information-Designation`"
               >
                 <span :data-testid="`${props.dataTestid}-Designation-Title`"
                   >Обозначение:
@@ -54,6 +58,7 @@
               <div
                 class="editor__information-inputs large"
                 :data-testid="`${props.dataTestid}-Name`"
+                :data-tour-id="`${props.dataTestid}-Name`"
               >
                 <span :data-testid="`${props.dataTestid}-Name-Title`"
                   >Наименование:
@@ -70,6 +75,7 @@
             <div
               class="editor__information-btns"
               :data-testid="`${props.dataTestid}-Information-Buttons`"
+              :data-tour-id="`${props.dataTestid}-Information-Buttons`"
             >
               <template
                 v-for="(item, inx) in state.informationButtons"
@@ -95,6 +101,7 @@
                 v-if="props.is === ActionEntityTypes.product"
                 class="editor__information-attention is_custom"
                 :data-testid="`${props.dataTestid}-Buttons-AttentionCustom`"
+                :data-tour-id="`${props.dataTestid}-Buttons-AttentionCustom`"
               >
                 <label
                   class="editor__information-attention__label"
@@ -112,6 +119,7 @@
               <div
                 class="editor__information-attention"
                 :data-testid="`${props.dataTestid}-Attention`"
+                :data-tour-id="`${props.dataTestid}-Attention`"
               >
                 <label
                   class="editor__information-attention__label"
@@ -129,6 +137,7 @@
                 v-if="props.action === ActionsEnum.update"
                 class="editor__information-attention ml-5"
                 :data-testid="`${props.dataTestid}-discontinued`"
+                :data-tour-id="`${props.dataTestid}-discontinued`"
               >
                 <label
                   class="editor__information-attention__label"
@@ -151,6 +160,7 @@
                   title="Ответственный:"
                   is-search
                   :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+                  :data-tour-id="`${props.dataTestid}-SelectFilter-Responsible`"
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
@@ -160,6 +170,7 @@
           <section
             class="editor__specification"
             :data-testid="`${props.dataTestid}-Specification`"
+            :data-tour-id="`${props.dataTestid}-Specification`"
           >
             <Specification
               :key="state.entity.id"
@@ -176,10 +187,12 @@
           <section
             class="editor__characteristic"
             :data-testid="`${props.dataTestid}-Characteristic-Section`"
+            :data-tour-id="`${props.dataTestid}-Characteristic-Section`"
           >
             <CharacteristicTable
               v-model="state.entity.characteristic"
               :data-testid="`${props.dataTestid}-Characteristic`"
+              :data-tour-id="`${props.dataTestid}-Characteristic`"
               :entity-type="props.is"
               :style="props.style?.characteristics"
               :title="
@@ -193,6 +206,7 @@
               v-if="props.is === ActionEntityTypes.detal"
               title="Характеристики заготовки"
               :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
+              :data-tour-id="`${props.dataTestid}-CharacteristicBlanks`"
               :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
               :mat-zag="state.entity.matZag"
               :mat-zag-zam="state.entity.matZagZam"
@@ -208,6 +222,7 @@
               v-if="props.is === ActionEntityTypes.detal"
               title="Параметры детали"
               :data-testid="`${props.dataTestid}-Detail-Parameters`"
+              :data-tour-id="`${props.dataTestid}-Detail-Parameters`"
               :model-value="state.entity.parametrs"
             />
 
@@ -216,6 +231,7 @@
               v-model="state.entity.parametrs"
               title="Параметры"
               :data-testid="`${props.dataTestid}-Detail-Characteristics`"
+              :data-tour-id="`${props.dataTestid}-Detail-Characteristics`"
               :style="props.style?.parametrs"
             />
           </section>
@@ -228,6 +244,7 @@
           <section
             class="editor__description"
             :data-testid="`${props.dataTestid}-Editor-Description`"
+            :data-tour-id="`${props.dataTestid}-Editor-Description`"
           >
             <h3
               class="editor__specification-headings"
@@ -246,6 +263,7 @@
           <section
             class="editor__specification-media"
             :data-testid="`${props.dataTestid}-Specification-Media`"
+            :data-tour-id="`${props.dataTestid}-Specification-Media`"
           >
             <h3
               class="editor__specification-headings"
@@ -607,7 +625,9 @@ const save = async (): Promise<void> => {
   state.formData = new FormData();
   state.formData.append(
     'techProcessID',
-    props.action === ActionsEnum.update ? state.entity.techProcesses?.id : null
+    props.action === ActionsEnum.update
+      ? state.entity.techProcesses?.id ?? null
+      : null
   );
 
   state.formData.append(
@@ -635,7 +655,7 @@ const save = async (): Promise<void> => {
       parametr => ({
         ez: parametr.ez,
         name: parametr.name,
-        znach: parametr.znach
+        znach: +parametr.znach
       })
     );
     state.formData.append('parametrs', JSON.stringify(correctedParamters));

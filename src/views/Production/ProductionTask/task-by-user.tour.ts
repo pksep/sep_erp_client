@@ -2,10 +2,18 @@ import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Производственные задания для пользователя
+ * @title Производственные задания для исполнителя
  * @type Страница
  */
 export const taskByUserTour: TourStep[] = [
+  {
+    attachTo: { element: '[data-tour-id="TaskByUser-PrintButton"]' },
+    content: {
+      title: 'Печать',
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+    }
+  },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-operations-ExcelExport"]' },
     content: {
@@ -17,17 +25,17 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
-      title: 'Производственные задания для пользователя',
+      title: 'Производственные задания для исполнителя',
       description:
-        'Страница отображает список производственных заданий, назначенных на выбранного сотрудника.'
+        'Страница отображает список производственных заданий, назначенных на выбранного исполнителя.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="TaskByUser-Label"]' },
     content: {
-      title: 'Сотрудник',
+      title: 'Исполнитель',
       description:
-        'ФИО выбранного сотрудника, для которого отображаются задания.'
+        'ФИО выбранного исполнителя, для которого отображаются задания.'
     }
   },
   {
@@ -42,7 +50,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByUser-Accordion-Workload"]' },
     content: {
       title: 'Загрузка оборудования',
-      description: 'Таблица с информацией по загрузке сотрудника по дням.'
+      description: 'Таблица с информацией по загрузке исполнителя по дням.'
     }
   },
   {
@@ -57,7 +65,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'ФИО сотрудника. При клике открывается список задач для выбранного сотрудника в новой вкладке.'
+        'ФИО исполнителя. При клике открывается список задач для выбранного исполнителя в новой вкладке.'
     }
   },
   {
@@ -108,7 +116,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие модальных окон Список заказов, ПЗ по родителям.'
+        'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение ПЗ. После сохранения разделения данные страницы обновляются.'
     }
   },
   {
@@ -130,7 +138,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'ФИО сотрудника, который назначен на выполнение операции. Можно изменить на другого сотрудника, который доступен для выполнения данной операции. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
+        'ФИО исполнителя, который назначен на выполнение операции. Можно изменить на другого исполнителя, который доступен для выполнения данной операции. При наведении на плюсик в правом верхнем углу ячейки появляется подсказка «Разделить операцию». Нажатие открывает разделение операции между исполнителями.'
     }
   },
   {
@@ -151,7 +159,7 @@ export const taskByUserTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'При клике открывается модальное окно Отметка о выполнении.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -192,11 +200,21 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения операции. Календарь позволяет задать или сбросить ручное начало для текущего исполнителя. У разделённой операции время каждой доли задаётся независимо.'
     }
   },
   {
@@ -226,11 +244,41 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчетного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
       description:
         ' Разница между Дата планируемой готовности на операцию и Дата требуемой готовности на операцию. Показывает загруженность на операцию'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -283,42 +331,7 @@ export const taskByUserTour: TourStep[] = [
         '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#легенда-ячеики-операции" target="_blank" class="link">Информация</a> о следующей операции технологического процесса. При клике на название операции открывается модальное окно ПЗ по операциям'
     }
   },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-MarkOfCompletion"]'
-    },
-    content: {
-      title: 'Отметки о выполнении',
-      description: 'Столбцы с отметками о выполнении: дата, время, количество.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Дата исполнения отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время выполнения отметки в часах/минутах.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество выполненных отметок.'
-    }
-  },
+
   {
     attachTo: {
       element: '[data-tour-id="TaskByUser-automatic-ExcelExport"]'
@@ -334,7 +347,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Дата и время начала работ',
       description:
-        'Здесь можно установить дату и время начала работ по сотруднику.'
+        'Здесь можно установить дату и время начала работ по исполнителю.'
     }
   },
   {
@@ -367,6 +380,8 @@ export const taskByUserColumnTourSelectors: Partial<
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
   [tablesEnumConfig.deficitChildCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-Time"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -374,7 +389,13 @@ export const taskByUserColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -386,18 +407,11 @@ export const taskByUserColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]: [
-    '[data-tour-id="ExecutiveTable-Th-MarkOfCompletion"]',
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-  ],
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByUserFooterTourSelectors = [
+  '[data-tour-id="TaskByUser-PrintButton"]',
   '[data-tour-id="TaskByUser-operations-ExcelExport"]',
   '[data-tour-id="TaskByUser-automatic-ExcelExport"]',
   '[data-tour-id="TaskByUser-Filter-Date"]',

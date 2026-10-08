@@ -1,61 +1,52 @@
 <template>
-  <YSelectList
+  <div
     class="filter-by-company"
-    :data-testid="`${props.dataTestid}`"
-    :is-opened="state.isFilterByCompanyOpened"
-    @change="val => (state.isFilterByCompanyOpened = val)"
+    :class="{ 'filter-by-company_active': state.isFilterByCompanyOpened }"
+    :data-testid="props.dataTestid"
   >
-    <template #header>
-      <p v-if="props.label" data-testid="FilterByCompany-Header-Label">
-        {{ props.label }}
-      </p>
+    <div
+      class="filter-by-company__header"
+      type="button"
+      :aria-expanded="state.isFilterByCompanyOpened"
+      @click="handleClickHeader"
+    >
+      <div class="filter-by-company__buttons">
+        <YButton
+          v-permission-disabled="{
+            resource: 'catalog.companies',
+            action: 'view'
+          }"
+          data-testid="FilterByCompany-Button-Choose"
+          size="little"
+          type="primary"
+          @click="state.showDialog = true"
+        >
+          Выбрать компанию
+        </YButton>
 
-      <YButton
-        v-permission-disabled="{
-          resource: 'catalog.companies',
-          action: 'view'
-        }"
-        data-testid="FilterByCompany-Button-Choose"
-        size="little"
-        type="primary"
-        @click="() => (state.showDialog = true)"
-      >
-        Выбрать компанию
-      </YButton>
+        <YButton
+          data-testid="FilterByCompany-Button-Clear"
+          size="little"
+          type="outline"
+          :disabled="!hasSelectedItems"
+          @click.stop="removeAllItems"
+        >
+          Сбросить
+        </YButton>
+      </div>
 
-      <YButton
-        data-testid="FilterByCompany-Button-Clear"
-        size="little"
-        type="outline"
-        :disabled="!hasSelectedItems"
-        @click.stop="removeAllItems"
-      >
-        Сбросить
-      </YButton>
+      <div class="filter-by-company__icon">
+        <YIcon
+          class="filter-by-company__arrow"
+          data-testid="FilterByCompany-Icon-Up"
+          height="16"
+          name="chevron-down"
+          width="16"
+        />
+      </div>
+    </div>
 
-      <YIcon
-        v-if="state.isFilterByCompanyOpened"
-        class="parent-filter__close-icon"
-        data-testid="FilterByCompany-Icon-Up"
-        name="chevron-up"
-      />
-
-      <YIcon
-        v-else
-        class="parent-filter__close-icon"
-        data-testid="FilterByCompany-Icon-Down"
-        name="chevron-down"
-      />
-
-      <ModalListCompany
-        :default-companies="state.entity.companies"
-        :open="state.showDialog"
-        @change="setCompany"
-        @unmount="state.showDialog = false"
-      />
-    </template>
-
-    <template #options>
+    <div class="filter-by-company__options">
       <YTable
         v-if="state.entity.companies.length"
         class="parent-filter__table"
@@ -106,16 +97,24 @@
         class="parent-filter__description"
         data-testid="FilterByCompany-Empty"
       >
-        <span class="red">*</span>
+        <span class="color_red">*</span>
         Ничего не выбрано. Нажмите «Выбрать компанию», чтобы добавить.
       </span>
-    </template>
-  </YSelectList>
+    </div>
+
+    <ModalListCompany
+      v-if="state.showDialog"
+      :default-companies="state.entity.companies"
+      :open="state.showDialog"
+      @change="setCompany"
+      @unmount="state.showDialog = false"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import { IFilterProps } from '@/UI/interfaces/interfaces';
+import type { IFilterByCompanyProps } from './interfaces/interface';
 import ModalListCompany from './ModalListCompany.vue';
 import useCompany from '@/api/company';
 import type { ModelCompany } from '@pksep/zod-shared';
@@ -123,10 +122,6 @@ import type { ModelCompany } from '@pksep/zod-shared';
 const emits = defineEmits(['unmount']);
 const { fetchOneCompany } = useCompany();
 let syncRequestId = 0;
-
-interface IFilterByCompanyProps extends IFilterProps {
-  initialCompanyIds?: number[];
-}
 
 const state = reactive({
   isFilterByCompanyOpened: false,
@@ -144,6 +139,12 @@ const hasSelectedItems = computed((): boolean => {
   // Непустой список компаний означает активный фильтр.
   return state.entity.companies.length > 0;
 });
+
+/** Переключает видимость панели выбора компаний. */
+const handleClickHeader = (): void => {
+  // Панель раскрывается поверх таблицы, не меняя её ширину.
+  state.isFilterByCompanyOpened = !state.isFilterByCompanyOpened;
+};
 
 /**
  * Проверяет, совпадает ли текущий выбор с ids из сохраненного фильтра.
@@ -263,41 +264,77 @@ watch(
 
 <style scoped>
 .filter-by-company {
-  width: inherit;
+  position: relative;
+  align-self: flex-start;
+  width: max-content;
 }
 
-.filter-by-company :deep(.select-list-yui-kit__current) {
+.filter-by-company_active {
+  z-index: 10;
+}
+
+.filter-by-company__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.filter-by-company__header:hover,
+.filter-by-company_active .filter-by-company__header {
+  border-color: var(--border-hover);
+}
+
+.filter-by-company__header:focus-visible {
+  outline: 2px solid var(--border-hover);
+  outline-offset: 2px;
+}
+
+.filter-by-company__arrow {
+  transition: all 0.3s ease;
+}
+
+/* Открытая панель не участвует в расчёте высоты строки фильтров и таблицы. */
+.filter-by-company__options {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 400px;
+  padding: 7px 5px;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}
+
+.filter-by-company_active .filter-by-company__options {
+  opacity: 1;
+  visibility: visible;
+}
+
+.filter-by-company__buttons {
   display: flex;
   gap: 10px;
-  justify-content: flex-start;
-  padding: 6px 5px;
-}
-
-.filter-by-company :deep(.select-list-yui-kit__current.active-yui-kit) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  border-bottom: 0;
-}
-
-.parent-filter__close-icon {
-  margin-left: auto;
-  font-size: 16px;
-}
-
-.filter-by-company :deep(.select-list-yui-kit__list) {
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
-  margin-top: -1px;
-  padding: 5px;
 }
 
 .parent-filter__description {
   font-size: 12px;
   cursor: pointer;
-}
-
-.parent-filter__description .red {
-  color: var(--status-error);
 }
 
 .parent-filter__table {
@@ -337,5 +374,19 @@ watch(
 
 .remove-button :deep(.icon-yui-kit) {
   color: var(--color, var(--status-error));
+}
+
+.filter-by-company__icon {
+  --w: 24px;
+  width: var(--w);
+  height: var(--w);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.filter-by-company_active .filter-by-company__arrow {
+  transform: rotatex(180deg);
 }
 </style>

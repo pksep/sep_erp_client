@@ -1,5 +1,10 @@
 <template>
-  <BasePage id="order-complect" class="order-complect">
+  <BasePage
+    id="order-complect"
+    class="order-complect"
+    data-tour-id="OrderComplit-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>
       {{ $t('sclad.shipped') }}
     </template>
@@ -30,9 +35,24 @@
           </div>
 
           <div class="order-complect__buttons">
+            <HtmlTablePrintControl
+              button-size="small"
+              class="order-complect__button"
+              data-tour-id="OrderComplit-Button-Pechat-1"
+              print-target="#order-complect"
+              side-panel-target=".order-complect__table-wrapper"
+              :column-definitions="ShippedOrderExcelExportColumnDefinitions"
+              :disabled="
+                stateOrderComplitTable.loader ||
+                stateOrderComplitTable.isErrorFetch
+              "
+              :print-action="printOrder"
+            />
+
             <TableExcelExportControl
               class="order-complect__button"
               data-testid="OrderComplit-ExcelExport"
+              data-tour-id="OrderComplit-ExcelExport"
               side-panel-target=".order-complect__table-wrapper"
               side-panel
               :column-definitions="ShippedOrderExcelExportColumnDefinitions"
@@ -51,6 +71,9 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { orderComplitTour } from './order-complit.tour';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
@@ -78,6 +101,7 @@ const {
   range,
   handleRange,
   state: stateOrderComplitTable,
+  printOrder,
   unmountSearch
 } = useOrderComplitTable({
   decorators: {
@@ -136,6 +160,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearPagination();
 });
+const { startThisTour } = useTour('order-complit-tour', orderComplitTour);
 </script>
 
 <style scoped>
@@ -187,6 +212,7 @@ onUnmounted(() => {
 .order-complect__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .order-complect__content:has(

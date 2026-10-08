@@ -40,6 +40,7 @@
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
           :is-fetch-error="state.isAssemblyFetchError"
           :item="state.izd"
+          :selected-columns="selectedExcelColumns"
           @unmount-refresh="init"
         />
 
@@ -57,6 +58,7 @@
               state.isAssemblyFetchError || state.isComplectationFetchError
             "
             :items="stateComplectation.complectations"
+            :selected-columns="selectedExcelColumns"
             @unmount-refresh="refreshComplectations"
           />
         </Accordion>
@@ -84,35 +86,43 @@
           Обновить
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           class="modal-deficit-for-object__button"
           data-tour-id="ModalDeficitForObject-PrintButton"
+          print-target=".modal-deficit-for-object__content"
           type="outline"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
-          @click="handleClickPrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="modal-deficit-for-object__icon"
-              height="16"
-              name="printer"
-              width="16"
-              :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
-            />
-          </template>
+          :disabled="excelDisabled"
+          :print-action="handleClickPrint"
+        />
 
-          <template #default> Печать </template>
-        </YButton>
+        <TableExcelExportControl
+          v-if="props.open"
+          button-size="medium"
+          data-tour-id="ModalDeficitForObject-ExcelExport"
+          disabled-reason="Сначала загрузите таблицы дефицита"
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :create-request="createExcelRequest"
+          :data-testid="`${props.dataTestid}-ExcelExport`"
+          :disabled="excelDisabled"
+          @selection-change="selectedExcelColumns = $event"
+        />
       </div>
     </template>
   </ModalRight>
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
 import {
+  IActualShipmentSource,
   IDeficitObjectItem,
   IModalDeficitForObjectProps
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
@@ -125,8 +135,14 @@ import { useTour } from '@/extensions/use-tour';
 import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import printJS from 'print-js';
-import { computed, reactive, useTemplateRef, watch } from 'vue';
+import { printTableSafely } from '@/utils/print/print-html-safely';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateAssemblyDeficitExcelExportSchema,
+  ExcelExportReportType,
+  getDeficitModalExcelColumnDefinitions
+} from '@pksep/zod-shared';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { getDeficitViewPermission } from '@/utils/permissions/permission-policies';
 import { modalDeficitForObjectTour } from './modal-deficit-for-object.tour';
@@ -176,6 +192,7 @@ const state = reactive<{
   isAssemblyFetchError: false,
   isComplectationFetchError: false
 });
+
 const contentRef = useTemplateRef('content');
 
 const unmountClose = () => emit('unmount-close');
@@ -192,28 +209,24 @@ const handleClickOnDeepDeficit = (): void => {
   state.isShowDeepDeficitModal = true;
 };
 
-const handleClickPrint = (): void => {
+/**
+ * Печатает прежнее представление краткого дефицита.
+ */
+const handleClickPrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (!contentRef.value) return;
 
-  // Получаем все исппользуемые стили
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  // Печатаем
-  printJS({
-    printable: contentRef.value.outerHTML,
-    type: 'raw-html',
+  await printTableSafely({
+    columnSelection,
+    printable: contentRef.value,
+    type: 'html',
     documentTitle: 'Полный дефицит на комплектацию',
     style: `
-    ${styles}
-
-     @page {
-          size: A4 landscape !important;
-          margin: 10mm
-        }
+      @page {
+        size: A4 landscape !important;
+        margin: 10mm;
+      }
 
       @media print {
         .no-print {
@@ -223,14 +236,31 @@ const handleClickPrint = (): void => {
         table {
           max-width: 100% !important;
         }
+
         body {
-        paddign: 2px !important;
+          padding: 2px !important;
           zoom: 0.62 !important;
         }
       }
     `
   });
 };
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions = getDeficitModalExcelColumnDefinitions(false);
+const excelDisabled = computed(
+  () =>
+    state.loader ||
+    state.isAssemblyFetchError ||
+    state.isComplectationFetchError ||
+    !state.assembly?.id
+);
+const createExcelRequest = (columns: string[]) =>
+  CreateAssemblyDeficitExcelExportSchema.parse({
+    reportType: ExcelExportReportType.assemblyDeficit,
+    columns,
+    filters: { assemblyId: state.assembly?.id, deep: false }
+  });
 
 /**
  * Получает, форматирует и устанавливает изделие
@@ -252,6 +282,8 @@ const setIzd = (): void => {
     completedKits: assembly.collected,
     dateShipment,
     designation: cbed.designation,
+    actualShipmentId:
+      (cbed as IActualShipmentSource).actual_shipment_id ?? null,
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,

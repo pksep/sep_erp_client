@@ -1,7 +1,7 @@
 <template>
   <YTable
     class="table-operation-new"
-    :column-count="22"
+    :column-count="23"
     :data-testid="`${props.dataTestid}-Element-Modifier`"
     :is-error="props.isErrorFetch"
     @error-handler="unmountRefreshTable"
@@ -83,15 +83,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
-      <!-- Готовность к комплектации -->
-      <col
-        style="width: 110px"
-        :class="{
-          'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnChildrenCalculateNeedsTime`"
-      />
-
       <!-- Требуемое время готовности -->
       <col
         style="width: 100px"
@@ -108,6 +99,15 @@
           'no-print': !selectedColumns.has('calculateNeedsTime')
         }"
         :data-testid="`${props.dataTestid}-Table-ColumnCalculateNeedsTime`"
+      />
+
+      <!-- Просрочка изготовления, ч -->
+      <col
+        style="width: 100px"
+        :class="{
+          'no-print': !selectedColumns.has('productionDelay')
+        }"
+        :data-testid="`${props.dataTestid}-Table-ColumnProductionDelay`"
       />
 
       <!-- Параметры заготовки -->
@@ -233,11 +233,13 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_popover no-print"
+          data-tour-id="TableOperation-Column-Stolbec2-2"
           :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_number"
+          data-tour-id="TableOperation-Column-Element-3"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('number'),
             'no-print': !selectedColumns.has('number')
@@ -249,6 +251,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_create-mark no-print"
+          data-tour-id="TableOperation-Column-SozdatOtmetku-4"
           :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
@@ -256,6 +259,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_image"
+          data-tour-id="TableOperation-Column-Izobrazhenie-5"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('image'),
             'no-print': !selectedColumns.has('image')
@@ -267,6 +271,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_designation"
+          data-tour-id="TableOperation-Column-Oboznachenie-6"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('designation'),
@@ -279,6 +284,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_name"
+          data-tour-id="TableOperation-Column-Naimenovanie-7"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('name'),
             'no-print': !selectedColumns.has('name')
@@ -290,6 +296,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_count"
+          data-tour-id="TableOperation-Column-ZakazanoNaSklade-8"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('count'),
             'no-print': !selectedColumns.has('count')
@@ -320,19 +327,6 @@
         >
           Заказано по ПЗ
         </TableThSort>
-
-        <YTableTh
-          class="table-operation-new__th table-operation-new__th_children-calculate-needs-time"
-          :class="{
-            'table-operation-new__th_selected': selectedColumns.has(
-              'childrenCalculateNeedsTime'
-            ),
-            'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-          }"
-          :data-testid="`${props.dataTestid}-ThChildrenCalculateNeedsTime-Element-Modifier`"
-        >
-          Готовность к комплектации
-        </YTableTh>
 
         <TableThSort
           v-model="
@@ -377,8 +371,30 @@
           Расчётная дата изготовления
         </TableThSort>
 
+        <TableThSort
+          v-model="
+            state.sortThColumns[ProductionPlanSortField.productionDelay]
+              .sortDesc
+          "
+          class="table-operation-new__th table-operation-new__th_production-delay"
+          data-tour-id="TableOperation-ThProductionDelay"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('productionDelay'),
+            'no-print': !selectedColumns.has('productionDelay')
+          }"
+          :data-testid="`${props.dataTestid}-ThProductionDelay-Element-Modifier`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.productionDelay)
+          "
+        >
+          Просрочка изготовления, ч
+        </TableThSort>
+
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
+          data-tour-id="TableOperation-Column-ParametryZagotovki-10"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('parametrs'),
@@ -391,6 +407,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
+          data-tour-id="TableOperation-Column-Zagotovka-11"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('material'),
             'no-print': !selectedColumns.has('material')
@@ -402,6 +419,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_prev-operation"
+          data-tour-id="TableOperation-Column-PredyduschayaOperaciya-12"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('prevOperation'),
@@ -414,6 +432,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_status"
+          data-tour-id="TableOperation-Column-Status-13"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('status'),
             'no-print': !selectedColumns.has('status')
@@ -425,6 +444,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_complited"
+          data-tour-id="TableOperation-Column-SdelanoSht-14"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('complited'),
@@ -437,6 +457,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_remaining"
+          data-tour-id="TableOperation-Column-OstalosSht-15"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('remaining'),
@@ -449,6 +470,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
+          data-tour-id="TableOperation-Column-NormaVremeniChMin-16"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('standartTime'),
@@ -461,6 +483,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-exexcution"
+          data-tour-id="TableOperation-Column-DataIspolneniya-17"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('dataExecution'),
@@ -473,6 +496,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_executer"
+          data-tour-id="TableOperation-Column-Ispolnitel-18"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('executer'),
             'no-print': !selectedColumns.has('executer')
@@ -484,6 +508,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_worked"
+          data-tour-id="TableOperation-Column-OtrabotanoChMin-19"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('worked'),
             'no-print': !selectedColumns.has('worked')
@@ -495,6 +520,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_next-operation"
+          data-tour-id="TableOperation-Column-SleduschayaOperaciya-20"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('nextOperation'),
@@ -511,6 +537,7 @@
       <YSearch
         v-model="state.searchValue"
         class="table-operation-new__search"
+        data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
@@ -522,7 +549,7 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="l in 10" :key="l" class="table-operation-new__row">
-          <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+          <YTableTd v-for="i in 12" :key="i" class="table-operation-new__td">
             <YSkeleton class="table-operation-new__skeleton" />
           </YTableTd>
 
@@ -690,19 +717,6 @@
             {{ item.orderedByProduction }}
           </YTableTd>
 
-          <!-- Готовность к комплектации -->
-          <YTableTd
-            class="table-operation-new__td center"
-            :class="{
-              'no-print': !selectedColumns.has('childrenCalculateNeedsTime')
-            }"
-            :data-testid="`${props.dataTestid}-TdChildrenCalculateNeedsTime-${item.id}`"
-          >
-            {{
-              getLocalDateAndTime(item.childrenCalculateNeedsTime, true) || '-'
-            }}
-          </YTableTd>
-
           <!-- Требуемое время готовности -->
           <YTableTd
             class="table-operation-new__td center"
@@ -756,6 +770,22 @@
               v-if="getAlertIsNotExistMainTime(item.operationsArr)"
               class="table-operation-new__icon table-operation-new__icon_not-exist"
             />
+          </YTableTd>
+
+          <!-- Просрочка изготовления, ч -->
+          <YTableTd
+            v-number-colored.isPositive
+            class="table-operation-new__td center"
+            :class="{
+              'no-print': !selectedColumns.has('productionDelay')
+            }"
+            :data-testid="`${props.dataTestid}-TdProductionDelay-${item.id}`"
+          >
+            {{
+              typeof item.productionDelay === 'number'
+                ? getTimeHoursFromMinutes(item.productionDelay)
+                : '-'
+            }}
           </YTableTd>
 
           <!-- Параметры заготовки -->
@@ -946,7 +976,7 @@
       </template>
 
       <YTableRow v-if="isPaginating" class="table-operation-new__row">
-        <YTableTd v-for="i in 11" :key="i" class="table-operation-new__td">
+        <YTableTd v-for="i in 12" :key="i" class="table-operation-new__td">
           <YSkeleton class="table-operation-new__skeleton" />
         </YTableTd>
 
@@ -1060,6 +1090,7 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
@@ -1193,6 +1224,12 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+
+    [ProductionPlanSortField.productionDelay]: {
+      sortField: ProductionPlanSortField.productionDelay,
       sortDesc: undefined,
       number: 0
     }

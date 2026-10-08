@@ -3,10 +3,15 @@ import type {
   ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
 
-export interface TableExcelExportControlProps {
+interface TableColumnSelectionControlOptions {
   columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
-  createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
+  /** Подпись подтверждения; по умолчанию сохраняется штатное «Экспортировать». */
+  submitLabel?: string;
+  buttonIcon?: string;
   dataTestid?: string;
+  buttonLabel?: string;
+  /** Размер кнопки запуска под таблицей или в штатной панели модального окна. */
+  buttonSize?: 'small' | 'medium';
   disabled?: boolean;
   disabledReason?: string;
   sidePanel?: boolean;
@@ -17,3 +22,16 @@ export interface TableExcelExportControlProps {
   /** Верх панели; селектор может включать несколько расположенных выше фильтров. */
   sidePanelTarget?: string;
 }
+
+/** Действие обязательно: либо прежняя очередь Excel, либо локальная печать, но не оба пути. */
+export type TableExcelExportControlProps = TableColumnSelectionControlOptions &
+  (
+    | {
+        createRequest: (columns: string[]) => CreateExcelExportDtoZodType;
+        submitSelection?: never;
+      }
+    | {
+        createRequest?: never;
+        submitSelection: (columns: string[]) => boolean | Promise<boolean>;
+      }
+  );

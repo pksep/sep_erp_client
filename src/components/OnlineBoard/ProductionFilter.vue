@@ -1,59 +1,56 @@
 <template>
-  <div
-    class="production-filter"
-    data-tour-id="ProductionFilter"
-    :class="filterClass"
-  >
+  <div class="production-filter" :class="filterClass">
     <div class="production-filter__header" @click="handleClick">
-      <YIcon
-        class="production-filter__icon"
-        name="filter"
-        :height="24"
-        :width="24"
-      />
-
       <div class="production-filter__label">Фильтр по ПЗ</div>
 
-      <YIcon
-        class="production-filter__icon production-filter__arrow"
-        name="chevronDown"
-        :height="16"
-        :width="16"
-      />
+      <div class="production-filter__icon-wrapper">
+        <YIcon
+          class="production-filter__icon"
+          name="chevronDown"
+          :height="16"
+          :width="16"
+        />
+      </div>
+
+      <Teleport to="body">
+        <ModalProductionTask
+          :open="state.productionTaskModal"
+          @select="selectProductionTask"
+          @unmount-close="state.productionTaskModal = false"
+        />
+      </Teleport>
     </div>
 
-    <div v-show="state.isOpen" class="production-filter__delimitr"></div>
+    <div class="production-filter__options">
+      <div class="production-filter__buttons">
+        <YButton size="little" @click="state.productionTaskModal = true">
+          Выбрать
+        </YButton>
 
-    <div v-show="state.isOpen" class="production-filter__content">
-      <div class="buttons">
-        <YButton size="small" @click="state.productionTaskModal = true"
-          >Выбрать</YButton
-        >
         <YButton
-          size="small"
+          size="little"
           type="outline"
           :disabled="!state.selectProductionTasks?.length"
           @click="selectProductionTask()"
-          >Сбросить</YButton
         >
+          Сбросить
+        </YButton>
       </div>
-      <SmalProductionTable
-        v-if="state.selectProductionTasks?.length"
-        style="margin-top: 7px"
-        :items="state.selectProductionTasks"
-        @unmount-remove="handleRemoveTask"
-      />
-      <p v-else>
-        <span>*</span>Ничего не выбрано. Нажмите «Выбрать», чтобы добавить.
-      </p>
+
+      <div class="production-filter__info">
+        <SmalProductionTable
+          v-if="state.selectProductionTasks?.length"
+          style="margin-top: 7px"
+          :items="state.selectProductionTasks"
+          @unmount-remove="handleRemoveTask"
+        />
+        <div v-else class="production-filter__text">
+          <span class="color_red">*</span>Ничего не выбрано. Нажмите «Выбрать»,
+          чтобы добавить.
+        </div>
+      </div>
     </div>
   </div>
-
-  <ModalProductionTask
-    :open="state.productionTaskModal"
-    @select="selectProductionTask"
-    @unmount-close="state.productionTaskModal = false"
-  />
 </template>
 
 <script setup lang="ts">
@@ -148,96 +145,91 @@ onMounted(async () => {
 
 <style scoped>
 .production-filter {
+  position: relative;
+}
+.production-filter__header,
+.production-filter__buttons {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-self: flex-start;
-  z-index: 9;
-  width: 410px;
-  padding: 9px 0;
-  background-color: var(--surface-overlay);
-  border-radius: 10px;
-  border: 1px solid var(--border-table);
-  transition: all 0.2s ease;
+  align-items: center;
 }
 
-.production-filter:hover,
-.production-filter_open {
-  border: 1px solid var(--border-hover);
+.production-filter__icon-wrapper {
+  --w: 24px;
+
+  width: var(--w);
+  height: var(--w);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .production-filter__header {
-  padding: 0 10px;
-  width: 100%;
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: var(--text-secondary);
+  background-color: var(--surface-overlay);
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  padding: 10px;
+  transition: all 0.3s ease;
   cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
+  gap: 5px;
+
   font-size: 14px;
 }
+
+.production-filter__header:hover,
 .production-filter_open .production-filter__header {
-  color: var(--text-primary);
+  border: 1px solid var(--border-hover);
 }
 
 .production-filter__label {
-  flex-grow: 1;
-  height: 100%;
+}
+
+.production-filter__icon {
+  transition: all 0.3s ease;
+}
+
+.production-filter__options {
+  position: absolute;
+
+  width: 410px;
+
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 10;
+
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+
+  background-color: var(--surface-overlay);
+
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+  padding: 7px 10px;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transition: all 0.3s ease;
 }
 
-.production-filter__arrow {
-  color: var(--text-secondary);
-  stroke-width: 1.5px;
+.production-filter__buttons {
+  gap: 10px;
 }
 
-.production-filter_open .production-filter__arrow {
-  transform: rotateX(180deg);
+.production-filter__info {
 }
 
-.production-filter__delimitr {
-  margin: 0 10px;
-  height: 1px;
-  background-color: var(--border-table);
+.production-filter__text {
+  font-size: 12px;
 }
 
-.production-filter__settings {
-  padding: 0 10px 0 10px;
+.production-filter_open .production-filter__icon {
+  transform: rotatex(180deg);
 }
 
-.production-filter__settings:has(
-    > .scroll-wrapper .scroll-wrapper__track_vertical
-  ) {
-  padding: 0 1px 0 10px;
-}
-
-.production-filter__content {
-  padding-inline: 10px;
-  & .buttons {
-    display: flex;
-    gap: 10px;
-    height: 30px;
-    & .small {
-      padding: 6.5px 8px;
-      min-height: 30px;
-    }
-  }
-
-  p {
-    font-size: 12px;
-    color: var(--text-primary);
-    margin: 7px 0 0;
-    & > span {
-      color: var(--status-errorDark);
-    }
-  }
-}
-
-:deep(.production-filter__arrow g) {
-  width: 8px;
-  height: 4px;
+.production-filter_open .production-filter__options {
+  opacity: 1;
+  visibility: visible;
 }
 </style>

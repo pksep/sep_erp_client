@@ -15,6 +15,7 @@
     v-else
     v-model="state.entity"
     data-testid="EditDetal"
+    data-tour-id="EditDetal-Main"
     route-name="detal-edit"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -22,10 +23,13 @@
     :store="detalStore"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     @save="saveDetal"
+    @unmount-support="startThisTour"
   />
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { editDetalTour } from './edit-detal.tour';
 import { random } from 'lodash';
 import { computed, onBeforeMount, reactive } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
@@ -188,4 +192,6 @@ onBeforeMount(async () => {
 onBeforeRouteUpdate(async to => {
   await loadDetal(Number(to.params?.id));
 });
+
+const { startThisTour } = useTour('edit-detal-tour', editDetalTour);
 </script>

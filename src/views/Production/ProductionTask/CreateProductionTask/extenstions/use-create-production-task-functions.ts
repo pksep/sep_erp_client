@@ -17,18 +17,30 @@ import {
   copyObject,
   EntityTypes,
   PlanForProductionTaskDtoZodType,
+  ModelOperation,
+  OperationSchema,
   ModelProductionOperationPos,
-  ProductionTaskDeficitFilterEnum
+  ProductionTaskDeficitFilterEnum,
+  SortReadinesEnum
 } from '@pksep/zod-shared';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useProductionTask from '@/api/production-task';
+import useTechProcess from '@/api/tech-process';
 import { isClientError } from '@pksep/reqi';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getDefaultProductionTaskPlanSort } from '../interfaces/common-table';
 import { CreateProductionTaskMode } from '../interfaces/interface';
+import useFilters from '@/extensions/filters/use-filter';
+import {
+  setQueryBoolean,
+  setQueryNumberArray,
+  setQueryString
+} from '@/extensions/filters/query-filter-utils';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import type { IOperationResourceSelection } from '../../interfaces/parallel-assignment';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -42,6 +54,8 @@ export const useCreateProductionTaskFunctions = (
   const { state, props, emits } = options;
 
   const { fetchAddingProductionTaskPosition } = useProductionTask();
+  const { fetchGetTechProcess } = useTechProcess();
+  const { setQueries } = useFilters();
 
   // Массив для элементов свитча
   const switchItem: ISwtichItem<ProductionTaskDeficitFilterEnum>[] = [
@@ -65,9 +79,25 @@ export const useCreateProductionTaskFunctions = (
   }
 
   // Инициализация функционала switch
-  const { types, handleSwitch: switchAction } = useSwitch(switchItem);
+  const {
+    types,
+    handleSwitch: switchAction,
+    getLabelByValue
+  } = useSwitch(switchItem);
+
+  /**
+   * Возвращает подпись активного фильтра дефицитов для YSwitch.
+   * @returns Label текущего фильтра дефицитов.
+   */
+  const selectedSwitchLabel = computed((): string => {
+    // YSwitch ожидает отображаемую подпись, а не enum-значение.
+    return getLabelByValue(state.deficitFilter);
+  });
 
   const productionTaskStore = useProductionTaskStore();
+
+  // Храним независимый снимок фильтров, меняющих серверную рекомендацию.
+  let quantityRecommendationFilterKey: string | null = null;
 
   const getProductionTask = computed(() =>
     state.productionOperationType === StockOrderType.metall
@@ -80,6 +110,103 @@ export const useCreateProductionTaskFunctions = (
       ? productionTaskStore.getProductionTaskMoCount
       : productionTaskStore.getProductionTaskAssCount
   );
+
+  /**
+   * Возвращает массив выбранных заказов из объекта фильтра.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   * @returns Массив числовых идентификаторов заказов.
+   */
+  const getOrderIds = (filters: IFilterObjectProdTask): number[] => {
+    // В фильтре заказ может храниться одиночным значением или массивом.
+    const orderIds = filters.byOrder?.orderId;
+
+    // Пустое значение означает отсутствие фильтра по заказам.
+    if (!orderIds) return [];
+
+    // Нормализуем значение к массиву для единой сериализации query.
+    return (Array.isArray(orderIds) ? orderIds : [orderIds]).filter(
+      (orderId): orderId is number => typeof orderId === 'number'
+    );
+  };
+
+  /**
+   * Возвращает query-значение даты из фильтра периода.
+   * @param value Значение границы периода из календаря или подготовленного DTO.
+   * @returns ISO-строка даты или undefined для очистки query.
+   */
+  const getRangeDateQueryValue = (value: unknown): string | undefined => {
+    // Пустую границу периода не сохраняем в URL.
+    if (!value) return undefined;
+
+    // Date сериализуем стабильно, чтобы восстановление работало после reload.
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
+    }
+
+    // Подготовленный DTO может содержать уже сериализованную строку даты.
+    if (typeof value === 'string') return value || undefined;
+
+    // Остальные форматы в query не пишем.
+    return undefined;
+  };
+
+  /**
+   * Сохраняет активные фильтры создания ПЗ в query-параметры URL.
+   * @param filters Текущие фильтры страницы создания ПЗ.
+   */
+  const setPath = (filters: IFilterObjectProdTask): void => {
+    // Модальные сценарии не должны переписывать URL основной страницы.
+    if (
+      props.mode === CreateProductionTaskMode.decomposition ||
+      state.inModal
+    ) {
+      return;
+    }
+
+    // Родительские объекты сохраняются в формате, который понимает ParentFilter.
+    const parentIds: IParentItems[] = [
+      ...(filters.byParents?.cbedIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.cbed
+      })),
+      ...(filters.byParents?.productIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.product
+      })),
+      ...(filters.byParents?.detalIds ?? []).map(id => ({
+        id,
+        type: EntityTypes.detal
+      }))
+    ];
+
+    // Выбранные заказы сериализуются отдельно от типа заказа.
+    const ordersIds = getOrderIds(filters);
+
+    // Query хранит только активные фильтры, чтобы очистка UI очищала URL.
+    setQueries({
+      q: setQueryString(state.searchStr),
+      parentIds: parentIds.length ? JSON.stringify(parentIds) : undefined,
+      ordersIds: setQueryNumberArray(ordersIds),
+      orderType: ordersIds.length ? filters.byOrder?.customer : undefined,
+      typeOperationIds: setQueryNumberArray(filters.typeOperationIds),
+      productionTaskIds: setQueryNumberArray(
+        filters.childrenByProductionTaskIds
+      ),
+      rangeStart: getRangeDateQueryValue(filters.range?.start),
+      rangeEnd: getRangeDateQueryValue(filters.range?.end),
+      sortReadiness:
+        filters.sortReadiness && filters.sortReadiness !== SortReadinesEnum.any
+          ? filters.sortReadiness
+          : undefined,
+      deficitFilter:
+        state.deficitFilter !== ProductionTaskDeficitFilterEnum.all
+          ? state.deficitFilter
+          : undefined,
+      shouldReadinessToComplectation: setQueryBoolean(
+        Boolean(filters.shouldReadinessToComplectation)
+      )
+    });
+  };
 
   const arrayByWorkType = (typeWork: StockOrderType): IUniqueOperation[] =>
     typeWork === StockOrderType.ass
@@ -99,10 +226,6 @@ export const useCreateProductionTaskFunctions = (
 
   const deletePosition = (selectedItems: IProductionTaskItem[]): void => {
     state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
-  };
-
-  const unmountOpenOrderFilter = (open: boolean): void => {
-    state.openOrderFilter = open;
   };
 
   const unmountRefreshFilter = async (
@@ -129,7 +252,31 @@ export const useCreateProductionTaskFunctions = (
             end: null
           };
 
+    // Порядок выбора ЗО не должен считаться изменением набора фильтров.
+    const orderIds = (
+      Array.isArray(filters.byOrder?.orderId)
+        ? [...filters.byOrder.orderId]
+        : [filters.byOrder?.orderId]
+    )
+      .filter((orderId): orderId is number => typeof orderId === 'number')
+      .sort((firstOrderId, secondOrderId) => firstOrderId - secondOrderId);
+
+    // Фиксируем только параметры, от которых зависит рекомендованное количество.
+    const requestedQuantityRecommendationFilterKey = JSON.stringify({
+      deficitFilteringType: state.deficitFilter,
+      orderCustomer: filters.byOrder?.customer ?? null,
+      orderIds
+    });
+
+    // Ручной ввод допустимо переносить только в том же контексте потребности.
+    const shouldPreserveManualQuantity =
+      quantityRecommendationFilterKey ===
+      requestedQuantityRecommendationFilterKey;
+
     try {
+      // Поиск приходит из HeadFilter при инициализации query и из таблицы при вводе.
+      state.searchStr = filters.searchStr ?? state.searchStr;
+
       state.filterObject = {
         byParents: filters?.byParents,
         byOrder: filters?.byOrder,
@@ -152,6 +299,12 @@ export const useCreateProductionTaskFunctions = (
           state.filterObject?.sort ??
           getDefaultProductionTaskPlanSort(state.productionOperationType)
       };
+
+      setPath({
+        ...filters,
+        range: state.filterObject.range,
+        searchStr: state.searchStr
+      });
 
       const detailSorting: IDescriptionFilters = {
         byOrder: filters.byOrder,
@@ -189,19 +342,31 @@ export const useCreateProductionTaskFunctions = (
         state.items = [];
       } else {
         if (getProductionTask?.value) {
-          const oldItems = JSON.parse(JSON.stringify(state.items));
+          // Индекс строки меняется после фильтрации и сортировки, поэтому ищем по id.
+          const previousItemsById = new Map(
+            state.items.map(item => [item.id, item])
+          );
 
-          state.items = getProductionTask.value.map((item, index) => ({
-            ...item,
-            isSelected: state.items[index]?.isSelected || false,
-            myQuantity:
-              oldItems.find(i => i.id === item.id)?.myQuantity ||
-              item.myQuantity,
-            typeIzd: item.type_izd || EntityTypes.detal
-          }));
+          state.items = getProductionTask.value.map(item => {
+            // Предыдущее состояние строки нужно для выделения и ручного количества.
+            const previousItem = previousItemsById.get(item.id);
+
+            return {
+              ...item,
+              isSelected: previousItem?.isSelected ?? false,
+              myQuantity: shouldPreserveManualQuantity
+                ? previousItem?.myQuantity ?? item.myQuantity
+                : item.myQuantity,
+              typeIzd: item.type_izd || EntityTypes.detal
+            };
+          });
           state.allCount = getProductionTaskCount.value;
         }
       }
+
+      // Обновляем снимок только после успешного ответа и применения новых строк.
+      quantityRecommendationFilterKey =
+        requestedQuantityRecommendationFilterKey;
     } catch (error) {
       // Отмененный запрос не должен отображаться как ошибка таблицы.
       if (!isAbortError(error)) {
@@ -214,28 +379,185 @@ export const useCreateProductionTaskFunctions = (
     }
   };
 
+  /**
+   * Перезагружает список доступных позиций по строке поиска.
+   * @param searchStr Строка поиска из таблицы.
+   */
   const handleSearch = async (searchStr: string): Promise<void> => {
+    // Строка поиска хранится отдельно, потому что серверный DTO собирается ниже.
     state.searchStr = searchStr;
     await unmountRefreshFilter({ ...state.filterObject, searchStr });
   };
 
+  /**
+   * Сравнивает настройки операции по полям общего контракта операций.
+   * @param expected Независимый снимок с начала назначения исполнителей.
+   * @param current Актуальная операция техпроцесса.
+   * @returns true для новой операции или изменённых переданных настроек.
+   */
+  const isOperationChanged = (
+    expected: ModelOperation | undefined,
+    current: ModelOperation
+  ): boolean => {
+    if (!expected) return true;
+
+    // Как на сервере, расчётные поля и отметки не относятся к настройкам операции.
+    return OperationSchema.keyof().options.some(field => {
+      if (
+        [
+          'ban',
+          'startTime',
+          'calculatedStartTime',
+          'calculateNeedsTime',
+          'planReadyDate',
+          'startTimeDelay',
+          'calculatedStartTimeDelay',
+          'workStartReadinessDelay',
+          'marks'
+        ].includes(field)
+      ) {
+        return false;
+      }
+
+      // План может содержать сокращённые операции; отсутствующие поля не сравниваем.
+      return (
+        expected[field] !== undefined && expected[field] !== current[field]
+      );
+    });
+  };
+
+  /**
+   * Обновляет техпроцессы, сохраняя назначения неизменённых операций.
+   * @returns true, если новые или изменённые операции требуют назначения.
+   */
+  const refreshSelectedOperations = async (): Promise<boolean> => {
+    // Грузим общий техпроцесс один раз, даже если он относится к нескольким строкам.
+    const techProcessIds = new Set<number>();
+    const previousOperations = new Map<string, ModelOperation>();
+    const previousAssignments = new Map<string, IOperationResourceSelection>();
+
+    for (const item of state.selectedPositionPO) {
+      const techProcessId = item.entity?.techProcesses?.id;
+
+      if (!techProcessId) throw new Error('Не найден техпроцесс позиции');
+
+      techProcessIds.add(techProcessId);
+
+      for (const operation of item.expectedOperations || []) {
+        previousOperations.set(`${item.id}:${operation.id}`, operation);
+      }
+    }
+
+    // Один тип операции может объединять разные сущности и несколько операций.
+    for (const operation of arrayByWorkType(state.productionOperationType)) {
+      for (const position of operation.productionOperatioins) {
+        previousAssignments.set(`${position.id}:${position.operationId}`, {
+          selectedUsers: [...(position.selectedUsers || [])],
+          selectedEquipments: [...(position.selectedEquipments || [])]
+        });
+      }
+    }
+
+    const refreshedProcesses = new Map<
+      number,
+      Awaited<ReturnType<typeof fetchGetTechProcess>>
+    >();
+
+    // Последовательное чтение не создаёт всплеска запросов при большом ПЗ.
+    for (const id of techProcessIds) {
+      const techProcess = await fetchGetTechProcess(id);
+
+      if (!techProcess) throw new Error('Не удалось загрузить техпроцесс');
+
+      refreshedProcesses.set(id, techProcess);
+    }
+
+    // Применяем только полный результат, чтобы ошибка чтения не обновила часть снимков.
+    for (const item of [...state.items, ...state.selectedPositionPO]) {
+      const techProcessId = item.entity?.techProcesses?.id;
+      const techProcess = techProcessId
+        ? refreshedProcesses.get(techProcessId)
+        : null;
+
+      if (!techProcess) continue;
+
+      item.entity.techProcesses = {
+        ...copyObject(techProcess),
+        operations: techProcess.ban
+          ? []
+          : copyObject(techProcess.operations || []).filter(
+              operation => !operation.ban
+            )
+      };
+      item.selectedUsers = [];
+      item.selectedEquipments = [];
+    }
+
+    state.userPositions = [];
+    // Штатная сборка обновляет снимки и удаляет отсутствующие операции.
+    updateOperationList();
+
+    let needsReassignment = false;
+
+    for (const operation of arrayByWorkType(state.productionOperationType)) {
+      for (const position of operation.productionOperatioins) {
+        const key = `${position.id}:${position.operationId}`;
+        const current = position.entity.techProcesses.operations.find(
+          item => item.id === position.operationId
+        );
+        const previousAssignment = previousAssignments.get(key);
+
+        if (
+          !previousAssignment ||
+          isOperationChanged(previousOperations.get(key), current)
+        ) {
+          needsReassignment = true;
+          continue;
+        }
+
+        // Переносим только эту операцию этой позиции, а не весь общий тип операции.
+        position.selectedUsers = [...previousAssignment.selectedUsers];
+        position.selectedEquipments = [
+          ...previousAssignment.selectedEquipments
+        ];
+      }
+    }
+
+    return needsReassignment;
+  };
+
+  /** Сохраняет ПЗ или обновляет операции при конфликте актуальности. */
   const saveProductionTask = async (
     isNew: boolean = true,
     operations: ModelProductionOperationPos
   ): Promise<any> => {
     if (state.isFectching) return;
+
+    // После удаления всех операций нельзя отправлять позицию без назначений.
+    if (
+      isNew &&
+      state.selectedPositionPO.some(
+        item => item.expectedOperations?.length === 0
+      )
+    ) {
+      showMessage(
+        '',
+        'У выбранной позиции нет активных операций. Измените выбранные позиции или добавьте операции в техпроцесс.',
+        'w'
+      );
+      return false;
+    }
+
     state.isFectching = true;
     const productionOperationPos = useFormatPosition(
       state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
       operations
-    ).map(({ id, idx, myQuantity, operationPositions }) => {
-      let formatedOperations = operationPositions.map(operPos => {
-        return {
-          operationId: operPos.id,
-          employeeId: operPos.employeeIds[0],
-          equipmentId: operPos.equipmentIds[0]
-        };
-      });
+    ).map(({ id, idx, myQuantity, operationPositions, expectedOperations }) => {
+      let formatedOperations = operationPositions.map(operPos => ({
+        operationId: operPos.id,
+        employeeId: operPos.employeeIds[0],
+        equipmentId: operPos.equipmentIds[0]
+      }));
 
       // Где-то появляются дубликаты, я не смог найти (правда, очень старался)
       // Отсекаем дубликаты операций
@@ -253,45 +575,106 @@ export const useCreateProductionTaskFunctions = (
         id,
         idx,
         quantity: Number(myQuantity),
-        operationPositions: formatedOperations
+        operationPositions: formatedOperations,
+        // Снимок берём с начала назначения, а не из изменяемой карточки сущности.
+        ...(isNew ? { expectedOperations } : {})
       };
     });
 
     for (const pos of productionOperationPos) {
+      const usedEquipmentIds = new Set<number>();
+
       for (const element of pos.operationPositions) {
         if (!element.employeeId) {
-          return showMessage('', 'Выберите сотрудника для операций', 'e');
+          state.isFectching = false;
+          return showMessage('', 'Выберите исполнителя для операций', 'e');
         }
 
         if (state.productionOperationType === StockOrderType.metall) {
           if (!element.equipmentId) {
+            state.isFectching = false;
             return showMessage('', 'Выберите оборудование для операций', 'e');
           }
+
+          if (usedEquipmentIds.has(element.equipmentId)) {
+            state.isFectching = false;
+            return showMessage(
+              '',
+              'Оборудование повторяется внутри производственной позиции',
+              'e'
+            );
+          }
+
+          usedEquipmentIds.add(element.equipmentId);
         }
       }
     }
 
-    const data = isNew
-      ? {
-          dueDate: state.dueDate,
-          typeWork: state.productionOperationType,
-          details_filters: state.historySearch,
-          description: state.description,
-          productionOperationPos
-        }
-      : { productionTaskId: props.productionTaskId, productionOperationPos };
+    const data = {
+      productionTaskId: props.productionTaskId,
+      productionOperationPos
+    };
 
     state.loader = true;
 
     let result: any = false;
 
     if (isNew) {
-      result = await productionTaskStore.fetchCreateProductionTask(data);
-      if (result) {
-        showMessage('', 'Производственное задание успешно создано', 's');
-        setTimeout(() => window.location.reload(), 1000);
-      } else {
-        showMessage('', 'Ошибка при создании', 'e');
+      try {
+        result = await productionTaskStore.fetchCreateProductionTask({
+          // Сохраняем ISO-формат, который ранее получался при JSON.stringify(Date).
+          dueDate:
+            state.dueDate instanceof Date
+              ? state.dueDate.toISOString()
+              : state.dueDate,
+          typeWork: state.productionOperationType,
+          details_filters: state.historySearch,
+          description: state.description,
+          productionOperationPos
+        });
+        if (result) {
+          showMessage('', 'Производственное задание успешно создано', 's');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showMessage('', 'Ошибка при создании', 'e');
+        }
+      } catch (error) {
+        if (
+          isClientError(error) &&
+          error.status === 409 &&
+          error.message.startsWith(
+            'Операции технологического процесса были изменены.'
+          )
+        ) {
+          try {
+            const needsReassignment = await refreshSelectedOperations();
+            showMessage(
+              '',
+              needsReassignment
+                ? 'Операции технологического процесса изменились. Данные обновлены. Назначьте исполнителей и оборудование для новых и изменённых операций. Назначения остальных операций сохранены.'
+                : 'Операции технологического процесса изменились. Данные обновлены, назначения оставшихся операций сохранены.',
+              'w'
+            );
+          } catch {
+            // Сохраняем прежний снимок: следующая попытка снова проверит его на сервере.
+            showMessage(
+              '',
+              'Операции технологического процесса изменились, но не удалось обновить данные. Повторите сохранение, чтобы загрузить актуальные операции.',
+              'e'
+            );
+          }
+        } else {
+          // Другие конфликты и сетевые ошибки сохраняют текущие назначения.
+          showMessage(
+            '',
+            isClientError(error) ? error.message : 'Ошибка при создании',
+            'e'
+          );
+        }
+      } finally {
+        // Разрешаем повторную отправку после обновления данных или сетевой ошибки.
+        state.loader = false;
+        state.isFectching = false;
       }
     } else {
       try {
@@ -319,12 +702,11 @@ export const useCreateProductionTaskFunctions = (
 
         throw error;
       } finally {
+        // При отказе добавления позиции также освобождаем индикатор загрузки.
+        setTimeout(() => (state.loader = false), 1000);
         state.isFectching = false;
       }
     }
-
-    setTimeout(() => (state.loader = false), 1000);
-    state.isFectching = false;
 
     return result;
   };
@@ -338,6 +720,7 @@ export const useCreateProductionTaskFunctions = (
     operations: ModelProductionOperationPos
   ): Promise<boolean> => saveProductionTask(false, operations);
 
+  /** Формирует назначения и фиксирует исходные операции каждой выбранной сущности. */
   const updateOperationList = (): void => {
     state.uniqueOperationsAss.length = 0;
     state.uniqueOperationsMo.length = 0;
@@ -346,6 +729,10 @@ export const useCreateProductionTaskFunctions = (
 
     for (const item of state.selectedPositionPO) {
       const opers = item.entity?.techProcesses?.operations;
+      // Глубокая копия не изменится при редактировании открытой карточки техпроцесса.
+      item.expectedOperations = copyObject(
+        (opers || []).filter(operation => !operation.ban)
+      );
       if (!opers) continue;
 
       // Формируем список уникальных операций
@@ -392,7 +779,12 @@ export const useCreateProductionTaskFunctions = (
     item: ISwitchEmitItem<ProductionTaskDeficitFilterEnum>
   ): Promise<void> => {
     const value = switchAction(item);
+
+    if (!value) return;
+
     state.deficitFilter = value;
+
+    if (!state.filterObject) return;
 
     await unmountRefreshFilter(state.filterObject);
   };
@@ -401,7 +793,6 @@ export const useCreateProductionTaskFunctions = (
     unmountPosition,
     handleAddPositions,
     deletePosition,
-    unmountOpenOrderFilter,
     unmountRefreshFilter,
     handleSearch,
     saveProductionTask,
@@ -410,6 +801,7 @@ export const useCreateProductionTaskFunctions = (
     updateOperationList,
     clearAllState,
     handleSwitch,
+    selectedSwitchLabel,
     arrayByWorkType,
     types
   };

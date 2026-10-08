@@ -2,8 +2,10 @@
   <ModalRight
     class="modal-pt-sort"
     v-bind="props"
+    data-tour-id="ModalPTSort-Main"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
+    @unmount-support="startThisTour"
   >
     <CreateProductionTask
       :decomposition-positions
@@ -18,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalPTSortTour } from './modal-ptsort.tour';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
 import { IModalPTSortProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -48,6 +52,8 @@ const unmountAddPosition = (): void => {
 const unmountDecomposition = (result: SplitProductionTaskDtoZodType): void => {
   emits('unmount-decomposition', result);
 };
+
+const { startThisTour } = useTour('modal-ptsort-tour', modalPTSortTour);
 </script>
 
 <style scoped>

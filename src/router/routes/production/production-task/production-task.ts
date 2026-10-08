@@ -29,7 +29,20 @@ const productionTaskChildren: RouteRecordRaw[] = [
     meta: {
       title: 'Создание производственного задания',
       permission: { resource: 'production.tasks', action: 'view' }
-    }
+    },
+    props: route => ({
+      q: route.query.q,
+      parentIds: route.query.parentIds,
+      ordersIds: route.query.ordersIds,
+      orderType: route.query.orderType,
+      typeOperationIds: route.query.typeOperationIds,
+      productionTaskIds: route.query.productionTaskIds,
+      rangeStart: route.query.rangeStart,
+      rangeEnd: route.query.rangeEnd,
+      sortReadiness: route.query.sortReadiness,
+      deficitFilter: route.query.deficitFilter,
+      shouldReadinessToComplectation: route.query.shouldReadinessToComplectation
+    })
   },
 
   {
@@ -64,7 +77,7 @@ const productionTaskChildren: RouteRecordRaw[] = [
       qOperations: route.query.qOperations
     }),
     meta: {
-      title: 'Производственное задание для пользователя',
+      title: 'Производственное задание для исполнителя',
       permission: { resource: 'production.tasks', action: 'view' }
     }
   },

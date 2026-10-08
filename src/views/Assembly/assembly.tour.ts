@@ -140,25 +140,31 @@ export const assemblyTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-orderedByPz"]' },
-    content: {
-      title: 'Заказано по ПЗ',
-      description: 'Сумма всех "Потребность по ПЗ" на конкретную сущность.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
-    content: {
-      title: 'Заказано на складе',
-      description: 'Кол-во: Заказано на складе.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-startTime"]' },
     content: {
       title: 'Начало работ',
       description:
         'Начало работ это самая ранняя начало работ на самое раннее производственное задание, на второй операции этой сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
     }
   },
   {
@@ -183,41 +189,20 @@ export const assemblyTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка расчётного начала работ, ч',
-      description:
-        'Расчётное начало работ минус начало работ той же операции, в рабочих часах. Если одной из дат нет, отображается прочерк.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description: 'Начало работ - готовность к комплектации.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="AssemblyTable-HeadRow-productionDelay"]'
     },
 
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Требуемая дата готовности – Расчётная дата изготовления.'
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-complectataionReadiness"]'
-    },
+    attachTo: { element: '[data-tour-id="AssemblyTable-HeadRow-ordered"]' },
     content: {
-      title: 'Готовность к комплектации',
-      description:
-        'Планируемое время изготовления последней дефицитной детали/сборки/материала.'
+      title: 'Заказано на складе',
+      description: 'Кол-во: Заказано на складе.'
     }
   },
   {
@@ -245,6 +230,13 @@ export const assemblyTour: TourStep[] = [
     content: {
       title: 'Время на изготовление',
       description: 'Нормативное или фактическое время на изготовление.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Assembly-ColumnButton"]' },
+    content: {
+      title: 'Столбцы для печати',
+      description: 'Настройка видимости столбцов для вывода таблицы на печать.'
     }
   },
   {

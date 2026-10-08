@@ -1,5 +1,10 @@
 <template>
-  <BasePage class="base-tech-inv-page" data-testid="BaseTechInvPage">
+  <BasePage
+    class="base-tech-inv-page"
+    data-testid="BaseTechInvPage"
+    data-tour-id="BaseTechInvPage-Main"
+    @unmount-support="startThisTour"
+  >
     <template #title>База непроизводственной техники и инвентаря</template>
     <template #default>
       <div
@@ -68,6 +73,7 @@
             v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.create"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-1"
+            data-tour-id="BaseTechInvPage-Button-SozdatTip-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
           >
@@ -93,6 +99,7 @@
               v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.create"
               class="base-tech-inv-page__button"
               data-testid="BaseTechInvPage-Content-Buttons-Button-2"
+              data-tour-id="BaseTechInvPage-Button-SozdatPodtip-2"
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
@@ -114,6 +121,7 @@
             v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.update"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-3"
+            data-tour-id="BaseTechInvPage-Button-Redaktirovat-3"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="edit()"
@@ -134,6 +142,7 @@
             v-permission-disabled="SETTINGS_INVENTORY_PERMISSIONS.archive"
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-4"
+            data-tour-id="BaseTechInvPage-Button-Arhiv-4"
             size="small"
             :disabled="!state.typeId && !state.subTypeId"
             @click="showConfirmRemove"
@@ -179,6 +188,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { baseTechInvPageTour } from './base-tech-inv-page.tour';
 import { debounce, random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -578,6 +589,11 @@ onMounted(async () => {
   // После монтирования восстанавливаем объекты выбранных строк из сохраненных ids.
   await initSelectedFilters();
 });
+
+const { startThisTour } = useTour(
+  'base-tech-inv-page-tour',
+  baseTechInvPageTour
+);
 </script>
 
 <style scoped>

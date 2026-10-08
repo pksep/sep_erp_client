@@ -184,7 +184,7 @@
             <YTableTd
               v-for="date in datesArray"
               :key="date"
-              class="workload-table__td center"
+              class="workload-table__td workload-table__td_date center"
               :class="[
                 {
                   'workload-table__td_green':
@@ -199,26 +199,39 @@
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
             >
-              <template
-                v-if="
-                  executer.daysMap[date]?.deltaTime !== 0 ||
-                  executer.daysMap[date]?.normHours !== 0
-                "
-              >
-                {{
-                  executer.daysMap[date]?.normHours
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                    : 0
-                }}
-                /
-                {{
-                  executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
-                }}
-              </template>
-
-              <template v-else> - </template>
+              <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
+              <span class="workload-table__day-values">
+                <span class="workload-table__timing" title="Время / дельта, ч">
+                  <template
+                    v-if="
+                      executer.daysMap[date]?.deltaTime !== 0 ||
+                      executer.daysMap[date]?.normHours !== 0
+                    "
+                  >
+                    {{
+                      executer.daysMap[date]?.normHours
+                        ? getTimeHoursFromMinutes(
+                            executer.daysMap[date]?.normHours
+                          )
+                        : 0
+                    }}
+                    /
+                    <span class="workload-table__delta">
+                      {{
+                        executer.daysMap[date]?.deltaTime
+                          ? getTimeHoursFromMinutes(
+                              executer.daysMap[date]?.deltaTime
+                            )
+                          : 0
+                      }}
+                    </span>
+                  </template>
+                  <template v-else> - </template>
+                </span>
+                <WorkloadHoursBadge
+                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                />
+              </span>
             </YTableTd>
           </YTableRow>
         </template>
@@ -240,6 +253,7 @@ import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-polici
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 
 defineOptions({
   name: 'WorkloadTable'
@@ -354,6 +368,20 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
+.workload-table :deep(table) {
+  table-layout: auto;
+}
+
+.workload-table__td_date {
+  white-space: nowrap;
+}
+
+.workload-table__day-values {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
 th.workload-table__th {
   height: 66px;
 }
@@ -362,23 +390,27 @@ th.workload-table__th {
   position: sticky;
   left: 0;
   width: 300px;
+  min-width: 300px;
 }
 
 .workload-table__th_number {
   position: sticky;
   left: 300px;
   width: 64px;
+  min-width: 64px;
 }
 
 .workload-table__th_executer {
   position: sticky;
   left: 364px;
   width: 285px;
+  min-width: 285px;
 }
 
 .workload-table__th_debt,
 .workload-table__th_date {
   width: 122px;
+  min-width: 122px;
 }
 
 .workload-table__th_debt {

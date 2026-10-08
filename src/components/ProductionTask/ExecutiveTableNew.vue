@@ -22,7 +22,7 @@
         <YTableTh
           class="executive-table__th"
           data-tour-id="ExecutiveTable-Th-Popup"
-          rowspan="2"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -52,7 +52,10 @@
         </template>
       </YHeadTableRow>
 
-      <YHeadTableRow class="executive-table__head-row">
+      <YHeadTableRow
+        v-if="markCountColumn > 0"
+        class="executive-table__head-row"
+      >
         <component
           :is="
             column.headerLabel({
@@ -149,10 +152,11 @@
                       function: () => {
                         openModalPTByParents(position);
                       }
-                    }
+                    },
+                    ...getDecompositionOptions(position)
                   ]"
                   @click.stop="togglePopover(position.operationPosId, $event)"
-                  @close="closePopover"
+                  @close="closePopover(position.operationPosId)"
                 />
               </div>
             </YTableTd>
@@ -236,11 +240,12 @@
       <Teleport to="body">
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
-          decomposition-only
+          :decomposition-only="!decompositionModal.operationSplitOnly"
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
-          @unmount-updated="emit('unmount-updated')"
+          @unmount-updated="handleSplitCompleted"
         />
 
         <ModalProduct
@@ -334,6 +339,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -356,11 +365,14 @@ import useUsersFilter from '@/extensions/users/use-users-filter';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { showMessage } from '@/utils';
 import {
   IzdType,
+  ProductionPlanSortField,
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
@@ -398,8 +410,13 @@ import useTablesStore from '@/stores/tables';
 import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
-  ITableSortItem
+  ITableItemPopoverOption,
+  ITableSortItem,
+  ITableSortThItem,
+  ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
+import TableThSort from '@/UI/Table/TableThSort.vue';
+import { isSortDescActive } from '@/utils/guards/sorting/is-sort-desc-active';
 import {
   Badges,
   BadgesTypeEnum,
@@ -488,23 +505,21 @@ const emit = defineEmits<IExecutiveTableEmit>();
 const decompositionModal = reactive({
   productionTaskId: null as number | null,
   entityId: null as number | null,
-  isOpen: false
+  isOpen: false,
+  operationSplitOnly: false
 });
 
-/** Открывает штатный мастер, который проверяет остаток и родительское ПЗ. */
+/** Открывает штатный мастер, который проверяет остаток исходного ПЗ. */
 const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
   // Сохраняем ограничения и при программном открытии мастера.
-  if (
-    position.parentProductionTaskId !== null ||
-    position.transferableQuantity <= 0
-  )
-    return;
+  if (position.transferableQuantity <= 0) return;
 
   // Мастеру нужен id ass/metall, а не id операции или изделия справочника.
   const entityId = getOperationEntityId(position);
   if (!entityId) return;
 
   // Сохраняем выбранное ПЗ и сущность до асинхронной загрузки мастера.
+  decompositionModal.operationSplitOnly = false;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -516,6 +531,79 @@ const closeDecompositionModal = (): void => {
   decompositionModal.isOpen = false;
   decompositionModal.productionTaskId = null;
   decompositionModal.entityId = null;
+  decompositionModal.operationSplitOnly = false;
+};
+
+/** Открывает готовую форму разделения операции выбранной производственной сущности. */
+const openOperationSplitModal = (position: IExecutiveTableItemNew): void => {
+  // Сохраняем доступность и права прежнего сценария разделения операции.
+  if (
+    !PARALLEL_ASSIGNMENTS_ENABLED ||
+    !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+  )
+    return;
+
+  // Передаём id ass/metall; полные назначения загружает существующая карточка ПЗ.
+  const entityId = getOperationEntityId(position);
+  if (!entityId) return;
+
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = position.id;
+  decompositionModal.entityId = entityId;
+  decompositionModal.isOpen = true;
+};
+
+/** Закрывает самостоятельную форму и запускает штатное обновление страницы. */
+const handleSplitCompleted = (): void => {
+  // Очищаем контекст, чтобы повторное открытие загрузило актуальное ПЗ.
+  closeDecompositionModal();
+  emit('unmount-updated');
+};
+
+/** Возвращает деление ПЗ в меню с прежним ограничением по доступному количеству. */
+const getDecompositionOptions = (
+  position: IExecutiveTableItemNew
+): ITableItemPopoverOption[] => {
+  // Права меню применяются штатным ActionPopover.
+  return [
+    {
+      value: 'Разделить ПЗ',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: position.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
+      function: (): void => {
+        // Сохраняем проверку остатка также при программном вызове.
+        if (position.transferableQuantity <= 0) return;
+
+        closePopover(position.operationPosId);
+        openDecompositionModal(position);
+      }
+    }
+  ];
+};
+
+/** Настраивает плюс для деления операции независимо от переносимого в другое ПЗ количества. */
+const getExecuterSplitBindings = (
+  position: IExecutiveTableItemNew
+): IProductionTaskExecuterCellBindings => {
+  // Проверки активных операций и количеств выполняет готовая форма по актуальному ПЗ.
+  const splitDisabledReason = !PARALLEL_ASSIGNMENTS_ENABLED
+    ? 'Разделение операции ещё не доступно'
+    : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+      ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+      : '';
+
+  return {
+    splitLabel: 'Разделить операцию',
+    splitDisabledReason,
+    /** Открывает штатную форму только для доступного действия. */
+    onSplit: (): void => {
+      // Защищаем обработчик при программном вызове.
+      if (splitDisabledReason) return;
+
+      openOperationSplitModal(position);
+    }
+  };
 };
 
 const route = useRoute();
@@ -543,6 +631,11 @@ const {
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
+type TaskDelaySortField =
+  | ProductionPlanSortField.productionDelay
+  | ProductionPlanSortField.startTimeDelay
+  | ProductionPlanSortField.calculatedStartTimeDelay;
+
 const state = reactive<{
   positons: IExecutiveTableItemNew[];
   isShowProductModal: boolean;
@@ -565,6 +658,10 @@ const state = reactive<{
   selectedMarkItem: IExecutiveTableItemNew | null;
   isShowMarkModal: boolean;
   searchString: string;
+  sortThColumns: Record<
+    TaskDelaySortField,
+    ITableSortThItemWithNumber<TaskDelaySortField>
+  >;
 }>({
   isShowCbedModal: false,
   isShowProductModal: false,
@@ -585,14 +682,25 @@ const state = reactive<{
   selectedEntityId: null,
   selecteEntityType: null,
   selectProductionTaskId: null,
-  searchString: props.searchValue
+  searchString: props.searchValue,
+  sortThColumns: {
+    [ProductionPlanSortField.productionDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.productionDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.startTimeDelay,
+      number: 0
+    },
+    [ProductionPlanSortField.calculatedStartTimeDelay]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      number: 0
+    }
+  }
 });
-
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
 
 type ExecutiveTableSortItem = ITableSortItem<tablesEnumConfig> & {
   dataTestId?: string;
@@ -650,12 +758,36 @@ const unmountCloseModal = (): void => {
   state.selectedType = null;
 };
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.production_task_by_operation
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByOperationTableConfig
-);
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  const savedColumns = configTables.value?.production_task_by_operation;
+  const defaultColumns = props.sortArr as tablesEnumConfig[];
+
+  if (!savedColumns?.length) {
+    // Без сохраненных настроек используем актуальный порядок родителя или дефолт props.
+    return defaultColumns.filter(
+      column => !isProductionTaskCompletionColumn(column)
+    );
+  }
+
+  // Поля сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(savedColumns.map(item => item.columnName));
+
+  // Новые колонки из props.sortArr показываем до пересохранения configTable.
+  const missedDefaultColumns = defaultColumns.filter(
+    column => !savedColumnFields.has(column)
+  );
+
+  // Сохраненная видимость пользователя остается основной.
+  const visibleSavedColumns = savedColumns
+    .filter(item => item.isShow)
+    .map(item => item.columnName as tablesEnumConfig);
+
+  // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
+  // Исключаем историю отметок также из сохранённых настроек.
+  return [...visibleSavedColumns, ...missedDefaultColumns].filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
+});
 
 const isParentFilterOptionsExist = computed(
   () => props.executerOptions !== undefined && props.executerOptions !== null
@@ -666,6 +798,30 @@ const handleClickOnMaterial = (item: IExecutiveTableItemNew): void => {
     state.selectedId = item.material.id;
     state.isShowMaterialModal = true;
   }
+};
+
+/**
+ * Рендерит ячейку просрочки с цветовой индикацией числа.
+ * @param position - Строка таблицы.
+ * @param field - Поле просрочки.
+ * @returns VNode ячейки просрочки.
+ */
+const renderDelayCell = (
+  position: IExecutiveTableItemNew,
+  field:
+    | 'workStartReadinessDelay'
+    | 'startTimeDelay'
+    | 'calculatedStartTimeDelay'
+    | 'productionDelay'
+) => {
+  // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
+  const value = position[field] ?? '-';
+
+  // Цветовая индикация совпадает с существующими колонками просрочки.
+  return withDirectives(
+    h(TableTd, { class: 'executive-table__td center' }, () => value),
+    [[vNumberColored, value, undefined, { isPositive: true }]]
+  );
 };
 
 /**
@@ -732,6 +888,7 @@ const renderExecutiveHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'executive-table__th',
         {
@@ -741,7 +898,51 @@ const renderExecutiveHeader = (
       ],
       'data-testid': dataTestId,
       'data-tour-id': dataTestId,
-      rowspan: isMarkHeader ? undefined : 2
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1
+    },
+    {
+      default: () => renderExecutiveHeaderLabel(label, dataTestId, withTooltip)
+    }
+  );
+};
+
+/**
+ * Рендерит сортируемый th заголовка для конкретной колонки.
+ * @param data - Данные состояния заголовка.
+ * @param label - Текст заголовка.
+ * @param dataTestId - Идентификатор для тестов и тура.
+ * @param sortType - Поле сортировки API.
+ * @param withTooltip - Нужно ли показывать tooltip для текста заголовка.
+ * @returns VNode сортируемого th заголовка.
+ */
+const renderSortableExecutiveHeader = (
+  data: ITableHeaderRenderData<tablesEnumConfig>,
+  label: string,
+  dataTestId: string,
+  sortType: TaskDelaySortField,
+  withTooltip = true
+): VNodeChild => {
+  return h(
+    TableThSort,
+    {
+      'data-excel-column': data.key,
+      class: [
+        'executive-table__th',
+        {
+          'no-print': data.key === tablesEnumConfig.createMarkLabel,
+          'selected-th': data.selected
+        }
+      ],
+      disabled: false,
+      modelValue: state.sortThColumns[sortType].sortDesc,
+      'data-testid': dataTestId,
+      'data-tour-id': dataTestId,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
+      'onUpdate:modelValue': (value: boolean | undefined) => {
+        // Синхронизируем направление сортировки с v-model TableThSort.
+        state.sortThColumns[sortType].sortDesc = value;
+      },
+      onUnmountChange: () => handleChangeThSort(sortType)
     },
     {
       default: () => renderExecutiveHeaderLabel(label, dataTestId, withTooltip)
@@ -973,19 +1174,7 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
 const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
   return h(
     ProductionTaskExecuterCell,
-    {
-      splitDisabledReason:
-        data.position.parentProductionTaskId !== null
-          ? 'Разделённое ПЗ нельзя разделить повторно'
-          : data.position.transferableQuantity <= 0
-            ? 'Нельзя разделить сущность с отметками'
-            : '',
-      /** Передаёт выбранную строку существующему мастеру разделения. */
-      onSplit: () => {
-        // Проверки выполняются мастером по актуальным данным полного ПЗ.
-        openDecompositionModal(data.position);
-      }
-    },
+    getExecuterSplitBindings(data.position),
     {
       default: () =>
         h(
@@ -1152,8 +1341,14 @@ const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
 /**
  * Рендерит ячейку параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
-  h(
+const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) => {
+  // У МО берем параметры детали; для остальных строк сохраняем прежний источник.
+  const characteristics =
+    data.workpieceCharacteristics === undefined
+      ? data.material?.characteristics
+      : data.workpieceCharacteristics;
+
+  return h(
     TableTd,
     {
       class: 'metalloworking-table__td center',
@@ -1161,13 +1356,14 @@ const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) =>
     },
     {
       default: () =>
-        data.material
+        characteristics
           ? h(TableZag, {
-              characteristics: data.material.characteristics
+              characteristics
             })
           : h('div', '-')
     }
   );
+};
 
 /**
  * Рендерит ячейку планируемой готовности.
@@ -1447,7 +1643,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           key: item,
           headerLabel: data =>
             renderExecutiveHeader(data, 'Тип', 'ExecutiveTable-Th-Type', false),
-          width: 50,
+          width: 55,
           dataTestId: 'ExecutiveTable-Th-Type',
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(TableTd, { class: 'executive-table__td' }, () =>
@@ -1502,7 +1698,17 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           render: (data: { position: IExecutiveTableItemNew }) =>
             h(
               TableTd,
-              { class: 'executive-table__td' },
+              {
+                class: [
+                  'executive-table__td',
+                  {
+                    // Подсвечиваем обозначение только у строк, которые передали entity из API.
+                    color_red:
+                      data.position.entity !== undefined &&
+                      !data.position.entity?.actual_shipment_id
+                  }
+                ]
+              },
               () => data.position.designation
             )
         });
@@ -1676,22 +1882,60 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           width: 110,
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveTableItemNew }) =>
-            // Цвет совпадает с «Просрочкой изготовления» на онлайн-табло по ПЗ.
-            withDirectives(
-              h(
-                TableTd,
-                { class: 'executive-table__td center' },
-                () => data.position.workStartReadinessDelay ?? '-'
-              ),
-              [
-                [
-                  vNumberColored,
-                  data.position.workStartReadinessDelay ?? '-',
-                  undefined,
-                  { isPositive: true }
-                ]
-              ]
-            )
+            renderDelayCell(data.position, 'workStartReadinessDelay')
+        });
+        break;
+
+      case tablesEnumConfig.startTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveHeader(
+              data,
+              'Просрочка начала работ, ч',
+              'ExecutiveTable-Th-StartTimeDelay',
+              ProductionPlanSortField.startTimeDelay,
+              false
+            ),
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            renderDelayCell(data.position, 'startTimeDelay')
+        });
+        break;
+
+      case tablesEnumConfig.calculatedStartTimeDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveHeader(
+              data,
+              'Просрочка расчетного начала работ, ч',
+              'ExecutiveTable-Th-CalculatedStartTimeDelay',
+              ProductionPlanSortField.calculatedStartTimeDelay
+            ),
+          width: 110,
+          dataTestId: 'ExecutiveTable-Th-CalculatedStartTimeDelay',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            renderDelayCell(data.position, 'calculatedStartTimeDelay')
+        });
+        break;
+
+      case tablesEnumConfig.productionDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderSortableExecutiveHeader(
+              data,
+              'Просрочка изготовления, ч',
+              'ExecutiveTable-Th-ProductionDelay',
+              ProductionPlanSortField.productionDelay,
+              false
+            ),
+          width: 100,
+          dataTestId: 'ExecutiveTable-Th-ProductionDelay',
+          render: (data: { position: IExecutiveTableItemNew }) =>
+            renderDelayCell(data.position, 'productionDelay')
         });
         break;
 
@@ -2003,6 +2247,96 @@ const sortedColumnItemsBody = computed(() => {
 
   return items;
 });
+
+/**
+ * Возвращает активные колонки сортировки с внутренним приоритетом.
+ * @returns Активные колонки сортировки.
+ */
+const getActiveSortColumns =
+  (): ITableSortThItemWithNumber<TaskDelaySortField>[] => {
+    // Приоритет нужен только активным сортировкам.
+    return Object.values(state.sortThColumns).filter(item =>
+      isSortDescActive(item.sortDesc)
+    );
+  };
+
+/**
+ * Возвращает следующий номер приоритета сортировки.
+ * @returns Следующий номер приоритета.
+ */
+const getNextSortNumber = (): number => {
+  // Максимальный номер среди активных колонок становится базой для следующей.
+  const maxNumber = Math.max(
+    0,
+    ...getActiveSortColumns().map(item => item.number)
+  );
+
+  // Новый приоритет всегда идет после уже активных сортировок.
+  return maxNumber + 1;
+};
+
+/**
+ * Сжимает номера активных сортировок без пропусков.
+ */
+const normalizeSortNumbers = (): void => {
+  const activeSortColumns = getActiveSortColumns().sort(
+    (firstItem, secondItem) => {
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const firstNumber =
+        firstItem.number === 0 ? Number.MAX_SAFE_INTEGER : firstItem.number;
+
+      // Нулевой номер считаем отсутствующим приоритетом и переносим в конец.
+      const secondNumber =
+        secondItem.number === 0 ? Number.MAX_SAFE_INTEGER : secondItem.number;
+
+      // Сортируем по текущему внутреннему приоритету.
+      return firstNumber - secondNumber;
+    }
+  );
+
+  activeSortColumns.forEach((item, index) => {
+    // После нормализации приоритеты идут подряд с единицы.
+    item.number = index + 1;
+  });
+};
+
+/**
+ * Возвращает активные сортировки для внешнего события без внутреннего number.
+ * @returns Отсортированные данные сортировки для emit.
+ */
+const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
+  // Внешний контракт не должен получать внутренний number.
+  return getActiveSortColumns()
+    .sort((firstItem, secondItem) => firstItem.number - secondItem.number)
+    .map(item => ({
+      sortField: item.sortField,
+      sortDesc: item.sortDesc
+    }));
+};
+
+/**
+ * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
+ * @param sortType - Поле сортировки.
+ */
+const handleChangeThSort = (sortType: TaskDelaySortField): void => {
+  const sortColumn = state.sortThColumns[sortType];
+
+  if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {
+    // Новая активная сортировка получает следующий приоритет.
+    sortColumn.number = getNextSortNumber();
+  }
+
+  if (!isSortDescActive(sortColumn.sortDesc)) {
+    // Сброшенная сортировка больше не участвует в приоритетах.
+    sortColumn.number = 0;
+  }
+
+  // Убираем пропуски в номерах после возможного сброса.
+  normalizeSortNumbers();
+
+  // Наружу отправляем только активные сортировки в порядке приоритета.
+  emit('unmount-sort', getSortItemsForEmit());
+};
 
 /**
  * Возвращает colspan для итоговой строки.

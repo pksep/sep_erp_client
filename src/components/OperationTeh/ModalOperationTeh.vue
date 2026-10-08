@@ -2,9 +2,11 @@
   <ModalRight
     class="modal-operation-teh"
     data-testid="ModalOperationTeh"
+    data-tour-id="ModalOperationTeh-Main"
     width="587px"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title><slot /></template>
 
@@ -27,6 +29,7 @@
             v-model="state.form.name"
             class="minor modal-operation-teh__input"
             data-testid="ModalOperationTeh-Content-Block-1-Input"
+            data-tour-id="ModalOperationTeh-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             hide-clear-button
             @change="checkNameExistingHandle"
@@ -47,6 +50,7 @@
           <YBaseFilter
             v-model="state.form.workStartCalcType"
             class="modal-operation-teh__filter-start-time"
+            data-tour-id="ModalOperationTeh-Filter-TipRascheta-1"
             default-option="Автоматический"
             title="Тип расчета:"
             is-search
@@ -211,6 +215,7 @@
               v-model="state.form.usersId"
               class="modal-operation-teh__filter"
               data-testid="ModalOperationTeh-Content-Block-3-Filter"
+              data-tour-id="ModalOperationTeh-Filter-Otvetstvennye-2"
               default-option="Не выбран"
               title="Ответственные:"
               is-posible-to-clear
@@ -295,6 +300,7 @@
 
           <YButton
             class="modal-operation-teh__equipment-button"
+            data-tour-id="ModalOperationTeh-Button-DobavitIzBazy-1"
             size="small"
             @click="handleClickOnAddEquipment"
           >
@@ -323,6 +329,7 @@
         <YButton
           class="modal-operation-teh__button"
           data-testid="ModalOperationTeh-BOttom-Button-Cancle"
+          data-tour-id="ModalOperationTeh-Button-Otmenit-2"
           type="outline"
           autofocus
           @click="handleCancel"
@@ -334,6 +341,7 @@
           v-permission-disabled="savePermission"
           class="modal-operation-teh__button"
           data-testid="ModalOperationTeh-BOttom-Confirm"
+          data-tour-id="ModalOperationTeh-Button-Sohranit-3"
           :disabled="!canSave"
           @click="handleSave"
         >
@@ -345,6 +353,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationTehTour } from './modal-operation-teh.tour';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
 import { IOption, IOptionWithHint } from '@/components/interface';
 import {
@@ -566,6 +576,11 @@ const setForm = (): void => {
 
   state.equipments = props.typeOperation?.equipments || [];
 };
+
+const { startThisTour } = useTour(
+  'modal-operation-teh-tour',
+  modalOperationTehTour
+);
 </script>
 
 <style scoped>

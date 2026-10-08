@@ -3,6 +3,7 @@
     v-bind="props"
     id="modal-up-coming"
     class="modal-up-coming"
+    data-tour-id="ModalUpComing-Main"
     width="940px"
     is-edit
     :description="state.description"
@@ -10,6 +11,7 @@
     @unmount-close="unmountClose"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    @unmount-support="startThisTour"
   >
     <template #title> Накладная {{ state.waybill?.name }} </template>
 
@@ -58,6 +60,7 @@
               class="modal-up-coming__table"
               :data-testid="`${props.dataTestid}-Content-Block-Block-Table`"
               :items="state.waybill?.waybill_product || []"
+              :selected-columns="selectedExcelColumns"
               :type="state.waybill?.type_сoming"
             />
           </div>
@@ -81,6 +84,7 @@
         >
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Otmenit-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Cancel`"
             @click="unmountClose"
@@ -90,6 +94,7 @@
 
           <YButton
             class="modal-up-coming__button"
+            data-tour-id="ModalUpComing-Button-Sohranit-2"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockCenter-Save`"
             @click="handleSave"
           >
@@ -103,9 +108,10 @@
         >
           <YButton
             class="modal-up-coming__button modal-up-coming__button_printer"
+            data-tour-id="ModalUpComing-Button-Pechat-3"
             type="outline"
-            disabled
             :data-testid="`${props.dataTestid}-Bottom-ButtonsBlockRight-Print`"
+            :disabled="state.loader || !state.waybill?.id"
             @click="handlePrint"
           >
             <template #left-icon>
@@ -120,12 +126,25 @@
 
             <template #default> Печать </template>
           </YButton>
+
+          <TableExcelExportControl
+            v-if="props.open"
+            disabled-reason="Сначала загрузите сохранённую накладную"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="state.loader || !state.waybill?.id"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
     </template>
   </WaybillTemplateModal>
 </template>
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalUpComingTour } from './modal-up-coming.tour';
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
@@ -133,7 +152,7 @@
  *  Двойной клик на строку накладной
  */
 
-import { computed, reactive, toRaw, watch } from 'vue';
+import { computed, reactive, ref, toRaw, watch } from 'vue';
 import {
   IModalUpComingEmit,
   IModalUpComingProps
@@ -149,7 +168,13 @@ import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import { TPrinterChangesStyles } from '@/utils/print/interface';
+import type { TPrinterChangesStyles } from '@/utils/print/interface';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  CreateWaybillPositionsExcelExportSchema,
+  ExcelExportReportType,
+  getWaybillPositionsExcelColumnDefinitions
+} from '@pksep/zod-shared';
 
 const waybillsStore = useWaybillsStore();
 
@@ -197,11 +222,8 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
-/**
- * Вызывает печать открытого элемента
- */
+/** Вызывает прежнюю печать открытой накладной. */
 const handlePrint = (): void => {
-  // назначаем ширину столбцов в процентном соотношение
   const changesStyles: TPrinterChangesStyles = {
     '.up-coming-table__th_designation': {
       width: '14%'
@@ -215,46 +237,21 @@ const handlePrint = (): void => {
   };
 
   switch (state.waybill?.type_сoming) {
-    // Стили для таблицы поставщиков
     case WaybilTypeComingEnums.provider:
-      changesStyles['.up-coming-table__th_type'] = {
-        width: '10%'
-      };
-
-      changesStyles['.up-coming-table__th_ez'] = {
-        width: '10%'
-      };
-
-      changesStyles['.up-coming-table__th_sum'] = {
-        width: '9%'
-      };
-
-      changesStyles['.up-coming-table__th_note'] = {
-        width: '24%'
-      };
-
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '24%'
-      };
-
+      changesStyles['.up-coming-table__th_type'] = { width: '10%' };
+      changesStyles['.up-coming-table__th_ez'] = { width: '10%' };
+      changesStyles['.up-coming-table__th_sum'] = { width: '9%' };
+      changesStyles['.up-coming-table__th_note'] = { width: '24%' };
+      changesStyles['.up-coming-table__th_name'] = { width: '24%' };
       break;
 
-    // стили для таблицы сборок
     case WaybilTypeComingEnums.cbed:
-      changesStyles['.up-coming-table__th_type'] = {
-        width: '6%'
-      };
-
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '71%'
-      };
+      changesStyles['.up-coming-table__th_type'] = { width: '6%' };
+      changesStyles['.up-coming-table__th_name'] = { width: '71%' };
       break;
 
-    // стили для таблицы металлообработки
     default:
-      changesStyles['.up-coming-table__th_name'] = {
-        width: '77%'
-      };
+      changesStyles['.up-coming-table__th_name'] = { width: '77%' };
       break;
   }
 
@@ -262,6 +259,19 @@ const handlePrint = (): void => {
     changesStyles
   });
 };
+
+const selectedExcelColumns = ref<Set<string>>(new Set());
+const excelColumnDefinitions = computed(() =>
+  getWaybillPositionsExcelColumnDefinitions(
+    state.waybill?.type_сoming ?? WaybilTypeComingEnums.metal
+  )
+);
+const createExcelRequest = (columns: string[]) =>
+  CreateWaybillPositionsExcelExportSchema.parse({
+    reportType: ExcelExportReportType.waybillPositions,
+    columns,
+    filters: { waybillId: state.waybill?.id }
+  });
 
 /**
  * Обрабатывает событие сохранения
@@ -357,6 +367,8 @@ watch(
   },
   { immediate: true }
 );
+
+const { startThisTour } = useTour('modal-up-coming-tour', modalUpComingTour);
 </script>
 
 <style scoped>

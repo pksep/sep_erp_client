@@ -45,6 +45,7 @@
     <YButton
       v-if="props.inModal"
       class="button__add"
+      data-tour-id="FileWindow-Button-Dobavit-1"
       size="small"
       :data-testid="`${props.dataTestid}-AddButton`"
       :disabled="!state.checkedDocuments.size"

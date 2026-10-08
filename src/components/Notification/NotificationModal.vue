@@ -2,9 +2,11 @@
   <ModalRight
     class="notification-modal"
     data-testid="NotificationModal"
+    data-tour-id="NotificationModal-Main"
     display-close-btn
     :open="props.open"
     @unmount-close="close"
+    @unmount-support="startThisTour"
   >
     <template #title>Уведомления</template>
 
@@ -76,6 +78,7 @@
         <YButton
           class="short-information__button"
           data-testid="NotificationModal-Buttons-Close"
+          data-tour-id="NotificationModal-Button-Zakryt-1"
           type="outline"
           @click="close"
         >
@@ -122,6 +125,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { notificationModalTour } from './notification-modal.tour';
 import {
   nextTick,
   onMounted,
@@ -263,6 +268,11 @@ onMounted(async () => {
 onUnmounted(() => {
   intersectionObserver.disconnect();
 });
+
+const { startThisTour } = useTour(
+  'notification-modal-tour',
+  notificationModalTour
+);
 </script>
 
 <style scoped>

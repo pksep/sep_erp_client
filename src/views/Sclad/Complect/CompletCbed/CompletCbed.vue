@@ -2,30 +2,33 @@
   <BasePage
     class="complect-cbed"
     data-testid="CompletCbed"
-    @unmount-support="startCalculatedStartDelayTour"
+    data-tour-id="CompletCbed-Main"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация сборок на план </template>
 
     <template #default>
       <div class="complect-cbed__content" data-testid="CompletCbed-Content">
-        <OrderFilter
-          class="complect-cbed__order"
-          data-testid="CompletCbed-Content-OrderFilter"
-          :selected-ids="staticSelectOrderIds"
-          :subtype-entity="[IzdType.cbed]"
-          :type-entity="stateTable.typeEntity"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="unmountChangeTypeOrderFilter"
-        />
+        <div class="order-filter-controls">
+          <OrderFilter
+            class="complect-cbed__order"
+            data-testid="CompletCbed-Content-OrderFilter"
+            :selected-ids="staticSelectOrderIds"
+            :subtype-entity="[IzdType.cbed]"
+            :type-entity="stateTable.typeEntity"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
+          />
 
-        <ParentFilter
-          class="complect-cbed__filter"
-          data-testid="CompletCbed-Content-ParentFilter"
-          multiple
-          :initial-ids="initialParentIds"
-          :is-show-detal="false"
-          @unmount-select="unmountParent"
-        />
+          <ParentFilter
+            class="complect-cbed__filter"
+            data-testid="CompletCbed-Content-ParentFilter"
+            multiple
+            :initial-ids="initialParentIds"
+            :is-show-detal="false"
+            @unmount-select="unmountParent"
+          />
+        </div>
 
         <div
           class="complect-cbed__table-wrapper"
@@ -79,6 +82,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import { completCbedTour } from './complet-cbed.tour';
 import { useTour } from '@/extensions/use-tour';
 import { calculatedStartDelayTour } from './calculated-start-delay.tour';
 const { startThisTour: startCalculatedStartDelayTour } = useTour(
@@ -173,22 +177,14 @@ onMounted(async () => {
   stateTable.loader = true;
   await fetchComplects();
 });
+const { startThisTour } = useTour('complet-cbed-tour', completCbedTour);
 </script>
 
 <style scoped>
 .complect-cbed__content {
-  display: grid;
-  grid-template-areas:
-    'order filter'
-    'table table';
-  grid-template-columns: 380px auto;
-  gap: 15px 10px;
-}
-
-.complect-cbed__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter'
-    'order table';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .complect-cbed__order {
@@ -228,20 +224,5 @@ onMounted(async () => {
   overflow: auto;
   overflow-x: hidden;
   max-height: calc(100vh - 250px);
-}
-
-@media screen and (width < 990px) {
-  .complect-cbed__content {
-    grid-template-areas:
-      'order order'
-      'filter filter'
-      'table table';
-  }
-  .complect-cbed__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order filter'
-      'order filter'
-      'order table';
-  }
 }
 </style>

@@ -19,16 +19,12 @@
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="handleFilters"
-          @unmount-open-order-filter="unmountOpenOrderFilter"
         />
       </div>
 
       <div class="online-tablo__excel-layout">
         <div class="online-tablo__row">
-          <div
-            class="content-block"
-            :class="{ 'content-block-small': state.openOrderFilter }"
-          >
+          <div class="content-block">
             <YSwitch
               class="switch"
               data-tour-id="OnlineBoard-SwitchType"
@@ -88,6 +84,17 @@
           class="action-buttons no-print"
           data-testid="OnlineBoard-btnControl"
         >
+          <HtmlTablePrintControl
+            button-size="small"
+            data-testid="OnlineBoard-PrintButton"
+            data-tour-id="OnlineBoard-PrintButton"
+            print-target="#online-tablo"
+            side-panel-target=".content-block"
+            :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+            :disabled="isOpen || state.isLoading || state.isErrorFetch"
+            :print-action="printPage"
+          />
+
           <TableExcelExportControl
             ref="excelExport"
             data-testid="OnlineBoardProduction-ExcelExport"
@@ -115,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -122,10 +130,10 @@ import {
   ExcelExportReportType,
   type CreateOnlineBoardProductionExcelExport
 } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
-  onlineBoardProductionTableConfig,
   ProductionPlanSortField,
   StockOrderType,
   tablesEnumConfig
@@ -255,68 +263,62 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Наименование',
-      field: tablesEnumConfig.name,
+      label: 'Просрочка начала работ, ч',
+      field: tablesEnumConfig.startTimeDelay,
       position: 5
+    },
+    {
+      label: 'Просрочка расчётного начала работ, ч',
+      field: tablesEnumConfig.calculatedStartTimeDelay,
+      position: 6
     },
 
     {
-      label: 'Готовность к комплектации',
-      field: tablesEnumConfig.childrenCalculateNeedsTime,
-      position: 8
+      label: 'Наименование',
+      field: tablesEnumConfig.name,
+      position: 7
     },
 
     {
       label: 'Требуемое время готовности',
       field: tablesEnumConfig.calculatedCreateTime,
-      position: 9
+      position: 10
     },
 
     {
       label: 'Расчетная дата изготовления',
       field: tablesEnumConfig.calculateNeedsTime,
-      position: 10
-    },
-
-    {
-      label: 'Дата плановой готовности склада',
-      field: tablesEnumConfig.warehouseReadinessDate,
       position: 11
     },
 
     {
-      label: 'Заказано по ПЗ',
-      field: tablesEnumConfig.deficitByCurrentProductionTask,
+      label: 'Дата требуемой готовности склада',
+      field: tablesEnumConfig.warehouseReadinessDate,
       position: 12
-    },
-
-    {
-      label: 'Заказано по всем ПЗ',
-      field: tablesEnumConfig.deficitByProductionTask,
-      position: 13
-    },
-
-    {
-      label: 'Заказано на складе',
-      field: tablesEnumConfig.ordered,
-      position: 14
     },
 
     {
       label: 'Просрочка изготовления, ч',
       field: tablesEnumConfig.productionDelay,
+      position: 13
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      field: tablesEnumConfig.deficitByCurrentProductionTask,
+      position: 14
+    },
+
+    {
+      label: 'Заказано по всем ПЗ',
+      field: tablesEnumConfig.deficitByProductionTask,
       position: 15
     },
 
     {
-      label: 'Просрочка начала работ, ч',
-      field: tablesEnumConfig.startTimeDelay,
+      label: 'Заказано на производстве',
+      field: tablesEnumConfig.ordered,
       position: 16
-    },
-    {
-      label: 'Просрочка расчётного начала работ, ч',
-      field: tablesEnumConfig.calculatedStartTimeDelay,
-      position: 17
     },
 
     {
@@ -350,19 +352,19 @@ const createDefaultExportColumns = (
 
   if (workingType === StockOrderType.ass) {
     // Эти колонки доступны только для сборки.
-    items.splice(6, 0, {
+    items.splice(8, 0, {
       label: 'Тип',
       field: tablesEnumConfig.entityType,
-      position: 7
-    });
-
-    items.splice(7, 0, {
-      label: 'Начало работ',
-      field: tablesEnumConfig.startTime,
       position: 8
     });
 
-    items.splice(13, 0, {
+    items.splice(9, 0, {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 9
+    });
+
+    items.splice(15, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
       position: 17
@@ -382,6 +384,23 @@ const cloneDefaultExportColumns = (
 ): ITableSettingsItems<tablesEnumConfig>[] => {
   // Копия защищает базовые настройки от мутаций TableSettings.
   return createDefaultExportColumns(workingType).map(column => ({ ...column }));
+};
+
+/**
+ * Возвращает поля колонок, которые должны быть видимы по умолчанию.
+ * @param workingType - Текущий тип работ онлайн-доски по ПЗ.
+ * @returns Ключи дефолтно видимых колонок без служебных элементов.
+ */
+const getDefaultVisibleColumns = (
+  workingType: StockOrderType
+): tablesEnumConfig[] => {
+  return cloneDefaultExportColumns(workingType).flatMap(column => {
+    // Колонки без field не могут участвовать в видимости таблицы.
+    if (column.field === undefined) return [];
+
+    // Возвращаем тот же набор, который показан в настройках таблицы.
+    return [column.field];
+  });
 };
 
 /**
@@ -433,7 +452,6 @@ const state = reactive({
   selectProductionTaskId: null,
   isShowProductionModal: false,
   filters: null,
-  openOrderFilter: false,
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
@@ -587,16 +605,20 @@ const getProductionColumnVisibleState = (field: tablesEnumConfig): boolean => {
   if (configItem) {
     // Для сохраненных колонок источник видимости - пользовательский конфиг.
     return (
-      configItem.isShow ?? onlineBoardProductionTableConfig.includes(field)
+      configItem.isShow ??
+      getDefaultVisibleColumns(state.workingType).includes(field)
     );
   }
 
   // Для новых колонок без сохраненного конфига используем дефолтную видимость.
-  return onlineBoardProductionTableConfig.includes(field);
+  return getDefaultVisibleColumns(state.workingType).includes(field);
 };
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
-  if (sortedColumns.value.length === 0) return onlineBoardProductionTableConfig;
+  if (sortedColumns.value.length === 0) {
+    // Без пользовательского конфига показываем локальный дефолт страницы.
+    return getDefaultVisibleColumns(state.workingType);
+  }
 
   // В таблицу передаются колонки в том же порядке, что и в TableSettings.
   return state.exportColumns.flatMap(column => {
@@ -784,16 +806,16 @@ const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
  */
 const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
   // Каждое изделие становится единственной самостоятельной строкой таблицы.
-  (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) =>
+  (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) => {
+    console.log(item.production);
     // Копия массива сохраняет исходный порядок данных в состоянии страницы.
-    [...item.production]
+    return [...item.production]
       .sort((firstItem, secondItem) => firstItem.idx - secondItem.idx)
       .map(productionItem => ({
         // Данные изделия передаются в строку без отдельного объекта-заглушки ПЗ.
         ...productionItem,
         calculateNeedsTime: item.calculateNeedsTime,
         calculatedCreateTime: item.calculatedCreateTime,
-        childrenCalculateNeedsTime: item.childrenCalculateNeedsTime,
         dueData: item.due_data,
         isHasIncorrectDate: item.isHasIncorrectDate,
         isHasMaterial: item.isHasMaterial,
@@ -803,8 +825,8 @@ const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
         startTimeDelay: item.startTimeDelay,
         calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
         workingType: item.working_type
-      }))
-  )
+      }));
+  })
 );
 
 /**
@@ -921,6 +943,61 @@ const selectedExcelColumns = ref<Set<tablesEnumConfig>>(new Set());
 watch(isOpen, opened => {
   if (opened) excelExport.value?.closeColumnSelection();
 });
+
+/** Печатает производственное онлайн-табло с прежней версткой. */
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
+      printable: 'online-tablo',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
+      font_size: '10pt',
+      maxWidth: 100,
+      style: `
+        @media print {
+          * {
+            overflow: visible !important;
+            height: auto !important;
+            position: static !important;
+          }
+          .operation-table-production__td {
+            position: relative !important;
+          }
+          .operation-table-production__icon_time,
+          .operation-table-production__icon_not-exist,
+          .table-is-not-exist-time-icon__tooltip {
+            position: absolute !important;
+          }
+          .operation-table-production__icon_time {
+            left: 8px !important;
+            bottom: 8px !important;
+          }
+          .operation-table-production__icon_not-exist,
+          .table-is-not-exist-time-icon__tooltip {
+            right: 8px !important;
+            bottom: 8px !important;
+          }
+          body {
+            zoom: 0.69;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `
+    });
+  });
+};
 
 /** Сервер самостоятельно обновляет готовность, не доверяя устаревшему списку загруженных id. */
 const createExcelExportRequest = (
@@ -1042,10 +1119,6 @@ const clearPagination = (): void => {
   state.totalRemainingTime = 0;
 };
 
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
-
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
@@ -1102,7 +1175,7 @@ const createPreservedConfigItem = (
     columnName: column.field,
     isShow:
       savedItem?.isShow ??
-      onlineBoardProductionTableConfig.includes(column.field),
+      getDefaultVisibleColumns(StockOrderType.ass).includes(column.field),
     position: savedItem?.position ?? column.position
   };
 };
@@ -1373,11 +1446,6 @@ onMounted(() => {
   border-radius: 5px;
   /* height: calc(100vh - 340px); */
   overflow: auto;
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .switch {
@@ -1388,6 +1456,7 @@ onMounted(() => {
 .action-buttons {
   display: flex;
   justify-content: end;
+  gap: 10px;
   margin-top: 15px;
 }
 

@@ -40,6 +40,7 @@
 
         <YTableTh
           class="result-work__table-number"
+          data-excel-column="number"
           data-testid="ResultWork-TheadRow1-Number"
           data-tour-id="ResultWork-TheadRow1-Number"
           rowspan="2"
@@ -63,6 +64,7 @@
             }
           ]"
           :colspan="item?.colspan"
+          :data-excel-column="resultWorkHeaderColumnFields[item.label]"
           :data-testid="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow1-${toPascalCase(item.label)}`"
           :rowspan="item.rowspan || 1"
@@ -86,6 +88,7 @@
                 isResultWorkSubHeaderSelected(inx)
             }
           ]"
+          :data-excel-column="resultWorkSubHeaderColumnFields[inx]"
           :data-testid="`ResultWork-TheadRow2-${toPascalCase(item.label)}`"
           :data-tour-id="`ResultWork-TheadRow2-${toPascalCase(item.label)}-${inx}`"
         >
@@ -316,6 +319,30 @@
         </YTableRow>
 
         <YTableRow
+          v-if="isPaginating && !isLoading"
+          class="result-work__tr"
+          data-testid="ResultWork-TbodyRowPaginationSkeleton"
+        >
+          <YTableTd
+            v-for="column in RESULT_WORK_TABLE_COLUMNS_COUNT"
+            :key="column"
+            class="result-work__td"
+            :class="{
+              center: column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+            }"
+            :data-testid="`ResultWork-TbodyRowPaginationSkeleton-Cell-${column}`"
+          >
+            <YSkeleton
+              class="result-work-table__skeleton"
+              :class="{
+                'result-work-table__skeleton_image':
+                  column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
+              }"
+            />
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
           v-if="stateNew.items?.length"
           class="result-work__tr result-work__tr_result"
           data-testid="ResultWork-TbodyRowTotal"
@@ -338,30 +365,6 @@
           </YTableTd>
         </YTableRow>
       </template>
-
-      <YTableRow
-        v-if="isPaginating && !isLoading"
-        class="result-work__tr"
-        data-testid="ResultWork-TbodyRowPaginationSkeleton"
-      >
-        <YTableTd
-          v-for="column in RESULT_WORK_TABLE_COLUMNS_COUNT"
-          :key="column"
-          class="result-work__td"
-          :class="{
-            center: column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
-          }"
-          :data-testid="`ResultWork-TbodyRowPaginationSkeleton-Cell-${column}`"
-        >
-          <YSkeleton
-            class="result-work-table__skeleton"
-            :class="{
-              'result-work-table__skeleton_image':
-                column === RESULT_WORK_TABLE_IMAGE_COLUMN_INDEX
-            }"
-          />
-        </YTableTd>
-      </YTableRow>
 
       <Teleport to="body">
         <ModalDescription

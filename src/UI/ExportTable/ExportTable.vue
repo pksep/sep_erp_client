@@ -1,5 +1,9 @@
 <template>
-  <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
+  <aside
+    ref="panel"
+    class="export-table"
+    :data-testid="`${props.dataTestid}-Aside`"
+  >
     <h4 class="export-table__title" :data-testid="`${props.dataTestid}-Title`">
       <slot name="title">
         {{ $tt(`${state.setInformationOfExport}.title`) }}
@@ -56,39 +60,54 @@
           />
         </template>
         <template #body>
-          <YTableRow
-            v-for="(col, idx) of state.columns"
-            :key="idx"
-            :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.field)"
-          >
-            <YTableTd
-              class="center"
-              :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+          <template v-for="(col, idx) of state.columns" :key="col.field ?? idx">
+            <YTableRow
+              v-if="
+                col.group &&
+                (idx === 0 || col.group !== state.columns[idx - 1].group)
+              "
+              class="export-table__group"
+              :data-testid="`${props.dataTestid}-Group${idx}`"
             >
-              <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
-                <YCheckbox
-                  data-testid="Checkbox-Element"
-                  size="small"
-                  :model-value="state.checkColumns.has(col.field)"
-                  @click.stop
-                  @update:model-value="() => handleSelect(col.field)"
-                />
-              </div>
-            </YTableTd>
+              <YTableTd class="export-table__group-title" :colspan="2">
+                {{ col.group }}
+              </YTableTd>
+            </YTableRow>
+            <YTableRow
+              :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
+              @click="handleSelect(col.field)"
+            >
+              <YTableTd
+                class="center"
+                :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+              >
+                <div
+                  class="export-table__wrapper"
+                  data-testid="Checkbox-Wrapper"
+                >
+                  <YCheckbox
+                    data-testid="Checkbox-Element"
+                    size="small"
+                    :model-value="state.checkColumns.has(col.field)"
+                    @click.stop
+                    @update:model-value="() => handleSelect(col.field)"
+                  />
+                </div>
+              </YTableTd>
 
-            <YTableTd
-              :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
-            >
-              {{
-                props.translationPrefix
-                  ? $tt(
-                      `${props.translationPrefix}.${col.translationKey || col.field}`
-                    )
-                  : col.label
-              }}
-            </YTableTd>
-          </YTableRow>
+              <YTableTd
+                :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
+              >
+                {{
+                  props.translationPrefix
+                    ? $tt(
+                        `${props.translationPrefix}.${col.translationKey || col.field}`
+                      )
+                    : col.label
+                }}
+              </YTableTd>
+            </YTableRow>
+          </template>
         </template>
       </YTable>
     </div>
@@ -134,9 +153,24 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, watch, ComputedRef } from 'vue';
+import {
+  reactive,
+  computed,
+  watch,
+  ComputedRef,
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  nextTick
+} from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
+import {
+  attachColumnHeaderSelection,
+  findColumnSelectionTable,
+  type ColumnHeaderSelection,
+  type ColumnHeaderChoice
+} from '@/utils/table/attach-column-header-selection';
 
 import type {
   IExportTableEmits,
@@ -148,10 +182,13 @@ import { ExportTypesEnum } from './interface/interface';
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
   showDescription: true,
+  interactiveHeaders: true,
   type: ExportTypesEnum.pdf
 });
 
 const emits = defineEmits<IExportTableEmits>();
+const panel = ref<HTMLElement | null>(null);
+let headerSelection: ColumnHeaderSelection | null = null;
 
 const isCanPrint = computed(() => state.checkColumns.size !== 0);
 
@@ -179,10 +216,9 @@ const totalChecked = computed(
 watch(
   () => props.checkColumns,
   columns => {
-    // Родитель может сбросить или заменить выбор после скачивания либо отмены.
-    if (props.type === ExportTypesEnum.excel) {
-      state.checkColumns = new Set(columns ?? []);
-    }
+    // Выбор может измениться как в панели, так и по клику на заголовок таблицы.
+    state.checkColumns = new Set(columns ?? []);
+    headerSelection?.refresh();
   },
   { deep: true, immediate: true }
 );
@@ -208,6 +244,7 @@ const handleCheckAll = (isSelected: boolean | null): void => {
     state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
+  headerSelection?.refresh();
 };
 
 const handleSelect = (id: string | number): void => {
@@ -217,7 +254,49 @@ const handleSelect = (id: string | number): void => {
     state.checkColumns.add(id);
   }
   unmountSelect();
+  headerSelection?.refresh();
 };
+
+/** Возвращает доступные поля и переведённые подписи для выбора через заголовки. */
+const getHeaderChoices = (): ColumnHeaderChoice[] => {
+  return (props.columns ?? [])
+    .filter(column => column.field !== undefined)
+    .map(column => ({
+      field: String(column.field),
+      label: props.translationPrefix
+        ? $tt(
+            `${props.translationPrefix}.${column.translationKey || column.field}`
+          )
+        : column.label
+    }));
+};
+
+onMounted(async (): Promise<void> => {
+  if (!props.interactiveHeaders) return;
+
+  await nextTick();
+
+  if (!panel.value) return;
+
+  const table = findColumnSelectionTable(panel.value, getHeaderChoices());
+
+  if (!table) return;
+
+  headerSelection = attachColumnHeaderSelection({
+    root: table,
+    getColumns: getHeaderChoices,
+    getSelected: () => new Set(Array.from(state.checkColumns, String)),
+    onToggle: (field: string): void => {
+      const column = props.columns?.find(item => String(item.field) === field);
+
+      if (column?.field !== undefined) handleSelect(column.field);
+    }
+  });
+});
+
+onBeforeUnmount((): void => {
+  headerSelection?.dispose();
+});
 
 const initColumns = (cols: unknown[]): void => {
   state.columns = JSON.parse(JSON.stringify(cols));
@@ -238,7 +317,7 @@ const handleSearch = (key: string): void => {
                 ? $tt(`${props.translationPrefix}.${col.field}`)
                 : col.label;
 
-              return field.toLowerCase().includes(val);
+              return `${col.group || ''} ${field}`.toLowerCase().includes(val);
             })
         )
       )
@@ -271,6 +350,7 @@ watch(
   () => props.columns,
   newVal => {
     initColumns(newVal);
+    headerSelection?.refresh();
   },
   { immediate: true }
 );
@@ -365,5 +445,24 @@ button.export-table__table-button {
 .export-table__wrapper {
   display: flex;
   justify-content: center;
+}
+
+/* Разделители повторяют ячейку TableSpecification, не оформление заголовков столбцов. */
+.export-table__table td.export-table__group-title {
+  height: 40px;
+  padding: 14.5px 0 !important;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: normal;
+  text-align: center;
+  color: var(--text-brand);
+  background-color: var(--surface-overlay);
+  border-top: 0.5px solid var(--border-table);
+  border-bottom: none;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
 }
 </style>

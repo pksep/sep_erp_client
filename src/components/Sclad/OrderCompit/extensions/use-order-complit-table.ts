@@ -9,6 +9,7 @@ import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useFilters from '@/extensions/filters/use-filter';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useOrderComplitTable = (
   options?: IExtenstionOptions & {
@@ -156,6 +157,15 @@ const useOrderComplitTable = (
     });
   };
 
+  /**
+   * Печатает прежнее представление отгруженных заказов.
+   */
+  const printOrder = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#order-complect', { columnSelection });
+  };
+
   const getActulaShipmentDate = (date: Date): string => getLocalDate(date, '-');
 
   /**
@@ -185,6 +195,7 @@ const useOrderComplitTable = (
     range,
     handleRange,
     getActulaShipmentDate,
+    printOrder,
     unmountSearch
   };
 };

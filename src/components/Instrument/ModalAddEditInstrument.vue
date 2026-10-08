@@ -1,10 +1,12 @@
 <template>
   <ModalRight
     class="modal-instrument"
+    data-tour-id="ModalAddEditInstrument-Main"
     width="589px"
     :data-testid="dataTestid"
     :open
     @unmount-close="handleCancel"
+    @unmount-support="startThisTour"
   >
     <template #title>
       {{ state.labelAction }} {{ state.labelType }} инструмента или оснастки
@@ -43,6 +45,7 @@
           <YInput
             v-model="state.nameInstrument"
             class="minor"
+            data-tour-id="ModalAddEditInstrument-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
           />
@@ -92,14 +95,17 @@
       >
         <YButton
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-1"
+          data-tour-id="ModalAddEditInstrument-Button-Otmenit-1"
           type="outline"
           autofocus
           @click="handleCancel"
-          >Отменить</YButton
         >
+          Отменить
+        </YButton>
         <YButton
           v-permission-disabled="savePermission"
           data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
+          data-tour-id="ModalAddEditInstrument-Button-Sohranit-2"
           @click="handleSave"
         >
           Сохранить
@@ -110,6 +116,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddEditInstrumentTour } from './modal-add-edit-instrument.tour';
 import { usePermissionsStore } from '@/stores/permissions';
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import {
@@ -226,6 +234,10 @@ const handleSave = async (): Promise<void> => {
     throw error;
   }
 };
+const { startThisTour } = useTour(
+  'modal-add-edit-instrument-tour',
+  modalAddEditInstrumentTour
+);
 </script>
 
 <style scoped>

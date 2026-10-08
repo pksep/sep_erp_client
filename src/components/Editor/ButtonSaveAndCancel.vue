@@ -14,6 +14,7 @@
         :data-testid="`${props.dataTestid}-ButtonsCenter`"
       >
         <YButton
+          data-tour-id="ButtonSaveAndCancel-Button-Otmenit-1"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
@@ -23,6 +24,7 @@
         </YButton>
         <YButton
           v-permission-disabled="savePermission"
+          data-tour-id="ButtonSaveAndCancel-Button-Sohranit-2"
           size="medium"
           :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
           @click="save"
@@ -38,23 +40,27 @@
         class="editor-button__right"
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
-        <YButton
-          v-if="props.action === ActionsEnum.update"
-          class="editor-buttons__button"
-          size="medium"
-          type="outline"
-          :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
-          @click="emits('print')"
-        >
-          <template v-slot:left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+        <slot name="print">
+          <YButton
+            v-if="props.action === ActionsEnum.update"
+            class="editor-buttons__button"
+            data-tour-id="ButtonSaveAndCancel-Button-Pechat-3"
+            size="medium"
+            type="outline"
+            :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
+            @click="emits('print')"
+          >
+            <template v-slot:left-icon>
+              <YIcon height="16" name="printer" width="16" />
+            </template>
+            Печать
+          </YButton>
+        </slot>
         <YButton
           v-if="props.action === ActionsEnum.update"
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-4"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
@@ -95,6 +101,7 @@
         <YButton
           v-permission-disabled="archivePermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-Arhiv-6"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
@@ -108,6 +115,7 @@
         <YButton
           v-permission-disabled="createPermission"
           class="editor-buttons__button"
+          data-tour-id="ButtonSaveAndCancel-Button-SozdatKopirovaniem-7"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
@@ -267,7 +275,7 @@ onBeforeRouteUpdate(to => {
   left: 240px;
   right: 24px;
   width: calc(100vw - 270px);
-  z-index: 2;
+  z-index: 5;
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 0.5px solid var(--border-table);

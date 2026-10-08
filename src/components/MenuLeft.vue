@@ -100,6 +100,25 @@
                     stroke-linejoin="round"
                   />
                 </svg>
+                <svg
+                  v-else-if="item.name === 'production-model'"
+                  aria-hidden="true"
+                  class="menu__list-icon icon-yui-kit"
+                  data-testid="LeftMenu-List-ItemIcon"
+                  fill="none"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4.25445 20.2456C4.50889 20.5 4.91792 20.5 5.73684 20.5H14.4211C15.24 20.5 15.649 20.5 15.9034 20.2456M4.25445 20.2456C4 19.9911 4 19.5821 4 18.7632V10.0789C4 9.26003 4 8.851 4.25445 8.59655M4.25445 20.2456L9.46497 15.035M15.9034 20.2456C16.1579 19.9911 16.1579 19.5821 16.1579 18.7632V10.0789C16.1579 9.26003 16.1579 8.851 15.9034 8.59655M15.9034 20.2456L20.2456 15.9034C20.5 15.649 20.5 15.24 20.5 14.4211V5.73684C20.5 4.91792 20.5 4.50889 20.2456 4.25445M4.25445 8.59655C4.50889 8.34211 4.91792 8.34211 5.73684 8.34211H14.4211C15.24 8.34211 15.649 8.34211 15.9034 8.59655M4.25445 8.59655L8.59655 4.25445C8.851 4 9.26003 4 10.0789 4H18.7632C19.5821 4 19.9911 4 20.2456 4.25445M9.46497 15.035C9.71942 15.2895 10.1284 15.2895 10.9474 15.2895H13.9868M9.46497 15.035C9.21053 14.7806 9.21053 14.3716 9.21053 13.5526V10.9474M15.9034 8.59655L20.2456 4.25445"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="0.868421"
+                  />
+                </svg>
                 <YIcon
                   v-else
                   data-testid="LeftMenu-List-ItemIcon"
@@ -121,8 +140,11 @@
                   <span>{{ $tt(item.label) }}</span>
                   <YBadges
                     v-if="
-                      ['calendar', 'knowledge-base'].includes(item.name) &&
-                      !state.isCollapsed
+                      [
+                        'calendar',
+                        'knowledge-base',
+                        'production-model'
+                      ].includes(item.name) && !state.isCollapsed
                     "
                     class="menu__beta-badge"
                     text="BETA"

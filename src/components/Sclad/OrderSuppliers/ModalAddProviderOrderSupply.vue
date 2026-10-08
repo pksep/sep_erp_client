@@ -2,6 +2,7 @@
   <TemplateItemModal
     class="modal-add-provider-order-supply"
     v-bind="props"
+    data-tour-id="ModalAddProviderOrderSupply-Main"
     width="1255px"
     is-edit
     :action-permission="props.actionPermission"
@@ -15,11 +16,12 @@
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-save="handleCreateSupply"
+    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #title> Создание заказа поставщика </template>
 
-    <ContrastBlock
+    <div
       class="modal-add-provider-order-supply__header"
       :data-testid="`${props.dataTestid}-Header`"
     >
@@ -41,6 +43,7 @@
           <YInput
             v-model="stateForm.numberAccount"
             class="modal-add-provider-order-supply__input initial"
+            data-tour-id="ModalAddProviderOrderSupply-Field-Pole1-1"
             :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
           />
         </div>
@@ -108,6 +111,7 @@
         <FilterSelect
           v-permission-disabled="COMPANIES_VIEW_PERMISSION"
           class="modal-add-provider-order-supply__provider-filter"
+          data-tour-id="ModalAddProviderOrderSupply-Filter-Postavschik-1"
           default-value="Не выбрано"
           title="Поставщик:"
           :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
@@ -117,7 +121,7 @@
           @click="handleClickProviders"
         />
       </div>
-    </ContrastBlock>
+    </div>
 
     <div
       class="modal-add-provider-order-supply__block"
@@ -148,6 +152,7 @@
 
           <YButton
             class="modal-add-provider-order-supply__button"
+            data-tour-id="ModalAddProviderOrderSupply-Button-Vybrat-1"
             size="small"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
             :disabled="!isCanChoose"
@@ -192,6 +197,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalAddProviderOrderSupplyTour } from './modal-add-provider-order-supply.tour';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
@@ -347,6 +354,11 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour(
+  'modal-add-provider-order-supply-tour',
+  modalAddProviderOrderSupplyTour
+);
 </script>
 
 <style scoped>
@@ -355,6 +367,12 @@ watch(
 .modal-add-provider-order-supply__header {
   display: flex;
   flex-direction: column;
+}
+
+.modal-add-provider-order-supply__header {
+  padding: 20px;
+  background-color: var(--table-surface-search);
+  border-radius: 5px;
 }
 
 .modal-add-provider-order-supply__header-row {

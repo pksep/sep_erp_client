@@ -3,6 +3,8 @@
     id="consumption-sclad"
     class="consumption-sclad"
     data-testid="ConsumptionSclad"
+    data-tour-id="ConsumptionSclad-Main"
+    @unmount-support="startThisTour"
   >
     <template #title>Расход со склада</template>
 
@@ -18,6 +20,7 @@
           <YCalendar
             class="consumption-sclad__calendar"
             data-testid="ConsumptionSclad-Content-Filters-Calendar"
+            data-tour-id="ConsumptionSclad-Filter-DateRange"
             is-range
             :range
             @change="handleRange"
@@ -27,6 +30,7 @@
             v-model="stateTable.type"
             class="consumption-sclad__customer"
             data-testid="ConsumptionSclad-Content-Filters-Type"
+            data-tour-id="ConsumptionSclad-Filter-Zakazchik-1"
             title="Заказчик:"
             show-clear-button
             :multipy="false"
@@ -55,9 +59,24 @@
         </div>
 
         <div class="consumption-sclad__buttons">
+          <HtmlTablePrintControl
+            button-size="small"
+            class="consumption-sclad__button"
+            data-testid="ConsumptionSclad-Content-Print"
+            data-tour-id="ConsumptionSclad-Button-Pechat-1"
+            print-target="#consumption-sclad"
+            side-panel-target=".consumption-sclad__table-wrapper"
+            :column-definitions="
+              WarehouseConsumptionExcelExportColumnDefinitions
+            "
+            :disabled="stateTable.loader || stateTable.isErrorFetch"
+            :print-action="printPage"
+          />
+
           <TableExcelExportControl
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-ExcelExport"
+            data-tour-id="ConsumptionSclad-Button-ExcelExport"
             side-panel-target=".consumption-sclad__table-wrapper"
             side-panel
             :column-definitions="
@@ -73,12 +92,16 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { consumptionScladTour } from './consumption-sclad.tour';
 import { ref, onMounted, onUnmounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ExpenditureTypeEnum,
   ExcelExportReportType,
@@ -88,6 +111,34 @@ import {
 import { getTimeForRequest } from '@/utils/date/default-date';
 
 const selectedExcelColumns = ref<Set<string>>(new Set());
+
+/**
+ * Печатает прежнее представление журнала расходов.
+ */
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
+    printable: 'consumption-sclad',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Расход со склада',
+    font_size: '10pt',
+    maxWidth: 100,
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
+};
 
 const props = defineProps<{
   q?: string;
@@ -162,6 +213,10 @@ onMounted(async () => {
 onUnmounted(() => {
   resetFilters();
 });
+const { startThisTour } = useTour(
+  'consumption-sclad-tour',
+  consumptionScladTour
+);
 </script>
 
 <style scoped>
@@ -213,6 +268,7 @@ onUnmounted(() => {
 .consumption-sclad__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
 :global(
     .consumption-sclad__content:has(

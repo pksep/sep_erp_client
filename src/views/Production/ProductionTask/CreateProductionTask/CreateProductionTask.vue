@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="CreateProductionTask-Container">
+  <BasePage
+    data-testid="CreateProductionTask-Container"
+    data-tour-id="CreateProductionTask-Main"
+    @unmount-support="startThisTour"
+  >
     <template #default>
       <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
@@ -64,6 +68,7 @@
             </div>
             <YButton
               class="create-production-task__button"
+              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
               size="small"
               :disabled="!canGenerateOperations"
               @click="
@@ -116,6 +121,7 @@
                   v-model="state.description"
                   class="create-production-task__content__textarea"
                   data-testid="CreateProductionTask-Textarea"
+                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
                   type="minor"
@@ -131,6 +137,7 @@
               }"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
+              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
               size="small"
               :disabled="!isOperationsWithUsers(operations)"
               @click="createProductionTask(operations)"
@@ -148,6 +155,7 @@
                 }"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-Otmenit-3"
                 type="outline"
                 @click="handlePreviousOperationStep"
               >
@@ -156,6 +164,7 @@
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
                 :disabled="
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
@@ -177,6 +186,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { createProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
@@ -200,6 +211,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { showMessage } from '@/utils';
+import type { IUniqueOperation } from './interfaces/production-task-extenstions';
 
 const route = useRoute();
 
@@ -287,12 +299,22 @@ const unmountStep = (step: number): void => {
   }
 };
 
-const isOperationsWithUsers = operationsParam => {
-  if (!operationsParam) return;
+/** Определяет, можно ли сохранить позиции с актуальными назначенными операциями. */
+const isOperationsWithUsers = (
+  operationsParam: IUniqueOperation[]
+): boolean => {
+  // Пустой список после удаления операций не должен разрешать сохранение ПЗ.
+  if (!operationsParam?.length) return false;
+
+  if (
+    state.selectedPositionPO.some(item => item.expectedOperations?.length === 0)
+  ) {
+    return false;
+  }
 
   return operationsParam.every(item => {
     if (!item.productionOperatioins) return false;
-    return item.productionOperatioins.every(op => op.selectedUsers.length > 0);
+    return item.productionOperatioins.every(op => op.selectedUsers?.length > 0);
   });
 };
 
@@ -368,7 +390,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
       const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
 
       if (!sourceAssignment?.operationPositionId || !selectedUserId) {
-        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        showMessage('', 'Выберите исполнителя для всех операций', 'w');
         return null;
       }
 
@@ -412,15 +434,19 @@ const handleModalSubmit = async (): Promise<void> => {
 
   emits('unmount-decomposition', result);
 };
+
+const { startThisTour } = useTour(
+  'create-production-task-tour',
+  createProductionTaskTour
+);
 </script>
 
 <style scoped>
 .create-production-task {
-  --height: calc(100vh - 170px);
+  --height: calc(100vh - 105px);
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
@@ -486,8 +512,10 @@ const handleModalSubmit = async (): Promise<void> => {
     }
 
     & .create-production-task__action-buttons {
-      position: absolute;
-      bottom: 30px;
+      /* Панель занимает место в потоке и не перекрывает карточки операций. */
+      position: static;
+      margin-top: auto;
+      flex-shrink: 0;
       width: 100%;
       gap: 20px;
       box-shadow: 0 0 22px 0 #00000012;
@@ -540,6 +568,13 @@ const handleModalSubmit = async (): Promise<void> => {
     & > div {
       background-color: var(--surface-overlay);
     }
+  }
+
+  & .step-3 {
+    /* При коротком списке сохраняем кнопки внизу области модального окна. */
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 2 * var(--modal-right-vertical-padding, 30px));
   }
 }
 

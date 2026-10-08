@@ -178,7 +178,12 @@ export const routes: RouteRecordRaw[] = [
         }),
         meta: {
           title: 'База контактов',
-          permission: { resource: 'catalog.contacts', action: 'view' }
+          permission: {
+            anyOf: [
+              { resource: 'catalog.contacts', action: 'view' },
+              { resource: 'chat.clients', action: 'view' }
+            ]
+          }
         }
       },
       {
@@ -244,6 +249,15 @@ export const routes: RouteRecordRaw[] = [
       profileRoute,
       // Производство
       productionRoute,
+      {
+        path: 'production-model',
+        name: 'production-model',
+        component: () => import('@/views/ProductionModel/ProductionModel.vue'),
+        meta: {
+          title: 'Симуляция',
+          permission: { resource: 'production.overview', action: 'view' }
+        }
+      },
       // Задачи на отгрузку
       issueshipmentRoute,
       // Склад

@@ -2,6 +2,7 @@
   <YFilterTag
     class="select-status"
     data-testid="TaskTable-Td-StatusSelect"
+    data-tour-id="SelectStatus-Filter-Filtr1-1"
     title=""
     disallow-null
     :icon-name="null"

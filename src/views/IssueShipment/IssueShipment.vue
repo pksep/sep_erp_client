@@ -77,6 +77,18 @@
           Редактировать
         </YButton>
 
+        <HtmlTablePrintControl
+          button-size="small"
+          data-testid="IssueShipment-ActionsButtons-Print"
+          data-tour-id="IssueShipment-Buttons-Print"
+          print-target="#issue-shipment"
+          side-panel-target=".shipments-table-block__table-wrapper"
+          type="primary"
+          :column-definitions="ShipmentExcelExportColumnDefinitions"
+          :disabled="shipmentTableBlockRef?.isExcelExportDisabled ?? true"
+          :print-action="printPage"
+        />
+
         <TableExcelExportControl
           data-testid="IssueShipment-ExcelExport"
           data-tour-id="IssueShipment-Buttons-ExcelExport"
@@ -136,6 +148,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { computed, reactive, ref, useTemplateRef } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useShipmentStore } from '@/stores/shipments';
@@ -150,6 +163,7 @@ import {
   type CreateShipmentExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { useTour } from '@/extensions/use-tour';
 import { issueShipmentTour } from './issue-shipment.tour';
 import useFilters from '@/extensions/filters/use-filter';
@@ -211,6 +225,38 @@ const createExcelExportRequest = (
   columns: string[]
 ): CreateShipmentExcelExport => {
   return shipmentTableBlockRef.value.createShipmentExcelExportRequest(columns);
+};
+
+/**
+ * Печатает прежнее представление задач на отгрузку.
+ */
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
+    printable: 'issue-shipment',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Задачи на отгрузку',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          max-width: 100% !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+
+        .static {
+          position: static !important;
+        }
+      }
+    `
+  });
 };
 
 /**

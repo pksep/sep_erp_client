@@ -43,6 +43,7 @@
               v-else
               class="operation-table__th operation-table__th_time"
               data-testid="OperationTableProduction-thExecutionTime"
+              data-tour-id="OperationTableProduction-thExecutionTime"
               style="height: 30px"
               :class="{
                 'selected-th': timeColumnItems.some(column =>
@@ -153,7 +154,14 @@
 
             <template v-for="column in sortedColumnItemsBody" :key="column.key">
               <component
-                :is="column.render({ productionItem, inx, rowspan: 1 })"
+                :is="
+                  column.render({
+                    production: productionItem,
+                    productionItem,
+                    inx,
+                    rowspan: 1
+                  })
+                "
               />
             </template>
           </YTableRow>
@@ -230,6 +238,7 @@
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       :metaloworking-id="state.metaloworkingId"
       :open="state.showOperationPathModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-change-operations="unmountChangeOperations"
       @unmount-close="closeOperationModal"
       @unmount-mark-ban="unmountBanMark"
@@ -239,6 +248,7 @@
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
       :open="state.isShowAssembleOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-change-options="unmountChangeOperations"
       @unmount-close="closeOperationModal"
     />
@@ -536,6 +546,7 @@ watch(
 
 type OperationProductionRenderData = {
   inx: number;
+  production: IOnlineBoardProductionItem;
   productionItem: IOnlineBoardProductionItem;
   rowspan?: number;
 };
@@ -699,6 +710,7 @@ const renderProductionHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         currentTimeClass,
@@ -743,6 +755,7 @@ const renderProductionSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         { 'selected-th': data.selected },
@@ -1301,7 +1314,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTourId: 'OperationTableProduction-thDesignation',
           render: (data: OperationProductionRenderData) =>
             renderTextCell(
-              '',
+              data.production.shipment_id ? '' : 'color_red',
               'OperationTableProduction-tdDesignation',
               data.productionItem.entity?.designation || '',
               data.rowspan
@@ -1412,7 +1425,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionSortHeader(
               data,
-              'Дата плановой готовности склада',
+              'Дата требуемой готовности склада',
               'OperationTableProduction-thWarehouseReadinessDate',
               'OperationTableProduction-thWarehouseReadinessDate',
               ProductionPlanSortField.warehouseReadinessDate
@@ -1489,13 +1502,12 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           headerLabel: data =>
             renderProductionHeader(
               data,
-              'Заказано на складе',
+              'Заказано на производстве',
               'OperationTableProduction-thOrdered',
               'OperationTableProduction-thOrderedTotal',
-
-              false
+              true
             ),
-          width: 80,
+          width: 83,
           dataTestId: 'OperationTableProduction-thOrdered',
           dataTourId: 'OperationTableProduction-thOrderedTotal',
           render: (data: OperationProductionRenderData) =>
@@ -2226,10 +2238,11 @@ const getPopoverId = (
 /**
  * Закрывает модальное окно маршрута операций.
  */
-const closeOperationModal = () => {
+const closeOperationModal = (): void => {
   // Сбрасываем id, чтобы следующее открытие не использовало старый маршрут.
   state.metaloworkingId = null;
   state.assembleId = null;
+  state.selectProductionTaskId = null;
   state.keyOperationPathModal = null;
   state.showOperationPathModal = false;
   state.isShowAssembleOperationModal = false;
@@ -2248,16 +2261,22 @@ const dbClick = (item: IOnlineBoardProductionItem): void => {
  * @param entity - Строка таблицы.
  * @returns Сообщение, если операций нет.
  */
-const openOperationPath = entity => {
+const openOperationPath = (entity: IOnlineBoardProductionItem): void => {
   // Без операций открывать маршрут нечего.
-  if (!entity.operations || !entity.operations?.length)
-    return showMessage('', 'Нет Технологической операции!', 'w');
+  if (!entity.operations?.length) {
+    showMessage('', 'Нет Технологической операции!', 'w');
+    return;
+  }
+
+  // Фиксируем ПЗ строки до открытия, чтобы маршрут и остальные операции
+  // загружались относительно выбранного производственного задания.
+  state.selectProductionTaskId = entity.productionTaskId;
 
   if (props.workingType === StockOrderType.ass) {
-    state.assembleId = entity?.id;
+    state.assembleId = entity.id;
     state.isShowAssembleOperationModal = true;
   } else if (props.workingType === StockOrderType.metall) {
-    state.metaloworkingId = entity?.id;
+    state.metaloworkingId = entity.id;
     state.showOperationPathModal = true;
   }
 

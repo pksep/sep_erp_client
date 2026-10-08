@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для пользователя </template>
+    <template #title> Производственные задания для исполнителя </template>
 
     <template #default>
       <div
@@ -20,7 +20,7 @@
             class="task-by-user__label-title"
             data-testid="TaskByUser-Content-LabelEmployee-Title"
           >
-            Сотрудник:
+            Исполнитель:
           </div>
 
           <div
@@ -55,6 +55,7 @@
               <WorkloadExecuterTable
                 class="task-by-user__workload-table"
                 data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+                show-start-workload
                 :executers="stateWorkload.items"
                 :type="StockOrderType.ass"
               />
@@ -98,6 +99,8 @@
                       ref="operationExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                      allow-operation-split
+                      manage-manual-start-time
                       :is-tour-enabled="false"
                       :positions="operationTable.state.positions"
                       :search-value="operationTable.state.searchString"
@@ -119,10 +122,35 @@
                       "
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="operationTable.callPagination"
                       @unmount-search="operationTable.handleSearch"
+                      @unmount-sort="operationTable.handleSort"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
+                      <HtmlTablePrintControl
+                        id="task-by-user-print-operations"
+                        button-size="small"
+                        class="task-by-user__button"
+                        data-testid="TaskByUser-Content-List-OperationsExecutiveContent-PrintButton"
+                        data-tour-id="TaskByUser-PrintButton"
+                        print-target="#task-by-user-operations-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          operationExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :disabled="operationTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-operations-print-content'
+                            )
+                        "
+                      />
+
                       <TableExcelExportControl
                         ref="operationExcelExport"
                         data-testid="TaskByUser-operations-ExcelExport"
@@ -192,6 +220,8 @@
                       ref="automaticExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
+                      allow-operation-split
+                      manage-manual-start-time
                       :positions="automaticTable.state.positions"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
@@ -212,10 +242,35 @@
                       "
                       @unmount-changed-idx="unmountChangeIndex"
                       @unmount-decompose="openDecompositionModal"
+                      @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="automaticTable.callPagination"
                       @unmount-search="automaticTable.handleSearch"
+                      @unmount-sort="automaticTable.handleSort"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
+                      <HtmlTablePrintControl
+                        id="task-by-user-print-automatic"
+                        button-size="small"
+                        class="task-by-user__button"
+                        data-testid="TaskByUser-Content-List-AutomaticExecutiveContent-PrintButton"
+                        data-tour-id="TaskByUser-PrintButton"
+                        print-target="#task-by-user-automatic-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          automaticExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :disabled="automaticTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-automatic-print-content'
+                            )
+                        "
+                      />
+
                       <TableExcelExportControl
                         ref="automaticExcelExport"
                         data-testid="TaskByUser-automatic-ExcelExport"
@@ -266,8 +321,17 @@
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
+        />
+
+        <ManualStartTimeModal
+          :is-manual-start-time="manualStartTimeModal.isManualStartTime"
+          :open="manualStartTimeModal.isOpen"
+          :start-time="manualStartTimeModal.startTime"
+          @unmount-close="closeManualStartTimeModal"
+          @unmount-submit="submitManualStartTime"
         />
       </div>
     </template>
@@ -275,6 +339,8 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
@@ -288,10 +354,11 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
+import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
-  productionTaskByUserTableConfig,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
@@ -333,6 +400,7 @@ const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
   fetchReorderProductionTasks,
+  fetchSetOperationPositionStartTime,
   fetchSetStartTimeByUserId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -355,6 +423,43 @@ watch(isOpen, opened => {
   }
 });
 
+/** Печатает страницу производственных заданий по сотруднику в прежнем формате. */
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>,
+  printTargetId: string
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
+    printable: printTargetId,
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: [
+      'task-by-user-print-operations',
+      'task-by-user-print-automatic',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+        .link {
+          text-decoration: none !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
+
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
@@ -364,9 +469,17 @@ const accordionOpenState = reactive({
   operations: true
 });
 const decompositionModal = reactive({
+  operationSplitOnly: false,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
+});
+const manualStartTimeModal = reactive({
+  assignmentId: null as number | null,
+  isManualStartTime: false,
+  isOpen: false,
+  operationPositionId: null as number | null,
+  startTime: null as Date | string | null
 });
 
 const { date, handleChange } = useCalendar({
@@ -471,72 +584,75 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 12
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
+    label: 'Просрочка готовности начала работ, ч',
+    field: tablesEnumConfig.workStartReadinessDelay,
     position: 13
   },
   {
-    label: 'Дата планируемой готовности на операцию',
-    field: tablesEnumConfig.calculateNeedsTime,
+    label: 'Просрочка начала работ, ч',
+    field: tablesEnumConfig.startTimeDelay,
     position: 14
   },
   {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 14.5
+    label: 'Просрочка расчетного начала работ, ч',
+    field: tablesEnumConfig.calculatedStartTimeDelay,
+    position: 15
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Дата изготовления на операцию',
+    field: tablesEnumConfig.calculateNeedsTime,
+    position: 17
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 15
+    position: 18
+  },
+  {
+    label: 'Просрочка изготовления, ч',
+    field: tablesEnumConfig.productionDelay,
+    position: 19
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 16
+    position: 20
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 17
+    position: 21
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 18
+    position: 22
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 20
+    position: 23
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 21
+    position: 24
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 22
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 23,
-    rowspan: 3
-  },
-  {
-    label: 'Время ч/мин',
-    field: tablesEnumConfig.totalTime,
-    position: 24
-  },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
     position: 25
   }
 ];
+
+const taskByUserDefaultColumnOrder = defaultExportColumns
+  .map(column => column.field)
+  .filter((field): field is tablesEnumConfig => field !== undefined);
 
 const settingsState = reactive<{
   exportColumns: ITableSettingsItems<tablesEnumConfig>[];
@@ -593,8 +709,9 @@ const cloneDefaultExportColumns =
  */
 const getTaskByUserConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_user ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_user ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -694,12 +811,25 @@ const sortedColumns = computed<ITableConfigItem[]>(() => {
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
-  if (sortedColumns.value.length === 0) return productionTaskByUserTableConfig;
+  if (sortedColumns.value.length === 0) return taskByUserDefaultColumnOrder;
+
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
+  );
+
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByUserDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
+  );
 
   // Отображаем только включенные пользователем колонки.
-  return sortedColumns.value
+  const visibleSavedColumns = sortedColumns.value
     .filter(item => item.isShow)
     .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -855,12 +985,12 @@ const setTime = async (): Promise<void> => {
  * Перезагружает загрузку оборудования.
  * @param userId - Id пользователя из маршрута.
  */
-const reloadWorkload = (userId: number): void => {
+const reloadWorkload = async (userId: number): Promise<void> => {
   // Без пользователя запрос загрузки оборудования не нужен.
   if (!userId) return;
 
   // Загрузка оборудования остается общей для страницы.
-  fetchWorkload(StockOrderType.ass, {
+  await fetchWorkload(StockOrderType.ass, {
     userId
   });
 };
@@ -881,6 +1011,70 @@ const reloadTables = async (userId: number): Promise<void> => {
 };
 
 /**
+ * Открывает редактор ручного начала для выбранной automatic-операции.
+ * @param operationPositionId - Id позиции операции.
+ * @param startTime - Текущее начало работ.
+ * @param isManualStartTime - Признак уже сохранённого переопределения.
+ * @param assignmentId - Доля текущего исполнителя для разделённой операции.
+ */
+const openManualStartTimeModal = (
+  operationPositionId: number,
+  startTime: Date | string | null,
+  isManualStartTime: boolean,
+  assignmentId: number | null = null
+): void => {
+  // Сохраняем контекст строки до открытия модального окна.
+  manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.assignmentId = assignmentId;
+  manualStartTimeModal.startTime = startTime;
+  manualStartTimeModal.isManualStartTime = isManualStartTime;
+  manualStartTimeModal.isOpen = true;
+};
+
+/** Закрывает редактор и очищает контекст строки. */
+const closeManualStartTimeModal = (): void => {
+  // Следующее открытие не должно использовать данные предыдущей операции.
+  manualStartTimeModal.isOpen = false;
+  manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
+  manualStartTimeModal.startTime = null;
+  manualStartTimeModal.isManualStartTime = false;
+};
+
+/**
+ * Сохраняет ручное начало либо сбрасывает его и перечитывает обе секции.
+ * @param time - Новая дата или null для возврата в automatic-очередь.
+ */
+const submitManualStartTime = async (time: Date | null): Promise<void> => {
+  // Без выбранной позиции запрос нельзя связать со строкой.
+  if (!manualStartTimeModal.operationPositionId) return;
+
+  try {
+    // Сервер сохраняет дату и завершает пересчёт очереди в одной транзакции.
+    await fetchSetOperationPositionStartTime({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
+      time
+    });
+
+    // После успеха строка может сменить секцию, поэтому перечитываем обе.
+    closeManualStartTimeModal();
+    await reloadTables(Number(route.params.userId));
+  } catch (error) {
+    // Ошибку валидации или конфликт типа операции показываем пользователю.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    // Неизвестную ошибку передаём глобальному обработчику.
+    throw error;
+  }
+};
+
+/**
  * Открывает ПЗ сразу в режиме разделения выбранной сущности.
  * @param productionTaskId - Id родительского производственного задания.
  * @param entityPositionId - Id производственной позиции ass/metall для разделения.
@@ -889,6 +1083,9 @@ const openDecompositionModal = (
   productionTaskId: number,
   entityPositionId: number
 ): void => {
+  // Сохраняем прежний сценарий разделения количества между ПЗ.
+  decompositionModal.operationSplitOnly = false;
+
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
@@ -896,6 +1093,18 @@ const openDecompositionModal = (
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Открывает существующую форму разделения операции без основной модалки ПЗ. */
+const openOperationSplitModal = (
+  productionTaskId: number,
+  entityPositionId: number
+): void => {
+  // Общее состояние хранит контекст только одного открытого сценария.
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = productionTaskId;
+  decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
 };
 
@@ -920,7 +1129,7 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   await reloadTables(userId);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  reloadWorkload(userId);
+  await reloadWorkload(userId);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */
@@ -1162,6 +1371,9 @@ watch(
     // Сохраняем новое время пользователя.
     await setTime();
 
+    // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
+    reloadWorkload(Number(route.params.userId));
+
     // Изменение времени влияет на обе загруженные таблицы.
     await reloadTables(Number(route.params.userId));
   }
@@ -1324,6 +1536,7 @@ onUnmounted(() => {
 .task-by-user__export-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   min-height: 32px;
   margin-top: 10px;
 }

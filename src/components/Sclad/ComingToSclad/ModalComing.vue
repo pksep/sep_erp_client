@@ -1,5 +1,11 @@
 <template>
-  <BaseModal class="modal-coming" v-bind="props" @unmount-close="unmountClose">
+  <BaseModal
+    class="modal-coming"
+    v-bind="props"
+    data-tour-id="ModalComing-Main"
+    @unmount-close="unmountClose"
+    @unmount-support="startThisTour"
+  >
     <Transition name="modal-coming-main">
       <div
         v-if="state.isShowSelection"
@@ -46,6 +52,8 @@
 </template>
 
 <script setup lang="ts">
+import { useTour } from '@/extensions/use-tour';
+import { modalComingTour } from './modal-coming.tour';
 import {
   IModalComingEmit,
   IModalComingProps
@@ -147,6 +155,8 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour('modal-coming-tour', modalComingTour);
 </script>
 
 <style scoped>

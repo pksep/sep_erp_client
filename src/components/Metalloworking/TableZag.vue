@@ -14,7 +14,12 @@
             :key="row.key"
             class="table-yui-kit__tr"
           >
-            <th class="table-yui-kit__th left">{{ row.label }}</th>
+            <th
+              class="table-yui-kit__th left"
+              data-tour-id="TableZag-Column-Stolbec1-1"
+            >
+              {{ row.label }}
+            </th>
 
             <td class="table-yui-kit__td">
               <div class="table-zag__value-wrapper">
@@ -49,7 +54,10 @@
 
           <template v-if="isLoading">
             <tr v-for="i in loadingCountRow" :key="i" class="table-yui-kit__tr">
-              <th class="table-yui-kit__th left">
+              <th
+                class="table-yui-kit__th left"
+                data-tour-id="TableZag-Column-Stolbec2-2"
+              >
                 <YSkeleton class="table-zag__skeleton" />
               </th>
 

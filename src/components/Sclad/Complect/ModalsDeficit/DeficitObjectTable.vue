@@ -12,6 +12,8 @@
       >
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_image"
+          data-excel-column="object.image"
+          :class="{ 'selected-th': props.selectedColumns?.has('object.image') }"
           :data-testid="`${dataTestid}-HeadRow-Image`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectImageColumn`"
         >
@@ -20,6 +22,10 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_designation"
+          data-excel-column="object.designation"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.designation')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Designation`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectDesignationColumn`"
         >
@@ -28,6 +34,8 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_name"
+          data-excel-column="object.name"
+          :class="{ 'selected-th': props.selectedColumns?.has('object.name') }"
           :data-testid="`${dataTestid}-HeadRow-Name`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectNameColumn`"
         >
@@ -36,15 +44,23 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_date-shipment"
+          data-excel-column="object.shipmentDate"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.shipmentDate')
+          }"
           :data-testid="`${dataTestid}-HeadRow-DateShipment`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectDateShipmentColumn`"
         >
-          Дата плановой отргузки
+          Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_ordered"
+          data-excel-column="object.ordered"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.ordered')
+          }"
           :data-testid="`${dataTestid}-HeadRow-Ordered`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectOrderedColumn`"
         >
@@ -54,6 +70,10 @@
         <YTableTh
           v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_completed-kits"
+          data-excel-column="object.collected"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.collected')
+          }"
           :data-testid="`${dataTestid}-HeadRow-CompletedKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectCompletedKitsColumn`"
         >
@@ -62,6 +82,10 @@
 
         <YTableTh
           class="deficit-object-table__th deficit-object-table__th_required-kits"
+          data-excel-column="object.required"
+          :class="{
+            'selected-th': props.selectedColumns?.has('object.required')
+          }"
           :data-testid="`${dataTestid}-HeadRow-RequiredKits`"
           :data-tour-id="`${props.dataTourPrefix}-ObjectRequiredKitsColumn`"
         >
@@ -96,6 +120,10 @@
         <!-- Обозначение -->
         <YTableTd
           class="deficit-object-table__td"
+          :class="{
+            color_red:
+              item.actualShipmentId !== undefined && !item.actualShipmentId
+          }"
           :data-testid="`${dataTestid}-Row-Designation`"
         >
           {{ item.designation }}

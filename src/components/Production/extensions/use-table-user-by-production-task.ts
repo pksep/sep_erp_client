@@ -18,6 +18,7 @@ import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
@@ -77,7 +78,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки таблицы.
-        showMessage('', 'Не удалось загрузить пользователей по ПЗ', 'e');
+        showMessage('', 'Не удалось загрузить исполнителей по ПЗ', 'e');
         state.isFetchError = true;
         return;
       }
@@ -149,6 +150,18 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     };
   };
 
+  /**
+   * Печатает прежнее представление пользователей по производственным заданиям.
+   */
+  const handlePrint = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#body-user-by-production-task', {
+      columnSelection,
+      documentTitle: 'Исполнители по производственным заданиям'
+    });
+  };
+
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
     state.type = handleSwitch(choosed);
 
@@ -188,7 +201,8 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state,
     clearPagination,
     fetchTasks,
-    createExcelExportRequest
+    createExcelExportRequest,
+    handlePrint
   };
 };
 

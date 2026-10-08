@@ -177,6 +177,7 @@ const state = reactive({
 });
 
 const basePaginationTable = ref(null);
+const currentFetchId = ref(0);
 
 const { entity, activateElement } = useActiveElements(props);
 
@@ -272,9 +273,17 @@ const umountSetElements = (product: ModelProduct): void => {
 const unmountDbClick = (product: ModelProduct): void =>
   emits('unmount-dbl-set', product);
 
+/**
+ * Загружает актуальную страницу изделий и независимо обновляет счётчик без операций.
+ * @param deleteOlds Нужно ли заменить ранее загруженные строки.
+ */
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   // Централизованно блокируем все повторные запросы закрытой таблицы.
   if (!canView.value) return;
+
+  // Каждый новый поиск делает ответы предыдущего запроса неактуальными.
+  const fetchId = currentFetchId.value + 1;
+  currentFetchId.value = fetchId;
 
   const parametrs = {
     ...state.unmountPaginationData,
@@ -285,17 +294,31 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     enableIsDiscontinuedView: props.enableDiscontinuedView
   };
 
-  try {
-    state.withOperationsProductsCount =
-      await productStore.fetchAllProductOperation(parametrs);
-  } catch (error) {
-    if (isClientError(error)) {
-      console.error('Ошибка при получении данных на клиенте', error);
-      showMessage('', 'Ошибка при получении данных на клиенте', 'e');
-    }
-    throw error;
-  }
-  await productStore.fetchAllProductPagination(parametrs, deleteOlds);
+  // Вспомогательный счётчик не должен задерживать основной поиск.
+  void productStore
+    .fetchAllProductOperation(parametrs)
+    .then(withOperationsProductsCount => {
+      // Применяем счётчик только для последнего набора параметров.
+      if (fetchId !== currentFetchId.value) return;
+
+      state.withOperationsProductsCount = withOperationsProductsCount;
+    })
+    .catch((error: unknown) => {
+      // Ошибка устаревшего счётчика не относится к текущему поиску.
+      if (fetchId !== currentFetchId.value || isAbortError(error)) return;
+
+      if (isClientError(error)) {
+        console.error('Ошибка при получении данных на клиенте', error);
+        showMessage('', 'Ошибка при получении данных на клиенте', 'e');
+      }
+    });
+
+  // Основная страница отправляется сразу при каждом поиске.
+  await productStore.fetchAllProductPagination(
+    parametrs,
+    deleteOlds,
+    () => fetchId === currentFetchId.value
+  );
 };
 
 onMounted(async () => {

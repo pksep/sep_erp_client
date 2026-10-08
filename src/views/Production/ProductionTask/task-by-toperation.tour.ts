@@ -102,7 +102,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие связанных модальных окон.'
+        'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение ПЗ. После сохранения разделения таблица и загрузка ресурсов обновляются.'
     }
   },
   {
@@ -124,7 +124,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'Исполнитель или оборудование, назначенное на операцию. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
+        'Исполнитель или оборудование, назначенное на операцию. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между исполнителями.'
     }
   },
   {
@@ -145,7 +145,7 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Mark"]' },
     content: {
       title: 'Создать отметку',
-      description: 'При клике открывается модальное окно отметки о выполнении.'
+      description: 'Создание отметки выполнения по операции.'
     }
   },
   {
@@ -174,6 +174,16 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description: 'Наименование сущности.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]'
+    },
+    content: {
+      title: 'Требуемое время готовности',
+      description:
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
     }
   },
   {
@@ -208,6 +218,26 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчетного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]' },
     content: {
       title: 'Дельта по времени',
@@ -222,6 +252,16 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Расчётное время',
       description: 'Расчётное время выполнения задачи.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
     }
   },
   {
@@ -277,31 +317,13 @@ export const taskByTOperationTour: TourStep[] = [
       description: 'Следующая операция технологического процесса.'
     }
   },
+
   {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
+    attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
     content: {
-      title: 'Дата исполнения',
-      description: 'Дата исполнения отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время выполнения отметки в часах/минутах.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество выполненных отметок.'
+      title: 'Печать',
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {
@@ -332,6 +354,8 @@ export const taskByTOperationColumnTourSelectors: Partial<
   [tablesEnumConfig.designation]:
     '[data-tour-id="ExecutiveTable-Th-Designation"]',
   [tablesEnumConfig.name]: '[data-tour-id="ExecutiveTable-Th-Name"]',
+  [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
+    '[data-tour-id="ExecutiveTable-Th-EntityCalculatedCreateTime"]',
   [tablesEnumConfig.startTime]: '[data-tour-id="ExecutiveTable-Th-StartTime"]',
   [tablesEnumConfig.calculatedCreateTime]:
     '[data-tour-id="ExecutiveTable-Th-RequiredTime"]',
@@ -339,9 +363,15 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
+  [tablesEnumConfig.startTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
+  [tablesEnumConfig.calculatedStartTimeDelay]:
+    '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
   [tablesEnumConfig.calculateAssembleTime]:
     '[data-tour-id="ExecutiveTable-Th-CalculateAssembleTime"]',
+  [tablesEnumConfig.productionDelay]:
+    '[data-tour-id="ExecutiveTable-Th-ProductionDelay"]',
   [tablesEnumConfig.orderedByProduction]:
     '[data-tour-id="ExecutiveTable-Th-CountByProductionTask"]',
   [tablesEnumConfig.remainingByProductionTask]:
@@ -353,15 +383,10 @@ export const taskByTOperationColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByTOperationFooterTourSelectors = [
+  '[data-tour-id="TaskByTOperation-Print"]',
   '[data-tour-id="TaskByTOperation-ExcelExport"]'
 ];

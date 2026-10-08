@@ -1,5 +1,11 @@
 <template>
-  <YTable class="workload-executer-table" :data-testid>
+  <YTable
+    class="workload-executer-table"
+    :class="{
+      'workload-executer-table_start-workload': showStartWorkload
+    }"
+    :data-testid
+  >
     <template #head>
       <YHeadTableRow
         class="workload-executer-table__head-row"
@@ -101,26 +107,39 @@
           ]"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
         >
-          <template
-            v-if="
-              executer.daysMap[date]?.deltaTime !== 0 ||
-              executer.daysMap[date]?.normHours !== 0
-            "
+          <span
+            :class="{
+              'workload-executer-table__day-values': showStartWorkload
+            }"
           >
-            {{
-              executer.daysMap[date]?.normHours
-                ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                : 0
-            }}
-            /
-            {{
-              executer.daysMap[date]?.deltaTime
-                ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                : 0
-            }}
-          </template>
+            <span class="workload-executer-table__timing">
+              <template
+                v-if="
+                  executer.daysMap[date]?.deltaTime !== 0 ||
+                  executer.daysMap[date]?.normHours !== 0
+                "
+              >
+                {{
+                  executer.daysMap[date]?.normHours
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
+                    : 0
+                }}
+                /
+                {{
+                  executer.daysMap[date]?.deltaTime
+                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
+                    : 0
+                }}
+              </template>
 
-          <template v-else> - </template>
+              <template v-else> - </template>
+            </span>
+
+            <WorkloadHoursBadge
+              v-if="showStartWorkload"
+              :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+            />
+          </span>
         </YTableTd>
       </YTableRow>
     </template>
@@ -139,6 +158,7 @@ import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-polici
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
+import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 
 defineOptions({
   name: 'WorkloadExecuterTable'
@@ -252,6 +272,11 @@ th.workload-executer-table__th {
   width: 130px;
 }
 
+.workload-executer-table_start-workload .workload-executer-table__th_date {
+  width: 170px;
+  min-width: 170px;
+}
+
 .workload-executer-table__th_past {
   background-color: var(--table-surface-ban);
 }
@@ -291,5 +316,12 @@ th.workload-executer-table__th {
 
 .workload-executer-table__td_red.color_red {
   color: var(--status-errorDark);
+}
+
+.workload-executer-table__day-values {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
 }
 </style>

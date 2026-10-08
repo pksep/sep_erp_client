@@ -54,6 +54,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           colspan="3"
+          data-tour-id="ConsumptionScladTable-Column-Nakladnye-1"
           :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           Накладные
@@ -62,6 +63,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           colspan="6"
+          data-tour-id="ConsumptionScladTable-Column-InformaciyaOZakaze-2"
           :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
         >
           Информация о заказе
@@ -75,6 +77,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="number"
+          data-tour-id="ConsumptionScladTable-Column-Element-3"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('number')
           }"
@@ -86,6 +89,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="date"
+          data-tour-id="ConsumptionScladTable-Column-Data-4"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('date')
           }"
@@ -97,6 +101,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="base"
+          data-tour-id="ConsumptionScladTable-Column-Osnovanie-5"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('base')
           }"
@@ -107,12 +112,14 @@
 
         <YTableTh
           class="consumption-sclad-table__th"
+          data-tour-id="ConsumptionScladTable-Column-Stolbec6-6"
           :data-testid="`${props.dataTestid}-HeadRowSecond-ThPopover`"
         />
 
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="order"
+          data-tour-id="ConsumptionScladTable-Column-Zakaza-7"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('order')
           }"
@@ -124,6 +131,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="type"
+          data-tour-id="ConsumptionScladTable-Column-TipSuschnosti-8"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('type')
           }"
@@ -135,6 +143,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="name"
+          data-tour-id="ConsumptionScladTable-Column-Naimenovanie-9"
           :class="{
             'excel-export-column-selected': props.selectedColumns?.has('name')
           }"
@@ -146,6 +155,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="quantity"
+          data-tour-id="ConsumptionScladTable-Column-KolVo-10"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('quantity')
@@ -158,6 +168,7 @@
         <YTableTh
           class="consumption-sclad-table__th"
           data-excel-column="customer"
+          data-tour-id="ConsumptionScladTable-Column-Zakazchik-11"
           :class="{
             'excel-export-column-selected':
               props.selectedColumns?.has('customer')
@@ -173,6 +184,7 @@
       <YSearch
         v-model="state.searchValue"
         class="consumption-sclad-table__search"
+        data-tour-id="ConsumptionScladTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"

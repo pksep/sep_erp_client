@@ -96,11 +96,15 @@ export const useAssembleStore = defineStore('assemble', {
 
     /**
      * Получаем сборку по ID
-     * @param {*} id
-     * @returns
+     * @param id Идентификатор сборки.
+     * @param productionTaskId Идентификатор выбранного производственного задания.
      */
-    async fetchAssembleById(id: number): Promise<ModelAssemble | null> {
-      return await useAssemble().fetchAssembleById(id);
+    async fetchAssembleById(
+      id: number,
+      productionTaskId?: number | null
+    ): Promise<ModelAssemble | null> {
+      // Передаём контекст ПЗ в существующий API только при его наличии.
+      return await useAssemble().fetchAssembleById(id, productionTaskId);
     },
 
     async fetchAssemblyDelete(id: number): Promise<ModelAssemble | null> {

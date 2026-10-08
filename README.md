@@ -5,26 +5,32 @@ This project is licensed under the terms of the [SEP_ERP_CLIENT License](./LICEN
 ## Project setup
 
 ```
-pnpm install
+bun install --frozen-lockfile
 ```
 
 ### Compiles and hot-reloads for development
 
 ```
-pnpm run serve
+bun run start:dev
 ```
 
 ### Compiles and minifies for production
 
 ```
-pnpm run build
+bun run build
 ```
 
 ### Lints and fixes files
 
 ```
-pnpm run lint
+bun run lint
 ```
+
+Используйте Bun `1.3.13`, как в `packageManager` и Dockerfile. Для чистой
+сборки нужны `package.json`, `bun.lock` и каталог `patches`: Bun применяет
+патчи зависимостей и с флагом `--ignore-scripts`.
+Контракты модели производства и превью оборудования входят в опубликованный
+`@pksep/zod-shared@0.0.591`. Временный патч этой библиотеки больше не нужен.
 
 # Code Styles
 

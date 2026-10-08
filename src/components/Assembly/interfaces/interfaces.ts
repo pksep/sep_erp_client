@@ -24,11 +24,32 @@ import {
 export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
   collected?: number;
-  techProcessId?: number;
-  metalloworkin?: ModelMetaloworking;
-  assemble?: ModelAssemble;
+  metalloworkin?: ModelMetaloworking & IProductionTaskOrdered;
+  assemble?: ModelAssemble & IProductionTaskOrdered;
   entityType?: ActionEntityTypes;
+  operation?: IOperationPathHeaderOperation | null;
 }
+
+export interface IProductionTaskOrdered {
+  orderedByProductionTask?: number;
+}
+
+export interface IOperationPathHeaderOperation extends ModelOperation {
+  operationPositionId?: number | null;
+  equipmentId?: number | null;
+  equipmentName?: string | null;
+  userId?: number | null;
+  userLogin?: string | null;
+  equipment?: { id: number; name: string } | null;
+  user?: { id: number; login: string } | null;
+}
+
+export interface ILegacyOperationEquipment {
+  id: number;
+  name: string;
+}
+
+export interface IInformationEmit extends ITableRefreshEmit {}
 
 export interface IComplectationTableItem
   extends IAttentionState,
@@ -43,6 +64,7 @@ export interface IComplectationTableItem
   unit?: string;
   opeartionCount?: number;
   calculatedTimePreapare?: string;
+  productionDelay?: number | null;
   calculatedTimeComplectation?: string;
   calculatedTimeDelivery?: string | Date;
   requiredTime?: string;
@@ -55,6 +77,10 @@ export interface IComplectationTableItem
   demandByShipment: number;
 }
 
+export interface IComplectationChildProductionDelay {
+  productionDelay?: number | null;
+}
+
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
   type: IzdType;
   items: IComplectationTableItem[];
@@ -63,8 +89,12 @@ export interface ICOmplectationTableNewProps extends IDataTestidProp {
 
 export interface IComplectationTableNewEmit extends ITableRefreshEmit {}
 
+export type TOperationPathComplectationTable = 'cbeds' | 'detals' | 'materials';
+
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
   assembleId?: number | null;
+  operationId?: number | null;
+  productionTaskId?: number | null;
 }
 
 export interface IModalOperationPathEmit extends IYModalEmit {
@@ -81,6 +111,7 @@ export interface ITableOperationProps
   selected?: Set<number | string>;
   isAssembly?: boolean;
   searchValue?: string;
+  tourIdPrefix?: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
@@ -92,6 +123,7 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   parentIds?: string;
   ordersIds?: string[] | string;
   orderType?: OrderTypeEnum;
+  dataTourId?: string;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
@@ -173,6 +205,7 @@ export interface ITableAssemblyStorageOrderItem {
 }
 
 export interface ITableAssemblyOrdersProps extends IDataTestidProp {
+  selectedColumns?: ReadonlySet<string>;
   shipemntOrders: ITableAssemblyShipmentOrderItem[];
   storageOrders: ITableAssemblyStorageOrderItem[];
   totalShipmentCount: number;

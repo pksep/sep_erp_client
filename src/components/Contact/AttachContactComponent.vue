@@ -8,6 +8,10 @@
         <YHeadTableRow class="attach-contact-component__head-row">
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_number"
+            data-tour-id="AttachContactComponent-Column-Element-1"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('contacts.number')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Number`"
           >
             №
@@ -15,6 +19,10 @@
 
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_name"
+            data-tour-id="AttachContactComponent-Column-Fio-2"
+            :class="{
+              'selected-th': props.selectedExcelColumns?.has('contacts.name')
+            }"
             :data-testid="`${props.dataTestid}-Thead-Initial`"
           >
             ФИО
@@ -22,6 +30,11 @@
 
           <YTableTh
             class="attach-contact-component__th attach-contact-component__th_job"
+            data-tour-id="AttachContactComponent-Column-Dolzhnost-3"
+            :class="{
+              'selected-th':
+                props.selectedExcelColumns?.has('contacts.position')
+            }"
             :data-testid="`${props.dataTestid}-Thead-JobTitle`"
           >
             Должность
@@ -30,6 +43,7 @@
           <YTableTh
             v-if="state.isEdit"
             class="attach-contact-component__th attach-contact-component__th_edit"
+            data-tour-id="AttachContactComponent-Column-Stolbec4-4"
             :data-testid="`${props.dataTestid}-Thead-Edit`"
           />
         </YHeadTableRow>
@@ -94,6 +108,7 @@
             <div class="attach-contact-component__wrapper">
               <YButton
                 class="attach-contact-component__button_add"
+                data-tour-id="AttachContactComponent-Button-Dobavit-1"
                 size="small"
                 type="ghost"
                 :data-testid="`${props.dataTestid}-YButton-AddContact`"
@@ -113,6 +128,7 @@
     <YButton
       v-if="state.isEdit"
       class="attach-contact-component__btn"
+      data-tour-id="AttachContactComponent-Button-DobavitIzBazy-2"
       size="small"
       :data-testid="`${props.dataTestid}-YButton-ShowModal`"
       @click="state.showSelectContactModal = true"
