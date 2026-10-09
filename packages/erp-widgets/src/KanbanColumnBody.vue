@@ -24,6 +24,12 @@ defineExpose({ element });
     border-color 0.15s;
 }
 
+/* Карточка сохраняет высоту своих полей при вертикальной прокрутке колонки. */
+.board-column__body :deep(.task-card-wrapper) {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .board-column__body::-webkit-scrollbar {
   width: 3px;
 }

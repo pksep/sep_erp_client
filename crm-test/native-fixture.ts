@@ -80,6 +80,13 @@ export function fixture(): NativeFixture {
           return Response.json({ rows: companies, count: companies.length });
         if (url.pathname === '/api/contacts/pagination')
           return Response.json({ rows: contacts, count: contacts.length });
+        if (/^\/api\/contacts\/\d+$/.test(url.pathname))
+          return Response.json(
+            contacts.find(
+              contact => contact.id === Number(url.pathname.split('/').at(-1))
+            )
+          );
+        if (url.pathname === '/api/contacts/include') return Response.json([]);
         if (/^\/api\/documents\/\d+\/true$/.test(url.pathname)) {
           const id = Number(url.pathname.split('/')[3]);
 

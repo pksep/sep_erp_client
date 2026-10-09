@@ -1,4 +1,10 @@
 export { default as KanbanColumn } from './KanbanColumn.vue';
+export { useKanbanPointerDrag } from './useKanbanPointerDrag';
+export { useKanbanDragScroll } from './useKanbanDragScroll';
+export type {
+  KanbanPointerDragOptions,
+  KanbanPointerDragState
+} from './interface/kanban-pointer-drag';
 export { default as KanbanColumnHeader } from './KanbanColumnHeader.vue';
 export { default as KanbanColumnBody } from './KanbanColumnBody.vue';
 export { default as KanbanCard } from './KanbanCard.vue';

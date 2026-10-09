@@ -40,6 +40,7 @@ import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
 import CrmComments from './CrmComments.vue';
 import CrmDocuments from './CrmDocuments.vue';
 import CrmExcelExport from './CrmExcelExport.vue';
+import CrmContactLink from './CrmContactLink.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
@@ -99,6 +100,7 @@ const host: CrmWorkspaceHost = {
   tableSortComponent: markRaw(TableThSort),
   viewSwitchComponent: markRaw(TaskBoardViewSwitch),
   exportComponent: markRaw(CrmExcelExport),
+  contactComponent: markRaw(CrmContactLink),
   onHelp: startThisTour,
   onUnauthorized: (): void => auth.handleUnauthorized()
 };

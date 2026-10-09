@@ -8,7 +8,7 @@
         "@babel/eslint-parser": "^7.29.7",
         "@fontsource-variable/inter": "^5.3.0",
         "@hocuspocus/provider": "^3.4.4",
-        "@pksep/crm-client": "file:vendor/crm-client-2599cabdc760cccd.tgz",
+        "@pksep/crm-client": "file:vendor/crm-client-370041e65234193d.tgz",
         "@pksep/crm-contracts": "file:vendor/crm-contracts-3d40e11624822a92.tgz",
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
@@ -1484,7 +1484,7 @@
       "sha512-5EXweA5JmJzjb6dkRzB9E/tNkCA3dtTs2YbKLKgsCp2//rqOgI55b99XSPJT9qGF3rqdIPPsYpk09gocAuF/7A=="
     ],
 
-    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-2599cabdc760cccd.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-WveHqnYQqiPUEGChD+2zk8BCUuvht5aQBI6EV626D+BNLQYyhDLxZNkJpqg5HzNDp0G1vFMCvInxGOxkH4IjmA=="],
+    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-370041e65234193d.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-BgUAyqQ4PykEXD7HyUgpKY5tQRSPRzU6qnBL7RDYZwMzDSoEqtfJgs54rzYVeNYvQ1LLcNmaZ7kWIYHxUrTcng=="],
 
     "@pksep/crm-contracts": ["@pksep/crm-contracts@vendor/crm-contracts-3d40e11624822a92.tgz", { "dependencies": { "zod": "3.25.76" } }, "sha512-3daMvN2l17scx1L2Ym9PmSvSEsetC5FOC8jx4TRAiUoluGZDW/NmwxSa/WNvjflII9s3p0+VD2k+Wb9Jrv62vw=="],
 

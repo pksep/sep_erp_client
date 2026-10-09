@@ -10,6 +10,10 @@ export interface CrmPickerState {
   resolve: (value: CrmReference | null) => void;
 }
 
+export interface CrmContactLinkProps {
+  contact: CrmReference;
+}
+
 export interface CrmCommentsProps {
   recordId: number;
   editable: boolean;

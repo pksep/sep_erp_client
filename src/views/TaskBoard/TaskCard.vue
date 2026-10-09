@@ -160,17 +160,6 @@ const assignees = computed(() =>
 
 
 /* === Top === */
-.task-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.task-card__number {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
 .task-card__avatars {
   display: flex;
   align-items: center;
@@ -199,32 +188,7 @@ const assignees = computed(() =>
 }
 
 /* === Title === */
-.task-card__title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary, #1a1a1a);
-  margin-top: 10px;
-  line-height: 1.4;
-  word-break: break-word;
-}
-
 /* === Bottom === */
-.task-card__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 10px;
-  gap: 6px;
-}
-
-.task-card__bottom-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
 /* === Приоритет (компакт) === */
 .task-card__priority {
   display: flex;

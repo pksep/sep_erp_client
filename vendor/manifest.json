@@ -18,10 +18,10 @@
     },
     {
       "name": "crm-client",
-      "file": "crm-client-2599cabdc760cccd.tgz",
-      "sha256": "2599cabdc760cccdf5ca6ef63ebd82024ff615e1cdc6b2c27765a5c429798282",
+      "file": "crm-client-370041e65234193d.tgz",
+      "sha256": "370041e65234193d5ea8c222fe4c6a30c18bedfa2310cb1a19b912168e47ce67",
       "sourceRepository": "pksep/crm-client",
-      "sourceRevision": "6cf5006bf8f4069e06b49165cb7f63eef0094f3b",
+      "sourceRevision": "0b1e7077b477dad821dea6169032f431ac3ac906",
       "sourceDirty": true
     }
   ]

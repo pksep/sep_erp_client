@@ -716,6 +716,7 @@
 
 <script setup lang="ts">
 import {
+  useKanbanDragScroll,
   KanbanColumn,
   KanbanColumnHeader,
   KanbanColumnBody,
@@ -1003,11 +1004,6 @@ const columnCapacities = reactive<Record<number, number>>({});
 const boardCapacity = ref(1);
 let viewportResizeObserver: ResizeObserver | null = null;
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-let dragScrollFrame: number | null = null;
-let dragScrollTime = 0;
-let dragPointerX = 0;
-let dragPointerY = 0;
-let dragScrollByWheel = false;
 
 const state = reactive({
   isInitialLoading: true,
@@ -1094,148 +1090,30 @@ watch(taskView, async () => {
   boardColumns.value.forEach(column => void fillColumnViewport(column.id));
 });
 
-/** Останавливает прокрутку после сброса, отмены переноса или ухода со страницы. */
-const stopDragScroll = (): void => {
-  if (dragScrollFrame !== null) cancelAnimationFrame(dragScrollFrame);
-  dragScrollFrame = null;
-  dragScrollTime = 0;
-};
+// Projects and CRM use one implementation; the project supplies its existing viewports.
+const projectDragScroll = useKanbanDragScroll({
+  getColumns: (): HTMLElement | null => columnsRef.value,
+  isDragging: (): boolean => Boolean(state.draggedTask) || state.draggedId !== null,
+  isWheelDragging: (): boolean => Boolean(state.draggedTask),
+  isHorizontal: (): boolean => taskView.value === 'cards',
+  getViewport: (x, y, columns): HTMLElement | null => {
+    if (taskView.value === 'list') return columns;
+    const hovered = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>('[data-task-column-id]');
 
-/** Вычисляет плавную скорость у края видимой области в координатах курсора. */
-const getDragEdgeSpeed = (
-  position: number,
-  start: number,
-  end: number,
-  scale: number
-): number => {
-  const edge = Math.min(48 * scale, (end - start) / 3);
-  if (position < start || position > end || edge <= 0) return 0;
-  if (position < start + edge) return -18 * (1 - (position - start) / edge);
-  if (position > end - edge) return 18 * (1 - (end - position) / edge);
-  return 0;
-};
-
-/** Прокручивает список или колонку под курсором, сохраняя штатную догрузку задач. */
-const scrollDuringDrag = (time: number): void => {
-  const columns = columnsRef.value;
-  if (!columns || (!state.draggedTask && state.draggedId === null)) {
-    stopDragScroll();
-    return;
+    return hovered && columns.contains(hovered)
+      ? columnBodyElements.get(Number(hovered.dataset.taskColumnId)) || null
+      : null;
   }
+});
 
-  const bounds = columns.getBoundingClientRect();
-  const scale = bounds.width / columns.offsetWidth || 1;
-  const x = dragPointerX;
-  const y = dragPointerY;
-  if (
-    x < bounds.left ||
-    x > bounds.right ||
-    y < bounds.top ||
-    y > bounds.bottom
-  ) {
-    stopDragScroll();
-    return;
-  }
-  const hovered = document
-    .elementFromPoint(x, y)
-    ?.closest<HTMLElement>('[data-task-column-id]');
-  const viewport =
-    taskView.value === 'list'
-      ? columns
-      : hovered && columns.contains(hovered)
-        ? columnBodyElements.get(Number(hovered.dataset.taskColumnId))
-        : null;
-  const verticalBounds = viewport?.getBoundingClientRect();
-  const speedY = verticalBounds
-    ? getDragEdgeSpeed(
-        y,
-        Math.max(bounds.top, verticalBounds.top),
-        Math.min(bounds.bottom, verticalBounds.bottom),
-        scale
-      )
-    : 0;
-  const speedX =
-    taskView.value === 'cards'
-      ? getDragEdgeSpeed(x, bounds.left, bounds.right, scale)
-      : 0;
-  if (!speedX && !speedY) {
-    stopDragScroll();
-    return;
-  }
-  // Скорость не зависит от частоты экрана; scroll запускает прежнюю догрузку задач.
-  const elapsed = dragScrollTime ? Math.min(time - dragScrollTime, 32) : 16;
-  if (viewport) viewport.scrollTop += (speedY * elapsed) / 16;
-  columns.scrollLeft += (speedX * elapsed) / 16;
-  // На временном конце страницы продолжаем ждать догрузку, не требуя движения мыши.
-  dragScrollTime = time;
-  dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
-};
-
-/** Получает положение курсора до остановки всплытия dragover внутри строки. */
-const updateDragScroll = (x: number, y: number): void => {
-  if (!state.draggedTask && state.draggedId === null) return;
-  // После колеса край снова включается только при движении мыши, чтобы не тянуть обратно.
-  if (x !== dragPointerX || y !== dragPointerY) dragScrollByWheel = false;
-  dragPointerX = x;
-  dragPointerY = y;
-  if (dragScrollByWheel) return;
-  if (dragScrollFrame === null) {
-    dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
-  }
-};
-
-/** Переход между дочерними строками не прерывает прокрутку общего списка. */
-const handleDragLeave = (event: DragEvent): void => {
-  if (
-    !(event.relatedTarget instanceof Node) ||
-    !columnsRef.value?.contains(event.relatedTarget)
-  ) {
-    stopDragScroll();
-  }
-};
-
-/**
- * Преобразует Shift + колесо в горизонтальную прокрутку всей доски, даже если
- * курсор находится над вложенным вертикальным scroll-контейнером колонки.
- */
-const handleColumnsWheel = (event: WheelEvent): void => {
-  const columns = columnsRef.value;
-  if (state.draggedTask && !event.ctrlKey && (event.deltaX || event.deltaY)) {
-    dragScrollByWheel = true;
-    stopDragScroll();
-  }
-  if (!event.shiftKey || !columns) {
-    return;
-  }
-
-  const rawDelta =
-    Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ? event.deltaX
-      : event.deltaY;
-  if (!rawDelta) {
-    return;
-  }
-
-  const deltaMultiplier =
-    event.deltaMode === WheelEvent.DOM_DELTA_LINE
-      ? 16
-      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-        ? columns.clientWidth
-        : 1;
-  const delta = rawDelta * deltaMultiplier;
-  const maxScrollLeft = Math.max(0, columns.scrollWidth - columns.clientWidth);
-  const nextScrollLeft = Math.min(
-    maxScrollLeft,
-    Math.max(0, columns.scrollLeft + delta)
-  );
-
-  if (nextScrollLeft === columns.scrollLeft) {
-    return;
-  }
-
-  event.preventDefault();
-  columns.scrollLeft = nextScrollLeft;
-};
+const {
+  stop: stopDragScroll,
+  update: updateDragScroll,
+  handleLeave: handleDragLeave,
+  handleWheel: handleColumnsWheel
+} = projectDragScroll;
 
 /** Вычисляет число элементов, которые помещаются в вертикальную область списка. */
 const getViewportCapacity = (
@@ -2931,7 +2809,7 @@ const onDrop = async (targetId: number) => {
 // === Drag & Drop задач между колонками и внутри ===
 /** Начинает перенос задачи после преодоления порога движения мыши. */
 const onTaskDragStart = (task: ITaskBoardTask) => {
-  dragScrollByWheel = false;
+  projectDragScroll.resetWheel();
   state.draggedTask = task;
 };
 
@@ -3988,40 +3866,11 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 
-.board-column__header-info {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 8px;
-}
-
-.board-column__title-wrap {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 5px;
-}
-
-/* Сжимается только название, счётчик и кнопки сохраняют своё место. */
-.board-column__title-tooltip {
-  display: block;
-  flex: 1;
-  min-width: 0;
-}
-
 .board-column__task-skeleton {
   width: 100%;
   min-height: 112px;
   flex-shrink: 0;
   border-radius: 5px;
-}
-
-/* Обёртка карточки для DnD */
-.task-card-wrapper {
-  position: relative;
-  flex-shrink: 0;
 }
 
 .task-card-wrapper--drop-before::before {
@@ -4058,20 +3907,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   }
 }
 
-.board-column__title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: text;
-  padding: 8px 4px;
-  margin: -8px 0;
-  border-radius: 4px;
-}
-
 .board-column__title-input {
   flex: 1;
   font-size: 14px;
@@ -4090,11 +3925,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-shrink: 0;
-}
-
-.board-column__tasks-count {
-  color: var(--text-disabled);
   flex-shrink: 0;
 }
 

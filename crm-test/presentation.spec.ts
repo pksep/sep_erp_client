@@ -130,6 +130,9 @@ describe('Native ERP presentation reused inside CRM', () => {
     expect(wrapper.getComponent(BasePage).get('h3').text()).toBe('Сделки');
     expect(wrapper.findAll('h1, h2, h3')).toHaveLength(1);
     expect(wrapper.find('nav[aria-label="Разделы CRM"]').exists()).toBe(false);
+    const amount = wrapper.getComponent(TableThSort);
+    expect(amount.text()).toBe('Сумма');
+    expect(amount.find('button').exists()).toBe(false);
     await wrapper
       .get('[data-testid="TaskBoardViewSwitch-Cards"]')
       .trigger('click');
