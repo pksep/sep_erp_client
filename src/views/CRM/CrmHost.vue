@@ -41,6 +41,7 @@ import CrmComments from './CrmComments.vue';
 import CrmDocuments from './CrmDocuments.vue';
 import CrmExcelExport from './CrmExcelExport.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import type { CrmPickerState } from './interface/crm-host';
@@ -94,6 +95,7 @@ const host: CrmWorkspaceHost = {
   commentsComponent: markRaw(CrmComments),
   documentsComponent: markRaw(CrmDocuments),
   pageComponent: markRaw(BasePage),
+  titleComponent: markRaw(BaseTitle),
   tableSortComponent: markRaw(TableThSort),
   viewSwitchComponent: markRaw(TaskBoardViewSwitch),
   exportComponent: markRaw(CrmExcelExport),

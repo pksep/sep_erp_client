@@ -12,10 +12,22 @@
       <template #default="{ item }">
         <div class="widget-dashboard__widget">
           <div class="sensor-dashboard__header">
-            <strong>{{
-              widgets.find(widget => widget.id === item.i)?.label
-            }}</strong>
-            <YIcon :name="IconNameEnum.move" :height="18" :width="18" />
+            <div class="sensor-dashboard__title">
+              <slot
+                name="title"
+                :label="widgets.find(widget => widget.id === item.i)?.label"
+              >
+                <strong>{{
+                  widgets.find(widget => widget.id === item.i)?.label
+                }}</strong>
+              </slot>
+            </div>
+            <YIcon
+              class="sensor-dashboard__move"
+              :name="IconNameEnum.move"
+              :height="18"
+              :width="18"
+            />
             <button
               class="sensor-dashboard__interactive"
               type="button"
@@ -103,9 +115,21 @@ function minimumSize(id: string): { w: number; h: number } {
   cursor: grab;
   border-bottom: 1px solid var(--border-secondary);
 }
-.sensor-dashboard__header strong {
+.sensor-dashboard__title {
   flex: 1;
   min-width: 0;
+}
+.sensor-dashboard__move,
+.sensor-dashboard__interactive {
+  opacity: 0;
+  pointer-events: none;
+}
+.widget-dashboard__widget:hover .sensor-dashboard__move,
+.widget-dashboard__widget:hover .sensor-dashboard__interactive,
+.widget-dashboard__widget:focus-within .sensor-dashboard__move,
+.widget-dashboard__widget:focus-within .sensor-dashboard__interactive {
+  opacity: 1;
+  pointer-events: auto;
 }
 .sensor-dashboard__interactive {
   border: 0;

@@ -19,7 +19,7 @@
     "@babel/eslint-parser": "^7.29.7",
     "@fontsource-variable/inter": "^5.3.0",
     "@hocuspocus/provider": "^3.4.4",
-    "@pksep/crm-client": "file:vendor/crm-client-88590fb47cc1ca64.tgz",
+    "@pksep/crm-client": "file:vendor/crm-client-2599cabdc760cccd.tgz",
     "@pksep/crm-contracts": "file:vendor/crm-contracts-3d40e11624822a92.tgz",
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",

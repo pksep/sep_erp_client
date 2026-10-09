@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import { createCrmRoutes, type CrmWorkspaceHost } from '@pksep/crm-client';
 import { crmListQuerySchema } from '@pksep/crm-contracts';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import CrmExcelExport from '@/views/CRM/CrmExcelExport.vue';
@@ -24,6 +25,7 @@ const host: CrmWorkspaceHost = {
   selectCompany: async (): Promise<null> => null,
   selectProduct: async (): Promise<null> => null,
   pageComponent: markRaw(BasePage),
+  titleComponent: markRaw(BaseTitle),
   tableSortComponent: markRaw(TableThSort),
   viewSwitchComponent: markRaw(TaskBoardViewSwitch),
   exportComponent: markRaw(CrmExcelExport)
@@ -43,7 +45,9 @@ beforeEach((): void => {
           },
           users: []
         })
-      : Response.json({ rows: [], count: 0, totals: [] })
+      : String(input).includes('/dashboard?')
+        ? Response.json({ stages: [], days: [], revenue: '100000.50' })
+        : Response.json({ rows: [], count: 0, totals: [] })
   );
 });
 
@@ -52,6 +56,68 @@ afterEach((): void => {
 });
 
 describe('Native ERP presentation reused inside CRM', () => {
+  it('uses native titles for the Panel and widgets while preserving remove and restore', async (): Promise<void> => {
+    const ids = ['funnel', 'stages', 'process', 'revenue'];
+
+    localStorage.setItem(
+      'crm:dashboard:layout:v1:17',
+      JSON.stringify(
+        ids.map((i, index) => ({
+          i,
+          x: (index % 2) * 6,
+          y: Math.floor(index / 2) * 5,
+          w: 6,
+          h: 5
+        }))
+      )
+    );
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: createCrmRoutes({ host, beforeEnter: (): boolean => true })
+    });
+
+    await router.push('/crm/dashboard');
+    await router.isReady();
+
+    const wrapper = mount(RouterView, {
+      global: { plugins: [router], stubs: { DashboardChart: true } }
+    });
+    await flushPromises();
+
+    expect(
+      wrapper.findAllComponents(BaseTitle).map(title => title.text())
+    ).toEqual([
+      'Панель',
+      'Воронка продаж',
+      'Стадии сделок',
+      'Процесс продаж',
+      'Доход от продаж',
+      '100 000,5'
+    ]);
+    expect(wrapper.find('h1, h2, strong').exists()).toBe(false);
+    expect(wrapper.findComponent(Dropdown).exists()).toBe(false);
+
+    await wrapper
+      .get('button[aria-label="Убрать Доход от продаж"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(wrapper.getComponent(Dropdown).props('options')).toEqual([
+      'Добавить график',
+      'Доход от продаж'
+    ]);
+    expect(
+      JSON.parse(localStorage.getItem('crm:dashboard:layout:v1:17') || '[]')
+    ).toHaveLength(3);
+    wrapper.getComponent(Dropdown).vm.$emit('change', 'Доход от продаж');
+    await flushPromises();
+
+    expect(wrapper.findComponent(Dropdown).exists()).toBe(false);
+    expect(wrapper.get('[data-testid="CrmDashboard-Revenue"]').text()).toBe(
+      '100 000,5'
+    );
+  });
+
   it('shows one standard heading, project view switch and native server sorting', async (): Promise<void> => {
     const router = createRouter({
       history: createMemoryHistory(),
