@@ -26,13 +26,15 @@ defineProps<IActivityCounterProps>();
   justify-content: center;
   width: 18px;
   height: 18px;
-  border: 1.5px solid var(--surface-overlay);
+  border: 0;
   border-radius: 50%;
   background: var(--text-link);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
+  text-align: center;
+  padding: 0;
 }
 
 .activity-counter--large {

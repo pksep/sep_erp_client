@@ -3,6 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskActivityStore } from '@/stores/task-activity';
+import type { ITaskActivityChange } from '../interface/task-activity';
 
 /** Один личный канал меню; его жизненный цикл строго ограничен текущим аккаунтом. */
 export function useTaskActivityConnection(): void {
@@ -13,13 +14,18 @@ export function useTaskActivityConnection(): void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let retry: ReturnType<typeof setTimeout> | null = null;
   let generation = 0;
+  let includeFeed = false;
 
   /** Сводит серию сообщений о правках к одному обновлению. */
-  function scheduleRefresh(): void {
+  function scheduleRefresh(withFeed = true): void {
+    // Настоящее изменение задачи имеет приоритет над соседней отметкой прочтения.
+    includeFeed ||= withFeed;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      void activity.refresh();
+      const refreshFeed = includeFeed;
+      includeFeed = false;
+      void activity.refresh(refreshFeed);
     }, 250);
   }
 
@@ -30,6 +36,7 @@ export function useTaskActivityConnection(): void {
     if (retry) clearTimeout(retry);
     timer = null;
     retry = null;
+    includeFeed = false;
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
@@ -51,9 +58,11 @@ export function useTaskActivityConnection(): void {
       reconnectionAttempts: Infinity,
       reconnectionDelay: 2000
     });
-    socket.on('activity:ready', scheduleRefresh);
-    socket.on('activity:changed', scheduleRefresh);
-    socket.on('board:resync', scheduleRefresh);
+    socket.on('activity:ready', () => scheduleRefresh());
+    socket.on('activity:changed', (change?: ITaskActivityChange) => {
+      scheduleRefresh(change?.readOnly !== true);
+    });
+    socket.on('board:resync', () => scheduleRefresh());
     socket.on('disconnect', reason => {
       if (reason !== 'io server disconnect') return;
       if (retry) clearTimeout(retry);

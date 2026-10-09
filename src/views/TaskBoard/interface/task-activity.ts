@@ -19,6 +19,17 @@ export interface ITaskActivityCounts {
   projects: Record<string, number>;
 }
 
+/** Изменение прочтения не требует повторной загрузки неизменяемых событий истории. */
+export interface ITaskActivityChange {
+  readOnly?: boolean;
+}
+
+/** Подтверждённая граница защищает подгружаемую страницу от более раннего ответа. */
+export interface ITaskActivityReadBoundary {
+  throughEventId: number;
+  readAt: string;
+}
+
 export interface IActivityCounterProps {
   count: number;
   large?: boolean;

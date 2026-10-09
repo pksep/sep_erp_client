@@ -68,6 +68,12 @@ let requests = 0;
 let historyRequests = 0;
 let countsStatus = 200;
 let feedStatus = 200;
+let readStatus = 200;
+let pendingReadResponse: Promise<{
+  ok: boolean;
+  status: number;
+  data: null;
+}> | null = null;
 let pendingResponse: Promise<{
   ok: boolean;
   status: number;
@@ -86,7 +92,7 @@ const api = {
       pendingResponse ?? {
         ok: feedStatus === 200,
         status: feedStatus,
-        data: page
+        data: structuredClone(page)
       }
     );
   },
@@ -101,7 +107,13 @@ const api = {
   ): Promise<{ ok: boolean; status: number; data: null }> => {
     readCalls.push([taskId, through]);
 
-    return { ok: true, status: 200, data: null };
+    return (
+      pendingReadResponse ?? {
+        ok: readStatus === 200,
+        status: readStatus,
+        data: null
+      }
+    );
   },
   fetchProjects: async (): Promise<{ ok: boolean; data: unknown[] }> => ({
     ok: true,
@@ -200,6 +212,113 @@ await activity.refresh();
 assert.equal(activity.counts.total, 0);
 assert.equal(activity.events.length, 0);
 feedStatus = 200;
+
+// Просмотр снимает счётчик сразу, сохраняет список/пагинацию и не запрашивает ленту повторно.
+activity.resetSessionState();
+page = { items: [event(20), event(19, 43), event(18)], nextCursor: 18 };
+counts = { total: 3, projects: { '1': 3 } };
+await activity.refresh();
+const preservedEvents = activity.events;
+const beforeReadRequests = requests;
+let resolveRead!: (value: { ok: boolean; status: number; data: null }) => void;
+pendingReadResponse = new Promise(resolve => {
+  resolveRead = resolve;
+});
+const reading = activity.markTaskRead(42, 20);
+assert.equal(activity.counts.total, 1);
+assert.equal(activity.counts.projects['1'], 1);
+assert.ok(
+  activity.events.filter(item => item.taskId === 42).every(item => item.readAt)
+);
+await activity.refresh(false); // Личное событие прочтения не меняет историю.
+counts = { total: 1, projects: { '1': 1 } };
+resolveRead({ ok: true, status: 200, data: null });
+await reading;
+pendingReadResponse = null;
+assert.equal(requests, beforeReadRequests);
+assert.equal(activity.events, preservedEvents);
+assert.equal(activity.nextCursor, 18);
+
+// При отказе восстановлены отметки и счётчики, но не более позднее прочтение.
+readStatus = 500;
+const deniedReading = activity.markTaskRead(43, 19);
+assert.equal(activity.counts.total, 0);
+assert.equal(await deniedReading, false);
+assert.equal(activity.counts.total, 1);
+assert.equal(activity.events.find(item => item.id === 19)?.readAt, null);
+assert.equal(activity.events, preservedEvents);
+readStatus = 200;
+
+// Новое изменение во время сохранения прочтения не подавляется как старый снимок.
+pendingReadResponse = new Promise(resolve => {
+  resolveRead = resolve;
+});
+const concurrentRead = activity.markTaskRead(43, 19);
+await activity.refresh();
+page = {
+  items: [event(21), ...structuredClone(vue.toRaw(activity.events))],
+  nextCursor: 18
+};
+counts = { total: 1, projects: { '1': 1 } };
+resolveRead({ ok: true, status: 200, data: null });
+await concurrentRead;
+pendingReadResponse = null;
+assert.equal(activity.events[0].id, 21);
+assert.equal(activity.events[0].readAt, null);
+assert.equal(activity.counts.total, 1);
+
+// Поздняя запись предыдущего аккаунта не снимает непрочитанное следующего.
+pendingReadResponse = new Promise(resolve => {
+  resolveRead = resolve;
+});
+const previousAccountRead = activity.markTaskRead(42, 21);
+auth.clearAccountState();
+resolveRead({ ok: true, status: 200, data: null });
+await previousAccountRead;
+pendingReadResponse = null;
+assert.equal(activity.counts.total, 0);
+assert.equal(activity.events.length, 0);
+
+// Страница, запрошенная до прочтения, не отменяет его и не теряется при обновлении счётчиков.
+page = { items: [event(40)], nextCursor: 39 };
+counts = { total: 2, projects: { '1': 2 } };
+await activity.refresh();
+pendingResponse = new Promise(resolve => {
+  resolveLate = resolve;
+});
+const delayedPage = activity.loadMore();
+counts = { total: 0, projects: { '1': 0 } };
+await activity.markTaskRead(42, 40);
+resolveLate({
+  ok: true,
+  status: 200,
+  data: { items: [event(39)], nextCursor: null }
+});
+await delayedPage;
+pendingResponse = null;
+assert.deepEqual(
+  activity.events.map(item => item.id),
+  [40, 39]
+);
+assert.ok(activity.events[1].readAt);
+assert.equal(activity.nextCursor, null);
+
+// Поздний отказ меньшей границы не откатывает уже сохранённую большую границу той же задачи.
+activity.resetSessionState();
+page = { items: [event(50), event(49)], nextCursor: null };
+counts = { total: 2, projects: { '1': 2 } };
+await activity.refresh();
+pendingReadResponse = new Promise(resolve => {
+  resolveRead = resolve;
+});
+const smallerRead = activity.markTaskRead(42, 49);
+pendingReadResponse = null;
+counts = { total: 0, projects: { '1': 0 } };
+await activity.markTaskRead(42, 50);
+resolveRead({ ok: false, status: 500, data: null });
+await smallerRead;
+assert.equal(activity.counts.total, 0);
+assert.ok(activity.events.every(item => item.readAt));
 
 /** Компилирует штатный SFC вместе с настоящим Vue renderer, не проверяет строки исходника. */
 function component(file: string): Component {
@@ -392,6 +511,7 @@ const sockets: IActivityTestSocket[] = [];
 const channelAuth = vue.reactive({ _sessionRevision: 0, getAuth: { id: 1 } });
 const allowed = vue.ref(true);
 let refreshes = 0;
+const refreshedFeeds: boolean[] = [];
 let resets = 0;
 let disposeChannel!: () => void;
 const windowEvents = new EventTarget();
@@ -424,8 +544,9 @@ runInNewContext(connectionCode, {
     if (name === '@/stores/task-activity')
       return {
         useTaskActivityStore: () => ({
-          refresh: async (): Promise<void> => {
+          refresh: async (includeFeed = true): Promise<void> => {
             refreshes += 1;
+            refreshedFeeds.push(includeFeed);
           },
           resetSessionState: (): void => {
             resets += 1;
@@ -472,6 +593,14 @@ sockets[0].handlers.get('activity:ready')?.();
 sockets[0].handlers.get('activity:changed')?.();
 await new Promise(resolve => setTimeout(resolve, 300));
 assert.equal(refreshes, initialRefreshes + 1); // Серия сообщений объединяется, подписка сверяется после join.
+// Даже realtime прочтения не перезагружает список; новая правка рядом имеет приоритет.
+sockets[0].handlers.get('activity:changed')?.({ readOnly: true });
+await new Promise(resolve => setTimeout(resolve, 300));
+assert.equal(refreshedFeeds.at(-1), false);
+sockets[0].handlers.get('activity:changed')?.({ readOnly: true });
+sockets[0].handlers.get('activity:changed')?.();
+await new Promise(resolve => setTimeout(resolve, 300));
+assert.equal(refreshedFeeds.at(-1), true);
 const previousCallback = sockets[0].handlers.get('activity:changed')!;
 previousCallback(); // Незавершённый debounce старого аккаунта должен быть отменён.
 channelAuth._sessionRevision += 1;

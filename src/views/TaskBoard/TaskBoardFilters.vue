@@ -811,8 +811,12 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
 
 .task-board-filters__filter {
   --width: max-content;
+  --filter-padding: 0 10px;
   width: max-content;
   min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
 }
 
@@ -822,6 +826,7 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
   max-width: 100%;
   height: 40px;
   min-height: 40px;
+  padding-block: 0;
   box-sizing: border-box;
   border-radius: 10px;
 }
