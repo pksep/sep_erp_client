@@ -8,3 +8,21 @@ export type ParsedServerApiRequestOptions = ServerApiRequestOptions & {
 };
 
 export type ParsedServerApiResponse<T> = T | Blob | FormData | string;
+
+/** Полученный HTTP-ответ и измеренное время до его получения в миллисекундах. */
+export type ServerApiResponseTimingListener = (
+  request: Request,
+  response: Response,
+  duration: number
+) => void;
+
+/** Сетевой сбой до получения HTTP-ответа. */
+export type ServerApiFetchFailureListener = (error: unknown) => void;
+
+/** Итог запросов ServerApi за одно окно наблюдения. */
+export interface IServerApiFailureRateSnapshot {
+  totalRequests: number;
+  failedRequests: number;
+  failureRate: number;
+  windowMs: number;
+}

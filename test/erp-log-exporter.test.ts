@@ -133,6 +133,127 @@ test('exports bootstrap failure as fatal without exception details', async (): P
   });
 });
 
+test('exports HTTP response duration in milliseconds', async (): Promise<void> => {
+  let payload: unknown;
+
+  globalThis.fetch = async (_input, init): Promise<Response> => {
+    payload = JSON.parse(String(init?.body));
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+
+  await exportRecords(exporter, [
+    {
+      ...record({
+        'event.name': 'http.client.response',
+        'http.route': '/api/orders/:segment',
+        'http.request.method': 'GET',
+        'http.response.status_code': 200,
+        duration_ms: 123,
+        'http.request_id': 'request-123'
+      }),
+      severityNumber: SeverityNumber.INFO,
+      body: 'HTTP response received'
+    }
+  ]);
+
+  expect(payload).toEqual({
+    events: [
+      {
+        name: 'http.client.response',
+        level: 'info',
+        message: 'HTTP response received',
+        route: '/api/orders/:segment',
+        method: 'GET',
+        status: 200,
+        duration: 123,
+        requestId: 'request-123'
+      }
+    ]
+  });
+});
+
+test('exports exact 4xx and 5xx statuses in error events', async (): Promise<void> => {
+  let payload: unknown;
+
+  globalThis.fetch = async (_input, init): Promise<Response> => {
+    payload = JSON.parse(String(init?.body));
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+
+  await exportRecords(
+    exporter,
+    [404, 503].map(status => ({
+      ...record({
+        'event.name': 'http.client.error',
+        'http.route': '/api/orders/:segment',
+        'http.request.method': 'GET',
+        'http.response.status_code': status,
+        'request.body': 'private'
+      }),
+      severityNumber: SeverityNumber.ERROR,
+      body: 'Client error'
+    }))
+  );
+
+  expect(payload).toEqual({
+    events: [404, 503].map(status => ({
+      name: 'http.client.error',
+      level: 'error',
+      message: 'Client error',
+      route: '/api/orders/:segment',
+      method: 'GET',
+      status
+    }))
+  });
+});
+
+test('exports structured failure rate without private attributes', async (): Promise<void> => {
+  let payload: unknown;
+
+  globalThis.fetch = async (_input, init): Promise<Response> => {
+    payload = JSON.parse(String(init?.body));
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+
+  await exportRecords(exporter, [
+    {
+      ...record({
+        'event.name': 'http.client.failure_rate',
+        'http.total_requests': 4,
+        'http.failed_requests': 1,
+        'http.failure_rate': 0.25,
+        'http.window_ms': 60000,
+        'request.body': 'personal data'
+      }),
+      severityNumber: SeverityNumber.INFO,
+      body: 'HTTP request failure rate'
+    }
+  ]);
+
+  expect(payload).toEqual({
+    events: [
+      {
+        name: 'http.client.failure_rate',
+        level: 'info',
+        message: 'HTTP request failure rate',
+        totalRequests: 4,
+        failedRequests: 1,
+        failureRate: 0.25,
+        windowMs: 60000
+      }
+    ]
+  });
+});
+
 test('rejects unrelated loggers, event names and URL values', (): void => {
   expect(
     toClientTelemetryEvent({

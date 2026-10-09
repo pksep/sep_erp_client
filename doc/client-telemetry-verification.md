@@ -20,6 +20,40 @@
 
 Ошибки отдельных компонентов после запуска, API и WebSocket остаются на уровне `error`. Временная недоступность ERP не считается `fatal`: клиент может показать экран восстановления. Ошибки загрузки JS-файлов до выполнения `main.ts` этой телеметрией не охватываются, а без ERP-сессии сервер не примет событие.
 
+## Время ответа ServerApi
+
+Каждый запрос через `ServerApi`, дошедший до HTTP-ответа, создаёт событие `http.client.response` уровня `info`. Поле `duration` содержит миллисекунды от вызова `fetch` до получения заголовков ответа, до разбора тела. Вместе с ним отправляются безопасный шаблон `route`, `method`, `status` и, если есть, `requestId`. Для проверки откройте в ERP страницу с данными и найдите в Network batch `/api/telemetry/events`; в нём должен появиться `http.client.response` с числовым `duration`. Запросы без HTTP-ответа сохраняют прежнее событие `http.client.error`; у него время может включать обработку ошибки. Повторяющиеся события ограничены клиентским лимитом телеметрии, поэтому в одном batch могут быть не все запросы.
+
+При ответе со статусом 4xx или 5xx клиент также создаёт `http.client.error` уровня `error` с точным числовым `status`. Код берётся из HTTP-ответа, даже если Reqi затем выбросит исключение без статуса. В событии есть безопасные `method`, `route`, `duration` и, если доступен, `requestId`; тело ответа, headers и текст исключения не отправляются. Для чтения таких записей в stdout ERP:
+
+```sh
+kubectl logs <ERP-pod> --since=10m | jq -R 'fromjson? | select(.log_type == "client_telemetry" and .name == "http.client.error" and (.status >= 400 and .status <= 599)) | {level, method, route, status, duration, requestId}'
+```
+
+В Grafana Explore используйте labels ERP backend:
+
+```logql
+{<labels ERP backend>} | json | log_type="client_telemetry" | name="http.client.error" | status >= 400
+```
+
+## Доля неуспешных запросов ServerApi
+
+После первого завершённого запроса `ServerApi` начинается окно 60 секунд. По его окончании клиент отправляет один `http.client.failure_rate` уровня `info` с полями `totalRequests`, `failedRequests`, `failureRate` и `windowMs: 60000`. `failureRate` — доля от 0 до 1, например `0.25` означает 25 %. Неуспешными считаются HTTP-ответы со статусом от 400 до 599 и сетевые сбои без ответа. Отменённые запросы не входят в расчёт. Разбор тела ответа не создаёт вторую запись о запросе; запросы самого exporter тоже не учитываются. Пустые окна не отправляются.
+
+Для проверки откройте страницу с данными и подождите примерно минуту после её запросов. В DevTools → Network найдите `POST /api/telemetry/events` с событием `http.client.failure_rate`. Сравните поля агрегата с запросами `ServerApi` за окно. Для записи в stdout ERP:
+
+```sh
+kubectl logs <ERP-pod> --since=10m | jq -R 'fromjson? | select(.log_type == "client_telemetry" and .name == "http.client.failure_rate") | {totalRequests, failedRequests, failureRate, windowMs}'
+```
+
+Для Loki используйте существующие labels ERP backend в Grafana Explore:
+
+```logql
+{<labels ERP backend>} | json | log_type="client_telemetry" | client_service="sep-erp-client" | name="http.client.failure_rate"
+```
+
+Числа берутся из завершённых запросов браузера, поэтому отражают текущую вкладку и окно, а не все запросы пользователей ERP. Разверните сервер с расширенным контрактом телеметрии до клиента: прежняя версия сервера отбросит новые числовые поля.
+
 ## Проверка чтения записи
 
 После входа скопируйте Request URL автоматического telemetry-запроса из Network. На той же вкладке выполните в консоли DevTools, подставив этот URL:

@@ -15,7 +15,9 @@ const allowedMessages = new Set([
   'Application started',
   'Client error',
   'WebSocket reconnect failed',
-  'Application bootstrap failed'
+  'Application bootstrap failed',
+  'HTTP response received',
+  'HTTP request failure rate'
 ]);
 const allowedEventNames = new Set([
   'app.started',
@@ -24,6 +26,8 @@ const allowedEventNames = new Set([
   'browser.error',
   'browser.unhandled_rejection',
   'http.client.error',
+  'http.client.response',
+  'http.client.failure_rate',
   'websocket.connect_error',
   'websocket.reconnect_failed'
 ]);
@@ -91,13 +95,21 @@ export const toClientTelemetryEvent = (
   const method = attributes['http.request.method'];
   const status = attributes['http.response.status_code'];
   const duration = attributes.duration_ms;
+  const totalRequests = attributes['http.total_requests'];
+  const failedRequests = attributes['http.failed_requests'];
+  const failureRate = attributes['http.failure_rate'];
+  const windowMs = attributes['http.window_ms'];
   const requestId = attributes['http.request_id'];
   const traceId = record.spanContext?.traceId;
 
   // Тексты ошибок, URL, персональные данные, stack и неизвестные атрибуты исключены.
   if (typeof message === 'string' && allowedMessages.has(message))
     event.message = message;
-  if (typeof route === 'string' && /^\/[a-zA-Z0-9_/.:-]{0,2047}$/.test(route)) {
+  if (
+    name !== 'http.client.failure_rate' &&
+    typeof route === 'string' &&
+    /^\/[a-zA-Z0-9_/.:-]{0,2047}$/.test(route)
+  ) {
     event.route = route;
   }
   if (typeof method === 'string' && allowedMethods.has(method)) {
@@ -118,6 +130,33 @@ export const toClientTelemetryEvent = (
     duration <= 86400000
   ) {
     event.duration = duration;
+  }
+  // Агрегатные поля принимаем только у известного события и в заданных границах.
+  if (name === 'http.client.failure_rate') {
+    if (
+      typeof totalRequests === 'number' &&
+      Number.isSafeInteger(totalRequests) &&
+      totalRequests >= 1 &&
+      typeof failedRequests === 'number' &&
+      Number.isSafeInteger(failedRequests) &&
+      failedRequests >= 0 &&
+      failedRequests <= totalRequests &&
+      typeof failureRate === 'number' &&
+      Number.isFinite(failureRate) &&
+      failureRate >= 0 &&
+      failureRate <= 1 &&
+      typeof windowMs === 'number' &&
+      Number.isInteger(windowMs) &&
+      windowMs >= 1 &&
+      windowMs <= 86400000
+    ) {
+      event.totalRequests = totalRequests;
+      event.failedRequests = failedRequests;
+      event.failureRate = failureRate;
+      event.windowMs = windowMs;
+    } else {
+      return undefined;
+    }
   }
   if (
     typeof requestId === 'string' &&

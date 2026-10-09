@@ -1,7 +1,10 @@
 import PATH_TO_SERVER from '@/utils/path';
+import { SeverityNumber } from '@opentelemetry/api-logs';
 import {
+  isClientError,
   isForbiddenError,
   isHttpError,
+  isServerError,
   isUnauthorizedError,
   Reqi
 } from '@pksep/reqi';
@@ -10,8 +13,11 @@ import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   isTelemetryEnabled,
   telemetryError,
+  telemetryLog,
   toApiRouteTemplate
 } from '@/telemetry/otel-logs';
+import { installServerApiResponseTiming } from '@/utils/api/server-api-response-timing';
+import { ServerApiFailureRate } from '@/utils/api/server-api-failure-rate';
 import type {
   ParsedServerApiRequestOptions,
   ParsedServerApiResponse,
@@ -73,8 +79,10 @@ class LoggedServerApi extends Reqi {
 
       return result;
     } catch (error) {
-      // Штатную отмену запроса не считаем сбоем; остальные ошибки не изменяем.
-      if (!isAbortError(error)) {
+      // HTTP-статусы уже записаны при получении ответа; сетевые и прочие сбои остаются здесь.
+      const hasLoggedHttpStatus = isClientError(error) || isServerError(error);
+
+      if (!isAbortError(error) && !hasLoggedHttpStatus) {
         telemetryError('http.client.error', error, {
           'http.request.method': method,
           'http.route': toApiRouteTemplate(url),
@@ -94,6 +102,65 @@ class LoggedServerApi extends Reqi {
 const serverApi = new LoggedServerApi(PATH_TO_SERVER + 'api', {
   credentials: 'include'
 });
+
+if (isTelemetryEnabled) {
+  const failureRate = new ServerApiFailureRate(snapshot => {
+    telemetryLog(
+      SeverityNumber.INFO,
+      'http.client.failure_rate',
+      'HTTP request failure rate',
+      {
+        'http.total_requests': snapshot.totalRequests,
+        'http.failed_requests': snapshot.failedRequests,
+        'http.failure_rate': snapshot.failureRate,
+        'http.window_ms': snapshot.windowMs
+      }
+    );
+  });
+
+  // Измеряем только запросы этого экземпляра Reqi, включая HTTP-ошибки.
+  installServerApiResponseTiming(
+    serverApi,
+    (request, response, duration) => {
+      failureRate.record(response.status >= 400);
+      const apiPath = new URL(request.url).pathname.replace(
+        /^\/api(?=\/|$)/,
+        ''
+      );
+      const requestId = request.headers.get('x-request-id');
+      const attributes = {
+        'http.request.method': request.method,
+        'http.route': toApiRouteTemplate(apiPath),
+        'http.response.status_code': response.status,
+        ...(requestId && /^[a-zA-Z0-9_.:-]{1,128}$/.test(requestId)
+          ? { 'http.request_id': requestId }
+          : {}),
+        duration_ms: Math.min(duration, 86400000)
+      };
+
+      telemetryLog(
+        SeverityNumber.INFO,
+        'http.client.response',
+        'HTTP response received',
+        attributes
+      );
+
+      if (response.status >= 400 && response.status <= 599) {
+        // Код берём из Response: Reqi может выбросить 5xx без свойства status.
+        telemetryLog(
+          SeverityNumber.ERROR,
+          'http.client.error',
+          'Client error',
+          attributes
+        );
+      }
+    },
+    error => {
+      // Отменённый запрос не входит ни в числитель, ни в знаменатель.
+      if (!isAbortError(error)) failureRate.record(true);
+    }
+  );
+}
 
 serverApi.on('error', async error => {
   // Типизированный перехват остаётся резервом для запросов вне window.fetch.
