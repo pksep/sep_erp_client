@@ -1,6 +1,40 @@
 <template>
-  <div class="board-column__header"><slot /></div>
+  <div class="board-column__header">
+    <slot>
+      <div class="board-column__header-info">
+        <slot name="leading" />
+        <div class="board-column__title-wrap">
+          <slot v-if="editing" name="editor" />
+          <slot v-else name="title">
+            <YTooltip
+              class="board-column__title-tooltip"
+              position="bottom-center"
+              type="white"
+              :hint="title"
+            >
+              <p class="board-column__title" @click="emit('title-click')">
+                {{ title }}
+              </p>
+            </YTooltip>
+          </slot>
+          <span v-if="!editing" class="board-column__tasks-count">{{
+            count
+          }}</span>
+        </div>
+      </div>
+      <slot name="actions" />
+    </slot>
+  </div>
 </template>
+
+<script setup lang="ts">
+import { Tooltip as YTooltip } from '@pksep/yui';
+import type { KanbanColumnHeaderProps } from './interface/kanban-column-header';
+
+withDefaults(defineProps<KanbanColumnHeaderProps>(), { title: '' });
+
+const emit = defineEmits<{ 'title-click': [] }>();
+</script>
 <style scoped>
 .board-column__header {
   display: flex;

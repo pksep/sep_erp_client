@@ -45,6 +45,8 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
+import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
 import type { CrmPickerState } from './interface/crm-host';
 import { useTour } from '@/extensions/use-tour';
 import { crmHostTour } from './crm-host.tour';
@@ -101,6 +103,8 @@ const host: CrmWorkspaceHost = {
   viewSwitchComponent: markRaw(TaskBoardViewSwitch),
   exportComponent: markRaw(CrmExcelExport),
   contactComponent: markRaw(CrmContactLink),
+  taskCardComponent: markRaw(TaskCard),
+  boardFiltersComponent: markRaw(TaskBoardFilters),
   onHelp: startThisTour,
   onUnauthorized: (): void => auth.handleUnauthorized()
 };

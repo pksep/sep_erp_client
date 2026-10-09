@@ -8,7 +8,9 @@
   >
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
-      <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
+      <span class="task-card__number">{{
+        number ?? `${prefix}-${task?.taskNumber}`
+      }}</span>
       <BoardUserFilter
         v-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
@@ -17,57 +19,65 @@
         data-testid="TaskCard-Assignees"
         data-tour-id="TaskCard-Filter-Filtr1-1"
         variant="task-card"
-        :inert="props.readOnly || undefined"
+        :inert="props.readOnly || props.assigneesReadOnly || undefined"
         :options="users"
       />
     </div>
 
     <!-- Заголовок -->
-    <div class="task-card__title">{{ task.title }}</div>
+    <div class="task-card__title">{{ title ?? task?.title }}</div>
+
+    <div v-if="$slots.details" class="task-card__number">
+      <slot name="details" />
+    </div>
 
     <!-- Нижняя строка: приоритет + теги + дата -->
     <div class="task-card__bottom" :inert="props.readOnly || undefined">
       <div class="task-card__bottom-left">
-        <!-- Приоритет -->
-        <div class="task-card__priority" @click.stop>
-          <TaskPrioritySelect
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            fixed-dropdown
-            :model-value="task.priority"
-            :placeholder="task.priority ? '' : '—'"
-            @update:model-value="val => $emit('update:priority', val)"
-          />
-        </div>
+        <slot name="bottom-left">
+          <!-- Приоритет -->
+          <div v-if="task" class="task-card__priority" @click.stop>
+            <TaskPrioritySelect
+              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              fixed-dropdown
+              :model-value="task.priority"
+              :placeholder="task.priority ? '' : '—'"
+              @update:model-value="val => $emit('update:priority', val)"
+            />
+          </div>
 
-        <!-- Теги (только если есть выбранные) -->
-        <div
-          v-if="!summaryOnly && task.tags.length"
-          class="task-card__tags"
-          @click.stop
-        >
-          <TaskTagsSelect
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            fixed-dropdown
-            :model-value="task.tags"
-            :options="tagOptions"
-            @update:model-value="val => $emit('update:tags', val)"
-          />
-        </div>
+          <!-- Теги (только если есть выбранные) -->
+          <div
+            v-if="!summaryOnly && task?.tags.length"
+            class="task-card__tags"
+            @click.stop
+          >
+            <TaskTagsSelect
+              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              fixed-dropdown
+              :model-value="task.tags"
+              :options="tagOptions"
+              @update:model-value="val => $emit('update:tags', val)"
+            />
+          </div>
+        </slot>
       </div>
 
       <!-- Дата -->
-      <div
-        v-if="!summaryOnly && task.dueDate"
-        class="task-card__date"
-        @click.stop="handleTaskCalendarOpen"
-      >
-        <YCalendar
-          v-permission-disabled="PROJECTS_PERMISSIONS.update"
-          is-small
-          :set-date="task.dueDate"
-          @change="val => $emit('update:dueDate', val)"
-        />
-      </div>
+      <slot name="bottom-right">
+        <div
+          v-if="!summaryOnly && task?.dueDate"
+          class="task-card__date"
+          @click.stop="handleTaskCalendarOpen"
+        >
+          <YCalendar
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+            is-small
+            :set-date="task.dueDate"
+            @change="val => $emit('update:dueDate', val)"
+          />
+        </div>
+      </slot>
     </div>
   </KanbanCard>
 </template>
@@ -81,50 +91,17 @@ import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { TTaskBoardView } from './interface/task-board-view';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
-import type { TTaskAttributeValues } from './interface/task-attribute';
+import type { ITaskCardProps } from './interface/task-card';
 
-export interface ITask {
-  isArchived?: boolean;
-  id: number;
-  taskNumber: number;
-  title: string;
-  description: string;
-  assigneeIds: string[];
-  priority: string;
-  tags: string[];
-  dueDate: Date | null;
-  startDate: Date;
-  customAttributeValues: TTaskAttributeValues;
-  approvalStatus: string;
-  columnId: number | null;
-  order: number;
-  parentTaskId: number | null;
-}
+// Старые потребители типов сохраняют прежний путь импорта.
+export type { ITask, TagOption } from './interface/task-card';
 
-export interface TagOption {
-  value: string;
-  label: string;
-  color: string;
-  bg: string;
-}
-
-interface IProps {
-  summaryOnly?: boolean;
-  readOnly?: boolean;
-  task: ITask;
-  view?: TTaskBoardView;
-  prefix?: string;
-  users?: IBoardUserOption[];
-  tagOptions?: TagOption[];
-  dataTestid?: string;
-}
-
-const props = withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<ITaskCardProps>(), {
   summaryOnly: false,
   readOnly: false,
+  assigneesReadOnly: false,
   view: 'cards',
   prefix: 'PRJ',
   users: () => [],
@@ -140,15 +117,15 @@ const emit = defineEmits<{
 }>();
 
 const assigneeIdsModel = computed({
-  get: () => props.task.assigneeIds,
-  set: (value: string[]) => emit('update:assigneeIds', value)
+  get: (): string[] => props.task?.assigneeIds ?? props.assigneeIds ?? [],
+  set: (value: string[]): void => emit('update:assigneeIds', value)
 });
 
 /**
  * Сопоставляет идентификаторы исполнителей с данными пользователей и аватарами.
  */
 const assignees = computed(() =>
-  props.task.assigneeIds
+  assigneeIdsModel.value
     // Сохраняем порядок исполнителей из задачи.
     .map(id => props.users.find(user => user.key === id))
     // Не показываем удаленных или недоступных пользователей.
@@ -157,8 +134,6 @@ const assignees = computed(() =>
 </script>
 
 <style scoped>
-
-
 /* === Top === */
 .task-card__avatars {
   display: flex;

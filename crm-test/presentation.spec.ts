@@ -8,10 +8,12 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
+import TaskCard from '@/views/TaskBoard/TaskCard.vue';
+import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
 import CrmExcelExport from '@/views/CRM/CrmExcelExport.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import WidgetAddDropdown from '../packages/erp-widgets/src/WidgetAddDropdown.vue';
-import { Dropdown } from '@pksep/yui';
+import { BaseFilter, Dropdown, FilterTag } from '@pksep/yui';
 
 const downloads = vi.hoisted(() => ({ start: vi.fn() }));
 vi.mock('@/stores/excel-downloads', () => ({
@@ -28,6 +30,8 @@ const host: CrmWorkspaceHost = {
   titleComponent: markRaw(BaseTitle),
   tableSortComponent: markRaw(TableThSort),
   viewSwitchComponent: markRaw(TaskBoardViewSwitch),
+  taskCardComponent: markRaw(TaskCard),
+  boardFiltersComponent: markRaw(TaskBoardFilters),
   exportComponent: markRaw(CrmExcelExport)
 };
 
@@ -56,6 +60,110 @@ afterEach((): void => {
 });
 
 describe('Native ERP presentation reused inside CRM', () => {
+  it('mounts the actual project card and filters with deal data and unchanged CRM operations', async (): Promise<void> => {
+    const record = {
+      id: 1,
+      kind: 'deal',
+      version: 1,
+      data: {
+        potentialname: 'Сделка Север',
+        invoiceNumber: 'СЧЕТ-1',
+        amount: '100.25',
+        sales_stage: 'Prospecting'
+      },
+      contact: { id: 100, label: 'Иван Петров' },
+      owner: { id: 17, label: 'Анна' },
+      createdAt: '2026-10-09T00:00:00Z',
+      updatedAt: '2026-10-09T00:00:00Z'
+    };
+    vi.mocked(globalThis.fetch).mockImplementation(
+      async (input, init): Promise<Response> => {
+        if (String(input).endsWith('/options'))
+          return Response.json({
+            access: {
+              view: true,
+              create: true,
+              update: true,
+              attach: true,
+              detach: true,
+              scope: 'all'
+            },
+            users: [{ id: 17, label: 'Анна' }]
+          });
+        if (init?.method === 'PATCH')
+          return Response.json({ ...record, version: 2 });
+
+        return Response.json({ rows: [record], count: 1, totals: [] });
+      }
+    );
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: createCrmRoutes({ host })
+    });
+    await router.push('/crm/deals');
+    await router.isReady();
+    const wrapper = mount(RouterView, { global: { plugins: [router] } });
+    await flushPromises();
+
+    expect(wrapper.getComponent(TaskBoardFilters).props('actionsRight')).toBe(
+      true
+    );
+    await wrapper
+      .get('[data-testid="TaskBoardViewSwitch-Cards"]')
+      .trigger('click');
+    const card = wrapper.getComponent(TaskCard);
+    expect(card.props('task')).toBeUndefined();
+    expect(card.props('number')).toBe('СЧЕТ-1');
+    expect(card.get('.task-card__title').text()).toBe('Сделка Север');
+    expect(card.get('.board-user-avatar').attributes('aria-label')).toBe(
+      'Пользователь: Анна'
+    );
+    expect(card.get('.task-card__bottom').text()).toContain('100,25');
+    expect(wrapper.findAll('.task-card__top')).toHaveLength(1);
+    expect(wrapper.findAll('.task-card__title')).toHaveLength(1);
+    card.getComponent(FilterTag).vm.$emit('change', ['Closed Won']);
+    await flushPromises();
+    const mutations = vi
+      .mocked(globalThis.fetch)
+      .mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    expect(mutations).toHaveLength(1);
+    expect(String(mutations[0][0])).toContain('/deals/1/stage');
+    expect(JSON.parse(String(mutations[0][1]?.body))).toMatchObject({
+      version: 1,
+      stage: 'Closed Won'
+    });
+    const stageFilter = wrapper
+      .findAllComponents(BaseFilter)
+      .find(filter => filter.props('title') === 'Стадия:');
+    expect(stageFilter).toBeDefined();
+    stageFilter?.vm.$emit('update:modelValue', 'Prospecting');
+    await new Promise(resolve => setTimeout(resolve, 275));
+    await flushPromises();
+    expect(
+      new URL(
+        String(vi.mocked(globalThis.fetch).mock.calls.at(-1)?.[0]),
+        'http://127.0.0.1'
+      ).searchParams.get('stage')
+    ).toBe('Prospecting');
+    await wrapper
+      .get('button[aria-label="Убрать фильтр «Стадия»"]')
+      .trigger('click');
+    expect(
+      wrapper
+        .getComponent(TaskBoardFilters)
+        .find('button[aria-label="Убрать фильтр «Стадия»"]')
+        .exists()
+    ).toBe(false);
+    await new Promise(resolve => setTimeout(resolve, 275));
+    await flushPromises();
+    expect(
+      new URL(
+        String(vi.mocked(globalThis.fetch).mock.calls.at(-1)?.[0]),
+        'http://127.0.0.1'
+      ).searchParams.get('stage')
+    ).toBeNull();
+  });
+
   it('uses native titles for the Panel and widgets while preserving remove and restore', async (): Promise<void> => {
     const ids = ['funnel', 'stages', 'process', 'revenue'];
 

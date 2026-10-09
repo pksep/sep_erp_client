@@ -289,6 +289,9 @@
           >
             <KanbanColumnHeader
               class="board-column__header"
+              :title="col.title"
+              :count="getColumnDisplayCount(col.id)"
+              :editing="state.editingColumnId === col.id"
               :draggable="taskView === 'list' && canUpdateProjects"
               :style="
                 taskView === 'cards' && col.color
@@ -306,8 +309,9 @@
               @drop.stop.prevent="
                 state.draggedTask ? onTaskDrop(col.id) : onDrop(col.id)
               "
+              @title-click="canUpdateProjects && (state.editingColumnId = col.id)"
             >
-              <div class="board-column__header-info">
+              <template #leading>
                 <button
                   v-if="taskView === 'list'"
                   class="board-column__collapse"
@@ -332,10 +336,9 @@
                   @mouseup="state.canDrag = false"
                 />
 
-                <div class="board-column__title-wrap">
-                  <!-- Название -->
+              </template>
+              <template #editor>
                   <input
-                    v-if="state.editingColumnId === col.id"
                     ref="editColumnInput"
                     class="board-column__title-input"
                     data-tour-id="ProjectPage-Field-Pole1-1"
@@ -349,32 +352,23 @@
                     @click.stop
                     @keydown.enter="($event.target as HTMLInputElement).blur()"
                   />
-                  <YTooltip
-                    v-else
-                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                    class="board-column__title-tooltip"
-                    position="bottom-center"
-                    type="white"
-                    :hint="col.title"
-                  >
-                    <p
-                      class="board-column__title"
-                      @click="
-                        canUpdateProjects && (state.editingColumnId = col.id)
-                      "
-                    >
-                      {{ col.title }}
-                    </p>
-                  </YTooltip>
-                  <span
-                    v-if="state.editingColumnId !== col.id"
-                    class="board-column__tasks-count"
-                  >
-                    {{ getColumnDisplayCount(col.id) }}
-                  </span>
-                </div>
-              </div>
+              </template>
+              <template #title>
+                <YTooltip
+                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                  class="board-column__title-tooltip"
+                  position="bottom-center"
+                  type="white"
+                  :hint="col.title"
+                >
+                  <p
+                    class="board-column__title"
+                    @click="canUpdateProjects && (state.editingColumnId = col.id)"
+                  >{{ col.title }}</p>
+                </YTooltip>
+              </template>
               <!-- Кнопки справа -->
+              <template #actions>
               <div
                 v-if="filterState.archive !== 'archived'"
                 class="board-column__actions"
@@ -396,6 +390,7 @@
                   <YIcon name="plus" :height="16" :width="16" />
                 </button>
               </div>
+              </template>
             </KanbanColumnHeader>
 
             <!-- Popover настройки колонки -->
