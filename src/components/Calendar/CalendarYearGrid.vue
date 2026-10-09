@@ -114,7 +114,13 @@
               'calendar-year__day--interactive': !isLoading
             }"
             :disabled="isLoading"
-            @click="emit('create')"
+            @click="
+              emit('create', {
+                date: new Date(day.date),
+                startAt: null,
+                endAt: null
+              })
+            "
           >
             <span class="calendar-year__day-value">
               {{ day.date.getDate() }}

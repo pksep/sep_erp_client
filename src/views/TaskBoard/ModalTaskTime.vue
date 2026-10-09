@@ -46,20 +46,16 @@
       </label>
 
       <div class="task-time-modal__buttons">
-        <YButton
-          :size="SizesEnum.little"
-          :type="ButtonTypeEnum.ghost"
-          @click="handleClose"
-        >
+        <YButton size="small" type="outline" @click="handleClose">
           Отменить
         </YButton>
         <YButton
           v-permission-disabled="PROJECTS_PERMISSIONS.create"
+          size="small"
+          type="primary"
           :aria-busy="props.isSaving"
           :data-testid="`${props.dataTestid}-SaveBtn`"
           :disabled="props.isSaving || !durationMinutes"
-          :size="SizesEnum.little"
-          :type="ButtonTypeEnum.primary"
           @click="handleSave"
         >
           Добавить
@@ -70,7 +66,6 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import { computed, reactive, watch } from 'vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { ICreateTaskTimeEntryPayload } from '@/views/TaskBoard/interface/task-time';
@@ -169,8 +164,9 @@ watch(
 
 .task-time-modal__buttons {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 12px;
 }
 
 @media (max-width: 480px) {

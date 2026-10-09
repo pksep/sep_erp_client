@@ -318,7 +318,8 @@ export const onlineBoardProductionTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OnlineBoard-PrintButton"]' },
     content: {
       title: 'Печать',
-      description: 'Печать текущего табло.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

@@ -579,7 +579,7 @@
                 <div class="center_block">
                   <ActionPopover
                     data-testid="CommonTable-Row-Popover-Popover"
-                    tooltip="Заказы и др."
+                    tooltip="Список заказов и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
                     @click.stop="togglePopover(item.id, $event)"
@@ -1383,7 +1383,7 @@ const moreMinNull = (num: number): number => moreMinusNum(num);
 const getItemPopovers = (item: any) => {
   return [
     {
-      value: 'Заказы',
+      value: 'Список заказов',
       permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectEntityId = item.entity.id;

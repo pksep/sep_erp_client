@@ -271,6 +271,41 @@
           data-tour-id="CalendarMeetingModal-Field-VstavteSsylku-2"
           placeholder="Вставьте ссылку"
         />
+        <button
+          v-if="!event"
+          aria-label="Сгенерировать ссылку на звонок"
+          class="calendar-meeting-form__call-generate"
+          data-testid="CalendarPage-MeetingModal-CallUrl-Generate"
+          type="button"
+          :aria-busy="isCallLinkGenerating"
+          :disabled="isCallLinkGenerating"
+          @click="generateMeetingLink"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="16"
+            viewBox="0 0 16 16"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M345.882 15.3581C346.103 15.6558 346.385 15.9021 346.709 16.0804C347.033 16.2586 347.391 16.3646 347.76 16.3912C348.128 16.4177 348.497 16.3642 348.843 16.2343C349.189 16.1044 349.503 15.901 349.764 15.6381L351.309 14.0826C351.778 13.5936 352.037 12.9387 352.031 12.259C352.026 11.5792 351.755 10.929 351.278 10.4483C350.8 9.96763 350.154 9.69497 349.479 9.68906C348.804 9.68316 348.154 9.94447 347.669 10.4167L346.783 11.3034"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              transform="translate(-339 -7)"
+            />
+            <path
+              d="M348.118 14.6422C347.897 14.3445 347.615 14.0982 347.291 13.92C346.967 13.7417 346.609 13.6357 346.24 13.6092C345.872 13.5826 345.503 13.6361 345.157 13.766C344.811 13.896 344.497 14.0993 344.236 14.3622L342.691 15.9177C342.222 16.4067 341.963 17.0616 341.968 17.7413C341.974 18.4211 342.245 19.0713 342.722 19.552C343.2 20.0327 343.845 20.3054 344.521 20.3113C345.196 20.3172 345.846 20.0559 346.331 19.5836L347.212 18.697"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              transform="translate(-339 -7)"
+            />
+          </svg>
+          <span>Сгенерировать ссылку</span>
+        </button>
       </div>
 
       <div
@@ -337,6 +372,8 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { usePermissionsStore } from '@/stores/permissions';
 import { showMessage } from '@/utils';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { createChatMeetingLink } from '@/api/chat';
+import { useAuthStore } from '@/stores/auth';
 import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const MEETING_TITLE_MAX_LENGTH = 300;
@@ -345,10 +382,13 @@ const MEETING_TITLE_LIMIT_WARNING_DELAY_MS = 1500;
 const props = defineProps<ICalendarMeetingModalProps>();
 const emit = defineEmits<ICalendarMeetingModalEmits>();
 const notificationsStore = useNotificationsStore();
+const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const form = reactive<ICalendarMeetingForm>(createEmptyMeetingForm());
 const timePickerResetKey = ref(0);
+const isCallLinkGenerating = ref(false);
 let lastMeetingTitleLimitWarningAt = 0;
+let callLinkRequestId = 0;
 
 const isMeetingFormValid = computed(getIsMeetingFormValid);
 const meetingUserOptions = computed(getMeetingUserOptions);
@@ -379,7 +419,11 @@ function createEmptyMeetingForm(): ICalendarMeetingForm {
 /** Синхронизирует форму при открытии модального окна. */
 function syncFormWhenOpened(open: boolean): void {
   // Закрытая модалка не должна изменять сохранённый локальный черновик.
-  if (!open) return;
+  if (!open) {
+    // Ответ завершившегося после закрытия запроса не должен менять черновик.
+    invalidateCallLinkRequest();
+    return;
+  }
 
   // При каждом открытии восстанавливаем актуальное событие или чистую форму.
   resetMeetingForm();
@@ -396,6 +440,8 @@ function syncFormWhenEventChanges(): void {
 
 /** Заполняет форму выбранной встречей либо начальными значениями. */
 function resetMeetingForm(): void {
+  // Смена события делает результат предыдущей генерации неактуальным.
+  invalidateCallLinkRequest();
   // Начинаем с чистой формы для сценария создания встречи.
   const nextForm = createEmptyMeetingForm();
 
@@ -415,6 +461,12 @@ function resetMeetingForm(): void {
     nextForm.participantKeys = props.event.participants.map(participant =>
       String(participant.userId)
     );
+  } else if (props.initialContext) {
+    // При создании из ячейки сразу подставляем выбранный календарный день.
+    nextForm.date = new Date(props.initialContext.date);
+    // Временной диапазон есть только у клика по дневному или недельному таймлайну.
+    nextForm.startAt = props.initialContext.startAt?.toISOString() || '';
+    nextForm.endAt = props.initialContext.endAt?.toISOString() || '';
   }
 
   // Сохраняем реактивность исходного объекта формы.
@@ -659,6 +711,64 @@ async function copyMeetingCallUrl(): Promise<void> {
   await copyToClipboard(callUrl, 'Ссылка на звонок', 'скопирована');
 }
 
+/** Делает активный запрос генерации неактуальным для текущей формы. */
+function invalidateCallLinkRequest(): void {
+  // Новый идентификатор не даст старому ответу изменить поле ссылки.
+  callLinkRequestId += 1;
+  // Кнопка возвращается в доступное состояние для следующего открытия.
+  isCallLinkGenerating.value = false;
+}
+
+/** Генерирует ссылку на звонок и подставляет её в поле встречи. */
+async function generateMeetingLink(): Promise<void> {
+  // Защищаем API от параллельных запросов повторным кликом.
+  if (isCallLinkGenerating.value) return;
+
+  // Chat API принимает текущий ERP-токен в заголовке Authorization.
+  const erpToken = authStore.getAuth?.token;
+  if (typeof erpToken !== 'string' || !erpToken.trim()) {
+    // Без токена запрос заведомо не будет авторизован.
+    notificationsStore.addUserActionNotified({
+      id: Date.now(),
+      title: 'Не удалось создать ссылку',
+      message: 'Необходимо войти в систему',
+      type: 'e'
+    });
+    return;
+  }
+
+  // Идентификатор связывает ответ именно с текущим открытием формы.
+  const requestId = ++callLinkRequestId;
+  isCallLinkGenerating.value = true;
+
+  try {
+    // Выполняем единственный POST-запрос без тела по контракту chat API.
+    const meeting = await createChatMeetingLink(erpToken.trim());
+    // Игнорируем ответ, если пользователь уже закрыл или сменил форму.
+    if (requestId !== callLinkRequestId || !props.open) return;
+    // Успешная ссылка полностью заменяет текущее значение input.
+    form.callUrl = meeting.url.trim();
+  } catch (error) {
+    // Ошибка устаревшего запроса не относится к текущей форме.
+    if (requestId !== callLinkRequestId || !props.open) return;
+    // Показываем безопасный текст ошибки, не раскрывая ERP-токен.
+    notificationsStore.addUserActionNotified({
+      id: Date.now(),
+      title: 'Не удалось создать ссылку',
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Произошла ошибка при создании ссылки',
+      type: 'e'
+    });
+  } finally {
+    // Только актуальный запрос может разблокировать свою кнопку.
+    if (requestId === callLinkRequestId) {
+      isCallLinkGenerating.value = false;
+    }
+  }
+}
+
 /** Формирует payload и передаёт сохранение встречи родительской странице. */
 function saveMeeting(): void {
   // Не отправляем запрос, если операция запрещена текущей ролью.
@@ -718,7 +828,7 @@ function mergeDateAndTime(date: Date, iso: string): string {
   return nextDate.toISOString();
 }
 
-/** Проверяет порядок времени начала и окончания внутри выбранного дня. */
+/** Проверяет хронологический порядок начала и окончания встречи. */
 function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
   // Преобразуем обе ISO-границы в локальные даты.
   const start = new Date(startAt);
@@ -729,11 +839,8 @@ function isMeetingTimeRangeValid(startAt: string, endAt: string): boolean {
     return false;
   }
 
-  // Сравниваем только часы и минуты, сохраняя прежнюю логику формы.
-  const startMinutes = start.getHours() * 60 + start.getMinutes();
-  const endMinutes = end.getHours() * 60 + end.getMinutes();
-  // Равные начало и окончание остаются допустимыми.
-  return startMinutes <= endMinutes;
+  // Полные даты поддерживают последний час суток с окончанием в полночь.
+  return start.getTime() <= end.getTime();
 }
 
 const { startThisTour } = useTour(
@@ -877,11 +984,11 @@ const { startThisTour } = useTour(
 
 .calendar-meeting-form__date :deep(.date-picker-yui-kit__wrapper) {
   position: relative;
-  z-index: 100;
+  z-index: 10;
 }
 
 .calendar-meeting-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
-  z-index: 9999;
+  z-index: 20;
   max-width: calc(100vw - 60px);
   max-height: calc(100vh - 20px);
   overflow: auto;
@@ -1177,6 +1284,45 @@ const { startThisTour } = useTour(
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
+}
+
+.calendar-meeting-form__call-generate {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: 0 0 30px;
+  align-items: center;
+  align-self: flex-end;
+  justify-content: center;
+  width: 196px;
+  height: 30px;
+  min-height: 30px;
+  margin-top: 7px;
+  padding: 0 9px;
+  gap: 5px;
+  color: #fff;
+  background: #77a6ff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.calendar-meeting-form__call-generate:hover:not(:disabled) {
+  background: #6699f7;
+}
+
+.calendar-meeting-form__call-generate:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.calendar-meeting-form__call-generate svg {
+  display: block;
+  flex: 0 0 16px;
 }
 
 .calendar-meeting-form .calendar-meeting-form__description {

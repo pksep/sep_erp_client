@@ -25,11 +25,13 @@ import {
   subscribeForbiddenResponse
 } from '@/utils/api/forbidden-interceptor';
 import isTypeError from '@/utils/helpers/is-type-error';
-import { usePermissionsStore } from '@/stores/permissions';
 import {
-  installServerAvailabilityInterceptor,
-  isServerUnavailable
-} from '@/utils/api/server-availability';
+  ApiFetchError,
+  installApiErrorInterceptor
+} from '@/utils/api/error-interceptor';
+import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
+import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
+import { usePermissionsStore } from '@/stores/permissions';
 
 // @ts-ignore
 const app = createApp(App);
@@ -64,27 +66,26 @@ app.config.warnHandler = (msg, instance, trace) => {
   console.warn(msg, trace);
 };
 
+/** Показывает безопасное сообщение для необработанных транспортных ошибок. */
 const handleGlobalError = (err: unknown): boolean => {
-  // Во время недоступности ERP отдельный экран заменяет уведомления об ошибках.
-  if (isServerUnavailable()) return true;
-
   if (isForbiddenError(err)) {
     showForbiddenNotification();
   }
 
   let isHandled = false;
   // Если это ошибка с сервера 500 кода, то показываем сообщение
-  if (isServerError(err)) {
-    showMessage(
-      '',
-      err?.message || 'Произошла непредвиденная ошибка на сервере',
-      'e'
-    );
+  if (err instanceof ApiFetchError) {
+    // Перехватчик уже учёл метод запроса и неизвестный результат сохранения.
+    showMessage('', err.message, 'e');
+
+    isHandled = true;
+  } else if (isServerError(err)) {
+    showMessage('', getSafeApiErrorMessage(err.status, '', err), 'e');
 
     isHandled = true;
   } else if (isTypeError(err)) {
     if (err.message.includes('Failed to fetch')) {
-      showMessage('', 'Проблема с соединением', 'e');
+      showMessage('', API_ERROR_MESSAGES.NETWORK_ERROR, 'e');
     }
 
     isHandled = true;
@@ -99,15 +100,13 @@ app.config.errorHandler = (err, instance, trace) => {
   handleGlobalError(err);
 
   // Отладочный лог
-  if (!isServerUnavailable()) {
-    console.error(instance?.$options?.__name, '|', trace, '\n', err);
-  }
+  console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
 app.use(piniaStore);
 subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
 installForbiddenInterceptor();
-installServerAvailabilityInterceptor();
+installApiErrorInterceptor();
 
 /**
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
@@ -120,9 +119,7 @@ window.addEventListener('unhandledrejection', event => {
     event.preventDefault();
   }
 
-  if (!isServerUnavailable()) {
-    console.error('Unhandled promise rejection:', event.reason);
-  }
+  console.error('Unhandled promise rejection:', event.reason);
 });
 
 app

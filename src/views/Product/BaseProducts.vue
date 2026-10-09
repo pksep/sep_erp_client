@@ -48,13 +48,14 @@
           @unmount-search="search => saveSearchQuery('cbed', search)"
           @unmount-set="setCbed"
         />
+        <!-- При выборе детали сборка становится passive, но остаётся её родителем. -->
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
           data-tour-id="BaseProducts-Table-Detal"
           :filter-params="state.filterParams"
           :is-parent-filter-active="
             stateSelect.status.product === 'active' ||
-            stateSelect.status.cbed === 'active'
+            stateSelect.status.cbed !== null
           "
           :list-detal="stateSelect.oneProductListDetal"
           :search-string="state.search.detal"

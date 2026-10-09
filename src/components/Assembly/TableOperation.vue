@@ -320,7 +320,7 @@
           >
             <div class="table-operation__wrapper">
               <ActionPopover
-                tooltip="Заказы"
+                tooltip="Список заказов"
                 :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
                 :is-show="
                   statePopovers.popoverOpen[
@@ -329,7 +329,7 @@
                 "
                 :options="[
                   {
-                    value: 'Заказ',
+                    value: 'Список заказов',
                     permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => {
                       openShipmentsModal(assemble);

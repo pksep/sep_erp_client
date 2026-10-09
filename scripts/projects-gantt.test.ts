@@ -83,8 +83,8 @@ describe('column status colors in Gantt', () => {
     }
   );
 
-  it.each([null, 'queued', 'in_progress', 'completed'] as const)(
-    'overrides status %s with red for every overdue task',
+  it.each([null, 'queued', 'in_progress'] as const)(
+    'marks unfinished overdue status %s red',
     (status): void => {
       const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
       entry.columnStatus = status;
@@ -93,6 +93,23 @@ describe('column status colors in Gantt', () => {
       );
     }
   );
+
+  it('keeps completed tasks green even after their execution date', (): void => {
+    const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
+    entry.columnStatus = 'completed';
+
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+    entry.columnStatus = 'in_progress';
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      'var(--tag-red-bg, #FFD3CA)'
+    );
+    entry.columnStatus = 'completed';
+    expect(getGanttTaskBackground(entry, today)).toBe(
+      COLUMN_STATUS_OPTIONS[2].background
+    );
+  });
 
   it('does not mark today overdue and handles a task without an end date', (): void => {
     const entry = task(today, today);
@@ -305,6 +322,30 @@ describe('projects Gantt assignees', () => {
       getGanttRows([project(1)], new Set([1]), filtered).map(row => row.key)
     ).toEqual(['project-1', 'task-1']);
   });
+
+  it('keeps matching list rows and counts independently of whether a calendar bar exists', (): void => {
+    const withoutDates = task(new Date('invalid'), null, 3);
+    const withoutDueDate = task(today, null, 1);
+    const dated = task(today, today, 2);
+    const other = task(today, null, 4);
+    withoutDates.task.assigneeIds = ['42'];
+    withoutDueDate.task.assigneeIds = ['42', '7'];
+    dated.task.assigneeIds = ['7'];
+    other.task.assigneeIds = ['9'];
+    const filtered = filterGanttProjectStates(
+      { 1: loadedState([withoutDates, withoutDueDate, dated, other]) },
+      ['42', '7']
+    );
+
+    expect(filtered[1].tasks.map(entry => entry.task.id)).toEqual([3, 1, 2]);
+    expect(filtered[1].count).toBe(3);
+    expect(getGanttBar(withoutDates, range)).toBeNull();
+    expect(
+      getGanttRows([project(1)], new Set([1]), filtered).map(row => row.key)
+    ).toEqual(['project-1', 'task-3', 'task-1', 'task-2']);
+    expect(getGanttBar(withoutDueDate, range)).not.toBeNull();
+    expect(other.task.dueDate).toBeNull();
+  });
 });
 
 describe('projects Gantt calendar', () => {
@@ -446,6 +487,21 @@ describe('projects Gantt calendar', () => {
     ).toBeNull();
   });
 
+  it('shows the original named dates in the standard tooltip, not clipped or reordered endpoints', (): void => {
+    expect(getGanttBar(task(new Date(2026, 8, 30), today), range)?.hint).toBe(
+      'Дата начала работ: 30.09.2026\nДата исполнения: 02.10.2026'
+    );
+    expect(getGanttBar(task(new Date(2026, 9, 5), today), range)?.hint).toBe(
+      'Дата начала работ: 05.10.2026\nДата исполнения: 02.10.2026'
+    );
+    expect(getGanttBar(task(today, null), range)?.hint).toBe(
+      'Дата начала работ: 02.10.2026\nДата исполнения: —'
+    );
+    expect(getGanttBar(task(new Date('invalid'), today), range)?.hint).toBe(
+      'Дата начала работ: —\nДата исполнения: 02.10.2026'
+    );
+  });
+
   it('keeps menu and calendar order identical and respects collapsed projects', (): void => {
     const state: IGanttProjectState = {
       tasks: [task(today, today)],
@@ -526,31 +582,36 @@ describe('projects Gantt calendar', () => {
     const page = readFileSync(
       new URL('../src/views/TaskBoard/ProjectsPage.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     const gantt = readFileSync(
       new URL('../src/views/TaskBoard/ProjectsGantt.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     const card = readFileSync(
       new URL('../src/views/TaskBoard/TaskCard.vue', import.meta.url),
       'utf8'
-    );
+    ).replace(/\r\n/g, '\n');
     expect(page).toContain('<YSwitch');
-    expect(page).toContain("['Основной вид', 'Диаграмма Ганта']");
+    expect(page).toContain("['Основной вид', 'Диаграмма']");
+    expect(page).not.toContain('Диаграмма Ганта');
     expect(page).toContain('margin-top: 15px;');
     expect(page).toContain('margin-bottom: 10px;');
     expect(page).toContain("route.query.view === 'gantt'");
     expect(page).toContain('router.replace');
     expect(gantt).toContain('<YBaseFilter');
     expect(gantt).toContain('<BoardUserFilter');
+    expect(gantt).toContain('class="projects-gantt__bar-tooltip"');
+    expect(gantt).toContain(':hint="item.bar.hint"');
+    expect(gantt).toContain(':is-can-show="!isPanning"');
+    expect(gantt).not.toContain(':title="item.bar.label"');
     expect(gantt).toContain('title="Исполнители:"');
     expect(gantt).not.toContain('Нет задач для выбранных исполнителей');
     expect(gantt).not.toContain('Нет активных задач');
     expect(gantt).toContain('ref<string[]>([GANTT_SELF_ASSIGNEE])');
     expect(gantt).toContain('selectedAssignees.value = [GANTT_SELF_ASSIGNEE]');
-    expect(gantt).toContain(
-      'filterGanttProjectStates(projectStates, assigneeIds.value)'
-    );
+    expect(gantt).toContain('fetchProject: api.fetchProjectGantt');
+    expect(gantt).not.toContain('api.fetchBoardTasks');
+    expect(gantt).not.toContain('api.fetchBoard(');
     expect(gantt).toContain('grid-template-columns: 550px minmax(0, 1fr);');
     expect(gantt).toContain('width: 550px;');
     expect(gantt).toContain('gap: 10px;');
@@ -646,7 +707,14 @@ describe('projects Gantt calendar', () => {
     expect(gantt).toContain('<TaskCard');
     expect(gantt).toContain('summary-only');
     expect(gantt).toContain('projectsStore.sessionRevision');
-    expect(gantt).toContain('version === generation');
+    const loader = readFileSync(
+      new URL(
+        '../src/views/TaskBoard/composables/useProjectsGanttData.ts',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    expect(loader).toContain('version === generation');
     expect(gantt).toContain(
       'background-size: var(--gantt-day-width) var(--gantt-row-height)'
     );

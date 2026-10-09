@@ -1,6 +1,14 @@
 import boardApi from '@/utils/api/board-api';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
+import type {
+  IGanttProjectQuery,
+  IGanttProjectSnapshot
+} from '@/views/TaskBoard/interface/projects-gantt';
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
+import type {
+  ITaskActivityCounts,
+  ITaskActivityPage
+} from '@/views/TaskBoard/interface/task-activity';
 import type {
   ICreateTaskTimeEntryPayload,
   ITaskTimeEntry,
@@ -61,6 +69,29 @@ export function ensureBoardPayloadWithinLimit(
 }
 
 const useBoardApi = () => {
+  /** Читает персональную ленту из канонической истории задач. */
+  const fetchTaskActivity = (
+    beforeId?: number | null
+  ): ReturnType<typeof boardApi.get<ITaskActivityPage>> =>
+    boardApi.get<ITaskActivityPage>(
+      `/activity/task-feed?limit=50${beforeId ? `&beforeId=${beforeId}` : ''}`
+    );
+
+  /** Получает счётчики всех доступных проектов одним запросом. */
+  const fetchTaskActivityCounts = (): ReturnType<
+    typeof boardApi.get<ITaskActivityCounts>
+  > => boardApi.get<ITaskActivityCounts>('/activity/task-feed/counts');
+
+  /** Прочтение ограничено событиями, существовавшими при выборе задачи. */
+  const readTaskActivity = (
+    taskId: number,
+    throughEventId: number
+  ): ReturnType<typeof boardApi.patch<void>> =>
+    boardApi.patch<void>('/activity/task-feed/read', {
+      taskId,
+      throughEventId
+    });
+
   const fetchProjects = () => boardApi.get<any[]>('/projects');
   const fetchUsers = () => boardApi.get<any[]>('/users/list');
   const toggleFavorite = (projectId: number) =>
@@ -93,6 +124,24 @@ const useBoardApi = () => {
     boardApi.get<any>(`/projects/${projectId}`);
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
+
+  /** Отбирает исполнителей на сервере, не скачивая полные карточки всех досок. */
+  const fetchProjectGantt = (
+    projectId: number,
+    options: IGanttProjectQuery
+  ): ReturnType<typeof boardApi.get<IGanttProjectSnapshot>> => {
+    const query = new URLSearchParams();
+    if (options.assigneeIds.length) {
+      query.set('assigneeIds', options.assigneeIds.join(','));
+    }
+    if (options.summaryOnly) query.set('summaryOnly', 'true');
+
+    const suffix = query.size ? `?${query.toString()}` : '';
+
+    return boardApi.get<IGanttProjectSnapshot>(
+      `/projects/${projectId}/gantt${suffix}`
+    );
+  };
 
   /** Загружает ограниченную часть списка досок проекта. */
   const fetchProjectBoardsPage = (
@@ -261,6 +310,9 @@ const useBoardApi = () => {
     boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
 
   return {
+    fetchTaskActivity,
+    fetchTaskActivityCounts,
+    readTaskActivity,
     fetchProjects,
     fetchUsers,
     toggleFavorite,
@@ -275,6 +327,7 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchProjectGantt,
     fetchProjectBoardsPage,
     reorderBoards,
     createBoard,

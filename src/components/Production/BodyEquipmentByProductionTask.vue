@@ -44,25 +44,19 @@
       />
 
       <div class="body-equipment-by-production-task__export-actions no-print">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="body-equipment-by-production-task__button"
           data-tour-id="EquipmentTask-Print"
-          size="small"
+          print-target="#body-equipment-by-production-task"
+          right-modal
+          :column-definitions="
+            ProductionEquipmentSummaryExcelExportColumnDefinitions
+          "
           :data-testid="`${dataTestid}-ButtonPrint`"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="body-equipment-by-production-task__icon"
-              height="16"
-              name="printer"
-              width="16"
-              :data-testid="`${dataTestid}-ButtonPrint-Icon`"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
+          :disabled="state.loader || stateTable.isFetchError"
+          :print-action="handlePrint"
+        />
 
         <TableExcelExportControl
           data-tour-id="EquipmentTask-ExcelExport"
@@ -113,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { ProductionEquipmentSummaryExcelExportColumnDefinitions } from '@pksep/zod-shared';
 import TableEquipmentByProductionTask from '@/components/Production/TableEquipmentByProductionTask.vue';

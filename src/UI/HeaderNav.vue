@@ -45,10 +45,8 @@
         <YIcon v-else name="download" :height="24" :width="24" />
         <span
           v-if="downloads.unreadCount > 0"
-          class="header__downloads-badge"
-          >{{
-            downloads.unreadCount > 99 ? '99+' : downloads.unreadCount
-          }}</span
+          class="notification__badge header__downloads-badge"
+          >{{ downloads.unreadCount > 9 ? '9+' : downloads.unreadCount }}</span
         >
       </button>
       <YUserMenu
@@ -515,22 +513,6 @@ onUnmounted(() => {
   display: flex;
   width: 24px;
   height: 24px;
-}
-.header__downloads-badge {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--text-link, #407bff);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
 }
 .header__downloads:focus-visible {
   outline: 2px solid var(--text-link, #407bff);

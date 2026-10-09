@@ -434,7 +434,7 @@
                 >
                   <ActionPopover
                     class="table-complect__popover"
-                    tooltip="Заказы и др."
+                    tooltip="Список заказов и др."
                     :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
                     :is-show="
                       stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]
@@ -1281,7 +1281,7 @@ const getItemsWithAction = (
     isSelecte: false,
     shipmentPopover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.keyModal++;

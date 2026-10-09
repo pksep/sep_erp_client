@@ -112,6 +112,73 @@ for (const productionOperationType of ['ass', 'metall']) {
   }
 }
 
+for (const isNew of [true, false]) {
+  for (const clientError of [true, false]) {
+    test(`${isNew ? 'creation' : 'adding a position'}: ${clientError ? 'ownership rejection' : 'network failure'} releases the form without success effects`, async () => {
+      const state = {
+        selectedPositionPO: [{ id: 81, myQuantity: 6 }],
+        productionOperationType: 'metall'
+      };
+      const error = new Error(
+        clientError
+          ? 'Состав операций не принадлежит техпроцессу выбранной сущности'
+          : 'Failed to fetch'
+      );
+      const messages = [];
+      const events = [];
+      const timers = [];
+      const rejectRequest = async () => {
+        throw error;
+      };
+      const { saveProductionTask } = loadHandlers(
+        'views/Production/ProductionTask/CreateProductionTask/extenstions/use-create-production-task-functions.ts',
+        ['saveProductionTask'],
+        {
+          state,
+          useFormatPosition: () => [
+            {
+              id: 81,
+              idx: 0,
+              myQuantity: 6,
+              operationPositions: [
+                { id: 9021, employeeIds: [61], equipmentIds: [20] }
+              ]
+            }
+          ],
+          StockOrderType: { metall: 'metall' },
+          props: { productionTaskId: 884 },
+          productionTaskStore: { fetchCreateProductionTask: rejectRequest },
+          fetchAddingProductionTaskPosition: rejectRequest,
+          showMessage: (...args) => messages.push(args),
+          emits: (...args) => events.push(args),
+          setTimeout: callback => timers.push(callback),
+          isClientError: () => clientError
+        }
+      );
+
+      if (clientError) {
+        await saveProductionTask(isNew, []);
+        assert.deepEqual(messages, [['', error.message, 'e']]);
+      } else if (isNew) {
+        await saveProductionTask(isNew, []);
+        assert.deepEqual(messages, [['', 'Ошибка при создании', 'e']]);
+      } else {
+        await assert.rejects(saveProductionTask(isNew, []), error);
+      }
+
+      assert.equal(state.isFectching, false);
+      assert.equal(timers.length, isNew ? 0 : 1);
+      if (!isNew) timers[0]();
+      assert.equal(state.loader, false);
+      assert.deepEqual(events, []);
+      assert.equal(
+        messages.some(message => message[2] === 's'),
+        false
+      );
+    });
+  }
+}
+
 for (const [component, row, popoverKey] of [
   [
     'ExecutiveContent',
@@ -120,33 +187,210 @@ for (const [component, row, popoverKey] of [
   ],
   ['ExecutiveEquipment', { id: 81, productionTaskId: 473 }, '81-473']
 ]) {
-  test(`${component}: menu passes task and entity, independently of transferable quantity`, () => {
+  test(`${component}: plus splits the operation and menu splits the task with its quantity restriction`, () => {
     const events = [];
     const props = { allowOperationSplit: true };
-    const { getOperationSplitOptions } = loadHandlers(
+    let canView = true;
+    const { getDecompositionOptions, getExecuterSplitBindings } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
-      ['getOperationSplitOptions'],
+      ['getDecompositionOptions', 'getExecuterSplitBindings'],
       {
         props,
         PARALLEL_ASSIGNMENTS_ENABLED: true,
-        PRODUCTION_TASKS_VIEW_PERMISSION: {},
+        PRODUCTION_TASKS_VIEW_PERMISSION: { reason: 'Нет доступа к ПЗ' },
+        permissionsStore: { canRequirement: () => canView },
         closePopover: key => events.push(['close', key]),
         emit: (...args) => events.push(args)
       }
     );
 
-    const options = getOperationSplitOptions({
+    const completedRow = {
       ...row,
       transferableQuantity: 0
-    });
-    assert.equal(options[0].value, 'Разделить операцию');
+    };
+    const plus = getExecuterSplitBindings(completedRow);
+    assert.equal(plus.splitLabel, 'Разделить операцию');
+    assert.equal(plus.splitDisabledReason, '');
+    plus.onSplit();
+    assert.deepEqual(events, [['unmount-split-operation', 473, 81]]);
+
+    events.length = 0;
+    const disabledOptions = getDecompositionOptions(completedRow);
+    assert.equal(disabledOptions[0].value, 'Разделить ПЗ');
+    assert.equal(disabledOptions[0].disabled, true);
+    disabledOptions[0].function();
+    assert.deepEqual(events, []);
+
+    const transferableRow = { ...row, transferableQuantity: 7 };
+    const options = getDecompositionOptions(transferableRow);
+    assert.equal(options[0].disabled, false);
     options[0].function();
     assert.deepEqual(events, [
       ['close', popoverKey],
-      ['unmount-split-operation', 473, 81]
+      ['unmount-decompose', 473, 81]
     ]);
+
+    events.length = 0;
+    canView = false;
+    const forbiddenPlus = getExecuterSplitBindings(transferableRow);
+    assert.equal(forbiddenPlus.splitDisabledReason, 'Нет доступа к ПЗ');
+    forbiddenPlus.onSplit();
+    assert.deepEqual(events, []);
+
     props.allowOperationSplit = false;
-    assert.deepEqual(getOperationSplitOptions(row), []);
+    assert.deepEqual(getDecompositionOptions(transferableRow), []);
+    const previousPlus = getExecuterSplitBindings(transferableRow);
+    assert.equal(previousPlus.splitLabel, 'Разделить ПЗ');
+    previousPlus.onSplit();
+    assert.deepEqual(events, [['unmount-decompose', 473, 81]]);
+    events.length = 0;
+    getExecuterSplitBindings(completedRow).onSplit();
+    assert.deepEqual(events, []);
+  });
+}
+
+for (const [entityField, entityId] of [
+  ['assembleId', 81],
+  ['metalloworkinId', 92]
+]) {
+  test(`operation page ${entityField}: plus and menu keep separate split modes, restrictions, and lifecycle`, () => {
+    const decompositionModal = {};
+    const events = [];
+    let canView = true;
+    const handlers = loadHandlers(
+      'components/ProductionTask/ExecutiveTableNew.vue',
+      [
+        'getOperationEntityId',
+        'getExecuterSplitBindings',
+        'getDecompositionOptions',
+        'openOperationSplitModal',
+        'openDecompositionModal',
+        'closeDecompositionModal',
+        'handleSplitCompleted'
+      ],
+      {
+        decompositionModal,
+        PARALLEL_ASSIGNMENTS_ENABLED: true,
+        permissionsStore: { canRequirement: () => canView },
+        PRODUCTION_TASKS_VIEW_PERMISSION: { reason: 'Нет доступа к ПЗ' },
+        closePopover: key => events.push(['close', key]),
+        emit: (...args) => events.push(args)
+      }
+    );
+    const row = {
+      id: 473,
+      operationPosId: 42,
+      entityId: 999,
+      [entityField]: entityId,
+      transferableQuantity: 0
+    };
+
+    // The plus opens the operation form even when no quantity can move to another task.
+    const plus = handlers.getExecuterSplitBindings(row);
+    assert.equal(plus.splitLabel, 'Разделить операцию');
+    assert.equal(plus.splitDisabledReason, '');
+    plus.onSplit();
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: true,
+      productionTaskId: 473,
+      entityId,
+      isOpen: true
+    });
+    handlers.closeDecompositionModal();
+    assert.deepEqual(events, []);
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: false,
+      productionTaskId: null,
+      entityId: null,
+      isOpen: false
+    });
+
+    // The menu preserves the quantity restriction and original task decomposition.
+    const disabledOption = handlers.getDecompositionOptions(row)[0];
+    assert.equal(disabledOption.value, 'Разделить ПЗ');
+    assert.equal(disabledOption.disabled, true);
+    disabledOption.function();
+    handlers.openDecompositionModal(row);
+    assert.equal(decompositionModal.isOpen, false);
+    const option = handlers.getDecompositionOptions({
+      ...row,
+      transferableQuantity: 7
+    })[0];
+    assert.equal(option.disabled, false);
+    option.function();
+    assert.deepEqual(events, [['close', 42]]);
+    assert.deepEqual(decompositionModal, {
+      operationSplitOnly: false,
+      productionTaskId: 473,
+      entityId,
+      isOpen: true
+    });
+    events.length = 0;
+    handlers.handleSplitCompleted();
+    assert.equal(decompositionModal.isOpen, false);
+    assert.deepEqual(events, [['unmount-updated']]);
+
+    // Reopening loads a fresh operation context; saving also clears the hidden card.
+    events.length = 0;
+    plus.onSplit();
+    handlers.handleSplitCompleted();
+    assert.equal(decompositionModal.productionTaskId, null);
+    assert.equal(decompositionModal.entityId, null);
+    assert.equal(decompositionModal.operationSplitOnly, false);
+    assert.deepEqual(events, [['unmount-updated']]);
+
+    canView = false;
+    const forbiddenPlus = handlers.getExecuterSplitBindings(row);
+    assert.equal(forbiddenPlus.splitDisabledReason, 'Нет доступа к ПЗ');
+    forbiddenPlus.onSplit();
+    handlers.openOperationSplitModal(row);
+    assert.equal(decompositionModal.isOpen, false);
+    canView = true;
+    handlers.openOperationSplitModal({ id: 473, entityId: 999 });
+    assert.equal(decompositionModal.isOpen, false);
+  });
+}
+
+for (const [page, type] of [
+  ['TaskByTOperation', 'ass'],
+  ['TaskByTOperationMetalloworking', 'metall']
+]) {
+  test(`${page}: split completion reloads operation rows and waits for resource workload`, async () => {
+    const calls = [];
+    let finishWorkload;
+    const workload = new Promise(resolve => {
+      finishWorkload = resolve;
+    });
+    const { init } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['init'],
+      {
+        props: { tOperationId: '71' },
+        StockOrderType: { ass: 'ass', metall: 'metall' },
+        loadEquipmentForFilter: async () => calls.push('equipment'),
+        reloadOperation: async () => calls.push('rows'),
+        fetchWorkload: async (stockOrderType, resource) => {
+          calls.push(['workload', stockOrderType, resource]);
+          await workload;
+        },
+        showMessage: () => assert.fail('valid operation must reload'),
+        router: { go: () => assert.fail('valid operation must stay open') }
+      }
+    );
+    let completed = false;
+    const reload = init().then(() => {
+      completed = true;
+    });
+    await Promise.resolve();
+    assert.deepEqual(calls, [
+      'equipment',
+      'rows',
+      ['workload', type, { typeOperationId: 71 }]
+    ]);
+    assert.equal(completed, false);
+    finishWorkload();
+    await reload;
+    assert.equal(completed, true);
   });
 }
 

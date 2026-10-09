@@ -5,7 +5,6 @@ import {
   TPermissionAction
 } from '@/stores/interfaces/permissions/interface';
 import { acceptHMRUpdate, defineStore } from 'pinia';
-import { isServerUnavailable } from '@/utils/api/server-availability';
 
 const { getMyPermissions } = useAuthorizationApi();
 
@@ -83,9 +82,7 @@ export const usePermissionsStore = defineStore('permissions', {
       } catch (error) {
         if (requestId !== this._loadRequestId) return;
         // Ошибка очищает права и оставляет зарегистрированные действия закрытыми.
-        if (!isServerUnavailable()) {
-          console.error('Не удалось загрузить разрешения пользователя', error);
-        }
+        console.error('Не удалось загрузить разрешения пользователя', error);
         this._permissionKeys = [];
         this._roleId = null;
         this._permissionsVersion = null;

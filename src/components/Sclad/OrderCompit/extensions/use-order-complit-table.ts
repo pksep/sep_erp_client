@@ -160,8 +160,10 @@ const useOrderComplitTable = (
   /**
    * Печатает прежнее представление отгруженных заказов.
    */
-  const printOrder = (): void => {
-    printFromHtml('#order-complect');
+  const printOrder = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#order-complect', { columnSelection });
   };
 
   const getActulaShipmentDate = (date: Date): string => getLocalDate(date, '-');

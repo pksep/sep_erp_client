@@ -126,11 +126,11 @@
           >
             <div class="center_block">
               <ActionPopover
-                tooltip="Заказы"
+                tooltip="Список заказов"
                 :is-show="state.openPopover[item.id]"
                 :options="[
                   {
-                    value: 'Заказы',
+                    value: 'Список заказов',
                     permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => openShipments(item)
                   }
@@ -649,6 +649,7 @@ const renderOperationHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -698,6 +699,7 @@ const renderOperationSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],

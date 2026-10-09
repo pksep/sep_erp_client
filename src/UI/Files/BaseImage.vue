@@ -23,9 +23,8 @@
 
 <script setup lang="ts">
 import { IBaseImageProps } from '@/UI/Files/interface';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getImageSource } from '@/utils/image-source';
 import { Skeleton } from '@pksep/yui';
-import { isImage } from '@pksep/zod-shared';
 import {
   computed,
   onMounted,
@@ -109,9 +108,11 @@ const init = (): void => {
  * TODO когда будут скелетоны, можно добавить loader
  */
 const loadFile = async (): Promise<void> => {
-  if (!isImage(props.src)) return;
+  const source = getImageSource(props.src);
 
-  state.src = PATH_TO_FILE_CDN + props.src;
+  if (!source) return;
+
+  state.src = source;
 };
 
 const handleError = (): void => {

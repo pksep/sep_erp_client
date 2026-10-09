@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="filterRef"
     class="order-filter order-filter_dropdown"
     :class="{ 'order-filter_active': state.isOpen }"
     :data-testid="`${props.dataTestid}-OrderFilter`"
@@ -26,7 +27,11 @@
       </div>
     </div>
 
-    <div class="order-filter__options">
+    <div
+      ref="optionsRef"
+      class="order-filter__options"
+      :style="{ left: `${optionsLeft}px` }"
+    >
       <Transition name="fade">
         <OrderFilterSettings
           v-show="state.isOpen"
@@ -52,7 +57,7 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterSettings from '@/UI/OrderFilter/OrderFilterSettings.vue';
 import { OrderTypeEnum } from '@pksep/zod-shared';
-import { reactive, watch } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 defineOptions({
   name: 'OrderFilter'
@@ -69,6 +74,48 @@ const state = reactive({
   typeEnity: props.typeEntity || OrderTypeEnum.buyer
 });
 
+const filterRef = ref<HTMLElement | null>(null);
+const optionsRef = ref<HTMLElement | null>(null);
+const optionsLeft = ref(0);
+
+/** Удерживает панель заказов в пределах видимой ширины страницы. */
+const updateOptionsPosition = (): void => {
+  const filter = filterRef.value;
+  const options = optionsRef.value;
+
+  // До монтирования измерять фильтр и панель невозможно.
+  if (!filter || !options) return;
+
+  const viewportGap = 8;
+  const filterLeft = filter.getBoundingClientRect().left;
+  const optionsWidth = options.getBoundingClientRect().width;
+  const viewportWidth = document.documentElement.clientWidth;
+
+  // Сохраняем выравнивание слева, если панель помещается справа.
+  const leftLimit = viewportGap - filterLeft;
+  const rightLimit = viewportWidth - viewportGap - optionsWidth - filterLeft;
+
+  optionsLeft.value = Math.max(leftLimit, Math.min(0, rightLimit));
+};
+
+/** Следит за положением фильтра при прокрутке и изменении размера окна. */
+const startPositionTracking = (): void => {
+  // Скрытая панель тоже участвует в расчёте ширины страницы.
+  updateOptionsPosition();
+  window.addEventListener('resize', updateOptionsPosition);
+  document.addEventListener('scroll', updateOptionsPosition, true);
+};
+
+/** Освобождает слушатели после удаления фильтра. */
+const stopPositionTracking = (): void => {
+  // Удаляем те же слушатели, которые были добавлены при монтировании.
+  window.removeEventListener('resize', updateOptionsPosition);
+  document.removeEventListener('scroll', updateOptionsPosition, true);
+};
+
+onMounted(startPositionTracking);
+onUnmounted(stopPositionTracking);
+
 /** Передаёт выбранные идентификаторы заказов потребителю фильтра. */
 const unmountSelect = (ids: number[]): void => {
   // Сохраняем существующий контракт события выбора.
@@ -77,6 +124,9 @@ const unmountSelect = (ids: number[]): void => {
 
 /** Переключает панель и сообщает потребителю её состояние. */
 const handleClick = (): void => {
+  // Перед открытием учитываем возможное изменение положения фильтра.
+  updateOptionsPosition();
+
   // Открываем или закрываем только панель настроек.
   state.isOpen = !state.isOpen;
 
@@ -148,14 +198,18 @@ watch(
   z-index: 10;
   box-sizing: border-box;
   width: 380px;
+  max-width: calc(100vw - 40px);
   padding: 10px;
+  overflow-x: auto;
 
   opacity: 0;
   visibility: hidden;
   background-color: var(--surface-overlay);
   border: 1px solid var(--border-hover);
   border-radius: 10px;
-  transition: all 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 .order-filter__options:has(.scroll-wrapper__bar) {

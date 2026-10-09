@@ -128,7 +128,7 @@
             >
               <div class="center_block">
                 <ActionPopover
-                  tooltip="Заказы и производственные задания"
+                  tooltip="Список заказов и производственные задания"
                   :is-show="
                     statePopover.popoverOpen[getPopoverId(productionItem, inx)]
                   "
@@ -142,7 +142,7 @@
                       function: () => dbClick(productionItem)
                     },
                     {
-                      value: 'Заказы',
+                      value: 'Список заказов',
                       permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(productionItem)
                     }
@@ -710,6 +710,7 @@ const renderProductionHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         currentTimeClass,
@@ -754,6 +755,7 @@ const renderProductionSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         { 'selected-th': data.selected },

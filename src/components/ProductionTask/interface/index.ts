@@ -79,6 +79,7 @@ export interface IExecutiveTableItem {
     id: number;
     characteristics: DetalWorkpieceCharacteristics;
   };
+  workpieceCharacteristics?: DetalWorkpieceCharacteristics | null;
   dateShipment: string;
   dateExecution: string;
   countByProductionTask: number;
@@ -158,6 +159,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
     id: number;
     characteristics: DetalWorkpieceCharacteristics;
   };
+  workpieceCharacteristics?: DetalWorkpieceCharacteristics | null;
   entityCalculatedCreateTime?: string;
   calculatedCreateTime?: string;
   prevOperation?: IShortOperationItem;
