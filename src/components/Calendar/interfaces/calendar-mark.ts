@@ -5,6 +5,7 @@ import type {
   ICreateMarkPayload
 } from '@/api/calendar';
 import type { BadgesTypeEnum } from '@pksep/yui';
+import type { ICalendarCreateContext } from '@/views/Calendar/interfaces/calendar';
 
 export interface ICalendarMarkOption {
   key: CalendarMarkType;
@@ -21,6 +22,7 @@ export interface ICalendarMarkModalProps {
   open: boolean;
   event: ICalendarEvent | null;
   users: ICalendarUser[];
+  initialContext: ICalendarCreateContext | null;
 }
 
 export type ICalendarMarkSubmitPayload = ICreateMarkPayload;
