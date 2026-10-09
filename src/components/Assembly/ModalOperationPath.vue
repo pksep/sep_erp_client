@@ -126,16 +126,14 @@
           Обновить
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           data-testid="ModalOperationPath-btn-StatusPrint"
+          print-target="#spec_table"
           type="outline"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          right-modal
+          :print-action="printPage"
+        />
 
         <YTooltip
           position="top-center"
@@ -192,6 +190,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalOperationPathTour } from './modal-operation-path.tour';
 /**
@@ -203,7 +202,7 @@ import { modalOperationPathTour } from './modal-operation-path.tour';
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { computed, reactive, ref, watch } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   IModalOperationPathEmit,
@@ -413,12 +412,15 @@ const addMarkChild = () => {
 /**
  * Печатает прежнее представление производственного пути сборки.
  */
-const printPage = (): void => {
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   const style = document.createElement('style');
   style.textContent = '.link { }';
   document.head.appendChild(style);
 
-  printSafely({
+  await printTableSafely({
+    columnSelection,
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],

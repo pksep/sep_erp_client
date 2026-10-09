@@ -153,8 +153,11 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   /**
    * Печатает прежнее представление пользователей по производственным заданиям.
    */
-  const handlePrint = (): void => {
-    printFromHtml('#body-user-by-production-task', {
+  const handlePrint = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#body-user-by-production-task', {
+      columnSelection,
       documentTitle: 'Исполнители по производственным заданиям'
     });
   };

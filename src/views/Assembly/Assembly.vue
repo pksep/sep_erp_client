@@ -35,7 +35,13 @@
             class="order-filter"
             data-tour-id="Assembly-OrderFilter"
             :data-testid="`Assembly-Filters-OrderFilter`"
+            :selected-ids="
+              state.filteringType === OrderTypeEnum.buyer
+                ? state.shipmentIds || []
+                : state.stockIds || []
+            "
             :subtype-entity="[IzdType.cbed, IzdType.product]"
+            :type-entity="state.filteringType"
             @unmount-select="orderFiltering"
             @unmount-type="typeOrderFiltering"
           />
@@ -2172,29 +2178,37 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
 };
 
 /**
- * Печатает прежнее представление таблицы сборки с выбранными столбцами.
+ * Печатает выбранные столбцы сборки без обхода вычисленных стилей и iframe.
  */
 const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
+  if (!state.checkColumns.size) return;
 
   printHtmlSafely({
     printable: 'assembly-template',
-    targetStyles: ['*'],
+    inCurrentWindow: true,
     documentTitle: 'Сборка',
+    onUnsupported: (): void => {
+      showMessage(
+        'Печать недоступна',
+        'Откройте страницу в Chrome или Edge: встроенный браузер не открыл окно печати.',
+        'e'
+      );
+    },
+    onError: (): void => {
+      showMessage(
+        '',
+        'Не удалось открыть окно печати. Попробуйте ещё раз.',
+        'e'
+      );
+    },
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
       }
 
       @media print {
-        * {
+        #in-page-print-host * {
           overflow: visible !important;
           height: auto !important;
           position: static !important;

@@ -214,7 +214,8 @@ export const resultWorkTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ResultWork-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Формирование печатной формы текущего отчета.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

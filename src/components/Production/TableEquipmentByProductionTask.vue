@@ -32,6 +32,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_name"
+          data-excel-column="name"
           data-tour-id="EquipmentTable-Th-Name"
           rowspan="2"
           :class="{ 'selected-th': props.selectedColumns?.has('name') }"
@@ -58,6 +59,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_operations"
+          data-excel-column="operations"
           data-tour-id="EquipmentTable-Th-Operations"
           rowspan="2"
           :class="{ 'selected-th': props.selectedColumns?.has('operations') }"
@@ -73,6 +75,7 @@
       >
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
+          data-excel-column="positions"
           data-tour-id="EquipmentTable-Th-Workload-CountPos"
           :class="{ 'selected-th': props.selectedColumns?.has('positions') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
@@ -82,6 +85,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
+          data-excel-column="entities"
           data-tour-id="EquipmentTable-Th-Workload-CountEntity"
           :class="{ 'selected-th': props.selectedColumns?.has('entities') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
@@ -91,6 +95,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
+          data-excel-column="time"
           data-tour-id="EquipmentTable-Th-Workload-Time"
           :class="{ 'selected-th': props.selectedColumns?.has('time') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
@@ -100,6 +105,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-position"
+          data-excel-column="currentPositions"
           data-tour-id="EquipmentTable-Th-Current-CountPos"
           :class="{
             'selected-th': props.selectedColumns?.has('currentPositions')
@@ -111,6 +117,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_count-entity"
+          data-excel-column="currentEntities"
           data-tour-id="EquipmentTable-Th-Current-CountEntity"
           :class="{
             'selected-th': props.selectedColumns?.has('currentEntities')
@@ -122,6 +129,7 @@
 
         <YTableTh
           class="table-equipment-by-production-task__th table-equipment-by-production-task__th_time"
+          data-excel-column="currentTime"
           data-tour-id="EquipmentTable-Th-Current-Time"
           :class="{ 'selected-th': props.selectedColumns?.has('currentTime') }"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"

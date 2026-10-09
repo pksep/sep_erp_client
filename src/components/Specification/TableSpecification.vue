@@ -30,6 +30,7 @@
         >
           <YTableTh
             class="table-specification__th"
+            data-excel-column="number"
             data-testid="TableSpecification-Thead-Number"
             data-tour-id="TableSpecification-Column-Element-1"
             :class="{ 'selected-th': props.selectedColumns?.has('number') }"
@@ -39,6 +40,7 @@
 
           <YTableTh
             class="table-specification__th"
+            data-excel-column="designation"
             data-testid="TableSpecification-Thead-Designation"
             data-tour-id="TableSpecification-Column-Oboznachenie-2"
             :class="{
@@ -50,6 +52,7 @@
 
           <YTableTh
             class="table-specification__th"
+            data-excel-column="name"
             data-testid="TableSpecification-Thead-Name"
             data-tour-id="TableSpecification-Column-Naimenovanie-3"
             :class="{ 'selected-th': props.selectedColumns?.has('name') }"
@@ -59,6 +62,7 @@
 
           <YTableTh
             class="table-specification__th"
+            data-excel-column="unit"
             data-testid="TableSpecification-Thead-Ez"
             data-tour-id="TableSpecification-Column-Ei-4"
             :class="{ 'selected-th': props.selectedColumns?.has('unit') }"
@@ -68,6 +72,7 @@
 
           <YTableTh
             class="table-specification__th"
+            data-excel-column="quantity"
             data-testid="TableSpecification-Thead-Quantity"
             data-tour-id="TableSpecification-Column-KolVo-5"
             :class="{ 'selected-th': props.selectedColumns?.has('quantity') }"

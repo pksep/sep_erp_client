@@ -26,10 +26,6 @@ import {
 } from '@/utils/api/forbidden-interceptor';
 import isTypeError from '@/utils/helpers/is-type-error';
 import { usePermissionsStore } from '@/stores/permissions';
-import {
-  installServerAvailabilityInterceptor,
-  isServerUnavailable
-} from '@/utils/api/server-availability';
 
 // @ts-ignore
 const app = createApp(App);
@@ -65,9 +61,6 @@ app.config.warnHandler = (msg, instance, trace) => {
 };
 
 const handleGlobalError = (err: unknown): boolean => {
-  // Во время недоступности ERP отдельный экран заменяет уведомления об ошибках.
-  if (isServerUnavailable()) return true;
-
   if (isForbiddenError(err)) {
     showForbiddenNotification();
   }
@@ -99,15 +92,12 @@ app.config.errorHandler = (err, instance, trace) => {
   handleGlobalError(err);
 
   // Отладочный лог
-  if (!isServerUnavailable()) {
-    console.error(instance?.$options?.__name, '|', trace, '\n', err);
-  }
+  console.error(instance?.$options?.__name, '|', trace, '\n', err);
 };
 
 app.use(piniaStore);
 subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
 installForbiddenInterceptor();
-installServerAvailabilityInterceptor();
 
 /**
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
@@ -120,9 +110,7 @@ window.addEventListener('unhandledrejection', event => {
     event.preventDefault();
   }
 
-  if (!isServerUnavailable()) {
-    console.error('Unhandled promise rejection:', event.reason);
-  }
+  console.error('Unhandled promise rejection:', event.reason);
 });
 
 app

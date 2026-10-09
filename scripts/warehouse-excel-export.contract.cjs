@@ -114,21 +114,29 @@ for (const [prefix, table, page] of cases) {
   assert(!source.includes('<TableExcelExportButton'));
   const firstExcelControlIndex = source.indexOf('<TableExcelExportControl');
   const printButtonIndex = source.lastIndexOf(
-    '<YButton',
+    prefix === 'WarehouseShipment' ? '<YButton' : '<HtmlTablePrintControl',
     firstExcelControlIndex
   );
 
   assert(
     printButtonIndex >= 0 &&
-      /Печать|Столбцы для печати|name="printer"/.test(
+      /Печать|Столбцы для печати|name="printer"|:print-action=/.test(
         source.slice(printButtonIndex, firstExcelControlIndex)
       ),
     `${page}: печать должна находиться слева от Excel`
   );
-  assert(
-    /@click="(?:printPage|printOrder|handlePrint)"/.test(source),
-    `${page}: обработчик печати должен быть восстановлен`
-  );
+  if (prefix === 'WarehouseShipment') {
+    // Эта страница сначала выбирает столбцы, затем печатает через ту же панель.
+    assert(source.includes('@click="openPrintSelection"'));
+    assert(source.includes('@unmount-print="printPage"'));
+    assert(source.includes('const printPage = async (): Promise<void>'));
+    assert(source.includes('printElementInPage({'));
+  } else {
+    assert(
+      /:print-action="(?:printPage|printOrder|handlePrint)"/.test(source),
+      `${page}: обработчик печати должен быть восстановлен`
+    );
+  }
   console.log(
     prefix === 'WarehouseShipment'
       ? `PASS ${prefix}: прежний Excel-контракт, печать и Excel`

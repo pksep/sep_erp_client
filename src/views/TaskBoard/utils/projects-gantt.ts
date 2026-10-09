@@ -19,6 +19,9 @@ export const GANTT_DAY_WIDTH = 30;
 export const GANTT_ROW_HEIGHT = 50;
 export const GANTT_SELF_ASSIGNEE = 'gantt:self';
 const DAY_MS = 86_400_000;
+const ganttDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'UTC'
+});
 
 /** Разрешает окно задачи только для корректного ID и доступного проекта. */
 export function getGanttTaskContext(
@@ -138,8 +141,12 @@ export function ganttDayOrdinal(date: Date | null): number | null {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
 }
 
-/** Просроченный календарный день всегда красный, независимо от статуса колонки. */
+/** Завершённые задачи сохраняют зелёный статус; красным отмечаются только незавершённые просроченные. */
 export function getGanttTaskBackground(entry: IGanttTask, today: Date): string {
+  if (entry.columnStatus === 'completed') {
+    return getColumnStatusBackground(entry.columnStatus);
+  }
+
   const dueDay = ganttDayOrdinal(entry.task.dueDate);
   const todayDay = ganttDayOrdinal(today);
 
@@ -231,15 +238,20 @@ export function getGanttBar(
   const last = Math.max(start ?? end!, end ?? start!);
   if (last < range.start || first > range.end) return null;
 
-  const formatter = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' });
-  const dateLabel = `${formatter.format(new Date(first * DAY_MS))} — ${formatter.format(new Date(last * DAY_MS))}`;
+  const dateLabel = `${ganttDateFormatter.format(new Date(first * DAY_MS))} — ${ganttDateFormatter.format(new Date(last * DAY_MS))}`;
+  // Подсказка сохраняет назначение и полные даты, независимо от обрезки или старого обратного диапазона.
+  const startLabel =
+    start === null ? '—' : ganttDateFormatter.format(new Date(start * DAY_MS));
+  const endLabel =
+    end === null ? '—' : ganttDateFormatter.format(new Date(end * DAY_MS));
 
   return {
     left: (Math.max(first, range.start) - range.start) * GANTT_DAY_WIDTH,
     width:
       (Math.min(last, range.end) - Math.max(first, range.start) + 1) *
       GANTT_DAY_WIDTH,
-    label: `${entry.task.title}: ${dateLabel}`
+    label: `${entry.task.title}: ${dateLabel}`,
+    hint: `Дата начала работ: ${startLabel}\nДата исполнения: ${endLabel}`
   };
 }
 
