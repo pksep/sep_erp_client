@@ -116,9 +116,25 @@
                 />
               </YTooltip>
 
+              <ActivityCounter
+                v-if="
+                  item.name === 'projects' && state.isCollapsed && canOpen(item)
+                "
+                class="menu__projects-counter--collapsed"
+                :count="activityStore.counts.total"
+              />
+
               <span class="text-item" data-testid="LeftMenu-List-ItemText">
                 <span class="menu__list-label">
                   <span>{{ $tt(item.label) }}</span>
+                  <ActivityCounter
+                    v-if="
+                      item.name === 'projects' &&
+                      !state.isCollapsed &&
+                      canOpen(item)
+                    "
+                    :count="activityStore.counts.total"
+                  />
                   <YBadges
                     v-if="
                       ['calendar', 'knowledge-base'].includes(item.name) &&
@@ -151,6 +167,12 @@ import type { IMenuLeftProps } from '@/components/interface/menu-left.interface'
 import { useGlobalStore } from '@/stores/global';
 import SantaHat from '@/UI/Holidays/SantaHat.vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
+import { useTaskActivityStore } from '@/stores/task-activity';
+import { useTaskActivityConnection } from '@/views/TaskBoard/composables/useTaskActivityConnection';
+
+const activityStore = useTaskActivityStore();
+useTaskActivityConnection();
 
 const permissionsStore = usePermissionsStore();
 
@@ -297,6 +319,13 @@ ul.menu__list {
 
 .menu__beta-badge {
   flex-shrink: 0;
+}
+
+.menu__projects-counter--collapsed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
 }
 
 .menu__list-item_active :is(span.text-item),

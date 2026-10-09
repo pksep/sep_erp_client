@@ -77,6 +77,9 @@ export interface ITaskCommentsProps {
 }
 
 export interface ITaskHistoryProps {
+  /** Внешняя лента использует тот же renderer, без второго запроса истории каждой задачи. */
+  events?: ITaskHistoryEvent[];
+  interactive?: boolean;
   boardId?: number | null;
   dataTestid?: string;
   projectId?: number | null;

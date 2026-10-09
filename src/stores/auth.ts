@@ -5,6 +5,7 @@ import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useTaskBoardStore } from '@/stores/task-board';
+import { useTaskActivityStore } from '@/stores/task-activity';
 
 interface ILoginAuthData {
   tabel: string;
@@ -130,6 +131,7 @@ export const useAuthStore = defineStore('auth', {
       const permissionsStore = usePermissionsStore();
       permissionsStore.clearPermissions();
       useTaskBoardProjectsStore().resetSessionState();
+      useTaskActivityStore().resetSessionState();
       const taskBoardStore = useTaskBoardStore();
       taskBoardStore.resetProjectState();
       taskBoardStore.currentProjectId = null;

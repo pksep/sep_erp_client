@@ -788,6 +788,8 @@ const props = withDefaults(defineProps<IProjectPageProps>(), {
   modalOnly: false
 });
 
+const emit = defineEmits<{ taskOpened: [taskId: number] }>();
+
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
@@ -1871,6 +1873,7 @@ const showTaskModal = (
     state.isSubtaskModalOpen = false;
     state.isTaskModalOpen = true;
   }
+  emit('taskOpened', task.id);
 };
 
 /** Открывает карточку сразу и сверяет данные в фоне, учитывая только последний выбор. */
