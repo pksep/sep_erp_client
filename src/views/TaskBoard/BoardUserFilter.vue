@@ -54,7 +54,7 @@
       </span>
     </button>
 
-    <Teleport to="body" :disabled="!usesFixedOptions">
+    <Teleport :disabled="!usesFixedOptions" :to="optionsTarget">
       <ul
         v-if="state.isOpened"
         :id="optionsId"
@@ -195,6 +195,12 @@ const isTaskCardVariant = computed(() => props.variant === 'task-card');
 const usesFixedOptions = computed(
   () => isTaskCardVariant.value || props.fixedOptions
 );
+
+// Вне native dialog список оказался бы за модалкой и был бы недоступен для выбора.
+const optionsTarget = computed<HTMLElement | string>(
+  () => wrapperRef.value?.closest('dialog') ?? 'body'
+);
+
 const selectedUsers = computed(() => {
   const usersById = new Map(props.options.map(user => [user.key, user]));
 
@@ -259,6 +265,7 @@ const cancelSummaryClose = (): void => {
   }
 };
 
+/** Размещает готовый список в окне, не добавляя переполнение прокручиваемой колонке. */
 const updateOverlayPosition = (overlay: HTMLElement | null): void => {
   const anchor =
     triggerRef.value ??
@@ -273,23 +280,38 @@ const updateOverlayPosition = (overlay: HTMLElement | null): void => {
   const overlayGap = 5;
   const triggerRect = anchor.getBoundingClientRect();
   const overlayRect = overlay.getBoundingClientRect();
-  const preferredLeft = isTaskCardVariant.value
-    ? triggerRect.right - overlayRect.width
-    : triggerRect.left;
+  // При масштабе или анимации dialog переводим координаты окна в координаты слоя.
+  const styles =
+    optionsTarget.value !== 'body' ? getComputedStyle(overlay) : null;
+  const scaleX = styles
+    ? overlayRect.width / Number.parseFloat(styles.width) || 1
+    : 1;
+  const scaleY = styles
+    ? overlayRect.height / Number.parseFloat(styles.height) || 1
+    : 1;
+  const originX = styles ? overlayRect.left - state.overlayLeft * scaleX : 0;
+  const originY = styles ? overlayRect.top - state.overlayTop * scaleY : 0;
+  const preferredLeft =
+    isTaskCardVariant.value || optionsTarget.value !== 'body'
+      ? triggerRect.right - overlayRect.width
+      : triggerRect.left;
 
-  state.overlayLeft = Math.min(
+  const viewportLeft = Math.min(
     Math.max(viewportGap, preferredLeft),
     window.innerWidth - overlayRect.width - viewportGap
   );
 
   const preferredTop = triggerRect.bottom + overlayGap;
-  state.overlayTop =
+  const viewportTop =
     preferredTop + overlayRect.height <= window.innerHeight - viewportGap
       ? preferredTop
       : Math.max(
           viewportGap,
           triggerRect.top - overlayRect.height - overlayGap
         );
+
+  state.overlayLeft = (viewportLeft - originX) / scaleX;
+  state.overlayTop = (viewportTop - originY) / scaleY;
 };
 
 const showSummary = (): void => {

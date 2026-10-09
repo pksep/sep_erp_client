@@ -321,6 +321,7 @@
                     v-model="state.form.assigneeIds"
                     class="task-modal__compact-filter"
                     default-option="Не выбран"
+                    fixed-options
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
                     data-tour-id="ModalTask-Filter-Filtr3-3"
@@ -388,6 +389,7 @@
                     v-else-if="definition.type === 'participants'"
                     class="task-modal__compact-filter"
                     default-option="Не выбран"
+                    fixed-options
                     :model-value="getParticipantAttributeValue(definition.id)"
                     :options="usersOptions"
                     @update:model-value="
@@ -3098,6 +3100,16 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   position: fixed !important;
   max-inline-size: calc(100dvw - 20px);
   z-index: 9999 !important;
+}
+
+/* YTooltip тоже переносится в dialog: его стандартный слой ниже полей дат. */
+.task-modal > .tooltip-yui-kit__hint {
+  z-index: 1001;
+}
+
+/* Список вне прокручиваемой колонки не растягивает её и не уходит под нижнюю панель. */
+.task-modal > .board-user-filter__options--fixed {
+  box-sizing: border-box;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */
