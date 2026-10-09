@@ -868,9 +868,12 @@
                       ]"
                       :rowspan="row.plannedIncomingRowspan"
                     >
+                      <!-- Серым ячейкам показываем 0, сохраняя исходный баланс в строке. -->
                       {{
                         getOrdersSummaryDisplayValue(
-                          Math.max(0, row.totalPlannedIncomingFinal),
+                          row.isDeficitZeroDeficitGroup
+                            ? 0
+                            : Math.max(0, row.totalPlannedIncomingFinal),
                           {
                             zeroAsDash: false
                           }
