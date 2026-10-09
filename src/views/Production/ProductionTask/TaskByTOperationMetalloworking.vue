@@ -72,24 +72,25 @@
               data-tour-id="TaskByTOperation-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-operation__accordion"
-            data-testid="TaskByEquipment-Content-Accordion"
-            data-tour-id="TaskByTOperation-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-operation__workload-table"
-                data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-                :executers="stateWorkload.items"
-                :type="StockOrderType.metall"
-              />
-            </template>
-          </SectionBlock>
         </div>
+
+        <!-- Загрузка оборудования размещается отдельной строкой под фильтрами. -->
+        <SectionBlock
+          class="task-by-operation__accordion"
+          data-testid="TaskByEquipment-Content-Accordion"
+          data-tour-id="TaskByTOperation-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </template>
+        </SectionBlock>
 
         <div class="task-by-operation__excel-layout">
           <div
@@ -1174,8 +1175,8 @@ onMounted(async () => {
 
 .task-by-operation__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-operation__row-table,
