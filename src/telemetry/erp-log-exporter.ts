@@ -14,10 +14,12 @@ const encoder = new TextEncoder();
 const allowedMessages = new Set([
   'Application started',
   'Client error',
-  'WebSocket reconnect failed'
+  'WebSocket reconnect failed',
+  'Application bootstrap failed'
 ]);
 const allowedEventNames = new Set([
   'app.started',
+  'app.bootstrap_failed',
   'vue.error',
   'browser.error',
   'browser.unhandled_rejection',

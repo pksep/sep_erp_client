@@ -97,6 +97,42 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
   });
 });
 
+test('exports bootstrap failure as fatal without exception details', async (): Promise<void> => {
+  let payload: unknown;
+
+  globalThis.fetch = async (_input, init): Promise<Response> => {
+    payload = JSON.parse(String(init?.body));
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+
+  await exportRecords(exporter, [
+    {
+      ...record({
+        'event.name': 'app.bootstrap_failed',
+        'app.route': '/unknown',
+        'exception.stacktrace': 'secret stack',
+        'request.body': 'personal data'
+      }),
+      severityNumber: SeverityNumber.FATAL,
+      body: 'Application bootstrap failed'
+    }
+  ]);
+
+  expect(payload).toEqual({
+    events: [
+      {
+        name: 'app.bootstrap_failed',
+        level: 'fatal',
+        message: 'Application bootstrap failed',
+        route: '/unknown'
+      }
+    ]
+  });
+});
+
 test('rejects unrelated loggers, event names and URL values', (): void => {
   expect(
     toClientTelemetryEvent({

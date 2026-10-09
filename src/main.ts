@@ -34,6 +34,7 @@ import {
 import {
   installGlobalErrorTelemetry,
   telemetryError,
+  telemetryFatal,
   telemetryLog
 } from '@/telemetry/otel-logs';
 
@@ -41,6 +42,20 @@ import {
 const app = createApp(App);
 const piniaStore = createPinia();
 let permissionsRefreshPromise: Promise<void> | null = null;
+let isBootstrapping = true;
+let fatalStartupRecorded = false;
+const fatalRootErrorPhases = new Set([
+  'beforeCreate hook',
+  'created hook',
+  'beforeMount hook',
+  'setup function',
+  'render function',
+  'https://vuejs.org/error-reference/#runtime-bc',
+  'https://vuejs.org/error-reference/#runtime-c',
+  'https://vuejs.org/error-reference/#runtime-bm',
+  'https://vuejs.org/error-reference/#runtime-0',
+  'https://vuejs.org/error-reference/#runtime-1'
+]);
 
 // Для логов берём шаблон Vue Router, чтобы не передавать значения URL-параметров.
 installGlobalErrorTelemetry(
@@ -111,11 +126,22 @@ app.config.errorHandler = (err, instance, trace) => {
   const componentName =
     instance?.$options?.name || instance?.$options?.__name || 'unknown';
 
-  telemetryError('vue.error', err, {
-    'vue.component': /^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(componentName)
-      ? componentName
-      : 'unknown'
-  });
+  if (
+    isBootstrapping &&
+    instance?.$root === instance &&
+    fatalRootErrorPhases.has(trace)
+  ) {
+    // Ошибка инициализации корня может быть поглощена Vue и оставить пустой UI.
+    fatalStartupRecorded = true;
+    telemetryFatal('app.bootstrap_failed', 'Application bootstrap failed');
+  } else {
+    // Ошибки других компонентов не означают остановку всего приложения.
+    telemetryError('vue.error', err, {
+      'vue.component': /^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(componentName)
+        ? componentName
+        : 'unknown'
+    });
+  }
 
   handleGlobalError(err);
 
@@ -149,31 +175,53 @@ window.addEventListener('unhandledrejection', event => {
   }
 });
 
-app
-  .use(i18n)
-  .use(router)
-  .use(Ylibrary)
-  // @ts-ignore
-  .use(Unicon, {
-    height: 32,
-    width: 32
-  })
-  // @ts-ignore
-  .component('Loader', Loader)
-  // @ts-ignore
-  .component('Search', Search)
-  // @ts-ignore
-  .component('MiniLoader', MiniLoader)
-  // @ts-ignore
-  .component('QuickFilter', QuickFilter)
-  // @ts-ignore
-  .component('MiniNavigation', MiniNavigation)
-  .component('Multiselect', Multiselect)
-  // @ts-ignore
-  .component('Pagination', Pagination)
-  .directive('numberColored', vNumberColored)
-  .directive('permissionDisabled', vPermissionDisabled)
-  .mount('#app');
+try {
+  const mountedApp = app
+    .use(i18n)
+    .use(router)
+    .use(Ylibrary)
+    // @ts-ignore
+    .use(Unicon, {
+      height: 32,
+      width: 32
+    })
+    // @ts-ignore
+    .component('Loader', Loader)
+    // @ts-ignore
+    .component('Search', Search)
+    // @ts-ignore
+    .component('MiniLoader', MiniLoader)
+    // @ts-ignore
+    .component('QuickFilter', QuickFilter)
+    // @ts-ignore
+    .component('MiniNavigation', MiniNavigation)
+    .component('Multiselect', Multiselect)
+    // @ts-ignore
+    .component('Pagination', Pagination)
+    .directive('numberColored', vNumberColored)
+    .directive('permissionDisabled', vPermissionDisabled)
+    .mount('#app');
 
-// Событие отправляется только после успешного монтирования приложения.
-telemetryLog(SeverityNumber.INFO, 'app.started', 'Application started');
+  isBootstrapping = false;
+
+  // Vue может вернуть пустой результат, если не нашёл корневой DOM-элемент.
+  if (!mountedApp && !fatalStartupRecorded) {
+    fatalStartupRecorded = true;
+    telemetryFatal('app.bootstrap_failed', 'Application bootstrap failed');
+  }
+
+  // Успешный старт фиксируем только при реально смонтированном корне.
+  if (mountedApp && !fatalStartupRecorded) {
+    telemetryLog(SeverityNumber.INFO, 'app.started', 'Application started');
+  }
+} catch (error) {
+  isBootstrapping = false;
+
+  // Сохраняем прежнее исключение для браузера, но сообщаем о срыве запуска.
+  if (!fatalStartupRecorded) {
+    fatalStartupRecorded = true;
+    telemetryFatal('app.bootstrap_failed', 'Application bootstrap failed');
+  }
+
+  throw error;
+}

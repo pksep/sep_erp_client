@@ -207,6 +207,19 @@ export const telemetryLog = (
   });
 };
 
+/** Сразу отправляет критический сбой запуска без текста исключения и stack. */
+export const telemetryFatal = (eventName: string, message: string): void => {
+  if (!provider) return;
+
+  // Событие проходит ту же очистку и ограничение частоты, что и остальные логи.
+  telemetryLog(SeverityNumber.FATAL, eventName, message);
+
+  // При неуспешном запуске не ждём обычного интервала batch processor.
+  void provider.forceFlush().catch(() => {
+    // Недоступность ERP не должна менять обработку исходного сбоя.
+  });
+};
+
 /** Возвращает только известный тип ошибки, не раскрывая сообщение или stack. */
 const getErrorType = (error: unknown): string => {
   // Имя ошибки может быть задано приложением, поэтому допускаем лишь известные типы.
