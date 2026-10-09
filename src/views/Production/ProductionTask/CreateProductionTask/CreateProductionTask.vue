@@ -27,6 +27,7 @@
             {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
+            ref="taskSectionRef"
             v-model="state"
             v-bind="props"
             @unmount-positions="handleUnmountPositions"
@@ -226,6 +227,10 @@ const props = withDefaults(defineProps<ICreateProductionTask>(), {
 
 const stepsRef =
   useTemplateRef<InstanceType<(typeof PageSteps)['default']>>('stepsRef');
+const taskSectionRef =
+  useTemplateRef<InstanceType<typeof CreateProductionTaskSection>>(
+    'taskSectionRef'
+  );
 
 const {
   state,
@@ -293,7 +298,14 @@ const canGenerateOperations = computed((): boolean => {
   return state.selectedPositionPO.some(item => Number(item.myQuantity) > 0);
 });
 
+/** Обновляет данные мастера после перехода на выбранный шаг. */
 const unmountStep = (step: number): void => {
+  // После возврата к выбору позиций заполняем таблицу, если все строки уже добавлены.
+  if (step === 1) {
+    void taskSectionRef.value?.ensureAvailablePositions();
+  }
+
+  // На шаге операций сохраняем прежнее формирование списка операций.
   if (step === 3) {
     updateOperationList();
   }
@@ -442,6 +454,9 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-pt-sort .create-production-task__content {
+  padding: 10px;
+}
 .create-production-task {
   --height: calc(100vh - 105px);
   padding: 15px;
@@ -449,7 +464,6 @@ const { startThisTour } = useTour(
   border-radius: 10px;
 
   & .create-production-task__content {
-    padding: 10px;
     background-color: var(--surface-overlay);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
@@ -476,10 +490,10 @@ const { startThisTour } = useTour(
   }
 
   &.step-2 {
-    height: calc(var(--height) + 32px);
+    height: calc(var(--height) - 37px);
 
     & .create-production-task__content {
-      height: calc(var(--height) - 81px);
+      height: calc(var(--height) - 154px);
       margin-top: 10px;
     }
   }
@@ -518,8 +532,13 @@ const { startThisTour } = useTour(
       flex-shrink: 0;
       width: 100%;
       gap: 20px;
-      box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
+
+      background-color: var(--surface-input-primary);
+
+      border-radius: 10px;
+
+      border: 0.5px solid var(--border-table);
 
       & button {
         margin: 0;
@@ -547,7 +566,8 @@ const { startThisTour } = useTour(
   position: relative;
   & .create-production-task {
     padding: 0;
-    --height: calc(100vh - 40px);
+    --height: calc(100vh - 0px);
+    background-color: transparent;
   }
   & .create-production-task__title-modal {
     font-weight: 700;
@@ -559,6 +579,7 @@ const { startThisTour } = useTour(
 
     & .create-production-task__content {
       margin-top: 0 !important;
+      height: calc(var(--height) - 103px);
     }
   }
 
@@ -598,11 +619,11 @@ const { startThisTour } = useTour(
 }
 
 :deep(.create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 109px);
+  max-height: calc(var(--height) - 155px);
 }
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 135px);
+  max-height: calc(var(--height) - 165px);
 }
 
 :deep(.in-modal .create-production-task__table .scroll-wrapper__slot:focus) {
