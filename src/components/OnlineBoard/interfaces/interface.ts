@@ -66,6 +66,7 @@ export interface IOnlineBoardProductionItem {
   productionTimeCurrent?: number;
   productionTimeRemaining?: number;
   quantityToComplect?: number;
+  shipment_id?: number | null;
   startTime?: string | Date | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;

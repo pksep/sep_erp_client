@@ -36,7 +36,7 @@
           :key="slot"
           class="calendar-grid__line"
           :class="{ 'calendar-grid__line--interactive': !isLoading }"
-          @click="!isLoading && emit('create')"
+          @click="!isLoading && emit('create', createSlotContext(day, slot))"
         >
           <YSkeleton
             v-if="isLoading"
@@ -89,6 +89,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type {
+  ICalendarCreateContext,
   ICalendarTimeGridEmits,
   ICalendarTimeGridExpose,
   ICalendarTimeGridProps
@@ -97,6 +98,20 @@ import type {
 defineProps<ICalendarTimeGridProps>();
 const emit = defineEmits<ICalendarTimeGridEmits>();
 const gridRef = ref<HTMLElement | null>(null);
+
+/** Формирует контекст создания для выбранного часового слота. */
+function createSlotContext(day: Date, slot: string): ICalendarCreateContext {
+  // Извлекаем начало слота из уже отображаемой подписи времени.
+  const [hours, minutes] = slot.split(':').map(Number);
+  // Клонируем день, чтобы не изменять входной массив видимых дат.
+  const startAt = new Date(day);
+  startAt.setHours(hours, minutes, 0, 0);
+  // Встреча из временной сетки по умолчанию занимает ровно один час.
+  const endAt = new Date(startAt.getTime() + 60 * 60 * 1000);
+
+  // Дата нужна отметке, а точный интервал — форме встречи.
+  return { date: new Date(day), startAt, endAt };
+}
 
 /** Прокручивает временную сетку до переданного вертикального смещения. */
 function scrollToOffset(offset: number): void {
@@ -110,6 +125,8 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 <style scoped>
 .calendar-grid-wrapper {
+  /* Удерживаем слои сетки под меню шапки и выпадающими фильтрами. */
+  isolation: isolate;
   height: calc(100vh - 270px);
   height: calc(100dvh - 270px);
   --scroll-track-margin-top: 40px;
@@ -130,14 +147,14 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 .calendar-grid__day-head {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 8;
   background: var(--surface-overlay);
   border-bottom: 2px solid var(--border-table);
 }
 
 .calendar-grid__corner {
   left: 0;
-  z-index: 3;
+  z-index: 9;
   border-right: 2px solid var(--border-table);
 }
 

@@ -151,7 +151,7 @@ export const productionTaskTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProductionTask-Executors-thTabel"]' },
     content: {
       title: 'Табельный номер',
-      description: 'Табельный номер сотрудника.'
+      description: 'Табельный номер исполнителя.'
     },
     options: { placement: 'left' }
   },

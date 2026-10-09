@@ -16,16 +16,12 @@
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="StockOrderType.metall"
         @unmount="handleFilters"
-        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
 
     <div class="online-tablo__excel-layout">
       <div class="online-tablo__row">
-        <div
-          class="content-block"
-          :class="{ 'content-block-small': state.openOrderFilter }"
-        >
+        <div class="content-block">
           <OperationTableProductionMO
             ref="excelTable"
             data-testid="OnlineBoard-operationTable"
@@ -70,19 +66,17 @@
       </div>
 
       <div class="action-buttons" data-testid="OnlineBoard-btnControl">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="no-print"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoardProductionMO-PrintButton"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          Печать
-        </YButton>
+          print-target="#online-tablo"
+          side-panel-target=".content-block"
+          :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+          :disabled="isOpen || state.loader || state.isErrorFetch"
+          :print-action="printPage"
+        />
 
         <TableExcelExportControl
           ref="excelExport"
@@ -104,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -112,7 +107,7 @@ import {
   type CreateOnlineBoardMetalByAssemblyExcelExport
 } from '@pksep/zod-shared';
 import { computed, nextTick, onUnmounted, reactive, watch } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -309,7 +304,6 @@ const state = reactive<{
   loader: boolean;
   isErrorFetch: boolean;
   isPaginating: boolean;
-  openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
@@ -326,7 +320,6 @@ const state = reactive<{
   loader: true,
   isErrorFetch: false,
   isPaginating: false,
-  openOrderFilter: false,
   switchDefaulValue: StockOrderType.metall,
   totalTimePerItem: 0,
   totalTime: 0,
@@ -629,10 +622,6 @@ watch(isOpen, () => {
   }
 });
 
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
-
 /**
  * Загружает данные онлайн-доски МО по ПЗ сборки по текущим фильтрам.
  * @param filters - Новые фильтры, если загрузка вызвана изменением фильтра.
@@ -663,9 +652,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает онлайн-табло металлообработки с прежним масштабом. */
-const printPage = (): void => {
-  nextTick(() => {
-    printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],
@@ -1003,11 +995,6 @@ onUnmounted(() => {
   overflow: auto;
 
   /*height: calc(100vh - 340px);*/
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .action-buttons {

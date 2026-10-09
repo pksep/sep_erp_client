@@ -65,11 +65,11 @@ export default {
     assembly: {
       title: 'Сборка',
       placeholder: 'Поиск по обозначению и наименованию',
-      tooltipPopover: 'Заказы, документы и др.'
+      tooltipPopover: 'Список заказов, документы и др.'
     },
     assemblySclad: {
       title: 'Заказ склада на сборку',
-      tooltipPopover: 'Заказы и др.'
+      tooltipPopover: 'Список заказов и др.'
     },
     movement: {
       title: 'Движение продукции и компонентов'
@@ -253,6 +253,7 @@ export default {
     issueShipments: 'Задачи на отгрузку',
     warehouse: 'Склад',
     production: 'Производство',
+    productionModel: 'Симуляция',
     actions: 'Действия',
     waste: 'Отходы',
     writeOff: 'Списание',
@@ -944,7 +945,7 @@ export default {
           no: 'Нет'
         },
         actions: {
-          order: 'Заказ',
+          order: 'Список заказов',
           note: 'Примечание',
           techProcess: 'Тех. процесс'
         },
@@ -955,7 +956,7 @@ export default {
           count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
           realBalance:
             'Реальный остаток с учетом планируемых отгрузок и планируемого производства',
-          orderNote: 'Заказы, примечание и др.'
+          orderNote: 'Список заказов, примечание и др.'
         },
         status: {
           [statusWorkingsDeficit.notOrder]: 'Не заказано',
@@ -1000,10 +1001,10 @@ export default {
           count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
           realBalance:
             'Реальный остаток с учетом планируемых отгрузок и планируемого производства',
-          orderNote: 'Заказы, примечание'
+          orderNote: 'Список заказов, примечание'
         },
         actions: {
-          order: 'Заказ',
+          order: 'Список заказов',
           note: 'Примечание'
         },
         status: {

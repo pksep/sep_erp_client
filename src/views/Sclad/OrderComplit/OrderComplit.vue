@@ -35,27 +35,24 @@
           </div>
 
           <div class="order-complect__buttons">
-            <YButton
+            <HtmlTablePrintControl
+              button-size="small"
               class="order-complect__button"
-              size="small"
-              @click="printOrder"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="order-complect__icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default> Печать </template>
-            </YButton>
+              data-tour-id="OrderComplit-Button-Pechat-1"
+              print-target="#order-complect"
+              side-panel-target=".order-complect__table-wrapper"
+              :column-definitions="ShippedOrderExcelExportColumnDefinitions"
+              :disabled="
+                stateOrderComplitTable.loader ||
+                stateOrderComplitTable.isErrorFetch
+              "
+              :print-action="printOrder"
+            />
 
             <TableExcelExportControl
               class="order-complect__button"
-              data-tour-id="OrderComplit-Button-Pechat-1"
               data-testid="OrderComplit-ExcelExport"
+              data-tour-id="OrderComplit-ExcelExport"
               side-panel-target=".order-complect__table-wrapper"
               side-panel
               :column-definitions="ShippedOrderExcelExportColumnDefinitions"
@@ -74,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { orderComplitTour } from './order-complit.tour';
 import { ref, onMounted, onUnmounted } from 'vue';

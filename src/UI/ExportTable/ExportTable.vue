@@ -1,5 +1,9 @@
 <template>
-  <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
+  <aside
+    ref="panel"
+    class="export-table"
+    :data-testid="`${props.dataTestid}-Aside`"
+  >
     <h4 class="export-table__title" :data-testid="`${props.dataTestid}-Title`">
       <slot name="title">
         {{ $tt(`${state.setInformationOfExport}.title`) }}
@@ -149,9 +153,24 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, watch, ComputedRef } from 'vue';
+import {
+  reactive,
+  computed,
+  watch,
+  ComputedRef,
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  nextTick
+} from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
+import {
+  attachColumnHeaderSelection,
+  findColumnSelectionTable,
+  type ColumnHeaderSelection,
+  type ColumnHeaderChoice
+} from '@/utils/table/attach-column-header-selection';
 
 import type {
   IExportTableEmits,
@@ -163,10 +182,13 @@ import { ExportTypesEnum } from './interface/interface';
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
   showDescription: true,
+  interactiveHeaders: true,
   type: ExportTypesEnum.pdf
 });
 
 const emits = defineEmits<IExportTableEmits>();
+const panel = ref<HTMLElement | null>(null);
+let headerSelection: ColumnHeaderSelection | null = null;
 
 const isCanPrint = computed(() => state.checkColumns.size !== 0);
 
@@ -194,10 +216,9 @@ const totalChecked = computed(
 watch(
   () => props.checkColumns,
   columns => {
-    // Родитель может сбросить или заменить выбор после скачивания либо отмены.
-    if (props.type === ExportTypesEnum.excel) {
-      state.checkColumns = new Set(columns ?? []);
-    }
+    // Выбор может измениться как в панели, так и по клику на заголовок таблицы.
+    state.checkColumns = new Set(columns ?? []);
+    headerSelection?.refresh();
   },
   { deep: true, immediate: true }
 );
@@ -223,6 +244,7 @@ const handleCheckAll = (isSelected: boolean | null): void => {
     state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
+  headerSelection?.refresh();
 };
 
 const handleSelect = (id: string | number): void => {
@@ -232,7 +254,49 @@ const handleSelect = (id: string | number): void => {
     state.checkColumns.add(id);
   }
   unmountSelect();
+  headerSelection?.refresh();
 };
+
+/** Возвращает доступные поля и переведённые подписи для выбора через заголовки. */
+const getHeaderChoices = (): ColumnHeaderChoice[] => {
+  return (props.columns ?? [])
+    .filter(column => column.field !== undefined)
+    .map(column => ({
+      field: String(column.field),
+      label: props.translationPrefix
+        ? $tt(
+            `${props.translationPrefix}.${column.translationKey || column.field}`
+          )
+        : column.label
+    }));
+};
+
+onMounted(async (): Promise<void> => {
+  if (!props.interactiveHeaders) return;
+
+  await nextTick();
+
+  if (!panel.value) return;
+
+  const table = findColumnSelectionTable(panel.value, getHeaderChoices());
+
+  if (!table) return;
+
+  headerSelection = attachColumnHeaderSelection({
+    root: table,
+    getColumns: getHeaderChoices,
+    getSelected: () => new Set(Array.from(state.checkColumns, String)),
+    onToggle: (field: string): void => {
+      const column = props.columns?.find(item => String(item.field) === field);
+
+      if (column?.field !== undefined) handleSelect(column.field);
+    }
+  });
+});
+
+onBeforeUnmount((): void => {
+  headerSelection?.dispose();
+});
 
 const initColumns = (cols: unknown[]): void => {
   state.columns = JSON.parse(JSON.stringify(cols));
@@ -286,6 +350,7 @@ watch(
   () => props.columns,
   newVal => {
     initColumns(newVal);
+    headerSelection?.refresh();
   },
   { immediate: true }
 );

@@ -175,6 +175,7 @@
             <template #head>
               <YHeadTableRow data-testid="ModalShComlit-TableHeadRow">
                 <YTableTh
+                  data-excel-column="number"
                   data-testid="ModalShComlit-TableHead-number"
                   :class="{ 'selected-th': selectedExcelColumns.has('number') }"
                 >
@@ -182,6 +183,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="name"
                   data-testid="ModalShComlit-TableHead-ProductName"
                   :class="{ 'selected-th': selectedExcelColumns.has('name') }"
                 >
@@ -189,6 +191,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="quantity"
                   data-testid="ModalShComlit-TableHead-Quantity"
                   :class="{
                     'selected-th': selectedExcelColumns.has('quantity')
@@ -205,6 +208,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="shipped"
                   data-testid="ModalShComlit-TableHead-Shipped"
                   :class="{
                     'selected-th': selectedExcelColumns.has('shipped')
@@ -214,6 +218,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="toShip"
                   data-testid="ModalShComlit-TableHead-Need-By-Shipment"
                   :class="{ 'selected-th': selectedExcelColumns.has('toShip') }"
                 >
@@ -221,12 +226,14 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="free"
                   data-testid="ModalShComlit-TableHead-FreeQuantity"
                   :class="{ 'selected-th': selectedExcelColumns.has('free') }"
                 >
                   Свободное кол-во
                 </YTableTh>
                 <YTableTh
+                  data-excel-column="base"
                   data-testid="ModalShComlit-TableHead-Base"
                   :class="{ 'selected-th': selectedExcelColumns.has('base') }"
                 >
@@ -234,6 +241,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="buyer"
                   data-testid="ModalShComlit-TableHead-Buyer"
                   :class="{ 'selected-th': selectedExcelColumns.has('buyer') }"
                 >
@@ -241,6 +249,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="readiness"
                   data-testid="ModalShComlit-TableHead-NeedForShipment"
                   :class="{
                     'selected-th': selectedExcelColumns.has('readiness')
@@ -250,6 +259,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="article"
                   data-testid="ModalShComlit-TableHead-FabricNumber"
                   :class="{
                     'selected-th': selectedExcelColumns.has('article')
@@ -259,6 +269,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="shipmentDate"
                   data-testid="ModalShComlit-TableHead-ShipmentDate"
                   :class="{
                     'selected-th': selectedExcelColumns.has('shipmentDate')
@@ -268,6 +279,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="builder"
                   data-testid="ModalShComlit-TableHead-Executor"
                   :class="{
                     'selected-th': selectedExcelColumns.has('builder')
@@ -277,6 +289,7 @@
                 </YTableTh>
 
                 <YTableTh
+                  data-excel-column="controller"
                   data-testid="ModalShComlit-TableHead-Controller"
                   :class="{
                     'selected-th': selectedExcelColumns.has('controller')
@@ -556,17 +569,17 @@
         </YButton>
       </YTooltip>
 
-      <YButton
+      <HtmlTablePrintControl
+        button-size="medium"
         class="print-button"
+        print-target="#modal-shComplit"
         type="outline"
+        right-modal
+        :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
         :data-testid="`${props.dataTestid}-Button-Print`"
-        @click="printModal"
-      >
-        <template #left-icon>
-          <YIcon height="16" name="printer" width="16" />
-        </template>
-        Печать
-      </YButton>
+        :disabled="Boolean(excelDisabledReason)"
+        :print-action="printModal"
+      />
 
       <TableExcelExportControl
         v-if="props.open"
@@ -637,6 +650,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * Склад Задачи на отгрузку
@@ -665,7 +679,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentDispatchExcelExportSchema,
@@ -1006,8 +1020,11 @@ watch(
 /**
  * Печатает прежнее представление позиций отгрузки.
  */
-const printModal = (): void => {
-  printSafely({
+const printModal = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'modal-shComplit',
     type: 'html',
     targetStyles: ['*'],

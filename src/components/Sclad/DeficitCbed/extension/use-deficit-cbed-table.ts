@@ -479,6 +479,7 @@ const useDeficitCbedTable = (options?: IDeficitCbedTableOptions) => {
       shipmentsCount: cbed.shipments_kolvo,
       listCbed: cbed.listCbed,
       warehouseReadinessDate: getLocalDate(cbed.warehouseReadinessDate, '-'),
+      actualShipment: cbed.actual_shipment,
       isOrderedByStockOrder: cbed.isOrderedByStockOrder
     };
   };

@@ -16,8 +16,8 @@
         class="projects-gantt__filter"
         data-testid="ProjectsGantt-ProjectFilter"
         default-option="Все"
-        is-search
         title="Проект:"
+        is-search
         :options="projectOptions"
       />
       <BoardUserFilter
@@ -25,8 +25,8 @@
         class="projects-gantt__filter"
         data-testid="ProjectsGantt-AssigneeFilter"
         default-option="Все"
-        fixed-options
         title="Исполнители:"
+        fixed-options
         :options="assigneeOptions"
       />
     </div>
@@ -95,11 +95,11 @@
             <TaskCard
               v-else-if="item.row.kind === 'task'"
               class="projects-gantt__task"
-              read-only
-              summary-only
+              role="button"
               tabindex="0"
               view="list"
-              role="button"
+              read-only
+              summary-only
               :aria-label="`${item.row.project.prefix}-${item.row.entry.task.taskNumber} ${item.row.entry.task.title}`"
               :data-testid="`ProjectsGantt-Task-${item.row.entry.task.id}`"
               :prefix="item.row.project.prefix"
@@ -150,11 +150,11 @@
               v-for="day in days"
               :key="day.ordinal"
               class="projects-gantt__day"
+              :aria-current="day.today ? 'date' : undefined"
               :class="{
                 'projects-gantt__day--month': day.monthStart,
                 'projects-gantt__day--today': day.today
               }"
-              :aria-current="day.today ? 'date' : undefined"
             >
               <span>{{ day.number }}</span>
             </div>
@@ -165,10 +165,10 @@
         ref="timelineRef"
         aria-label="Календарь задач"
         class="projects-gantt__timeline"
-        :class="{ 'projects-gantt__timeline--panning': isPanning }"
         tabindex="0"
-        @pointerdown="startPan"
+        :class="{ 'projects-gantt__timeline--panning': isPanning }"
         @click.capture="suppressPanClick"
+        @pointerdown="startPan"
         @scroll.passive="syncScroll($event, 'timeline')"
       >
         <div

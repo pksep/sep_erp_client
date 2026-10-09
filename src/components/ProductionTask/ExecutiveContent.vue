@@ -36,15 +36,15 @@
           <YTableTh
             class="executive-table__th"
             data-tour-id="ExecutiveTable-Th-Drag"
-            rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThDrag`"
+            :rowspan="markCountColumn > 0 ? 2 : 1"
           />
 
           <YTableTh
             class="executive-table__th"
             data-tour-id="ExecutiveTable-Th-Popup"
-            rowspan="2"
             :data-testid="`${dataTestid}-Table-HeadRow1-ThPopover`"
+            :rowspan="markCountColumn > 0 ? 2 : 1"
           />
 
           <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -76,6 +76,7 @@
         </YHeadTableRow>
 
         <YHeadTableRow
+          v-if="markCountColumn > 0"
           class="executive-table__head-row executive-table__head-row-2"
           :data-testid="`${dataTestid}-Table-HeadRow2`"
         >
@@ -185,6 +186,7 @@
                             openModalPTByParents(position);
                           }
                         },
+                        ...getDecompositionOptions(position),
                         ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
@@ -341,11 +343,16 @@
 
 <script setup lang="ts">
 import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
+import {
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskUserExcelExportColumnDefinitions
@@ -386,6 +393,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -505,7 +513,8 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
     'unmount-edit-start-time',
     position.operationPositionId,
     position.startTimeValue || null,
-    Boolean(position.isManualStartTime)
+    Boolean(position.isManualStartTime),
+    position.assignmentId ?? null
   );
 };
 
@@ -589,6 +598,64 @@ const getManualStartTimeOptions = (
   ];
 };
 
+/** Возвращает разделение ПЗ в меню страниц пользователя и оборудования. */
+const getDecompositionOptions = (
+  position: IExecutiveContentItem
+): ITableItemPopoverOption[] => {
+  // Остальные страницы сохраняют прежнюю точку входа через плюс.
+  if (!props.allowOperationSplit) return [];
+
+  return [
+    {
+      value: 'Разделить ПЗ',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: position.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
+      function: (): void => {
+        // Сохраняем проверку остатка при программном вызове пункта меню.
+        if (position.transferableQuantity <= 0) return;
+
+        closePopover(position.operationPositionId);
+        emit('unmount-decompose', position.productionTaskId, position.id);
+      }
+    }
+  ];
+};
+
+/** Настраивает плюс для штатной формы разделения на текущей странице. */
+const getExecuterSplitBindings = (
+  position: IExecutiveContentItem
+): IProductionTaskExecuterCellBindings => {
+  // Деление операции не зависит от количества, переносимого в другое ПЗ.
+  const splitDisabledReason = props.allowOperationSplit
+    ? !PARALLEL_ASSIGNMENTS_ENABLED
+      ? 'Разделение операции ещё не доступно'
+      : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+        ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+        : ''
+    : position.transferableQuantity <= 0
+      ? 'Нет доступного количества для разделения'
+      : '';
+
+  return {
+    splitLabel: props.allowOperationSplit
+      ? 'Разделить операцию'
+      : 'Разделить ПЗ',
+    splitDisabledReason,
+    /** Открывает существующую форму с идентификаторами выбранной строки. */
+    onSplit: (): void => {
+      // Недоступное действие не запускается даже без обработчика кнопки.
+      if (splitDisabledReason) return;
+
+      if (props.allowOperationSplit) {
+        emit('unmount-split-operation', position.productionTaskId, position.id);
+      } else {
+        emit('unmount-decompose', position.productionTaskId, position.id);
+      }
+    }
+  };
+};
+
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
   | ProductionPlanSortField.startTimeDelay
@@ -636,12 +703,6 @@ const state = reactive({
     ITableSortThItemWithNumber<TaskDelaySortField>
   >
 });
-
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
 
 type ExecutiveHeaderItem =
   | {
@@ -780,12 +841,13 @@ const renderExecutiveContentHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       'data-testid': isMarkHeader
         ? `${props.dataTestid}-${getMarkHeaderTestId(data.key)}`
         : dataTestId,
       'data-tour-id': isMarkHeader ? getMarkHeaderTourId(data.key) : dataTestId,
-      rowspan: isMarkHeader ? undefined : 2,
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1,
       style: isMarkHeader ? getMarkHeaderStyle(data.key) : undefined
     },
     {
@@ -814,12 +876,13 @@ const renderSortableExecutiveContentHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       disabled: false,
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': dataTestId,
       'data-tour-id': dataTestId,
-      rowspan: 2,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
@@ -851,7 +914,9 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
 
   if (!savedColumns?.length) {
     // Без сохраненных настроек используем актуальный порядок родителя или дефолт props.
-    return defaultColumns;
+    return defaultColumns.filter(
+      column => !isProductionTaskCompletionColumn(column)
+    );
   }
 
   // Поля сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
@@ -868,7 +933,10 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     .map(item => item.columnName as tablesEnumConfig);
 
   // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
+  // Исключаем историю отметок также из сохранённых настроек.
+  return [...visibleSavedColumns, ...missedDefaultColumns].filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
@@ -1110,24 +1178,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             render: (data: { position: IExecutiveContentItem }) =>
               h(
                 ProductionTaskExecuterCell,
-                {
-                  splitDisabledReason:
-                    data.position.transferableQuantity <= 0
-                      ? 'Нет доступного количества для разделения'
-                      : '',
-                  /** Открывает прежний мастер для выбранной производственной сущности. */
-                  onSplit: () => {
-                    // Сохраняем запрет и при программном вызове обработчика.
-                    if (data.position.transferableQuantity <= 0) return;
-
-                    // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
-                    emit(
-                      'unmount-decompose',
-                      data.position.productionTaskId,
-                      data.position.id
-                    );
-                  }
-                },
+                getExecuterSplitBindings(data.position),
                 {
                   default: () =>
                     h(
@@ -1731,7 +1782,18 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: { position: IExecutiveContentItem }) =>
-            h(TableTd, null, { default: () => data.position.designation })
+            h(
+              TableTd,
+              {
+                class: {
+                  // Красим только строки, где источник данных передал mainShipment.
+                  color_red:
+                    data.position.mainShipment !== undefined &&
+                    !data.position.mainShipment
+                }
+              },
+              { default: () => data.position.designation }
+            )
         });
         break;
 

@@ -107,10 +107,6 @@ const onCompanyChange = (company: ModelCompany[]): void => {
   }
 }
 
-.filter__company {
-  width: 400px;
-}
-
 .filter__features {
   display: flex;
   flex-wrap: wrap;

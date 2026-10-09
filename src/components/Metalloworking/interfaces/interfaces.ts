@@ -6,6 +6,7 @@ import {
   ModelMarks,
   ModelMaterial,
   ModelOperation,
+  ModelShipments,
   OrderTypeEnum,
   ProductionPlanSortField,
   tablesEnumConfig
@@ -222,6 +223,7 @@ export interface IMetalloworkingExtensionTableItem
     ITableItemState {
   id: number;
   isOrderedByStockOrder?: boolean;
+  shipment?: ModelShipments | null;
   entityId: number;
   description: string;
   documents: ModelDocuments[];

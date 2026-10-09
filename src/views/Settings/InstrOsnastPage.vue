@@ -59,9 +59,9 @@
             v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.create"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
+            data-tour-id="InstrOsnastPage-Button-SozdatTip-1"
             size="small"
             @click="create(TypeSubTypeEntities.type)"
-            data-tour-id="InstrOsnastPage-Button-SozdatTip-1"
           >
             <template #left-icon>
               <YIcon
@@ -85,10 +85,10 @@
               v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.create"
               class="instr-osnast-page__button"
               data-testid="InstOsnastPage-Content-Buttons-Button-2"
+              data-tour-id="InstrOsnastPage-Button-SozdatPodtip-2"
               size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
-              data-tour-id="InstrOsnastPage-Button-SozdatPodtip-2"
             >
               <template #left-icon>
                 <YIcon
@@ -107,10 +107,10 @@
             v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.update"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-3"
+            data-tour-id="InstrOsnastPage-Button-Redaktirovat-3"
             size="small"
             :disabled="isActionDisabled"
             @click="edit()"
-            data-tour-id="InstrOsnastPage-Button-Redaktirovat-3"
           >
             <template #left-icon>
               <YIcon
@@ -128,10 +128,10 @@
             v-permission-disabled="SETTINGS_TOOLS_PERMISSIONS.archive"
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-4"
+            data-tour-id="InstrOsnastPage-Button-Arhiv-4"
             size="small"
             :disabled="isActionDisabled"
             @click="unmountsShowConfirmRemove"
-            data-tour-id="InstrOsnastPage-Button-Arhiv-4"
           >
             <template #left-icon>
               <YIcon

@@ -1,10 +1,10 @@
 <template>
   <CreatorEquipment
     :is="ActionEntityTypes.equipment"
+    data-tour-id="BaseEquipmentAdd-Main"
     title="Создание оборудования"
     :action="ActionsEnum.create"
     @save="saveEquipment"
-    data-tour-id="BaseEquipmentAdd-Main"
     @unmount-support="startThisTour"
   />
 </template>

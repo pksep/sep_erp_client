@@ -30,28 +30,28 @@
                   v-model="state.entity.name"
                   class="secondary editor__information-input"
                   data-testid="CreatorMaterial-Layout-Left-Information-Top-Inputs-InputName"
+                  data-tour-id="CreatorMaterial-Field-VyberiteNaimenovanieVNaimenovaniyaAliasy-1"
                   placeholder="Выберите наименование в “Наименования / Алиасы”"
                   disabled
-                  data-tour-id="CreatorMaterial-Field-VyberiteNaimenovanieVNaimenovaniyaAliasy-1"
                 />
               </div>
 
               <YButton
                 data-testid="CreatorMaterial-Layout-Left-Information-Top-ButtonBelonging"
+                data-tour-id="CreatorMaterial-Button-Prinadlezhnost-1"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.accessoryModal = true"
-                data-tour-id="CreatorMaterial-Button-Prinadlezhnost-1"
               >
                 Принадлежность
               </YButton>
 
               <YButton
                 data-testid="CreatorMaterial-Layout-Left-Information-Top-ButtonHistory"
+                data-tour-id="CreatorMaterial-Button-IstoriyaIzmenenii-2"
                 type="outline"
                 :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
-                data-tour-id="CreatorMaterial-Button-IstoriyaIzmenenii-2"
               >
                 История изменений
               </YButton>
@@ -96,13 +96,13 @@
 
               <YButton
                 data-testid="CreatorMaterial-Layout-Left-Specification-Header-Button"
+                data-tour-id="CreatorMaterial-Button-Izmenit-3"
                 size="small"
                 type="secondary"
                 :disabled="
                   !state.subtypeMaterial && props.action === ActionsEnum.create
                 "
                 @click="handleChangeParent"
-                data-tour-id="CreatorMaterial-Button-Izmenit-3"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
@@ -220,8 +220,8 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThName"
-                      width="32%"
                       data-tour-id="CreatorMaterial-Column-Naimenovanie-1"
+                      width="32%"
                     >
                       Наименование
                     </YTableTh>
@@ -229,8 +229,8 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThMeasure"
-                      width="32%"
                       data-tour-id="CreatorMaterial-Column-Ei-2"
+                      width="32%"
                     >
                       ЕИ
                     </YTableTh>
@@ -238,16 +238,16 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThValue"
-                      width="30%"
                       data-tour-id="CreatorMaterial-Column-Znachenie-3"
+                      width="30%"
                     >
                       Значение
                     </YTableTh>
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Thead-Tr-ThDelete"
-                      width="9%"
                       data-tour-id="CreatorMaterial-Column-Stolbec4-4"
+                      width="9%"
                     />
                   </YHeadTableRow>
                 </template>
@@ -386,10 +386,10 @@
                           <YButton
                             class="editor__button editor__button_add"
                             data-testid="CreatorMaterial-Layout-Left-Parameters-Table-Tbody-TrEmpty-Td-Wrapper-Button"
+                            data-tour-id="CreatorMaterial-Button-Dobavit-4"
                             size="small"
                             type="ghost"
                             @click="handleAddUnit"
-                            data-tour-id="CreatorMaterial-Button-Dobavit-4"
                           >
                             <template #left-icon>
                               <YIcon
@@ -435,8 +435,8 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThInn"
-                      width="36.5%"
                       data-tour-id="CreatorMaterial-Column-Inn-5"
+                      width="36.5%"
                     >
                       ИНН
                     </YTableTh>
@@ -444,8 +444,8 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThName"
-                      width="53.5%"
                       data-tour-id="CreatorMaterial-Column-Naimenovanie-6"
+                      width="53.5%"
                     >
                       Наименование
                     </YTableTh>
@@ -453,8 +453,8 @@
                     <YTableTh
                       class="table-yui-kit__th"
                       data-testid="CreatorMaterial-Layout-Left-Providers-Table-Thead-Tr-ThDelete"
-                      width="8.5%"
                       data-tour-id="CreatorMaterial-Column-Stolbec7-7"
+                      width="8.5%"
                     />
                   </YHeadTableRow>
                 </template>
@@ -506,9 +506,9 @@
                 <YButton
                   v-permission-disabled="materialSavePermission"
                   data-testid="CreatorMaterial-Layout-Left-Providers-Add-Button"
+                  data-tour-id="CreatorMaterial-Button-DobavitIzBazy-5"
                   size="small"
                   @click="addProvider"
-                  data-tour-id="CreatorMaterial-Button-DobavitIzBazy-5"
                 >
                   <template v-slot:left-icon>
                     <YIcon
@@ -544,9 +544,9 @@
               v-model.trim="state.entity.description"
               class="initial editor__description-textarea"
               data-testid="CreatorMaterial-Layout-Right-Description-Textarea"
+              data-tour-id="CreatorMaterial-Field-VvediteOpisaniePrimechanie-2"
               maxlength="250"
               placeholder="Введите описание / примечание"
-              data-tour-id="CreatorMaterial-Field-VvediteOpisaniePrimechanie-2"
             />
           </section>
 

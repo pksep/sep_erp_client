@@ -8,6 +8,7 @@
     <YBaseFilter
       v-model="projectId"
       class="task-location-picker__segment"
+      data-tour-id="TaskLocationPicker-Filter-Filtr1-1"
       default-option="Проект"
       title=""
       is-search
@@ -17,7 +18,6 @@
       "
       :options="props.projectOptions"
       @change="emit('select-project', $event)"
-      data-tour-id="TaskLocationPicker-Filter-Filtr1-1"
     />
 
     <YIcon
@@ -31,6 +31,7 @@
     <YBaseFilter
       v-model="boardId"
       class="task-location-picker__segment"
+      data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
       default-option="Доска"
       title=""
       is-search
@@ -43,7 +44,6 @@
       "
       :options="props.boardOptions"
       @change="emit('select-board', $event)"
-      data-tour-id="TaskLocationPicker-Filter-Filtr2-2"
     />
 
     <YIcon
@@ -57,6 +57,7 @@
     <YBaseFilter
       v-model="columnId"
       class="task-location-picker__segment"
+      data-tour-id="TaskLocationPicker-Filter-Filtr3-3"
       default-option="Колонка"
       title=""
       is-search
@@ -68,7 +69,6 @@
         props.isColumnsLoading
       "
       :options="props.columnOptions"
-      data-tour-id="TaskLocationPicker-Filter-Filtr3-3"
     />
   </div>
 </template>

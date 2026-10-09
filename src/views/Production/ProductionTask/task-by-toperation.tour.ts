@@ -102,7 +102,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие связанных модальных окон.'
+        'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение ПЗ. После сохранения разделения таблица и загрузка ресурсов обновляются.'
     }
   },
   {
@@ -124,7 +124,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'Исполнитель или оборудование, назначенное на операцию. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
+        'Исполнитель или оборудование, назначенное на операцию. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между исполнителями.'
     }
   },
   {
@@ -317,38 +317,13 @@ export const taskByTOperationTour: TourStep[] = [
       description: 'Следующая операция технологического процесса.'
     }
   },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Дата исполнения отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]'
-    },
-    content: {
-      title: 'Время ч/мин',
-      description: 'Время выполнения отметки в часах/минутах.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
-    },
-    content: {
-      title: 'Кол-во, собрано',
-      description: 'Количество выполненных отметок.'
-    }
-  },
+
   {
     attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Кнопка для печати списка заданий.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {
@@ -408,13 +383,7 @@ export const taskByTOperationColumnTourSelectors: Partial<
   [tablesEnumConfig.currentOperation]:
     '[data-tour-id="ExecutiveTable-Th-CurrentOperation"]',
   [tablesEnumConfig.nextOperation]:
-    '[data-tour-id="ExecutiveTable-Th-NextOperation"]',
-  [tablesEnumConfig.totalTimePerItem]:
-    '[data-tour-id="ExecutiveTable-Th-DateExecuteMark"]',
-  [tablesEnumConfig.totalTime]:
-    '[data-tour-id="ExecutiveTable-Th-TimeExecuteMark"]',
-  [tablesEnumConfig.totalRemainingTime]:
-    '[data-tour-id="ExecutiveTable-Th-CountComplitedMark"]'
+    '[data-tour-id="ExecutiveTable-Th-NextOperation"]'
 };
 
 export const taskByTOperationFooterTourSelectors = [

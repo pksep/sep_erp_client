@@ -1,10 +1,10 @@
 <template>
   <CreatorInstrument
     :is="ActionEntityTypes.instrument"
+    data-tour-id="BaseInstrumentAdd-Main"
     title="Создание инструмента или оснастки"
     :action="ActionsEnum.create"
     @save="saveInstrument"
-    data-tour-id="BaseInstrumentAdd-Main"
     @unmount-support="startThisTour"
   />
 </template>

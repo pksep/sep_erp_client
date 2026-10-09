@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     v-bind="props"
+    data-tour-id="ModalUserInfo-Main"
     width="587px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="closeModal"
     @unmount-refresh="loadUser"
-    data-tour-id="ModalUserInfo-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Информация о пользователе </template>

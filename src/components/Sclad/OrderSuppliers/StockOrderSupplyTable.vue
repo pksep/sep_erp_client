@@ -24,8 +24,8 @@
       >
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThCheckbox`"
           data-tour-id="StockOrderSupplyTable-Column-Stolbec1-1"
+          :data-testid="`${props.dataTestid}-HeadRow-ThCheckbox`"
         >
           <div
             class="stock-order-supply-table__wrapper"
@@ -44,62 +44,62 @@
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
           data-tour-id="StockOrderSupplyTable-Column-Stolbec2-2"
+          :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
           data-tour-id="StockOrderSupplyTable-Column-Element-3"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThImage`"
           data-tour-id="StockOrderSupplyTable-Column-Izobrazhenie-4"
+          :data-testid="`${props.dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
           data-tour-id="StockOrderSupplyTable-Column-Oboznachenie-5"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
           data-tour-id="StockOrderSupplyTable-Column-Naimenovanie-6"
+          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThOnStorage`"
           data-tour-id="StockOrderSupplyTable-Column-NaSklade-7"
+          :data-testid="`${props.dataTestid}-HeadRow-ThOnStorage`"
         >
           На складе
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ShipmentFromCompany`"
           data-tour-id="StockOrderSupplyTable-Column-ZakazanoUPokupatelya-8"
+          :data-testid="`${props.dataTestid}-HeadRow-ShipmentFromCompany`"
         >
           Заказано у покупателя
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThMinRemaining`"
           data-tour-id="StockOrderSupplyTable-Column-MinOstatok-9"
+          :data-testid="`${props.dataTestid}-HeadRow-ThMinRemaining`"
         >
           <YTooltip
             class="stock-order-supply-table__tooltip"
@@ -113,8 +113,8 @@
 
         <YTableTh
           class="stock-order-supply-table__th"
-          :data-testid="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
           data-tour-id="StockOrderSupplyTable-Column-ZakazanoNaSklade-10"
+          :data-testid="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
         >
           Заказано на складе
         </YTableTh>
@@ -124,12 +124,12 @@
     <template #search>
       <YSearch
         class="stock-order-supply-table__search"
+        data-tour-id="StockOrderSupplyTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
-        data-tour-id="StockOrderSupplyTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 
@@ -174,7 +174,7 @@
           >
             <ActionPopover
               class="stock-order-supply-table__popover"
-              tooltip="Заказы"
+              tooltip="Список заказов"
               :data-testid="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[item.id]"
               :options="item.popover"
@@ -464,7 +464,7 @@ const getTableItems = (): IStockOrderSupplyTableItem[] => {
     isSelected: false,
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(item.id);

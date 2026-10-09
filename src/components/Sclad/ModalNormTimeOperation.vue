@@ -1,8 +1,8 @@
 <template>
   <div
     class="right-menu-modal"
-    :data-testid="props.dataTestid"
     data-tour-id="ModalNormTimeOperation-Main"
+    :data-testid="props.dataTestid"
     @unmount-support="startThisTour"
   >
     <div

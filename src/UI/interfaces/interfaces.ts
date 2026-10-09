@@ -149,6 +149,8 @@ export interface IStorageState {
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Обычные кнопки medium/outline; прежние потребители сохраняют компактный вид. */
+  standardButtons?: boolean;
   autofocus?: {
     confirm?: boolean;
     cancel?: boolean;

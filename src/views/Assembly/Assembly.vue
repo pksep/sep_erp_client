@@ -27,21 +27,24 @@
           Сборка по операциям
         </YButton>
 
-        <OrderFilter
-          class="order-filter"
-          data-tour-id="Assembly-OrderFilter"
-          :data-testid="`Assembly-Filters-OrderFilter`"
-          :selected-ids="initialOrdersIds"
-          :subtype-entity="[IzdType.cbed, IzdType.product]"
-          :type-entity="state.filteringType"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
-        />
-
         <div
           class="order-filter-wrapper__filters"
           :data-testid="`Assembly-Filters`"
         >
+          <OrderFilter
+            class="order-filter"
+            data-tour-id="Assembly-OrderFilter"
+            :data-testid="`Assembly-Filters-OrderFilter`"
+            :selected-ids="
+              state.filteringType === OrderTypeEnum.buyer
+                ? state.shipmentIds || []
+                : state.stockIds || []
+            "
+            :subtype-entity="[IzdType.cbed, IzdType.product]"
+            :type-entity="state.filteringType"
+            @unmount-select="orderFiltering"
+            @unmount-type="typeOrderFiltering"
+          />
           <ParentFilter
             class="assembly_parent-filter"
             data-tour-id="Assembly-ParentFilter"
@@ -624,7 +627,8 @@
                       id="th4"
                       class="assembly__td--long-names"
                       :class="{
-                        'no-print': !state.checkColumns.has('designation')
+                        'no-print': !state.checkColumns.has('designation'),
+                        color_red: !assemble.shipmentId
                       }"
                       :data-testid="`Assembly-TableBody-TdDesignation`"
                     >
@@ -1716,7 +1720,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
@@ -2174,29 +2178,37 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
 };
 
 /**
- * Печатает прежнее представление таблицы сборки с выбранными столбцами.
+ * Печатает выбранные столбцы сборки без обхода вычисленных стилей и iframe.
  */
 const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
+  if (!state.checkColumns.size) return;
 
   printHtmlSafely({
     printable: 'assembly-template',
-    targetStyles: ['*'],
+    inCurrentWindow: true,
     documentTitle: 'Сборка',
+    onUnsupported: (): void => {
+      showMessage(
+        'Печать недоступна',
+        'Откройте страницу в Chrome или Edge: встроенный браузер не открыл окно печати.',
+        'e'
+      );
+    },
+    onError: (): void => {
+      showMessage(
+        '',
+        'Не удалось открыть окно печати. Попробуйте ещё раз.',
+        'e'
+      );
+    },
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
       }
 
       @media print {
-        * {
+        #in-page-print-host * {
           overflow: visible !important;
           height: auto !important;
           position: static !important;
@@ -2233,32 +2245,10 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 400px;
-  display: grid;
-  grid-template-columns: var(--order-filter-size) minmax(0, 1fr);
-  row-gap: 15px;
-  column-gap: 10px;
-  grid-template-areas:
-    'build build'
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter-wrapper__filters {
-  &:deep(.select-list-yui-kit.parent-filter) {
-    --width: 400px;
-  }
-}
-
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'build build'
-    'filter filters'
-    'filter table-layout';
-
-  & .assembly__select-margin {
-    margin-left: 0 !important;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
 
 .assembly-order {
@@ -2275,6 +2265,7 @@ onBeforeUnmount(async () => {
 .assembly__table-layout {
   position: relative;
   grid-area: table-layout;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -2402,11 +2393,14 @@ td.assembly__td-type {
 }
 
 .order-filter-wrapper__filters {
-  display: grid;
-  grid-auto-flow: column dense;
-  grid-area: filters;
-  justify-content: start;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
+
+  --width: auto;
 }
 
 .order-filter__section {
@@ -2449,7 +2443,6 @@ td.assembly__td-type {
 .order-filter__build {
   justify-self: start;
   grid-area: build;
-  margin-bottom: -5px;
 }
 
 .assembly__buttons {
@@ -2630,21 +2623,5 @@ button.assembly__button {
   min-height: 76px;
   width: 85px;
   margin: 0 auto;
-}
-
-@media (width <=1646px) {
-  .assembly-order {
-    & :deep(.assembly__readines.filter-yui-kit) {
-      grid-row: 1 / span 2;
-    }
-
-    & .assembly__filter-type {
-      grid-row-start: 1;
-    }
-
-    & .assembly__select-margin {
-      margin-left: calc(0px - var(--order-filter-size) - 10px);
-    }
-  }
 }
 </style>

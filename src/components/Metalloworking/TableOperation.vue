@@ -233,75 +233,75 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_popover no-print"
-          :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
           data-tour-id="TableOperation-Column-Stolbec2-2"
+          :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_number"
+          data-tour-id="TableOperation-Column-Element-3"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('number'),
             'no-print': !selectedColumns.has('number')
           }"
           :data-testid="`${props.dataTestid}-ThNumber-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Element-3"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_create-mark no-print"
-          :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
           data-tour-id="TableOperation-Column-SozdatOtmetku-4"
+          :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_image"
+          data-tour-id="TableOperation-Column-Izobrazhenie-5"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('image'),
             'no-print': !selectedColumns.has('image')
           }"
           :data-testid="`${props.dataTestid}-ThImage-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Izobrazhenie-5"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_designation"
+          data-tour-id="TableOperation-Column-Oboznachenie-6"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('designation'),
             'no-print': !selectedColumns.has('designation')
           }"
           :data-testid="`${props.dataTestid}-ThDesignation-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Oboznachenie-6"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_name"
+          data-tour-id="TableOperation-Column-Naimenovanie-7"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('name'),
             'no-print': !selectedColumns.has('name')
           }"
           :data-testid="`${props.dataTestid}-ThName-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Naimenovanie-7"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_count"
+          data-tour-id="TableOperation-Column-ZakazanoNaSklade-8"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('count'),
             'no-print': !selectedColumns.has('count')
           }"
           :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
-          data-tour-id="TableOperation-Column-ZakazanoNaSklade-8"
         >
           Заказано на складе
         </YTableTh>
@@ -394,139 +394,139 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
+          data-tour-id="TableOperation-Column-ParametryZagotovki-10"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('parametrs'),
             'no-print': !selectedColumns.has('parametrs')
           }"
           :data-testid="`${props.dataTestid}-ThParameters-Element-Modifier`"
-          data-tour-id="TableOperation-Column-ParametryZagotovki-10"
         >
           Параметры заготовки
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
+          data-tour-id="TableOperation-Column-Zagotovka-11"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('material'),
             'no-print': !selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Zagotovka-11"
         >
           Заготовка
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_prev-operation"
+          data-tour-id="TableOperation-Column-PredyduschayaOperaciya-12"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('prevOperation'),
             'no-print': !selectedColumns.has('prevOperation')
           }"
           :data-testid="`${props.dataTestid}-ThPrevOperation-Element-Modifier`"
-          data-tour-id="TableOperation-Column-PredyduschayaOperaciya-12"
         >
           Предыдущая операция
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_status"
+          data-tour-id="TableOperation-Column-Status-13"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('status'),
             'no-print': !selectedColumns.has('status')
           }"
           :data-testid="`${props.dataTestid}-ThStatus-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Status-13"
         >
           Статус
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_complited"
+          data-tour-id="TableOperation-Column-SdelanoSht-14"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('complited'),
             'no-print': !selectedColumns.has('complited')
           }"
           :data-testid="`${props.dataTestid}-ThCompleted-Element-Modifier`"
-          data-tour-id="TableOperation-Column-SdelanoSht-14"
         >
           Сделано, шт
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_remaining"
+          data-tour-id="TableOperation-Column-OstalosSht-15"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('remaining'),
             'no-print': !selectedColumns.has('remaining')
           }"
           :data-testid="`${props.dataTestid}-ThRemaining-Element-Modifier`"
-          data-tour-id="TableOperation-Column-OstalosSht-15"
         >
           Осталось, шт
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
+          data-tour-id="TableOperation-Column-NormaVremeniChMin-16"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('standartTime'),
             'no-print': !selectedColumns.has('standartTime')
           }"
           :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
-          data-tour-id="TableOperation-Column-NormaVremeniChMin-16"
         >
           Норма времени ч/мин
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-exexcution"
+          data-tour-id="TableOperation-Column-DataIspolneniya-17"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('dataExecution'),
             'no-print': !selectedColumns.has('dataExecution')
           }"
           :data-testid="`${props.dataTestid}-ThDateExecution-Element-Modifier`"
-          data-tour-id="TableOperation-Column-DataIspolneniya-17"
         >
           Дата исполнения
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_executer"
+          data-tour-id="TableOperation-Column-Ispolnitel-18"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('executer'),
             'no-print': !selectedColumns.has('executer')
           }"
           :data-testid="`${props.dataTestid}-ThExecutor-Element-Modifier`"
-          data-tour-id="TableOperation-Column-Ispolnitel-18"
         >
           Исполнитель
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_worked"
+          data-tour-id="TableOperation-Column-OtrabotanoChMin-19"
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('worked'),
             'no-print': !selectedColumns.has('worked')
           }"
           :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
-          data-tour-id="TableOperation-Column-OtrabotanoChMin-19"
         >
           Отработано ч/мин
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_next-operation"
+          data-tour-id="TableOperation-Column-SleduschayaOperaciya-20"
           :class="{
             'table-operation-new__th_selected':
               selectedColumns.has('nextOperation'),
             'no-print': !selectedColumns.has('nextOperation')
           }"
           :data-testid="`${props.dataTestid}-ThNextOperation-Element-Modifier`"
-          data-tour-id="TableOperation-Column-SleduschayaOperaciya-20"
         >
           Следущая операция
         </YTableTh>
@@ -537,10 +537,10 @@
       <YSearch
         v-model="state.searchValue"
         class="table-operation-new__search"
+        data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
         :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
-        data-tour-id="TableOperation-Filter-PoiskPoOboznacheniyuNaimenovaniyuIZagotovke-1"
         @choosed="unmounSerach"
         @enter="unmounSerach"
       />
@@ -1455,7 +1455,7 @@ const getItemWithAction = (
     isSelected: false,
     popover: [
       {
-        value: 'Заказ',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedShipmentId = item.detalId;

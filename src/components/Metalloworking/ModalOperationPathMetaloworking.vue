@@ -99,16 +99,14 @@
           Обновить
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           data-testid="ModalOperationPathMetaloworking-Button-Print"
+          print-target="#spec_table"
           type="outline"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          right-modal
+          :print-action="printPage"
+        />
 
         <YTooltip
           position="top-center"
@@ -156,6 +154,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -173,7 +172,7 @@ import {
   IModalOperationPathMetaloworkingEmit,
   IModalOperationPathMetaloworkingProps
 } from '@/components/Metalloworking/interfaces/interfaces';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import {
@@ -356,12 +355,15 @@ const handleComplectationToggle = (
 /**
  * Печатает прежнее представление производственного пути детали.
  */
-const printPage = (): void => {
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   const style = document.createElement('style');
   style.textContent = '.link { }';
   document.head.appendChild(style);
 
-  printSafely({
+  await printTableSafely({
+    columnSelection,
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],

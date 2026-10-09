@@ -1,12 +1,12 @@
 <template>
   <Creator
     :is="ActionEntityTypes.product"
+    data-tour-id="CreateProduct-Main"
     route-name="product-edit"
     title="Создание изделия"
     :action="ActionsEnum.create"
     :store="productStore"
     @save="saveProduct"
-    data-tour-id="CreateProduct-Main"
     @unmount-support="startThisTour"
   />
 </template>

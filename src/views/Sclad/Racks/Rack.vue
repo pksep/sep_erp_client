@@ -30,9 +30,9 @@
               action: 'create'
             }"
             data-testid="Rack-Button-Create"
+            data-tour-id="Rack-Button-ViewsButtonsCreate-1"
             size="small"
             @click="createRack"
-            data-tour-id="Rack-Button-ViewsButtonsCreate-1"
           >
             <YIcon height="16" name="plus" width="16" />
             {{ $tt('views.buttons.create') }}
@@ -43,10 +43,10 @@
               action: 'update'
             }"
             data-testid="Rack-Button-Edit"
+            data-tour-id="Rack-Button-ViewsButtonsEdit-2"
             size="small"
             :disabled="!state.selectedRackId"
             @click="editRack"
-            data-tour-id="Rack-Button-ViewsButtonsEdit-2"
           >
             <template v-slot:left-icon>
               <YIcon height="16" name="editing" width="16" />
@@ -59,10 +59,10 @@
               action: 'archive'
             }"
             data-testid="Rack-Button-Archive"
+            data-tour-id="Rack-Button-ViewsButtonsArchive-3"
             size="small"
             :disabled="!state.selectedRackId"
             @click="state.banDialogOpen = true"
-            data-tour-id="Rack-Button-ViewsButtonsArchive-3"
           >
             <template v-slot:left-icon>
               <YIcon height="16" name="archive" width="16" />

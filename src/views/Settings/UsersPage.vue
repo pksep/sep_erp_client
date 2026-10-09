@@ -11,6 +11,7 @@
         <div class="users-page__column">
           <YBaseFilter
             class="roles-select"
+            data-tour-id="UsersPage-Filter-Rol-1"
             default-option="Не выбран"
             title="Роль:"
             is-posible-to-clear
@@ -18,7 +19,6 @@
             :model-value="''"
             :options="unwrapTitle(state.roles)"
             @change="handleSelectRole"
-            data-tour-id="UsersPage-Filter-Rol-1"
           />
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title">
@@ -45,9 +45,9 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.create"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
+              data-tour-id="UsersPage-Button-Dobavit-1"
               size="small"
               @click="unmountsChooseCreate"
-              data-tour-id="UsersPage-Button-Dobavit-1"
             >
               <template #left-icon>
                 <YIcon
@@ -66,10 +66,10 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.update"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
+              data-tour-id="UsersPage-Button-Redaktirovat-2"
               size="small"
               :disabled="!isUserChoosen"
               @click="unmountsChooseEdit"
-              data-tour-id="UsersPage-Button-Redaktirovat-2"
             >
               <template #left-icon>
                 <YIcon
@@ -87,10 +87,10 @@
               v-permission-disabled="SETTINGS_EMPLOYEES_PERMISSIONS.archive"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
+              data-tour-id="UsersPage-Button-Arhiv-3"
               size="small"
               :disabled="!isUserChoosen"
               @click="showConfirm"
-              data-tour-id="UsersPage-Button-Arhiv-3"
             >
               <template #left-icon>
                 <YIcon

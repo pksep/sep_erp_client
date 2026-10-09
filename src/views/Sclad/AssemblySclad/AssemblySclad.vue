@@ -27,22 +27,22 @@
           Сборка по операциям
         </YButton>
 
-        <OrderFilter
-          :key="state.filterResetKey"
-          class="order-filter"
-          data-tour-id="Assembly-OrderFilter"
-          :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
-          :selected-ids="state.filterResetKey ? [] : initialOrdersIds"
-          :subtype-entity="[IzdType.cbed, IzdType.product]"
-          :type-entity="state.filteringType"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
-        />
-
         <div
           class="order-filter-wrapper__filters"
           :data-testid="`${'AssemblySclad'}-Filters`"
         >
+          <OrderFilter
+            :key="state.filterResetKey"
+            class="order-filter"
+            data-tour-id="Assembly-OrderFilter"
+            :data-testid="`${'AssemblySclad'}-Filters-OrderFilter`"
+            :selected-ids="state.filterResetKey ? [] : initialOrdersIds"
+            :subtype-entity="[IzdType.cbed, IzdType.product]"
+            :type-entity="state.filteringType"
+            @unmount-select="orderFiltering"
+            @unmount-type="typeOrderFiltering"
+          />
+
           <ParentFilter
             :key="state.filterResetKey"
             class="assembly_parent-filter"
@@ -65,20 +65,6 @@
             :selected-values="[state.sortTypeValue]"
             @change="value => selectTypeFilter('selectType', value)"
           />
-
-          <Chip
-            class="assembly__warehouse-readiness"
-            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
-            name="warehouseReadinessDateFilter"
-            :model-value="
-              state.warehouseReadinessDateFilter ===
-              WarehouseReadinessDateFilterEnum.requiredDateMismatch
-            "
-            :value="true"
-            @update:model-value="selectWarehouseReadinessDateFilter"
-          >
-            Несоответствие требуемой дате
-          </Chip>
 
           <YBaseFilter
             v-model="state.choosenUsers"
@@ -105,6 +91,20 @@
             :value="true"
           >
             Снято с производства
+          </Chip>
+
+          <Chip
+            class="assembly__warehouse-readiness"
+            data-testid="AssemblySclad-Filters-WarehouseReadinessDate"
+            name="warehouseReadinessDateFilter"
+            :model-value="
+              state.warehouseReadinessDateFilter ===
+              WarehouseReadinessDateFilterEnum.requiredDateMismatch
+            "
+            :value="true"
+            @update:model-value="selectWarehouseReadinessDateFilter"
+          >
+            Несоответствие требуемой дате
           </Chip>
 
           <YButton
@@ -854,7 +854,8 @@
                       id="th4"
                       class="assembly__td--long-names"
                       :class="{
-                        'no-print': !state.checkColumns.has('designation')
+                        'no-print': !state.checkColumns.has('designation'),
+                        color_red: !assemble.shipmentId
                       }"
                       :data-testid="`${'AssemblySclad'}-TableBody-TdDesignation`"
                     >
@@ -1398,7 +1399,7 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
   getCheckLateStartTime,
@@ -2032,7 +2033,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
@@ -2134,20 +2135,13 @@ const exportToExcel = async (): Promise<void> => {
 /**
  * Печатает прежнее представление заказов склада на сборку.
  */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printHtmlSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
     printable: 'assembly-template',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
@@ -2676,28 +2670,10 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 400px;
-  display: grid;
-  grid-template-columns: var(--order-filter-size) auto;
-  row-gap: 15px;
-  column-gap: 10px;
-  grid-template-areas:
-    'build  build'
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter-wrapper__filters {
-  &:deep(.select-list-yui-kit.parent-filter) {
-    --width: 400px;
-  }
-}
-
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'build build'
-    'filter filters'
-    'filter table-layout';
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
 
 .assembly-order {
@@ -2714,6 +2690,7 @@ onBeforeUnmount(async () => {
 .assembly-sclad__table-layout {
   position: relative;
   grid-area: table-layout;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -2852,11 +2829,10 @@ td.assembly__td-type {
 }
 
 .order-filter-wrapper__filters {
-  grid-area: filters;
   display: flex;
-  align-items: center;
+  flex-direction: row;
   flex-wrap: wrap;
-  justify-content: start;
+  align-items: flex-start;
   gap: 10px;
 }
 
@@ -2898,7 +2874,6 @@ td.assembly__td-type {
 .order-filter__build {
   justify-self: start;
   grid-area: build;
-  margin-bottom: -5px;
 }
 
 .assembly__buttons {

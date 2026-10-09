@@ -25,6 +25,8 @@ import { showMessage } from '@/utils';
 import CreatorEquipment from '@/views/Equipment/CreatorEquipment.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import Loader from '@/UI/Loader.vue';
+import { EquipmentPreviewKindSchema } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
+import type { EquipmentPreviewKind } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
 
 const route = useRoute();
 const router = useRouter();
@@ -35,6 +37,7 @@ const state = reactive({
   showProvider: false,
   entity: {
     name: '',
+    previewKind: 'generic' as EquipmentPreviewKind | null,
     deliveryTime: '',
     invNymber: '',
     min_remaining: '',
@@ -76,10 +79,17 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
   }
 };
 
-const checkedUpdate = async () => {
+/** Загружает поля карточки и её превью для обычного редактирования и создания копии. */
+const checkedUpdate = async (): Promise<void> => {
   state.entity.id = state.getOneNameEquipment.id;
 
   state.entity.name = state.getOneNameEquipment.name;
+
+  const preview = EquipmentPreviewKindSchema.nullable().safeParse(
+    state.getOneNameEquipment.previewKind
+  );
+  state.entity.previewKind = preview.success ? preview.data : 'generic';
+
   state.entity.deliveryTime = state.getOneNameEquipment.deliveryTime;
   state.entity.invNymber = state.getOneNameEquipment.invNymber;
   state.entity.min_remaining = state.getOneNameEquipment.min_remaining;

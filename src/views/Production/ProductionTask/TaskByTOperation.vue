@@ -143,25 +143,18 @@
           </div>
 
           <div class="task-by-operation__export-actions no-print">
-            <YButton
+            <HtmlTablePrintControl
               id="task-by-operation-print"
+              button-size="small"
               class="task-by-operation__button"
               data-testid="TaskByOperation-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="task-by-operation__icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>Печать</template>
-            </YButton>
+              print-target="#task-by-operation-content"
+              side-panel-target=".task-by-operation__list"
+              :column-definitions="table?.excelColumnDefinitions ?? {}"
+              :disabled="isOpen || state.isLoading || state.loader"
+              :print-action="handlePrint"
+            />
 
             <TableExcelExportControl
               ref="excelExport"
@@ -187,6 +180,8 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
   CreateProductionTaskAssemblyOperationExcelExportSchema,
   ExcelExportReportType,
@@ -196,7 +191,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -268,8 +263,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает производственные задания по технологической операции. */
-const handlePrint = (): void => {
-  printHtmlSafely({
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
     printable: 'task-by-operation-content',
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
@@ -421,22 +420,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
     position: 25
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 26,
-    rowspan: 3
-  },
-  {
-    label: 'Время ч/мин',
-    field: tablesEnumConfig.totalTime,
-    position: 27
-  },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
-    position: 28
   }
 ];
 
@@ -530,8 +513,9 @@ const { startThisTour: startTour } = useTour(
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_operation ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -802,6 +786,12 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
   return {
     typeLabel,
     designation: item.entity.designation,
+    entity: item.entity,
+    // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
+    workpieceCharacteristics:
+      type === IzdType.detal
+        ? item.entity.workpiece_characterization ?? null
+        : undefined,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     // При отсутствии новых полей API разделение остаётся недоступным.
@@ -872,16 +862,24 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     prevOperation: item.prevOperation
       ? getOperation(
           item.prevOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.prevOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
     nextOperation: item.nextOperation
       ? getOperation(
           item.nextOperation,
-          item.myQuantity,
-          item.remainingByProductionTask,
+          item.productionPositionQuantity ?? item.myQuantity,
+          Math.max(
+            0,
+            (item.productionPositionQuantity ?? item.myQuantity) -
+              (item.nextOperation.countCreated || 0)
+          ),
           item.isHasMaterial
         )
       : null,
@@ -929,7 +927,8 @@ const getOperation = (
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
-    complited: dataOperation.countCreated,
+    // Ограничиваем представление счётчика, не изменяя сохранённые отметки.
+    complited: Math.min(dataOperation.countCreated || 0, myQuantity),
     total: myQuantity,
     dateExecute: dataOperation.calculateNeedsTime,
     executionTime: worksHors(dataOperation, remaining),

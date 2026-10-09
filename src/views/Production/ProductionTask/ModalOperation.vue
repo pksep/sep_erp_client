@@ -2,10 +2,10 @@
   <ModalRight
     class="modal-operation__create"
     v-bind="props"
+    data-tour-id="ModalOperation-Main"
     width="940px"
     :data-testid="props.dataTestid"
     @unmount-close="unmountCancel"
-    data-tour-id="ModalOperation-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Операция: {{ props.operation?.full_name }}</template>
@@ -23,16 +23,16 @@
     <template #bottom>
       <div class="modal-operation__buttons center_block">
         <YButton
+          data-tour-id="ModalOperation-Button-Otmenit-1"
           type="outline"
           @click="unmountCancel"
-          data-tour-id="ModalOperation-Button-Otmenit-1"
           >Отменить</YButton
         >
 
         <YButton
+          data-tour-id="ModalOperation-Button-Dobavit-2"
           :disabled="isDisableSave"
           @click="unmountClose"
-          data-tour-id="ModalOperation-Button-Dobavit-2"
         >
           Добавить
         </YButton>
@@ -55,11 +55,12 @@ import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByT
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
 import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
+import type { IOperationResourceSelection } from './interfaces/parallel-assignment';
 
 const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
 
-const prevProductionOperatioins = ref(null);
+const prevProductionOperatioins = ref<IOperationResourceSelection[]>([]);
 
 /**
  * Собирает занятое оборудование по id детали из других операций.
@@ -108,21 +109,43 @@ const usedEquipmentsByEntityId = computed<Record<number, number[]>>(() => {
 /**
  * Проверяет, можно ли сохранить выбранные исполнители и оборудование.
  */
-const isDisableSave = computed(
-  () =>
-    !props.operation.productionOperatioins.every(
-      item => item.selectedUsers.length > 0
-    ) ||
-    (props.workType === StockOrderType.metall &&
-      !props.operation.productionOperatioins.every(
-        item => item.selectedEquipments.length > 0
-      ))
-);
+const isDisableSave = computed<boolean>(() => {
+  const usedEquipmentByEntity = new Map<number, Set<number>>();
+
+  for (const item of props.operation.productionOperatioins) {
+    if (!item.selectedUsers?.[0]) return true;
+    if (
+      props.workType === StockOrderType.metall &&
+      !item.selectedEquipments?.[0]
+    ) {
+      return true;
+    }
+
+    const entityId = Number(item.entity?.id);
+    const usedEquipment =
+      usedEquipmentByEntity.get(entityId) || new Set<number>();
+    const primaryEquipmentId = Number(item.selectedEquipments?.[0]);
+
+    if (props.workType === StockOrderType.metall) {
+      if (
+        usedEquipment.has(primaryEquipmentId) ||
+        usedEquipmentsByEntityId.value[entityId]?.includes(primaryEquipmentId)
+      ) {
+        return true;
+      }
+
+      usedEquipment.add(primaryEquipmentId);
+      usedEquipmentByEntity.set(entityId, usedEquipment);
+    }
+  }
+
+  return false;
+});
 
 /**
  * Закрывает модалку с сохранением выбранных исполнителей и оборудования.
  */
-const unmountClose = () => {
+const unmountClose = (): void => {
   // Сообщаем родителю, что модалку нужно закрыть.
   emits('unmount-close');
 };
@@ -130,15 +153,17 @@ const unmountClose = () => {
 /**
  * Закрывает модалку и откатывает изменения к состоянию на момент открытия.
  */
-const unmountCancel = () => {
+const unmountCancel = (): void => {
   // Сначала закрываем модалку через родительский компонент.
   emits('unmount-close');
 
   // Возвращаем каждой позиции исполнителей и оборудование из сохраненной копии.
   props.operation?.productionOperatioins.forEach((item, index) => {
-    item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
-    item.selectedEquipments =
-      prevProductionOperatioins.value[index].selectedEquipments;
+    const previous = prevProductionOperatioins.value[index];
+    if (!previous) return;
+
+    item.selectedUsers = [...previous.selectedUsers];
+    item.selectedEquipments = [...previous.selectedEquipments];
   });
 };
 
@@ -147,9 +172,11 @@ watch(
   () => {
     // При открытии модалки сохраняем копию выбора для возможного отката.
     if (props.open) {
-      prevProductionOperatioins.value = JSON.parse(
-        JSON.stringify(props.operation.productionOperatioins)
-      );
+      prevProductionOperatioins.value =
+        props.operation.productionOperatioins.map(item => ({
+          selectedUsers: [...(item.selectedUsers || [])],
+          selectedEquipments: [...(item.selectedEquipments || [])]
+        }));
     }
   }
 );

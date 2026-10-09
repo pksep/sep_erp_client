@@ -32,14 +32,12 @@
         :type="state.productionOperationType"
         :type-operation-ids="props.typeOperationIds"
         @unmount="(filters, newPage) => unmountRefreshFilter(filters, newPage)"
-        @unmount-open-order-filter="open => unmountOpenOrderFilter(open)"
       />
     </div>
 
     <div
       class="create-production-task__content"
       data-testid="CreateProductionTask-Content"
-      :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
     >
       <YSwitch
         v-if="!isDecomposition"
@@ -111,7 +109,6 @@ const dummyEmits = () => {};
 const {
   unmountPosition,
   handleAddPositions,
-  unmountOpenOrderFilter,
   unmountRefreshFilter,
   handleSearch,
   handleSwitch,
@@ -177,10 +174,50 @@ const isDisabledTableControls = computed((): boolean => {
  * Загружает следующую страницу доступных позиций с пагинационным skeleton.
  */
 const paginationFetch = async (): Promise<void> => {
-  // Следующая страница определяется до запроса, чтобы composable включил isPaginating.
-  state.value.currentPage++;
-  await unmountRefreshFilter(state.value.filterObject, state.value.currentPage);
+  // Запоминаем видимые строки: следующая страница может состоять из выбранных позиций.
+  const visibleItemsCount = tableItems.value.length;
+
+  while (
+    state.value.items.length < state.value.allCount &&
+    tableItems.value.length === visibleItemsCount &&
+    !state.value.isErrorFetch
+  ) {
+    // При отсутствии новых строк останавливаем догрузку, чтобы не повторять пустые запросы.
+    const loadedItemsCount = state.value.items.length;
+
+    // Используем штатную загрузку страницы с текущими фильтрами и сортировкой.
+    state.value.currentPage++;
+    await unmountRefreshFilter(
+      state.value.filterObject,
+      state.value.currentPage
+    );
+
+    if (state.value.items.length <= loadedItemsCount) break;
+  }
 };
+
+/**
+ * Догружает доступные позиции после возврата на первый шаг с пустой таблицей.
+ */
+const ensureAvailablePositions = async (): Promise<void> => {
+  // Разделение ПЗ работает с фиксированным набором позиций без серверной пагинации.
+  if (isDecomposition.value || tableItems.value.length > 0) return;
+
+  // Повторный запрос остается за штатным обработчиком ошибки таблицы.
+  if (
+    !state.value.filterObject ||
+    state.value.isLoading ||
+    state.value.isPaginating ||
+    state.value.isErrorFetch
+  ) {
+    return;
+  }
+
+  // Если загруженные строки все выбраны, переходим к следующей странице плана.
+  await paginationFetch();
+};
+
+defineExpose({ ensureAvailablePositions });
 
 /**
  * Повторяет ошибочный запрос доступных позиций с текущими фильтрами и страницей.
@@ -261,7 +298,6 @@ const handleAddPositionsWithEmit = (): void => {
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
@@ -317,10 +353,6 @@ const handleAddPositionsWithEmit = (): void => {
 
 .create-production-task__table {
   height: calc(var(--height) - 295px);
-}
-
-.create-production-task__table {
-  --table-background-color: var(--surface-input-secondary);
 }
 
 :deep(.create-production-task__table-wrapper .table-th) {

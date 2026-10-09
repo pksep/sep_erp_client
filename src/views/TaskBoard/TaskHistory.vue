@@ -19,9 +19,9 @@
     >
       <span>{{ state.error }}</span>
       <YButton
+        data-tour-id="TaskHistory-Button-Povtorit-1"
         type="outline"
         @click="loadHistory(true)"
-        data-tour-id="TaskHistory-Button-Povtorit-1"
       >
         Повторить
       </YButton>
@@ -97,11 +97,11 @@
 
       <div v-if="state.nextCursor" class="task-history__pagination">
         <YButton
+          data-tour-id="TaskHistory-Button-Zagruzka-2"
           type="outline"
           :aria-busy="state.isLoadingMore"
           :disabled="state.isLoadingMore"
           @click="loadHistory(false)"
-          data-tour-id="TaskHistory-Button-Zagruzka-2"
         >
           {{ state.isLoadingMore ? 'Загрузка…' : 'Показать ещё' }}
         </YButton>

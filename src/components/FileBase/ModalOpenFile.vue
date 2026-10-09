@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     class="file-modal"
+    data-tour-id="ModalOpenFile-Main"
     width="758px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
@@ -8,9 +9,8 @@
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="setState"
-    @unmount-unmounted="$emit('unmount-unmounted')"
-    data-tour-id="ModalOpenFile-Main"
     @unmount-support="startThisTour"
+    @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <section
       class="file-modal__content"
@@ -28,19 +28,19 @@
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YButton
+          data-tour-id="ModalOpenFile-Button-Otkryt-1"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
           @click="handleOpen(state.urlImg)"
-          data-tour-id="ModalOpenFile-Button-Otkryt-1"
         >
           Открыть
         </YButton>
 
         <YButton
+          data-tour-id="ModalOpenFile-Button-Skachat-2"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
           @click="handleDownload(state.fileName)"
-          data-tour-id="ModalOpenFile-Button-Skachat-2"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="upload-cloud" width="16" />
@@ -49,11 +49,11 @@
         </YButton>
 
         <YButton
+          data-tour-id="ModalOpenFile-Button-Pechat-3"
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
           :disabled="isCanPrint"
           @click="printDocument(state.urlImg)"
-          data-tour-id="ModalOpenFile-Button-Pechat-3"
         >
           <template v-slot:left-icon>
             <YIcon height="16" name="printer" width="16" />
@@ -96,27 +96,27 @@
         :data-testid="`${props.dataTestid}-ContentBtns-MiniGap`"
       >
         <YButton
+          data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-ContentBtns-HistoryAction`"
           @click="state.historyModal = true"
-          data-tour-id="ModalOpenFile-Button-IstoriyaIzmenenii-4"
           >История изменений</YButton
         >
         <YButton
+          data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-ContentBtns-Accessory`"
           @click="state.accessoryModal = true"
-          data-tour-id="ModalOpenFile-Button-Prinadlezhnost-5"
           >Принадлежность</YButton
         >
         <YButton
+          data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"
           size="small"
           type="outline"
           disabled
           :data-testid="`${props.dataTestid}-ContentBtns-SeeVersion`"
-          data-tour-id="ModalOpenFile-Button-ProsmotretDrugieVersiiDokumenta-6"
           >Просмотреть другие версии документа
         </YButton>
       </div>
@@ -139,11 +139,11 @@
             v-if="!state.isEdit && props.editable"
             v-permission-disabled="FILE_LIBRARY_UPDATE_PERMISSION"
             class="file-modal__info__editing"
+            data-tour-id="ModalOpenFile-Button-Redaktirovat-7"
             size="small"
             type="secondary"
             :data-testid="`${props.dataTestid}-FileModalInfo-Editor`"
             @click="state.isEdit = true"
-            data-tour-id="ModalOpenFile-Button-Redaktirovat-7"
           >
             Редактировать
             <template v-slot:right-icon>
@@ -169,13 +169,13 @@
               v-model="state.description"
               class="initial"
               cols="30"
+              data-tour-id="ModalOpenFile-Field-Pole1-1"
               maxlength="250"
               rows="10"
               :data-testid="`${props.dataTestid}-Note-Textarea`"
               :disabled="!state.isEdit"
               :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
               :readonly="!state.isEdit"
-              data-tour-id="ModalOpenFile-Field-Pole1-1"
             />
           </div>
 
@@ -245,13 +245,13 @@
               v-else
               v-model="defaultOptionResponsible"
               class="file-modal__info__block__parameters__responsible"
+              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
               default-option="Не выбран"
               title="Ответственный:"
               is-search
               :data-testid="`${props.dataTestid}-SelectFilter`"
               :options="unwrapTitle(state.getUsers)"
               @change="selectUser"
-              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
             />
           </div>
           <div
@@ -276,6 +276,7 @@
               id="file"
               v-model="state.name"
               class="initial"
+              data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
               placeholder="Введите наименование"
               type="text"
               required
@@ -287,7 +288,6 @@
                   : 'Введите наименование'
               "
               @update:model-value="checkUniqueName"
-              data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
             />
           </div>
           <div
@@ -321,18 +321,18 @@
             :data-testid="`${props.dataTestid}-FileModalInfoBlock-Buttons`"
           >
             <YButton
+              data-tour-id="ModalOpenFile-Button-Otmena-8"
               size="little"
               type="secondary"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Cancel`"
               @click="handleCancelEdit"
-              data-tour-id="ModalOpenFile-Button-Otmena-8"
               >Отмена
             </YButton>
             <YButton
+              data-tour-id="ModalOpenFile-Button-Sohranit-9"
               size="little"
               :data-testid="`${props.dataTestid}-FileModalInfoBlock-Save`"
               @click="update"
-              data-tour-id="ModalOpenFile-Button-Sohranit-9"
               >Сохранить</YButton
             >
           </div>

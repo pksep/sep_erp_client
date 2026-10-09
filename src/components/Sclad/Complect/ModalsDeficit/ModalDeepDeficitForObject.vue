@@ -93,24 +93,17 @@
           Обновить
         </YButton>
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
+          print-target=".modal-deep-deficit-for-object__complectation-content"
           type="outline"
+          right-modal
+          :column-definitions="selectedColumnDefinitions"
           :disabled="isDisabledComplectationPrintButton"
-          @click="handlePrintComplectation"
-        >
-          <template #left-icon>
-            <YIcon
-              class="modal-deep-deficit-for-object__icon"
-              height="16"
-              name="printer"
-              width="16"
-            />
-          </template>
-
-          <template #default> Печать комплектации </template>
-        </YButton>
+          :print-action="handlePrintComplectation"
+        />
 
         <TableExcelExportControl
           v-if="props.open"
@@ -126,23 +119,17 @@
           @selection-change="selectedComplectationColumns = $event"
         />
 
-        <YButton
+        <HtmlTablePrintControl
+          button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
+          print-target="#modal-deep-deficit-for-object-content"
           type="outline"
-          @click="handlePrintModal"
-        >
-          <template #left-icon>
-            <YIcon
-              class="modal-deep-deficit-for-object__icon"
-              height="16"
-              name="printer"
-              width="16"
-            />
-          </template>
-
-          <template #default> Печать страницы </template>
-        </YButton>
+          right-modal
+          :column-definitions="excelColumnDefinitions"
+          :disabled="excelDisabled"
+          :print-action="handlePrintModal"
+        />
 
         <TableExcelExportControl
           v-if="props.open"
@@ -163,12 +150,14 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
 import TableAssemblyOrdes from '@/components/Assembly/TableAssemblyOrders.vue';
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
 import {
+  IActualShipmentSource,
   IDeepDeficitForObjectProps,
   IDeficitComplectationArrItems,
   IDeficitObjectItem
@@ -182,7 +171,7 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateAssemblyDeficitExcelExportSchema,
@@ -281,8 +270,11 @@ const handleRefresh = async (): Promise<void> => {
 /**
  * Печатает прежнее представление полной страницы дефицита.
  */
-const handlePrintModal = (): void => {
-  printSafely({
+const handlePrintModal = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'modal-deep-deficit-for-object-content',
     type: 'html',
     maxWidth: 2163,
@@ -305,7 +297,9 @@ const handlePrintModal = (): void => {
 /**
  * Печатает только выбранные пользователем позиции комплектации.
  */
-const handlePrintComplectation = (): void => {
+const handlePrintComplectation = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (!tableComplectationRef.value || !state.selectedItems) return;
 
   const cloneTable = tableComplectationRef.value.$el.cloneNode(true);
@@ -324,17 +318,6 @@ const handlePrintComplectation = (): void => {
     if (!selectedIds.includes(row.id)) row.remove();
   });
 
-  const cellsWithColspan: HTMLTableCellElement[] = tableBody.querySelectorAll(
-    '.deficit-complectation-table__td[colspan]'
-  );
-  const longCells = Array.from(cellsWithColspan).filter(
-    cell => cell.colSpan > 10
-  );
-
-  longCells.forEach(cell => {
-    cell.colSpan -= 2;
-  });
-
   const categoryRows: HTMLTableRowElement[] = tableBody.querySelectorAll(
     '.deficit-complectation-table__row_title'
   );
@@ -347,19 +330,12 @@ const handlePrintComplectation = (): void => {
     if (!selectedCategory?.items.length) row.remove();
   }
 
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
-    printable: cloneTable.outerHTML,
-    type: 'raw-html',
+  await printTableSafely({
+    columnSelection,
+    printable: cloneTable,
+    type: 'html',
     documentTitle: 'Полный дефицит на комплектацию',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
@@ -448,6 +424,8 @@ const setIzd = (): void => {
     completedKits: assembly.collected,
     dateShipment,
     designation: cbed.designation,
+    actualShipmentId:
+      (cbed as IActualShipmentSource).actual_shipment_id ?? null,
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,

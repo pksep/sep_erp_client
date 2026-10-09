@@ -9,46 +9,39 @@
       class="order-filter__with-filters"
       :data-testid="`${props.dataTestid}-WithFilters`"
     >
-      <OrderFilter
-        class="order-filter"
-        data-testid="DeficitCbed-Filters-OrderFilter"
-        :selected-ids="selectedOrderIds"
-        :subtype-entity="[IzdType.cbed, IzdType.product]"
-        :type-entity="state.filteringType"
-        @unmount-select="orderFiltering"
-        @unmount-type="typeOrderFiltering"
-        :data-tour-id="
-          props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
-        "
-      />
-
-      <div
-        class="order-filter-wrapper__filters"
-        :data-testid="`${props.dataTestid}-Filters`"
-      >
-        <ParentFilter
-          is-one
-          multiple
-          :data-testid="`${props.dataTestid}-ParentFilter`"
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-ParentFilter` : undefined
-          "
-          :initial-ids="state.initialParentIds"
-          :is-show-detal="false"
-          @unmount-select="unmountParentFilter"
+      <div class="order-filter-controls">
+        <OrderFilter
+          class="order-filter"
+          data-testid="DeficitCbed-Filters-OrderFilter"
+          :selected-ids="selectedOrderIds"
+          :subtype-entity="[IzdType.cbed, IzdType.product]"
+          :type-entity="state.filteringType"
+          @unmount-select="orderFiltering"
+          @unmount-type="typeOrderFiltering"
         />
 
-        <YFilterTag
-          data-testid="DeficitCbed-Filters-Status"
-          :data-tour-id="
-            props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
-          "
-          title="Статус: "
-          :multiply="false"
-          :options="state.statusOperation"
-          :selected-values="[state.selectStatusOperation]"
-          @change="handleFilterTag"
-        />
+        <div
+          class="order-filter-wrapper__filters"
+          :data-testid="`${props.dataTestid}-Filters`"
+        >
+          <ParentFilter
+            is-one
+            multiple
+            :data-testid="`${props.dataTestid}-ParentFilter`"
+            :initial-ids="state.initialParentIds"
+            :is-show-detal="false"
+            @unmount-select="unmountParentFilter"
+          />
+
+          <YFilterTag
+            data-testid="DeficitCbed-Filters-Status"
+            title="Статус: "
+            :multiply="false"
+            :options="state.statusOperation"
+            :selected-values="[state.selectStatusOperation]"
+            @change="handleFilterTag"
+          />
+        </div>
       </div>
 
       <div class="assembly-operation__table-layout">
@@ -56,9 +49,6 @@
           <TableOperation
             class="order-filter__table"
             data-testid="TableOperationBody-TableOperation-TableOperation"
-            :tour-id-prefix="
-              props.dataTourId ? `${props.dataTourId}-Table` : undefined
-            "
             is-assembly
             :is-error-fetch="state.isErrorFetch"
             :is-loading="state.isLoading"
@@ -67,6 +57,9 @@
             :selected="state.checkColumns"
             :table-body="state.assemblyOperationBodyItems"
             :table-header="operationTableHead"
+            :tour-id-prefix="
+              props.dataTourId ? `${props.dataTourId}-Table` : undefined
+            "
             @unmount-pagination="callPagination"
             @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
@@ -82,12 +75,12 @@
             <YButton
               class="assembly__button"
               data-testid="TableOperationBody-Button-PrintColumns"
+              size="small"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-PrintColumnsButton`
                   : undefined
               "
-              size="small"
               :disabled="state.openPrintMode || state.openPrint"
               @click="handlePrint"
             >
@@ -106,12 +99,12 @@
             <YButton
               class="assembly__button"
               data-testid="TableOperationBody-Button-SelectTableColumns"
+              size="small"
               :data-tour-id="
                 props.dataTourId
                   ? `${props.dataTourId}-ExportExcelButton`
                   : undefined
               "
-              size="small"
               :disabled="state.openPrintMode || state.openPrint || isExporting"
               @click="openExcelColumnSelection"
             >
@@ -121,13 +114,13 @@
 
           <YButton
             data-testid="TableOperationBody-Button-ShapeBid"
+            size="small"
+            disabled
             :data-tour-id="
               props.dataTourId
                 ? `${props.dataTourId}-ShapeBidButton`
                 : undefined
             "
-            size="small"
-            disabled
             @click="shapeBid"
           >
             Сформировать заявку
@@ -210,7 +203,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import useFilters from '@/extensions/filters/use-filter';
 
 import {
@@ -375,20 +368,13 @@ const handlePrint = (): void => {
 /**
  * Печатает прежнее представление сборочных операций.
  */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printHtmlSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
     printable: 'assemble-operation',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
@@ -881,18 +867,6 @@ onUnmounted(async () => {
   display: flex;
   justify-content: start;
   gap: 10px;
-}
-
-.order-filter__with-filters {
-  grid-template-areas:
-    'filter filters'
-    'table-layout table-layout';
-}
-
-.order-filter__with-filters:has(.order-filter_open) {
-  grid-template-areas:
-    'filter filters'
-    'filter table-layout';
 }
 
 .assembly-operation__table-layout {

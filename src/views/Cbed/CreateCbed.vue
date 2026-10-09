@@ -1,12 +1,12 @@
 <template>
   <Creator
     :is="ActionEntityTypes.cbed"
+    data-tour-id="CreateCbed-Main"
     route-name="cbed-edit"
     title="Создание сборочной единицы"
     :action="ActionsEnum.create"
     :store="cbedStore"
     @save="saveCbed"
-    data-tour-id="CreateCbed-Main"
     @unmount-support="startThisTour"
   />
 </template>

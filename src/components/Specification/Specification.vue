@@ -8,11 +8,11 @@
         v-if="props.type !== ActionEntityTypes.detal"
         class="specification__btns-full"
         data-testid="Specification-Buttons-openSpecification"
+        data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"
         size="small"
         type="outline"
         :disabled="props.isDemonstration"
         @click="openModalComplect"
-        data-tour-id="Specification-Button-PolnayaSpecifikaciya-1"
       >
         Полная спецификация
       </YButton>
@@ -20,9 +20,9 @@
         v-if="!props.isShortInformation"
         class="specification__btns-adding"
         data-testid="Specification-Buttons-addingSpecification"
+        data-tour-id="Specification-Button-Dobavit-2"
         size="small"
         @click="handleClickAddButton"
-        data-tour-id="Specification-Button-Dobavit-2"
       >
         <YIcon height="16" name="plus16" width="16" />
         Добавить

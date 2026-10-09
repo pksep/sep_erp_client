@@ -15,10 +15,10 @@
         <div class="movement-object__filters">
           <ParentFilter
             data-testid="MovementObject-ParentFilter"
+            data-tour-id="MovementObject-Filter-Filtr1-1"
             multiple
             :initial-ids="initialParentIds"
             @unmount-select="unmountParentFilter"
-            data-tour-id="MovementObject-Filter-Filtr1-1"
           />
 
           <YCalendar
@@ -46,11 +46,11 @@
                     class="movement-object-table__th movement-object-table__th-number"
                     data-excel-column="number"
                     data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                    data-tour-id="MovementObject-Column-Element-1"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('number')
                     }"
-                    data-tour-id="MovementObject-Column-Element-1"
                   >
                     №
                   </YTableTh>
@@ -58,12 +58,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_date"
                     data-excel-column="date"
+                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('date')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Date`"
-                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
                   >
                     Дата и время создания
                   </YTableTh>
@@ -71,12 +71,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_name"
                     data-excel-column="name"
+                    data-tour-id="MovementObject-Column-Naimenovanie-3"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('name')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Name`"
-                    data-tour-id="MovementObject-Column-Naimenovanie-3"
                   >
                     Наименование
                   </YTableTh>
@@ -84,12 +84,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_responseble"
                     data-excel-column="user"
+                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('user')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Responseble`"
-                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
                   >
                     Ответственный
                   </YTableTh>
@@ -97,12 +97,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_type"
                     data-excel-column="type"
+                    data-tour-id="MovementObject-Column-Tip-5"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('type')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Type`"
-                    data-tour-id="MovementObject-Column-Tip-5"
                   >
                     Тип
                   </YTableTh>
@@ -110,12 +110,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_start-remaining"
                     data-excel-column="before"
+                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('before')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
-                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
                   >
                     Начальный остаток
                   </YTableTh>
@@ -123,12 +123,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_income"
                     data-excel-column="movement"
+                    data-tour-id="MovementObject-Column-PrihodRashod-7"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('movement')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Income`"
-                    data-tour-id="MovementObject-Column-PrihodRashod-7"
                   >
                     Приход / Расход
                   </YTableTh>
@@ -136,12 +136,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_end-remaining"
                     data-excel-column="remainder"
+                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('remainder')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
-                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
                   >
                     Конечный остаток
                   </YTableTh>
@@ -149,12 +149,12 @@
                   <YTableTh
                     class="movement-object-table__th movement-object-table__th_base"
                     data-excel-column="base"
+                    data-tour-id="MovementObject-Column-Osnovanie-9"
                     :class="{
                       'excel-export-column-selected':
                         selectedExcelColumns.has('base')
                     }"
                     :data-testid="`DeficitCbed-TableHeader-Base`"
-                    data-tour-id="MovementObject-Column-Osnovanie-9"
                   >
                     Основание
                   </YTableTh>
@@ -376,25 +376,25 @@
           </section>
 
           <div class="movement-object__buttons">
-            <YButton
+            <HtmlTablePrintControl
+              button-size="small"
               class="editor-buttons__button"
-              size="small"
+              data-tour-id="MovementObject-Button-Pechat-1"
+              print-target="#movement-object"
+              side-panel-target=".movement-object__section"
               type="primary"
+              :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :data-testid="`MovementObject-ButtonsRight-Print`"
-              @click="printPage"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
+              :disabled="state.loader || !state.isCanFetch"
+              :print-action="printPage"
+            />
 
             <TableExcelExportControl
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
+              data-tour-id="MovementObject-ExcelExport"
               side-panel-target=".movement-object__section"
               type="primary"
-              data-tour-id="MovementObject-Button-Pechat-1"
               side-panel
               :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :create-request="createExcelExportRequest"
@@ -451,6 +451,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { movementObjectTour } from './movement-object.tour';
 import { showMessage } from '@/utils';
@@ -794,8 +795,10 @@ const createExcelExportRequest = (
 /**
  * Печатает прежнее представление журнала движения объектов.
  */
-const printPage = (): void => {
-  printFromHtml('#movement-object');
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printFromHtml('#movement-object', { columnSelection });
 };
 
 const openComing = (waybillId: number): void => {

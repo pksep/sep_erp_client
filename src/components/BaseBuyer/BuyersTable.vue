@@ -15,9 +15,9 @@
           >
             <th
               class="table-yui-kit__th colored center"
+              data-tour-id="BuyersTable-Column-Stolbec1-1"
               width="52"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
-              data-tour-id="BuyersTable-Column-Stolbec1-1"
             >
               <YCheckbox
                 size="small"
@@ -28,18 +28,18 @@
 
             <th
               class="table-yui-kit__th colored"
+              data-tour-id="BuyersTable-Column-Naimenovanie-2"
               width="677"
               :data-testid="`${props.dataTestid}-Thead-Name`"
-              data-tour-id="BuyersTable-Column-Naimenovanie-2"
             >
               Наименование
             </th>
 
             <th
               class="table-yui-kit__th colored"
+              data-tour-id="BuyersTable-Column-TipKompanii-3"
               width="302"
               :data-testid="`${props.dataTestid}-Thead-Type`"
-              data-tour-id="BuyersTable-Column-TipKompanii-3"
             >
               Тип компании
             </th>
@@ -56,11 +56,11 @@
             >
               <YSearch
                 v-model="localSearch"
+                data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
                 placeholder="Поиск по наименованию"
                 show-history
                 :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
                 @enter="onSearch"
-                data-tour-id="BuyersTable-Filter-PoiskPoNaimenovaniyu-1"
               />
             </td>
           </tr>

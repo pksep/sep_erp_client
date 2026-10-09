@@ -7,8 +7,8 @@
       >
         <YTableTh
           class="coming-table__th coming-table__th_checkbox"
-          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
           data-tour-id="ComingTable-Column-Stolbec1-1"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
           <div
             class="coming-table__wrapper"
@@ -27,30 +27,30 @@
 
         <YTableTh
           class="coming-table__th coming-table__th_popover"
-          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
           data-tour-id="ComingTable-Column-Stolbec2-2"
+          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="coming-table__th coming-table__th_designation"
-          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
           data-tour-id="ComingTable-Column-Oboznachenie-3"
+          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_image"
-          :data-testid="`${dataTestid}-HeadRow-ThImage`"
           data-tour-id="ComingTable-Column-Izobrazhenie-4"
+          :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_name"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
           data-tour-id="ComingTable-Column-Naimenovanie-5"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
@@ -58,48 +58,48 @@
         <YTableTh
           v-if="isCbed"
           class="coming-table__th coming-table__th_type"
-          :data-testid="`${dataTestid}-HeadRow-ThType`"
           data-tour-id="ComingTable-Column-Tip-6"
+          :data-testid="`${dataTestid}-HeadRow-ThType`"
         >
           Тип
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_counts"
-          :data-testid="`${dataTestid}-HeadRow-ThCounts`"
           data-tour-id="ComingTable-Column-Zakazano-7"
+          :data-testid="`${dataTestid}-HeadRow-ThCounts`"
         >
           Заказано
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_count-parish"
-          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
           data-tour-id="ComingTable-Column-KolVoNaPrihod-8"
+          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
         >
           Кол-во на приход
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_max"
-          :data-testid="`${dataTestid}-HeadRow-ThMax`"
           data-tour-id="ComingTable-Column-MaksDostupnoePoOtmetkam-9"
+          :data-testid="`${dataTestid}-HeadRow-ThMax`"
         >
           Макс. доступное по отметкам
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_procent"
-          :data-testid="`${dataTestid}-HeadRow-ThProcent`"
           data-tour-id="ComingTable-Column-ProcentGotovnosti-10"
+          :data-testid="`${dataTestid}-HeadRow-ThProcent`"
         >
           Процент готовности
         </YTableTh>
 
         <YTableTh
           class="coming-table__th coming-table__th_plane"
-          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
           data-tour-id="ComingTable-Column-PlanDataPrihoda-11"
+          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
         >
           План. дата прихода
         </YTableTh>
@@ -109,12 +109,12 @@
     <template #search>
       <YSearch
         class="coming-table__search"
+        data-tour-id="ComingTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
-        data-tour-id="ComingTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
 
@@ -159,7 +159,7 @@
           >
             <ActionPopover
               class="coming-table__popver"
-              tooltip="Заказы, операции"
+              tooltip="Список заказов, операции"
               :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[coming.id]"
               :options="coming.popover"
@@ -554,7 +554,7 @@ const getComings = (): IComingWithPopover[] => {
     ...coming,
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(coming);

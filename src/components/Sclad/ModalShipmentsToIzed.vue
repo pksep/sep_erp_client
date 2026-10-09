@@ -190,15 +190,15 @@
                 <YHeadTableRow class="modal-shipments-to-ized__head-row">
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersProductiontasknumber-1"
+                    rowspan="2"
                   >
                     {{ $tt('orderList.summary.headers.productionTaskNumber') }}
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersQuantitybyproductiontask-2"
+                    rowspan="2"
                   >
                     {{
                       $tt('orderList.summary.headers.quantityByProductionTask')
@@ -206,8 +206,8 @@
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersFirstplanreadydate-3"
+                    rowspan="2"
                   >
                     <YTooltip
                       class="modal-shipments-to-ized__th-tooltip"
@@ -225,8 +225,8 @@
                   </YTableTh>
                   <YTableTh
                     class="modal-shipments-to-ized__th"
-                    rowspan="2"
                     data-tour-id="ModalShipmentsToIzed-Column-OrderlistSummaryHeadersPositionnumber-4"
+                    rowspan="2"
                   >
                     {{ $tt('orderList.summary.headers.positionNumber') }}
                   </YTableTh>
@@ -1567,7 +1567,7 @@
                     @mousedown.stop
                   >
                     <ActionPopover
-                      tooltip="Заказы"
+                      tooltip="Список заказов"
                       :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
                       :is-show="
                         parentProductionTaskPopoverState.popoverOpen[
@@ -2205,9 +2205,9 @@
         <YButton
           class="modal-shipments-to-ized__button"
           data-testid="ModalShipmentsToIzed-ButtonClose"
+          data-tour-id="ModalShipmentsToIzed-Button-Zakryt-1"
           type="outline"
           @click="destroyModalF"
-          data-tour-id="ModalShipmentsToIzed-Button-Zakryt-1"
         >
           Закрыть
         </YButton>
@@ -2389,6 +2389,8 @@ const newState = reactive<{
   neo4jItems: { shipments: [], stockOrders: [] },
   demandItems: []
 });
+
+const shipmentDeficitByOrderId = new Map<number, number>();
 
 // const countShipment = computed(() => {
 //   return newState.shipmentItems.reduce(
@@ -3682,19 +3684,23 @@ const startTour = () => {
   onboardingStore.runTour('modal-shipments-to-ized');
 };
 
+/** Преобразует заказ покупателя в строку с общим дефицитом текущей сущности. */
 const getShipmentParentItem = (
   item: any,
   isRelative: boolean,
   neo4jChildrens?: Neo4jRelativesStairs[],
   parentLoadedId?: string | number
 ): ITableShipmentOrderParentItem => {
+  // Для текущей сущности показываем дефицит с учетом всех ее заказов.
+  const globalDeficit = shipmentDeficitByOrderId.get(item.id);
+
   return {
     id: item.id,
     loadedId: `${parentLoadedId ? `${parentLoadedId}-` : ''}${item.id}-${item.entityId}`,
     calculatedCreateTime: item.calculatedCreateTime,
     countOnOrder: item.countPerShipment,
     dateOrderd: item.shipmentOrderDate,
-    deficitOnOrder: item.deficitForOrder,
+    deficitOnOrder: globalDeficit ?? item.deficitForOrder,
     demand: item.needForOrder,
     designation: item.designation,
     image: item.avatar,
@@ -3948,6 +3954,27 @@ const loadParentOrderItems = async (
     if (table !== 'demand' && !state.isRelativesStairsLoaded) {
       // Дерево родителей запрашивается только при первом открытии одной из таблиц заказов.
       await getRelativesStairs();
+    }
+
+    if (table === 'shipments') {
+      shipmentDeficitByOrderId.clear();
+
+      if (
+        props.type !== IzdType.product &&
+        newState.neo4jItems.shipments.length
+      ) {
+        // Один общий расчет сохраняет расход остатков между заказами разных родителей.
+        const shipments = await fetchGetShipmentItemsByEntity({
+          entityType: props.type as IzdType,
+          entityId: props.id,
+          childId: props.id,
+          childType: props.type as IzdType
+        });
+
+        for (const shipment of shipments) {
+          shipmentDeficitByOrderId.set(shipment.id, shipment.deficitForOrder);
+        }
+      }
     }
 
     if (table === 'demand') {
@@ -4791,7 +4818,7 @@ const getParentProductionTaskPopoverOptions = (
   task: IProductionTaskByEntity
 ) => [
   {
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => openParentOrdersModal(task)
   }
@@ -4882,6 +4909,7 @@ const reset = (): void => {
 
   // Очищаем родительские заказы покупателя.
   newState.shipmentItems = [];
+  shipmentDeficitByOrderId.clear();
 
   // Очищаем родительские заказы склада.
   newState.stockOrderParentItems = [];

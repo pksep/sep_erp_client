@@ -1,40 +1,40 @@
-import Req, { Reqi } from '@/utils/req';
-import serverApi from '@/utils/api/server-api';
-import useProductionTask from '@/api/production-task';
-import { defineStore } from 'pinia';
-import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import useProductionTask from '@/api/production-task';
+import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
+import serverApi from '@/utils/api/server-api';
+import Req, { Reqi } from '@/utils/req';
 import {
   ChangeDueDateDto,
+  CreateProductionOperationPosZodType,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
+  GetDeficitsDetalByProductionTaskDtoZodType,
   GetPercentCreatedByProductionTasksDtoZodType,
-  GetProductionTaskByUserDtoZodType,
   GetProductionTaskByEquipmentDtoZodType,
+  GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
   GetTOperationsListDtoZodType,
+  IGetDeficitsDetalByProductionTask,
   IPaginationReturnData,
   ITotalTimeForOnlineBoard,
+  IUnicalEquipments,
   IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
+  ModelTypeOperation,
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   QueueResponseType,
   ResultWorksData,
-  StockOrderType,
-  UpdateProductionTaskDtoZodType,
   SetStartTimeDtoZodType,
-  IUnicalEquipments,
-  CreateProductionOperationPosZodType,
-  GetDeficitsDetalByProductionTaskDtoZodType,
-  IGetDeficitsDetalByProductionTask,
-  ModelTypeOperation
+  StockOrderType,
+  UpdateProductionTaskDtoZodType
 } from '@pksep/zod-shared';
+import { defineStore } from 'pinia';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -186,21 +186,20 @@ export const useProductionTaskStore = defineStore('production_task', {
       // Возвращаем ответ для вычисления готовности к комплектации.
       return result;
     },
+    /** Создаёт ПЗ и передаёт причину отказа сервера вызывающей форме. */
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
     ): Promise<ModelProductionTask> {
-      const result: QueueResponseType<ModelProductionTask> = await Reqi(
-        `api/production-task/`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+      // Общий API-клиент сохраняет сообщение проверки принадлежности операций.
+      const result = await serverApi.post<
+        QueueResponseType<ModelProductionTask>
+      >('/production-task/', data, { parsed: true });
       if (!result) return null;
+
+      // Контракт очереди должен содержать созданное задание в поле data.
+      if (typeof result !== 'object' || !('data' in result)) {
+        throw new Error('Некорректный ответ при создании ПЗ');
+      }
 
       return result.data;
     },
@@ -337,10 +336,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       if (!result) return 0;
 
-      return result;
-    },
-    async fetchGetTaskCount(): Promise<number> {
-      const result = await Reqi(`api/production-task/count`);
       return result;
     },
     async fetchProductionTaskById(productionTaskId: number) {

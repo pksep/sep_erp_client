@@ -10,19 +10,20 @@
       v-if="!isTaskCardVariant"
       v-model="model"
       class="board-user-filter__base"
+      data-tour-id="BoardUserFilter-Filter-Filtr1-1"
       :data-testid="props.dataTestid"
       :default-option="props.defaultOption"
       :is-posible-to-clear="props.isPosibleToClear"
       :options="props.options"
       :title="props.title"
       @unmount-open="handleOpenChange"
-      data-tour-id="BoardUserFilter-Filter-Filtr1-1"
     />
 
     <button
       v-else
       ref="triggerRef"
       class="board-user-filter__avatar-trigger"
+      data-tour-id="BoardUserFilter-Button-Element-1"
       type="button"
       :aria-controls="optionsId"
       :aria-describedby="state.isSummaryOpened ? summaryId : undefined"
@@ -35,7 +36,6 @@
       @keydown.esc.stop.prevent="closeTaskCardOverlays(true)"
       @mouseenter="scheduleSummaryOpen"
       @mouseleave="scheduleSummaryClose"
-      data-tour-id="BoardUserFilter-Button-Element-1"
     >
       <BoardUserAvatar
         v-for="user in visibleUsers"
@@ -70,10 +70,10 @@
         <li class="board-user-filter__search">
           <YSearch
             v-model="state.search"
+            data-tour-id="BoardUserFilter-Filter-PoiskPoFioLoginuIliTabelnomuNomeru-2"
             placeholder="Поиск по ФИО, логину или табельному номеру"
             :data-testid="`${props.dataTestid}-Search`"
             :show-history="false"
-            data-tour-id="BoardUserFilter-Filter-PoiskPoFioLoginuIliTabelnomuNomeru-2"
           />
         </li>
 
@@ -84,10 +84,10 @@
         >
           <button
             class="board-user-filter__option-button"
+            data-tour-id="BoardUserFilter-Button-Deistvie2-2"
             type="button"
             :aria-pressed="isSelected(user.key)"
             @click.stop="toggleUser(user.key)"
-            data-tour-id="BoardUserFilter-Button-Deistvie2-2"
           >
             <BoardUserAvatar
               :image="user.image"

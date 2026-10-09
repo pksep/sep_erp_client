@@ -20,8 +20,8 @@
       >
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Select`"
           data-tour-id="TableStockOrderItems-Column-Stolbec1-1"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Select`"
         >
           <div class="table-stock-order-items__wrapper">
             <YCheckbox
@@ -37,49 +37,49 @@
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Number`"
           data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersNumber-2"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Number`"
         >
           {{ $t('stockOrder.complectTable.headers.number') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
+          data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersDesignation-3"
           style="padding-inline: 20px"
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Designation`"
-          data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersDesignation-3"
         >
           {{ $t('stockOrder.complectTable.headers.designation') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Name`"
           data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersName-4"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Name`"
         >
           {{ $t('stockOrder.complectTable.headers.name') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Status`"
           data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersStatus-5"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Status`"
         >
           {{ $t('stockOrder.complectTable.headers.status') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberDone`"
           data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersNumberdone-6"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberDone`"
         >
           {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberInOrder`"
           data-tour-id="TableStockOrderItems-Column-StockorderComplecttableHeadersNumberinorder-7"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberInOrder`"
         >
           {{ $t('stockOrder.complectTable.headers.numberInOrder') }}
         </YTableTh>
@@ -89,12 +89,12 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        data-tour-id="TableStockOrderItems-Filter-PoiskPoNomeruZakaza-1"
         placeholder="Поиск по номеру заказа"
         show-history
         :data-testid="`${props.dataTestid}-TableStockOrderItems-SearchInput`"
         @choosed="handleSearch"
         @enter="handleSearch"
-        data-tour-id="TableStockOrderItems-Filter-PoiskPoNomeruZakaza-1"
       />
     </template>
 

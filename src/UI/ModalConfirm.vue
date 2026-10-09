@@ -35,10 +35,10 @@
       >
         <YButton
           class="modal-confirm__button"
-          size="small"
-          type="secondary"
           :autofocus="props?.autofocus?.cancel"
           :data-testid="`${props.dataTestid}-Content-Buttons-No`"
+          :size="props.standardButtons ? 'medium' : 'small'"
+          :type="props.standardButtons ? 'outline' : 'secondary'"
           @click="closeModal"
           @keyup.enter.stop.prevent="closeModal"
         >
@@ -46,9 +46,9 @@
         </YButton>
         <YButton
           class="modal-confirm__button"
-          size="small"
           :autofocus="props?.autofocus?.confirm"
           :data-testid="`${props.dataTestid}-Content-Buttons-Yes`"
+          :size="props.standardButtons ? 'medium' : 'small'"
           @click="confirm"
         >
           {{ confirmLabel }}
@@ -71,6 +71,7 @@ const props = withDefaults(defineProps<IModalConfirm>(), {
   height: 'auto',
   cancelLabel: 'Нет',
   confirmLabel: 'Да',
+  standardButtons: false,
   animateType: 'fade',
   dataTestid: 'ModalConfirm',
   position: 'center',

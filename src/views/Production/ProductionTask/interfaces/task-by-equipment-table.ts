@@ -1,4 +1,5 @@
 import {
+  DetalWorkpieceCharacteristics,
   IGetByEquipment,
   IOperationReadiness,
   ITotalTimeData,
@@ -49,6 +50,12 @@ export type TaskByEquipmentOperation = ModelOperation &
   };
 
 export type TaskByEquipmentPosition = IGetByEquipment & {
+  // Поле приходит из by-equipment; локальное расширение нужно до обновления пакета клиента.
+  mainEntity: IGetByEquipment['mainEntity'] & {
+    workpiece_characterization?: DetalWorkpieceCharacteristics | null;
+  };
+  assignmentId?: number | null;
+  productionPositionQuantity?: number;
   calculatedStartTimeDelay?: number | null;
   deltaTime?: number;
   equipmentIds?: number[];

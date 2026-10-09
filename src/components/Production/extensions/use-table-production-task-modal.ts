@@ -65,6 +65,14 @@ const useTableProductionTaskModal = () => {
       dateShipment: getLocalDate(item?.shipment?.date_shipments, '-'),
       myQuantity: item.myQuantity,
       completedQuantity,
+      hasParallelAssignments: Boolean(
+        productionOperationPos?.operation_positions?.some(
+          operation =>
+            'assignments' in operation &&
+            Array.isArray(operation.assignments) &&
+            operation.assignments.length > 0
+        )
+      ),
       operations: entity?.techProcesses?.operations?.length || 0,
       ordered: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
       readness,

@@ -1,9 +1,9 @@
 <template>
   <YModal
     class="modal-files right-menu-modal"
+    data-tour-id="ModalAttachFileComponent-Main"
     :open="state.openModal"
     @close="handleClose"
-    data-tour-id="ModalAttachFileComponent-Main"
     @unmount-support="startThisTour"
   >
     <div class="modal-files-content">

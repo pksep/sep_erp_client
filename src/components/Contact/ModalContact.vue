@@ -2,12 +2,12 @@
   <ModalRight
     v-bind="props"
     class="right-menu-modal"
+    data-tour-id="ModalContact-Main"
     width="587px"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     @unmount-close="closeModal"
     @unmount-refresh="loadContact"
-    data-tour-id="ModalContact-Main"
     @unmount-support="startThisTour"
   >
     <div v-if="state.entity" class="contact-modal">
@@ -97,18 +97,18 @@
           <YInput
             v-model="state.entity.initial"
             class="initial"
+            data-tour-id="ModalContact-Field-VvediteFio-1"
             placeholder="Введите ФИО"
             :data-testid="`${props.dataTestid}-Input-Initial`"
-            data-tour-id="ModalContact-Field-VvediteFio-1"
           />
 
           <h4>Должность</h4>
           <YInput
             v-model="state.entity.position"
             class="initial"
+            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
             placeholder="Введите должность"
             :data-testid="`${props.dataTestid}-Input-Position`"
-            data-tour-id="ModalContact-Field-VvediteDolzhnost-2"
           />
         </div>
 
@@ -122,10 +122,10 @@
         <YTextarea
           v-model="state.entity.description"
           class="contact-modal-content__textarea initial"
+          data-tour-id="ModalContact-Field-Pole3-3"
           :data-testid="`${props.dataTestid}-Textarea-Description`"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
-          data-tour-id="ModalContact-Field-Pole3-3"
         />
 
         <h4>Компании</h4>
@@ -142,20 +142,20 @@
       >
         <template v-if="!state.isEdit">
           <YButton
+            data-tour-id="ModalContact-Button-Otmenit-1"
             type="outline"
             autofocus
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="closeModal"
-            data-tour-id="ModalContact-Button-Otmenit-1"
             >Отменить</YButton
           >
 
           <YButton
             v-permission-disabled="contactPermission('update')"
+            data-tour-id="ModalContact-Button-Redaktirovat-2"
             :data-testid="`${props.dataTestid}-Button-Edit`"
             :disabled="!canUpdateContact"
             @click="state.isEdit = true"
-            data-tour-id="ModalContact-Button-Redaktirovat-2"
           >
             <template #left-icon>
               <YIcon name="editing" :height="16" :width="16" />
@@ -166,18 +166,18 @@
 
           <YButton
             v-if="false"
-            :data-testid="`${props.dataTestid}-Button-Add`"
             data-tour-id="ModalContact-Button-Dobavit-3"
+            :data-testid="`${props.dataTestid}-Button-Add`"
             >Добавить</YButton
           >
         </template>
 
         <template v-else>
           <YButton
+            data-tour-id="ModalContact-Button-Otmenit-4"
             type="outline"
             :data-testid="`${props.dataTestid}-Button-Cancel`"
             @click="cancelEdit"
-            data-tour-id="ModalContact-Button-Otmenit-4"
             >Отменить</YButton
           >
           <YButton
@@ -186,9 +186,9 @@
                 state.action === ActionsEnum.create ? 'create' : 'update'
               )
             "
+            data-tour-id="ModalContact-Button-Sozdat-5"
             :data-testid="`${props.dataTestid}-Button-Save`"
             @click="saveContact"
-            data-tour-id="ModalContact-Button-Sozdat-5"
             >{{
               state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
             }}</YButton

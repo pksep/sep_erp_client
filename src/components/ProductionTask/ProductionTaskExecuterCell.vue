@@ -3,12 +3,12 @@
     <Tooltip
       class="production-task-executer-cell__split no-print"
       position="top-center"
-      :aria-label="props.splitDisabledReason || 'Разделить ПЗ'"
+      :aria-label="props.splitDisabledReason || props.splitLabel"
       :class="{
         'production-task-executer-cell__split_disabled':
           props.splitDisabledReason
       }"
-      :hint="props.splitDisabledReason || 'Разделить ПЗ'"
+      :hint="props.splitDisabledReason || props.splitLabel"
       :is-show="isHintFocused"
       :tabindex="props.splitDisabledReason ? 0 : undefined"
       @blur="isHintFocused = false"
@@ -22,8 +22,8 @@
         type="button"
         :aria-label="
           props.splitDisabledReason
-            ? `Разделить ПЗ. ${props.splitDisabledReason}`
-            : 'Разделить ПЗ'
+            ? `${props.splitLabel}. ${props.splitDisabledReason}`
+            : props.splitLabel
         "
         :disabled="Boolean(props.splitDisabledReason)"
         @click.stop="handleSplit"
@@ -49,7 +49,9 @@ import type {
   IProductionTaskExecuterCellProps
 } from './interface/executer-cell';
 
-const props = defineProps<IProductionTaskExecuterCellProps>();
+const props = withDefaults(defineProps<IProductionTaskExecuterCellProps>(), {
+  splitLabel: 'Разделить ПЗ'
+});
 const emit = defineEmits<IProductionTaskExecuterCellEmit>();
 const isHintFocused = ref(false);
 

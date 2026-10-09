@@ -1,11 +1,11 @@
 <template>
   <YFilterTag
+    data-tour-id="FilterStatus-Filter-Status-1"
     title="Статус: "
     disallow-null
     :multiply="false"
     :options="state.options"
     @change="handleChange"
-    data-tour-id="FilterStatus-Filter-Status-1"
   />
 </template>
 

@@ -78,7 +78,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки таблицы.
-        showMessage('', 'Не удалось загрузить пользователей по ПЗ', 'e');
+        showMessage('', 'Не удалось загрузить исполнителей по ПЗ', 'e');
         state.isFetchError = true;
         return;
       }
@@ -153,9 +153,12 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   /**
    * Печатает прежнее представление пользователей по производственным заданиям.
    */
-  const handlePrint = (): void => {
-    printFromHtml('#body-user-by-production-task', {
-      documentTitle: 'Пользователи по производственным заданиям'
+  const handlePrint = async (
+    columnSelection: ReadonlySet<string>
+  ): Promise<void> => {
+    await printFromHtml('#body-user-by-production-task', {
+      columnSelection,
+      documentTitle: 'Исполнители по производственным заданиям'
     });
   };
 

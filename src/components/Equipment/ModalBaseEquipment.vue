@@ -2,6 +2,7 @@
   <BaseModal
     v-model="state.equipments"
     class="modal-base-equipment"
+    data-tour-id="ModalBaseEquipment-Main"
     title="Добавление Оборудования"
     :box-fields="['remove', 'name']"
     :data-testid="props.dataTestid"
@@ -14,7 +15,6 @@
     @response="response"
     @response-add="unmountAddSelectItem"
     @unmount="closeModal"
-    data-tour-id="ModalBaseEquipment-Main"
     @unmount-support="startThisTour"
   >
     <template #filters>
@@ -50,6 +50,7 @@
 
     <template #default>
       <TableEquipmentList
+        ref="tableEquipment"
         :hidden-ids
         :is-sorted-by-attention="state.isAttention"
         :is-sorted-by-date="state.isDate"
@@ -70,9 +71,12 @@ import { modalBaseEquipmentTour } from './modal-base-equipment.tour';
  * Кликнул на "Присвоить к..." -> "Присвоить к оборудованию"
  */
 
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
-import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
+import type {
+  IModalBaseEquipmentProps,
+  ITableEquipmentListRef
+} from '@/components/Equipment/interfaces/interfaces';
 import TableEquipmentList from './TableEquipmentList.vue';
 import { watch } from 'vue';
 import { ModelEquipment } from '@pksep/zod-shared';
@@ -83,6 +87,8 @@ const emits = defineEmits(['unmount-close', 'unmount-response']);
 const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {
   getOne: false
 });
+
+const tableEquipment = ref<ITableEquipmentListRef | null>(null);
 
 const state = reactive({
   loader: false,
@@ -101,7 +107,23 @@ const hiddenIds = computed((): number[] => {
   return props?.listEquipment?.map(eq => eq.id) || [];
 });
 
-const unmountSetAttachment = (eq: ModelEquipment): void => {
+/** Обрабатывает id выбранной строки, используя уже загруженную запись таблицы. */
+const unmountSetAttachment = (id: number | null): void => {
+  // Снятие выделения сбрасывает выбор и доступность кнопок.
+  if (id === null) {
+    state.isDisabled = true;
+    state.isDisabledAdd = true;
+    state.equipments = null;
+    return;
+  }
+
+  // Находим запись без повторного запроса к серверу.
+  const eq = tableEquipment.value?.getEquipmentById(id);
+
+  // Строка могла исчезнуть после смены фильтра или обновления списка.
+  if (!eq) return;
+
+  // Повторный выбор той же записи отключает кнопки модального окна.
   if (state.equipments?.id === eq.id) {
     state.isDisabled = true;
     state.isDisabledAdd = true;
@@ -109,12 +131,14 @@ const unmountSetAttachment = (eq: ModelEquipment): void => {
     return;
   }
 
+  // Режим одного элемента включает кнопку итогового подтверждения.
   if (!props.getOne) {
     state.isDisabled = false;
   } else {
     state.isDisabledAdd = false;
   }
 
+  // BaseModal получает саму запись для существующего сценария добавления.
   state.equipments = eq;
 };
 

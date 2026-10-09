@@ -2,9 +2,9 @@
   <ModalRight
     class="calendar-mark-modal"
     data-testid="CalendarPage-MarkModal"
+    data-tour-id="CalendarMarkModal-Main"
     :open="open"
     @unmount-close="emit('close')"
-    data-tour-id="CalendarMarkModal-Main"
     @unmount-support="startThisTour"
   >
     <form class="calendar-mark-form" novalidate @submit.prevent>
@@ -14,9 +14,9 @@
           <button
             aria-label="Копировать ссылку на отметку"
             class="calendar-mark-form__toolbar-button"
+            data-tour-id="CalendarMarkModal-Button-KopirovatSsylkuNaOtmetku-1"
             type="button"
             @click="copyMarkLink"
-            data-tour-id="CalendarMarkModal-Button-KopirovatSsylkuNaOtmetku-1"
           >
             <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
               <path
@@ -39,9 +39,9 @@
             v-permission-disabled="CALENDAR_PERMISSIONS.archive"
             aria-label="Архивировать отметку"
             class="calendar-mark-form__toolbar-button"
+            data-tour-id="CalendarMarkModal-Button-UdalitOtmetku-2"
             type="button"
             @click="archiveMark"
-            data-tour-id="CalendarMarkModal-Button-UdalitOtmetku-2"
           >
             <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
               <path
@@ -59,9 +59,9 @@
       <input
         v-model="form.title"
         class="calendar-mark-form__title"
+        data-tour-id="CalendarMarkModal-Field-Naimenovanie-1"
         maxlength="300"
         placeholder="Наименование"
-        data-tour-id="CalendarMarkModal-Field-Naimenovanie-1"
       />
 
       <div class="calendar-mark-form__fields">
@@ -75,6 +75,7 @@
           <YFilterTag
             class="calendar-mark-form__type"
             data-testid="CalendarMarkModal-Type"
+            data-tour-id="CalendarMarkModal-Filter-Filtr1-1"
             default-value="Не выбран"
             show-clear-button
             :class="{ 'calendar-mark-form__type--empty': !form.markType }"
@@ -83,7 +84,6 @@
             :options="markFilterOptions"
             :selected-values="selectedMarkTypes"
             @change="selectMarkType"
-            data-tour-id="CalendarMarkModal-Filter-Filtr1-1"
           />
         </div>
 
@@ -109,12 +109,12 @@
             <YBaseFilter
               v-model="form.participantKeys"
               class="calendar-mark-form__employee"
+              data-tour-id="CalendarMarkModal-Filter-Filtr2-2"
               default-option="Не выбран"
               is-posible-to-clear
               is-search
               is-show-mini-options
               :options="userOptions"
-              data-tour-id="CalendarMarkModal-Filter-Filtr2-2"
             />
           </YTooltip>
         </div>
@@ -147,9 +147,9 @@
       <YTextarea
         v-model="form.description"
         class="calendar-mark-form__description"
+        data-tour-id="CalendarMarkModal-Field-Primechanie-2"
         maxlength="5000"
         placeholder="Примечание"
-        data-tour-id="CalendarMarkModal-Field-Primechanie-2"
       />
     </form>
 
@@ -157,21 +157,21 @@
       <div class="calendar-mark-form__footer">
         <YButton
           class="calendar-mark-form__cancel"
+          data-tour-id="CalendarMarkModal-Button-Otmenit-3"
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.outline"
           @click="emit('close')"
-          data-tour-id="CalendarMarkModal-Button-Otmenit-3"
         >
           Отменить
         </YButton>
         <YButton
           v-permission-disabled="CALENDAR_MARK_ADMIN_POLICY"
           class="calendar-mark-form__submit"
+          data-tour-id="CalendarMarkModal-Button-Sohranit-4"
           :disabled="!isFormValid"
           :size="SizesEnum.medium"
           :type="ButtonTypeEnum.primary"
           @click="submitForm"
-          data-tour-id="CalendarMarkModal-Button-Sohranit-4"
         >
           {{ event ? 'Сохранить' : 'Создать' }}
         </YButton>
@@ -286,6 +286,10 @@ function resetForm(): void {
       endDate: inclusiveEnd,
       description: props.event.description || ''
     });
+  } else if (props.initialContext) {
+    // Для новой отметки клик всегда задаёт один выбранный календарный день.
+    next.startDate = new Date(props.initialContext.date);
+    next.endDate = new Date(props.initialContext.date);
   }
   Object.assign(form, next);
   datePickerResetKey.value += 1;
@@ -756,7 +760,7 @@ const { startThisTour } = useTour(
 }
 
 .calendar-mark-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
-  z-index: 9999;
+  z-index: 20;
   max-width: calc(100vw - 60px);
   max-height: calc(100vh - 20px);
   overflow: auto;

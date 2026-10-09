@@ -17,16 +17,12 @@
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="handleFilters"
-        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
     </div>
 
     <div class="online-tablo__excel-layout">
       <div class="online-tablo__row">
-        <div
-          class="content-block"
-          :class="{ 'content-block-small': state.openOrderFilter }"
-        >
+        <div class="content-block">
           <YSwitch
             class="switch"
             data-tour-id="OnlineBoard-Switch"
@@ -82,18 +78,16 @@
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoard-PrintButton"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          Печать
-        </YButton>
+          print-target="#online-tablo"
+          side-panel-target=".content-block"
+          :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+          :disabled="isOpen || state.isLoading || state.isErrorFetch"
+          :print-action="printPage"
+        />
 
         <TableExcelExportControl
           ref="excelExport"
@@ -115,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -130,7 +125,7 @@ import {
   watch,
   onUnmounted
 } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
@@ -423,7 +418,6 @@ const state = reactive<{
   workingType: StockOrderType;
   switchDefaulValue: string;
   historySearch: any;
-  openOrderFilter: boolean;
   totalTimePerItem: number;
   totalTime: number;
   isErrorFetch: boolean;
@@ -443,7 +437,6 @@ const state = reactive<{
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
   items: [],
-  openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
     : StockOrderType.metall,
@@ -785,10 +778,6 @@ watch(
 const tooltipForCalendar = computed(() => {
   return 'Требуемое время готовности';
 });
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
-};
-
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
   state.selectedColumns = cols;
 };
@@ -823,9 +812,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает текущее онлайн-табло с прежним масштабом и без служебных элементов. */
-const printPage = (): void => {
-  nextTick(() => {
-    printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],
@@ -1322,11 +1314,6 @@ onUnmounted(() => {
   border-radius: 5px;
   overflow: auto;
   height: calc(100vh - 340px);
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .switch {

@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для пользователя </template>
+    <template #title> Производственные задания для исполнителя </template>
 
     <template #default>
       <div
@@ -20,7 +20,7 @@
             class="task-by-user__label-title"
             data-testid="TaskByUser-Content-LabelEmployee-Title"
           >
-            Сотрудник:
+            Исполнитель:
           </div>
 
           <div
@@ -99,6 +99,7 @@
                       ref="operationExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
+                      allow-operation-split
                       manage-manual-start-time
                       :is-tour-enabled="false"
                       :positions="operationTable.state.positions"
@@ -125,27 +126,30 @@
                       @unmount-scroll="operationTable.callPagination"
                       @unmount-search="operationTable.handleSearch"
                       @unmount-sort="operationTable.handleSort"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
-                      <YButton
+                      <HtmlTablePrintControl
                         id="task-by-user-print-operations"
+                        button-size="small"
                         class="task-by-user__button"
                         data-testid="TaskByUser-Content-List-OperationsExecutiveContent-PrintButton"
                         data-tour-id="TaskByUser-PrintButton"
-                        size="small"
-                        @click="handlePrint"
-                      >
-                        <template #left-icon>
-                          <YIcon
-                            class="task-by-user__icon"
-                            height="16"
-                            name="printer"
-                            width="16"
-                          />
-                        </template>
-
-                        <template #default>Печать</template>
-                      </YButton>
+                        print-target="#task-by-user-operations-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          operationExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :disabled="operationTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-operations-print-content'
+                            )
+                        "
+                      />
 
                       <TableExcelExportControl
                         ref="operationExcelExport"
@@ -216,6 +220,7 @@
                       ref="automaticExecutiveContent"
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
+                      allow-operation-split
                       manage-manual-start-time
                       :positions="automaticTable.state.positions"
                       :search-value="automaticTable.state.searchString"
@@ -241,27 +246,30 @@
                       @unmount-scroll="automaticTable.callPagination"
                       @unmount-search="automaticTable.handleSearch"
                       @unmount-sort="automaticTable.handleSort"
+                      @unmount-split-operation="openOperationSplitModal"
                     />
                     <div class="task-by-user__export-actions no-print">
-                      <YButton
+                      <HtmlTablePrintControl
                         id="task-by-user-print-automatic"
+                        button-size="small"
                         class="task-by-user__button"
                         data-testid="TaskByUser-Content-List-AutomaticExecutiveContent-PrintButton"
                         data-tour-id="TaskByUser-PrintButton"
-                        size="small"
-                        @click="handlePrint"
-                      >
-                        <template #left-icon>
-                          <YIcon
-                            class="task-by-user__icon"
-                            height="16"
-                            name="printer"
-                            width="16"
-                          />
-                        </template>
-
-                        <template #default>Печать</template>
-                      </YButton>
+                        print-target="#task-by-user-automatic-print-content"
+                        side-panel-container=".task-by-user__excel-layout"
+                        :column-definitions="
+                          automaticExecutiveContent?.excelColumnDefinitions ??
+                          {}
+                        "
+                        :disabled="automaticTable.state.loader || isOpen"
+                        :print-action="
+                          columns =>
+                            handlePrint(
+                              columns,
+                              'task-by-user-automatic-print-content'
+                            )
+                        "
+                      />
 
                       <TableExcelExportControl
                         ref="automaticExcelExport"
@@ -313,6 +321,7 @@
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
           :open="decompositionModal.isOpen"
+          :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
           @unmount-updated="handleProductionTaskUpdated"
         />
@@ -330,6 +339,8 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   computed,
@@ -343,7 +354,7 @@ import {
 } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
@@ -413,9 +424,14 @@ watch(isOpen, opened => {
 });
 
 /** Печатает страницу производственных заданий по сотруднику в прежнем формате. */
-const handlePrint = (): void => {
-  printHtmlSafely({
-    printable: 'task-by-user-content',
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>,
+  printTargetId: string
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
+    printable: printTargetId,
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [
@@ -453,11 +469,13 @@ const accordionOpenState = reactive({
   operations: true
 });
 const decompositionModal = reactive({
+  operationSplitOnly: false,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
 });
 const manualStartTimeModal = reactive({
+  assignmentId: null as number | null,
   isManualStartTime: false,
   isOpen: false,
   operationPositionId: null as number | null,
@@ -629,22 +647,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
     position: 25
-  },
-  {
-    label: 'Дата исполнения',
-    field: tablesEnumConfig.totalTimePerItem,
-    position: 26,
-    rowspan: 3
-  },
-  {
-    label: 'Время ч/мин',
-    field: tablesEnumConfig.totalTime,
-    position: 27
-  },
-  {
-    label: 'Кол-во, собрано',
-    field: tablesEnumConfig.totalRemainingTime,
-    position: 28
   }
 ];
 
@@ -707,8 +709,9 @@ const cloneDefaultExportColumns =
  */
 const getTaskByUserConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_user ??
-    []) as ITableConfigItem[];
+  return (configTables.value?.production_task_by_user ?? []).filter(
+    item => !isProductionTaskCompletionColumn(item.columnName)
+  ) as ITableConfigItem[];
 };
 
 /**
@@ -982,12 +985,12 @@ const setTime = async (): Promise<void> => {
  * Перезагружает загрузку оборудования.
  * @param userId - Id пользователя из маршрута.
  */
-const reloadWorkload = (userId: number): void => {
+const reloadWorkload = async (userId: number): Promise<void> => {
   // Без пользователя запрос загрузки оборудования не нужен.
   if (!userId) return;
 
   // Загрузка оборудования остается общей для страницы.
-  fetchWorkload(StockOrderType.ass, {
+  await fetchWorkload(StockOrderType.ass, {
     userId
   });
 };
@@ -1012,14 +1015,17 @@ const reloadTables = async (userId: number): Promise<void> => {
  * @param operationPositionId - Id позиции операции.
  * @param startTime - Текущее начало работ.
  * @param isManualStartTime - Признак уже сохранённого переопределения.
+ * @param assignmentId - Доля текущего исполнителя для разделённой операции.
  */
 const openManualStartTimeModal = (
   operationPositionId: number,
   startTime: Date | string | null,
-  isManualStartTime: boolean
+  isManualStartTime: boolean,
+  assignmentId: number | null = null
 ): void => {
   // Сохраняем контекст строки до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
+  manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
@@ -1030,6 +1036,7 @@ const closeManualStartTimeModal = (): void => {
   // Следующее открытие не должно использовать данные предыдущей операции.
   manualStartTimeModal.isOpen = false;
   manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
   manualStartTimeModal.startTime = null;
   manualStartTimeModal.isManualStartTime = false;
 };
@@ -1046,6 +1053,9 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
     // Сервер сохраняет дату и завершает пересчёт очереди в одной транзакции.
     await fetchSetOperationPositionStartTime({
       operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
       time
     });
 
@@ -1073,6 +1083,9 @@ const openDecompositionModal = (
   productionTaskId: number,
   entityPositionId: number
 ): void => {
+  // Сохраняем прежний сценарий разделения количества между ПЗ.
+  decompositionModal.operationSplitOnly = false;
+
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
 
@@ -1080,6 +1093,18 @@ const openDecompositionModal = (
   decompositionModal.entityId = entityPositionId;
 
   // Показываем существующую модалку производственного задания.
+  decompositionModal.isOpen = true;
+};
+
+/** Открывает существующую форму разделения операции без основной модалки ПЗ. */
+const openOperationSplitModal = (
+  productionTaskId: number,
+  entityPositionId: number
+): void => {
+  // Общее состояние хранит контекст только одного открытого сценария.
+  decompositionModal.operationSplitOnly = true;
+  decompositionModal.productionTaskId = productionTaskId;
+  decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
 };
 
@@ -1104,7 +1129,7 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   await reloadTables(userId);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
-  reloadWorkload(userId);
+  await reloadWorkload(userId);
 };
 
 /** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */

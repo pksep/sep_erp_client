@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     v-model="state.selected"
+    data-tour-id="ModalBaseProductNew-Main"
     title="База продукции"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
@@ -12,7 +13,6 @@
     @response="response"
     @response-add="responseAdd"
     @unmount="closeModal"
-    data-tour-id="ModalBaseProductNew-Main"
     @unmount-support="startThisTour"
   >
     <TableProduct
@@ -31,12 +31,13 @@
       @unmount-dbl-set="infoModalCbed"
       @unmount-set="setCbed"
     />
+    <!-- При выборе детали сборка становится passive, но остаётся её родителем. -->
     <TableDetal
       v-if="props.isShowDetal"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :is-parent-filter-active="
-        state.status.product === 'active' || state.status.cbed === 'active'
+        state.status.product === 'active' || state.status.cbed !== null
       "
       :list-detal="state.oneProductListDetal"
       :status="state.status.detal"
@@ -47,10 +48,10 @@
       <ParentFilterTable
         v-if="state.list?.length"
         class="base-product__filter-table"
+        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
         :items="state.list"
         :multiple="props.selectIsMany"
         @unmount-remove="deleteList"
-        data-tour-id="ModalBaseProductNew-Filter-Filtr1-1"
       />
     </template>
   </BaseModal>

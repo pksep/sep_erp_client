@@ -12,12 +12,12 @@
         <OrderFilter
           class="complect-idz__order"
           data-testid="CompletIzd-Content-OrderFilter"
+          data-tour-id="ComplectIzd-Filter-Filtr1-1"
           :selected-ids="staticSelectOrderIds"
           :subtype-entity="[IzdType.product]"
           :type-entity="stateTable.typeEntity"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
-          data-tour-id="ComplectIzd-Filter-Filtr1-1"
         />
 
         <div
@@ -167,14 +167,9 @@ const { startThisTour } = useTour('complect-izd-tour', complectIzdTour);
 
 <style scoped>
 .complect-idz__content {
-  display: grid;
-  grid-template-areas: 'order filter' 'table table';
-  grid-template-columns: 380px auto;
-  gap: 15px 10px;
-}
-
-.complect-idz__content:has(.order-filter_open) {
-  grid-template-areas: 'order filter' 'order table';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .complect-idz__order {

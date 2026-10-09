@@ -23,11 +23,6 @@ export const useRolesStore = defineStore('roles', {
       this.updateRoles(res);
       return res;
     },
-    async getRoleByPk(id: number): Promise<ModelRole[]> {
-      const res = await Req(`api/roles/one/${id}`);
-
-      return res;
-    },
 
     async checkNameExisting(data): Promise<number> {
       const res = await Req(`api/roles/name/unique`, {

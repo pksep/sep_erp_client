@@ -128,7 +128,7 @@
             >
               <div class="center_block">
                 <ActionPopover
-                  tooltip="Заказы и производственные задания"
+                  tooltip="Список заказов и производственные задания"
                   :is-show="
                     statePopover.popoverOpen[getPopoverId(productionItem, inx)]
                   "
@@ -142,7 +142,7 @@
                       function: () => dbClick(productionItem)
                     },
                     {
-                      value: 'Заказы',
+                      value: 'Список заказов',
                       permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(productionItem)
                     }
@@ -154,7 +154,14 @@
 
             <template v-for="column in sortedColumnItemsBody" :key="column.key">
               <component
-                :is="column.render({ productionItem, inx, rowspan: 1 })"
+                :is="
+                  column.render({
+                    production: productionItem,
+                    productionItem,
+                    inx,
+                    rowspan: 1
+                  })
+                "
               />
             </template>
           </YTableRow>
@@ -539,6 +546,7 @@ watch(
 
 type OperationProductionRenderData = {
   inx: number;
+  production: IOnlineBoardProductionItem;
   productionItem: IOnlineBoardProductionItem;
   rowspan?: number;
 };
@@ -702,6 +710,7 @@ const renderProductionHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         currentTimeClass,
@@ -746,6 +755,7 @@ const renderProductionSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         { 'selected-th': data.selected },
@@ -1304,7 +1314,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           dataTourId: 'OperationTableProduction-thDesignation',
           render: (data: OperationProductionRenderData) =>
             renderTextCell(
-              '',
+              data.production.shipment_id ? '' : 'color_red',
               'OperationTableProduction-tdDesignation',
               data.productionItem.entity?.designation || '',
               data.rowspan

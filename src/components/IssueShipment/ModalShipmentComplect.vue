@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
+    data-tour-id="ModalShipmentComplect-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="state.openModal"
     @unmount-close="closeModal"
     @unmount-refresh="init"
-    data-tour-id="ModalShipmentComplect-Main"
     @unmount-support="startThisTour"
   >
     <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
@@ -19,11 +19,11 @@
         <YButton
           v-permission-disabled="PRODUCTS_VIEW_PERMISSION"
           class="specification__btns-full"
+          data-tour-id="ModalShipmentComplect-Button-PolnayaSpecifikaciya-1"
           size="small"
           type="outline"
           :data-testid="`${props.dataTestid}-Complectation-FullSpecification`"
           @click="openModalComplect"
-          data-tour-id="ModalShipmentComplect-Button-PolnayaSpecifikaciya-1"
         >
           Полная спецификация
         </YButton>
@@ -43,18 +43,19 @@
     </div>
     <template #bottom>
       <div class="shipment-short-information__buttons">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           class="print-btn"
-          size="small"
-          :data-testid="`${props.dataTestid}-PrintComplit`"
-          @click="printComplit"
           data-tour-id="ModalShipmentComplect-Button-Pechat-2"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-          Печать
-        </YButton>
+          print-target="#table"
+          right-modal
+          :column-definitions="
+            ShipmentSpecificationExcelExportColumnDefinitions
+          "
+          :data-testid="`${props.dataTestid}-PrintComplit`"
+          :disabled="state.loader || state.isFetchError || !props.shipment?.id"
+          :print-action="printComplit"
+        />
 
         <TableExcelExportControl
           button-size="medium"
@@ -81,6 +82,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalShipmentComplectTour } from './modal-shipment-complect.tour';
 /**
@@ -97,7 +99,7 @@ import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentSpecificationExcelExportSchema,
@@ -170,8 +172,11 @@ const init = async (): Promise<void> => {
 
 onMounted(init);
 
-const printComplit = (): void => {
-  printSafely({
+const printComplit = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'table',
     type: 'html',
     targetStyles: ['*'],

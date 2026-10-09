@@ -90,7 +90,7 @@
     </template>
     <template #body>
       <template v-if="isLoading">
-        <YTableRow v-for="l in 6" :key="l" class="operation-table__row">
+        <YTableRow v-for="l in 10" :key="l" class="operation-table__row">
           <!-- popover -->
           <YTableTd class="operation-table__td">
             <YSkeleton class="operation-table__skeleton" />
@@ -126,11 +126,11 @@
           >
             <div class="center_block">
               <ActionPopover
-                tooltip="Заказы"
+                tooltip="Список заказов"
                 :is-show="state.openPopover[item.id]"
                 :options="[
                   {
-                    value: 'Заказы',
+                    value: 'Список заказов',
                     permission: ORDERS_LIST_VIEW_POLICY,
                     function: () => openShipments(item)
                   }
@@ -649,6 +649,7 @@ const renderOperationHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -698,6 +699,7 @@ const renderOperationSortHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: [
         'operation-table__th',
         timeClassByKey[data.key],
@@ -1139,7 +1141,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
           width: 140,
           render: (data: OperationRenderData) =>
             renderTextCell(
-              '',
+              data.item.shipment ? '' : 'color_red',
               'OperationTable-tdDesignation',
               data.item.entity?.designation || ''
             )

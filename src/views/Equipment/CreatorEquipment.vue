@@ -31,37 +31,83 @@
                   placeholder="Введите наименование"
                   :data-testid="`${dataTestid}-Layout-Left-Information-Inputs-InputName`"
                 />
-              </div>
 
-              <YButton
-                data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
-                type="outline"
-                :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
-                :disabled="props.action !== ActionsEnum.update"
-                @click="state.modals.historyModal = true"
-              >
-                История изменений
-              </YButton>
-
-              <div
-                class="editor__information-attention"
-                :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
-              >
-                <label
-                  class="editor__information-attention__label"
-                  for="attention"
-                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Label`"
+                <div
+                  class="editor__information-attention"
+                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention`"
                 >
-                  Выделить в поиске
-                </label>
+                  <YButton
+                    data-tour-id="CreatorEquipment-Button-IstoriyaIzmenenii-1"
+                    type="outline"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-ButtonHistory`"
+                    :disabled="props.action !== ActionsEnum.update"
+                    @click="state.modals.historyModal = true"
+                    >История изменений</YButton
+                  >
 
-                <YCheckbox
-                  id="attention"
-                  v-model="state.entity.attention"
-                  data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"
-                  size="big"
-                  :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
-                />
+                  <label
+                    class="editor__information-attention__label"
+                    for="attention"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Label`"
+                  >
+                    Выделить в поиске
+                  </label>
+
+                  <YCheckbox
+                    id="attention"
+                    v-model="state.entity.attention"
+                    data-tour-id="CreatorEquipment-Checkbox-VydelitVPoiske-1"
+                    size="big"
+                    :data-testid="`${dataTestid}-Layout-Left-Information-Attention-Checkbox`"
+                  />
+                </div>
+              </div>
+              <div class="editor__equipment-preview">
+                <button
+                  aria-label="Выбрать превью оборудования"
+                  class="editor__equipment-preview-select"
+                  data-testid="Equipment-SelectPreview"
+                  title="Выбрать превью"
+                  type="button"
+                  @click="state.modals.previewModal = true"
+                >
+                  <svg
+                    v-if="state.entity.previewKind !== null"
+                    aria-hidden="true"
+                    class="editor__equipment-preview-image"
+                    preserveAspectRatio="xMidYMid meet"
+                    viewBox="-65 -75 130 130"
+                  >
+                    <EquipmentMachine :kind="displayPreview" />
+                  </svg>
+                  <span
+                    class="editor__equipment-preview-change"
+                    :class="{ 'is-empty': state.entity.previewKind === null }"
+                  >
+                    <YIcon
+                      aria-hidden="true"
+                      height="24"
+                      name="refresh"
+                      width="24"
+                    />
+                  </span>
+                </button>
+                <button
+                  v-if="state.entity.previewKind !== null"
+                  aria-label="Удалить превью оборудования"
+                  class="editor__equipment-preview-remove"
+                  data-testid="Equipment-RemovePreview"
+                  title="Удалить превью"
+                  type="button"
+                  @click.stop="selectPreview(null)"
+                >
+                  <YIcon
+                    aria-hidden="true"
+                    height="16"
+                    name="cross-small"
+                    width="16"
+                  />
+                </button>
               </div>
             </div>
           </section>
@@ -324,6 +370,12 @@
       />
 
       <Loader v-if="state.loader" />
+      <ModalEquipmentPreview
+        :open="state.modals.previewModal"
+        :value="state.entity.previewKind ?? 'generic'"
+        @close="state.modals.previewModal = false"
+        @select="selectPreview"
+      />
       <ModalHistoryAction
         :data-testid="`${dataTestid}-ModalHistoryAction`"
         :entity-id="state.entity.id"
@@ -356,6 +408,10 @@ import AttachInstrumentComponent from '@/components/Instrument/AttachInstrumentC
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useOperationStore } from '@/stores/operation';
 import { IOption } from '@/components/interface';
+import EquipmentMachine from '@/components/Equipment/EquipmentMachine.vue';
+import ModalEquipmentPreview from '@/components/Equipment/ModalEquipmentPreview.vue';
+import { resolveEquipmentPreview } from '@/components/Equipment/equipment-preview';
+import type { EquipmentPreviewKind } from '@pksep/zod-shared/dist/equipment/schemas/equipment-preview.schema';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -370,6 +426,7 @@ const state = reactive({
   entity: {
     id: 0,
     name: '',
+    previewKind: 'generic' as EquipmentPreviewKind | null,
     parentId: 0,
     rootParentId: 0,
     deliveryTime: 0,
@@ -394,7 +451,8 @@ const state = reactive({
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    previewModal: false
   },
   accessedTypeOperation: [],
   editedParent: false,
@@ -416,6 +474,20 @@ const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
 const defaultOptionOperation = ref([]);
+
+const displayPreview = computed<EquipmentPreviewKind>(() =>
+  resolveEquipmentPreview(
+    state.entity.previewKind,
+    state.getTypeOperations
+      .filter(operation => state.entity.typeOperationId?.includes(operation.id))
+      .map(operation => operation.name)
+  )
+);
+
+/** Выбор меняет только форму; общую карточку записывает штатное сохранение оборудования. */
+const selectPreview = (kind: EquipmentPreviewKind | null): void => {
+  state.entity.previewKind = kind;
+};
 
 const entity = defineModel();
 
@@ -569,6 +641,10 @@ const save = async (): Promise<void> => {
     state.formData.append('id', state.entity.id);
   }
   state.formData.append('name', state.entity.name);
+  state.formData.append(
+    'previewKind',
+    state.entity.previewKind === null ? 'null' : state.entity.previewKind
+  );
   state.formData.append('deliveryTime', state.entity.deliveryTime);
   state.formData.append('invNymber', state.entity.invNymber);
   state.formData.append('min_remaining', state.entity.min_remaining);
@@ -780,24 +856,82 @@ onMounted(async () => {
 }
 
 .editor__information-top {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
   gap: 15px;
-
-  & button {
-    min-height: 40px;
-  }
+}
+.editor__equipment-preview {
+  position: relative;
+  width: 144px;
+  min-height: 132px;
+  margin-left: auto;
+}
+.editor__equipment-preview-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.editor__equipment-preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.editor__equipment-preview-change {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-overlay) 45%, transparent);
+  color: var(--primary-color);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.editor__equipment-preview:hover .editor__equipment-preview-change,
+.editor__equipment-preview:focus-within .editor__equipment-preview-change,
+.editor__equipment-preview-change.is-empty {
+  opacity: 1;
+}
+.editor__equipment-preview-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-table);
+  border-radius: 4px;
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.editor__equipment-preview-remove:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+.editor__equipment-preview-select:focus-visible,
+.editor__equipment-preview-remove:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .editor__information-attention {
-  display: grid;
-  grid-auto-flow: column;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  align-self: center;
   gap: 10px;
-  height: 40px;
-  margin: auto 5px 2px;
+  min-height: 40px;
 }
 
 .editor__information-attention__label {
@@ -828,6 +962,7 @@ onMounted(async () => {
 .editor__information-input {
   margin: 0;
   width: 520px;
+  max-width: 100%;
 }
 
 .editor__headings {

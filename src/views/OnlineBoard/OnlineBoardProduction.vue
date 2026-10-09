@@ -19,16 +19,12 @@
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="handleFilters"
-          @unmount-open-order-filter="unmountOpenOrderFilter"
         />
       </div>
 
       <div class="online-tablo__excel-layout">
         <div class="online-tablo__row">
-          <div
-            class="content-block"
-            :class="{ 'content-block-small': state.openOrderFilter }"
-          >
+          <div class="content-block">
             <YSwitch
               class="switch"
               data-tour-id="OnlineBoard-SwitchType"
@@ -88,18 +84,16 @@
           class="action-buttons no-print"
           data-testid="OnlineBoard-btnControl"
         >
-          <YButton
+          <HtmlTablePrintControl
+            button-size="small"
             data-testid="OnlineBoard-PrintButton"
             data-tour-id="OnlineBoard-PrintButton"
-            size="small"
-            @click="printPage"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            Печать
-          </YButton>
+            print-target="#online-tablo"
+            side-panel-target=".content-block"
+            :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+            :disabled="isOpen || state.isLoading || state.isErrorFetch"
+            :print-action="printPage"
+          />
 
           <TableExcelExportControl
             ref="excelExport"
@@ -128,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -136,7 +131,7 @@ import {
   type CreateOnlineBoardProductionExcelExport
 } from '@pksep/zod-shared';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ModelOperation,
   ProductionPlanSortField,
@@ -457,7 +452,6 @@ const state = reactive({
   selectProductionTaskId: null,
   isShowProductionModal: false,
   filters: null,
-  openOrderFilter: false,
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0,
@@ -812,9 +806,10 @@ const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
  */
 const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
   // Каждое изделие становится единственной самостоятельной строкой таблицы.
-  (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) =>
+  (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) => {
+    console.log(item.production);
     // Копия массива сохраняет исходный порядок данных в состоянии страницы.
-    [...item.production]
+    return [...item.production]
       .sort((firstItem, secondItem) => firstItem.idx - secondItem.idx)
       .map(productionItem => ({
         // Данные изделия передаются в строку без отдельного объекта-заглушки ПЗ.
@@ -830,8 +825,8 @@ const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
         startTimeDelay: item.startTimeDelay,
         calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
         workingType: item.working_type
-      }))
-  )
+      }));
+  })
 );
 
 /**
@@ -950,9 +945,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает производственное онлайн-табло с прежней версткой. */
-const printPage = (): void => {
-  nextTick(() => {
-    printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],
@@ -1119,10 +1117,6 @@ const clearPagination = (): void => {
   state.totalTime = 0;
   state.totalTimePerItem = 0;
   state.totalRemainingTime = 0;
-};
-
-const unmountOpenOrderFilter = (open: boolean): void => {
-  state.openOrderFilter = open;
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
@@ -1452,11 +1446,6 @@ onMounted(() => {
   border-radius: 5px;
   /* height: calc(100vh - 340px); */
   overflow: auto;
-
-  &.content-block-small {
-    margin-left: 390px;
-    width: calc(100% - 390px);
-  }
 }
 
 .switch {

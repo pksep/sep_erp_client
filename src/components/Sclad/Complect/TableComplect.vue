@@ -434,7 +434,7 @@
                 >
                   <ActionPopover
                     class="table-complect__popover"
-                    tooltip="Заказы и др."
+                    tooltip="Список заказов и др."
                     :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
                     :is-show="
                       stateShipmentPopover.popoverOpen[`${item.id}-${idx}`]
@@ -495,6 +495,9 @@
               <!-- Обозначение -->
               <YTableTd
                 class="table-complect__td"
+                :class="{
+                  color_red: !item.shipmentId
+                }"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
@@ -1278,7 +1281,7 @@ const getItemsWithAction = (
     isSelecte: false,
     shipmentPopover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.keyModal++;
@@ -1485,9 +1488,6 @@ th.table-complect__th {
 }
 
 .table-complect .table-complect__th_search {
-  --th-vertical-padding: 5px;
-  --th-horizontal-padding: 5px;
-
   background-color: var(--surface-overlay);
 }
 .table-complect__th_required-time,

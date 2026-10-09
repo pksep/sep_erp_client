@@ -9,26 +9,26 @@
 
     <template #default>
       <div class="complect-cbed__content" data-testid="CompletCbed-Content">
-        <OrderFilter
-          class="complect-cbed__order"
-          data-testid="CompletCbed-Content-OrderFilter"
-          :selected-ids="staticSelectOrderIds"
-          :subtype-entity="[IzdType.cbed]"
-          :type-entity="stateTable.typeEntity"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="unmountChangeTypeOrderFilter"
-          data-tour-id="CompletCbed-Filter-Filtr1-1"
-        />
+        <div class="order-filter-controls">
+          <OrderFilter
+            class="complect-cbed__order"
+            data-testid="CompletCbed-Content-OrderFilter"
+            :selected-ids="staticSelectOrderIds"
+            :subtype-entity="[IzdType.cbed]"
+            :type-entity="stateTable.typeEntity"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
+          />
 
-        <ParentFilter
-          class="complect-cbed__filter"
-          data-testid="CompletCbed-Content-ParentFilter"
-          multiple
-          :initial-ids="initialParentIds"
-          :is-show-detal="false"
-          @unmount-select="unmountParent"
-          data-tour-id="CompletCbed-Filter-Filtr2-2"
-        />
+          <ParentFilter
+            class="complect-cbed__filter"
+            data-testid="CompletCbed-Content-ParentFilter"
+            multiple
+            :initial-ids="initialParentIds"
+            :is-show-detal="false"
+            @unmount-select="unmountParent"
+          />
+        </div>
 
         <div
           class="complect-cbed__table-wrapper"
@@ -182,18 +182,9 @@ const { startThisTour } = useTour('complet-cbed-tour', completCbedTour);
 
 <style scoped>
 .complect-cbed__content {
-  display: grid;
-  grid-template-areas:
-    'order filter'
-    'table table';
-  grid-template-columns: 380px auto;
-  gap: 15px 10px;
-}
-
-.complect-cbed__content:has(.order-filter_open) {
-  grid-template-areas:
-    'order filter'
-    'order table';
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .complect-cbed__order {
@@ -233,20 +224,5 @@ const { startThisTour } = useTour('complet-cbed-tour', completCbedTour);
   overflow: auto;
   overflow-x: hidden;
   max-height: calc(100vh - 250px);
-}
-
-@media screen and (width < 990px) {
-  .complect-cbed__content {
-    grid-template-areas:
-      'order order'
-      'filter filter'
-      'table table';
-  }
-  .complect-cbed__content:has(.order-filter_open) {
-    grid-template-areas:
-      'order filter'
-      'order filter'
-      'order table';
-  }
 }
 </style>

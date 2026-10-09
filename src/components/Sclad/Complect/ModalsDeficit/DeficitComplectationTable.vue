@@ -92,6 +92,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.designation"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -106,6 +107,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.name"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.name')
@@ -118,6 +120,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.ei"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.ei')
@@ -130,6 +133,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.countPerUnit"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -144,6 +148,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.demand"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.demand')
@@ -156,6 +161,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.deficitByComplectation"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -171,6 +177,7 @@
         <YTableTh
           v-if="isFull"
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.parentCollected"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -185,6 +192,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.totalDemand"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -199,6 +207,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.totalDeficit"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -222,6 +231,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.status"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.status')
@@ -234,6 +244,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.orderedOnProduction"
           rowspan="2"
           :class="{
             'selected-th': props.selectedColumns?.has(
@@ -254,6 +265,7 @@
         <YTableTh
           v-if="isFull"
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.parentDesignation"
           :class="{
             'selected-th': props.selectedColumns?.has(
               'complectation.parentDesignation'
@@ -268,6 +280,7 @@
         <YTableTh
           v-if="isFull"
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.parentName"
           :class="{
             'selected-th': props.selectedColumns?.has(
               'complectation.parentName'
@@ -281,6 +294,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.freeCount"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.freeCount')
           }"
@@ -292,6 +306,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.count"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.count')
           }"
@@ -303,6 +318,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.inKits"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.inKits')
           }"
@@ -314,6 +330,7 @@
 
         <YTableTh
           class="deficit-complectation-table__th"
+          data-excel-column="complectation.pleace"
           :class="{
             'selected-th': props.selectedColumns?.has('complectation.pleace')
           }"
@@ -412,6 +429,11 @@
             <YTableTd
               v-if="isFull"
               class="deficit-complectation-table__td"
+              :class="{
+                color_red:
+                  item.parent?.actualShipmentId !== undefined &&
+                  !item.parent.actualShipmentId
+              }"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubDesignation`"
             >
               {{ item?.parent?.designation }}
@@ -442,6 +464,10 @@
             <!-- обозначение -->
             <YTableTd
               class="deficit-complectation-table__td"
+              :class="{
+                color_red:
+                  item.actualShipmentId !== undefined && !item.actualShipmentId
+              }"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Designation`"
             >
               {{ item.designation }}

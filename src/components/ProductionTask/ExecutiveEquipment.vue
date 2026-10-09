@@ -25,6 +25,7 @@
         v-for="column in sortedColgroupItems"
         :key="column.key"
         :class="column.colClass"
+        :data-column-select-key="column.key"
         :data-testid="`${dataTestid}-Table-Column${column.key}`"
         :style="{ width: `${column.width}px` }"
       />
@@ -37,16 +38,16 @@
       >
         <YTableTh
           class="executive-table__th executive-table__th_drag no-print"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThNumber`"
           :data-tour-id="getTourId('ExecutiveTable-Th-Drag')"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <YTableTh
           class="executive-table__th executive-table__th_popover no-print"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRow1-ThPopover`"
           :data-tour-id="getTourId('ExecutiveTable-Th-Popup')"
+          :rowspan="markCountColumn > 0 ? 2 : 1"
         />
 
         <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
@@ -70,6 +71,9 @@
               )
             }"
             :colspan="markCountColumn"
+            :data-column-select-group="
+              markColumnItems.map(column => column.key).join(' ')
+            "
             :data-testid="`${dataTestid}-HeadRow1-ThMarkOfCompletion`"
           >
             Отметки о выполнении
@@ -78,6 +82,7 @@
       </YHeadTableRow>
 
       <YHeadTableRow
+        v-if="markCountColumn > 0"
         class="executive-table__head-row"
         :data-testid="`${dataTestid}-HeadRow2`"
       >
@@ -181,6 +186,7 @@
                           openModalPTByParents(item);
                         }
                       },
+                      ...getDecompositionOptions(item),
                       ...getManualStartTimeOptions(item)
                     ]"
                     @click.stop="
@@ -195,7 +201,12 @@
                 v-for="column in sortedColumnItemsBody"
                 :key="column.key"
               >
-                <component :is="column.render({ item, idx })" />
+                <component
+                  :is="column.render({ item, idx })"
+                  :data-column-select-key="
+                    isMarkColumn(column.key) ? undefined : column.key
+                  "
+                />
               </template>
             </template>
 
@@ -344,11 +355,16 @@
 
 <script setup lang="ts">
 import {
+  isProductionTaskCompletionColumn,
+  productionTaskCompletionColumns as markColumns
+} from '@/utils/production-task-completion-columns';
+import {
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
   getVisibleExcelColumnDefinitions,
   ProductionTaskEquipmentExcelExportColumnDefinitions
@@ -367,6 +383,7 @@ import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -522,7 +539,8 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
     'unmount-edit-start-time',
     item.operationPosId,
     item.startTimeValue || null,
-    Boolean(item.isManualStartTime)
+    Boolean(item.isManualStartTime),
+    item.assignmentId ?? null
   );
 };
 
@@ -603,6 +621,64 @@ const getManualStartTimeOptions = (
     }
   ];
 };
+/** Возвращает разделение ПЗ в меню страниц пользователя и оборудования. */
+const getDecompositionOptions = (
+  item: IExecutiveTableItem
+): ITableItemPopoverOption[] => {
+  // Остальные страницы сохраняют прежнюю точку входа через плюс.
+  if (!props.allowOperationSplit) return [];
+
+  return [
+    {
+      value: 'Разделить ПЗ',
+      permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: item.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
+      function: (): void => {
+        // Сохраняем проверку остатка при программном вызове пункта меню.
+        if (item.transferableQuantity <= 0) return;
+
+        closePopover(`${item.id}-${item.productionTaskId}`);
+        emit('unmount-decompose', item.productionTaskId, item.id);
+      }
+    }
+  ];
+};
+
+/** Настраивает плюс для штатной формы разделения на текущей странице. */
+const getExecuterSplitBindings = (
+  item: IExecutiveTableItem
+): IProductionTaskExecuterCellBindings => {
+  // Деление операции не зависит от количества, переносимого в другое ПЗ.
+  const splitDisabledReason = props.allowOperationSplit
+    ? !PARALLEL_ASSIGNMENTS_ENABLED
+      ? 'Разделение операции ещё не доступно'
+      : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+        ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+        : ''
+    : item.transferableQuantity <= 0
+      ? 'Нет доступного количества для разделения'
+      : '';
+
+  return {
+    splitLabel: props.allowOperationSplit
+      ? 'Разделить операцию'
+      : 'Разделить ПЗ',
+    splitDisabledReason,
+    /** Открывает существующую форму с идентификаторами выбранной строки. */
+    onSplit: (): void => {
+      // Недоступное действие не запускается даже без обработчика кнопки.
+      if (splitDisabledReason) return;
+
+      if (props.allowOperationSplit) {
+        emit('unmount-split-operation', item.productionTaskId, item.id);
+      } else {
+        emit('unmount-decompose', item.productionTaskId, item.id);
+      }
+    }
+  };
+};
+
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
@@ -686,12 +762,6 @@ const state = reactive<{
     }
   }
 });
-
-const markColumns = [
-  tablesEnumConfig.totalTimePerItem,
-  tablesEnumConfig.totalTime,
-  tablesEnumConfig.totalRemainingTime
-];
 
 type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
   colClass?: string;
@@ -837,7 +907,8 @@ const renderEquipmentHeader = (
       ],
       'data-testid': `${props.dataTestid}-HeadRow${isMarkHeader ? 2 : 1}-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
-      rowspan: isMarkHeader ? undefined : 2
+      'data-column-select-key': data.key,
+      rowspan: isMarkHeader ? undefined : markCountColumn.value > 0 ? 2 : 1
     },
     {
       default: () => renderEquipmentHeaderLabel(label, dataTourId, withTooltip)
@@ -873,7 +944,8 @@ const renderSortableEquipmentHeader = (
       modelValue: state.sortThColumns[sortType].sortDesc,
       'data-testid': `${props.dataTestid}-HeadRow1-Th${data.key}`,
       'data-tour-id': getTourId(dataTourId),
-      rowspan: 2,
+      'data-column-select-key': data.key,
+      rowspan: markCountColumn.value > 0 ? 2 : 1,
       'onUpdate:modelValue': (value: boolean | undefined) => {
         // Синхронизируем направление сортировки с v-model TableThSort.
         state.sortThColumns[sortType].sortDesc = value;
@@ -898,12 +970,15 @@ const dynamicCountColumn = computed<number>(() => {
   return count;
 });
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
+const visibleColumns = computed<tablesEnumConfig[]>(() => {
+  const columns =
     configTables.value?.production_task_by_equipment
       ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig
-);
+      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig;
+
+  // Старые настройки не должны возвращать удалённый блок истории отметок.
+  return columns.filter(column => !isProductionTaskCompletionColumn(column));
+});
 
 /**
  * Рендерит простую td-ячейку таблицы.
@@ -939,15 +1014,7 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
     {
       class: 'executive-table__td center',
       'data-testid': `${props.dataTestid}-Row${data.item.id}-Equipment`,
-      splitDisabledReason:
-        data.item.transferableQuantity <= 0
-          ? 'Нет доступного количества для разделения'
-          : '',
-      /** Открывает прежний мастер для выбранной производственной сущности. */
-      onSplit: () => {
-        // Сохраняем идентификаторы из прежнего пункта меню.
-        emit('unmount-decompose', data.item.productionTaskId, data.item.id);
-      }
+      ...getExecuterSplitBindings(data.item)
     },
     () =>
       h(
@@ -1225,6 +1292,12 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
  * @returns VNode ячейки параметров заготовки.
  */
 const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+  // У детали используем параметры самой заготовки; для других типов — прежний источник.
+  const characteristics =
+    data.item.workpieceCharacteristics === undefined
+      ? data.item.material?.characteristics
+      : data.item.workpieceCharacteristics;
+
   return h(
     TableTd,
     {
@@ -1232,10 +1305,10 @@ const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
       'data-testid': `${props.dataTestid}-Row${data.item.id}-WorkpieceParameters`
     },
     () =>
-      data.item.material
+      characteristics
         ? h(TableZag, {
             // TableZag выводит только существующие параметры заготовки.
-            characteristics: data.item.material.characteristics
+            characteristics
           })
         : h('div', '-')
   );
@@ -1443,6 +1516,9 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
     {
       class: 'executive-table__td center p-0',
       colspan: markCountColumn.value,
+      'data-column-select-group': markColumnItems.value
+        .map(column => column.key)
+        .join(' '),
       'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks`
     },
     () =>
@@ -1466,6 +1542,7 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
                     'div',
                     {
                       key: markColumn.key,
+                      'data-column-select-key': markColumn.key,
                       class: ['center_block', getMarkCellClass(markColumn.key)],
                       'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Mark${mark.id}-${markColumn.key}`
                     },
@@ -1484,6 +1561,7 @@ const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
                   'div',
                   {
                     key: markColumn.key,
+                    'data-column-select-key': markColumn.key,
                     class: ['center_block', getMarkCellClass(markColumn.key)],
                     'data-testid': `${props.dataTestid}-Tbody-Row${data.item.id}-TdMarks-Div-Empty-${markColumn.key}`
                   },
@@ -1656,7 +1734,10 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           dataTestId: 'ExecutiveTable-Th-Designation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderSimpleCell(
-              'executive-table__td',
+              [
+                'executive-table__td',
+                !data.item.mainShipment ? 'color_red' : ''
+              ],
               `${props.dataTestid}-Row${data.item.id}-Designation`,
               data.item.designation
             )
@@ -2690,7 +2771,19 @@ const excelColumnDefinitions = computed(() =>
   )
 );
 
-defineExpose({ excelColumnDefinitions, init, unmountCloseModal });
+/** Для печати доступны все видимые поля, а не только поддерживаемые серверным Excel. */
+const printColumnKeys = computed<string[]>(() =>
+  sortedColgroupItems.value
+    .filter(column => column.colClass !== 'no-print')
+    .map(column => String(column.key))
+);
+
+defineExpose({
+  excelColumnDefinitions,
+  printColumnKeys,
+  init,
+  unmountCloseModal
+});
 </script>
 
 <style scoped>

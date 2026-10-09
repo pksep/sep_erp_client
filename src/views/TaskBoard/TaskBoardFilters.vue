@@ -13,11 +13,11 @@
       <YSearch
         v-model="searchModel"
         class="task-board-filters__search"
+        data-tour-id="TaskBoardFilters-Filter-Poisk-1"
         height="40px"
         placeholder="Поиск"
         :data-testid="`${props.dataTestid}-Search`"
         :show-history="false"
-        data-tour-id="TaskBoardFilters-Filter-Poisk-1"
       />
     </div>
     <div
@@ -28,10 +28,10 @@
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         aria-label="Открыть настройки проекта"
         class="task-board-filters__settings"
+        data-tour-id="TaskBoardFilters-Button-OtkrytNastroikiProekta-1"
         type="ghost"
         :data-testid="`${props.dataTestid}-Settings`"
         @click="emit('open-project-settings')"
-        data-tour-id="TaskBoardFilters-Button-OtkrytNastroikiProekta-1"
       >
         <YIcon height="24" name="settings" width="24" />
       </YButton>
@@ -54,11 +54,11 @@
           <template #body="{ closeOpenList }">
             <button
               class="task-board-filters__add-filter-button"
+              data-tour-id="TaskBoardFilters-Button-DobavitFiltr-2"
               type="button"
               :aria-controls="addFilterOptionsId"
               :aria-expanded="state.isAddFilterOpened"
               @click="closeOpenList"
-              data-tour-id="TaskBoardFilters-Button-DobavitFiltr-2"
             >
               <YIcon height="16" name="plus" width="16" />
               <span>Добавить фильтр</span>
@@ -74,9 +74,9 @@
                 v-for="filter in availableFilters"
                 :key="filter.key"
                 class="task-board-filters__add-option"
+                data-tour-id="TaskBoardFilters-Button-Deistvie3-3"
                 type="button"
                 @click.stop="addFilter(filter.key)"
-                data-tour-id="TaskBoardFilters-Button-Deistvie3-3"
               >
                 {{ filter.label }}
               </button>
@@ -93,13 +93,13 @@
         <YBaseFilter
           v-model="projectIdModel"
           class="task-board-filters__filter task-board-filters__filter--project"
+          data-tour-id="TaskBoardFilters-Filter-Proekt-2"
           default-option="Не выбран"
           title="Проект:"
           is-search
           :data-testid="`${props.dataTestid}-Project`"
           :options="props.projectOptions"
           @change="handleProjectChange"
-          data-tour-id="TaskBoardFilters-Filter-Proekt-2"
         />
 
         <template
@@ -113,20 +113,20 @@
             <BoardUserFilter
               v-model="assigneeIdsModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Ispolniteli-3"
               default-option="Не выбран"
               title="Исполнители:"
               fixed-options
               :data-testid="`${props.dataTestid}-Assignee`"
               :is-posible-to-clear="false"
               :options="props.users"
-              data-tour-id="TaskBoardFilters-Filter-Ispolniteli-3"
             />
             <button
               aria-label="Убрать фильтр «Исполнители»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrIspolniteli-4"
               type="button"
               @click="removeFilter('assignee')"
-              data-tour-id="TaskBoardFilters-Button-UbratFiltrIspolniteli-4"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -163,18 +163,18 @@
             <YBaseFilter
               v-model="prioritiesModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Prioritet-4"
               default-option="Не выбран"
               title="Приоритет:"
               :data-testid="`${props.dataTestid}-Priority`"
               :options="priorityOptions"
-              data-tour-id="TaskBoardFilters-Filter-Prioritet-4"
             />
             <button
               aria-label="Убрать фильтр «Приоритет»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPrioritet-5"
               type="button"
               @click="removeFilter('priority')"
-              data-tour-id="TaskBoardFilters-Button-UbratFiltrPrioritet-5"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -187,19 +187,19 @@
             <YBaseFilter
               v-model="tagIdsModel"
               class="task-board-filters__filter"
+              data-tour-id="TaskBoardFilters-Filter-Teg-5"
               default-option="Не выбран"
               title="Тег:"
               is-search
               :data-testid="`${props.dataTestid}-Tag`"
               :options="tagOptions"
-              data-tour-id="TaskBoardFilters-Filter-Teg-5"
             />
             <button
               aria-label="Убрать фильтр «Тег»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrTeg-6"
               type="button"
               @click="removeFilter('tag')"
-              data-tour-id="TaskBoardFilters-Button-UbratFiltrTeg-6"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>
@@ -207,8 +207,8 @@
 
           <div
             v-else-if="activeFilter === 'date'"
-            class="task-board-filters__optional-filter task-board-filters__date-filter"
             aria-label="Период задач"
+            class="task-board-filters__optional-filter task-board-filters__date-filter"
           >
             <YCalendar
               is-range
@@ -217,9 +217,9 @@
               @change="setDateRange"
             />
             <button
+              aria-label="Убрать фильтр дат"
               class="task-board-filters__remove-filter"
               type="button"
-              aria-label="Убрать фильтр дат"
               @click="removeFilter('date')"
             >
               <YIcon height="16" name="cross-large" width="16" />
@@ -233,8 +233,8 @@
             <YBaseFilter
               v-model="archiveModel"
               class="task-board-filters__filter task-board-filters__filter--archive"
-              title="Тип:"
               default-option="Активные"
+              title="Тип:"
               :data-testid="`${props.dataTestid}-Archive`"
               :options="archiveOptions"
             />
@@ -252,18 +252,18 @@
             <YBaseFilter
               v-model="showSubtasksValue"
               class="task-board-filters__filter task-board-filters__filter--subtasks"
+              data-tour-id="TaskBoardFilters-Filter-Podzadachi-6"
               default-option="Нет"
               title="Подзадачи:"
               :data-testid="`${props.dataTestid}-Subtasks`"
               :options="subtaskVisibilityOptions"
-              data-tour-id="TaskBoardFilters-Filter-Podzadachi-6"
             />
             <button
               aria-label="Убрать фильтр «Подзадачи»"
               class="task-board-filters__remove-filter"
+              data-tour-id="TaskBoardFilters-Button-UbratFiltrPodzadachi-7"
               type="button"
               @click="removeFilter('subtasks')"
-              data-tour-id="TaskBoardFilters-Button-UbratFiltrPodzadachi-7"
             >
               <YIcon height="16" name="cross-large" width="16" />
             </button>

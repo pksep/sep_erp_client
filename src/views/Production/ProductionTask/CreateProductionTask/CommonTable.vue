@@ -97,8 +97,8 @@
         <YTableTh
           class="common-table__th"
           data-testid="CommonTable-Header-Delete"
-          style="cursor: pointer"
           data-tour-id="CommonTable-Column-Stolbec2-2"
+          style="cursor: pointer"
         >
           <div
             class="center_block checkbox_parent"
@@ -477,12 +477,12 @@
         v-model="state.searchValue"
         class="common-table__search"
         data-testid="CommonTable-Thead-SearchInput"
+        data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
         @choosed="handleSearch"
         @enter="handleSearch"
-        data-tour-id="CommonTable-Filter-PoiskPoOboznacheniyuINaimenovaniyu-1"
       />
     </template>
     <template #body>
@@ -579,7 +579,7 @@
                 <div class="center_block">
                   <ActionPopover
                     data-testid="CommonTable-Row-Popover-Popover"
-                    tooltip="Заказы и др."
+                    tooltip="Список заказов и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
                     @click.stop="togglePopover(item.id, $event)"
@@ -640,6 +640,9 @@
                   getCatalogEntityViewPermission(item.typeIzd || item.type_izd)
                 "
                 data-testid="CommonTable-Row-Article"
+                :class="{
+                  color_red: !item.shipment
+                }"
                 @dblclick="openInformationModal(item)"
               >
                 {{
@@ -1380,7 +1383,7 @@ const moreMinNull = (num: number): number => moreMinusNum(num);
 const getItemPopovers = (item: any) => {
   return [
     {
-      value: 'Заказы',
+      value: 'Список заказов',
       permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectEntityId = item.entity.id;
@@ -1463,7 +1466,7 @@ th.common-table__th {
 
 .common-table__search {
   position: sticky !important;
-  left: 15px;
+  left: 2px;
 }
 
 .common-table__image {

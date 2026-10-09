@@ -13,56 +13,56 @@
       >
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number"
-          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
           data-tour-id="OrderSuppliersTable-Column-Zakaza-1"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           № Заказа
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-create"
-          :data-testid="`${props.dataTestid}-HeadRow-ThDateCreate`"
           data-tour-id="OrderSuppliersTable-Column-DataSozdaniya-2"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDateCreate`"
         >
           Дата создания
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_name"
-          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
           data-tour-id="OrderSuppliersTable-Column-Postavschik-3"
+          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Поставщик
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number-bill"
-          :data-testid="`${props.dataTestid}-HeadRow-ThNumberBill`"
           data-tour-id="OrderSuppliersTable-Column-SchetaIData-4"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNumberBill`"
         >
           № счета и дата
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_sum"
-          :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
           data-tour-id="OrderSuppliersTable-Column-SummaRub-5"
+          :data-testid="`${props.dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
-          :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
           data-tour-id="OrderSuppliersTable-Column-Stolbec6-6"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDateComing`"
         >
           {{ labelDate }}
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_status"
-          :data-testid="`${props.dataTestid}-HeadRow-ThStatus`"
           data-tour-id="OrderSuppliersTable-Column-Status-7"
+          :data-testid="`${props.dataTestid}-HeadRow-ThStatus`"
         >
           Статус
         </YTableTh>
@@ -73,12 +73,12 @@
       <YSearch
         v-model="state.searchValue"
         class="order-suppliers-table__search"
+        data-tour-id="OrderSuppliersTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuINomeruZakaza-1"
         placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         @choosed="unmountSearch"
         @enter="unmountSearch"
-        data-tour-id="OrderSuppliersTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuINomeruZakaza-1"
       />
     </template>
 

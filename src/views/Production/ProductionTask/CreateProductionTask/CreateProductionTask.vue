@@ -27,6 +27,7 @@
             {{ isDecomposition ? 'Разделить ПЗ' : 'Выбрать позиции для ПЗ' }}
           </h3>
           <CreateProductionTaskSection
+            ref="taskSectionRef"
             v-model="state"
             v-bind="props"
             @unmount-positions="handleUnmountPositions"
@@ -68,6 +69,7 @@
             </div>
             <YButton
               class="create-production-task__button"
+              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
               size="small"
               :disabled="!canGenerateOperations"
               @click="
@@ -75,7 +77,6 @@
                   updateOperationListWithSteps();
                 }
               "
-              data-tour-id="CreateProductionTask-Button-SformirovatOperacii-1"
             >
               Сформировать операции
             </YButton>
@@ -121,10 +122,10 @@
                   v-model="state.description"
                   class="create-production-task__content__textarea"
                   data-testid="CreateProductionTask-Textarea"
+                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
                   type="minor"
-                  data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                 />
               </div>
             </div>
@@ -137,10 +138,10 @@
               }"
               class="create-production-task__button"
               data-testid="CreateProductionTaskFooter-SaveButton"
+              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
               size="small"
               :disabled="!isOperationsWithUsers(operations)"
               @click="createProductionTask(operations)"
-              data-tour-id="CreateProductionTask-Button-SohranitPz-2"
             >
               Сохранить ПЗ
             </YButton>
@@ -155,20 +156,20 @@
                 }"
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-Otmenit-3"
                 type="outline"
                 @click="handlePreviousOperationStep"
-                data-tour-id="CreateProductionTask-Button-Otmenit-3"
               >
                 Отменить
               </YButton>
               <YButton
                 class="create-production-task__button"
                 data-testid="CreateProductionTaskFooter-SaveButton"
+                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
                 :disabled="
                   !isOperationsWithUsers(operations) || state.isFectching
                 "
                 @click="handleModalSubmit"
-                data-tour-id="CreateProductionTask-Button-DekompozirovatPz-4"
               >
                 {{ isDecomposition ? 'Разделить ПЗ' : 'Сохранить ПЗ' }}
               </YButton>
@@ -211,6 +212,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import { showMessage } from '@/utils';
+import type { IUniqueOperation } from './interfaces/production-task-extenstions';
 
 const route = useRoute();
 
@@ -225,6 +227,10 @@ const props = withDefaults(defineProps<ICreateProductionTask>(), {
 
 const stepsRef =
   useTemplateRef<InstanceType<(typeof PageSteps)['default']>>('stepsRef');
+const taskSectionRef =
+  useTemplateRef<InstanceType<typeof CreateProductionTaskSection>>(
+    'taskSectionRef'
+  );
 
 const {
   state,
@@ -292,18 +298,35 @@ const canGenerateOperations = computed((): boolean => {
   return state.selectedPositionPO.some(item => Number(item.myQuantity) > 0);
 });
 
+/** Обновляет данные мастера после перехода на выбранный шаг. */
 const unmountStep = (step: number): void => {
+  // После возврата к выбору позиций заполняем таблицу, если все строки уже добавлены.
+  if (step === 1) {
+    void taskSectionRef.value?.ensureAvailablePositions();
+  }
+
+  // На шаге операций сохраняем прежнее формирование списка операций.
   if (step === 3) {
     updateOperationList();
   }
 };
 
-const isOperationsWithUsers = operationsParam => {
-  if (!operationsParam) return;
+/** Определяет, можно ли сохранить позиции с актуальными назначенными операциями. */
+const isOperationsWithUsers = (
+  operationsParam: IUniqueOperation[]
+): boolean => {
+  // Пустой список после удаления операций не должен разрешать сохранение ПЗ.
+  if (!operationsParam?.length) return false;
+
+  if (
+    state.selectedPositionPO.some(item => item.expectedOperations?.length === 0)
+  ) {
+    return false;
+  }
 
   return operationsParam.every(item => {
     if (!item.productionOperatioins) return false;
-    return item.productionOperatioins.every(op => op.selectedUsers.length > 0);
+    return item.productionOperatioins.every(op => op.selectedUsers?.length > 0);
   });
 };
 
@@ -379,7 +402,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
       const selectedEquipmentId = Number(operationPosition.equipmentIds?.[0]);
 
       if (!sourceAssignment?.operationPositionId || !selectedUserId) {
-        showMessage('', 'Выберите сотрудника для всех операций', 'w');
+        showMessage('', 'Выберите исполнителя для всех операций', 'w');
         return null;
       }
 
@@ -431,15 +454,16 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.modal-pt-sort .create-production-task__content {
+  padding: 10px;
+}
 .create-production-task {
-  --height: calc(100vh - 170px);
+  --height: calc(100vh - 105px);
   padding: 15px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
-  height: var(--height);
 
   & .create-production-task__content {
-    padding: 10px;
     background-color: var(--surface-overlay);
     border-radius: 10px;
     height: calc(var(--height) - 226px);
@@ -466,10 +490,10 @@ const { startThisTour } = useTour(
   }
 
   &.step-2 {
-    height: calc(var(--height) + 32px);
+    height: calc(var(--height) - 37px);
 
     & .create-production-task__content {
-      height: calc(var(--height) - 81px);
+      height: calc(var(--height) - 154px);
       margin-top: 10px;
     }
   }
@@ -502,12 +526,19 @@ const { startThisTour } = useTour(
     }
 
     & .create-production-task__action-buttons {
-      position: absolute;
-      bottom: 30px;
+      /* Панель занимает место в потоке и не перекрывает карточки операций. */
+      position: static;
+      margin-top: auto;
+      flex-shrink: 0;
       width: 100%;
       gap: 20px;
-      box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
+
+      background-color: var(--surface-input-primary);
+
+      border-radius: 10px;
+
+      border: 0.5px solid var(--border-table);
 
       & button {
         margin: 0;
@@ -535,7 +566,8 @@ const { startThisTour } = useTour(
   position: relative;
   & .create-production-task {
     padding: 0;
-    --height: calc(100vh - 40px);
+    --height: calc(100vh - 0px);
+    background-color: transparent;
   }
   & .create-production-task__title-modal {
     font-weight: 700;
@@ -547,6 +579,7 @@ const { startThisTour } = useTour(
 
     & .create-production-task__content {
       margin-top: 0 !important;
+      height: calc(var(--height) - 103px);
     }
   }
 
@@ -556,6 +589,13 @@ const { startThisTour } = useTour(
     & > div {
       background-color: var(--surface-overlay);
     }
+  }
+
+  & .step-3 {
+    /* При коротком списке сохраняем кнопки внизу области модального окна. */
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 2 * var(--modal-right-vertical-padding, 30px));
   }
 }
 
@@ -579,11 +619,11 @@ const { startThisTour } = useTour(
 }
 
 :deep(.create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 109px);
+  max-height: calc(var(--height) - 155px);
 }
 
 :deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(var(--height) - 135px);
+  max-height: calc(var(--height) - 165px);
 }
 
 :deep(.in-modal .create-production-task__table .scroll-wrapper__slot:focus) {

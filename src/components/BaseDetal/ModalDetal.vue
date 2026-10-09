@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="short-information__modal"
+    data-tour-id="ModalDetal-Main"
     :data-testid="props.dataTestid"
     :is-error="state.isFetchError"
     :loader="state.loader"
     :open="props.open"
     @unmount-close="closeModal"
     @unmount-refresh="updateDetalForModal"
-    data-tour-id="ModalDetal-Main"
     @unmount-support="startThisTour"
   >
     <template #title> Краткая информация о детали </template>
@@ -114,40 +114,40 @@
         >
           <YButton
             v-if="state.getOneSelectDetal"
+            data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
             @click="openInNewTabHandle"
-            data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
           >
             Полная информация
           </YButton>
 
           <YButton
             v-if="state.getOneSelectDetal?.techProcesses"
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
             @click="showTechProcess"
-            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
           >
             Технологический процесс
           </YButton>
 
           <YButton
             v-else
+            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
             type="outline"
             :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
             @click="createTechProcess"
-            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
           >
             Технологический процесс ({{ countOperation }})
           </YButton>
 
           <YButton
             class="short-information__btns-icon"
+            data-tour-id="ModalDetal-Button-Deistvie4-4"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-Buttons-Icon`"
-            data-tour-id="ModalDetal-Button-Deistvie4-4"
           >
             <YIcon name="external-link" />
           </YButton>
@@ -267,12 +267,12 @@
           </h4>
           <YTextarea
             v-model="state.getOneSelectDetal.description"
+            data-tour-id="ModalDetal-Field-Otsutstvuet-1"
             maxlength="250"
             placeholder="Отсутствует"
             title="Описание"
             readonly
             :data-testid="`${props.dataTestid}-Description-Textarea`"
-            data-tour-id="ModalDetal-Field-Otsutstvuet-1"
           />
         </div>
         <Accessory
@@ -283,20 +283,20 @@
         <div class="center_block">
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalDetal-Button-Sebestoimost-5"
             size="small"
             type="outline"
             disabled
             :data-testid="`${props.dataTestid}-CostPrice`"
-            data-tour-id="ModalDetal-Button-Sebestoimost-5"
             >Себестоимость</YButton
           >
           <YButton
             class="short-information__btn-last w-full"
+            data-tour-id="ModalDetal-Button-IstoriyaIzmenenii-6"
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryButton`"
             @click="state.historyShow = true"
-            data-tour-id="ModalDetal-Button-IstoriyaIzmenenii-6"
             >История изменений</YButton
           >
         </div>

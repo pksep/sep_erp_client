@@ -2,15 +2,15 @@
   <ModalRight
     v-bind="props"
     class="modal-sh-complit-list"
+    data-tour-id="ModalShComlitUpdate-Main"
     width="1300px"
     :is-error="stateNew.isFetchError"
     :loader="stateNew.loader"
     @unmount-close="closeModal"
     @unmount-end-animation="$emit('unmount-end-animation')"
     @unmount-refresh="init"
-    @unmount-unmounted="$emit('unmount-unmounted')"
-    data-tour-id="ModalShComlitUpdate-Main"
     @unmount-support="startThisTour"
+    @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>Информация об отгрузке</template>
 
@@ -62,9 +62,9 @@
                 WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
               "
               class="modal-sh-complit-list__button"
+              data-tour-id="ModalShComlitUpdate-Button-Vybrat-1"
               size="little"
               @click="handleClickCompanyChoose"
-              data-tour-id="ModalShComlitUpdate-Button-Vybrat-1"
             >
               Выбрать
             </YButton>
@@ -107,8 +107,8 @@
                 WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update
               "
               class="modal-sh-complit-list__textarea minor"
-              placeholder="Введите примечание"
               data-tour-id="ModalShComlitUpdate-Field-VveditePrimechanie-1"
+              placeholder="Введите примечание"
             />
           </div>
         </div>
@@ -132,10 +132,10 @@
         <div class="modal-sh-complit-list__buttons">
           <YButton
             class="modal-sh-complit-list__button"
+            data-tour-id="ModalShComlitUpdate-Button-Otmenit-2"
             type="outline"
             autofocus
             @click="closeModal"
-            data-tour-id="ModalShComlitUpdate-Button-Otmenit-2"
           >
             Отменить
           </YButton>
@@ -143,8 +143,8 @@
           <YButton
             v-permission-disabled="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.update"
             class="modal-sh-complit-list__button"
-            @click="handleClickSave"
             data-tour-id="ModalShComlitUpdate-Button-Sohranit-3"
+            @click="handleClickSave"
           >
             Сохранить
           </YButton>
@@ -154,9 +154,9 @@
           <YButton
             v-permission-disabled="WAREHOUSE_SHIPPED_ORDERS_PERMISSIONS.archive"
             class="modal-sh-complit-list__button"
+            data-tour-id="ModalShComlitUpdate-Button-OtmenitOtgruzku-4"
             :disabled="!isCanComeBack"
             @click="handleClickComeback"
-            data-tour-id="ModalShComlitUpdate-Button-OtmenitOtgruzku-4"
           >
             Отменить отгрузку
           </YButton>
@@ -626,7 +626,7 @@ const { startThisTour } = useTour(
 }
 
 .modal-sh-complit-list__attachment:not(:has(> *:nth-child(2))) > *:first-child {
-  width: 489px;
+  /* width: 489px; */
 }
 
 .modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {

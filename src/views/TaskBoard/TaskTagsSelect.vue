@@ -3,10 +3,10 @@
     <!-- Trigger -->
     <button
       class="tags-select__trigger"
+      data-tour-id="TaskTagsSelect-Button-NeVybran-1"
       :class="{ 'tags-select__trigger--active': state.isOpen }"
       :data-testid="`${props.dataTestid}-Trigger`"
       @click="toggle"
-      data-tour-id="TaskTagsSelect-Button-NeVybran-1"
     >
       <template v-if="selectedTags.length">
         <span

@@ -108,11 +108,11 @@
         />
         <button
           class="tiptap-editor__table-toolbar-button"
+          data-tour-id="TiptapEditor-Button-Deistvie1-1"
           type="button"
           :aria-label="action.label"
           :title="action.label"
           @click="runTableToolbarAction(action.command)"
-          data-tour-id="TiptapEditor-Button-Deistvie1-1"
         >
           <span v-html="action.icon" aria-hidden="true" />
         </button>
@@ -122,10 +122,10 @@
     <input
       ref="fileInputRef"
       class="tiptap-editor__file-input"
+      data-tour-id="TiptapEditor-Field-Pole1-1"
       type="file"
       multiple
       @change="onFileSelected"
-      data-tour-id="TiptapEditor-Field-Pole1-1"
     />
 
     <Teleport to="body">
