@@ -31,6 +31,24 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
+        <SectionBlock
+          class="task-by-operation__accordion"
+          data-testid="TaskByOperation-Content-Accordion"
+          data-tour-id="TaskByTOperation-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div
           class="task-by-operation__row"
           data-testid="TaskByOperation-Content-Row"
@@ -72,24 +90,6 @@
             />
           </div>
         </div>
-
-        <!-- Загрузка оборудования размещается отдельной строкой под фильтрами. -->
-        <SectionBlock
-          class="task-by-operation__accordion"
-          data-testid="TaskByOperation-Content-Accordion"
-          data-tour-id="TaskByTOperation-Accordion-Workload"
-        >
-          <template #title>Загрузка оборудования</template>
-
-          <template #default>
-            <WorkloadExecuterTable
-              class="task-by-operation__workload-table"
-              data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
-              :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
-            />
-          </template>
-        </SectionBlock>
 
         <div class="task-by-operation__excel-layout">
           <div
@@ -1153,7 +1153,7 @@ onMounted(async () => {
   background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
-  height: calc(100vh - 310px);
+  max-height: calc(100vh - 310px);
 }
 
 .task-by-operation__label {

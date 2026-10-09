@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для исполнителя </template>
+    <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
       <div
