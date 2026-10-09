@@ -1462,7 +1462,8 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortDesc: false,
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      number: 0
+      // Как на странице сборки: активный исходный критерий имеет приоритет.
+      number: 1
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
