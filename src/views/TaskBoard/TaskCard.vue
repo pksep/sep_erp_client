@@ -48,15 +48,20 @@
 
           <!-- Теги (только если есть выбранные) -->
           <div
-            v-if="!summaryOnly && task?.tags.length"
+            v-if="!summaryOnly && (task?.tags ?? tags)?.length"
             class="task-card__tags"
             @click.stop
           >
             <TaskTagsSelect
-              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              v-permission-disabled="
+                task ? PROJECTS_PERMISSIONS.update : undefined
+              "
               fixed-dropdown
-              :model-value="task.tags"
+              :model-value="task?.tags ?? tags"
               :options="tagOptions"
+              :single="singleTag"
+              :disallow-null="disallowNullTag"
+              :disabled="tagsReadOnly"
               @update:model-value="val => $emit('update:tags', val)"
             />
           </div>
@@ -102,6 +107,10 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   summaryOnly: false,
   readOnly: false,
   assigneesReadOnly: false,
+  tagsReadOnly: false,
+  singleTag: false,
+  disallowNullTag: false,
+  tags: (): string[] => [],
   view: 'cards',
   prefix: 'PRJ',
   users: () => [],

@@ -41,6 +41,46 @@ const users = [
 ];
 
 describe('Original project components remain canonical', () => {
+  it('reuses the tag editor for one required stage while preserving ordinary multiple tags', async (): Promise<void> => {
+    const options = [
+      { value: 'a', label: 'Переговоры', color: '#000', bg: '#fff' },
+      { value: 'b', label: 'Предложение', color: '#000', bg: '#fff' }
+    ];
+    const required = mount(TaskTagsSelect, {
+      props: { modelValue: ['a'], options, single: true, disallowNull: true }
+    });
+    await required.get('[data-testid="TagsSelect-Trigger"]').trigger('click');
+    expect(required.find('[data-testid="TagsSelect-Clear"]').exists()).toBe(
+      false
+    );
+    await required.get('[data-testid="TagsSelect-Option-a"]').trigger('click');
+    expect(required.emitted('update:modelValue')).toBeUndefined();
+    expect(required.find('[data-testid="TagsSelect-Dropdown"]').exists()).toBe(
+      false
+    );
+    await required.get('[data-testid="TagsSelect-Trigger"]').trigger('click');
+    await required.get('[data-testid="TagsSelect-Option-b"]').trigger('click');
+    expect(required.emitted('update:modelValue')).toEqual([[['b']]]);
+    await required.setProps({ disabled: true });
+    expect(required.get('button').attributes('disabled')).toBeDefined();
+    await required.get('button').trigger('click');
+    expect(required.find('[data-testid="TagsSelect-Dropdown"]').exists()).toBe(
+      false
+    );
+
+    const multiple = mount(TaskTagsSelect, {
+      props: { modelValue: ['a'], options }
+    });
+    await multiple.get('[data-testid="TagsSelect-Trigger"]').trigger('click');
+    await multiple.get('[data-testid="TagsSelect-Option-b"]').trigger('click');
+    expect(multiple.emitted('update:modelValue')).toEqual([[['a', 'b']]]);
+    expect(multiple.find('[data-testid="TagsSelect-Dropdown"]').exists()).toBe(
+      true
+    );
+    await multiple.get('[data-testid="TagsSelect-Clear"]').trigger('click');
+    expect(multiple.emitted('update:modelValue')?.at(-1)).toEqual([[]]);
+  });
+
   it('keeps project fields, edits, list and Gantt summary in the same TaskCard', async (): Promise<void> => {
     const wrapper = mount(TaskCard, {
       props: {

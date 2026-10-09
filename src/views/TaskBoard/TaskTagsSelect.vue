@@ -6,6 +6,7 @@
       data-tour-id="TaskTagsSelect-Button-NeVybran-1"
       :class="{ 'tags-select__trigger--active': state.isOpen }"
       :data-testid="`${props.dataTestid}-Trigger`"
+      :disabled="props.disabled"
       @click="toggle"
     >
       <template v-if="selectedTags.length">
@@ -68,6 +69,7 @@
           </Teleport>
         </span>
         <span
+          v-if="!props.disallowNull"
           class="tags-select__clear"
           :data-testid="`${props.dataTestid}-Clear`"
           @click.stop="clearAll"
@@ -115,26 +117,18 @@
 <script setup lang="ts">
 import { reactive, computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
 import { closeTaskFieldPopovers } from './utils/task-field-popovers';
+import type { ITaskTagsSelectProps } from './interface/task-tags-select';
 
-export interface TagOption {
-  value: string;
-  label: string;
-  color: string;
-  bg: string;
-}
+export type { TagOption } from './interface/task-card';
 
-interface IProps {
-  modelValue?: string[];
-  options?: TagOption[];
-  fixedDropdown?: boolean;
-  dataTestid?: string;
-}
-
-const props = withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<ITaskTagsSelectProps>(), {
   modelValue: () => [],
   options: () => [],
   fixedDropdown: false,
-  dataTestid: 'TagsSelect'
+  dataTestid: 'TagsSelect',
+  single: false,
+  disallowNull: false,
+  disabled: false
 });
 
 const emit = defineEmits<{
@@ -155,7 +149,10 @@ const selectedTags = computed(() =>
   props.options.filter(t => props.modelValue.includes(t.value))
 );
 
-const toggle = () => {
+/** Открывает штатное окно тегов, сохраняя ограничение редактирования. */
+const toggle = (): void => {
+  if (props.disabled) return;
+
   closeFixedMiniOptions();
   if (!state.isOpen) {
     closeTaskFieldPopovers();
@@ -272,7 +269,23 @@ const scheduleFixedMiniOptionsClose = () => {
   );
 };
 
-const toggleTag = (value: string) => {
+/** Режим стадии заменяет единственное значение; обычные теги остаются множественными. */
+const toggleTag = (value: string): void => {
+  if (props.disabled) return;
+
+  if (props.single) {
+    // Обязательная стадия не очищается повторным выбором или крестиком.
+    const selected = props.modelValue.includes(value);
+
+    if (!selected || !props.disallowNull) {
+      emit('update:modelValue', selected ? [] : [value]);
+    }
+
+    state.isOpen = false;
+
+    return;
+  }
+
   const current = [...props.modelValue];
   const idx = current.indexOf(value);
   if (idx >= 0) {
@@ -282,7 +295,10 @@ const toggleTag = (value: string) => {
   emit('update:modelValue', current);
 };
 
-const clearAll = () => {
+/** Очистка доступна только обычным тегам, допускающим пустой выбор. */
+const clearAll = (): void => {
+  if (props.disabled || props.disallowNull) return;
+
   closeFixedMiniOptions();
   emit('update:modelValue', []);
 };

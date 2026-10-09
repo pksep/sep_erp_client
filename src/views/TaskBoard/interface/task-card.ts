@@ -28,6 +28,10 @@ export interface TagOption {
 }
 
 export interface ITaskCardProps {
+  tags?: string[];
+  singleTag?: boolean;
+  disallowNullTag?: boolean;
+  tagsReadOnly?: boolean;
   summaryOnly?: boolean;
   readOnly?: boolean;
   assigneesReadOnly?: boolean;

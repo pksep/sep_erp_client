@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import {
+  DOMWrapper,
+  enableAutoUnmount,
+  flushPromises,
+  mount
+} from '@vue/test-utils';
 import { markRaw } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import { createCrmRoutes, type CrmWorkspaceHost } from '@pksep/crm-client';
@@ -10,10 +15,11 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
+import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import CrmExcelExport from '@/views/CRM/CrmExcelExport.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import WidgetAddDropdown from '../packages/erp-widgets/src/WidgetAddDropdown.vue';
-import { BaseFilter, Dropdown, FilterTag } from '@pksep/yui';
+import { BaseFilter, Dropdown, Search } from '@pksep/yui';
 
 const downloads = vi.hoisted(() => ({ start: vi.fn() }));
 vi.mock('@/stores/excel-downloads', () => ({
@@ -106,7 +112,17 @@ describe('Native ERP presentation reused inside CRM', () => {
     await flushPromises();
 
     expect(wrapper.getComponent(TaskBoardFilters).props('actionsRight')).toBe(
-      true
+      false
+    );
+    expect(wrapper.findAllComponents(Search)).toHaveLength(1);
+    const controls = wrapper.getComponent(TaskBoardFilters);
+    const orderedControls = Array.from(controls.element.children);
+    expect(orderedControls[0].className).toContain('--search');
+    expect(orderedControls[1].getAttribute('data-testid')).toBe(
+      'TaskBoardViewSwitch'
+    );
+    expect(orderedControls[2].className).toBe(
+      'task-board-filters__filter-scroll'
     );
     await wrapper
       .get('[data-testid="TaskBoardViewSwitch-Cards"]')
@@ -118,10 +134,30 @@ describe('Native ERP presentation reused inside CRM', () => {
     expect(card.get('.board-user-avatar').attributes('aria-label')).toBe(
       'Пользователь: Анна'
     );
-    expect(card.get('.task-card__bottom').text()).toContain('100,25');
+    expect(card.get('.task-card__bottom').text()).toContain('Анна');
+    expect(card.find('.task-card__number > button').exists()).toBe(false);
+    expect(card.element.children).toHaveLength(3);
+    expect(
+      wrapper
+        .get('[data-testid="CrmTotal-Prospecting"]')
+        .getComponent(BaseTitle)
+        .exists()
+    ).toBe(true);
     expect(wrapper.findAll('.task-card__top')).toHaveLength(1);
     expect(wrapper.findAll('.task-card__title')).toHaveLength(1);
-    card.getComponent(FilterTag).vm.$emit('change', ['Closed Won']);
+    const stageTag = card.getComponent(TaskTagsSelect);
+    expect(stageTag.props('single')).toBe(true);
+    expect(stageTag.props('disallowNull')).toBe(true);
+    await stageTag.get('[data-testid="TagsSelect-Trigger"]').trigger('click');
+    expect(stageTag.find('[data-testid="TagsSelect-Clear"]').exists()).toBe(
+      false
+    );
+    const stageOption = document.querySelector<HTMLElement>(
+      '[data-testid="TagsSelect-Option-Closed Won"]'
+    );
+    expect(stageOption).not.toBeNull();
+    if (!stageOption) throw new Error('Native stage popup was not teleported');
+    await new DOMWrapper(stageOption).trigger('click');
     await flushPromises();
     const mutations = vi
       .mocked(globalThis.fetch)
