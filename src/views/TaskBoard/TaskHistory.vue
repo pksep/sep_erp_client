@@ -6,10 +6,14 @@
   >
     <div
       v-if="state.isLoading"
-      class="task-history__state"
+      class="task-history__skeletons"
       :data-testid="`${props.dataTestid}-Loading`"
     >
-      <MiniLoader />
+      <YSkeleton
+        v-for="index in 3"
+        :key="index"
+        class="task-history__skeleton"
+      />
     </div>
 
     <div
@@ -112,9 +116,8 @@
 
 <script setup lang="ts">
 import { BadgesTypeEnum } from '@pksep/yui';
-import { computed, reactive, watch } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import type {
   ITaskHistoryChange,
@@ -136,7 +139,10 @@ const props = withDefaults(defineProps<ITaskHistoryProps>(), {
   users: () => []
 });
 
-const emit = defineEmits<{ openEvent: [event: ITaskHistoryEvent] }>();
+const emit = defineEmits<{
+  openEvent: [event: ITaskHistoryEvent];
+  rendered: [];
+}>();
 
 /** Обычная история остаётся статичной; личная лента открывает задачу по всей записи. */
 function openEvent(event: ITaskHistoryEvent): void {
@@ -968,6 +974,17 @@ watch(
   },
   { immediate: true }
 );
+
+watch(
+  [() => state.isLoading, displayEvents],
+  async (): Promise<void> => {
+    if (state.isLoading) return;
+    // Наблюдать просмотр можно лишь после вывода записей, включая загрузку справочников.
+    await nextTick();
+    emit('rendered');
+  },
+  { immediate: true, flush: 'post' }
+);
 </script>
 
 <style scoped>
@@ -997,6 +1014,16 @@ watch(
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.task-history__skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+.task-history__skeleton {
+  height: 110px;
+  border-radius: 5px;
 }
 
 .task-history__item {

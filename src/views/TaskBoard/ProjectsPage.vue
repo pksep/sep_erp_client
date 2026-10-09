@@ -1,5 +1,6 @@
 <template>
   <BasePage
+    class="projects-root"
     data-testid="ProjectsPage"
     data-tour-id="ProjectsPage-Main"
     @unmount-support="startThisTour"
@@ -68,7 +69,7 @@
                     class="project-card__star project-card__star--active"
                     data-testid="ProjectsPage-StarBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie1-1"
-                  @click.stop="toggleFavorite(project)"
+                    @click.stop="toggleFavorite(project)"
                   >
                     <img
                       alt="Убрать из избранного"
@@ -84,7 +85,7 @@
                     class="project-card__edit"
                     data-testid="ProjectsPage-EditBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie2-2"
-                  @click.stop="openEditModal(project)"
+                    @click.stop="openEditModal(project)"
                   >
                     <YIcon
                       color="var(--text-secondary)"
@@ -181,7 +182,7 @@
                       action: 'update'
                     }"
                     data-testid="ProjectsPage-StarToggle"
-                  data-tour-id="ProjectsPage-Button-Deistvie3-3"
+                    data-tour-id="ProjectsPage-Button-Deistvie3-3"
                     :class="[
                       'project-card__star',
                       { 'project-card__star--active': project.isFavorite }
@@ -208,7 +209,7 @@
                     class="project-card__edit"
                     data-testid="ProjectsPage-EditBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie4-4"
-                  @click.stop="openEditModal(project)"
+                    @click.stop="openEditModal(project)"
                   >
                     <YIcon
                       color="var(--text-secondary)"
@@ -636,7 +637,27 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 </script>
 
 <style scoped>
+.projects-root {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.projects-root :deep(.base-page__content) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.projects-root :deep(.base-page__title) {
+  flex-shrink: 0;
+}
+
 .projects-view-switch {
+  flex-shrink: 0;
   width: fit-content;
   margin-top: 15px;
   margin-bottom: 10px;
@@ -647,22 +668,35 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 }
 
 .projects-page {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 15px;
+  background: var(--surface-overlay);
+  border-radius: 10px;
 }
 
 .projects-main-layout {
   display: grid;
+  flex: 1;
+  min-height: 0;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
   gap: 20px;
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
 }
 
 .project-card__counter {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  transform: translate(50%, -50%);
 }
 
 .project-card--has-activity .project-card__edit {
@@ -676,6 +710,7 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 @media (max-width: 1100px) {
   .projects-main-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -690,9 +725,7 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 /* Белый блок-контейнер */
 .projects-section__body {
-  background: var(--surface-overlay);
-  padding: 15px;
-  border-radius: 10px;
+  min-width: 0;
 }
 
 /* Грид карточек */
