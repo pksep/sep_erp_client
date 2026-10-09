@@ -5,6 +5,7 @@ import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useTaskBoardStore } from '@/stores/task-board';
+import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
 
 interface ILoginAuthData {
   tabel: string;
@@ -76,6 +77,8 @@ export const useAuthStore = defineStore('auth', {
       };
 
       this._auth = normalizedAuth;
+      // Новая подтверждённая ERP-сессия разрешает дальнейшую доставку логов.
+      resumeTelemetryAfterLogin();
       localStorage.setItem('auth', JSON.stringify(normalizedAuth));
       if (saveSession) {
         this._sessionHistory = {

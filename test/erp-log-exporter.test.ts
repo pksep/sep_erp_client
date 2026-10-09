@@ -1,0 +1,187 @@
+import { afterEach, expect, test } from 'bun:test';
+import { SeverityNumber } from '@opentelemetry/api-logs';
+import { resourceFromAttributes } from '@opentelemetry/resources';
+import type { ExportResult } from '@opentelemetry/core';
+import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
+import {
+  ErpLogExporter,
+  resolveErpTelemetryEndpoint,
+  toClientTelemetryEvent
+} from '../src/telemetry/erp-log-exporter';
+
+const originalFetch = globalThis.fetch;
+
+/** Создаёт запись SDK с диагностическими атрибутами. */
+const record = (
+  attributes: ReadableLogRecord['attributes']
+): ReadableLogRecord => ({
+  hrTime: [0, 0],
+  hrTimeObserved: [0, 0],
+  resource: resourceFromAttributes({}),
+  instrumentationScope: { name: 'sep-erp-client' },
+  attributes,
+  droppedAttributesCount: 0,
+  severityNumber: SeverityNumber.ERROR,
+  body: 'Client error'
+});
+
+/** Дожидается callback exporter после завершения сетевого запроса. */
+const exportRecords = (
+  exporter: ErpLogExporter,
+  records: ReadableLogRecord[]
+): Promise<ExportResult> =>
+  new Promise(resolve => {
+    exporter.export(records, resolve);
+  });
+
+afterEach((): void => {
+  globalThis.fetch = originalFetch;
+});
+
+test('uses the configured ERP backend instead of the frontend origin', (): void => {
+  expect(resolveErpTelemetryEndpoint('http://localhost:5000/')?.href).toBe(
+    'http://localhost:5000/api/telemetry/events'
+  );
+  expect(resolveErpTelemetryEndpoint('https://erp.example/')?.href).toBe(
+    'https://erp.example/api/telemetry/events'
+  );
+  expect(resolveErpTelemetryEndpoint('javascript:alert(1)')).toBeUndefined();
+});
+
+test('sends only allowed fields to ERP with session credentials', async (): Promise<void> => {
+  const requests: Request[] = [];
+  let credentials: RequestCredentials | undefined;
+
+  globalThis.fetch = async (input, init): Promise<Response> => {
+    requests.push(new Request(input, init));
+    credentials = init?.credentials;
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter(
+    'https://erp.example/api/telemetry/events'
+  );
+
+  await exportRecords(exporter, [
+    record({
+      'event.name': 'http.client.error',
+      'http.route': '/api/orders/:segment',
+      'http.request.method': 'GET',
+      'http.response.status_code': 500,
+      duration_ms: 42,
+      'http.request_id': 'request-123',
+      authorization: 'Bearer secret',
+      'request.body': 'personal data'
+    })
+  ]);
+
+  expect(requests).toHaveLength(1);
+  expect(requests[0].url).toBe('https://erp.example/api/telemetry/events');
+  expect(requests[0].method).toBe('POST');
+  expect(credentials).toBe('include');
+  expect(requests[0].headers.get('Content-Type')).toBe('application/json');
+  expect(await requests[0].json()).toEqual({
+    events: [
+      {
+        name: 'http.client.error',
+        level: 'error',
+        message: 'Client error',
+        route: '/api/orders/:segment',
+        method: 'GET',
+        status: 500,
+        duration: 42,
+        requestId: 'request-123'
+      }
+    ]
+  });
+});
+
+test('rejects unrelated loggers, event names and URL values', (): void => {
+  expect(
+    toClientTelemetryEvent({
+      ...record({ 'event.name': 'http.client.error' }),
+      instrumentationScope: { name: 'other-sdk' }
+    })
+  ).toBeUndefined();
+  expect(
+    toClientTelemetryEvent(record({ 'event.name': 'customer.12345' }))
+  ).toBeUndefined();
+  expect(
+    toClientTelemetryEvent(
+      record({
+        'event.name': 'http.client.error',
+        'http.route': '/api/orders/123?token=secret'
+      })
+    )
+  ).not.toHaveProperty('route');
+});
+
+test('splits batches by count and UTF-8 size', async (): Promise<void> => {
+  const bodies: string[] = [];
+
+  globalThis.fetch = async (_input, init): Promise<Response> => {
+    bodies.push(String(init?.body));
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+  const longRoute = `/${'a'.repeat(2047)}`;
+
+  await exportRecords(
+    exporter,
+    Array.from({ length: 51 }, () =>
+      record({
+        'event.name': 'http.client.error',
+        'app.route': longRoute
+      })
+    )
+  );
+
+  expect(bodies.length).toBeGreaterThan(1);
+  expect(
+    bodies.every(body => new TextEncoder().encode(body).byteLength <= 65536)
+  ).toBe(true);
+  expect(bodies.every(body => JSON.parse(body).events.length <= 50)).toBe(true);
+  expect(
+    bodies.reduce((sum, body) => sum + JSON.parse(body).events.length, 0)
+  ).toBe(51);
+});
+
+test('honors Retry-After and resumes after a new session', async (): Promise<void> => {
+  let calls = 0;
+
+  globalThis.fetch = async (): Promise<Response> => {
+    calls += 1;
+
+    if (calls === 1) {
+      return new Response(null, {
+        status: 429,
+        headers: { 'Retry-After': '120' }
+      });
+    }
+
+    if (calls === 2) return new Response(null, { status: 401 });
+
+    return new Response(null, { status: 204 });
+  };
+
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+  const records = [record({ 'event.name': 'http.client.error' })];
+
+  await exportRecords(exporter, records);
+  await exportRecords(exporter, records);
+  expect(calls).toBe(1);
+
+  // Для отдельной сессии проверяем прекращение и возобновление после 401.
+  const nextExporter = new ErpLogExporter('/api/telemetry/events');
+
+  await exportRecords(nextExporter, records);
+  await exportRecords(nextExporter, records);
+  expect(calls).toBe(2);
+
+  nextExporter.resumeAfterLogin();
+  await exportRecords(nextExporter, records);
+  expect(calls).toBe(3);
+});

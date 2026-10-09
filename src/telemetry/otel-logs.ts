@@ -1,5 +1,4 @@
 import { logs, SeverityNumber } from '@opentelemetry/api-logs';
-import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import {
   BatchLogRecordProcessor,
@@ -15,6 +14,11 @@ import type {
   TelemetryAttributes,
   TelemetryRouteProvider
 } from '@/telemetry/interface/otel-logs.interface';
+import {
+  ErpLogExporter,
+  resolveErpTelemetryEndpoint
+} from '@/telemetry/erp-log-exporter';
+import PATH_TO_SERVER from '@/utils/path';
 
 const RATE_WINDOW_MS = 30_000;
 const MAX_EVENTS_PER_WINDOW = 5;
@@ -82,27 +86,13 @@ const knownApiResources = new Set([
 let routeProvider: TelemetryRouteProvider | undefined;
 let isInstalled = false;
 let provider: LoggerProvider | undefined;
+let exporter: ErpLogExporter | undefined;
 
-/** Проверяет адрес gateway и запрещает экспорт на другой origin. */
-const resolveTelemetryEndpoint = (): URL | undefined => {
+const endpoint = resolveErpTelemetryEndpoint(PATH_TO_SERVER);
+
+if (import.meta.env.VITE_OTEL_LOGS_ENABLED !== 'false' && endpoint) {
   try {
-    const endpoint = new URL(
-      import.meta.env.VITE_OTEL_LOGS_URL || '/api/telemetry/otlp/v1/logs',
-      window.location.origin
-    );
-
-    return endpoint.origin === window.location.origin ? endpoint : undefined;
-  } catch {
-    // Ошибка настройки телеметрии не должна останавливать приложение.
-    return undefined;
-  }
-};
-
-const endpoint = resolveTelemetryEndpoint();
-
-if (import.meta.env.VITE_OTEL_LOGS_ENABLED === 'true' && endpoint) {
-  try {
-    const exporter = new OTLPLogExporter({ url: endpoint.href });
+    exporter = new ErpLogExporter(endpoint.href);
 
     provider = new LoggerProvider({
       resource: resourceFromAttributes({
@@ -117,7 +107,7 @@ if (import.meta.env.VITE_OTEL_LOGS_ENABLED === 'true' && endpoint) {
         new BatchLogRecordProcessor({
           exporter,
           scheduledDelayMillis: 3000,
-          maxExportBatchSize: 64,
+          maxExportBatchSize: 50,
           maxQueueSize: 512,
           exportTimeoutMillis: 5000
         })
@@ -132,6 +122,11 @@ if (import.meta.env.VITE_OTEL_LOGS_ENABLED === 'true' && endpoint) {
 }
 
 export const isTelemetryEnabled = provider !== undefined;
+
+/** Возобновляет отправку после успешного входа с новой ERP-сессией. */
+export const resumeTelemetryAfterLogin = (): void => {
+  exporter?.resumeAfterLogin();
+};
 
 const logger = logs.getLogger('sep-erp-client');
 
@@ -205,9 +200,9 @@ export const telemetryLog = (
     severityText: SeverityNumber[severityNumber],
     body: message,
     attributes: {
+      ...attributes,
       'event.name': eventName,
-      'app.route': getAppRoute(),
-      ...attributes
+      'app.route': getAppRoute()
     }
   });
 };
