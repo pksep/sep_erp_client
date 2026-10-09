@@ -31,12 +31,13 @@
       @unmount-dbl-set="infoModalCbed"
       @unmount-set="setCbed"
     />
+    <!-- При выборе детали сборка становится passive, но остаётся её родителем. -->
     <TableDetal
       v-if="props.isShowDetal"
       enable-discontinued-view
       :ids-to-ignore="state.idsToIgnore"
       :is-parent-filter-active="
-        state.status.product === 'active' || state.status.cbed === 'active'
+        state.status.product === 'active' || state.status.cbed !== null
       "
       :list-detal="state.oneProductListDetal"
       :status="state.status.detal"

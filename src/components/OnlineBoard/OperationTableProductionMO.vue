@@ -131,7 +131,7 @@
             >
               <div class="center_block">
                 <ActionPopover
-                  tooltip="Заказы и др."
+                  tooltip="Список заказов и др."
                   :is-show="
                     state.openPopover[
                       `${item.detalId}-${item.productionTaskId}`
@@ -139,7 +139,7 @@
                   "
                   :options="[
                     {
-                      value: 'Заказы',
+                      value: 'Список заказов',
                       permission: ORDERS_LIST_VIEW_POLICY,
                       function: () => openShipments(item)
                     },

@@ -331,7 +331,7 @@
               >
                 <ActionPopover
                   class="deficit-material-table__popover"
-                  tooltip="Заказы и др."
+                  tooltip="Список заказов и др."
                   :data-testid="`${dataTestid}-Table-Row${item.id}-TdPopover-Popover`"
                   :is-show="statePopover.popoverOpen[item.id]"
                   :options="item.popover"
@@ -842,7 +842,7 @@ const init = (): void => {
     isSelected: oldItems.find(i => i.id === item.id)?.isSelected || false,
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           state.selectedId = item.id;

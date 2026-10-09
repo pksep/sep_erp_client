@@ -174,7 +174,7 @@
           >
             <ActionPopover
               class="stock-order-supply-table__popover"
-              tooltip="Заказы"
+              tooltip="Список заказов"
               :data-testid="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper-Popover`"
               :is-show="statePopover.popoverOpen[item.id]"
               :options="item.popover"
@@ -464,7 +464,7 @@ const getTableItems = (): IStockOrderSupplyTableItem[] => {
     isSelected: false,
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOrders(item.id);

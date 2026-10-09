@@ -1567,7 +1567,7 @@
                     @mousedown.stop
                   >
                     <ActionPopover
-                      tooltip="Заказы"
+                      tooltip="Список заказов"
                       :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
                       :is-show="
                         parentProductionTaskPopoverState.popoverOpen[
@@ -4818,7 +4818,7 @@ const getParentProductionTaskPopoverOptions = (
   task: IProductionTaskByEntity
 ) => [
   {
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => openParentOrdersModal(task)
   }

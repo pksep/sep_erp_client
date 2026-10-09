@@ -802,7 +802,7 @@
                           function: () => openOperationPathAssembly(cbed)
                         },
                         {
-                          value: 'Заказы',
+                          value: 'Список заказов',
                           permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => returnShipmentsDateModal(cbed)
                         }
@@ -1324,7 +1324,7 @@
                           function: () => openOperationPathMetall(det)
                         },
                         {
-                          value: 'Заказы',
+                          value: 'Список заказов',
                           permission: ORDERS_LIST_VIEW_POLICY,
                           function: () =>
                             returnShipmentsDateModal(det, EntityTypes.detal)
@@ -1816,7 +1816,7 @@
                             function: () => openDescription(mat.description)
                           },
                           {
-                            value: 'Заказы',
+                            value: 'Список заказов',
                             permission: ORDERS_LIST_VIEW_POLICY,
                             function: () =>
                               returnShipmentsDateModal(
@@ -2268,7 +2268,7 @@
                             function: () => openDescription(mat.description)
                           },
                           {
-                            value: 'Заказы',
+                            value: 'Список заказов',
                             permission: ORDERS_LIST_VIEW_POLICY,
                             function: () =>
                               returnShipmentsDateModal(
