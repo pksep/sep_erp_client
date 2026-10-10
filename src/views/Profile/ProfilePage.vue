@@ -20,6 +20,9 @@
         @unmount-refresh="loadProfileData"
         @unmount-save="unmountsSaveUser"
       />
+      <DeviceSessions
+        v-if="Number(route.params.id) === authStore.getAuth?.id"
+      />
     </template>
   </BasePage>
 </template>
@@ -31,6 +34,7 @@ import {
   IUsersBlockFiles
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
+import DeviceSessions from './DeviceSessions.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { IUserData } from '@/stores/interfaces/users';
