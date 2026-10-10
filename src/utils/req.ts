@@ -51,6 +51,15 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   });
 
   window.REQUEST_STATE.push(newRequest);
+
+  // Сохраняем задержку tracker, но освобождаем также reject, abort и ранний 401.
+  /** Оставляет прежнюю задержку уведомления о завершении загрузки. */
+  const scheduleCleanup = (): void => {
+    setTimeout(() => window.watchRequest?.(newRequest), 1000);
+  };
+
+  void newRequest.then(scheduleCleanup, scheduleCleanup);
+
   const result = await newRequest;
   if (result.status === 401) {
     // Общее действие завершает активную сессию только при первом ответе 401.
@@ -62,8 +71,6 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
     return result;
   }
-
-  setTimeout(() => window.watchRequest(newRequest), 1000);
 
   if (options.method === 'head' || options.method === 'HEAD') {
     if (!result.ok) return false;
@@ -148,15 +155,23 @@ export async function Reqi(path: string, options: IReqOptions = {}) {
   return res ? res : null;
 }
 
-window.watchRequest = request => {
-  request.then(() => {
-    window.REQUEST_STATE.shift();
-    if (window.REQUEST_STATE.length == 0) {
+/** Освобождает конкретный завершённый запрос независимо от порядка ответов. */
+window.watchRequest = (request: Promise<Response>): void => {
+  /** Удаляет запись один раз, сохраняя событие завершения всех запросов. */
+  const completeRequest = (): void => {
+    const index = window.REQUEST_STATE.indexOf(request);
+    if (index === -1) return;
+
+    window.REQUEST_STATE.splice(index, 1);
+    if (window.REQUEST_STATE.length === 0) {
       // all request load!
       const elem = new Event('watchRequest', { bubbles: true });
       document.dispatchEvent(elem);
     }
-  });
+  };
+
+  // Два обработчика не создают отклонённый Promise при неудачном fetch.
+  void request.then(completeRequest, completeRequest);
 };
 
 export function ReqSse(path) {
