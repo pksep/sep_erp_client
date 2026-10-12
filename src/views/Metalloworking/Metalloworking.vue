@@ -612,7 +612,6 @@ onBeforeUnmount(async () => {
 }
 
 .metalloworking__objects {
-  --width: 400px;
   width: var(--width);
 }
 
