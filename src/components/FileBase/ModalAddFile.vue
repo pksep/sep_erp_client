@@ -96,49 +96,6 @@
           >
             <span
               class="basefile__modal-inputs__span"
-              :data-testid="`${props.dataTestid}-InputGroup-Main`"
-            >
-              <label
-                class="basefile__modal-inputs__label"
-                for="base"
-                :data-testid="`${props.dataTestid}-Label-Main`"
-                >Главный:
-              </label>
-
-              <YCheckbox
-                id="base"
-                v-model="state.arrItemsFile[index].ava"
-                size="big"
-                :data-testid="`${props.dataTestid}-Checkbox-Main`"
-              />
-            </span>
-
-            <span
-              class="basefile__modal-inputs__span"
-              :data-testid="`${props.dataTestid}-InputGroup-Version`"
-            >
-              <label
-                class="basefile__modal-inputs__label"
-                for="version"
-                :data-testid="`${props.dataTestid}-Label-Version`"
-                >Версия:
-              </label>
-
-              <YInputNumber
-                id="version"
-                v-model="state.arrItemsFile[index].VersionDocument"
-                class="minor basefile__modal-inputs__number"
-                min="1"
-                :data-testid="`${props.dataTestid}-InputNumber-Version`"
-                :disabled="
-                  state.arrItemsFile[index].newVersion ||
-                  !state.arrItemsFile[index].isUnique
-                "
-              />
-            </span>
-
-            <span
-              class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-FileName`"
             >
               <label
@@ -192,6 +149,50 @@
                 "
               />
             </span>
+
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-Version`"
+            >
+              <label
+                class="basefile__modal-inputs__label"
+                for="version"
+                :data-testid="`${props.dataTestid}-Label-Version`"
+                >Версия:
+              </label>
+
+              <YInputNumber
+                id="version"
+                v-model="state.arrItemsFile[index].VersionDocument"
+                class="minor basefile__modal-inputs__number"
+                min="1"
+                :data-testid="`${props.dataTestid}-InputNumber-Version`"
+                :disabled="
+                  state.arrItemsFile[index].newVersion ||
+                  !state.arrItemsFile[index].isUnique
+                "
+              />
+            </span>
+
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-Main`"
+            >
+              <label
+                class="basefile__modal-inputs__label"
+                for="base"
+                :data-testid="`${props.dataTestid}-Label-Main`"
+                >Главный:
+              </label>
+
+              <YCheckbox
+                id="base"
+                v-model="state.arrItemsFile[index].ava"
+                size="big"
+                :data-testid="`${props.dataTestid}-Checkbox-Main`"
+              />
+            </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
@@ -703,7 +704,7 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
   display: grid;
   grid-area: c;
   margin-bottom: 59px;
-  gap: 15px;
+  gap: 10px;
   & .basefile__modal-inputs__span {
     display: grid;
     grid-template-columns: 0.5fr 1fr;

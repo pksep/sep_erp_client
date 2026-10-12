@@ -51,20 +51,23 @@
               class="company-modal-content__inputs__attention"
               :data-testid="`${props.dataTestid}-ModalCompany-Attention`"
             >
-              <label
-                class="company-modal-content__inputs__attention__label"
-                for="attention"
-                :data-testid="`${props.dataTestid}-Attention-Label`"
+              <div
+                class="company-modal-content__checkbox-wrapper company-modal-content__checkbox-wrapper_gap"
               >
-                Выделить в поиске
-              </label>
+                <label
+                  class="company-modal-content__inputs__attention__label"
+                  for="attention"
+                  :data-testid="`${props.dataTestid}-Attention-Label`"
+                >
+                  Выделить в поиске
+                </label>
 
-              <YCheckbox
-                id="attention"
-                v-model="state.entity.attention"
-                size="big"
-                :data-testid="`${props.dataTestid}-Attention-Checkbox`"
-              />
+                <YCheckbox
+                  id="attention"
+                  v-model="state.entity.attention"
+                  :data-testid="`${props.dataTestid}-Attention-Checkbox`"
+                />
+              </div>
             </div>
           </div>
 
@@ -147,8 +150,6 @@
               class="short-information__informations"
               :data-testid="`${props.dataTestid}-ShortInformation-Inofrmation`"
             >
-              <h4>Описание/примечание</h4>
-
               <div
                 class="company-modal-content__inputs short-information__information"
                 :data-testid="`${props.dataTestid}-ShortInformation-Inputs`"
@@ -252,6 +253,8 @@
             class="company-modal-content__info__left"
             :data-testid="`${props.dataTestid}-ModalCompany-InfoLeft`"
           >
+            <h4>Примечание</h4>
+
             <YTextarea
               v-model="state.entity.description"
               class="company-modal-content__info__left__textarea initial"
@@ -1040,7 +1043,7 @@ h4 {
 }
 
 .company-modal-content__info__left__textarea {
-  margin-top: 59px;
+  margin-top: 10px;
   margin-bottom: 20px;
   height: 136px;
 }
@@ -1058,7 +1061,7 @@ h4 {
 }
 
 .company-modal-content__inputs {
-  margin-top: 15px;
+  margin-top: 34px;
   grid-auto-flow: row;
   justify-content: normal;
   background-color: var(--surface-input-secondary);
@@ -1128,6 +1131,10 @@ h4 {
   gap: 20px;
 }
 
+.company-modal-content__header-cell {
+  align-items: center;
+}
+
 .company-modal-content__header {
   justify-content: space-between;
   align-items: center;
@@ -1137,5 +1144,9 @@ h4 {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.company-modal-content__checkbox-wrapper_gap {
+  gap: 10px;
 }
 </style>
