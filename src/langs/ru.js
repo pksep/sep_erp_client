@@ -510,7 +510,7 @@ export default {
     calculateNeedsTime: 'Расчётная дата изготовления',
     nextOperation: 'Следущая операция',
     childrenCalculateNeedsTime: 'Готовность к комплектации',
-    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',

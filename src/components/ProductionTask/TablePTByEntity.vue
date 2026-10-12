@@ -38,7 +38,6 @@
           Начало работ
         </YTableTh>
 
-
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_calculated-start-time-delay"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"

@@ -31,6 +31,9 @@
         <!-- Просрочка расчётного начала работ, ч -->
         <col style="width: 90px" />
 
+        <!-- Расчётная дата начала работ -->
+        <col style="width: 90px" />
+
         <!-- Дата требуемой готовности на операцию -->
         <col style="width: 90px" />
 
@@ -74,7 +77,7 @@
           style="height: 30px"
         >
           <YTableTh
-            colspan="13"
+            colspan="14"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
             Производственный путь
@@ -114,7 +117,6 @@
             </YTooltip>
           </YTableTh>
 
-
           <YTableTh
             data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
           >
@@ -125,6 +127,17 @@
               position="top-right"
             >
               Просрочка расчётного начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-CalculatedStartTime">
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-CalculatedStartTime-Tooltip"
+              hint="Расчётная дата начала работ"
+              position="top-right"
+            >
+              Расчётная дата начала работ
             </YTooltip>
           </YTableTh>
 
@@ -288,6 +301,17 @@
                     obj.operation,
                     'calculatedStartTimeDelay'
                   )
+                }}
+              </YTableTd>
+
+              <!-- Расчётная дата начала работ -->
+              <YTableTd
+                class="center"
+                data-testid="OperationPathInfo-Tbody-CalculatedStartTime"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getLocalDateAndTime(obj.operation.calculatedStartTime, true)
                 }}
               </YTableTd>
 

@@ -427,7 +427,6 @@
                     {{ $tt(`assembleTable.startTime`) }}
                   </YTableTh>
 
-
                   <TableThSort
                     id="assembly-table-calculatedStartTimeDelay"
                     v-model="

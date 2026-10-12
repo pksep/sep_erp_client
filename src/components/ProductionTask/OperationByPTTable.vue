@@ -82,7 +82,6 @@
           Просрочка готовности начала работ, ч
         </YTableTh>
 
-
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_delay"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"

@@ -170,7 +170,6 @@
           Начало работ
         </YTableTh>
 
-
         <TableThSort
           v-model="
             state.sortColumns[ProductionPlanSortField.calculatedStartTimeDelay]
