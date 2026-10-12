@@ -93,10 +93,15 @@ function createHarness(): ITaskDateValidationHarness {
     }
   };
 
-  harness.validateDates = initializer(
-    'validateRequiredTaskDates',
+  const isTaskDateOrderInvalid = initializer<() => boolean>(
+    'isTaskDateOrderInvalid',
     dependencies
   );
+
+  harness.validateDates = initializer('validateRequiredTaskDates', {
+    ...dependencies,
+    isTaskDateOrderInvalid
+  });
   harness.close = initializer('handleCancel', {
     ...dependencies,
     validateRequiredTaskDates: harness.validateDates
@@ -104,6 +109,131 @@ function createHarness(): ITaskDateValidationHarness {
 
   return harness;
 }
+
+describe('task date order', () => {
+  it.each(['startDate', 'dueDate'])(
+    'rejects a reversed range when %s changes and repeats the notice on close',
+    async field => {
+      const harness = createHarness();
+      if (field === 'startDate') {
+        harness.form.startDate = new Date('2026-10-09T00:00:00Z');
+      } else {
+        harness.form.dueDate = new Date('2026-10-06T00:00:00Z');
+      }
+
+      await harness.close();
+      await harness.close();
+
+      expect(harness.messages).toEqual([
+        'Дата исполнения не может быть раньше даты начала работ',
+        'Дата исполнения не может быть раньше даты начала работ'
+      ]);
+      expect(harness.events).toEqual([]);
+      expect(harness.flushCalls).toBe(0);
+
+      harness.form.dueDate = new Date(harness.form.startDate!);
+      await harness.close();
+
+      expect(harness.flushCalls).toBe(1);
+      expect(harness.events).toEqual(['unmount-close']);
+    }
+  );
+
+  it.each([
+    ['2026-10-07T00:00:00Z', '2026-10-07T00:00:00Z'],
+    ['2026-10-07T00:00:00+03:00', '2026-10-06T21:00:00Z'],
+    ['2026-10-07T00:00:00-04:00', '2026-10-08T00:00:00-04:00']
+  ])(
+    'allows equal or increasing dates regardless of ISO offset',
+    async (start, due) => {
+      const harness = createHarness();
+      harness.form.startDate = new Date(start);
+      harness.form.dueDate = new Date(due);
+
+      await harness.close();
+
+      expect(harness.messages).toEqual([]);
+      expect(harness.events).toEqual(['unmount-close']);
+    }
+  );
+
+  it('does not emit creation of a task or subtask with a reversed range', (): void => {
+    const harness = createHarness();
+    harness.props.task = null;
+    harness.form.dueDate = new Date('2026-10-06T00:00:00Z');
+    const save = initializer<() => void>('handleSave', {
+      props: harness.props,
+      state: { form: { ...harness.form, title: 'Новая подзадача' } },
+      isTaskContentUploading: ref(false),
+      validateRequiredTaskDates: harness.validateDates,
+      emit: (event: string): void => {
+        harness.events.push(event);
+      }
+    });
+
+    save();
+
+    expect(harness.events).toEqual([]);
+    expect(harness.messages).toEqual([
+      'Дата исполнения не может быть раньше даты начала работ'
+    ]);
+  });
+
+  it('blocks autosave before sending an invalid date patch and keeps the draft', async (): Promise<void> => {
+    const harness = createHarness();
+    harness.form.dueDate = new Date('2026-10-06T00:00:00Z');
+    let updateCalls = 0;
+    const dependencies = {
+      props: harness.props,
+      state: { form: harness.form },
+      isArchived: harness.isArchived,
+      autosaveTimer: null,
+      autosaveInFlight: null,
+      isHydratingDraft: false,
+      isTextComposing: ref(false),
+      isTaskContentUploading: ref(false),
+      getPendingTaskPatch: (): { dueDate: Date | null } => ({
+        dueDate: harness.form.dueDate
+      }),
+      resolveLocation: (): {
+        location: { columnId: number };
+        isIncompleteChange: boolean;
+      } => ({ location: { columnId: 7 }, isIncompleteChange: false }),
+      canChangeLocation: ref(false),
+      saveStatus: ref('pending'),
+      saveError: ref(''),
+      showError: (message: string): void => {
+        harness.messages.push(message);
+      },
+      persistDraftNow: async (): Promise<void> => {
+        harness.draftSaveCalls += 1;
+      },
+      autosaveStore: {
+        updateTask: async (): Promise<void> => {
+          updateCalls += 1;
+        }
+      }
+    };
+    const isTaskDateOrderInvalid = initializer<() => boolean>(
+      'isTaskDateOrderInvalid',
+      dependencies
+    );
+    const flush = initializer<() => Promise<boolean>>('flushChanges', {
+      ...dependencies,
+      isTaskDateOrderInvalid
+    });
+
+    expect(await flush()).toBe(false);
+    expect(updateCalls).toBe(0);
+    expect(harness.draftSaveCalls).toBe(1);
+    expect(harness.messages).toEqual([
+      'Дата исполнения не может быть раньше даты начала работ'
+    ]);
+    expect(harness.form.dueDate?.toISOString()).toBe(
+      '2026-10-06T00:00:00.000Z'
+    );
+  });
+});
 
 describe('required task dates on explicit close', () => {
   it.each([

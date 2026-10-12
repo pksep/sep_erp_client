@@ -169,7 +169,7 @@
                     <ActionPopover
                       class="modal-need-shipments-to-sclad__popover"
                       hint-teleport-to=".modal-need-shipment-to-sclad__hint-storage"
-                      tooltip="Заказы"
+                      tooltip="Список заказов"
                       :is-show="statePopover.popoverOpen[item.id]"
                       :options="item.popovers"
                       @click.stop="togglePopover(item.id, $event)"
@@ -484,7 +484,7 @@ const getItem = (
 
   const popovers = [
     {
-      value: 'Заказы',
+      value: 'Список заказов',
       permission: ORDERS_LIST_VIEW_POLICY,
       function: () => {
         state.selectedEntityId = item.id;

@@ -1,5 +1,6 @@
 <template>
   <BasePage
+    class="projects-root"
     data-testid="ProjectsPage"
     data-tour-id="ProjectsPage-Main"
     @unmount-support="startThisTour"
@@ -23,210 +24,238 @@
         v-else-if="activeView === 'Диаграмма'"
         :projects="projects"
       />
-      <div v-else class="projects-page" data-testid="ProjectsPage-Main">
-        <!-- Избранное -->
-        <section
-          v-if="favoriteProjects.length"
-          class="projects-section"
-          data-testid="ProjectsPage-Favorites"
-        >
-          <div class="projects-section__body">
-            <h3 class="projects-section__title">Избранное</h3>
-            <div class="projects-grid">
-              <div
-                v-for="project in favoriteProjects"
-                :key="project.id"
-                class="project-card"
-                data-testid="ProjectsPage-FavoriteCard"
-                draggable="true"
-                :aria-grabbed="state.draggedProjectId === project.id"
-                :class="{
-                  'project-card--dragging':
-                    state.draggedProjectId === project.id,
-                  'project-card--drag-over':
-                    state.projectDropTargetId === project.id
-                }"
-                @click="openProject(project)"
-                @dragend="onProjectDragEnd"
-                @dragover.prevent="onProjectDragOver(project)"
-                @dragstart.stop="onProjectDragStart(project, $event)"
-                @drop.prevent.stop="onProjectDrop(project)"
-              >
-                <button
-                  v-permission-disabled="{
-                    resource: 'general.projects',
-                    action: 'update'
+      <div v-else class="projects-main-layout">
+        <div class="projects-page" data-testid="ProjectsPage-Main">
+          <!-- Избранное -->
+          <section
+            v-if="favoriteProjects.length"
+            class="projects-section"
+            data-testid="ProjectsPage-Favorites"
+          >
+            <div class="projects-section__body">
+              <h3 class="projects-section__title">Избранное</h3>
+              <div class="projects-grid">
+                <div
+                  v-for="project in favoriteProjects"
+                  :key="project.id"
+                  class="project-card"
+                  data-testid="ProjectsPage-FavoriteCard"
+                  draggable="true"
+                  :aria-grabbed="state.draggedProjectId === project.id"
+                  :class="{
+                    'project-card--dragging':
+                      state.draggedProjectId === project.id,
+                    'project-card--drag-over':
+                      state.projectDropTargetId === project.id,
+                    'project-card--has-activity':
+                      !!activityStore.counts.projects[project.id]
                   }"
-                  class="project-card__star project-card__star--active"
-                  data-testid="ProjectsPage-StarBtn"
-                  data-tour-id="ProjectsPage-Button-Deistvie1-1"
-                  @click.stop="toggleFavorite(project)"
+                  @click="openProject(project)"
+                  @dragend="onProjectDragEnd"
+                  @dragover.prevent="onProjectDragOver(project)"
+                  @dragstart.stop="onProjectDragStart(project, $event)"
+                  @drop.prevent.stop="onProjectDrop(project)"
                 >
-                  <img
-                    alt="Убрать из избранного"
-                    src="@/assets/icons/star-full.svg"
+                  <ActivityCounter
+                    class="project-card__counter"
+                    large
+                    :count="activityStore.counts.projects[project.id] || 0"
                   />
-                </button>
-
-                <button
-                  v-permission-disabled="{
-                    resource: 'general.projects',
-                    action: 'update'
-                  }"
-                  class="project-card__edit"
-                  data-testid="ProjectsPage-EditBtn"
-                  data-tour-id="ProjectsPage-Button-Deistvie2-2"
-                  @click.stop="openEditModal(project)"
-                >
-                  <YIcon
-                    color="var(--text-secondary)"
-                    name="editing"
-                    :height="14"
-                    :width="14"
-                  />
-                </button>
-
-                <div class="project-card__center">
-                  <div class="project-card__name">
-                    {{ project.title }}
-                  </div>
-                  <div class="project-card__divider" />
-                </div>
-
-                <div class="project-card__footer">
-                  <ProjectMembersBadge
-                    data-testid="ProjectsPage-Members"
-                    :count="project.membersCount"
-                    :error="state.usersLoadError"
-                    :loading="state.isUsersLoading"
-                    :member-ids="project.membersIds"
-                    :users="usersOptions"
-                  />
-                  <span
-                    class="project-card__date"
-                    data-testid="ProjectsPage-Date"
+                  <button
+                    v-permission-disabled="{
+                      resource: 'general.projects',
+                      action: 'update'
+                    }"
+                    class="project-card__star project-card__star--active"
+                    data-testid="ProjectsPage-StarBtn"
+                    data-tour-id="ProjectsPage-Button-Deistvie1-1"
+                    @click.stop="toggleFavorite(project)"
                   >
-                    {{ formatDate(project.createdAt) }}
-                  </span>
+                    <img
+                      alt="Убрать из избранного"
+                      src="@/assets/icons/star-full.svg"
+                    />
+                  </button>
+
+                  <button
+                    v-permission-disabled="{
+                      resource: 'general.projects',
+                      action: 'update'
+                    }"
+                    class="project-card__edit"
+                    data-testid="ProjectsPage-EditBtn"
+                    data-tour-id="ProjectsPage-Button-Deistvie2-2"
+                    @click.stop="openEditModal(project)"
+                  >
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="editing"
+                      :height="14"
+                      :width="14"
+                    />
+                  </button>
+
+                  <div class="project-card__center">
+                    <div class="project-card__name">
+                      {{ project.title }}
+                    </div>
+                    <div class="project-card__divider" />
+                  </div>
+
+                  <div class="project-card__footer">
+                    <ProjectMembersBadge
+                      data-testid="ProjectsPage-Members"
+                      :count="project.membersCount"
+                      :error="state.usersLoadError"
+                      :loading="state.isUsersLoading"
+                      :member-ids="project.membersIds"
+                      :users="usersOptions"
+                    />
+                    <span
+                      class="project-card__date"
+                      data-testid="ProjectsPage-Date"
+                    >
+                      {{ formatDate(project.createdAt) }}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- Мои проекты -->
-        <section class="projects-section" data-testid="ProjectsPage-MyProjects">
-          <div class="projects-section__body">
-            <h3 class="projects-section__title">Мои проекты</h3>
-            <div class="projects-grid">
-              <!-- Карточка создания нового проекта -->
-              <div
-                v-permission-disabled="{
-                  resource: 'general.projects',
-                  action: 'create'
-                }"
-                class="project-card project-card--new"
-                data-testid="ProjectsPage-NewCard"
-                @click="openCreateModal"
-              >
-                <div class="project-card__center">
-                  <span class="project-card__new-text">
-                    Новый проект
-                    <YIcon name="plus" :height="14" :width="14" />
-                  </span>
-                </div>
-              </div>
-
-              <!-- Существующие проекты -->
-              <div
-                v-for="project in myProjects"
-                :key="project.id"
-                class="project-card"
-                data-testid="ProjectsPage-ProjectCard"
-                draggable="true"
-                :aria-grabbed="state.draggedProjectId === project.id"
-                :class="{
-                  'project-card--dragging':
-                    state.draggedProjectId === project.id,
-                  'project-card--drag-over':
-                    state.projectDropTargetId === project.id
-                }"
-                @click="openProject(project)"
-                @dragend="onProjectDragEnd"
-                @dragover.prevent="onProjectDragOver(project)"
-                @dragstart.stop="onProjectDragStart(project, $event)"
-                @drop.prevent.stop="onProjectDrop(project)"
-              >
-                <button
+          <!-- Мои проекты -->
+          <section
+            class="projects-section"
+            data-testid="ProjectsPage-MyProjects"
+          >
+            <div class="projects-section__body">
+              <h3 class="projects-section__title">Мои проекты</h3>
+              <div class="projects-grid">
+                <!-- Карточка создания нового проекта -->
+                <div
                   v-permission-disabled="{
                     resource: 'general.projects',
-                    action: 'update'
+                    action: 'create'
                   }"
-                  data-testid="ProjectsPage-StarToggle"
-                  data-tour-id="ProjectsPage-Button-Deistvie3-3"
-                  :class="[
-                    'project-card__star',
-                    { 'project-card__star--active': project.isFavorite }
-                  ]"
-                  @click.stop="toggleFavorite(project)"
+                  class="project-card project-card--new"
+                  data-testid="ProjectsPage-NewCard"
+                  @click="openCreateModal"
                 >
-                  <img
-                    v-if="project.isFavorite"
-                    alt="Убрать из избранного"
-                    src="@/assets/icons/star-full.svg"
-                  />
-                  <img
-                    v-else
-                    alt="Добавить в избранное"
-                    src="@/assets/icons/star.svg"
-                  />
-                </button>
-
-                <button
-                  v-permission-disabled="{
-                    resource: 'general.projects',
-                    action: 'update'
-                  }"
-                  class="project-card__edit"
-                  data-testid="ProjectsPage-EditBtn"
-                  data-tour-id="ProjectsPage-Button-Deistvie4-4"
-                  @click.stop="openEditModal(project)"
-                >
-                  <YIcon
-                    color="var(--text-secondary)"
-                    name="editing"
-                    :height="14"
-                    :width="14"
-                  />
-                </button>
-
-                <div class="project-card__center">
-                  <div class="project-card__name">
-                    {{ project.title }}
+                  <div class="project-card__center">
+                    <span class="project-card__new-text">
+                      Новый проект
+                      <YIcon name="plus" :height="14" :width="14" />
+                    </span>
                   </div>
-                  <div class="project-card__divider" />
                 </div>
 
-                <div class="project-card__footer">
-                  <ProjectMembersBadge
-                    data-testid="ProjectsPage-MembersBadge"
-                    :count="project.membersCount"
-                    :error="state.usersLoadError"
-                    :loading="state.isUsersLoading"
-                    :member-ids="project.membersIds"
-                    :users="usersOptions"
+                <!-- Существующие проекты -->
+                <div
+                  v-for="project in myProjects"
+                  :key="project.id"
+                  class="project-card"
+                  data-testid="ProjectsPage-ProjectCard"
+                  draggable="true"
+                  :aria-grabbed="state.draggedProjectId === project.id"
+                  :class="{
+                    'project-card--dragging':
+                      state.draggedProjectId === project.id,
+                    'project-card--drag-over':
+                      state.projectDropTargetId === project.id,
+                    'project-card--has-activity':
+                      !!activityStore.counts.projects[project.id]
+                  }"
+                  @click="openProject(project)"
+                  @dragend="onProjectDragEnd"
+                  @dragover.prevent="onProjectDragOver(project)"
+                  @dragstart.stop="onProjectDragStart(project, $event)"
+                  @drop.prevent.stop="onProjectDrop(project)"
+                >
+                  <ActivityCounter
+                    class="project-card__counter"
+                    large
+                    :count="activityStore.counts.projects[project.id] || 0"
                   />
-                  <span
-                    class="project-card__date"
-                    data-testid="ProjectsPage-DateLabel"
+                  <button
+                    v-permission-disabled="{
+                      resource: 'general.projects',
+                      action: 'update'
+                    }"
+                    data-testid="ProjectsPage-StarToggle"
+                    data-tour-id="ProjectsPage-Button-Deistvie3-3"
+                    :class="[
+                      'project-card__star',
+                      { 'project-card__star--active': project.isFavorite }
+                    ]"
+                    @click.stop="toggleFavorite(project)"
                   >
-                    {{ formatDate(project.createdAt) }}
-                  </span>
+                    <img
+                      v-if="project.isFavorite"
+                      alt="Убрать из избранного"
+                      src="@/assets/icons/star-full.svg"
+                    />
+                    <img
+                      v-else
+                      alt="Добавить в избранное"
+                      src="@/assets/icons/star.svg"
+                    />
+                  </button>
+
+                  <button
+                    v-permission-disabled="{
+                      resource: 'general.projects',
+                      action: 'update'
+                    }"
+                    class="project-card__edit"
+                    data-testid="ProjectsPage-EditBtn"
+                    data-tour-id="ProjectsPage-Button-Deistvie4-4"
+                    @click.stop="openEditModal(project)"
+                  >
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="editing"
+                      :height="14"
+                      :width="14"
+                    />
+                  </button>
+
+                  <div class="project-card__center">
+                    <div class="project-card__name">
+                      {{ project.title }}
+                    </div>
+                    <div class="project-card__divider" />
+                  </div>
+
+                  <div class="project-card__footer">
+                    <ProjectMembersBadge
+                      data-testid="ProjectsPage-MembersBadge"
+                      :count="project.membersCount"
+                      :error="state.usersLoadError"
+                      :loading="state.isUsersLoading"
+                      :member-ids="project.membersIds"
+                      :users="usersOptions"
+                    />
+                    <span
+                      class="project-card__date"
+                      data-testid="ProjectsPage-DateLabel"
+                    >
+                      {{ formatDate(project.createdAt) }}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
+
+        <ProjectsActivity @open-task="openActivityTask" />
+        <ProjectPage
+          v-if="mainTaskContext"
+          :key="`${taskBoardProjectsStore.sessionRevision}:${mainTaskContext.projectId}`"
+          modal-only
+          :modal-project-id="mainTaskContext.projectId"
+          @task-opened="handleActivityTaskOpened"
+        />
       </div>
 
       <!-- Модальное окно создания / редактирования -->
@@ -255,6 +284,15 @@ import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
 import ProjectsGantt from '@/views/TaskBoard/ProjectsGantt.vue';
+import ProjectPage from '@/views/TaskBoard/ProjectPage.vue';
+import ProjectsActivity from '@/views/TaskBoard/ProjectsActivity.vue';
+import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
+import { useTaskActivityStore } from '@/stores/task-activity';
+import type {
+  ITaskActivityEvent,
+  IPendingActivityRead
+} from './interface/task-activity';
+import { getGanttTaskContext } from './utils/projects-gantt';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
 import {
@@ -359,6 +397,64 @@ const state = reactive({
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   }
 });
+
+const activityStore = useTaskActivityStore();
+const mainTaskContext = computed(() =>
+  getGanttTaskContext(route.query.taskProject, route.query.task, projects.value)
+);
+let pendingActivityRead: IPendingActivityRead | null = null;
+let openedActivityTaskId: number | null = null;
+
+watch([() => route.query.task, () => authStore._sessionRevision], () => {
+  openedActivityTaskId = null;
+});
+
+/** Ссылка использует текущее расположение задачи, даже если событие относится к прежнему проекту. */
+async function openActivityTask(event: ITaskActivityEvent): Promise<void> {
+  pendingActivityRead = {
+    taskId: event.taskId,
+    throughEventId: Math.max(
+      event.id,
+      ...activityStore.events
+        .filter(item => item.taskId === event.taskId)
+        .map(item => item.id)
+    ),
+    sessionRevision: authStore._sessionRevision
+  };
+  if (
+    openedActivityTaskId === event.taskId &&
+    mainTaskContext.value?.taskId === event.taskId
+  ) {
+    await handleActivityTaskOpened(event.taskId);
+    return;
+  }
+  await router.push({
+    query: {
+      ...route.query,
+      view: 'main',
+      taskProject: String(event.taskProjectId),
+      task: String(event.taskId)
+    }
+  });
+}
+
+/** Ошибка доступа/загрузки не снимает непрочитанное; параллельные новые события остаются новыми. */
+async function handleActivityTaskOpened(taskId: number): Promise<void> {
+  openedActivityTaskId = taskId;
+  if (
+    pendingActivityRead?.taskId !== taskId ||
+    pendingActivityRead.sessionRevision !== authStore._sessionRevision
+  )
+    return;
+  const snapshot = pendingActivityRead;
+  pendingActivityRead = null;
+  const saved = await activityStore.markTaskRead(
+    taskId,
+    snapshot.throughEventId
+  );
+  if (!saved && snapshot.sessionRevision === authStore._sessionRevision)
+    showError('Не удалось отметить изменения как прочитанные');
+}
 
 onMounted(async (): Promise<void> => {
   // Эти независимые чтения не должны ждать друг друга: Ганту нужен пользователь для «Я».
@@ -541,7 +637,27 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 </script>
 
 <style scoped>
+.projects-root {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.projects-root :deep(.base-page__content) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.projects-root :deep(.base-page__title) {
+  flex-shrink: 0;
+}
+
 .projects-view-switch {
+  flex-shrink: 0;
   width: fit-content;
   margin-top: 15px;
   margin-bottom: 10px;
@@ -552,9 +668,50 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 }
 
 .projects-page {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 15px;
+  background: var(--surface-overlay);
+  border-radius: 10px;
+}
+
+.projects-main-layout {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 20px;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.project-card__counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  transform: translate(50%, -50%);
+}
+
+.project-card--has-activity .project-card__edit {
+  right: 52px;
+}
+
+.project-card--has-activity .project-card__center {
+  padding-top: 20px;
+}
+
+@media (max-width: 1100px) {
+  .projects-main-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Секции */
@@ -568,9 +725,7 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 /* Белый блок-контейнер */
 .projects-section__body {
-  background: var(--surface-overlay);
-  padding: 15px;
-  border-radius: 10px;
+  min-width: 0;
 }
 
 /* Грид карточек */

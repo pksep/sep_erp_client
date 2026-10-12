@@ -3,6 +3,11 @@ import PATH_TO_SERVER from '@/utils/path';
 import { addFieldByCondition, decompressJson } from '@pksep/zod-shared';
 import { parse } from 'content-type';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { ApiFetchError } from '@/utils/api/error-interceptor';
+import {
+  getApiErrorMessage,
+  getSafeApiErrorMessage
+} from '@/utils/api/api-error-message';
 
 export interface IReqOptions extends RequestInit {
   query?: any;
@@ -35,7 +40,13 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   newRequest.catch((err: Error) => {
     if (!isAbortError(err)) {
-      showMessage('', 'Произошла ошибка при получении данных', 'e');
+      showMessage(
+        '',
+        err instanceof ApiFetchError
+          ? err.message
+          : getApiErrorMessage(0, options.method || 'GET'),
+        'e'
+      );
     }
   });
 
@@ -67,11 +78,18 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     const parsedData = JSON.parse(decompressedData);
 
     if (!result.ok) {
-      showMessage(
-        '',
-        parsedData?.message || 'Произошла ошибка при запросе',
-        'e'
-      );
+      // Ответ 403 уже показан общим перехватчиком отказа в доступе.
+      if (result.status !== 403) {
+        showMessage(
+          '',
+          getSafeApiErrorMessage(
+            result.status,
+            options.method || 'GET',
+            parsedData
+          ),
+          'e'
+        );
+      }
 
       return;
     }
@@ -79,7 +97,24 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     return parsedData;
   }
 
-  if (!result.ok) return null;
+  if (!result.ok) {
+    // Перехватчик нормализует также сжатые и HTML-ошибки в обычный JSON.
+    const errorBody = await result.json().catch(() => undefined);
+
+    if (result.status !== 403) {
+      showMessage(
+        '',
+        getSafeApiErrorMessage(
+          result.status,
+          options.method || 'GET',
+          errorBody
+        ),
+        'e'
+      );
+    }
+
+    return null;
+  }
 
   // Получаем тип возвращаемого контента
   const type = parse(result.headers.get('Content-Type') || 'text/html');

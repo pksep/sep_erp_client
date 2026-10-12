@@ -303,7 +303,7 @@
           >
             <div class="deficit-cbed-table__wrapper">
               <ActionPopover
-                tooltip="Заказы, Примечание"
+                tooltip="Список заказов, Примечание"
                 :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
                 :is-show="statePopover.popoverOpen[cbed.id]"
                 :options="cbed.popover"
@@ -763,7 +763,7 @@ const getPopoverOptions = (cbed: IDeficitCbedItem): ITableItemPopover => {
   return {
     popover: [
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => {
           handleClickOnOrder(cbed);

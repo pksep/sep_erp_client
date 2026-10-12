@@ -152,7 +152,7 @@
                 <ActionPopover
                   v-if="entity.popover.length"
                   class="production-task-position-table__popover"
-                  tooltip="Заказы и др."
+                  tooltip="Список заказов и др."
                   :is-show="statePopover.popoverOpen[entity.id]"
                   :options="entity.popover"
                   @click.stop="togglePopover(entity.id, $event)"
@@ -581,7 +581,7 @@ const getItemWithAction = (
               : []),
 
             {
-              value: 'Заказы',
+              value: 'Список заказов',
               permission: ORDERS_LIST_VIEW_POLICY,
               function: () => {
                 handleClickOnOrders(item);

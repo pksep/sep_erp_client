@@ -9,7 +9,10 @@
       <UserActionNotificationsVue />
       <div
         class="main-layout__content container"
-        :class="{ container__large: state.isCollapsed }"
+        :class="{
+          container__large: state.isCollapsed,
+          'main-layout__content--projects': route.name === 'projects'
+        }"
       >
         <YBreadCrumbs
           v-if="breadcrumbs"
@@ -113,6 +116,20 @@ const unAuth = () => authStore.logout();
 
 .main-layout__content.container__large {
   margin-left: 60px;
+}
+
+/* Только список проектов: свободную высоту делят панели с внутренней прокруткой. */
+.main-layout__content--projects {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100dvh - 40px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-layout__content--projects > :deep(.bread-crumbs-yui-kit) {
+  flex-shrink: 0;
 }
 
 .main-layout__page-loader {

@@ -6,6 +6,10 @@ import type {
 } from '@/views/TaskBoard/interface/projects-gantt';
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
 import type {
+  ITaskActivityCounts,
+  ITaskActivityPage
+} from '@/views/TaskBoard/interface/task-activity';
+import type {
   ICreateTaskTimeEntryPayload,
   ITaskTimeEntry,
   ITaskTimeEntryPage
@@ -65,6 +69,29 @@ export function ensureBoardPayloadWithinLimit(
 }
 
 const useBoardApi = () => {
+  /** Читает персональную ленту из канонической истории задач. */
+  const fetchTaskActivity = (
+    beforeId?: number | null
+  ): ReturnType<typeof boardApi.get<ITaskActivityPage>> =>
+    boardApi.get<ITaskActivityPage>(
+      `/activity/task-feed?limit=50${beforeId ? `&beforeId=${beforeId}` : ''}`
+    );
+
+  /** Получает счётчики всех доступных проектов одним запросом. */
+  const fetchTaskActivityCounts = (): ReturnType<
+    typeof boardApi.get<ITaskActivityCounts>
+  > => boardApi.get<ITaskActivityCounts>('/activity/task-feed/counts');
+
+  /** Прочтение ограничено событиями, существовавшими при выборе задачи. */
+  const readTaskActivity = (
+    taskId: number,
+    throughEventId: number
+  ): ReturnType<typeof boardApi.patch<void>> =>
+    boardApi.patch<void>('/activity/task-feed/read', {
+      taskId,
+      throughEventId
+    });
+
   const fetchProjects = () => boardApi.get<any[]>('/projects');
   const fetchUsers = () => boardApi.get<any[]>('/users/list');
   const toggleFavorite = (projectId: number) =>
@@ -283,6 +310,9 @@ const useBoardApi = () => {
     boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
 
   return {
+    fetchTaskActivity,
+    fetchTaskActivityCounts,
+    readTaskActivity,
     fetchProjects,
     fetchUsers,
     toggleFavorite,

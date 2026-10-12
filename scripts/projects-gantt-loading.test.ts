@@ -6,6 +6,7 @@ import type {
   IGanttDataSource,
   IGanttProjectSnapshot
 } from '../src/views/TaskBoard/interface/projects-gantt';
+import { getGanttRows } from '../src/views/TaskBoard/utils/projects-gantt';
 
 // Изолируем только транспорт импортированного store; проверяется настоящая загрузка Ганта.
 mock.module('../src/api/board', () => ({
@@ -73,6 +74,48 @@ async function settle(): Promise<void> {
 }
 
 describe('Gantt lightweight loading', () => {
+  it('keeps assignee-filtered tasks in the list and count even when their dates are not filled', async (): Promise<void> => {
+    const scope = effectScope();
+    const response = snapshot([3, 1, 2]);
+    response.items[0].dueDate = null;
+    response.items[1].startDate = '';
+    response.items[1].dueDate = null;
+    response.items[2].startDate = '';
+    const calls: string[][] = [];
+    const data = scope.run(() =>
+      useProjectsGanttData({
+        projects: () => [project(1)],
+        assigneeIds: () => ['7'],
+        sessionRevision: () => 0,
+        onReset: (): void => {},
+        fetchProject: async (_id, query) => {
+          calls.push(query.assigneeIds);
+
+          return { ok: true, data: response };
+        }
+      })
+    )!;
+
+    try {
+      await settle();
+
+      expect(calls).toEqual([['7']]);
+      expect(data.projectStates[1].count).toBe(3);
+      expect(data.projectStates[1].tasks.map(entry => entry.task.id)).toEqual([
+        3, 1, 2
+      ]);
+      expect(data.projectStates[1].tasks[0].task.dueDate).toBeNull();
+      expect(data.projectStates[1].tasks[1].task.dueDate).toBeNull();
+      expect(
+        getGanttRows([project(1)], data.expanded.value, data.projectStates).map(
+          row => row.key
+        )
+      ).toEqual(['project-1', 'task-3', 'task-1', 'task-2']);
+    } finally {
+      scope.stop();
+    }
+  });
+
   it('uses one filtered request per project, at most two initial requests, and only counts for collapsed groups', async (): Promise<void> => {
     const scope = effectScope();
     const calls: { id: number; summaryOnly: boolean; assigneeIds: string[] }[] =

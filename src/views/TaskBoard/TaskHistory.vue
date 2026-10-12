@@ -6,10 +6,14 @@
   >
     <div
       v-if="state.isLoading"
-      class="task-history__state"
+      class="task-history__skeletons"
       :data-testid="`${props.dataTestid}-Loading`"
     >
-      <MiniLoader />
+      <YSkeleton
+        v-for="index in 3"
+        :key="index"
+        class="task-history__skeleton"
+      />
     </div>
 
     <div
@@ -28,7 +32,7 @@
     </div>
 
     <div
-      v-else-if="!state.events.length"
+      v-else-if="!displayEvents.length && !props.events"
       class="task-history__state"
       :data-testid="`${props.dataTestid}-Empty`"
     >
@@ -38,11 +42,17 @@
     <template v-else>
       <ol class="task-history__list">
         <li
-          v-for="event in state.events"
+          v-for="event in displayEvents"
           :key="event.id"
           class="task-history__item"
+          :class="{ 'task-history__item--interactive': props.interactive }"
           :data-testid="`${props.dataTestid}-Item-${event.id}`"
+          :role="props.interactive ? 'button' : undefined"
+          :tabindex="props.interactive ? 0 : undefined"
+          @click="openEvent(event)"
+          @keydown="handleEventKeydown(event, $event)"
         >
+          <slot name="event-heading" :event="event" />
           <div class="task-history__header">
             <BoardUserAvatar
               :image="getActorImage(event)"
@@ -106,9 +116,8 @@
 
 <script setup lang="ts">
 import { BadgesTypeEnum } from '@pksep/yui';
-import { reactive, watch } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import type {
   ITaskHistoryChange,
@@ -130,7 +139,30 @@ const props = withDefaults(defineProps<ITaskHistoryProps>(), {
   users: () => []
 });
 
+const emit = defineEmits<{
+  openEvent: [event: ITaskHistoryEvent];
+  rendered: [];
+}>();
+
+/** Обычная история остаётся статичной; личная лента открывает задачу по всей записи. */
+function openEvent(event: ITaskHistoryEvent): void {
+  if (props.interactive) emit('openEvent', event);
+}
+
+/** Обработка клавиш относится только к кликабельной ленте, не к обычной истории задачи. */
+function handleEventKeydown(
+  event: ITaskHistoryEvent,
+  keyboard: KeyboardEvent
+): void {
+  if (!props.interactive || !['Enter', ' '].includes(keyboard.key)) return;
+  keyboard.preventDefault();
+  openEvent(event);
+}
+
 const boardApi = useBoardApi();
+const displayEvents = computed<ITaskHistoryEvent[]>(
+  () => props.events ?? state.events
+);
 const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'short',
   timeStyle: 'short'
@@ -834,6 +866,10 @@ const loadReferences = async (
 
   // Доски и колонки получаем только для реально упомянутых перемещений.
   const boardIds = new Set<number>(collectChangedIds(events, 'boardId'));
+  events.forEach(event => {
+    const id = Number(event.metadata.activityBoardId);
+    if (Number.isSafeInteger(id) && id > 0) boardIds.add(id);
+  });
   if (props.boardId) {
     boardIds.add(props.boardId);
   }
@@ -907,12 +943,47 @@ const loadHistory = async (reset: boolean): Promise<void> => {
 };
 
 watch(
-  () => props.taskId,
+  [() => props.taskId, () => props.events],
   () => {
+    if (props.events) {
+      const requestId = ++historyRequestId;
+      state.isLoading = props.events.some(event =>
+        event.changes.some(change =>
+          ['projectId', 'boardId', 'columnId', 'tagIds'].includes(change.field)
+        )
+      );
+      state.events = [];
+      state.nextCursor = null;
+      state.error = '';
+      if (!props.events.length) {
+        state.projectNames = {};
+        state.boardNames = {};
+        state.columnNames = {};
+        state.tagReferences = {};
+        return;
+      }
+      // Даты, приоритеты и участники уже имеют подписи; не запрашиваем справочники ради них.
+      if (!state.isLoading) return;
+      void loadReferences(props.events, requestId).finally(() => {
+        if (requestId === historyRequestId) state.isLoading = false;
+      });
+      return;
+    }
     // При смене открытой задачи история полностью перезагружается.
     void loadHistory(true);
   },
   { immediate: true }
+);
+
+watch(
+  [() => state.isLoading, displayEvents],
+  async (): Promise<void> => {
+    if (state.isLoading) return;
+    // Наблюдать просмотр можно лишь после вывода записей, включая загрузку справочников.
+    await nextTick();
+    emit('rendered');
+  },
+  { immediate: true, flush: 'post' }
 );
 </script>
 
@@ -945,6 +1016,16 @@ watch(
   list-style: none;
 }
 
+.task-history__skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+.task-history__skeleton {
+  height: 110px;
+  border-radius: 5px;
+}
+
 .task-history__item {
   box-sizing: border-box;
   min-height: 67px;
@@ -954,6 +1035,19 @@ watch(
 
 .task-history__item:first-child {
   border-top: 1px solid var(--border-color, #e7e7e7);
+}
+
+.task-history__item--interactive {
+  cursor: pointer;
+}
+
+.task-history__item--interactive:hover {
+  background: var(--surface-input-secondary);
+}
+
+.task-history__item--interactive:focus-visible {
+  outline: 1px solid var(--border-hover);
+  outline-offset: -1px;
 }
 
 .task-history__header {

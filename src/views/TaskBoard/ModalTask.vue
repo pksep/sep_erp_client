@@ -322,6 +322,7 @@
                     class="task-modal__compact-filter"
                     data-tour-id="ModalTask-Filter-Filtr3-3"
                     default-option="Не выбран"
+                    fixed-options
                     :data-testid="`${props.dataTestid}-AssigneesFilter`"
                     :options="usersOptions"
                   />
@@ -388,6 +389,7 @@
                     v-else-if="definition.type === 'participants'"
                     class="task-modal__compact-filter"
                     default-option="Не выбран"
+                    fixed-options
                     :model-value="getParticipantAttributeValue(definition.id)"
                     :options="usersOptions"
                     @update:model-value="
@@ -1719,6 +1721,15 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   return patch;
 };
 
+/** Сравнивает выбранные даты без изменения ввода; одинаковые сроки разрешены. */
+const isTaskDateOrderInvalid = (): boolean => {
+  return Boolean(
+    state.form.startDate &&
+      state.form.dueDate &&
+      state.form.dueDate.getTime() < state.form.startDate.getTime()
+  );
+};
+
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
 const flushChanges = async (): Promise<boolean> => {
   if (isArchived.value) return true;
@@ -1762,6 +1773,16 @@ const flushChanges = async (): Promise<boolean> => {
           throw new Error(
             'Укажите дату исполнения — изменения пока не сохранены'
           );
+
+        if (
+          (patch.startDate !== undefined || patch.dueDate !== undefined) &&
+          isTaskDateOrderInvalid()
+        ) {
+          throw new Error(
+            'Дата исполнения не может быть раньше даты начала работ'
+          );
+        }
+
         saveStatus.value = 'saving';
         if (fields.length) {
           const result = await autosaveStore.updateTask(taskId, patch);
@@ -2042,9 +2063,17 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
   void handleCancel();
 };
 
-/** Проверяет обязательные даты и объясняет пользователю, что нужно заполнить. */
+/** Проверяет наличие и порядок дат перед созданием или явным закрытием карточки. */
 const validateRequiredTaskDates = (): boolean => {
-  if (state.form.startDate && state.form.dueDate) return true;
+  if (state.form.startDate && state.form.dueDate) {
+    if (isTaskDateOrderInvalid()) {
+      showError('Дата исполнения не может быть раньше даты начала работ');
+
+      return false;
+    }
+
+    return true;
+  }
 
   // Явное действие пользователя повторяет уведомление независимо от ошибки автосохранения.
   const message = !state.form.startDate
@@ -3071,6 +3100,16 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   position: fixed !important;
   max-inline-size: calc(100dvw - 20px);
   z-index: 9999 !important;
+}
+
+/* YTooltip тоже переносится в dialog: его стандартный слой ниже полей дат. */
+.task-modal > .tooltip-yui-kit__hint {
+  z-index: 1001;
+}
+
+/* Список вне прокручиваемой колонки не растягивает её и не уходит под нижнюю панель. */
+.task-modal > .board-user-filter__options--fixed {
+  box-sizing: border-box;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */
