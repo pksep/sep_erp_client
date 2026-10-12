@@ -6,6 +6,7 @@ import type {
   ReadableLogRecord
 } from '@opentelemetry/sdk-logs';
 import type { IClientTelemetryEvent } from '@/telemetry/interface/erp-log-exporter.interface';
+import { getClientTelemetryContext } from '@/telemetry/client-context';
 
 const MAX_EVENTS = 50;
 const MAX_BYTES = 64 * 1024;
@@ -88,7 +89,8 @@ export const toClientTelemetryEvent = (
 
   const event: IClientTelemetryEvent = {
     name,
-    level: toLevel(record.severityNumber)
+    level: toLevel(record.severityNumber),
+    ...getClientTelemetryContext()
   };
   const message = record.body;
   const route = attributes['http.route'] || attributes['app.route'];

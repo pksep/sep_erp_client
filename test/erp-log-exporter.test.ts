@@ -97,6 +97,59 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
   });
 });
 
+test('adds browser context to an exported event', async (): Promise<void> => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previousNavigator = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'navigator'
+  );
+  let payload: { events: Array<Record<string, unknown>> } | undefined;
+
+  try {
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { screen: { width: 1440, height: 900 } }
+    });
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0',
+        onLine: false
+      }
+    });
+    globalThis.fetch = async (_input, init): Promise<Response> => {
+      payload = JSON.parse(String(init?.body));
+
+      return new Response(null, { status: 204 });
+    };
+
+    await exportRecords(new ErpLogExporter('/api/telemetry/events'), [
+      {
+        ...record({ 'event.name': 'app.started' }),
+        severityNumber: SeverityNumber.INFO,
+        body: 'Application started'
+      }
+    ]);
+
+    expect(payload?.events[0]).toMatchObject({
+      name: 'app.started',
+      screenWidth: 1440,
+      screenHeight: 900,
+      browser: 'Firefox',
+      browserVersion: 128,
+      os: 'Linux',
+      online: false
+    });
+  } finally {
+    if (previousWindow)
+      Object.defineProperty(globalThis, 'window', previousWindow);
+    else Reflect.deleteProperty(globalThis, 'window');
+    if (previousNavigator)
+      Object.defineProperty(globalThis, 'navigator', previousNavigator);
+    else Reflect.deleteProperty(globalThis, 'navigator');
+  }
+});
+
 test('exports bootstrap failure as fatal without exception details', async (): Promise<void> => {
   let payload: unknown;
 

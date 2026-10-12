@@ -13,4 +13,20 @@ export interface IClientTelemetryEvent {
   windowMs?: number;
   requestId?: string;
   traceId?: string;
+  screenWidth?: number;
+  screenHeight?: number;
+  browser?:
+    | 'Chrome'
+    | 'Edge'
+    | 'Firefox'
+    | 'Safari'
+    | 'Opera'
+    | 'Samsung Internet'
+    | 'Other';
+  browserVersion?: number;
+  os?: 'Windows' | 'macOS' | 'Linux' | 'Android' | 'iOS' | 'ChromeOS' | 'Other';
+  online?: boolean;
+  connectionType?: 'slow-2g' | '2g' | '3g' | '4g';
+  timeZone?: string;
+  jsHeapUsageRatio?: number;
 }

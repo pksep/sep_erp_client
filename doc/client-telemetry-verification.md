@@ -14,6 +14,18 @@
 
 `204` подтверждает приём batch backend, но не доставку в Loki. Если вместо `204` пришёл `401`, проверьте вход в ERP; при `429` exporter прекращает отправку на время из `Retry-After`. Если запрос не появился, проверьте `VITE_OTEL_LOGS_ENABLED` и адрес ERP API в Network.
 
+## Данные окружения в событиях
+
+Каждое автоматическое событие дополняется доступными полями `screenWidth`, `screenHeight` (CSS-пиксели экрана), `browser` и `browserVersion` (основная версия), `os`, `online`, `connectionType`, `timeZone` и `jsHeapUsageRatio`. `online` — только сигнал браузера о сетевом подключении, он не доказывает доступность ERP или интернета. `connectionType` — приблизительный класс скорости сети и доступен не во всех браузерах. `jsHeapUsageRatio` — доля использованного лимита памяти JavaScript, доступна преимущественно в Chromium; это не загрузка CPU или всей памяти устройства. Отсутствующие показатели не отправляются.
+
+`timeZone` — приблизительный регион по часовому поясу. Координаты и точная геолокация не запрашиваются. Полный User-Agent, точная версия ОС, IP-адрес и другие идентификаторы устройства не отправляются. Дата и время записи уже добавляются сервером в поле `time` JSON-строки stdout.
+
+Откройте DevTools → Network → `telemetry/events` → Request Payload и найдите, например, `screenWidth`, `browser`, `os`, `online`, `timeZone`. Затем проверьте ту же запись в stdout ERP по её `requestId` или имени события. Для Docker замените `kubectl logs` на `docker logs`:
+
+```sh
+kubectl logs <ERP-pod> --since=10m | jq -R 'fromjson? | select(.log_type == "client_telemetry" and .name == "app.started") | {time, screenWidth, screenHeight, browser, browserVersion, os, online, connectionType, timeZone, jsHeapUsageRatio}'
+```
+
 ## Критический уровень `fatal`
 
 Клиент создаёт `app.bootstrap_failed` с `level: "fatal"`, только когда не может завершить начальный запуск: регистрация плагина или монтирование корневого Vue-приложения бросает исключение, корневой компонент ошибается в фазе инициализации или первого рендера либо `mount('#app')` не находит корневой элемент. В таком случае `app.started` не создаётся. Событие отправляется немедленно через SDK, если уже есть действующая ERP-сессия и доступен backend. Оно содержит только статическое сообщение `Application bootstrap failed` и шаблон маршрута; текст исключения и stack исключены.
