@@ -366,11 +366,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 14
   },
   {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 15
-  },
-  {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
     position: 16

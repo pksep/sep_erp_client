@@ -423,11 +423,6 @@ const state = reactive<{
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
       number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortField: ProductionPlanSortField.startTimeDelay,
-      sortDesc: undefined,
-      number: 0
     }
   }
 });

@@ -82,12 +82,6 @@
           Просрочка готовности начала работ, ч
         </YTableTh>
 
-        <YTableTh
-          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
-          :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay`"
-        >
-          Просрочка начала работ, ч
-        </YTableTh>
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_delay"
@@ -438,15 +432,6 @@
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-ReadinessDelay`"
           >
             {{ formatDelay(operation.workStartReadinessDelay) }}
-          </YTableTd>
-
-          <!-- Просрочка начала работ, ч -->
-          <YTableTd
-            v-number-colored.isPositive
-            class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTimeDelay`"
-          >
-            {{ formatDelay(operation.startTimeDelay) }}
           </YTableTd>
 
           <!-- Просрочка расчётного начала работ, ч -->

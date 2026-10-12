@@ -163,10 +163,6 @@ const useComplectMetalloworkingTable = (
         sortDesc: undefined
       },
       {
-        sortField: ProductionPlanSortField.startTimeDelay,
-        sortDesc: undefined
-      },
-      {
         sortField: ProductionPlanSortField.calculatedStartTimeDelay,
         sortDesc: undefined
       },

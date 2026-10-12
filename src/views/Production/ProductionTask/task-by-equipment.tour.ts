@@ -254,8 +254,6 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
@@ -493,16 +491,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Просрочка готовности начала работ, ч',
         description:
           'Начало работ - Расчётная дата изготовления предыдущей операции'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-      },
-      content: {
-        title: 'Просрочка начала работ, ч',
-        description:
-          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
       }
     },
     {

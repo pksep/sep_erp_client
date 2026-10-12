@@ -28,9 +28,6 @@
         <!-- Просрочка готовности начала работ, ч -->
         <col style="width: 90px" />
 
-        <!-- Просрочка начала работ, ч -->
-        <col style="width: 90px" />
-
         <!-- Просрочка расчётного начала работ, ч -->
         <col style="width: 90px" />
 
@@ -77,7 +74,7 @@
           style="height: 30px"
         >
           <YTableTh
-            colspan="14"
+            colspan="13"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
             Производственный путь
@@ -117,16 +114,6 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-StartTimeDelay">
-            <YTooltip
-              class="operation-path-info__tooltip"
-              data-testid="OperationPathInfo-Thead-StartTimeDelay-Tooltip"
-              hint="Просрочка начала работ, ч"
-              position="top-right"
-            >
-              Просрочка начала работ, ч
-            </YTooltip>
-          </YTableTh>
 
           <YTableTh
             data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
@@ -287,16 +274,6 @@
                     'workStartReadinessDelay'
                   )
                 }}
-              </YTableTd>
-
-              <!-- Просрочка начала работ, ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="center"
-                data-testid="OperationPathInfo-Tbody-StartTimeDelay"
-                :rowspan="obj.operation.rowSpan"
-              >
-                {{ getOperationDelayTime(obj.operation, 'startTimeDelay') }}
               </YTableTd>
 
               <!-- Просрочка расчётного начала работ, ч -->
@@ -549,7 +526,6 @@ import { isClientError } from '@pksep/reqi';
 
 type OperationPathDelayField =
   | 'workStartReadinessDelay'
-  | 'startTimeDelay'
   | 'calculatedStartTimeDelay';
 
 type OperationWithDelay = ModelOperation &

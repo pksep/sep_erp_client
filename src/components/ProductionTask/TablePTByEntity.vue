@@ -38,19 +38,6 @@
           Начало работ
         </YTableTh>
 
-        <YTableTh
-          class="table-pt-by-entity__th table-pt-by-entity__th_start-time-delay"
-          :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay`"
-        >
-          <YTooltip
-            class="table-pt-by-entity__tooltip"
-            hint="Просрочка начала работ, ч"
-            position="top-right"
-            :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay-Tooltip`"
-          >
-            Просрочка начала работ, ч
-          </YTooltip>
-        </YTableTh>
 
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_calculated-start-time-delay"
@@ -160,16 +147,6 @@
             @click="handleClickOnStartTime(task)"
           >
             {{ getLocalDateAndTime(task.startTime, true) }}
-          </YTableTd>
-
-          <!-- Просрочка начала работ -->
-          <YTableTd
-            v-number-colored
-            class="table-pt-by-entity__td center"
-            :data-testid="`${dataTestid}-Row${task.id}-StartTimeDelay`"
-            :rowspan="task.items.length + 1 || 2"
-          >
-            {{ getDelayTime(task.startTimeDelay) }}
           </YTableTd>
 
           <!-- Просрочка расчётного начала работ -->
