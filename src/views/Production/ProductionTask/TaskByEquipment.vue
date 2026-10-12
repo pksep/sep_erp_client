@@ -624,12 +624,12 @@ const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
   tablesEnumConfig.name,
   tablesEnumConfig.material,
   tablesEnumConfig.workpieceParameters,
-  tablesEnumConfig.entityCalculatedCreateTimeColumn,
   tablesEnumConfig.startTime,
   tablesEnumConfig.workStartReadinessDelay,
   tablesEnumConfig.startTimeDelay,
   tablesEnumConfig.calculatedStartTimeDelay,
   tablesEnumConfig.calculatedCreateTime,
+  tablesEnumConfig.entityCalculatedCreateTimeColumn,
   tablesEnumConfig.calculateNeedsTime,
   tablesEnumConfig.deltaTime,
   tablesEnumConfig.calculateAssembleTime,
@@ -880,33 +880,33 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 11
   },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 12
-  },
-  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 13
+    position: 12
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 14
+    position: 13
   },
   {
     label: 'Просрочка начала работ, ч',
     field: tablesEnumConfig.startTimeDelay,
-    position: 15
+    position: 14
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 16
+    position: 15
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 17
   },
   {

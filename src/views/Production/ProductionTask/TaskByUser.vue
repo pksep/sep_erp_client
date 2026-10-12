@@ -574,33 +574,33 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 10
   },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 11
-  },
-  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 12
+    position: 11
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 13
+    position: 12
   },
   {
     label: 'Просрочка начала работ, ч',
     field: tablesEnumConfig.startTimeDelay,
-    position: 14
+    position: 13
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 15
+    position: 14
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
+    position: 15
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 16
   },
   {
