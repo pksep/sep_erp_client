@@ -648,7 +648,13 @@ const getExecuterSplitBindings = (
       if (splitDisabledReason) return;
 
       if (props.allowOperationSplit) {
-        emit('unmount-split-operation', position.productionTaskId, position.id);
+        // Передаём позицию текущей операции, чтобы форма сразу выбрала её.
+        emit(
+          'unmount-split-operation',
+          position.productionTaskId,
+          position.id,
+          position.operationPositionId
+        );
       } else {
         emit('unmount-decompose', position.productionTaskId, position.id);
       }
