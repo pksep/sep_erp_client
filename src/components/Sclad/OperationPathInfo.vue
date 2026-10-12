@@ -235,6 +235,7 @@
               <YTableTd
                 class="center"
                 data-testid="OperationPathInfo-Tbody-FullName"
+                :class="getPathOperationStartAlert(obj.operation).className"
                 :rowspan="obj.operation.rowSpan"
               >
                 <template v-if="obj.operation.startTime">
@@ -242,6 +243,7 @@
                     v-if="props?.izdeles?.detal"
                     class="link"
                     target="_blank"
+                    :class="getPathOperationStartAlert(obj.operation).className"
                     :to="{
                       name: 'task-by-equipment',
                       params: {
@@ -257,6 +259,7 @@
                     v-else
                     class="link"
                     target="_blank"
+                    :class="getPathOperationStartAlert(obj.operation).className"
                     :to="{
                       name: 'task-by-user',
                       params: {
@@ -272,6 +275,10 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+                <TableTimeAttentionIcon
+                  v-if="getPathOperationStartAlert(obj.operation).tooltip"
+                  :tooltip="getPathOperationStartAlert(obj.operation).tooltip"
+                />
               </YTableTd>
 
               <!-- Просрочка готовности начала работ, ч -->
@@ -545,6 +552,15 @@ import { getTimeFromMinute } from '@/utils/time';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import {
+  getOperationDateNeighbours,
+  getOperationStartAlert
+} from '@/utils/date/get-operation-date-alert';
+import type {
+  IOperationDateAlert,
+  IOperationDateSequenceItem
+} from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
 
 type OperationPathDelayField =
@@ -600,6 +616,22 @@ const state = reactive({
 const isTableFetchError = computed(
   () => props.isFetchError || state.isTechProcessFetchError
 );
+
+/** Возвращает единое предупреждение начала для цвета ссылки и тултипа пути. */
+const getPathOperationStartAlert = (
+  operation: IOperationDateSequenceItem
+): IOperationDateAlert => {
+  // Граница берётся из загруженного производственного пути выбранного ПЗ.
+  const { previous } = getOperationDateNeighbours(
+    operation,
+    state.operation_list
+  );
+
+  return getOperationStartAlert(
+    operation.startTime,
+    previous?.calculateNeedsTime
+  );
+};
 
 /**
  * Возвращает отформатированную просрочку операции.
@@ -893,6 +925,11 @@ defineExpose({
 </script>
 
 <style scoped>
+/* Предупреждение даты сохраняет цвет ошибки поверх общего оформления ссылки. */
+.link.color_red {
+  color: var(--status-errorDark);
+}
+
 .table-th {
   hyphens: auto;
   overflow-wrap: anywhere;

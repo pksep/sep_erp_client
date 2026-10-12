@@ -142,6 +142,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   nameEntity: string;
   timeToPrepareDeficit: string;
   startTime: string;
+  startTimeValue?: Date | string | null;
   quantityByPt: number;
   remaining: number;
   parentProductionTaskId: number | null;
@@ -426,6 +427,7 @@ export interface IOperationTableByPtOperation {
   requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
+  previousOperationEndTime?: Date | string | null;
   workStartReadinessDelay?: number | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
