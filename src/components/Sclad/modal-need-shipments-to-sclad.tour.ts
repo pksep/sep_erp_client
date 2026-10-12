@@ -63,6 +63,16 @@ export const modalNeedShipmentsToScladTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-Unit"]'
+    },
+    content: {
+      title: 'ЕИ',
+      description:
+        'Единица измерения родительского изделия, сборки или детали — штуки.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"]'
     },
     content: {
