@@ -79,8 +79,10 @@
 
         <!-- Задолжность -->
         <YTableTd
-          class="workload-executer-table__td center workload-executer-table__td_red"
+          class="workload-executer-table__td center"
           :class="{
+            'workload-executer-table__td_green': !executer.isDebt,
+            'workload-executer-table__td_red': executer.isDebt,
             color_red: executer.isDebt
           }"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
@@ -94,7 +96,8 @@
         <YTableTd
           v-for="date in datesArray"
           :key="date"
-          class="workload-executer-table__td center"
+          v-permission-disabled="executerPermission"
+          class="workload-executer-table__td workload-executer-table__td_date center"
           :class="[
             {
               'workload-executer-table__td_green':
@@ -106,6 +109,8 @@
             }
           ]"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
+          :title="`Открыть задания на ${getLocalDate(date)}`"
+          @click="handleClickOnExecuter(executer.executer.id, date)"
         >
           <span
             :class="{
@@ -206,16 +211,23 @@ const itemsPrepared = computed(() => {
 const today = computed(() => getLocalDate(new Date()));
 
 /**
- * Открывает задания выбранного сотрудника или оборудования.
+ * Открывает задания выбранного сотрудника или оборудования, при необходимости за день.
  * @param id Идентификатор исполнителя либо оборудования.
+ * @param date Календарный день загрузки в формате YYYY-MM-DD.
  */
-const handleClickOnExecuter = (id: number): void => {
+const handleClickOnExecuter = (id: number, date?: string): void => {
   // Переход к сотруднику запрещён без права просмотра его данных.
   if (
     props.type === StockOrderType.ass &&
     !permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)
   )
     return;
+
+  // Локальная полночь сохраняет выбранный день независимо от часового пояса.
+  // Существующий API расширяет диапазон до конца дня, как при выборе в календаре.
+  const query = date
+    ? { startDate: `${date}T00:00:00`, endDate: `${date}T00:00:00` }
+    : undefined;
 
   let route: RouteLocationResolved;
 
@@ -225,7 +237,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         equipmentId: id
-      }
+      },
+      query
     });
   } else {
     route = router.resolve({
@@ -233,7 +246,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         userId: id
-      }
+      },
+      query
     });
   }
 
@@ -284,6 +298,10 @@ th.workload-executer-table__th {
 .workload-executer-table__td {
   height: 40px;
   transition: all 0.2s ease;
+}
+
+.workload-executer-table__td_date {
+  cursor: pointer;
 }
 
 .workload-executer-table__td:first-child {

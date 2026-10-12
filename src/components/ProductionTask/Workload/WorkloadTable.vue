@@ -145,7 +145,7 @@
                 ></div>
 
                 <div
-                  class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+                  class="workload-table__cell workload-table__cell_debt center"
                 ></div>
               </div>
 
@@ -168,8 +168,10 @@
                 </div>
 
                 <div
-                  class="workload-table__cell workload-table__cell_debt workload-table__td_red center"
+                  class="workload-table__cell workload-table__cell_debt center"
                   :class="{
+                    'workload-table__td_green': !operation.isDebt,
+                    'workload-table__td_red': operation.isDebt,
                     color_red: operation.isDebt
                   }"
                 >
@@ -184,6 +186,7 @@
             <YTableTd
               v-for="date in datesArray"
               :key="date"
+              v-permission-disabled="executerPermission"
               class="workload-table__td workload-table__td_date center"
               :class="[
                 {
@@ -197,7 +200,9 @@
                       !(getLocalDate(date) === today))
                 }
               ]"
-              :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${executer.daysMap[date].workDate}`"
+              :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
+              :title="`Открыть задания на ${getLocalDate(date)}`"
+              @click="handleClickOnExecuter(executer.executer.id, date)"
             >
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
               <span class="workload-table__day-values">
@@ -332,16 +337,23 @@ const handleClickOnOperation = (id: number): void => {
 };
 
 /**
- * Открывает задания выбранного сотрудника или оборудования.
+ * Открывает задания выбранного сотрудника или оборудования, при необходимости за день.
  * @param id Идентификатор исполнителя либо оборудования.
+ * @param date Календарный день загрузки в формате YYYY-MM-DD.
  */
-const handleClickOnExecuter = (id: number): void => {
+const handleClickOnExecuter = (id: number, date?: string): void => {
   // Переход к сотруднику запрещён без права просмотра его данных.
   if (
     props.type === StockOrderType.ass &&
     !permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)
   )
     return;
+
+  // Локальная полночь сохраняет выбранный день независимо от часового пояса.
+  // Существующий API расширяет диапазон до конца дня, как при выборе в календаре.
+  const query = date
+    ? { startDate: `${date}T00:00:00`, endDate: `${date}T00:00:00` }
+    : undefined;
 
   let route: RouteLocationResolved;
 
@@ -351,7 +363,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         equipmentId: id
-      }
+      },
+      query
     });
   } else {
     route = router.resolve({
@@ -359,7 +372,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         userId: id
-      }
+      },
+      query
     });
   }
 
@@ -373,6 +387,7 @@ const handleClickOnExecuter = (id: number): void => {
 }
 
 .workload-table__td_date {
+  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -509,9 +524,12 @@ td.workload-table__td_cells {
   border-top: 0.5px solid transparent;
 }
 
-.workload-table__row
-  .workload-table__wrapper
-  .workload-table__cell.workload-table__td_red {
+/* Цвет каждой операции перекрывает прозрачный фон вложенных ячеек. */
+.workload-table__cells > .workload-table__cell.workload-table__td_green {
+  background-color: var(--table-surface-green);
+}
+
+.workload-table__cells > .workload-table__cell.workload-table__td_red {
   background-color: var(--table-surface-banActive);
 }
 .workload-table__cell_number {
