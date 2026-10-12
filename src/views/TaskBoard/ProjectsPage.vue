@@ -68,7 +68,7 @@
                     class="project-card__star project-card__star--active"
                     data-testid="ProjectsPage-StarBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie1-1"
-                  @click.stop="toggleFavorite(project)"
+                    @click.stop="toggleFavorite(project)"
                   >
                     <img
                       alt="Убрать из избранного"
@@ -84,7 +84,7 @@
                     class="project-card__edit"
                     data-testid="ProjectsPage-EditBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie2-2"
-                  @click.stop="openEditModal(project)"
+                    @click.stop="openEditModal(project)"
                   >
                     <YIcon
                       color="var(--text-secondary)"
@@ -181,7 +181,7 @@
                       action: 'update'
                     }"
                     data-testid="ProjectsPage-StarToggle"
-                  data-tour-id="ProjectsPage-Button-Deistvie3-3"
+                    data-tour-id="ProjectsPage-Button-Deistvie3-3"
                     :class="[
                       'project-card__star',
                       { 'project-card__star--active': project.isFavorite }
@@ -208,7 +208,7 @@
                     class="project-card__edit"
                     data-testid="ProjectsPage-EditBtn"
                     data-tour-id="ProjectsPage-Button-Deistvie4-4"
-                  @click.stop="openEditModal(project)"
+                    @click.stop="openEditModal(project)"
                   >
                     <YIcon
                       color="var(--text-secondary)"
