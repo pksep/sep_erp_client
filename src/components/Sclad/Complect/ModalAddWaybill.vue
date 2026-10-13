@@ -4197,6 +4197,7 @@ h3 {
 
   & > div:last-child {
     flex: 1 1 4%;
+    justify-content: flex-end;
   }
 }
 
