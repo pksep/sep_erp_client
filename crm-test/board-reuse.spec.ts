@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
 import { BaseFilter, Calendar } from '@pksep/yui';
-import { KanbanColumnHeader } from '@pksep/erp-widgets';
+import { KanbanColumnHeader, KanbanColumnSettings } from '@pksep/erp-widgets';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
@@ -41,6 +41,33 @@ const users = [
 ];
 
 describe('Original project components remain canonical', () => {
+  it('uses the original column palette and preserves project action slots and readonly', async (): Promise<void> => {
+    const color = 'var(--tag-pink, #FE3A8B)';
+    const wrapper = mount(KanbanColumnSettings, {
+      props: { color, colorTourId: 'ProjectPage-Button-DobavitKolonku-7' },
+      slots: { default: '<span>Статус колонки</span><button>Удалить</button>' }
+    });
+
+    expect(wrapper.findAll('.column-popover__color')).toHaveLength(16);
+    expect(wrapper.text()).toContain('Статус колонки');
+    expect(wrapper.text()).toContain('Удалить');
+    const selected = wrapper.get('button[aria-pressed="true"]');
+    expect(selected.attributes('data-tour-id')).toBe(
+      'ProjectPage-Button-DobavitKolonku-7'
+    );
+    await selected.trigger('click');
+    expect(wrapper.emitted('color')).toEqual([[color]]);
+
+    await wrapper.setProps({ disabled: true });
+    await selected.trigger('click');
+    expect(wrapper.emitted('color')).toHaveLength(1);
+    expect(
+      wrapper
+        .findAll('.column-popover__color')
+        .every(button => button.attributes('disabled') !== undefined)
+    ).toBe(true);
+  });
+
   it('reuses the tag editor for one required stage while preserving ordinary multiple tags', async (): Promise<void> => {
     const options = [
       { value: 'a', label: 'Переговоры', color: '#000', bg: '#fff' },

@@ -90,4 +90,34 @@ const emit = defineEmits<{ 'title-click': [] }>();
   color: var(--text-disabled);
   flex-shrink: 0;
 }
+
+/* Штатные действия заголовка Проектов доступны потребителям его слота. */
+.board-column__header :deep(.board-column__actions) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.board-column__header :deep(.board-column__action-btn) {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--text-disabled);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.board-column__header :deep(.board-column__action-btn:hover) {
+  background: var(--surface-input-secondary);
+  color: var(--text-brand);
+}
 </style>

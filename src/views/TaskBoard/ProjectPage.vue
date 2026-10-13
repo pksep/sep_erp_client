@@ -394,35 +394,14 @@
             </KanbanColumnHeader>
 
             <!-- Popover настройки колонки -->
-            <div
+            <KanbanColumnSettings
               v-if="state.columnMenuId === col.id"
-              class="column-popover"
               data-testid="ProjectPage-ColumnPopover"
-              @click.stop
+              :color="col.color"
+              :disabled="!canUpdateProjects"
+              color-tour-id="ProjectPage-Button-DobavitKolonku-7"
+              @color="value => setColumnColor(col.id, value)"
             >
-              <div class="column-popover__section-title">Цвет колонки</div>
-              <div class="column-popover__colors">
-                <button
-                  v-for="c in COLUMN_COLORS"
-                  :key="c.var"
-                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                  class="column-popover__color"
-                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
-                  :class="{
-                    'column-popover__color--active': col.color === c.var
-                  }"
-                  :style="{ background: c.var }"
-                  @click="setColumnColor(col.id, c.var)"
-                >
-                  <YIcon
-                    v-if="col.color === c.var"
-                    color="#fff"
-                    name="delivered"
-                    :height="16"
-                    :width="16"
-                  />
-                </button>
-              </div>
               <div class="column-popover__section-title">Статус колонки</div>
               <YFilterTag
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
@@ -446,7 +425,7 @@
                 data-testid="ProjectPage-ColumnDelete"
                 @click="askDeleteColumn(col.id, col.title)"
               />
-            </div>
+            </KanbanColumnSettings>
 
             <!-- Карточки задач -->
             <KanbanColumnBody
@@ -714,6 +693,7 @@ import {
   useKanbanDragScroll,
   KanbanColumn,
   KanbanColumnHeader,
+  KanbanColumnSettings,
   KanbanColumnBody,
   resolveKanbanElement
 } from '@pksep/erp-widgets';
@@ -965,28 +945,6 @@ const getRouteTaskId = (): number | null => {
 };
 
 let taskLinkRequestId = 0;
-
-// Палитра цветов из дизайн-системы
-const COLUMN_COLORS: { var: string; dark: boolean }[] = [
-  // Яркие (тёмные — белая галочка)
-  { var: 'var(--neutral-text, var(--text-secondary))', dark: true },
-  { var: 'var(--tag-pink, #FE3A8B)', dark: true },
-  { var: 'var(--tag-purple, #793AFF)', dark: true },
-  { var: 'var(--text-brand, #548CF6)', dark: true },
-  { var: 'var(--tag-blue, #3AD8FF)', dark: true },
-  { var: 'var(--semantic-success, #0FBE3F)', dark: true },
-  { var: 'var(--tag-orange, #FFCC00)', dark: false },
-  { var: 'var(--semantic-error, #FF6868)', dark: true },
-  // Светлые (тёмная галочка)
-  { var: 'var(--neutral-textLight, var(--text-disabled))', dark: false },
-  { var: 'var(--tag-pinkLight, #FEDAE9)', dark: false },
-  { var: 'var(--tag-purpleLight, #D8C8FF)', dark: false },
-  { var: 'var(--surface-overlay, #D6E4FF)', dark: false },
-  { var: 'var(--tag-blueLight, #C8F8FF)', dark: false },
-  { var: 'var(--table-green, #D8F2DA)', dark: false },
-  { var: 'var(--table-avaActive, #FFEBC1)', dark: false },
-  { var: 'var(--table-banActive, #FFD3CA)', dark: false }
-];
 
 const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
@@ -3919,35 +3877,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   border-radius: 4px;
 }
 
-.board-column__actions {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.board-column__action-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  color: var(--text-disabled);
-  transition:
-    background 0.15s,
-    color 0.15s;
-
-  &:hover {
-    background: var(--surface-input-secondary);
-    color: var(--text-brand);
-  }
-}
-
 /* Плашка «Добавить колонку» */
 .board-column__add-btn {
   display: flex;
@@ -4003,23 +3932,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 /* === Popover \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043a\u043e\u043b\u043e\u043d\u043a\u0438 === */
-.column-popover {
-  position: relative;
-  z-index: 100;
-  background: var(--surface-overlay);
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  min-width: 220px;
-}
-
-.column-popover__section-title {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 10px;
-}
-
 .column-popover__status {
   margin-bottom: 12px;
 }
@@ -4029,35 +3941,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   box-sizing: border-box;
   width: max-content;
   min-width: 100%;
-}
-
-.column-popover__colors {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.column-popover__color {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    transform 0.1s,
-    box-shadow 0.1s;
-
-  &:hover {
-    transform: scale(1.15);
-  }
-
-  &.column-popover__color--active {
-    outline: none;
-  }
 }
 
 .column-popover__divider {

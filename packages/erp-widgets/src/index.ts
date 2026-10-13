@@ -6,6 +6,7 @@ export type {
   KanbanPointerDragState
 } from './interface/kanban-pointer-drag';
 export { default as KanbanColumnHeader } from './KanbanColumnHeader.vue';
+export { default as KanbanColumnSettings } from './KanbanColumnSettings.vue';
 export { default as KanbanColumnBody } from './KanbanColumnBody.vue';
 export { default as KanbanCard } from './KanbanCard.vue';
 export { default as WidgetGrid } from './WidgetGrid.vue';

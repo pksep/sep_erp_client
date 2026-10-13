@@ -8,8 +8,8 @@
         "@babel/eslint-parser": "^7.29.7",
         "@fontsource-variable/inter": "^5.3.0",
         "@hocuspocus/provider": "^3.4.4",
-        "@pksep/crm-client": "file:vendor/crm-client-dd7d62573845e74b.tgz",
-        "@pksep/crm-contracts": "file:vendor/crm-contracts-3d40e11624822a92.tgz",
+        "@pksep/crm-client": "file:vendor/crm-client-062824c91f79e675.tgz",
+        "@pksep/crm-contracts": "file:vendor/crm-contracts-1fe6e061811aec95.tgz",
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.330",
@@ -1484,9 +1484,9 @@
       "sha512-5EXweA5JmJzjb6dkRzB9E/tNkCA3dtTs2YbKLKgsCp2//rqOgI55b99XSPJT9qGF3rqdIPPsYpk09gocAuF/7A=="
     ],
 
-    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-dd7d62573845e74b.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-4GC3IZycD4zEFxHDrLQ6n83h58XnXAlkLDprtAEvocG6W4wAsvNyXsJx/O6txhn5kGBgc7XC0iRsbdxPsu+/Jg=="],
+    "@pksep/crm-client": ["@pksep/crm-client@vendor/crm-client-062824c91f79e675.tgz", { "dependencies": { "zod": "3.25.76" }, "peerDependencies": { "@pksep/crm-contracts": "^0.1.0", "@pksep/erp-widgets": "^0.1.0", "@pksep/yui": ">=0.1.330 <0.2.0", "vue": "^3.5.40", "vue-router": "^4.6.4" }, "optionalPeers": ["@pksep/crm-contracts", "@pksep/erp-widgets"] }, "sha512-BSehUIeaQAQm/4LI1Ou4OhrvLM1mhxwhqUq5Azdp917f7xI4wm3Gk5ZCMTXemTBTw5yRkk+77m9Jj6eltMn+Dw=="],
 
-    "@pksep/crm-contracts": ["@pksep/crm-contracts@vendor/crm-contracts-3d40e11624822a92.tgz", { "dependencies": { "zod": "3.25.76" } }, "sha512-3daMvN2l17scx1L2Ym9PmSvSEsetC5FOC8jx4TRAiUoluGZDW/NmwxSa/WNvjflII9s3p0+VD2k+Wb9Jrv62vw=="],
+    "@pksep/crm-contracts": ["@pksep/crm-contracts@vendor/crm-contracts-1fe6e061811aec95.tgz", { "dependencies": { "zod": "3.25.76" } }, "sha512-52BGwh9COx1UiDq1Xx8es/1+8He+9jY1jmK28NGWgmcvovWtOkabIvgD5OS8H5sgMKeFBeCdqN6CWNdh01m8tQ=="],
 
     "@pksep/erp-widgets": ["@pksep/erp-widgets@workspace:packages/erp-widgets"],
 
