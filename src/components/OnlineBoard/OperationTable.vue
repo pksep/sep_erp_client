@@ -1182,7 +1182,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
         break;
 
       case tablesEnumConfig.startTime:
-        if (props.workingType !== StockOrderType.ass) break;
         items.push({
           key: item,
           headerLabel: data =>

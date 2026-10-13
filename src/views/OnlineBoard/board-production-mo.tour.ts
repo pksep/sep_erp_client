@@ -180,6 +180,15 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата начала работ по производственному заданию сборки.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]'
     },
@@ -337,6 +346,8 @@ export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnu
       '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
     [tablesEnumConfig.startTimeDelay]:
       '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
+    [tablesEnumConfig.startTime]:
+      '[data-tour-id="OperationTableProductionMO-thStartDate"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

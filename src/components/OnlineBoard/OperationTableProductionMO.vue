@@ -1143,12 +1143,12 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Начало работ по ПЗ сборки',
+              'Начало работ',
               'OperationTable-thStartDate',
               'OperationTableProductionMO-thStartDate',
               false
             ),
-          width: 100,
+          width: 90,
           dataTestId: 'OperationTable-thStartDate',
           dataTourId: 'OperationTableProductionMO-thStartDate',
           render: renderStartTimeCell

@@ -436,11 +436,12 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
 
-const visibleColumns = computed<tablesEnumConfig[]>(
-  () =>
-    configTables.value?.metalworking
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || metalloworkingTableConfig
+const visibleColumns = computed<tablesEnumConfig[]>(() =>
+  props.sortArr?.length
+    ? props.sortArr
+    : configTables.value?.metalworking
+        ?.filter(item => item.isShow)
+        ?.map(item => item.columnName) || metalloworkingTableConfig
 );
 
 /**
@@ -485,6 +486,7 @@ type MetalloworkingTableRenderData = {
 type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
+  [tablesEnumConfig.startTime]: 'metalloworking-table__th_start-time',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     'metalloworking-table__th_production-delay',
   [tablesEnumConfig.number]: 'metalloworking-table__th_number',
@@ -1021,6 +1023,26 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.startTime:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Начало работ',
+              `${props.dataTestid}-HeadRow-StartTime`,
+              'MetalloworkingTable-HeadRow-StartTime',
+              false
+            ),
+          render: (data: MetalloworkingTableRenderData) =>
+            renderSimpleCell(
+              'metalloworking-table__td center',
+              `${props.dataTestid}-Row${data.idx}-StartTime`,
+              getLocalDateAndTime(data.item.startTime || undefined, true)
+            )
+        });
+        break;
+
       case tablesEnumConfig.calculatedStartTimeDelay:
         items.push({
           key: item,
@@ -1492,6 +1514,10 @@ th.metalloworking-table__th {
 
 .metalloworking-table__th_name {
   width: 180px;
+}
+
+.metalloworking-table__th_start-time {
+  width: 90px;
 }
 
 .metalloworking-table__th_ordered-by-production,

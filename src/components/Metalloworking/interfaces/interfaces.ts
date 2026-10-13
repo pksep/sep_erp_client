@@ -211,6 +211,7 @@ export interface IMetalloworkingTableItem {
   operations: number;
   timeToProduction: string;
   productionDelay: number;
+  startTime: string | Date | null;
   calculatedStartTimeDelay: number | null;
   waste: number;
   calculateNeedsTime: string;
