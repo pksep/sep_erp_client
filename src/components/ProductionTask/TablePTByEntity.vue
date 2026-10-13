@@ -500,6 +500,6 @@ th.table-pt-by-entity__th {
 }
 
 .table-pt-by-entity__row_not-deficit {
-  background-color: var(--button-neutral-color);
+  background-color: var(--action-disabled-bg);
 }
 </style>
