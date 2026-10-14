@@ -238,8 +238,11 @@ onMounted(loadSessions);
 
 <style scoped>
 .device-sessions {
-  margin-top: 24px;
-  max-width: 900px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 30px;
+  background-color: var(--surface-overlay);
 }
 .device-sessions__header,
 .device-sessions__card-header {
@@ -285,6 +288,10 @@ onMounted(loadSessions);
   border-radius: 20px;
 }
 @media (max-width: 640px) {
+  .device-sessions {
+    padding: 20px;
+  }
+
   .device-sessions__header,
   .device-sessions__card-header {
     align-items: flex-start;
