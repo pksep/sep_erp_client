@@ -18,6 +18,7 @@ import {
   StockOrderType,
   IgetTaskByOperations,
   CreateProductionOperationPosZodType,
+  ICreateProductionOperationPos,
   IzdType,
   WorkloadByEntityDtoZodType,
   IWorkloadByEntityResponse,
@@ -558,8 +559,10 @@ const useProductionTask = () => {
     return result;
   };
 
+  /** Добавляет позицию с исходным снимком операций для проверки актуальности. */
   const fetchAddingProductionTaskPosition = async (
-    data: CreateProductionOperationPosZodType
+    data: CreateProductionOperationPosZodType &
+      Pick<ICreateProductionOperationPos, 'expectedOperations'>
   ): Promise<void> => {
     const response = await serverApi.post(
       `/production-task/create/operation/pos`,

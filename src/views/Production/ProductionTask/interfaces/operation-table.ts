@@ -7,4 +7,5 @@ export interface IOperationTableProps extends IDataTestidProp {
   workType: StockOrderType;
   inModal?: boolean;
   qualifiedUsersOnly?: boolean;
+  refreshOperations?: () => Promise<void>;
 }
