@@ -57,6 +57,25 @@ main.base-page
   height: 44px;
 }
 
+/* Кнопки действий в строках фильтров выравниваем по высоте заголовков фильтров. */
+main.base-page
+  .base-page__content
+  :is(
+    .order-filter-controls > div[class$='__filters'],
+    .order-filter-wrapper__filters,
+    .result-work__responsible-block,
+    .actions__filters,
+    .order-suppliers__filters,
+    .shipments_filter,
+    .roli-user-page__header
+  )
+  > .button-yui-kit {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+}
+
 #app {
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
