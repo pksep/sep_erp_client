@@ -1,12 +1,13 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
-/** Проверяет совместное отображение загрузки и дельты без входа в ERP. @returns {Promise<void>} */
+/** Проверяет загрузку, задолженность и переход по дню без входа в ERP. @returns {Promise<void>} */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
   try {
     const page = await browser.newPage({
+      timezoneId: process.env.ERP_TEST_TIMEZONE || 'Europe/Warsaw',
       viewport: { width: 1600, height: 900 }
     });
     const errors = [];
@@ -41,7 +42,9 @@ async function main() {
         source.match(
           new RegExp('"([^" ]*/' + name + '\\.js\\?v=[a-f0-9]+)"')
         )[1];
-      const { createApp, h, ref, nextTick } = await import(dep('vue'));
+      const { createApp, h, ref, reactive, nextTick } = await import(
+        dep('vue')
+      );
       const { createPinia } = await import(dep('pinia'));
       const { createRouter, createMemoryHistory } = await import(
         dep('vue-router')
@@ -50,6 +53,15 @@ async function main() {
       const { default: Table } = await import(tablePath);
       const { default: DetailTable } = await import(detailTablePath);
       const { getWorkloadExecuters } = await import(detailMapperPath);
+      const { default: productionTaskRoute } = await import(
+        '/src/router/routes/production/production-task/production-task.ts'
+      );
+      const { getOptionalTimeForRequest } = await import(
+        '/src/utils/date/default-date.ts'
+      );
+      const { usePermissionsStore } = await import(
+        '/src/stores/permissions.ts'
+      );
       const { default: i18n } = await import('/src/langs/config.js');
       const { default: permissionDisabled } = await import(
         '/src/utils/directives/v-permission-disabled.ts'
@@ -58,10 +70,57 @@ async function main() {
       await import('/src/assets/style/style.css');
       const router = createRouter({
         history: createMemoryHistory(),
-        routes: []
+        routes: [{ ...productionTaskRoute, path: '/production-task' }]
       });
+      const pinia = createPinia();
+      const permissions = usePermissionsStore(pinia);
+      const openedTasks = [];
+
+      /** Перехватывает переход без загрузки реального ERP. @returns {null} */
+      window.open = (url, target) => {
+        openedTasks.push({ url, target });
+
+        return null;
+      };
+
+      /** Меняет доступ к сотрудникам для проверки старого ограничения. @returns {Promise<void>} */
+      window.setWorkloadPermission = async granted => {
+        permissions._available = true;
+        permissions._permissionKeys = granted
+          ? ['settings.employees:view']
+          : [];
+        await nextTick();
+      };
+
+      /** Читает маршрут и диапазон через существующие props и утилиту API. @returns {object|null} */
+      window.takeOpenedTask = () => {
+        const opened = openedTasks.shift();
+        if (!opened) return null;
+        const route = router.resolve(opened.url);
+        const props = route.matched.at(-1).props.default(route);
+        const range = props.readyStartDate
+          ? getOptionalTimeForRequest({
+              start: new Date(props.readyStartDate),
+              end: new Date(props.readyEndDate)
+            })
+          : undefined;
+
+        return {
+          target: opened.target,
+          name: route.name,
+          params: route.params,
+          query: route.query,
+          range: range
+            ? { start: range.start.toISOString(), end: range.end.toISOString() }
+            : null,
+          localDay: props.readyStartDate
+            ? new Date(props.readyStartDate).toLocaleDateString('sv-SE')
+            : null
+        };
+      };
+      await window.setWorkloadPermission(true);
       const type = ref('metall');
-      const items = [
+      const items = reactive([
         {
           executer: { id: 1, label: 'Контрольный ресурс ERP-463' },
           operations: [
@@ -69,6 +128,11 @@ async function main() {
               typeOperationId: 1,
               operationName: 'Контрольная операция',
               isDebt: true
+            },
+            {
+              typeOperationId: 2,
+              operationName: 'Операция без задолженности',
+              isDebt: false
             }
           ],
           days: [
@@ -95,7 +159,7 @@ async function main() {
             datesToCheck: []
           }))
         }
-      ];
+      ]);
       const workloadResponse = [
         {
           responsibleInfo: {
@@ -138,7 +202,13 @@ async function main() {
           ]
         }
       ];
-      const detailItems = getWorkloadExecuters(workloadResponse);
+      const detailItems = reactive(getWorkloadExecuters(workloadResponse));
+
+      /** Проверяет обновление фона при изменении задолженности. @returns {Promise<void>} */
+      window.setWorkloadDebt = async debt => {
+        detailItems[0].isDebt = debt;
+        await nextTick();
+      };
 
       /** Переключает существующий компонент между режимами. @returns {Promise<void>} */
       window.setWorkloadMode = async mode => {
@@ -148,7 +218,7 @@ async function main() {
       createApp({
         render: () => h(Table, { items, type: type.value, isLoading: false })
       })
-        .use(createPinia())
+        .use(pinia)
         .use(router)
         .use(i18n)
         .use(yui)
@@ -163,7 +233,7 @@ async function main() {
             type: type.value
           })
       })
-        .use(createPinia())
+        .use(pinia)
         .use(router)
         .use(i18n)
         .use(yui)
@@ -268,7 +338,9 @@ async function main() {
 
           return {
             neutral: resolveColor('--text-primary'),
-            full: resolveColor('--status-success')
+            full: resolveColor('--status-success'),
+            debt: resolveColor('--table-surface-banActive'),
+            noDebt: resolveColor('--table-surface-green')
           };
         });
 
@@ -404,6 +476,106 @@ async function main() {
             })
             .isVisible()
         );
+
+        // Проверяем фактический фон вложенных ячеек, включая hover и темы.
+        const debts = page.locator(
+          '#check .workload-table__cells .workload-table__cell_debt'
+        );
+        await debts.last().hover();
+        await page.waitForTimeout(250);
+        assert.deepEqual(
+          await debts.evaluateAll(elements =>
+            elements.map(element => getComputedStyle(element).backgroundColor)
+          ),
+          [semanticColors.debt, semanticColors.noDebt]
+        );
+        const detailDebt = page.locator(
+          '#detail-check .workload-executer-table__td:nth-child(3)'
+        );
+        for (const debt of [false, true]) {
+          await page.evaluate(debt => window.setWorkloadDebt(debt), debt);
+          await page.waitForTimeout(250);
+          assert.equal(
+            await detailDebt.evaluate(
+              element => getComputedStyle(element).backgroundColor
+            ),
+            debt ? semanticColors.debt : semanticColors.noDebt
+          );
+          assert.equal(
+            (await detailDebt.textContent()).trim(),
+            debt ? 'Есть' : 'Нет'
+          );
+        }
+
+        // Оба компонента открывают текущий ресурс с фильтром ровно на один день.
+        for (const [dayCell, selectedDay] of [
+          [cells.first(), '2099-01-01'],
+          [detailCells.first(), '2099-01-01'],
+          [cells.nth(1), '2099-01-02'],
+          [detailCells.nth(1), '2099-01-02']
+        ]) {
+          await dayCell.click();
+          const opened = await page.evaluate(() => window.takeOpenedTask());
+          assert.equal(opened.target, '_blank');
+          assert.equal(
+            opened.name,
+            mode === 'metall' ? 'task-by-equipment' : 'task-by-user'
+          );
+          assert.deepEqual(opened.params, {
+            taskId: 'null',
+            [mode === 'metall' ? 'equipmentId' : 'userId']: '1'
+          });
+          assert.deepEqual(opened.query, {
+            readyStartDate: `${selectedDay}T00:00:00`,
+            readyEndDate: `${selectedDay}T00:00:00`
+          });
+          assert.equal(opened.localDay, selectedDay);
+          // Ожидаем полный локальный день, как при выборе в календаре.
+          const expectedRange = await page.evaluate(day => {
+            const [year, month, date] = day.split('-').map(Number);
+
+            return {
+              start: new Date(year, month - 1, date).toISOString(),
+              end: new Date(
+                year,
+                month - 1,
+                date,
+                23,
+                59,
+                59,
+                999
+              ).toISOString()
+            };
+          }, selectedDay);
+          assert.deepEqual(opened.range, expectedRange);
+        }
+
+        // Переход по имени сохраняет отсутствие ограничения по дате.
+        for (const resourceCell of [
+          page.locator('#check [data-testid$="-OperationName"]'),
+          page.locator(
+            '#detail-check .workload-executer-table__td:nth-child(2)'
+          )
+        ]) {
+          await resourceCell.click();
+          const opened = await page.evaluate(() => window.takeOpenedTask());
+          assert.deepEqual(opened.query, {});
+          assert.equal(opened.range, null);
+        }
+
+        if (mode === 'ass') {
+          // Новый переход не обходит существующий запрет просмотра сотрудников.
+          await page.evaluate(() => window.setWorkloadPermission(false));
+          for (const dayCell of [cells.first(), detailCells.first()]) {
+            assert.equal(await dayCell.getAttribute('aria-disabled'), 'true');
+            await dayCell.dispatchEvent('click');
+            assert.equal(
+              await page.evaluate(() => window.takeOpenedTask()),
+              null
+            );
+          }
+          await page.evaluate(() => window.setWorkloadPermission(true));
+        }
       }
 
       if (process.env.ERP_TEST_SCREENSHOT)
@@ -418,7 +590,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: 104 cells checked in summary and detailed tables, both modes and themes; only 480 minutes is green; 479, 481 and 510 minutes are neutral; durations, daily aggregation, timing and styles are preserved; no API requests or page errors.'
+      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
     );
   } finally {
     await browser.close();
