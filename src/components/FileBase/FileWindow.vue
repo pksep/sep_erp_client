@@ -426,6 +426,26 @@ const addedDocument = (files: ModelDocuments[]): void => {
   state.filesByParamsCount = state.filesByParamsCount + files.length;
 };
 
+/**
+ * Обновляет загруженный документ и отображаемую строку таблицы.
+ */
+const updateDocument = (document: ModelDocuments): void => {
+  // Документ без идентификатора нельзя сопоставить с загруженной строкой.
+  if (document.id == null) return;
+
+  // Сохраняем текущие данные строки, которые не входят в ответ обновления.
+  state.filesByParams = state.filesByParams.map(file =>
+    file.id === document.id ? { ...file, ...document } : file
+  );
+
+  // Используем существующее преобразование модели в строку таблицы.
+  updateFilesParams();
+
+  // После пересборки оставляем обновлённый файл выделенным.
+  const { setActiveStyleClass } = useFileTable(state);
+  state.data.body = setActiveStyleClass(state.data.body, document.id);
+};
+
 const setChecked = (files: Set<number>): void => {
   state.checkedDocuments = files;
 };
@@ -477,7 +497,8 @@ onMounted(async (): Promise<void> => {
 
 defineExpose({
   deleteDocument,
-  addedDocument
+  addedDocument,
+  updateDocument
 });
 </script>
 

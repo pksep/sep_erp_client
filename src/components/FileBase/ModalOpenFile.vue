@@ -304,7 +304,7 @@
             <YTextarea
               id="description"
               v-model="state.description"
-              class="minor"
+              class="minor file-modal__textarea"
               cols="30"
               data-tour-id="ModalOpenFile-Field-Pole1-1"
               maxlength="250"
@@ -929,5 +929,9 @@ section.file-modal__content {
 
 .modal-open-file__node-table {
   height: Max(160px, 60dvh);
+}
+
+fieldset.input-yui-kit.file-modal__textarea {
+  height: auto;
 }
 </style>
