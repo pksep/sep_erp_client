@@ -263,9 +263,14 @@ const createDefaultExportColumns = (
     },
 
     {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 6
+    },
+    {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
-      position: 6
+      position: 7
     },
 
     {
@@ -353,12 +358,6 @@ const createDefaultExportColumns = (
       position: 8
     });
 
-    items.splice(9, 0, {
-      label: 'Начало работ',
-      field: tablesEnumConfig.startTime,
-      position: 9
-    });
-
     items.splice(15, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
@@ -366,7 +365,8 @@ const createDefaultExportColumns = (
     });
   }
 
-  return items;
+  // Позиции соответствуют порядку как для сборки, так и для металлообработки.
+  return items.map((column, index) => ({ ...column, position: index }));
 };
 
 /**
@@ -556,8 +556,23 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
+  // Переносим дату перед просрочкой также для ранее сохранённых конфигов.
+  const orderedColumns = [...configColumns, ...missedColumns];
+  const startTimeIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.startTime
+  );
+  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+  const delayIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+  );
+  orderedColumns.splice(
+    delayIndex < 0 ? orderedColumns.length : delayIndex,
+    0,
+    startTimeColumn
+  );
+
   // Реальный индекс синхронизируется с position после сборки списка.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderedColumns.map((column, index) => ({
     ...column,
     position: index
   }));
