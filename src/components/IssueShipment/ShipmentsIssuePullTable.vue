@@ -202,26 +202,6 @@
 
               <TableThSort
                 v-model="
-                  state.sortedThColumns[ProductionPlanSortField.startTimeDelay]
-                    .sortDesc
-                "
-                class="table-yui-kit__th colored"
-                data-excel-column="startDelay"
-                data-tour-id="IssueShipment-Table-StartTimeDelay"
-                width="100"
-                :class="{
-                  'excel-export-column-selected':
-                    props.selectedColumns?.has('startDelay')
-                }"
-                :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
-                :disabled="state.loader"
-                @unmount-change="handleChangeSortTh"
-              >
-                Просрочка начала работ, ч
-              </TableThSort>
-
-              <TableThSort
-                v-model="
                   state.sortedThColumns[
                     ProductionPlanSortField.calculatedStartTimeDelay
                   ].sortDesc
@@ -410,7 +390,7 @@
           <template #body>
             <template v-if="state.loader">
               <YTableRow v-for="l in 25" :key="l" class="shipments-table__row">
-                <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
+                <YTableTd v-for="i in 23" :key="i" class="shipments-table__td">
                   <YSkeleton class="shipments-table__skeleton" />
                 </YTableTd>
               </YTableRow>
@@ -678,16 +658,6 @@
                   {{ getLocalDateAndTime(shipments.start_time, true) }}
                 </YTableTd>
 
-                <!-- Просрочка начала работ, ч -->
-                <YTableTd
-                  v-number-colored.isPositive
-                  class="table-yui-kit__td center"
-                  :data-testid="`${props.dataTestid}-Tbody-StartTimeDelay${shipments.id}`"
-                  @click.stop
-                >
-                  {{ getTimeHoursFromMinutes(shipments.startTimeDelay) }}
-                </YTableTd>
-
                 <YTableTd
                   v-number-colored.isPositive
                   class="table-yui-kit__td center"
@@ -825,7 +795,7 @@
             </template>
 
             <YTableRow v-if="state.isPaginating" class="shipments-table__row">
-              <YTableTd v-for="i in 24" :key="i" class="shipments-table__td">
+              <YTableTd v-for="i in 23" :key="i" class="shipments-table__td">
                 <YSkeleton class="shipments-table__skeleton" />
               </YTableTd>
             </YTableRow>
@@ -837,7 +807,7 @@
             >
               <YTableTd
                 class="table-yui-kit__td table-yui-kit__td_result"
-                :colspan="21"
+                :colspan="20"
                 :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
               >
                 Итого:
@@ -1114,11 +1084,6 @@ const state = reactive({
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay
-    },
-
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortDesc: undefined,

@@ -263,11 +263,6 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Просрочка начала работ, ч',
-      field: tablesEnumConfig.startTimeDelay,
-      position: 5
-    },
-    {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
       position: 6
@@ -429,10 +424,6 @@ const createDefaultSortThColumns =
       },
       {
         sortField: ProductionPlanSortField.productionDelay,
-        sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.startTimeDelay,
         sortDesc: undefined
       },
       {
@@ -698,7 +689,6 @@ const getSortableColumnPairs = (): [
       ProductionPlanSortField.warehouseReadinessDate
     ],
     [tablesEnumConfig.productionDelay, ProductionPlanSortField.productionDelay],
-    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
     [
       tablesEnumConfig.calculatedStartTimeDelay,
       ProductionPlanSortField.calculatedStartTimeDelay

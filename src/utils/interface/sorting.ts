@@ -7,7 +7,8 @@ export type TWarehouseReadinessSortField = Extract<
 
 export type TOrderedCalculatedCreatedAndNeedTimeSortField = Exclude<
   ProductionPlanSortField,
-  ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.warehouseReadinessDate
+  | ProductionPlanSortField.startTimeDelay
 >;
 
 export type TCalculatedCreatedAndNeedTimeSortField = Extract<
@@ -22,7 +23,6 @@ export type TCalculatedCreatedAndNeedTimeProductionDelaySortField = Extract<
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay
   | ProductionPlanSortField.orderedByProduction
 >;
@@ -32,6 +32,5 @@ export type TCalculatedNeedTimeWarehouseReadinessDelaySortField = Extract<
   | ProductionPlanSortField.warehouseReadinessDate
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay
 >;
