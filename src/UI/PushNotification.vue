@@ -1,14 +1,19 @@
 <template>
-  <template v-if="state.messages.length">
-    <template v-for="(msg, inx) of state.messages" :key="inx">
+  <template v-if="messages.length">
+    <template v-for="(msg, inx) of messages" :key="msg.id">
       <YPushNotification
+        :class="{
+          'push-notification_persistent': msg.persistent,
+          'push-notification_recalculation':
+            msg.id === 'production-recalculation'
+        }"
         :description="msg.message"
-        :push-key="inx"
+        :push-key="msg.id"
         :style="style(inx)"
-        :timeout="state.timeout"
+        :timeout="msg.persistent ? 0 : notificationsStore.getTimeout"
         :title="msg.title"
         :type="getMessageType(msg.type)"
-        @close="destroy(msg.id, inx)"
+        @close="!msg.persistent && destroy(msg.id)"
       />
     </template>
   </template>
@@ -17,24 +22,23 @@
 <script setup lang="ts">
 import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
-import { computed, reactive, watch, CSSProperties } from 'vue';
+import { computed, CSSProperties } from 'vue';
 import type { IPushNotificationProps } from './interfaces/interfaces';
 
 const notificationsStore = useNotificationsStore();
 
 const props = withDefaults(defineProps<IPushNotificationProps>(), {});
 
-const state = reactive({
-  messages: [],
-  userActionNotified: computed(() => notificationsStore.getUserActionNotified),
-  timeout: computed(() => notificationsStore.getTimeout)
-});
+// Стабильные ключи не переносят таймер закрытого сообщения на постоянный статус.
+const messages = computed(() => notificationsStore.getUserActionNotified);
 
+/** Закрывает обычное уведомление и очищает его сохранённую копию. */
 const destroy = (id: string): void => {
   clearPersistedShowMessage(id);
   notificationsStore.removeUserActionNotified(id);
 };
 
+/** Размещает сообщения в существующем стандартном стеке. */
 const style = (inx: number): CSSProperties => {
   const headerHeight = props.isNotApp ? 68 : 15;
   const pushNotificationHeight = 75;
@@ -46,6 +50,7 @@ const style = (inx: number): CSSProperties => {
   };
 };
 
+/** Преобразует тип showMessage в тип компонента дизайн-системы. */
 const getMessageType = (type: string): string => {
   switch (type) {
     case 'w':
@@ -58,10 +63,17 @@ const getMessageType = (type: string): string => {
       return 'info';
   }
 };
-
-watch(
-  () => state.userActionNotified.length,
-  () => (state.messages = state.userActionNotified),
-  { immediate: true }
-);
 </script>
+
+<style scoped>
+/* Синий акцент остаётся у иконки и линии; текст использует основной цвет темы. */
+.push-notification-yui-kit.push-notification_recalculation {
+  --text-brand: var(--text-link, #2563eb);
+  color: var(--text-primary, #181818);
+}
+
+/* Статус перерасчёта закрывается только после ответа сервера или выхода из раздела. */
+.push-notification_persistent :deep(.notification-yui-kit__exit) {
+  display: none;
+}
+</style>

@@ -242,6 +242,9 @@
           :id="decompositionModal.productionTaskId"
           :decomposition-only="!decompositionModal.operationSplitOnly"
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -503,6 +506,7 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
 const emit = defineEmits<IExecutiveTableEmit>();
 
 const decompositionModal = reactive({
+  operationPositionId: null as number | null,
   productionTaskId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
@@ -520,6 +524,8 @@ const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
 
   // Сохраняем выбранное ПЗ и сущность до асинхронной загрузки мастера.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -527,6 +533,8 @@ const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
 
 /** Очищает выбранную сущность после отмены или завершения разделения. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Закрываем сценарий перед сбросом идентификаторов.
   decompositionModal.isOpen = false;
   decompositionModal.productionTaskId = null;
@@ -548,6 +556,8 @@ const openOperationSplitModal = (position: IExecutiveTableItemNew): void => {
   if (!entityId) return;
 
   decompositionModal.operationSplitOnly = true;
+  // Выбираем операцию строки, а не первую операцию техпроцесса.
+  decompositionModal.operationPositionId = position.operationPosId;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -633,7 +643,6 @@ const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay;
 
 const state = reactive<{
@@ -687,11 +696,6 @@ const state = reactive<{
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -810,7 +814,6 @@ const renderDelayCell = (
   position: IExecutiveTableItemNew,
   field:
     | 'workStartReadinessDelay'
-    | 'startTimeDelay'
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ) => {
@@ -1883,24 +1886,6 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveTableItemNew }) =>
             renderDelayCell(data.position, 'workStartReadinessDelay')
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableExecutiveHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: { position: IExecutiveTableItemNew }) =>
-            renderDelayCell(data.position, 'startTimeDelay')
         });
         break;
 

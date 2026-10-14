@@ -583,6 +583,7 @@
 
       <TableExcelExportControl
         v-if="props.open"
+        button-size="medium"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
         :create-request="createExcelRequest"

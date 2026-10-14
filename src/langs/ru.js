@@ -369,7 +369,6 @@ export default {
     calculatedCreateTime: 'Расчётная дата изготовления',
     complectataionReadiness: 'Готовность к комплектации',
     calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
-    startTimeDelay: 'Просрочка начала работ, ч',
     productionDelay: 'Просрочка изготовления, ч',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
@@ -511,8 +510,7 @@ export default {
     calculateNeedsTime: 'Расчётная дата изготовления',
     nextOperation: 'Следущая операция',
     childrenCalculateNeedsTime: 'Готовность к комплектации',
-    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч',
-    startTimeDelay: 'Просрочка начала работ,ч'
+    calculatedStartTimeDelay: 'Просрочка расчётного начала работ, ч'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',

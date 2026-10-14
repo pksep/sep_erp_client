@@ -312,7 +312,8 @@ export interface IExecutiveContentEmit
   (
     e: 'unmount-split-operation',
     productionTaskId: number,
-    entityPositionId: number
+    entityPositionId: number,
+    operationPositionId: number
   ): void;
   (e: 'unmount-changed-idx', id: number, idx: number): void;
   (
@@ -379,7 +380,8 @@ export interface IExecutiveEquipmentEmit
   (
     e: 'unmount-split-operation',
     productionTaskId: number,
-    entityPositionId: number
+    entityPositionId: number,
+    operationPositionId: number
   ): void;
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (

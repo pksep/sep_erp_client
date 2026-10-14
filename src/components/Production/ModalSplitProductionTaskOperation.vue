@@ -160,8 +160,16 @@ const operationOptions = computed(() => {
     }));
 });
 
-// До явного выбора операции показываем только сведения о сущности, как в макете.
-const selectedOperationId = ref<number | null>(null);
+// Из очереди ПЗ выбираем текущую операцию; в карточке сущности сохраняем ручной выбор.
+const selectedOperationId = ref<number | null>(
+  operationOptions.value.some(
+    option =>
+      option.key === String(props.initialOperationPositionId) &&
+      !option.disabled
+  )
+    ? props.initialOperationPositionId
+    : null
+);
 
 /** Переключает форму только на разрешённую операцию текущей сущности. */
 function selectOperation(value: string | number): void {

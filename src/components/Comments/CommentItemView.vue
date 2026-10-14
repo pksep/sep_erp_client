@@ -37,7 +37,7 @@
 </template>
 <script setup lang="ts">
 import { ICommentItemView } from '@/UI/interfaces/interfaces';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ModelComment } from '@pksep/zod-shared';
@@ -50,6 +50,14 @@ const state = reactive({
   openModal: false,
   comment: props.comment
 });
+
+// Превью каталожной сущности приходит после загрузки основной карточки.
+watch(
+  () => props.comment,
+  (comment): void => {
+    state.comment = comment;
+  }
+);
 
 const closeModal = () => {
   state.openModal = false;

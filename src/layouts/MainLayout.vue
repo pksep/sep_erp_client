@@ -44,12 +44,24 @@ import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import usePageLoader from '@/extensions/loader/use-page-loader';
+import { useProductionRecalculationNotification } from '@/extensions/use-production-recalculation-notification';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+
+// Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
+const isRecalculationNotificationEnabled = computed(
+  () =>
+    Boolean(authStore.getAuth) &&
+    route.matched.some(record =>
+      ['/production', '/sclad'].includes(record.path)
+    )
+);
+
+useProductionRecalculationNotification(isRecalculationNotificationEnabled);
 
 const { isLoaded, isLoading } = usePageLoader();
 
