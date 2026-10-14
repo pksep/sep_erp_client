@@ -799,6 +799,7 @@ import { handleTaskCalendarOpen as handleCalendarOpen } from './utils/task-calen
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
 import { useTaskBoardStore, type ITaskBoardColumn } from '@/stores/task-board';
 import type {
+  ITaskAutosaveOperation,
   ITaskFormPatch,
   TTaskSaveStatus
 } from './interface/task-autosave';
@@ -1171,7 +1172,7 @@ const saveError = ref('');
 const isClosing = ref(false);
 const isTextComposing = ref(false);
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
-let autosaveInFlight: Promise<boolean> | null = null;
+let autosaveInFlight: ITaskAutosaveOperation | null = null;
 
 const state = reactive({
   isExpanded: readExpandedPreference(),
@@ -1958,7 +1959,19 @@ const flushChanges = async (): Promise<boolean> => {
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
   if (!props.task?.id) return true;
-  if (autosaveInFlight) return autosaveInFlight;
+  if (autosaveInFlight) {
+    const pendingSave = autosaveInFlight;
+    const saved = await pendingSave.promise;
+    // Старый отказ не должен поглотить исправление, введённое во время запроса.
+    if (
+      !saved &&
+      props.task?.id === pendingSave.taskId &&
+      JSON.stringify(getPendingTaskPatch()) !== pendingSave.patchKey
+    )
+      return flushChanges();
+
+    return saved;
+  }
   if (isHydratingDraft || isTextComposing.value || isTaskContentUploading.value)
     return false;
   const taskId = props.task.id;
@@ -1969,6 +1982,7 @@ const flushChanges = async (): Promise<boolean> => {
     try {
       while (props.task?.id === taskId) {
         const patch = getPendingTaskPatch();
+        saveOperation.patchKey = JSON.stringify(patch);
         const fields = Object.keys(patch) as (keyof typeof state.form)[];
         const { location, isIncompleteChange } = resolveLocation();
         const shouldMove =
@@ -1979,7 +1993,8 @@ const flushChanges = async (): Promise<boolean> => {
         if (!fields.length && !shouldMove) {
           saveStatus.value = 'saved';
           saveError.value = '';
-          if (didSave) await deleteTaskDraft(getDraftContext());
+          // Подтверждённая сервером запись не ждёт вспомогательного хранилища браузера.
+          if (didSave) void deleteTaskDraft(getDraftContext()).catch(() => {});
           return true;
         }
         if (isTextComposing.value || isTaskContentUploading.value) return false;
@@ -2065,15 +2080,25 @@ const flushChanges = async (): Promise<boolean> => {
       // Реальный отказ записи использует штатное уведомление без дополнительных элементов формы.
       if (saveError.value !== message) showError(message);
       saveError.value = message;
-      await persistDraftNow();
+      // Резервный черновик не удерживает очередь исправлений после ошибки.
+      void persistDraftNow();
       return false;
     }
   };
-  autosaveInFlight = savePendingChanges();
-  const result = await autosaveInFlight;
-  autosaveInFlight = null;
-  if (result && closeAfterMove) emit('unmount-close');
-  return result;
+  const saveOperation: ITaskAutosaveOperation = {
+    taskId,
+    patchKey: '',
+    promise: Promise.resolve().then(savePendingChanges)
+  };
+  autosaveInFlight = saveOperation;
+  try {
+    const result = await saveOperation.promise;
+    if (result && closeAfterMove) emit('unmount-close');
+
+    return result;
+  } finally {
+    if (autosaveInFlight === saveOperation) autosaveInFlight = null;
+  }
 };
 
 /** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */

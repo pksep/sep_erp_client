@@ -140,15 +140,17 @@ describe('personal task lists', () => {
         },
         sentinel: {
           value: {
-            closest: (selector: string): object =>
+            closest: (selector: string): object | null =>
               selector === 'details'
                 ? details
-                : {
-                    getBoundingClientRect: (): object => ({
-                      top: 0,
-                      bottom: 300
-                    })
-                  },
+                : selector === '.projects-page'
+                  ? {
+                      getBoundingClientRect: (): object => ({
+                        top: 0,
+                        bottom: 300
+                      })
+                    }
+                  : null,
             getBoundingClientRect: (): object => ({ top, bottom: top + 1 })
           }
         }
@@ -162,16 +164,29 @@ describe('personal task lists', () => {
     top = 320;
     await check();
     expect(loads).toBe(1);
+    expect(source).toContain(
+      "root: sentinel.value?.closest('.projects-page') ?? null"
+    );
   });
 
   it('places both sections after MyProjects and uses actual standard accordion/list row without invented empty states', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
-    expect(page.indexOf('scope="created"')).toBeGreaterThan(
+    expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
       page.indexOf('</component>')
     );
-    expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
-      page.indexOf('scope="created"')
+    expect(page.indexOf('scope="created"')).toBeGreaterThan(
+      page.indexOf('scope="assigned"')
     );
+    const sections = [...page.matchAll(/<ProjectsTasksSection\s[\s\S]*?\/>/g)];
+    expect(
+      sections.map(([section]) => ({
+        scope: section.match(/scope="([^"]+)"/)?.[1],
+        title: section.match(/title="([^"]+)"/)?.[1]
+      }))
+    ).toEqual([
+      { scope: 'assigned', title: 'Мои задачи' },
+      { scope: 'created', title: 'Задания к исполнению' }
+    ]);
     const component = readFileSync(
       'src/views/TaskBoard/ProjectsTasksSection.vue',
       'utf8'

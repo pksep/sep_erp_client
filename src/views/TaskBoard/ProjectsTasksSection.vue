@@ -138,7 +138,7 @@ async function loadVisiblePage(): Promise<void> {
   await nextTick();
   const element = sentinel.value;
   if (!element || !element.closest('details')?.open || state.loading) return;
-  const root = element.closest('.projects-page__sections');
+  const root = element.closest('.projects-page');
   if (!root) return;
   const edge = element.getBoundingClientRect();
   const viewport = root.getBoundingClientRect();
@@ -162,7 +162,7 @@ onMounted(() => {
       void loadVisiblePage();
     },
     {
-      root: sentinel.value?.closest('.projects-page__sections') ?? null,
+      root: sentinel.value?.closest('.projects-page') ?? null,
       rootMargin: '150px'
     }
   );

@@ -213,13 +213,15 @@
             </component>
             <ProjectsTasksSection
               v-if="group.id === 'sections'"
-              scope="created"
-              title="Мои задания"
+              key="assigned"
+              scope="assigned"
+              title="Мои задачи"
               @open-task="openPersonalTask"
             />
             <ProjectsTasksSection
               v-if="group.id === 'sections'"
-              scope="assigned"
+              key="created"
+              scope="created"
               title="Задания к исполнению"
               @open-task="openPersonalTask"
             />
@@ -716,7 +718,9 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
   min-height: 0;
   min-width: 0;
   height: 100%;
-  overflow: hidden;
+  /* Избранное и остальные разделы прокручиваются вместе, отдельно от истории. */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .projects-page__favorites {
@@ -727,12 +731,11 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 .projects-page__sections {
   display: flex;
-  flex: 1;
+  flex-shrink: 0;
   flex-direction: column;
   gap: 15px;
   min-height: 0;
   min-width: 0;
-  overflow-y: auto;
 }
 
 .projects-main-layout {

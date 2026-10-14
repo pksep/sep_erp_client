@@ -10,6 +10,13 @@ export interface ITaskModalHandle {
 
 export type TTaskSaveStatus = 'saved' | 'pending' | 'saving' | 'error';
 
+/** Запоминает отправленные правки отдельно от следующего ввода в той же карточке. */
+export interface ITaskAutosaveOperation {
+  taskId: number;
+  patchKey: string;
+  promise: Promise<boolean>;
+}
+
 /** Последний локальный выбор и свежая серверная база для безопасного отката. */
 export interface IPendingTaskField {
   value: unknown;
