@@ -98,10 +98,10 @@ async function main() {
         if (!opened) return null;
         const route = router.resolve(opened.url);
         const props = route.matched.at(-1).props.default(route);
-        const range = props.startDate
+        const range = props.readyStartDate
           ? getOptionalTimeForRequest({
-              start: new Date(props.startDate),
-              end: new Date(props.endDate)
+              start: new Date(props.readyStartDate),
+              end: new Date(props.readyEndDate)
             })
           : undefined;
 
@@ -113,8 +113,8 @@ async function main() {
           range: range
             ? { start: range.start.toISOString(), end: range.end.toISOString() }
             : null,
-          localDay: props.startDate
-            ? new Date(props.startDate).toLocaleDateString('sv-SE')
+          localDay: props.readyStartDate
+            ? new Date(props.readyStartDate).toLocaleDateString('sv-SE')
             : null
         };
       };
@@ -526,8 +526,8 @@ async function main() {
             [mode === 'metall' ? 'equipmentId' : 'userId']: '1'
           });
           assert.deepEqual(opened.query, {
-            startDate: `${selectedDay}T00:00:00`,
-            endDate: `${selectedDay}T00:00:00`
+            readyStartDate: `${selectedDay}T00:00:00`,
+            readyEndDate: `${selectedDay}T00:00:00`
           });
           assert.equal(opened.localDay, selectedDay);
           // Ожидаем полный локальный день, как при выборе в календаре.

@@ -93,6 +93,18 @@
                         @change="operationTable.handleRange"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Operations-ReadyRange"
+                        data-tour-id="TaskByUser-Filter-Operations-ReadyRange"
+                        is-range
+                        :range="operationTable.requiredReadyRange.value"
+                        @change="operationTable.handleRequiredReadyRange"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -212,6 +224,18 @@
                         is-range
                         :range="automaticRange"
                         @change="automaticTable.handleRange"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByUser-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="automaticTable.requiredReadyRange.value"
+                        @change="automaticTable.handleRequiredReadyRange"
                       />
                     </YTooltip>
                   </div>
@@ -496,6 +520,12 @@ const props = withDefaults(
     automaticEndDate?: string | null;
     automaticStartDate?: string | null;
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    automaticReadyStartDate?: string | null;
+    automaticReadyEndDate?: string | null;
+    operationsReadyStartDate?: string | null;
+    operationsReadyEndDate?: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
     q?: string;
@@ -527,6 +557,10 @@ const automaticTable = useTaskByUserTable({
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
+    queryReadyStartDateKey: 'automaticReadyStartDate',
+    queryReadyEndDateKey: 'automaticReadyEndDate',
+    readyStartDate: props.automaticReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.automaticReadyEndDate ?? props.readyEndDate,
     startDate: props.automaticStartDate ?? props.startDate,
     workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
   }
@@ -539,6 +573,10 @@ const operationTable = useTaskByUserTable({
     queryEndDateKey: 'operationsEndDate',
     querySearchKey: 'qOperations',
     queryStartDateKey: 'operationsStartDate',
+    queryReadyStartDateKey: 'operationsReadyStartDate',
+    queryReadyEndDateKey: 'operationsReadyEndDate',
+    readyStartDate: props.operationsReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.operationsReadyEndDate ?? props.readyEndDate,
     startDate: props.operationsStartDate ?? props.startDate,
     workStartCalcTypeFilter: [
       WorkStartCalcTypeFilter.byNextOperation,

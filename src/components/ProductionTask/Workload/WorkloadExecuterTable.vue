@@ -220,7 +220,7 @@ const handleClickOnExecuter = (id: number, date?: string): void => {
   // Локальная полночь сохраняет выбранный день независимо от часового пояса.
   // Существующий API расширяет диапазон до конца дня, как при выборе в календаре.
   const query = date
-    ? { startDate: `${date}T00:00:00`, endDate: `${date}T00:00:00` }
+    ? { readyStartDate: `${date}T00:00:00`, readyEndDate: `${date}T00:00:00` }
     : undefined;
 
   let route: RouteLocationResolved;

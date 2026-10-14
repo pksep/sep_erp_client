@@ -83,6 +83,16 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     }
   },
   {
+    attachTo: {
+      element: '[data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByTOperation-EquipmentFilter"]' },
     content: {
       title: 'Фильтр по оборудованию',

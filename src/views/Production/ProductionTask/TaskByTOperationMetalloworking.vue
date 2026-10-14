@@ -70,6 +70,18 @@
                 @change="handleChange"
               />
             </YTooltip>
+            <YTooltip
+              hint="Дата требуемой готовности на текущую операцию"
+              position="top-center"
+            >
+              <YCalendar
+                data-testid="TaskByTOperationMetalloworking-ReadyRange"
+                data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
+                is-range
+                :range="requiredReadyRange"
+                @change="handleRequiredReadyRange"
+              />
+            </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -217,6 +229,7 @@ import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
+import type { IGetProductionTaskByOperationPayload } from '@/api/interface/interface';
 import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
@@ -311,6 +324,8 @@ const props = defineProps<{
   equipmentIdsFilter?: string | string;
   startDate?: string | null;
   endDate?: string | null;
+  readyStartDate?: string | null;
+  readyEndDate?: string | null;
 }>();
 const { setQueries } = useFilters();
 
@@ -321,6 +336,15 @@ const defaultRange: IRangeForDatePicker = {
 const { range, handleChange } = useCalendar({
   defaultRange
 });
+
+// Независимый календарь готовности располагается после календаря начала работ.
+const { range: requiredReadyRange, handleChange: handleRequiredReadyRange } =
+  useCalendar({
+    defaultRange: {
+      start: props.readyStartDate ? new Date(props.readyStartDate) : null,
+      end: props.readyEndDate ? new Date(props.readyEndDate) : null
+    }
+  });
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -930,13 +954,17 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
 };
 
 /** Общие фильтры отображения и экспорта по выбранной операции. */
-const getTableFilters = () => ({
+const getTableFilters = (): Omit<
+  IGetProductionTaskByOperationPayload,
+  'page'
+> => ({
   operationTypeId: Number(props.tOperationId),
   taskId: Number(props.productionTaskIds) || null,
   productionOperationType:
     props.productionOperationType ?? StockOrderType.metall,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
+  requiredReadyRange: requiredReadyRange.value,
   sort: state.sort.length ? state.sort : undefined,
   searchString: state.searchString
 });
@@ -950,7 +978,8 @@ const createExcelExportRequest = (
     columns,
     filters: {
       ...getTableFilters(),
-      range: getOptionalTimeForRequest(range.value)
+      range: getOptionalTimeForRequest(range.value),
+      requiredReadyRange: getOptionalTimeForRequest(requiredReadyRange.value)
     }
   });
 
@@ -1056,16 +1085,26 @@ const callPagination = (event: Event): void => {
  */
 const setPath = (): void => {
   setQueries({
+    readyStartDate: requiredReadyRange.value?.start?.toString() || null,
+    readyEndDate: requiredReadyRange.value?.end?.toString() || null,
     startDate: range.value?.start ? range.value?.start.toString() : null,
 
     endDate: range.value?.end ? range.value?.end.toString() : null
   });
 };
 
-watch([() => range.value.start, () => range.value.end], () => {
-  reloadOperation();
-  setPath();
-});
+watch(
+  [
+    () => range.value.start,
+    () => range.value.end,
+    () => requiredReadyRange.value.start,
+    () => requiredReadyRange.value.end
+  ],
+  () => {
+    reloadOperation();
+    setPath();
+  }
+);
 
 watch(isOpen, () => {
   if (isOpen.value) {
@@ -1136,6 +1175,9 @@ onMounted(async () => {
 }
 
 .task-by-operation__label {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1165,6 +1207,7 @@ onMounted(async () => {
 }
 
 .task-by-operation__equipment-filter {
+  width: auto;
   --filter-padding: 11px 10px;
 }
 

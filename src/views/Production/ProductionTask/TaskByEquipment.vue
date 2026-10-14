@@ -101,6 +101,18 @@
                         @change="handleRangeOperation"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Operations-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeOperation"
+                        @change="handleRequiredReadyRangeOperation"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -235,6 +247,18 @@
                         @change="handleRangeAutomatic"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeAutomatic"
+                        @change="handleRequiredReadyRangeAutomatic"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -367,6 +391,18 @@
                         is-range
                         :range="rangeCbed"
                         @change="handleRangeCbed"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeCbed"
+                        @change="handleRequiredReadyRangeCbed"
                       />
                     </YTooltip>
                   </div>
@@ -752,6 +788,14 @@ const props = withDefaults(
     cbedEndDate?: string | null;
     cbedStartDate?: string | null;
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    automaticReadyStartDate?: string | null;
+    automaticReadyEndDate?: string | null;
+    operationsReadyStartDate?: string | null;
+    operationsReadyEndDate?: string | null;
+    cbedReadyStartDate?: string | null;
+    cbedReadyEndDate?: string | null;
     equipmentId: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
@@ -782,6 +826,8 @@ const props = withDefaults(
 
 const {
   range: rangeAutomatic,
+  requiredReadyRange: requiredReadyRangeAutomatic,
+  handleRequiredReadyRange: handleRequiredReadyRangeAutomatic,
   handleRange: handleRangeAutomatic,
   reset: resetAutomatic,
   createExcelExportRequest: createAutomaticExcelExportRequest,
@@ -799,6 +845,10 @@ const {
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
+    queryReadyStartDateKey: 'automaticReadyStartDate',
+    queryReadyEndDateKey: 'automaticReadyEndDate',
+    readyStartDate: props.automaticReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.automaticReadyEndDate ?? props.readyEndDate,
     startDate: props.automaticStartDate ?? props.startDate,
     workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
   }
@@ -809,6 +859,8 @@ const {
   handleRange: handleRangeOperation,
   handleSearch: handleSearchOperation,
   range: rangeOperations,
+  requiredReadyRange: requiredReadyRangeOperation,
+  handleRequiredReadyRange: handleRequiredReadyRangeOperation,
   reset: resetOperation,
   reload: reloadOperation,
   createExcelExportRequest: createOperationExcelExportRequest,
@@ -823,6 +875,10 @@ const {
     queryEndDateKey: 'operationsEndDate',
     querySearchKey: 'qOperations',
     queryStartDateKey: 'operationsStartDate',
+    queryReadyStartDateKey: 'operationsReadyStartDate',
+    queryReadyEndDateKey: 'operationsReadyEndDate',
+    readyStartDate: props.operationsReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.operationsReadyEndDate ?? props.readyEndDate,
     startDate: props.operationsStartDate ?? props.startDate,
     workStartCalcTypeFilter: [
       WorkStartCalcTypeFilter.byNextOperation,
@@ -836,6 +892,8 @@ const {
   handleRange: handleRangeCbed,
   handleSearch: handleSearchCbed,
   range: rangeCbed,
+  requiredReadyRange: requiredReadyRangeCbed,
+  handleRequiredReadyRange: handleRequiredReadyRangeCbed,
   reset: resetCbed,
   reload: reloadCbed,
   createExcelExportRequest: createCbedExcelExportRequest,
@@ -850,6 +908,10 @@ const {
     queryEndDateKey: 'cbedEndDate',
     querySearchKey: 'qCbed',
     queryStartDateKey: 'cbedStartDate',
+    queryReadyStartDateKey: 'cbedReadyStartDate',
+    queryReadyEndDateKey: 'cbedReadyEndDate',
+    readyStartDate: props.cbedReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.cbedReadyEndDate ?? props.readyEndDate,
     startDate: props.cbedStartDate ?? props.startDate
   }
 });

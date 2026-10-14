@@ -56,6 +56,13 @@ const productionTaskChildren: RouteRecordRaw[] = [
       // Фильтр окончания даты
       endDate: route.query.endDate,
 
+      readyStartDate: route.query.readyStartDate,
+      readyEndDate: route.query.readyEndDate,
+      automaticReadyStartDate: route.query.automaticReadyStartDate,
+      automaticReadyEndDate: route.query.automaticReadyEndDate,
+      operationsReadyStartDate: route.query.operationsReadyStartDate,
+      operationsReadyEndDate: route.query.operationsReadyEndDate,
+
       // Производственное задание
       taskId: route.params.taskId,
 
@@ -94,6 +101,13 @@ const productionTaskChildren: RouteRecordRaw[] = [
       // Фильтр окончания даты
       endDate: route.query.endDate,
 
+      readyStartDate: route.query.readyStartDate,
+      readyEndDate: route.query.readyEndDate,
+      automaticReadyStartDate: route.query.automaticReadyStartDate,
+      automaticReadyEndDate: route.query.automaticReadyEndDate,
+      operationsReadyStartDate: route.query.operationsReadyStartDate,
+      operationsReadyEndDate: route.query.operationsReadyEndDate,
+
       // Производственное задание
       taskId: route.params.taskId,
 
@@ -111,6 +125,8 @@ const productionTaskChildren: RouteRecordRaw[] = [
       cbedStartDate: route.query.cbedStartDate,
 
       cbedEndDate: route.query.cbedEndDate,
+      cbedReadyStartDate: route.query.cbedReadyStartDate,
+      cbedReadyEndDate: route.query.cbedReadyEndDate,
 
       q: route.query.q,
 
