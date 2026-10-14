@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для исполнителя </template>
+    <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
       <div
@@ -32,6 +32,25 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <SectionBlock
+          class="task-by-user__accordion"
+          data-testid="TaskByUser-Content-Accordion"
+          data-tour-id="TaskByUser-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-user__workload-table"
+              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+              show-start-workload
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div class="task-by-user__row">
           <div
             class="task-by-user__filter"
@@ -43,24 +62,6 @@
               data-tour-id="TaskByUser-Filter-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-user__accordion"
-            data-testid="TaskByUser-Content-Accordion"
-            data-tour-id="TaskByUser-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-user__workload-table"
-                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-                show-start-workload
-                :executers="stateWorkload.items"
-                :type="StockOrderType.ass"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
@@ -1493,8 +1494,8 @@ onUnmounted(() => {
 
 .task-by-user__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-user__accordion_main {

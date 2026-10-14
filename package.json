@@ -20,7 +20,7 @@
     "@hocuspocus/provider": "^3.4.4",
     "@pksep/reqi": "^0.0.26",
     "@pksep/zod-shared": "0.0.592",
-    "@pksep/yui": "0.1.330",
+    "@pksep/yui": "0.1.337",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",

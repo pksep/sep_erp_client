@@ -81,13 +81,14 @@ async function main() {
             { startWorkloadMinutes: 95, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 0, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 60, deltaTime: -30, normHours: 0 },
-            { startWorkloadMinutes: 510, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 511, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 509, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 480, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 481, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 239, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 10, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 59.6, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 }
+            { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 510, deltaTime: 0, normHours: 0 }
           ].map((day, index) => ({
             ...day,
             workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
@@ -176,13 +177,14 @@ async function main() {
       '1:35 ч',
       '0:00 ч',
       '1:00 ч',
-      '8:30 ч',
-      '8:31 ч',
-      '8:29 ч',
+      '8:00 ч',
+      '8:01 ч',
+      '7:59 ч',
       '3:59 ч',
       '0:10 ч',
       '1:00 ч',
-      '25:30 ч'
+      '25:30 ч',
+      '8:30 ч'
     ];
 
     for (const theme of ['light', 'dark']) {
@@ -198,10 +200,14 @@ async function main() {
           ),
           expectedHours
         );
-        assert.equal(await cells.locator('.workload-hours-badge').count(), 12);
+        assert.equal(await cells.locator('.workload-hours-badge').count(), 13);
+        assert.equal(
+          await cells.locator('.workload-hours-badge_full').count(),
+          1
+        );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
-          12
+          13
         );
         assert.equal(await cells.locator('.workload-table__delta').count(), 3);
         assert.deepEqual(
@@ -214,6 +220,7 @@ async function main() {
             '-',
             '-',
             '0 / -0.50',
+            '-',
             '-',
             '-',
             '-',
@@ -323,8 +330,26 @@ async function main() {
           ['3:35 ч', ...expectedHours.slice(1)]
         );
         assert.equal(
+          await detailCells.locator('.workload-hours-badge_full').count(),
+          1
+        );
+        assert.equal(
+          await detailCells
+            .nth(5)
+            .locator('.workload-hours-badge_full')
+            .count(),
+          1
+        );
+        assert.equal(
+          await detailCells
+            .nth(12)
+            .locator('.workload-hours-badge_full')
+            .count(),
+          0
+        );
+        assert.equal(
           await detailCells.locator('.workload-executer-table__timing').count(),
-          12
+          13
         );
         const detailAppearance = await detailCells.evaluateAll(elements =>
           elements.map(element => {
@@ -335,6 +360,11 @@ async function main() {
             const wrapper = element.querySelector(
               '.workload-executer-table__day-values'
             );
+            const timingRect = timing.getBoundingClientRect();
+            const badgeRect = badge.getBoundingClientRect();
+            const wrapperStyle = getComputedStyle(wrapper);
+            const wrapped = badgeRect.top >= timingRect.bottom;
+
             return {
               leftInset:
                 wrapper.getBoundingClientRect().left -
@@ -342,9 +372,12 @@ async function main() {
               rightInset:
                 element.getBoundingClientRect().right -
                 wrapper.getBoundingClientRect().right,
-              gap:
-                badge.getBoundingClientRect().left -
-                timing.getBoundingClientRect().right
+              gap: wrapped
+                ? badgeRect.top - timingRect.bottom
+                : badgeRect.left - timingRect.right,
+              expectedGap: Number.parseFloat(
+                wrapped ? wrapperStyle.rowGap : wrapperStyle.columnGap
+              )
             };
           })
         );
@@ -359,8 +392,8 @@ async function main() {
             `Detailed workload overflows its cell by ${-cell.rightInset}px`
           );
           assert.ok(
-            Math.abs(cell.gap - 10) < 0.1,
-            `Expected 10px detailed gap, received ${cell.gap}`
+            Math.abs(cell.gap - cell.expectedGap) < 0.1,
+            `Expected ${cell.expectedGap}px detailed gap, received ${cell.gap}`
           );
         }
         assert.ok(
@@ -385,7 +418,7 @@ async function main() {
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'ERP-463: summary and detailed tables in both modes and themes display hours:minutes with ч suffix; detailed operations are summed by day; 510 minutes is green and every other duration is neutral; no API requests or page errors.'
+      'ERP-463: 104 cells checked in summary and detailed tables, both modes and themes; only 480 minutes is green; 479, 481 and 510 minutes are neutral; durations, daily aggregation, timing and styles are preserved; no API requests or page errors.'
     );
   } finally {
     await browser.close();
