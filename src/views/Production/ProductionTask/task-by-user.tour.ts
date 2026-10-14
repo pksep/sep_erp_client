@@ -2,7 +2,7 @@ import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Производственные задания для исполнителя
+ * @title Производственные задания по исполнителю
  * @type Страница
  */
 export const taskByUserTour: TourStep[] = [
@@ -25,7 +25,7 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
-      title: 'Производственные задания для исполнителя',
+      title: 'Производственные задания по исполнителю',
       description:
         'Страница отображает список производственных заданий, назначенных на выбранного исполнителя.'
     }
@@ -245,16 +245,6 @@ export const taskByUserTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ, ч',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
     },
     content: {
@@ -389,8 +379,6 @@ export const taskByUserColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',

@@ -671,7 +671,13 @@ const getExecuterSplitBindings = (
       if (splitDisabledReason) return;
 
       if (props.allowOperationSplit) {
-        emit('unmount-split-operation', item.productionTaskId, item.id);
+        // Передаём позицию текущей операции, чтобы форма сразу выбрала её.
+        emit(
+          'unmount-split-operation',
+          item.productionTaskId,
+          item.id,
+          item.operationPosId
+        );
       } else {
         emit('unmount-decompose', item.productionTaskId, item.id);
       }
@@ -719,7 +725,7 @@ const state = reactive<{
   selectProductionTaskId: number | null;
   searchString: string;
   sortThColumns: Record<
-    ProductionPlanSortField,
+    Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
     ITableSortThItemWithNumber<ProductionPlanSortField>
   >;
 }>({
@@ -748,11 +754,6 @@ const state = reactive<{
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -787,7 +788,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.calculatedCreateTime]: 'executive-table__th_required-time',
   [tablesEnumConfig.calculateNeedsTime]: 'executive-table__th_calculated-date',
   [tablesEnumConfig.workStartReadinessDelay]: 'executive-table__th_delay-start',
-  [tablesEnumConfig.startTimeDelay]: 'executive-table__th_delay-start',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     'executive-table__th_delay-start',
   [tablesEnumConfig.productionDelay]: 'executive-table__th_production-delay',
@@ -1430,7 +1430,6 @@ const renderDelayCell = (
   data: ExecutiveEquipmentRenderData,
   key:
     | tablesEnumConfig.workStartReadinessDelay
-    | tablesEnumConfig.startTimeDelay
     | tablesEnumConfig.calculatedStartTimeDelay
     | tablesEnumConfig.productionDelay,
   testIdSuffix: string
@@ -1893,28 +1892,6 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               tablesEnumConfig.workStartReadinessDelay,
               'WorkStartReadinessDelay'
-            )
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableEquipmentHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: ExecutiveEquipmentRenderData) =>
-            renderDelayCell(
-              data,
-              tablesEnumConfig.startTimeDelay,
-              'StartTimeDelay'
             )
         });
         break;

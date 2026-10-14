@@ -1,11 +1,5 @@
 <template>
-  <YTable
-    class="workload-executer-table"
-    :class="{
-      'workload-executer-table_start-workload': showStartWorkload
-    }"
-    :data-testid
-  >
+  <YTableSimple class="workload-executer-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="workload-executer-table__head-row"
@@ -148,7 +142,7 @@
         </YTableTd>
       </YTableRow>
     </template>
-  </YTable>
+  </YTableSimple>
 </template>
 
 <script setup lang="ts">
@@ -256,39 +250,51 @@ const handleClickOnExecuter = (id: number, date?: string): void => {
 </script>
 
 <style scoped>
-.workload-executer-table {
-  --td-vertical-padding: 5.5px;
+/* Таблица целиком вписывается в блок и растёт по числу строк без прокрутки. */
+table.workload-executer-table {
+  --td-vertical-padding: 3px;
+  --td-horizontal-padding: clamp(2px, 0.6vw, 5px);
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 th.workload-executer-table__th {
-  height: 66px;
+  height: 50px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+
+.workload-executer-table__th:first-child {
+  border-top-left-radius: 14px;
+}
+
+.workload-executer-table__th:last-child {
+  border-top-right-radius: 14px;
+}
+
+.workload-executer-table__row:last-child
+  > .workload-executer-table__td:first-child {
+  border-bottom-left-radius: 14px;
+}
+
+.workload-executer-table__row:last-child
+  > .workload-executer-table__td:last-child {
+  border-bottom-right-radius: 14px;
+}
+
 .workload-executer-table__th_number {
-  position: sticky;
-  left: 0;
-  width: 50px;
+  width: max(24px, 4.21%);
 }
 
 .workload-executer-table__th_executer {
-  position: sticky;
-  left: 50px;
-  width: 160px;
+  width: 16.84%;
   border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
-  width: 100px;
-}
-
-.workload-executer-table__th_date {
-  width: 130px;
-}
-
-.workload-executer-table_start-workload .workload-executer-table__th_date {
-  width: 170px;
-  min-width: 170px;
+  width: 10.53%;
 }
 
 .workload-executer-table__th_past {
@@ -296,7 +302,8 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td {
-  height: 40px;
+  height: 30px;
+  overflow-wrap: anywhere;
   transition: all 0.2s ease;
 }
 
@@ -305,14 +312,10 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td:first-child {
-  position: sticky;
-  left: 0;
   background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__td:nth-child(2) {
-  position: sticky;
-  left: 50px;
   border-right: 0.5px solid var(--border-table);
   background-color: var(--surface-overlay);
 }
@@ -339,7 +342,10 @@ th.workload-executer-table__th {
 .workload-executer-table__day-values {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  white-space: nowrap;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  max-width: 100%;
+  white-space: normal;
 }
 </style>

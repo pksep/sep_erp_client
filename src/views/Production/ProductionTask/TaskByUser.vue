@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для исполнителя </template>
+    <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
       <div
@@ -32,6 +32,25 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <SectionBlock
+          class="task-by-user__accordion"
+          data-testid="TaskByUser-Content-Accordion"
+          data-tour-id="TaskByUser-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-user__workload-table"
+              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+              show-start-workload
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div class="task-by-user__row">
           <div
             class="task-by-user__filter"
@@ -43,24 +62,6 @@
               data-tour-id="TaskByUser-Filter-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-user__accordion"
-            data-testid="TaskByUser-Content-Accordion"
-            data-tour-id="TaskByUser-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-user__workload-table"
-                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-                show-start-workload
-                :executers="stateWorkload.items"
-                :type="StockOrderType.ass"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
@@ -320,6 +321,9 @@
           :id="decompositionModal.productionTaskId"
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -470,6 +474,7 @@ const accordionOpenState = reactive({
 });
 const decompositionModal = reactive({
   operationSplitOnly: false,
+  operationPositionId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
@@ -587,11 +592,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 13
-  },
-  {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 14
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
@@ -1085,6 +1085,8 @@ const openDecompositionModal = (
 ): void => {
   // Сохраняем прежний сценарий разделения количества между ПЗ.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
 
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
@@ -1099,10 +1101,13 @@ const openDecompositionModal = (
 /** Открывает существующую форму разделения операции без основной модалки ПЗ. */
 const openOperationSplitModal = (
   productionTaskId: number,
-  entityPositionId: number
+  entityPositionId: number,
+  operationPositionId: number
 ): void => {
   // Общее состояние хранит контекст только одного открытого сценария.
   decompositionModal.operationSplitOnly = true;
+  // Сохраняем точную операцию строки до асинхронной загрузки ПЗ.
+  decompositionModal.operationPositionId = operationPositionId;
   decompositionModal.productionTaskId = productionTaskId;
   decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
@@ -1110,6 +1115,8 @@ const openOperationSplitModal = (
 
 /** Закрывает модалку ПЗ и очищает выбранную строку. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
   decompositionModal.isOpen = false;
 
@@ -1487,8 +1494,8 @@ onUnmounted(() => {
 
 .task-by-user__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-user__accordion_main {

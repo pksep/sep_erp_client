@@ -82,15 +82,6 @@
         :data-testid="`${props.dataTestid}-Table-ColumnOrderedByProduction`"
       />
 
-      <!-- Просрочка начала работ,ч -->
-      <col
-        style="width: 100px"
-        :class="{
-          'no-print': !selectedColumns.has('startTimeDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-ColumnStartTimeDelay`"
-      />
-
       <!-- Просрочка расчётного начала работ, ч -->
       <col
         style="width: 100px"
@@ -350,25 +341,6 @@
 
         <TableThSort
           v-model="
-            state.sortThColumns[ProductionPlanSortField.startTimeDelay].sortDesc
-          "
-          class="complect-metalloworking-table__th complect-metalloworking-table__th_start-time-delay"
-          data-tour-id="TableOperation-ThStartTimeDelay"
-          :class="{
-            'complect-metalloworking-table__th_selected':
-              selectedColumns.has('startTimeDelay'),
-            'no-print': !selectedColumns.has('startTimeDelay')
-          }"
-          :data-testid="`${props.dataTestid}-ThStartTimeDelay-Element-Modifier`"
-          @unmount-change="
-            handleChangeSort(ProductionPlanSortField.startTimeDelay)
-          "
-        >
-          Просрочка начала работ,ч
-        </TableThSort>
-
-        <TableThSort
-          v-model="
             state.sortThColumns[
               ProductionPlanSortField.calculatedStartTimeDelay
             ].sortDesc
@@ -617,7 +589,7 @@
           class="complect-metalloworking-table__row"
         >
           <YTableTd
-            v-for="i in 14"
+            v-for="i in 13"
             :key="i"
             class="complect-metalloworking-table__td"
           >
@@ -790,27 +762,6 @@
             :data-testid="`${props.dataTestid}-TdOrderedByProduction-${item.id}`"
           >
             {{ item.orderedByProduction }}
-          </YTableTd>
-
-          <!-- Просрочка начала работ,ч -->
-          <YTableTd
-            class="complect-metalloworking-table__td center"
-            :class="{
-              'no-print': !selectedColumns.has('startTimeDelay'),
-              color_red:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay < 0,
-              color_green:
-                typeof item.startTimeDelay === 'number' &&
-                item.startTimeDelay >= 0
-            }"
-            :data-testid="`${props.dataTestid}-TdStartTimeDelay-${item.id}`"
-          >
-            {{
-              typeof item.startTimeDelay === 'number'
-                ? getTimeHoursFromMinutes(item.startTimeDelay)
-                : '-'
-            }}
           </YTableTd>
 
           <YTableTd
@@ -1095,7 +1046,7 @@
 
       <YTableRow v-if="isPaginating" class="complect-metalloworking-table__row">
         <YTableTd
-          v-for="i in 14"
+          v-for="i in 13"
           :key="i"
           class="complect-metalloworking-table__td"
         >
@@ -1364,12 +1315,6 @@ const state = reactive<{
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
-      sortDesc: undefined,
-      number: 0
-    },
-
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
     },

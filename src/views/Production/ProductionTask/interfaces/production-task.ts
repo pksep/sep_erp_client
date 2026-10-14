@@ -10,6 +10,7 @@ export interface IModalProductionTaskOneNewProps extends IYModal {
   decompositionOnly?: boolean;
   operationSplitOnly?: boolean;
   initialSplitEntityId?: number | null;
+  initialSplitOperationPositionId?: number | null;
 }
 
 export interface IModalProductionTaskOneEmit extends IYModalEmit {
