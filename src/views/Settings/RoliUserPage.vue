@@ -325,14 +325,14 @@ const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 }
 
 .roli-user-page__filter {
-  --filter-padding: 10px;
+  --filter-padding: 11px 10px;
   --width: max-content;
   max-width: 320px;
 }
 
 .roli-user-page__button.button-yui-kit {
-  min-height: 40px;
-  height: 40px;
+  min-height: 44px;
+  height: 44px;
   padding: 10px 13px;
   border-radius: 5px;
 }
@@ -348,6 +348,7 @@ const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 }
 
 .roli-user-page__notice {
+  font-size: 16px;
   font-weight: 600;
 }
 

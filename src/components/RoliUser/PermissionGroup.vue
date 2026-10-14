@@ -258,7 +258,18 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 .permission-group {
   --permission-resource-width: 516px;
   --permission-resource-min-width: 300px;
-  --permission-action-width: 160px;
+  --permission-action-width: 130px;
+  --permission-action-gap: 30px;
+  --permission-action-track-width: calc(
+    var(--permission-action-width) + var(--permission-action-gap)
+  );
+  --permission-actions-width: max(
+    0px,
+    calc(
+      var(--permission-action-count) * var(--permission-action-track-width) -
+        var(--permission-action-gap)
+    )
+  );
   --permission-group-padding: 20px;
   --permission-resource-indent: 90px;
   --permission-heading-height: 40px;
@@ -271,8 +282,8 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   box-sizing: border-box;
   width: 100%;
   min-width: calc(
-    var(--permission-resource-min-width) + var(--permission-action-count) *
-      var(--permission-action-width) + 2 * var(--permission-group-padding)
+    var(--permission-resource-min-width) + var(--permission-actions-width) + 2 *
+      var(--permission-group-padding)
   );
   display: grid;
   grid-template-columns:
@@ -280,7 +291,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
       var(--permission-resource-min-width),
       var(--permission-resource-width)
     )
-    calc(var(--permission-action-count) * var(--permission-action-width));
+    var(--permission-actions-width);
   align-items: center;
   padding: 0 var(--permission-group-padding);
   border: 0;
@@ -323,6 +334,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
     var(--permission-action-count),
     var(--permission-action-width)
   );
+  column-gap: var(--permission-action-gap);
   align-items: center;
   color: var(--text-primary);
   font-size: 16px;
@@ -352,8 +364,8 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 .permission-group__table-wrapper {
   box-sizing: border-box;
   min-width: calc(
-    var(--permission-resource-min-width) + var(--permission-action-count) *
-      var(--permission-action-width) + 2 * var(--permission-group-padding)
+    var(--permission-resource-min-width) + var(--permission-actions-width) + 2 *
+      var(--permission-group-padding)
   );
   container-type: inline-size;
   padding: 0 var(--permission-group-padding) 10px;
@@ -382,14 +394,10 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 .permission-group__table {
   width: min(
     100%,
-    calc(
-      var(--permission-resource-width) + var(--permission-action-count) *
-        var(--permission-action-width)
-    )
+    calc(var(--permission-resource-width) + var(--permission-actions-width))
   );
   min-width: calc(
-    var(--permission-resource-min-width) + var(--permission-action-count) *
-      var(--permission-action-width)
+    var(--permission-resource-min-width) + var(--permission-actions-width)
   );
   table-layout: fixed;
   border: 0;
@@ -420,8 +428,24 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__table th:not(:first-child) {
-  width: var(--permission-action-width);
+  width: var(--permission-action-track-width);
   box-sizing: border-box;
+}
+
+/* Ячейка содержит блок 130px и промежуток 30px; после последнего блока его нет. */
+.permission-group__table th:not(:first-child),
+.permission-group__table td:not(:first-child) {
+  padding-left: 0;
+  padding-right: var(--permission-action-gap);
+}
+
+.permission-group__table th:not(:first-child):last-child {
+  width: var(--permission-action-width);
+}
+
+.permission-group__table th:not(:first-child):last-child,
+.permission-group__table td:not(:first-child):last-child {
+  padding-right: 0;
 }
 
 .permission-group__resource-heading,
@@ -479,7 +503,6 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   .permission-group {
     --permission-resource-width: 260px;
     --permission-resource-min-width: 220px;
-    --permission-action-width: 140px;
     --permission-group-padding: 12px;
     --permission-resource-indent: 72px;
   }
