@@ -1,4 +1,6 @@
 import type { TTaskAttributeValues } from '@/views/TaskBoard/interface/task-attribute';
+import type { ITaskEntity } from '../interface/task-entity';
+import { normalizeTaskEntity } from '../utils/task-entity';
 
 const TASK_DRAFTS_DB_NAME = 'task-board-drafts';
 const TASK_DRAFTS_STORE_NAME = 'drafts';
@@ -12,6 +14,7 @@ export interface ITaskDraftContext {
 }
 
 export interface ITaskDraftPayload {
+  linkedEntity?: ITaskEntity | null;
   title: string;
   description: string;
   assigneeIds: string[];
@@ -68,6 +71,7 @@ function buildTaskDraftKey(context: ITaskDraftContext): string {
 
 function mapStoredTaskDraft(stored: IStoredTaskDraft): ITaskDraftPayload {
   return {
+    linkedEntity: normalizeTaskEntity(stored.linkedEntity),
     title: stored.title,
     description: stored.description,
     assigneeIds: stored.assigneeIds || [],
@@ -215,6 +219,7 @@ export async function loadTaskDraft(
 
   try {
     await saveTaskDraft(context, {
+      linkedEntity: normalizeTaskEntity(legacyDraft.linkedEntity),
       title: legacyDraft.title,
       description: legacyDraft.description,
       assigneeIds: legacyDraft.assigneeIds || [],

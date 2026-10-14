@@ -119,6 +119,7 @@ import { BadgesTypeEnum } from '@pksep/yui';
 import { computed, nextTick, reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
+import { normalizeTaskEntity, taskEntityLabel } from './utils/task-entity';
 import type {
   ITaskHistoryChange,
   ITaskHistoryCollectionDelta,
@@ -218,6 +219,8 @@ const state = reactive({
 });
 
 let historyRequestId = 0;
+let externalReferencesLoaded = false;
+const resolvedExternalEvents = new Set<number>();
 
 /**
  * Создаёт обычный текстовый фрагмент строки.
@@ -620,6 +623,16 @@ const buildChangeLine = (
             ]
           : [textPart('Дата начала работ сброшена')]
       };
+    case 'linkedEntity':
+      return {
+        id,
+        parts: change.after
+          ? [
+              textPart('Сущность выбрана: '),
+              badgePart(taskEntityLabel(normalizeTaskEntity(change.after)))
+            ]
+          : [textPart('Связь с сущностью убрана')]
+      };
     case 'customAttributeValues':
       return {
         id,
@@ -722,6 +735,7 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           'tagIds',
           'dueDate',
           'startDate',
+          'linkedEntity',
           'customAttributeValues'
         ].includes(change.field)
       )
@@ -828,12 +842,15 @@ const loadReferences = async (
   }
   collectChangedIds(events, 'projectId').forEach(id => projectIds.add(id));
 
-  const projectsResult = await boardApi.fetchProjects();
+  const projectsResult =
+    props.events && [...projectIds].every(id => state.projectNames[String(id)])
+      ? null
+      : await boardApi.fetchProjects();
   if (requestId !== historyRequestId) {
     return;
   }
 
-  if (projectsResult.ok && Array.isArray(projectsResult.data)) {
+  if (projectsResult?.ok && Array.isArray(projectsResult.data)) {
     projectsResult.data.forEach((project: any) => {
       // Сохраняем только необходимые для истории поля.
       state.projectNames[String(project.id)] = String(
@@ -845,6 +862,15 @@ const loadReferences = async (
   // Теги разных проектов загружаются параллельно и не блокируют друг друга.
   await Promise.all(
     [...projectIds].map(async projectId => {
+      if (
+        props.events &&
+        !events.some(
+          event =>
+            event.projectId === projectId &&
+            event.changes.some(change => change.field === 'tagIds')
+        )
+      )
+        return;
       const result = await boardApi.fetchProjectTags(projectId);
       if (
         requestId !== historyRequestId ||
@@ -876,6 +902,14 @@ const loadReferences = async (
 
   await Promise.all(
     [...boardIds].map(async boardId => {
+      if (
+        props.events &&
+        state.boardNames[String(boardId)] &&
+        collectChangedIds(events, 'columnId').every(
+          id => state.columnNames[String(id)]
+        )
+      )
+        return;
       const result = await boardApi.fetchBoard(boardId);
       if (requestId !== historyRequestId || !result.ok || !result.data) {
         return;
@@ -947,15 +981,23 @@ watch(
   () => {
     if (props.events) {
       const requestId = ++historyRequestId;
-      state.isLoading = props.events.some(event =>
+      // Незавершённые справочники остаются в следующем запросе при конкурентном событии.
+      const newEvents = props.events.filter(
+        event => !resolvedExternalEvents.has(event.id)
+      );
+      const needsReferences = newEvents.some(event =>
         event.changes.some(change =>
           ['projectId', 'boardId', 'columnId', 'tagIds'].includes(change.field)
         )
       );
+      // Уже показанную ленту не скрываем ради фоновых подписей новых действий.
+      state.isLoading = needsReferences && !externalReferencesLoaded;
       state.events = [];
       state.nextCursor = null;
       state.error = '';
       if (!props.events.length) {
+        resolvedExternalEvents.clear();
+        externalReferencesLoaded = false;
         state.projectNames = {};
         state.boardNames = {};
         state.columnNames = {};
@@ -963,9 +1005,17 @@ watch(
         return;
       }
       // Даты, приоритеты и участники уже имеют подписи; не запрашиваем справочники ради них.
-      if (!state.isLoading) return;
-      void loadReferences(props.events, requestId).finally(() => {
-        if (requestId === historyRequestId) state.isLoading = false;
+      if (!needsReferences) {
+        newEvents.forEach(event => resolvedExternalEvents.add(event.id));
+        externalReferencesLoaded = true;
+        return;
+      }
+      void loadReferences(newEvents, requestId).finally(() => {
+        if (requestId === historyRequestId) {
+          newEvents.forEach(event => resolvedExternalEvents.add(event.id));
+          externalReferencesLoaded = true;
+          state.isLoading = false;
+        }
       });
       return;
     }

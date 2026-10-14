@@ -40,7 +40,7 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
@@ -298,6 +298,21 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     defaultRange
   });
 
+  // Второй календарь хранит только требуемую готовность текущей операции.
+  const {
+    range: requiredReadyRange,
+    handleChange: handleChangeRequiredReadyRange
+  } = useCalendar({
+    defaultRange: {
+      start: options.filters.readyStartDate
+        ? new Date(options.filters.readyStartDate)
+        : null,
+      end: options.filters.readyEndDate
+        ? new Date(options.filters.readyEndDate)
+        : null
+    }
+  });
+
   const state = reactive<{
     data: ITaskByUserResponse;
     isScrolling: boolean;
@@ -341,6 +356,11 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   const setPath = (): void => {
     // Пишем только query текущей таблицы, остальные ключи useFilters сохранит.
     setQueries({
+      // Пустая строка явно очищает диапазон раздела, перекрывая общий фильтр из workload.
+      [options.filters.queryReadyStartDateKey]:
+        requiredReadyRange.value?.start?.toString() || '',
+      [options.filters.queryReadyEndDateKey]:
+        requiredReadyRange.value?.end?.toString() || '',
       [options.filters.queryStartDateKey]: range.value?.start
         ? range.value.start.toString()
         : null,
@@ -365,10 +385,13 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   };
 
   /** Одна модель фильтров для загрузки таблицы и серверного экспорта. */
-  const getTableFilters = (userId: number) => ({
+  const getTableFilters = (
+    userId: number
+  ): CreateProductionTaskUserExcelExport['filters'] => ({
     userId,
     taskId: getTaskId(),
     range: range.value,
+    requiredReadyRange: requiredReadyRange.value,
     searchString: state.searchString,
     sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter
@@ -383,7 +406,8 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       columns,
       filters: {
         ...getTableFilters(Number(route.params.userId)),
-        range: getOptionalTimeForRequest(range.value)
+        range: getOptionalTimeForRequest(range.value),
+        requiredReadyRange: getOptionalTimeForRequest(requiredReadyRange.value)
       }
     });
 
@@ -586,7 +610,37 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     state.totalInfo = createEmptyTotalInfo();
   };
 
+  /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
+  const handleRequiredReadyRange = (
+    newRange: IRangeForDatePicker | null
+  ): void => {
+    // Начало работ и фильтры соседних разделов остаются независимыми.
+    handleChangeRequiredReadyRange(newRange || { start: null, end: null });
+    setPath();
+  };
+
+  watch(
+    [
+      () =>
+        route.query[options.filters.queryReadyStartDateKey] ??
+        route.query.readyStartDate,
+      () =>
+        route.query[options.filters.queryReadyEndDateKey] ??
+        route.query.readyEndDate
+    ],
+    async ([start, end]): Promise<void> => {
+      // Синхронизируем календарь также при переходе назад/вперёд по истории.
+      handleChangeRequiredReadyRange({
+        start: start ? new Date(String(start)) : null,
+        end: end ? new Date(String(end)) : null
+      });
+      await reload(Number(route.params.userId));
+    }
+  );
+
   return {
+    requiredReadyRange,
+    handleRequiredReadyRange,
     createExcelExportRequest,
     callPagination,
     changeResponsible,

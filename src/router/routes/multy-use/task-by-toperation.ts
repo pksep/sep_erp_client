@@ -14,7 +14,9 @@ const taskByToperationRoute: RouteRecordRaw = {
     productionTaskIds: route.query.productionTaskIds,
     equipmentIdsFilter: route.query.equipmentIdsFilter,
     startDate: route.query.startDate,
-    endDate: route.query.endDate
+    endDate: route.query.endDate,
+    readyStartDate: route.query.readyStartDate,
+    readyEndDate: route.query.readyEndDate
   })
 };
 

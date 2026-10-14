@@ -32,6 +32,25 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <SectionBlock
+          class="task-by-equipment__accordion"
+          data-testid="TaskByEquipment-Content-Accordion"
+          data-tour-id="TaskByEquipment-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-equipment__workload-table"
+              data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
+              show-start-workload
+              :executers="stateWorkload.items"
+              :type="StockOrderType.metall"
+            />
+          </template>
+        </SectionBlock>
+
         <div class="task-by-equipment__row">
           <div
             class="task-by-equipment__filter"
@@ -43,24 +62,6 @@
               data-tour-id="TaskByEquipment-Filter-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-equipment__accordion"
-            data-testid="TaskByEquipment-Content-Accordion"
-            data-tour-id="TaskByEquipment-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-equipment__workload-table"
-                data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
-                show-start-workload
-                :executers="stateWorkload.items"
-                :type="StockOrderType.metall"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <Loader
@@ -98,6 +99,18 @@
                         is-range
                         :range="rangeOperations"
                         @change="handleRangeOperation"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Operations-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeOperation"
+                        @change="handleRequiredReadyRangeOperation"
                       />
                     </YTooltip>
                   </div>
@@ -234,6 +247,18 @@
                         @change="handleRangeAutomatic"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeAutomatic"
+                        @change="handleRequiredReadyRangeAutomatic"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -368,6 +393,18 @@
                         @change="handleRangeCbed"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeCbed"
+                        @change="handleRequiredReadyRangeCbed"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -482,6 +519,9 @@
           :id="decompositionModal.productionTaskId"
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -624,12 +664,11 @@ const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
   tablesEnumConfig.name,
   tablesEnumConfig.material,
   tablesEnumConfig.workpieceParameters,
-  tablesEnumConfig.entityCalculatedCreateTimeColumn,
   tablesEnumConfig.startTime,
   tablesEnumConfig.workStartReadinessDelay,
-  tablesEnumConfig.startTimeDelay,
   tablesEnumConfig.calculatedStartTimeDelay,
   tablesEnumConfig.calculatedCreateTime,
+  tablesEnumConfig.entityCalculatedCreateTimeColumn,
   tablesEnumConfig.calculateNeedsTime,
   tablesEnumConfig.deltaTime,
   tablesEnumConfig.calculateAssembleTime,
@@ -725,6 +764,7 @@ const accordionOpenState = reactive({
 });
 const decompositionModal = reactive({
   operationSplitOnly: false,
+  operationPositionId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
@@ -748,6 +788,14 @@ const props = withDefaults(
     cbedEndDate?: string | null;
     cbedStartDate?: string | null;
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    automaticReadyStartDate?: string | null;
+    automaticReadyEndDate?: string | null;
+    operationsReadyStartDate?: string | null;
+    operationsReadyEndDate?: string | null;
+    cbedReadyStartDate?: string | null;
+    cbedReadyEndDate?: string | null;
     equipmentId: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
@@ -778,6 +826,8 @@ const props = withDefaults(
 
 const {
   range: rangeAutomatic,
+  requiredReadyRange: requiredReadyRangeAutomatic,
+  handleRequiredReadyRange: handleRequiredReadyRangeAutomatic,
   handleRange: handleRangeAutomatic,
   reset: resetAutomatic,
   createExcelExportRequest: createAutomaticExcelExportRequest,
@@ -795,6 +845,10 @@ const {
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
+    queryReadyStartDateKey: 'automaticReadyStartDate',
+    queryReadyEndDateKey: 'automaticReadyEndDate',
+    readyStartDate: props.automaticReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.automaticReadyEndDate ?? props.readyEndDate,
     startDate: props.automaticStartDate ?? props.startDate,
     workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
   }
@@ -805,6 +859,8 @@ const {
   handleRange: handleRangeOperation,
   handleSearch: handleSearchOperation,
   range: rangeOperations,
+  requiredReadyRange: requiredReadyRangeOperation,
+  handleRequiredReadyRange: handleRequiredReadyRangeOperation,
   reset: resetOperation,
   reload: reloadOperation,
   createExcelExportRequest: createOperationExcelExportRequest,
@@ -819,6 +875,10 @@ const {
     queryEndDateKey: 'operationsEndDate',
     querySearchKey: 'qOperations',
     queryStartDateKey: 'operationsStartDate',
+    queryReadyStartDateKey: 'operationsReadyStartDate',
+    queryReadyEndDateKey: 'operationsReadyEndDate',
+    readyStartDate: props.operationsReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.operationsReadyEndDate ?? props.readyEndDate,
     startDate: props.operationsStartDate ?? props.startDate,
     workStartCalcTypeFilter: [
       WorkStartCalcTypeFilter.byNextOperation,
@@ -832,6 +892,8 @@ const {
   handleRange: handleRangeCbed,
   handleSearch: handleSearchCbed,
   range: rangeCbed,
+  requiredReadyRange: requiredReadyRangeCbed,
+  handleRequiredReadyRange: handleRequiredReadyRangeCbed,
   reset: resetCbed,
   reload: reloadCbed,
   createExcelExportRequest: createCbedExcelExportRequest,
@@ -846,6 +908,10 @@ const {
     queryEndDateKey: 'cbedEndDate',
     querySearchKey: 'qCbed',
     queryStartDateKey: 'cbedStartDate',
+    queryReadyStartDateKey: 'cbedReadyStartDate',
+    queryReadyEndDateKey: 'cbedReadyEndDate',
+    readyStartDate: props.cbedReadyStartDate ?? props.readyStartDate,
+    readyEndDate: props.cbedReadyEndDate ?? props.readyEndDate,
     startDate: props.cbedStartDate ?? props.startDate
   }
 });
@@ -880,33 +946,28 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 11
   },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 12
-  },
-  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 13
+    position: 12
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 14
-  },
-  {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 15
+    position: 13
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 16
+    position: 15
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 17
   },
   {
@@ -1459,6 +1520,8 @@ const openDecompositionModal = (
 ): void => {
   // Сохраняем прежний сценарий разделения количества между ПЗ.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
 
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
@@ -1473,10 +1536,13 @@ const openDecompositionModal = (
 /** Открывает существующую форму разделения операции без основной модалки ПЗ. */
 const openOperationSplitModal = (
   productionTaskId: number,
-  entityPositionId: number
+  entityPositionId: number,
+  operationPositionId: number
 ): void => {
   // Общее состояние хранит контекст только одного открытого сценария.
   decompositionModal.operationSplitOnly = true;
+  // Сохраняем точную операцию строки до асинхронной загрузки ПЗ.
+  decompositionModal.operationPositionId = operationPositionId;
   decompositionModal.productionTaskId = productionTaskId;
   decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
@@ -1484,6 +1550,8 @@ const openOperationSplitModal = (
 
 /** Закрывает модалку ПЗ и очищает выбранную строку оборудования. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
   decompositionModal.isOpen = false;
 
@@ -1874,8 +1942,8 @@ onUnmounted(() => {
 
 .task-by-equipment__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-equipment__accordion-table {

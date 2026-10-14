@@ -36,7 +36,8 @@ const reportTitles: Record<ExcelExportReportType, string> = {
   [ExcelExportReportType.productionUserSummary]: 'Users by production task',
   [ExcelExportReportType.productionEquipmentSummary]:
     'Equipment by production task',
-  [ExcelExportReportType.productionTaskUserList]: 'Production tasks by user',
+  [ExcelExportReportType.productionTaskUserList]:
+    'Production tasks by assignee',
   [ExcelExportReportType.productionTaskEquipmentList]:
     'Production tasks by equipment',
   [ExcelExportReportType.productionTaskAssemblyOperationList]:

@@ -30,6 +30,18 @@
           />
         </div>
 
+        <div class="short-information__category">
+          <BoardUserFilter
+            v-model="boardMembers"
+            class="board-modal__filter"
+            data-tour-id="ModalBoard-MembersFilter"
+            default-option="Не выбран"
+            title="Участники:"
+            :data-testid="`${props.dataTestid}-MembersFilter`"
+            :options="props.usersOptions"
+          />
+        </div>
+
         <!-- Период выполнения -->
         <div class="short-information__category">
           <h4 class="short-information__category-title">Период выполнения:</h4>
@@ -108,21 +120,20 @@ import { modalBoardTour } from './modal-board.tour';
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BoardUserFilter from './BoardUserFilter.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { IBoardModalProps } from './interface/board-modal';
+import type { IBoardForm, IBoardModalProps } from './interface/board-modal';
 
 const props = withDefaults(defineProps<IBoardModalProps>(), {
   dataTestid: 'BoardModal',
   isSaving: false,
-  board: null
+  board: null,
+  usersOptions: () => []
 });
 
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
-  (
-    e: 'unmount-save',
-    form: { name: string; startDate: Date | null; endDate: Date | null }
-  ): void;
+  (e: 'unmount-save', form: IBoardForm): void;
   (e: 'unmount-delete', id: number): void;
   (e: 'unmount-restore', id: number): void;
 }>();
@@ -136,11 +147,13 @@ const BOARD_TITLE_MAX_LENGTH = 255;
 
 const state = reactive({
   isConfirmOpen: false,
+  membersEdited: false,
   range: { start: null as Date | null, end: null as Date | null },
   form: {
     name: '',
     startDate: null as Date | null,
-    endDate: null as Date | null
+    endDate: null as Date | null,
+    membersIds: [] as string[]
   }
 });
 
@@ -151,10 +164,40 @@ const boardName = computed({
   }
 });
 
+/** Не даёт форме выбрать пользователя вне переданного состава проекта. */
+const boardMembers = computed<string[]>({
+  get: (): string[] => state.form.membersIds,
+  set: (membersIds: string[]): void => {
+    const allowed = new Set(props.usersOptions.map(user => user.key));
+    state.membersEdited = true;
+    state.form.membersIds = [...new Set(membersIds)].filter(id =>
+      allowed.has(id)
+    );
+  }
+});
+
+/** Обновляет поздно загруженные варианты, не отменяя ручной выбор или очистку. */
+watch(
+  () => props.usersOptions,
+  options => {
+    if (!props.open) return;
+    const allowed = new Set(options.map(user => user.key));
+    const selected = state.membersEdited
+      ? state.form.membersIds
+      : props.board?.membersIds ?? [...allowed];
+    state.form.membersIds = selected.filter(id => allowed.has(id));
+  }
+);
+
 watch(
   () => props.open,
   () => {
     if (props.open) {
+      state.membersEdited = false;
+      const allowed = new Set(props.usersOptions.map(user => user.key));
+      state.form.membersIds = (props.board?.membersIds ?? [...allowed]).filter(
+        id => allowed.has(id)
+      );
       if (props.board) {
         // Режим редактирования: startDate = заданная или дата создания
         const createdDate = new Date(props.board.createdAt);
@@ -172,7 +215,8 @@ watch(
         state.range = { start: today, end: null };
       }
     }
-  }
+  },
+  { immediate: true }
 );
 
 const handleRangeChange = (val: { start: Date | null; end: Date | null }) => {
@@ -191,7 +235,9 @@ const handleSave = (): void => {
   if (props.isSaving || !state.form.name.trim()) return;
   emit('unmount-save', {
     ...state.form,
-    name: state.form.name.slice(0, BOARD_TITLE_MAX_LENGTH)
+    name: state.form.name.slice(0, BOARD_TITLE_MAX_LENGTH),
+    // Сервер сам включает весь актуальный проект при создании, если состав не меняли вручную.
+    membersIds: state.membersEdited ? [...state.form.membersIds] : undefined
   });
 };
 
@@ -214,6 +260,10 @@ const { startThisTour } = useTour('modal-board-tour', modalBoardTour);
 
 <style scoped>
 @import url('@/assets/style/short-information.css');
+
+.board-modal__filter {
+  --options-max-height: 280px;
+}
 
 .board-modal :deep(.date-picker-yui-kit__header),
 .board-modal :deep(.date-picker-yui-kit__header-btn) {

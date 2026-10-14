@@ -21,7 +21,6 @@ import {
   ExcelExportReportType,
   ModelDetal,
   tablesEnumConfig,
-  metalloworkingTableConfig,
   ProductionPlanSortField,
   GetMetaloworkingPaginationDtoZodType
 } from '@pksep/zod-shared';
@@ -33,6 +32,7 @@ import {
   waitForPrintImages
 } from '@/utils/print/create-json-print-table';
 import { getTimeMinutes } from '@/utils/date/default-date';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import useTablesStore from '@/stores/tables';
 import { ITableConfigItem } from '@/stores/interfaces/tables';
@@ -48,6 +48,7 @@ import useUsers from '@/api/users';
 
 const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   type MetalloworkingTableSourceItem = ModelMetaloworking & {
+    startTime?: string | Date | null;
     calculatedStartTimeDelay?: number | null;
     calculateNeedsTime: string;
     calculatedCreateTime: string;
@@ -126,9 +127,15 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     },
 
     {
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 4
+    },
+
+    {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
-      position: 4
+      position: 5
     },
 
     {
@@ -181,7 +188,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       field: tablesEnumConfig.waste,
       position: 15
     }
-  ];
+  ].map((column, index) => ({ ...column, position: index }));
 
   /**
    * Создает независимую копию дефолтных колонок экспорта.
@@ -341,8 +348,23 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       return !usedFields.has(column.field);
     });
 
+    // Новую дату ставим непосредственно перед просрочкой и в старом конфиге.
+    const orderedColumns = [...configColumns, ...missedColumns];
+    const startTimeIndex = orderedColumns.findIndex(
+      column => column.field === tablesEnumConfig.startTime
+    );
+    const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+    const delayIndex = orderedColumns.findIndex(
+      column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+    );
+    orderedColumns.splice(
+      delayIndex < 0 ? orderedColumns.length : delayIndex,
+      0,
+      startTimeColumn
+    );
+
     // Нормализуем position по итоговому порядку.
-    return [...configColumns, ...missedColumns].map((column, index) => ({
+    return orderedColumns.map((column, index) => ({
       ...column,
       position: index
     }));
@@ -369,7 +391,11 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
 
   const visibleColumns = computed<tablesEnumConfig[]>(() => {
     // Пока конфиг не загружен, используем дефолтный набор колонок.
-    if (sortedColumns.value.length === 0) return metalloworkingTableConfig;
+    if (sortedColumns.value.length === 0) {
+      return cloneDefaultExportColumns().flatMap(column =>
+        column.field === undefined ? [] : [column.field]
+      );
+    }
 
     // Отображаем только включенные пользователем колонки.
     const columns = sortedColumns.value
@@ -388,6 +414,37 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
         tablesEnumConfig.calculatedStartTimeDelay
       );
     }
+
+    // Новая дата видна со старым конфигом, если пользователь её ещё не настраивал.
+    if (
+      !sortedColumns.value.some(
+        item => item.columnName === tablesEnumConfig.startTime
+      )
+    ) {
+      const delayIndex = columns.indexOf(
+        tablesEnumConfig.calculatedStartTimeDelay
+      );
+      columns.splice(
+        delayIndex < 0 ? columns.length : delayIndex,
+        0,
+        tablesEnumConfig.startTime
+      );
+    }
+
+    // Для сохранённой даты применяем тот же порядок, что и в настройках.
+    const startTimeIndex = columns.indexOf(tablesEnumConfig.startTime);
+    if (startTimeIndex >= 0) {
+      const [startTimeColumn] = columns.splice(startTimeIndex, 1);
+      const delayIndex = columns.indexOf(
+        tablesEnumConfig.calculatedStartTimeDelay
+      );
+      columns.splice(
+        delayIndex < 0 ? columns.length : delayIndex,
+        0,
+        startTimeColumn
+      );
+    }
+
     return columns;
   });
 
@@ -754,6 +811,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       shipment: item?.shipment,
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
+      startTime: item?.startTime ?? null,
       calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,
       operations: item?.tech_process?.operations?.length || 0,
       designation: item?.detal?.designation || '-',
@@ -933,6 +991,14 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       items = items.map((item, index) => ({
         ...item,
         number: index + 1
+      }));
+    }
+
+    if (state.selectColumns.has(tablesEnumConfig.startTime)) {
+      // В печати дата имеет тот же вид, что и в ячейке таблицы.
+      items = items.map(item => ({
+        ...item,
+        startTime: getLocalDateAndTime(item.startTime || undefined, true)
       }));
     }
 

@@ -165,3 +165,7 @@ fieldset.input-yui-kit.readonly {
 .short-information__modal :deep(.modal-right__content_with-bottom) {
   gap: 15px;
 }
+
+fieldset.input-yui-kit.short-information__textarea {
+  height: auto;
+}

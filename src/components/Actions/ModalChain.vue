@@ -41,7 +41,9 @@
           fit-view-on-init
           :edges="edges"
           :node-types="nodeTypes"
-          :nodes="nodes"
+          :nodes="visibleNodes"
+          @node-click="selectBranch"
+          @nodes-change="syncNodePositions"
         />
       </section>
     </template>
@@ -58,10 +60,14 @@ import { modalChainTour } from './modal-chain.tour';
  */
 
 import { isEmpty } from 'lodash';
-import { markRaw, onMounted, reactive, ref, watch } from 'vue';
+import { computed, markRaw, onMounted, reactive, ref, watch } from 'vue';
 import { VueFlow } from '@vue-flow/core';
+import type { Edge, NodeChange, NodeMouseEvent } from '@vue-flow/core';
 import { useActionsStore } from '@/stores/actions';
-import { IModalChainProps } from './interfaces/interfaces';
+import type {
+  IActionChainNode,
+  IModalChainProps
+} from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -81,8 +87,89 @@ const state = reactive({
   selectedAction: null
 });
 
-const nodes = ref([]);
-const edges = ref([]);
+const nodes = ref<IActionChainNode[]>([]);
+const edges = ref<Edge[]>([]);
+const selectedBranchId = ref<string | null>(null);
+
+/** Сохраняет текущие координаты Vue Flow при перемещении блоков. */
+const syncNodePositions = (changes: NodeChange[]): void => {
+  // Выделение и размеры обрабатывает Vue Flow; здесь синхронизируем только позиции.
+  const movedNodes = new Map<string, IActionChainNode>();
+
+  changes.forEach(change => {
+    if (change.type !== 'position') return;
+
+    // Индекс строим только при наличии перемещений, включая групповой перенос.
+    if (!movedNodes.size) {
+      nodes.value.forEach(node => movedNodes.set(node.id, node));
+    }
+
+    const node = movedNodes.get(change.id);
+    if (!node) return;
+
+    // Одинаковые координаты не записываем повторно, чтобы избежать цикла обновлений.
+    if (
+      node.position.x === change.position.x &&
+      node.position.y === change.position.y
+    ) {
+      return;
+    }
+
+    node.position = { ...change.position };
+  });
+};
+
+/** Выделяет выбранный блок и его потомков, сохраняя основное действие. */
+const visibleNodes = computed<IActionChainNode[]>(() => {
+  // До первого клика сохраняем исходное выделение основного действия и потомков.
+  if (selectedBranchId.value === null) return nodes.value;
+
+  const childrenById = new Map<string, string[]>();
+
+  // Индексируем связи, чтобы обход ветки не сканировал весь граф для каждого узла.
+  edges.value.forEach(edge => {
+    const children = childrenById.get(edge.source) ?? [];
+    children.push(edge.target);
+    childrenById.set(edge.source, children);
+  });
+
+  const branchIds = new Set<string>();
+  const pendingIds = [selectedBranchId.value];
+
+  // Выделяем поддерево нажатого блока; его предки не сохраняют выделение.
+  while (pendingIds.length) {
+    const descendantId = pendingIds.pop()!;
+    if (branchIds.has(descendantId)) continue;
+
+    branchIds.add(descendantId);
+    pendingIds.push(...(childrenById.get(descendantId) ?? []));
+  }
+
+  // Основное действие непрозрачно при любом выборе; исходные данные не меняем.
+  return nodes.value.map(node => ({
+    ...node,
+    data: {
+      ...node.data,
+      used: node.id === `${props.actionId}` || branchIds.has(node.id)
+    }
+  }));
+});
+
+/** Переключает ветку или снимает временное выделение повторным кликом. */
+const selectBranch = ({ node }: NodeMouseEvent): void => {
+  // Принимаем клики и по непрозрачным потомкам текущей выбранной ветки.
+  const clickedNode = nodes.value.find(item => item.id === node.id);
+  if (!clickedNode) return;
+
+  // Основное действие возвращает исходную ветку и никогда не теряет выделение.
+  if (node.id === `${props.actionId}` || node.id === selectedBranchId.value) {
+    selectedBranchId.value = null;
+    return;
+  }
+
+  selectedBranchId.value = node.id;
+};
+
 const nodeTypes = {
   blockNumber: markRaw(BlockNumberNode)
 };
@@ -91,6 +178,8 @@ watch(
   () => props.open,
   async () => {
     state.openModal = props.open;
+    // Временное выделение не переносим в следующее открытие модалки.
+    if (!props.open) selectedBranchId.value = null;
     if (props.open) await setActualData();
   }
 );
@@ -99,7 +188,10 @@ const isEmptyF = entity => {
   return isEmpty(entity);
 };
 
+/** Закрывает модалку и сбрасывает временный выбор ветки. */
 const closeModal = (): void => {
+  // Следующее открытие начинается с исходного выделения.
+  selectedBranchId.value = null;
   state.openModal = false;
   setTimeout(() => emits('unmount'), 10);
 };
@@ -144,6 +236,8 @@ const setActualData = async (): Promise<void> => {
     });
 
     calculateTreeLayout(state.selectedAction, 0, -250, 250, isCurrentUsed);
+    // Новую цепочку показываем с исходным выделением только после успешной сборки.
+    selectedBranchId.value = null;
   } catch (error) {
     // Восстанавливаем последние успешно загруженные данные.
     state.selectedAction = previousAction;

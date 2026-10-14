@@ -180,6 +180,15 @@ export const boardProductionMOTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description: 'Дата начала работ по производственному заданию сборки.'
+    }
+  },
+  {
+    attachTo: {
       element:
         '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]'
     },
@@ -187,16 +196,6 @@ export const boardProductionMOTour: TourStep[] = [
       title: 'Просрочка расчётного начала работ, ч',
       description:
         '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -335,8 +334,8 @@ export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnu
       '[data-tour-id="OperationTableProductionMO-thUrgencyDate"]',
     [tablesEnumConfig.calculateNeedsTime]:
       '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
-    [tablesEnumConfig.startTimeDelay]:
-      '[data-tour-id="OperationTableProductionMO-thStartTimeDelay"]',
+    [tablesEnumConfig.startTime]:
+      '[data-tour-id="OperationTableProductionMO-thStartDate"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

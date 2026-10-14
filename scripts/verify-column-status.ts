@@ -72,3 +72,36 @@ assert.equal((await store.updateColumn(7, { status: null })).ok, true);
 assert.deepEqual(requested, { status: null });
 assert.equal(store.columns[0].status, null);
 console.log('Column status store scenarios passed');
+
+assert.equal(store.columns[0].movePermission, 'any_actions');
+assert.equal(
+  (await store.updateColumn(7, { movePermission: 'creators_only' })).ok,
+  true
+);
+assert.deepEqual(requested, { movePermission: 'creators_only' });
+assert.equal(store.columns[0].movePermission, 'creators_only');
+assert.equal(store.columns[0].title, snapshot.title);
+assert.equal(store.columns[0].status, null);
+acceptRequest = false;
+assert.equal(
+  (await store.updateColumn(7, { movePermission: 'any_actions' })).ok,
+  false
+);
+assert.equal(store.columns[0].movePermission, 'creators_only');
+throwRequest = true;
+assert.equal(
+  (await store.updateColumn(7, { movePermission: 'any_actions' })).ok,
+  false
+);
+assert.equal(store.columns[0].movePermission, 'creators_only');
+throwRequest = false;
+acceptRequest = true;
+store.applyColumnUpdated(snapshot);
+assert.equal(store.columns[0].movePermission, 'creators_only');
+store.applyColumnUpdated({ ...snapshot, movePermission: 'any_actions' });
+assert.equal(store.columns[0].movePermission, 'any_actions');
+store.applyColumnUpdated({ ...snapshot, movePermission: 'creators_only' });
+await store.updateColumn(7, { color: '#ffffff' });
+assert.equal(store.columns[0].movePermission, 'creators_only');
+assert.equal('movePermission' in requested, false);
+console.log('Column permission store scenarios passed');
