@@ -482,6 +482,9 @@
           :id="decompositionModal.productionTaskId"
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -724,6 +727,7 @@ const accordionOpenState = reactive({
 });
 const decompositionModal = reactive({
   operationSplitOnly: false,
+  operationPositionId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
@@ -1453,6 +1457,8 @@ const openDecompositionModal = (
 ): void => {
   // Сохраняем прежний сценарий разделения количества между ПЗ.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
 
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
@@ -1467,10 +1473,13 @@ const openDecompositionModal = (
 /** Открывает существующую форму разделения операции без основной модалки ПЗ. */
 const openOperationSplitModal = (
   productionTaskId: number,
-  entityPositionId: number
+  entityPositionId: number,
+  operationPositionId: number
 ): void => {
   // Общее состояние хранит контекст только одного открытого сценария.
   decompositionModal.operationSplitOnly = true;
+  // Сохраняем точную операцию строки до асинхронной загрузки ПЗ.
+  decompositionModal.operationPositionId = operationPositionId;
   decompositionModal.productionTaskId = productionTaskId;
   decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
@@ -1478,6 +1487,8 @@ const openOperationSplitModal = (
 
 /** Закрывает модалку ПЗ и очищает выбранную строку оборудования. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
   decompositionModal.isOpen = false;
 
