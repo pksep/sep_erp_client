@@ -2,7 +2,7 @@ import { tablesEnumConfig } from '@pksep/zod-shared';
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Производственные задания для исполнителя
+ * @title Производственные задания по исполнителю
  * @type Страница
  */
 export const taskByUserTour: TourStep[] = [
@@ -25,7 +25,7 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
-      title: 'Производственные задания для исполнителя',
+      title: 'Производственные задания по исполнителю',
       description:
         'Страница отображает список производственных заданий, назначенных на выбранного исполнителя.'
     }

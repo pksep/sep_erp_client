@@ -31,6 +31,24 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
+        <SectionBlock
+          class="task-by-operation__accordion"
+          data-testid="TaskByOperation-Content-Accordion"
+          data-tour-id="TaskByTOperation-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div
           class="task-by-operation__row"
           data-testid="TaskByOperation-Content-Row"
@@ -71,23 +89,6 @@
               data-tour-id="TaskByTOperation-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-operation__accordion"
-            data-testid="TaskByOperation-Content-Accordion"
-            data-tour-id="TaskByTOperation-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-operation__workload-table"
-                data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
-                :executers="stateWorkload.items"
-                :type="StockOrderType.ass"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <div class="task-by-operation__excel-layout">
@@ -1147,7 +1148,7 @@ onMounted(async () => {
   background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
-  height: calc(100vh - 310px);
+  max-height: calc(100vh - 310px);
 }
 
 .task-by-operation__label {
@@ -1185,8 +1186,8 @@ onMounted(async () => {
 
 .task-by-operation__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-operation__row-table,
