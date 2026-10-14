@@ -157,81 +157,6 @@
 
           <div
             class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label"
-              for="ava"
-              :data-testid="`${props.dataTestid}-Parameters-Main`"
-              >Главный:
-            </label>
-            <span
-              v-if="!state.isEdit"
-              class="file-modal__info__block__parameters__span"
-              :data-testid="`${props.dataTestid}-Parameters-Ava`"
-              >{{ state.ava ? 'Да' : 'Нет' }}
-            </span>
-            <YCheckbox
-              v-else
-              id="ava"
-              v-model="state.ava"
-              size="big"
-              :data-testid="`${props.dataTestid}-Parameters-CheckboxAva`"
-            />
-          </div>
-          <div
-            class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters-Block`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label"
-              :data-testid="`${props.dataTestid}-Parameters-Version`"
-              >Версия:
-            </label>
-            <span
-              v-if="!state.isEdit"
-              :data-testid="`${props.dataTestid}-Edit-Version`"
-              >{{ state.version || '-' }}</span
-            >
-            <YInputNumber
-              v-else
-              id="version"
-              v-model="state.version"
-              class="minor basefile__modal-inputs__number"
-              :data-testid="`${props.dataTestid}-InputNumber`"
-              :min="props.parametrs.version"
-            />
-          </div>
-          <div
-            class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters-Responsible`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label"
-              :data-testid="`${props.dataTestid}-ParametersResponsible-Label`"
-              >Ответственный:
-            </label>
-            <span
-              v-if="!state.isEdit"
-              class="file-modal__info__block__parameters__span"
-              :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
-              >{{ state.responsibleName || '-' }}</span
-            >
-            <YBaseFilter
-              v-else
-              v-model="defaultOptionResponsible"
-              class="file-modal__info__block__parameters__responsible"
-              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
-              default-option="Не выбран"
-              title="Ответственный:"
-              is-search
-              :data-testid="`${props.dataTestid}-SelectFilter`"
-              :options="unwrapTitle(state.getUsers)"
-              @change="selectUser"
-            />
-          </div>
-          <div
-            class="file-modal__info__block__parameters"
             :data-testid="`${props.dataTestid}-Parameters-Block`"
           >
             <label
@@ -266,6 +191,7 @@
               @update:model-value="checkUniqueName"
             />
           </div>
+
           <div
             class="file-modal__info__block__parameters"
             :data-testid="`${props.dataTestid}-Parameters-Block`"
@@ -288,6 +214,84 @@
               :default-option="state.typeDocument"
               :options="Object.values(state.fileTypeMap)"
               @change="item => (state.typeDocument = item)"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-Version`"
+              >Версия:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-Edit-Version`"
+              >{{ state.version || '-' }}</span
+            >
+            <YInputNumber
+              v-else
+              id="version"
+              v-model="state.version"
+              class="minor basefile__modal-inputs__number"
+              :data-testid="`${props.dataTestid}-InputNumber`"
+              :min="props.parametrs.version"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              for="ava"
+              :data-testid="`${props.dataTestid}-Parameters-Main`"
+              >Главный:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              class="file-modal__info__block__parameters__span"
+              :data-testid="`${props.dataTestid}-Parameters-Ava`"
+              >{{ state.ava ? 'Да' : 'Нет' }}
+            </span>
+            <YCheckbox
+              v-else
+              id="ava"
+              v-model="state.ava"
+              size="big"
+              :data-testid="`${props.dataTestid}-Parameters-CheckboxAva`"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Responsible`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-ParametersResponsible-Label`"
+              >Ответственный:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              class="file-modal__info__block__parameters__span"
+              :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
+              >{{ state.responsibleName || '-' }}</span
+            >
+            <YBaseFilter
+              v-else
+              v-model="defaultOptionResponsible"
+              class="file-modal__info__block__parameters__responsible"
+              data-tour-id="ModalOpenFile-Filter-Otvetstvennyi-1"
+              default-option="Не выбран"
+              title="Ответственный:"
+              is-search
+              :data-testid="`${props.dataTestid}-SelectFilter`"
+              :options="unwrapTitle(state.getUsers)"
+              @change="selectUser"
             />
           </div>
 
