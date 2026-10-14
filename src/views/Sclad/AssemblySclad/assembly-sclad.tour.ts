@@ -18,7 +18,6 @@ const assemblyScladTourSelectorOrder = [
   '[data-tour-id="AssemblyTable-HeadRow-designation"]',
   '[data-tour-id="AssemblyTable-HeadRow-name"]',
   '[data-tour-id="AssemblyTable-HeadRow-startTime"]',
-  '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculatedStartTimeDelay"]',
   '[data-tour-id="AssemblyTable-HeadRow-calculateNeedsTime"]',
   '[data-tour-id="AssemblyTable-HeadRow-warehouseReadyDate"]',
@@ -55,16 +54,6 @@ export const assemblyScladAdditionalTour: TourStep[] = [
       title: 'Дата требуемой готовности склада',
       description:
         'Необходимая дата производства сущности для отгрузки на склад.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="AssemblyTable-HeadRow-startTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ,ч',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {

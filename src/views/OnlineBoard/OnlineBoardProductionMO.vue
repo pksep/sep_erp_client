@@ -203,11 +203,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 5
   },
   {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 6
-  },
-  {
     label: 'Начало работ',
     field: tablesEnumConfig.startTime,
     position: 7
@@ -343,10 +338,6 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.productionDelay,
-      sortDesc: undefined
-    },
-    {
-      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined
     },
     {
@@ -577,7 +568,6 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
       [
         tablesEnumConfig.calculatedStartTimeDelay,
         ProductionPlanSortField.calculatedStartTimeDelay

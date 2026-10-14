@@ -627,7 +627,6 @@ const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
   tablesEnumConfig.entityCalculatedCreateTimeColumn,
   tablesEnumConfig.startTime,
   tablesEnumConfig.workStartReadinessDelay,
-  tablesEnumConfig.startTimeDelay,
   tablesEnumConfig.calculatedStartTimeDelay,
   tablesEnumConfig.calculatedCreateTime,
   tablesEnumConfig.calculateNeedsTime,
@@ -893,11 +892,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
     position: 14
-  },
-  {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 15
   },
   {
     label: 'Просрочка расчетного начала работ, ч',

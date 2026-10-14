@@ -199,15 +199,6 @@
                   }"
                 />
 
-                <!-- Просрочка начала работ,ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('startTimeDelay')
-                  }"
-                />
-
                 <!-- Просрочка расчётного начала работ, ч -->
                 <col
                   class="assembly__table-calculatedCreateTime"
@@ -435,32 +426,6 @@
                   >
                     {{ $tt(`assembleTable.startTime`) }}
                   </YTableTh>
-
-                  <TableThSort
-                    id="assembly-table-startTimeDelay"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.startTimeDelay
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-startTimeDelay"
-                    :class="[
-                      'assembly__table-startTimeDelay',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('startTimeDelay'),
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
-                    "
-                  >
-                    Просрочка начала работ,ч
-                  </TableThSort>
 
                   <TableThSort
                     id="assembly-table-calculatedStartTimeDelay"
@@ -937,18 +902,6 @@
                           ])
                         "
                       />
-                    </YTableTd>
-
-                    <!-- Просрочка начала работ,ч -->
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      data-testid="OperationTable-tdStartTimeDelay"
-                      :class="{
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }"
-                    >
-                      {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
                     </YTableTd>
 
                     <!-- Просрочка расчётного начала работ, ч -->
@@ -1454,7 +1407,7 @@ import useExcelExport from '@/extensions/excel-export/use-excel-export';
  * @returns Новый объект с настройками сортировки по умолчанию.
  */
 const getDefaultSortedThColumns = (): Record<
-  ProductionPlanSortField,
+  Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
   ITableSortThItemWithNumber<ProductionPlanSortField>
 > => {
   // Каждый вызов создаёт независимый объект для безопасного реактивного обновления.
@@ -1482,11 +1435,6 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.calculateNeedsTime]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.calculateNeedsTime,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -1561,7 +1509,6 @@ const assemblyScladColumnOrder = [
   'designation',
   'name',
   'startTime',
-  'startTimeDelay',
   'calculatedStartTimeDelay',
   'calculatedCreateTime',
   'warehouseReadyDate',
@@ -1768,7 +1715,7 @@ const excelButtonDisabledReason = computed(() => {
   return exportDisabledReason.value;
 });
 
-const countColumn = computed(() => 19);
+const countColumn = computed(() => 18);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [

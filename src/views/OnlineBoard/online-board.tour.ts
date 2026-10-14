@@ -176,14 +176,6 @@ export const onlineBoardTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationTable-thStartTimeDelay"]' },
-    content: {
-      title: 'Просрочка начала работ',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
-    }
-  },
-  {
     attachTo: {
       element: '[data-tour-id="OperationTable-thProductionDelay"]'
     },
@@ -309,8 +301,6 @@ export const onlineBoardColumnTourSelectors: ColumnTourSelectors<tablesEnumConfi
       '[data-tour-id="OperationTable-thNeedTime"]',
     [tablesEnumConfig.calculateNeedsTime]:
       '[data-tour-id="OperationTable-thEstimateDate"]',
-    [tablesEnumConfig.startTimeDelay]:
-      '[data-tour-id="OperationTable-thStartTimeDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTable-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

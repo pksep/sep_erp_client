@@ -658,7 +658,6 @@ const getExecuterSplitBindings = (
 
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay;
 
 const state = reactive({
@@ -686,11 +685,6 @@ const state = reactive({
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -999,7 +993,6 @@ function renderDelayCell(
   position: IExecutiveContentItem,
   field:
     | 'workStartReadinessDelay'
-    | 'startTimeDelay'
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ) {
@@ -1529,24 +1522,6 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveContentItem }) =>
             renderDelayCell(data.position, 'workStartReadinessDelay')
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        visibleItems.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableExecutiveContentHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: { position: IExecutiveContentItem }) =>
-            renderDelayCell(data.position, 'startTimeDelay')
         });
         break;
 

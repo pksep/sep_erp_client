@@ -111,7 +111,6 @@ const dynamicCases = [
 ];
 const tableOnlyDelayColumns = new Set([
   // ERP-485 добавляет сортируемые колонки только в таблицу и не меняет контракт Excel.
-  'startTimeDelay',
   'calculatedStartTimeDelay',
   'productionDelay'
 ]);
