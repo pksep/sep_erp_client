@@ -1403,7 +1403,7 @@ import type {
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 /**
- * Возвращает исходное состояние сортировки таблицы складской сборки.
+ * Возвращает исходное состояние с выключенной сортировкой по дате готовности склада.
  * @returns Новый объект с настройками сортировки по умолчанию.
  */
 const getDefaultSortedThColumns = (): Record<
@@ -1415,16 +1415,12 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortDesc: false,
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      number: 0
+      // Как на странице сборки: активный исходный критерий имеет приоритет.
+      number: 1
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.orderedByProduction,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortDesc: false,
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
       number: 0
     },
     [ProductionPlanSortField.productionDelay]: {
@@ -1440,6 +1436,12 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      number: 0
+    },
+    // Сортировка по дате склада включается только по выбору пользователя.
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
       number: 0
     }
   };
