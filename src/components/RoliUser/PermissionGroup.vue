@@ -256,10 +256,12 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 
 <style scoped>
 .permission-group {
-  --permission-resource-width: 520px;
+  --permission-resource-width: 516px;
   --permission-resource-min-width: 300px;
   --permission-action-width: 160px;
   --permission-group-padding: 20px;
+  --permission-resource-indent: 90px;
+  --permission-heading-height: 40px;
   overflow-x: auto;
   border-radius: 5px;
   background: var(--surface-overlay);
@@ -302,7 +304,9 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__header-button :deep(.accordion-button) {
+  box-sizing: border-box;
   flex-shrink: 0;
+  border: 0.5px solid var(--border-table);
   --accordion-button-background-color: var(--surface-input-secondary);
 }
 
@@ -320,7 +324,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
     var(--permission-action-width)
   );
   align-items: center;
-  color: var(--gray-500);
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 400;
   line-height: 20px;
@@ -340,23 +344,37 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 20px;
 }
 
 .permission-group__table-wrapper {
-  position: relative;
-  padding: 0 var(--permission-group-padding) 20px;
+  box-sizing: border-box;
+  min-width: calc(
+    var(--permission-resource-min-width) + var(--permission-action-count) *
+      var(--permission-action-width) + 2 * var(--permission-group-padding)
+  );
+  container-type: inline-size;
+  padding: 0 var(--permission-group-padding) 10px;
 }
 
-.permission-group__table-wrapper::before {
+.permission-group__table thead {
+  position: relative;
+}
+
+/* Линия следует за высотой заголовка и продолжается до края контейнера. */
+.permission-group__table thead::after {
   position: absolute;
-  top: 40px;
-  right: var(--permission-group-padding);
-  left: var(--permission-group-padding);
-  height: 1px;
-  background: var(--border-table);
+  top: 100%;
+  left: var(--permission-resource-indent);
+  width: calc(100cqw - var(--permission-resource-indent));
+  height: 2px;
+  background: color-mix(
+    in srgb,
+    var(--border-table) 50%,
+    var(--surface-overlay)
+  );
   content: '';
   pointer-events: none;
 }
@@ -387,10 +405,18 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__table th {
-  color: var(--gray-500);
+  padding: 0 10px 20px;
+  height: var(--permission-heading-height);
+  box-sizing: border-box;
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 400;
   line-height: 20px;
+}
+
+/* Отступ после линии входит только в первую строку; шаг остальных — 52px. */
+.permission-group__table tbody tr:first-child td {
+  padding-top: 20px;
 }
 
 .permission-group__table th:not(:first-child) {
@@ -400,7 +426,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 
 .permission-group__resource-heading,
 .permission-group__resource {
-  padding-left: 90px !important;
+  padding-left: var(--permission-resource-indent) !important;
   text-align: left !important;
 }
 
@@ -416,8 +442,13 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   line-height: 20px;
 }
 
+.permission-group__resource {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .permission-group__subsection td {
-  padding-left: 90px;
+  padding-left: var(--permission-resource-indent);
   color: var(--gray-500);
   font-weight: 700;
   text-align: left;
@@ -429,7 +460,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 }
 
 .permission-group__not-applicable {
-  color: var(--gray-500);
+  color: var(--text-primary);
 }
 
 .permission-group__toggle {
@@ -450,6 +481,7 @@ const getResourceIndent = (depth: number): Record<string, string> => {
     --permission-resource-min-width: 220px;
     --permission-action-width: 140px;
     --permission-group-padding: 12px;
+    --permission-resource-indent: 72px;
   }
 
   .permission-group__header-button {
@@ -459,20 +491,12 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   .permission-group__resource-heading,
   .permission-group__resource,
   .permission-group__subsection td {
-    padding-left: 72px !important;
+    padding-left: var(--permission-resource-indent) !important;
   }
 
   .permission-group__action-permissions,
   .permission-group__table th {
     font-size: 14px;
-  }
-
-  .permission-group__table-wrapper::before {
-    display: none;
-  }
-
-  .permission-group__table thead {
-    border-bottom: 1px solid var(--border-table);
   }
 }
 </style>
