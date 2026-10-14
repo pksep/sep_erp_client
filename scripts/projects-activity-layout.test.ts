@@ -4,11 +4,8 @@ import { runInNewContext } from 'node:vm';
 import { compileStyle, compileTemplate, parse } from '@vue/compiler-sfc';
 import postcss from 'postcss';
 import ts from 'typescript';
-import { nextTick, ref } from 'vue';
-import type {
-  IActivityVisibilityControls,
-  IActivityVisibilityEntry
-} from './interface/projects-activity-layout';
+import { effectScope, nextTick, reactive, ref, watch } from 'vue';
+import type { ITaskHistoryEvent } from '../src/views/TaskBoard/interface/task-history';
 
 /** Читает только проверяемую поверхность интерфейса. */
 function source(path: string): string {
@@ -96,7 +93,7 @@ describe('projects activity layout and visible read state', () => {
     expect(grid['min-height']).toBe('0');
     expect(grid.overflow).toBe('hidden');
     for (const [path, selector] of [
-      ['views/TaskBoard/ProjectsPage.vue', '.projects-page['],
+      ['views/TaskBoard/ProjectsPage.vue', '.projects-page__sections['],
       ['views/TaskBoard/ProjectsActivity.vue', '.projects-activity__content[']
     ]) {
       const panel = declarations(path, selector);
@@ -149,116 +146,177 @@ describe('projects activity layout and visible read state', () => {
     expect(header.overflow).toBeUndefined();
   });
 
-  it('executes actual visibility handlers: groups tasks, ignores hidden entries and waits for rendered rows', async (): Promise<void> => {
+  it('uses only the standard notification for errors, without an inline error or retry button', async (): Promise<void> => {
+    const text = source('views/TaskBoard/ProjectsActivity.vue');
+    const { descriptor } = parse(text);
+    expect(descriptor.template!.content).not.toContain('activity.error }}');
+    expect(text).not.toContain('projects-activity__error');
+    expect(descriptor.template!.content).not.toContain('Повторить');
+    expect(text).toContain('useBoardNotifications');
+    const script = descriptor.scriptSetup!.content;
+    const start = script.indexOf('watch(');
+    expect(start).toBeGreaterThan(0);
+    const logic = ts.transpileModule(script.slice(start), {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 }
+    });
+    const activity = reactive({ error: '', events: [{ id: 1 }] });
+    const original = activity.events;
+    const messages: string[] = [];
+    const scope = effectScope();
+    scope.run(() =>
+      runInNewContext(logic.outputText, {
+        watch,
+        activity,
+        showError: (message: string): void => {
+          messages.push(message);
+        }
+      })
+    );
+    expect(messages).toEqual([]);
+    activity.error = 'Не удалось загрузить историю изменений';
+    await nextTick();
+    expect(messages).toEqual([activity.error]);
+    expect(activity.events).toBe(original);
+    activity.error = 'Не удалось загрузить историю изменений';
+    await nextTick();
+    expect(messages).toHaveLength(1);
+    activity.error = '';
+    await nextTick();
+    activity.error = 'Не удалось загрузить историю изменений';
+    await nextTick();
+    expect(messages).toHaveLength(2);
+    scope.stop();
+    activity.error = 'Другая ошибка';
+    await nextTick();
+    expect(messages).toHaveLength(2);
+  });
+
+  it('does not hide loaded rows while references for new actions are still pending', async (): Promise<void> => {
+    const script = parse(
+      source('views/TaskBoard/TaskHistory.vue').replace(/\r\n/g, '\n')
+    ).descriptor.scriptSetup!.content;
+    const start = script.indexOf(
+      'watch(\n  [() => props.taskId, () => props.events]'
+    );
+    const end = script.indexOf('\nwatch(', start + 6);
+    expect(start).toBeGreaterThan(0);
+    const code = ts.transpileModule(
+      `let historyRequestId = 0; let externalReferencesLoaded = false; const resolvedExternalEvents = new Set();\n${script.slice(start, end)}`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+    );
+    const first: ITaskHistoryEvent = {
+      id: 1,
+      projectId: 1,
+      entityId: '1',
+      entityType: 'task',
+      actionType: 'moved',
+      actorUserId: null,
+      actor: null,
+      createdAt: '2026-10-13T12:00:00Z',
+      metadata: {},
+      changes: [{ field: 'columnId', before: 1, after: 2 }]
+    };
+    const props = { taskId: 0, events: [first] };
+    const state = { isLoading: false, events: [], nextCursor: null, error: '' };
+    let update: (
+      values: unknown,
+      previous?: [number, ITaskHistoryEvent[]]
+    ) => void = (): void => {};
+    let finish!: () => void;
+    let requests = 0;
+    runInNewContext(code.outputText, {
+      props,
+      state,
+      watch: (_sources: unknown, callback: typeof update): void => {
+        update = callback;
+        update(undefined);
+      },
+      loadReferences: (): Promise<void> => {
+        requests += 1;
+        return new Promise(resolve => {
+          finish = resolve;
+        });
+      }
+    });
+    expect(state.isLoading).toBe(true); // Только первоначальные справочники используют skeleton.
+    finish();
+    await nextTick();
+    expect(state.isLoading).toBe(false);
+    const previous = props.events;
+    props.events = [{ ...first, id: 2 }, ...previous];
+    update(undefined, [0, previous]);
+    expect(requests).toBe(2);
+    expect(state.isLoading).toBe(false); // Незавершённое фоновое чтение не скрывает список.
+    const second = props.events;
+    props.events = [
+      {
+        ...first,
+        id: 3,
+        changes: [{ field: 'priority', before: 'low', after: 'high' }]
+      },
+      ...second
+    ];
+    update(undefined, [0, second]);
+    expect(requests).toBe(3); // Конкурентное событие не теряет незавершённые подписи id=2.
+    expect(state.isLoading).toBe(false);
+    finish();
+    await nextTick();
+    update(undefined, [0, props.events]);
+    expect(requests).toBe(3); // Повтор того же снимка не загружает справочники заново.
+    expect(state.isLoading).toBe(false);
+  });
+
+  it('loads a single page near the bottom without treating visible history as read', async (): Promise<void> => {
     const script = parse(source('views/TaskBoard/ProjectsActivity.vue'))
       .descriptor.scriptSetup!.content;
-    const start = script.indexOf('function readVisibleEntries(');
-    const end = script.indexOf('\nwatch(', start);
+    expect(script).not.toContain('markTaskRead');
+    expect(script).not.toContain('IntersectionObserver');
+    const start = script.indexOf('async function handleScopeChange(');
+    const end = script.indexOf('\nonMounted(', start);
     const logic = ts.transpileModule(
-      `${script.slice(start, end)}\n({ readVisibleEntries, observeVisibleEvents });`,
-      {
-        compilerOptions: { target: ts.ScriptTarget.ES2022 }
-      }
+      `${script.slice(start, end)}\n({ handleScopeChange, loadVisiblePage });`,
+      { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
     );
-    const calls: Array<[number, number]> = [];
-    const rows = new Map([
-      [7, { id: 7, taskId: 42, readAt: null }],
-      [8, { id: 8, taskId: 42, readAt: null }],
-      [10, { id: 10, taskId: 43, readAt: null }],
-      [11, { id: 11, taskId: 44, readAt: '2026-10-09T12:00:00Z' }]
-    ]);
-    const route = { query: { task: undefined as string | undefined } };
-    const document = { hidden: false };
-    const unobserved: IActivityVisibilityEntry['target'][] = [];
-    const observed: IActivityVisibilityEntry['target'][] = [];
-    const roots: object[] = [];
-    let disconnects = 0;
-    const element = {
-      querySelectorAll: (): IActivityVisibilityEntry['target'][] => [
-        entry(7).target
-      ]
+    let pages = 0;
+    const scopes: string[] = [];
+    const element = { scrollHeight: 2000, scrollTop: 0, clientHeight: 600 };
+    const activity = {
+      loading: false,
+      error: '',
+      nextCursor: 21 as number | null,
+      loadMore: async (): Promise<void> => {
+        pages += 1;
+      },
+      setScope: async (scope: string): Promise<void> => {
+        scopes.push(scope);
+      }
     };
     const controls = runInNewContext(logic.outputText, {
-      document,
-      route,
       nextTick,
       content: ref(element),
-      observationRevision: 0,
-      visibilityObserver: {
-        unobserve: (target: IActivityVisibilityEntry['target']): void => {
-          unobserved.push(target);
-        },
-        disconnect: (): void => {
-          disconnects += 1;
-        }
-      },
-      findEvent: (id: number): unknown => rows.get(id),
-      activity: {
-        markTaskRead: async (
-          taskId: number,
-          through: number
-        ): Promise<boolean> => {
-          calls.push([taskId, through]);
-          return true;
-        }
-      },
-      IntersectionObserver: class {
-        constructor(
-          _callback: unknown,
-          options: { root: object; threshold: number }
-        ) {
-          roots.push(options.root);
-          expect(options.threshold).toBe(0.25);
-        }
-
-        observe(target: IActivityVisibilityEntry['target']): void {
-          observed.push(target);
-        }
-
-        disconnect(): void {
-          disconnects += 1;
-        }
-      }
-    }) as IActivityVisibilityControls;
-
-    /** Создаёт геометрию видимости без доступа к пользовательскому браузеру. */
-    function entry(id: number, ratio = 1): IActivityVisibilityEntry {
-      return {
-        isIntersecting: ratio > 0,
-        intersectionRatio: ratio,
-        target: {
-          getAttribute: (): string => `ProjectsActivity-History-Item-${id}`
-        }
-      };
-    }
-
-    controls.readVisibleEntries([
-      entry(7),
-      entry(8),
-      entry(10, 0.1),
-      entry(11),
-      entry(99)
-    ]);
-    expect(calls).toEqual([[42, 8]]);
-    expect(unobserved).toHaveLength(2);
-    document.hidden = true;
-    controls.readVisibleEntries([entry(10)]);
-    route.query.task = '42';
-    document.hidden = false;
-    controls.readVisibleEntries([entry(10)]);
-    expect(calls).toHaveLength(1);
-    route.query.task = undefined;
-    controls.readVisibleEntries([entry(10)]);
-    expect(calls).toEqual([
-      [42, 8],
-      [43, 10]
-    ]);
-    await Promise.all([
-      controls.observeVisibleEvents(),
-      controls.observeVisibleEvents()
-    ]);
-    expect(roots).toHaveLength(1); // Запоздавшее ожидание DOM не создаёт второй observer.
-    expect(observed).toHaveLength(1);
-    expect(disconnects).toBeGreaterThan(0);
+      activity
+    }) as {
+      loadVisiblePage: () => Promise<void>;
+      handleScopeChange: (label: string) => Promise<void>;
+    };
+    await controls.loadVisiblePage();
+    expect(pages).toBe(0);
+    element.scrollTop = 1300;
+    await controls.loadVisiblePage();
+    expect(pages).toBe(1);
+    activity.loading = true;
+    await controls.loadVisiblePage();
+    expect(pages).toBe(1);
+    activity.loading = false;
+    activity.nextCursor = null;
+    await controls.loadVisiblePage();
+    expect(pages).toBe(1);
+    await controls.handleScopeChange('Общие');
+    await controls.handleScopeChange('Мои');
+    expect(scopes).toEqual(['all', 'mine']);
+    expect(element.scrollTop).toBe(0);
+    expect(source('views/TaskBoard/ProjectsActivity.vue')).toContain(
+      '<YSwitch'
+    );
   });
 });

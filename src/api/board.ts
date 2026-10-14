@@ -1,4 +1,9 @@
 import boardApi from '@/utils/api/board-api';
+import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
+import type {
+  IPersonalTaskPage,
+  TPersonalTaskScope
+} from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type {
   IGanttProjectQuery,
@@ -7,7 +12,10 @@ import type {
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
 import type {
   ITaskActivityCounts,
-  ITaskActivityPage
+  ITaskActivityPage,
+  ITaskActivityQuery,
+  ITaskActivityReadTarget,
+  ITaskActivityReadResult
 } from '@/views/TaskBoard/interface/task-activity';
 import type {
   ICreateTaskTimeEntryPayload,
@@ -71,10 +79,10 @@ export function ensureBoardPayloadWithinLimit(
 const useBoardApi = () => {
   /** Читает персональную ленту из канонической истории задач. */
   const fetchTaskActivity = (
-    beforeId?: number | null
+    query: ITaskActivityQuery = {}
   ): ReturnType<typeof boardApi.get<ITaskActivityPage>> =>
     boardApi.get<ITaskActivityPage>(
-      `/activity/task-feed?limit=50${beforeId ? `&beforeId=${beforeId}` : ''}`
+      `/activity/task-feed?limit=20&scope=${query.scope ?? 'mine'}${query.beforeId ? `&beforeId=${query.beforeId}` : ''}${query.afterId !== undefined ? `&afterId=${query.afterId}` : ''}`
     );
 
   /** Получает счётчики всех доступных проектов одним запросом. */
@@ -84,12 +92,10 @@ const useBoardApi = () => {
 
   /** Прочтение ограничено событиями, существовавшими при выборе задачи. */
   const readTaskActivity = (
-    taskId: number,
-    throughEventId: number
-  ): ReturnType<typeof boardApi.patch<void>> =>
-    boardApi.patch<void>('/activity/task-feed/read', {
-      taskId,
-      throughEventId
+    target: ITaskActivityReadTarget
+  ): ReturnType<typeof boardApi.patch<ITaskActivityReadResult>> =>
+    boardApi.patch<ITaskActivityReadResult>('/activity/task-feed/read', {
+      ...target
     });
 
   const fetchProjects = () => boardApi.get<any[]>('/projects');
@@ -236,6 +242,23 @@ const useBoardApi = () => {
   /** Загружает задачу по прямой ссылке независимо от текущей страницы списка. */
   const fetchTask = (taskId: number) => boardApi.get<any>(`/tasks/${taskId}`);
 
+  /** Сортировка и персональный отбор применяются сервером до пагинации. */
+  const fetchPersonalTasks = (
+    scope: TPersonalTaskScope,
+    offset: number,
+    limit = 50
+  ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
+    const query = new URLSearchParams({
+      scope,
+      offset: String(offset),
+      limit: String(limit)
+    });
+
+    return boardApi.get<IPersonalTaskPage>(
+      `/tasks/personal?${query.toString()}`
+    );
+  };
+
   const createColumn = (boardId: number, body: Record<string, unknown>) =>
     boardApi.post<any>(`/boards/${boardId}/columns`, body);
   const updateColumn = (columnId: number, body: Record<string, unknown>) =>
@@ -311,6 +334,29 @@ const useBoardApi = () => {
 
   return {
     fetchTaskActivity,
+    /** Метаданные всего списка без загрузки комментариев каждой задачи. */
+    fetchPersonalCommentCounters: (
+      scope: TPersonalTaskScope
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      data: IPersonalCommentCounters;
+    }> =>
+      boardApi.get<IPersonalCommentCounters>(
+        `/tasks/personal/comment-counters?scope=${scope}`
+      ),
+    /** Читатель определяется сессией сервера, не передаваем пользовательский ID. */
+    readTaskComments: (
+      taskId: number
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      data: IPersonalCommentCounters;
+    }> =>
+      boardApi.post<IPersonalCommentCounters>(
+        `/tasks/${taskId}/comments/read`,
+        {}
+      ),
     fetchTaskActivityCounts,
     readTaskActivity,
     fetchProjects,
@@ -338,6 +384,7 @@ const useBoardApi = () => {
     fetchBoardTasks,
     fetchColumnTasksPage,
     fetchTask,
+    fetchPersonalTasks,
     createColumn,
     updateColumn,
     deleteColumn,

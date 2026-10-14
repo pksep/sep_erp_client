@@ -445,6 +445,23 @@
                 :selected-values="col.status ? [col.status] : []"
                 @change="values => setColumnStatus(col.id, values)"
               />
+              <div class="column-popover__section-title">Разрешение</div>
+              <YBaseFilter
+                v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                aria-label="Разрешение на перемещение из колонки"
+                class="column-popover__permission"
+                data-tour-id="ProjectPage-ColumnMovePermission"
+                default-option="Любые действия"
+                title=""
+                is-use-anchor
+                :data-testid="`ProjectPage-ColumnMovePermission-${col.id}`"
+                :disabled="savingColumnPermissions.has(col.id)"
+                :model-value="normalizeColumnMovePermission(col.movePermission)"
+                :options="columnMovePermissionOptions"
+                @update:model-value="
+                  value => setColumnMovePermission(col.id, value)
+                "
+              />
               <hr class="column-popover__divider" />
               <DeleteButton
                 v-permission-disabled="PROJECTS_PERMISSIONS.archive"
@@ -624,6 +641,7 @@
     data-testid="ProjectPage-CreateBoardModal"
     :is-saving="state.isBoardSaving"
     :open="state.isCreateModalOpen"
+    :users-options="taskUsersOptions"
     @unmount-close="state.isCreateModalOpen = false"
     @unmount-save="handleCreateBoard"
   />
@@ -645,6 +663,7 @@
     :board="state.editingBoard"
     :is-saving="state.isBoardSaving"
     :open="state.isEditModalOpen"
+    :users-options="taskUsersOptions"
     @unmount-close="closeEditModal"
     @unmount-delete="handleDeleteBoard"
     @unmount-restore="handleRestoreBoard"
@@ -747,10 +766,16 @@ import type {
 } from './interface/task-modal';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBoard from '@/views/TaskBoard/ModalBoard.vue';
+import {
+  COLUMN_MOVE_PERMISSION_OPTIONS,
+  normalizeColumnMovePermission
+} from './utils/column-permissions';
+import type { IBoardForm } from './interface/board-modal';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ModalTask, {
   type ITaskSavePayload
 } from '@/views/TaskBoard/ModalTask.vue';
+import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import BoardLoadingColumn from '@/views/TaskBoard/BoardLoadingColumn.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
@@ -774,6 +799,7 @@ import {
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import { useAuthStore } from '@/stores/auth';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
 import { getOptionalTimeForRequest } from '@/utils/date/default-date';
@@ -793,6 +819,7 @@ const emit = defineEmits<{ taskOpened: [taskId: number] }>();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const authStore = useAuthStore();
+const activityStore = useTaskActivityStore();
 const permissionsStore = usePermissionsStore();
 const {
   boards,
@@ -1874,6 +1901,10 @@ const showTaskModal = (
     state.isTaskModalOpen = true;
   }
   emit('taskOpened', task.id);
+  // Прочтение комментариев связано с открытием задачи, не с просмотром её строки.
+  void useTaskCommentCountersStore().markTaskRead(task.id);
+  // На странице доски это общий путь для карточек, подзадач и прямых ссылок.
+  if (!props.modalOnly) void activityStore.markTaskRead(task.id);
 };
 
 /** Открывает карточку сразу и сверяет данные в фоне, учитывая только последний выбор. */
@@ -2294,11 +2325,7 @@ const closeEditModal = () => {
   state.editingBoard = null;
 };
 
-const handleCreateBoard = async (form: {
-  name: string;
-  startDate: Date | null;
-  endDate: Date | null;
-}) => {
+const handleCreateBoard = async (form: IBoardForm): Promise<void> => {
   if (state.isBoardSaving) return;
 
   state.isBoardSaving = true;
@@ -2318,11 +2345,7 @@ const handleCreateBoard = async (form: {
   }
 };
 
-const handleUpdateBoard = async (form: {
-  name: string;
-  startDate: Date | null;
-  endDate: Date | null;
-}) => {
+const handleUpdateBoard = async (form: IBoardForm): Promise<void> => {
   if (!state.editingBoard || state.isBoardSaving) return;
 
   state.isBoardSaving = true;
@@ -2467,6 +2490,33 @@ const columnStatusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
 }));
 
 const savingColumnStatuses = reactive(new Set<number>());
+
+const columnMovePermissionOptions = COLUMN_MOVE_PERMISSION_OPTIONS.map(
+  option => ({ ...option })
+);
+const savingColumnPermissions = reactive(new Set<number>());
+
+/** Записывает только разрешение; повторный выбор ждёт ответа действующего сервера. */
+const setColumnMovePermission = async (
+  id: number,
+  value: unknown
+): Promise<void> => {
+  const option = COLUMN_MOVE_PERMISSION_OPTIONS.find(
+    item => item.key === value
+  );
+  if (!option || savingColumnPermissions.has(id)) return;
+
+  savingColumnPermissions.add(id);
+
+  try {
+    const result = await taskBoardStore.updateColumn(id, {
+      movePermission: option.key
+    });
+    if (!result.ok) showError(result.message);
+  } finally {
+    savingColumnPermissions.delete(id);
+  }
+};
 
 /** Сохраняет выбор или сброс статуса; до ответа сервера повторный выбор заблокирован. */
 const setColumnStatus = async (id: number, values: string[]): Promise<void> => {
@@ -2798,6 +2848,8 @@ const loadProjectPage = async (targetProjectId: number): Promise<void> => {
     if (requestId !== projectLoadRequestId) return;
 
     // Если query изменился во время загрузки проекта, открываем только последнюю задачу.
+    // Окно одной задачи поверх проектов не означает посещения всего проекта.
+    if (!props.modalOnly) void activityStore.markProjectRead(targetProjectId);
     const activeRouteTaskId = getRouteTaskId();
     if (activeRouteTaskId !== initialRouteTaskId) {
       linkedTaskPromise = openTaskFromRoute(activeRouteTaskId, false);
@@ -3135,6 +3187,7 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     dueDate: payload.dueDate,
     startDate: payload.startDate,
     customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
+    linkedEntity: payload.linkedEntity,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -3266,6 +3319,7 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     dueDate: payload.dueDate,
     startDate: payload.startDate,
     customAttributeValues: payload.customAttributeValues,
+    linkedEntity: payload.linkedEntity,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };
@@ -4324,7 +4378,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 .column-popover__divider {
   border: none;
   border-top: 1px solid var(--border-table, #e8e8e8);
-  margin: 0 0 10px;
+  margin: 12px 0 10px;
 }
 
 /* Режим списка использует те же колонки и карточки с общей вертикальной прокруткой. */

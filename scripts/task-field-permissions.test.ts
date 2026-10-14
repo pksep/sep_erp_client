@@ -1,0 +1,262 @@
+import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc';
+import ts from 'typescript';
+import { computed, nextTick, reactive, ref } from 'vue';
+import { getTaskFieldPermissions } from '../src/views/TaskBoard/utils/task-field-permissions';
+import { getGanttSelfUser } from '../src/views/TaskBoard/utils/projects-gantt';
+import { normalizeTaskEntity } from '../src/views/TaskBoard/utils/task-entity';
+import type { ITaskFieldPermissions } from '../src/views/TaskBoard/interface/task-field-permissions';
+
+const task = { id: 151, createdById: 3, assigneeIds: ['5', '7'] };
+
+/** Исполняет исходный выбор изменённых полей, а не тестовую копию фильтра. */
+function patch(access: ITaskFieldPermissions): Record<string, unknown> {
+  const script = parse(
+    readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+  ).descriptor.scriptSetup!.content;
+  const start = script.indexOf('const getPendingTaskPatch =');
+  const end = script.indexOf('/** Сравнивает выбранные даты', start);
+
+  return runInNewContext(
+    ts.transpileModule(`${script.slice(start, end)}\ngetPendingTaskPatch();`, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 }
+    }).outputText,
+    {
+      props: { task },
+      fieldPermissions: ref(access),
+      state: {
+        form: { title: 'Changed', dueDate: '2026-10-22', priority: 'high' }
+      },
+      lastSyncedTaskSnapshot: {
+        id: task.id,
+        title: 'Original',
+        dueDate: '2026-10-20',
+        priority: 'low'
+      },
+      serializeTaskField: (_key: string, value: unknown): string =>
+        JSON.stringify(value),
+      cloneTaskField: (value: unknown): unknown => value
+    }
+  );
+}
+
+describe('task field permissions', () => {
+  it('recognizes the Board actor on a direct board link without previously opening projects and clears access on account change', (): void => {
+    const source = readFileSync('src/stores/task-board-projects.ts', 'utf8');
+    const start = source.indexOf('currentBoardUserId(state)');
+    const end = source.indexOf('favoriteProjects:', start);
+    const users = [
+      {
+        key: '3',
+        serviceNumber: '001',
+        value: 'Self',
+        fullName: 'Self',
+        hint: 'Self',
+        image: null
+      }
+    ];
+    const state = { usersOptions: [] as typeof users };
+    const board = { usersOptions: users };
+    const auth = { getAuth: { id: 100, tabel: '001' } };
+    const resolve: () => string | null = runInNewContext(
+      ts.transpileModule(
+        `const getters = {${source.slice(start, end)}};\n() => getters.currentBoardUserId(state);`,
+        { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+      ).outputText,
+      {
+        state,
+        getGanttSelfUser,
+        useAuthStore: (): typeof auth => auth,
+        useTaskBoardStore: (): typeof board => board
+      }
+    );
+
+    expect(resolve()).toBe('3');
+    expect(getTaskFieldPermissions(task, resolve()).canEditFields).toBe(true);
+    state.usersOptions = users;
+    board.usersOptions = [];
+    expect(resolve()).toBe('3');
+    auth.getAuth.tabel = '002';
+    expect(resolve()).toBeNull();
+    expect(getTaskFieldPermissions(task, resolve()).canEditFields).toBe(false);
+    state.usersOptions = [];
+    expect(resolve()).toBeNull();
+  });
+
+  it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
+    expect(getTaskFieldPermissions(task, '3')).toEqual({
+      canEditFields: true,
+      canEditDueDate: true
+    });
+    expect(getTaskFieldPermissions(task, '1')).toEqual({
+      canEditFields: false,
+      canEditDueDate: false
+    });
+  });
+
+  it('allows every current executor only the due date and updates on assignment removal', (): void => {
+    const identity = reactive({ ...task, assigneeIds: [...task.assigneeIds] });
+    const access = computed(() => getTaskFieldPermissions(identity, '5'));
+    expect(access.value).toEqual({
+      canEditFields: false,
+      canEditDueDate: true
+    });
+    expect(getTaskFieldPermissions(task, '7')).toEqual(access.value);
+    identity.assigneeIds = ['7'];
+    expect(access.value).toEqual({
+      canEditFields: false,
+      canEditDueDate: false
+    });
+  });
+
+  it('fails closed while identity/creator are unknown but preserves new task creation', (): void => {
+    expect(getTaskFieldPermissions(task, null)).toEqual({
+      canEditFields: false,
+      canEditDueDate: false
+    });
+    expect(
+      getTaskFieldPermissions({ ...task, createdById: undefined }, '3')
+        .canEditFields
+    ).toBe(false);
+    expect(getTaskFieldPermissions(null, null)).toEqual({
+      canEditFields: true,
+      canEditDueDate: true
+    });
+  });
+
+  it('sends only the permitted patch, including if protected values were changed programmatically', (): void => {
+    expect(patch(getTaskFieldPermissions(task, '5'))).toEqual({
+      dueDate: '2026-10-22'
+    });
+    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({});
+    expect(patch(getTaskFieldPermissions(task, '3'))).toEqual({
+      title: 'Changed',
+      dueDate: '2026-10-22',
+      priority: 'high'
+    });
+  });
+
+  it('replaces a pending date with the server value when assignment is revoked without discarding an authorized draft', async (): Promise<void> => {
+    const script = parse(
+      readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+    ).descriptor.scriptSetup!.content;
+    const start = script.indexOf('const mergeRemoteTaskIntoForm =');
+    const end = script.indexOf('const serializeTaskField =', start);
+    const baseline = {
+      id: task.id,
+      assigneeIds: [...task.assigneeIds],
+      dueDate: '2026-10-20T00:00:00.000Z',
+      startDate: '2026-10-10T00:00:00.000Z',
+      customAttributeValues: {},
+      tags: []
+    };
+
+    for (const userId of ['3', '5', '7']) {
+      const pendingDate = new Date('2026-10-25T00:00:00Z');
+      const form = {
+        ...baseline,
+        dueDate: pendingDate,
+        startDate: new Date(baseline.startDate)
+      };
+
+      await runInNewContext(
+        ts.transpileModule(
+          `${script.slice(start, end)}\nmergeRemoteTaskIntoForm(incomingSnapshot);`,
+          { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+        ).outputText,
+        {
+          Date,
+          props: { open: true, task },
+          state: { form },
+          projectsStore: { currentBoardUserId: userId },
+          getTaskFieldPermissions,
+          normalizeTaskEntity,
+          nextTick,
+          incomingSnapshot: { ...baseline, assigneeIds: ['7'] },
+          lastSyncedTaskSnapshot: baseline,
+          isHydratingDraft: false,
+          locationState: { columnId: '' },
+          areTaskSyncArraysEqual: (left: string[], right: string[]): boolean =>
+            JSON.stringify(left) === JSON.stringify(right),
+          normalizeTaskSyncDate: (value: Date): string => value.toISOString(),
+          selectConfiguredCustomAttributeValues: (
+            values: Record<string, unknown>
+          ): Record<string, unknown> => values
+        }
+      );
+
+      expect(form.dueDate.toISOString()).toBe(
+        userId === '5' ? baseline.dueDate : pendingDate.toISOString()
+      );
+    }
+  });
+
+  it('keeps the location picker outside restricted fields and preserves movement for noncreators', (): void => {
+    const { descriptor } = parse(
+      readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+    );
+    const script = descriptor.scriptSetup!.content;
+    const start = script.indexOf('const canChangeLocation =');
+    const end = script.indexOf('const canCreateSubtasks =', start);
+
+    for (const parentTaskId of [null, 42]) {
+      expect(
+        runInNewContext(
+          ts.transpileModule(
+            `${script.slice(start, end)}\ncanChangeLocation.value;`,
+            { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+          ).outputText,
+          {
+            computed,
+            props: { draftKind: 'task', task: { parentTaskId } },
+            canChangeSubtaskColumn: ref(Boolean(parentTaskId)),
+            fieldPermissions: ref({ canEditFields: false })
+          }
+        )
+      ).toBe(true);
+    }
+
+    expect(
+      descriptor.template!.content.indexOf('<TaskLocationPicker')
+    ).toBeLessThan(
+      descriptor.template!.content.indexOf('task-modal__creator-fields')
+    );
+  });
+
+  it('places the single execution date after creator attributes and a standard full-width divider', (): void => {
+    const source = readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8');
+    const { descriptor } = parse(source);
+    expect(
+      compileTemplate({
+        source: descriptor.template!.content,
+        filename: 'ModalTask.vue',
+        id: 'field-access'
+      }).errors
+    ).toEqual([]);
+    expect(() =>
+      compileScript(descriptor, { id: 'field-access' })
+    ).not.toThrow();
+    const template = descriptor.template!.content;
+    expect(template.match(/-DueDate`/g)?.length).toBe(1);
+    expect(template.indexOf('task-modal__attributes-divider')).toBeGreaterThan(
+      template.indexOf('<YInputNumber')
+    );
+    expect(template.indexOf('-DueDate`')).toBeGreaterThan(
+      template.indexOf('task-modal__attributes-divider')
+    );
+    expect(source).toContain(':readonly="!fieldPermissions.canEditFields"');
+    expect(source).toContain(
+      ':editable="!isArchived && fieldPermissions.canEditFields"'
+    );
+    expect(source).toContain(
+      ':inert="!fieldPermissions.canEditDueDate || undefined"'
+    );
+    const card = readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8');
+    expect(card).toContain(
+      ':inert="!fieldPermissions.canEditDueDate || undefined"'
+    );
+    expect(card).toContain('!fieldPermissions.canEditFields');
+  });
+});
