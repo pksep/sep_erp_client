@@ -1,0 +1,550 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { mock } from 'bun:test';
+import { JSDOM } from 'jsdom';
+import { compile } from '@vue/compiler-dom';
+import { parse } from '@vue/compiler-sfc';
+import ts from 'typescript';
+import type { ComputedRef, RenderFunction } from 'vue';
+import type {
+  IProjectsSection,
+  IProjectsSectionGroup
+} from '../src/views/TaskBoard/interface/projects-section';
+import type {
+  IBoardProjectItem,
+  IBoardUserOption
+} from '../src/stores/task-board-projects';
+
+// Только тестовый DOM в памяти: браузер, рабочая сессия и сеть не затрагиваются.
+const dom = new JSDOM('<div id="app"></div>', {
+  url: 'http://isolated-projects.invalid/'
+});
+for (const key of [
+  'window',
+  'document',
+  'Element',
+  'HTMLElement',
+  'SVGElement',
+  'Node',
+  'Document',
+  'CSSStyleSheet',
+  'ShadowRoot',
+  'customElements',
+  'MutationObserver',
+  'navigator',
+  'NodeList',
+  'CustomEvent',
+  'File',
+  'HTMLInputElement',
+  'HTMLDetailsElement',
+  'getComputedStyle'
+]) {
+  Object.defineProperty(globalThis, key, {
+    configurable: true,
+    value: dom.window[key]
+  });
+}
+// sep-yui также экспортирует PDF-компонент; используем его установленный Canvas polyfill.
+const { DOMMatrix } = await import('@napi-rs/canvas');
+Object.defineProperty(globalThis, 'DOMMatrix', { value: DOMMatrix });
+
+/** Неиспользуемый запрос эмодзи: инициализация пакета не открывает рабочее хранилище. */
+class UnopenedEmojiRequest extends dom.window.EventTarget {}
+
+Object.defineProperty(globalThis, 'IDBRequest', {
+  value: UnopenedEmojiRequest
+});
+Object.defineProperty(globalThis, 'indexedDB', {
+  value: {
+    /** Удерживает чтение неиспользуемого эмодзи-кэша без таймеров и внешних ресурсов. */
+    open(): UnopenedEmojiRequest {
+      return new UnopenedEmojiRequest();
+    }
+  }
+});
+
+const Vue = await import('vue');
+const { computed, reactive, nextTick, defineComponent, h, createApp } = Vue;
+const { createPinia, setActivePinia, storeToRefs } = await import('pinia');
+const auth = reactive({ getAuth: { id: 100, tabel: '001' } });
+let savedOrder: number[] = [];
+let rejectReorder = false;
+
+mock.module('../src/stores/auth', () => ({ useAuthStore: () => auth }));
+mock.module('../src/api/board', () => ({
+  default: () => ({
+    toggleFavorite: async (id: number): Promise<unknown> => ({
+      ok: true,
+      data: {
+        isFavorite: !store.projects.find(project => project.id === id)
+          ?.isFavorite
+      }
+    }),
+    reorderProjects: async (ids: number[]): Promise<unknown> => {
+      savedOrder = ids;
+
+      return { ok: !rejectReorder, data: {} };
+    }
+  }),
+  extractBoardApiError: (): string => 'Isolated error',
+  /** Проверка полей не отправляет и не измеряет payload в этом сценарии. */
+  ensureBoardPayloadWithinLimit: (): never => {
+    throw new Error('Unexpected task write in project sections check');
+  }
+}));
+const { useTaskBoardProjectsStore } = await import(
+  '../src/stores/task-board-projects'
+);
+const { useTaskBoardStore } = await import('../src/stores/task-board');
+setActivePinia(createPinia());
+const store = useTaskBoardProjectsStore();
+const boardStore = useTaskBoardStore();
+
+/** Создаёт карточку без ссылок на рабочие данные. */
+function project(
+  id: number,
+  owner: number,
+  favorite = false
+): IBoardProjectItem {
+  return {
+    id,
+    title: `Project ${id}`,
+    prefix: 'QA',
+    createdById: owner,
+    membersCount: 1,
+    membersIds: [String(owner)],
+    createdAt: '2026-10-01',
+    isFavorite: favorite,
+    description: '',
+    tags: [],
+    taskAttributeDefinitions: []
+  };
+}
+
+/** Возвращает пользователя доски, ID которого не совпадает с ID ERP. */
+function user(key: string, tabel: string): IBoardUserOption {
+  return {
+    key,
+    serviceNumber: tabel,
+    value: key,
+    hint: key,
+    fullName: key,
+    image: null
+  };
+}
+
+/** Восстанавливает доступный снимок, не выполняя вход и сетевые чтения. */
+function reset(): void {
+  auth.getAuth = { id: 100, tabel: '001' };
+  store.projects = [project(1, 7, true), project(2, 7), project(3, 100)];
+  store.usersOptions = [user('7', '001'), user('100', '002')];
+  boardStore.usersOptions = [];
+  rejectReorder = false;
+}
+
+let passed = 0;
+
+/** Выполняет сценарий и печатает только итог. */
+async function check(
+  name: string,
+  scenario: () => void | Promise<void>
+): Promise<void> {
+  reset();
+  await scenario();
+  passed += 1;
+  console.log(`PASS ${name}`);
+}
+
+await check('ownership uses Board identity and includes own favourites', () => {
+  assert.deepEqual(
+    store.myProjects.map(project => project.id),
+    [1, 2]
+  );
+  assert.deepEqual(
+    store.favoriteProjects.map(project => project.id),
+    [1]
+  );
+  assert.deepEqual(
+    store.projects.map(project => project.id),
+    [1, 2, 3]
+  );
+});
+
+await check(
+  'loading users later resolves ownership without guessing ERP ID',
+  () => {
+    store.usersOptions = [];
+    assert.deepEqual(store.myProjects, []);
+    assert.equal(store.currentBoardUserId, null);
+    boardStore.usersOptions = [user('7', '001')];
+    assert.equal(store.currentBoardUserId, '7');
+    store.usersOptions = [user('7', '001')];
+    boardStore.usersOptions = [];
+    assert.equal(store.currentBoardUserId, '7');
+    assert.deepEqual(
+      store.myProjects.map(project => project.id),
+      [1, 2]
+    );
+  }
+);
+
+await check(
+  'account changes and leading zeros do not expose another owner',
+  () => {
+    auth.getAuth = { id: 7, tabel: '002' };
+    assert.deepEqual(
+      store.myProjects.map(project => project.id),
+      [3]
+    );
+    auth.getAuth.tabel = '1';
+    assert.deepEqual(store.myProjects, []);
+    auth.getAuth.tabel = '';
+    assert.deepEqual(store.myProjects, []);
+    assert.equal(store.currentBoardUserId, null);
+  }
+);
+
+await check('ambiguous or malformed identity does not claim ownership', () => {
+  store.usersOptions.push(user('100', '001'));
+  assert.deepEqual(store.myProjects, []);
+  for (const invalid of ['0', '-1', '7.1', 'invalid']) {
+    store.usersOptions = [user(invalid, '001')];
+    assert.deepEqual(store.myProjects, []);
+  }
+});
+
+await check(
+  'favourite toggles do not move a project out of owned/all lists',
+  async () => {
+    assert.equal((await store.toggleFavorite(1)).ok, true);
+    assert.deepEqual(store.favoriteProjects, []);
+    assert.deepEqual(
+      store.myProjects.map(project => project.id),
+      [1, 2]
+    );
+    assert.equal((await store.toggleFavorite(3)).ok, true);
+    assert.deepEqual(
+      store.favoriteProjects.map(project => project.id),
+      [3]
+    );
+    assert.deepEqual(
+      store.myProjects.map(project => project.id),
+      [1, 2]
+    );
+    assert.equal(store.projects.length, 3);
+  }
+);
+
+await check(
+  'personal order remains canonical and rolls back on failure',
+  async () => {
+    assert.equal((await store.reorderProjects(2, 1)).ok, true);
+    assert.deepEqual(savedOrder, [2, 1, 3]);
+    assert.deepEqual(
+      store.myProjects.map(project => project.id),
+      [2, 1]
+    );
+    rejectReorder = true;
+    assert.equal((await store.reorderProjects(1, 3)).ok, false);
+    assert.deepEqual(
+      store.projects.map(project => project.id),
+      [2, 1, 3]
+    );
+  }
+);
+
+await check(
+  'section grouping retains order and hides only empty favourites',
+  () => {
+    const source = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
+    const script = parse(source).descriptor.scriptSetup!.content;
+    const start = script.indexOf('const projectSections =');
+    const end = script.indexOf('const { showError', start);
+    assert.ok(start > 0 && end > start);
+    const { projects, favoriteProjects, myProjects } = storeToRefs(store);
+    const code = ts.transpileModule(
+      `${script.slice(start, end)}\nprojectSections;`,
+      {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 }
+      }
+    );
+    const sections: ComputedRef<IProjectsSection[]> = runInNewContext(
+      code.outputText,
+      {
+        computed,
+        projects,
+        favoriteProjects,
+        myProjects
+      }
+    );
+    assert.deepEqual(
+      Array.from(sections.value, section => section.title),
+      ['Избранное', 'Все проекты', 'Мои проекты']
+    );
+    store.projects[0].isFavorite = false;
+    assert.deepEqual(
+      Array.from(sections.value, section => section.id),
+      ['AllProjects', 'MyProjects']
+    );
+    store.projects = [];
+    assert.equal(sections.value.length, 2);
+    assert.ok(sections.value.every(section => section.projects.length === 0));
+  }
+);
+
+await check(
+  'real sep-yui panels collapse independently and stay collapsed after card updates',
+  async () => {
+    const source = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
+    const { descriptor } = parse(source);
+    const code = compile(descriptor.template!.content, {
+      mode: 'function',
+      prefixIdentifiers: true
+    }).code;
+    const render: RenderFunction = runInNewContext(
+      `(function () { ${code} })()`,
+      { Vue }
+    );
+    const script = descriptor.scriptSetup!.content;
+    const start = script.indexOf('const projectSections =');
+    const end = script.indexOf('const { showError', start);
+    const refs = storeToRefs(store);
+    const sections: ComputedRef<IProjectsSection[]> = runInNewContext(
+      ts.transpileModule(`${script.slice(start, end)}\nprojectSections;`, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 }
+      }).outputText,
+      { computed, ...refs }
+    );
+    const opened: number[] = [];
+    const groups: ComputedRef<IProjectsSectionGroup[]> = runInNewContext(
+      ts.transpileModule(`${script.slice(start, end)}\nprojectSectionGroups;`, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 }
+      }).outputText,
+      { computed, ...refs }
+    );
+    let favoriteUpdate: Promise<unknown> | null = null;
+    const page = defineComponent({
+      render,
+      setup: () => ({
+        ...refs,
+        projectSections: sections,
+        projectSectionGroups: groups,
+        mainTaskContext: null,
+        activityStore: { counts: { projects: {} } },
+        sectionPreferences: {
+          isOpen: (): boolean => true,
+          remember: (): void => {}
+        },
+        activeView: 'Основной вид',
+        state: {
+          isProjectsLoading: false,
+          isUsersLoading: false,
+          draggedProjectId: null,
+          projectDropTargetId: null
+        },
+        openProject: (project: IBoardProjectItem): void => {
+          opened.push(project.id);
+        },
+        toggleFavorite: (project: IBoardProjectItem): Promise<unknown> => {
+          favoriteUpdate = store.toggleFavorite(project.id);
+
+          return favoriteUpdate;
+        },
+        formatDate: (): string => 'Oct 1',
+        openCreateModal: (): void => {},
+        openEditModal: (): void => {},
+        startThisTour: (): void => {},
+        handleViewChange: (): void => {},
+        onProjectDragStart: (): void => {},
+        onProjectDragOver: (): void => {},
+        onProjectDragEnd: (): void => {},
+        onProjectDrop: (): void => {},
+        openActivityTask: (): void => {},
+        openPersonalTask: (): void => {},
+        handleActivityTaskOpened: (): void => {},
+        closeModal: (): void => {},
+        handleSaveProject: (): void => {},
+        handleDeleteProject: (): void => {}
+      })
+    });
+    const app = createApp(page);
+    // Используем настоящие компоненты; не запускаем лишние плагины библиотеки в тестовом DOM.
+    const { Accordion, Switch, Icon } = await import('@pksep/yui');
+    app.component('YAccordion', Accordion);
+    app.component('YSwitch', Switch);
+    app.component('YIcon', Icon);
+    app.directive('permission-disabled', {});
+    app.config.globalProperties.$tt = (): string => 'Проекты';
+    app.component(
+      'BasePage',
+      defineComponent({
+        setup:
+          (_props, { slots }) =>
+          (): ReturnType<typeof h> =>
+            h('div', slots.default?.())
+      })
+    );
+    for (const name of [
+      'Loader',
+      'ProjectPage',
+      'ProjectsGantt',
+      'ProjectsActivity',
+      'ModalProject',
+      'ProjectMembersBadge',
+      'ActivityCounter'
+    ]) {
+      app.component(
+        name,
+        defineComponent({ render: (): ReturnType<typeof h> => h('div') })
+      );
+    }
+    app.component(
+      'YSkeleton',
+      defineComponent({ render: (): ReturnType<typeof h> => h('div') })
+    );
+    app.component(
+      'TaskCard',
+      defineComponent({ render: (): ReturnType<typeof h> => h('div') })
+    );
+    const taskTemplate = parse(
+      readFileSync('src/views/TaskBoard/ProjectsTasksSection.vue', 'utf8')
+    ).descriptor.template!.content;
+    const taskRender: RenderFunction = runInNewContext(
+      `(function () { ${compile(taskTemplate, { mode: 'function', prefixIdentifiers: true }).code} })()`,
+      { Vue }
+    );
+    app.component(
+      'ProjectsTasksSection',
+      defineComponent({
+        props: { scope: String, title: String },
+        render: taskRender,
+        setup: (props, { emit }) => ({
+          scope: props.scope,
+          title: props.title,
+          visibleItems: [],
+          state: { loading: false, hasMore: false },
+          sectionPreferences: {
+            isOpen: (): boolean => true,
+            remember: (): void => {}
+          },
+          commentCounters: {
+            state: {
+              scopes: {
+                created: { loaded: false },
+                assigned: { loaded: false }
+              }
+            },
+            taskCounter: (): undefined => undefined
+          },
+          handleToggle: (): void => {},
+          loadVisiblePage: (): void => {},
+          projectUsers: (): never[] => [],
+          projectTags: (): never[] => [],
+          emit
+        })
+      })
+    );
+    app.mount('#app');
+    const created = dom.window.document.querySelector<HTMLDetailsElement>(
+      '[data-testid="ProjectsPage-Tasks-created"]'
+    )!;
+    const assigned = dom.window.document.querySelector<HTMLDetailsElement>(
+      '[data-testid="ProjectsPage-Tasks-assigned"]'
+    )!;
+    assert.equal(created.tagName, 'DETAILS');
+    assert.equal(created.open, true);
+    assert.equal(assigned.open, true);
+    assert.equal(
+      created.querySelector('.projects-tasks-section__title')!.textContent,
+      'Мои задания'
+    );
+    assert.equal(
+      assigned.querySelector('.projects-tasks-section__title')!.textContent,
+      'Задания к исполнению'
+    );
+    created.querySelector('summary')!.click();
+    assert.equal(created.open, false);
+    assert.equal(assigned.open, true);
+    const owned = dom.window.document.querySelector<HTMLDetailsElement>(
+      '[data-testid="ProjectsPage-MyProjects"]'
+    )!;
+    const all = dom.window.document.querySelector<HTMLDetailsElement>(
+      '[data-testid="ProjectsPage-AllProjects"]'
+    )!;
+    const favorites = dom.window.document.querySelector<HTMLElement>(
+      '[data-testid="ProjectsPage-Favorites"]'
+    )!;
+    assert.equal(favorites.tagName, 'SECTION');
+    assert.ok(favorites.closest('.projects-page__favorites'));
+    assert.equal(favorites.closest('.projects-page__sections'), null);
+    assert.ok(owned.closest('.projects-page__sections'));
+    assert.ok(created.closest('.projects-page__sections'));
+    assert.ok(assigned.closest('.projects-page__sections'));
+    assert.equal(favorites.querySelector('summary'), null);
+    assert.equal(favorites.hasAttribute('open'), false);
+    assert.equal(favorites.classList.contains('accordion-yui-kit'), false);
+    assert.deepEqual(
+      Array.from(
+        dom.window.document.querySelectorAll('.projects-section'),
+        section => section.getAttribute('data-testid')
+      ),
+      [
+        'ProjectsPage-Favorites',
+        'ProjectsPage-AllProjects',
+        'ProjectsPage-MyProjects'
+      ]
+    );
+    assert.equal(favorites.querySelectorAll('.project-card').length, 1);
+    assert.equal(favorites.querySelector('.projects-section__title'), null);
+    assert.equal(favorites.getAttribute('aria-label'), 'Избранное');
+    assert.equal(owned.tagName, 'DETAILS');
+    assert.equal(owned.open, true);
+    assert.equal(all.open, true);
+    assert.equal(
+      owned.querySelectorAll('.project-card:not(.project-card--new)').length,
+      2
+    );
+    assert.equal(all.querySelectorAll('.project-card').length, 3);
+    assert.equal(
+      dom.window.document.querySelectorAll(
+        '[data-testid="ProjectsPage-NewCard"]'
+      ).length,
+      1
+    );
+    owned.querySelector('summary')!.click();
+    assert.equal(owned.open, false);
+    assert.equal(all.open, true);
+    store.projects[0].title = 'Updated card';
+    await nextTick();
+    assert.equal(owned.open, false);
+    assert.equal(created.open, false);
+    assert.equal(assigned.open, true);
+    all.querySelector<HTMLElement>('.project-card')!.click();
+    assert.deepEqual(opened, [1]);
+    all
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="ProjectsPage-StarToggle"]'
+      )!
+      .click();
+    await favoriteUpdate;
+    await nextTick();
+    assert.deepEqual(opened, [1]);
+    assert.equal(
+      dom.window.document.querySelector(
+        '[data-testid="ProjectsPage-Favorites"]'
+      ),
+      null
+    );
+    assert.equal(owned.open, false);
+    owned.querySelector('summary')!.click();
+    assert.equal(owned.open, true);
+    assert.equal(
+      owned.querySelectorAll('.project-card:not(.project-card--new)').length,
+      2
+    );
+    app.unmount();
+  }
+);
+
+console.log(`Project sections: ${passed} passed, 0 failed`);

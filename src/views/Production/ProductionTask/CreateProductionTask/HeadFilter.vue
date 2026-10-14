@@ -38,15 +38,6 @@
           @change="unmountChangeReadniess"
         />
 
-        <Chip
-          v-if="type === StockOrderType.ass"
-          v-model="state.filterObject.shouldReadinessToComplectation"
-          class="board-filters__readiness-to-complectation"
-          name="read-to-complectation"
-          :value="true"
-        >
-          Готовность к комплектации ({{ countReadinessToComplectation }})
-        </Chip>
         <OrderFilter
           class="board-filters__order-filter"
           data-testid="BoardFilters-OrderFilter"
@@ -61,6 +52,7 @@
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
         />
+
         <ParentFilter
           class="board-filters__parent-filter"
           data-tour-id="CreateProductionTask-ParentFilter"
@@ -68,12 +60,23 @@
           :initial-ids="initialParentIds"
           @unmount-select="unmountParentFilter"
         />
+
         <ProductionFilter
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
           :selected-ids="initialProductionTaskIds"
           @unmount-select="selectProductionTask"
         />
+
+        <Chip
+          v-if="type === StockOrderType.ass"
+          v-model="state.filterObject.shouldReadinessToComplectation"
+          class="board-filters__readiness-to-complectation"
+          name="read-to-complectation"
+          :value="true"
+        >
+          Готовность к комплектации ({{ countReadinessToComplectation }})
+        </Chip>
       </div>
     </div>
   </div>

@@ -594,7 +594,7 @@ describe('projects Gantt calendar', () => {
     expect(page).toContain('<YSwitch');
     expect(page).toContain("['Основной вид', 'Диаграмма']");
     expect(page).not.toContain('Диаграмма Ганта');
-    expect(page).toContain('margin-top: 15px;');
+    expect(page).toContain('margin-top: 0;');
     expect(page).toContain('margin-bottom: 10px;');
     expect(page).toContain("route.query.view === 'gantt'");
     expect(page).toContain('router.replace');

@@ -128,7 +128,13 @@ const useProductionTask = () => {
 
     const res = await serverApi.post(
       `/production-task/by-operation`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }
@@ -152,7 +158,13 @@ const useProductionTask = () => {
 
     const response = serverApi.post(
       `/production-task/by-equipment`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }
@@ -177,7 +189,13 @@ const useProductionTask = () => {
 
     const response = serverApi.post(
       `/production-task/by-user`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }

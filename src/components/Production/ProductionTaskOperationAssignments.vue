@@ -716,7 +716,8 @@ const canSave = computed<boolean>(() =>
         draftsValid.value ||
         canSubmit.value) &&
       (!drafts.value.length || draftsValid.value) &&
-      (!userId.value || canSubmit.value)
+      // Предвыбранные ресурсы без количества не создают незавершённую строку.
+      (!quantity.value || canSubmit.value)
     : canSubmit.value
 );
 
@@ -730,7 +731,8 @@ function getSplitPayload(): OperationAssignmentsPayload {
     equipmentId: draft.equipmentId,
     quantity: draft.quantity
   }));
-  if (!props.modalForm || userId.value)
+  // Пустая строка с ресурсами по умолчанию не входит в пакет сохранения.
+  if (!props.modalForm || quantity.value > 0)
     pending.push({
       ...(sourceAssignmentId.value
         ? { sourceAssignmentId: sourceAssignmentId.value }
@@ -830,6 +832,33 @@ function cancelSplit(): void {
 
 // Владелец окна использует штатный нижний блок ModalRight.
 defineExpose({ save: submitSplit });
+
+watch(
+  [userOptions, equipmentOptions],
+  /** Выбирает первый доступный ресурс при открытии и подготовке следующей доли. */
+  (): void => {
+    if (!props.modalForm || !selectedRow.value) return;
+
+    // Заполняем только пустой выбор, сохраняя ресурс, выбранный пользователем.
+    if (userId.value === null) {
+      const firstUser = userOptions.value.find(option => !option.disabled);
+
+      userId.value = firstUser ? Number(firstUser.key) : null;
+    }
+
+    // Список оборудования приходит асинхронно и использует штатные ограничения.
+    if (
+      props.task.working_type === StockOrderType.metall &&
+      equipmentId.value === null
+    ) {
+      const firstEquipment = equipmentOptions.value.find(
+        option => !option.disabled
+      );
+
+      equipmentId.value = firstEquipment ? Number(firstEquipment.key) : null;
+    }
+  }
+);
 
 watch(canSave, ready => emit('submit-ready', ready), { immediate: true });
 watch(

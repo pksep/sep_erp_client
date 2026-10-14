@@ -20,12 +20,22 @@ export function useTaskActivityConnection(): void {
   function scheduleRefresh(withFeed = true): void {
     // Настоящее изменение задачи имеет приоритет над соседней отметкой прочтения.
     includeFeed ||= withFeed;
-    if (timer) clearTimeout(timer);
+    // Постоянный поток правок не откладывает обновление до бесконечности.
+    if (timer) return;
     timer = setTimeout(() => {
       timer = null;
       const refreshFeed = includeFeed;
+      const currentGeneration = generation;
       includeFeed = false;
-      void activity.refresh(refreshFeed);
+      void activity.refresh(refreshFeed).then(() => {
+        // Пропущенная серия действий догружается такими же небольшими порциями.
+        if (
+          currentGeneration === generation &&
+          activity.feedActive &&
+          activity.hasMoreNew
+        )
+          scheduleRefresh();
+      });
     }, 250);
   }
 
@@ -60,7 +70,14 @@ export function useTaskActivityConnection(): void {
     });
     socket.on('activity:ready', () => scheduleRefresh());
     socket.on('activity:changed', (change?: ITaskActivityChange) => {
+      if (change?.readOnly !== true) activity.invalidateEvent(change?.eventId);
       scheduleRefresh(change?.readOnly !== true);
+    });
+    socket.on('activity:general-changed', (change?: ITaskActivityChange) => {
+      if (activity.scope === 'all') {
+        activity.invalidateEvent(change?.eventId);
+        if (activity.feedActive) scheduleRefresh();
+      }
     });
     socket.on('board:resync', () => scheduleRefresh());
     socket.on('disconnect', reason => {

@@ -34,7 +34,7 @@ import {
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   ITaskByEquipmentResponse,
@@ -102,6 +102,21 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     };
   };
 
+  // Второй календарь хранит только требуемую готовность текущей операции.
+  const {
+    range: requiredReadyRange,
+    handleChange: handleChangeRequiredReadyRange
+  } = useCalendar({
+    defaultRange: {
+      start: options.filters.readyStartDate
+        ? new Date(options.filters.readyStartDate)
+        : null,
+      end: options.filters.readyEndDate
+        ? new Date(options.filters.readyEndDate)
+        : null
+    }
+  });
+
   const state = reactive<{
     data: ITaskByEquipmentResponse;
     isScrolling: boolean;
@@ -142,6 +157,11 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   const setPath = (): void => {
     // Пишем только ключи этой таблицы, остальные query сохраняет useFilters.
     setQueries({
+      // Пустая строка явно очищает диапазон раздела, перекрывая общий фильтр из workload.
+      [options.filters.queryReadyStartDateKey]:
+        requiredReadyRange.value?.start?.toString() || '',
+      [options.filters.queryReadyEndDateKey]:
+        requiredReadyRange.value?.end?.toString() || '',
       [options.filters.queryStartDateKey]: range.value?.start
         ? range.value.start.toString()
         : null,
@@ -166,10 +186,13 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   /** Одна модель фильтров для загрузки таблицы и серверного экспорта. */
-  const getTableFilters = (equipmentId: number) => ({
+  const getTableFilters = (
+    equipmentId: number
+  ): Omit<TaskByEquipmentRequest, 'page'> => ({
     equipmentId,
     taskId: getTaskId(),
     range: range.value,
+    requiredReadyRange: requiredReadyRange.value,
     searchString: state.searchString,
     sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
@@ -185,7 +208,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       columns,
       filters: {
         ...getTableFilters(Number(route.params.equipmentId)),
-        range: getOptionalTimeForRequest(range.value)
+        range: getOptionalTimeForRequest(range.value),
+        requiredReadyRange: getOptionalTimeForRequest(requiredReadyRange.value)
       }
     });
 
@@ -622,7 +646,37 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     state.totalInfo = createEmptyTotalInfo();
   };
 
+  /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
+  const handleRequiredReadyRange = (
+    newRange: IRangeForDatePicker | null
+  ): void => {
+    // Начало работ и фильтры соседних разделов остаются независимыми.
+    handleChangeRequiredReadyRange(newRange || { start: null, end: null });
+    setPath();
+  };
+
+  watch(
+    [
+      () =>
+        route.query[options.filters.queryReadyStartDateKey] ??
+        route.query.readyStartDate,
+      () =>
+        route.query[options.filters.queryReadyEndDateKey] ??
+        route.query.readyEndDate
+    ],
+    async ([start, end]): Promise<void> => {
+      // Синхронизируем календарь также при переходе назад/вперёд по истории.
+      handleChangeRequiredReadyRange({
+        start: start ? new Date(String(start)) : null,
+        end: end ? new Date(String(end)) : null
+      });
+      await reload(Number(route.params.equipmentId));
+    }
+  );
+
   return {
+    requiredReadyRange,
+    handleRequiredReadyRange,
     createExcelExportRequest,
     callPagination,
     changeEquipment,

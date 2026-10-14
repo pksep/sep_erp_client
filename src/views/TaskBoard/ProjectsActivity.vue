@@ -1,7 +1,19 @@
 <template>
   <aside class="projects-activity" data-testid="ProjectsPage-Activity">
     <h3 class="projects-activity__title">История изменений</h3>
-    <div ref="content" class="projects-activity__content">
+    <YSwitch
+      class="projects-activity__switch"
+      data-testid="ProjectsActivity-Scope"
+      theme="contrast"
+      :default-value="activity.scope === 'all' ? 'Общие' : 'Мои'"
+      :items="['Мои', 'Общие']"
+      @change="handleScopeChange"
+    />
+    <div
+      ref="content"
+      class="projects-activity__content"
+      @scroll.passive="loadVisiblePage"
+    >
       <div
         v-if="activity.loading"
         aria-hidden="true"
@@ -13,12 +25,6 @@
           class="projects-activity__skeleton"
         />
       </div>
-      <div v-else-if="activity.error" class="projects-activity__error">
-        <span>{{ activity.error }}</span>
-        <YButton size="small" type="outline" @click="activity.refresh()"
-          >Повторить</YButton
-        >
-      </div>
       <TaskHistory
         v-else
         data-testid="ProjectsActivity-History"
@@ -27,7 +33,7 @@
         :task-id="0"
         :users="usersOptions"
         @open-event="openEvent($event.id)"
-        @rendered="observeVisibleEvents"
+        @rendered="loadVisiblePage"
       >
         <template #event-heading="{ event }">
           <TableNameCell
@@ -63,18 +69,16 @@ import { storeToRefs } from 'pinia';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import type { ITaskActivityEvent } from './interface/task-activity';
-import { useAuthStore } from '@/stores/auth';
+import { useBoardNotifications } from './composables/useBoardNotifications';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TaskHistory from './TaskHistory.vue';
 
 const emit = defineEmits<{ openTask: [event: ITaskActivityEvent] }>();
 const activity = useTaskActivityStore();
+const { showError } = useBoardNotifications();
 const { usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const route = useRoute();
-const auth = useAuthStore();
 const content = ref<HTMLElement | null>(null);
-let visibilityObserver: IntersectionObserver | null = null;
-let observationRevision = 0;
 
 /** Разрешает запись по ID, не подменяя контракт существующего TaskHistory. */
 function findEvent(id: number): ITaskActivityEvent | undefined {
@@ -111,75 +115,40 @@ function openEvent(id: number): void {
   if (event) emit('openTask', event);
 }
 
-/** Прочтение относится к реально видимой задаче, не ко всем страницам ленты. */
-function readVisibleEntries(entries: IntersectionObserverEntry[]): void {
-  // Фоновой вкладке и истории за открытым окном задачи прочтение не приписываем.
-  if (document.hidden || route.query.task) return;
-
-  const tasks = new Map<number, number>();
-  for (const entry of entries) {
-    if (!entry.isIntersecting || entry.intersectionRatio < 0.25) continue;
-    const id = Number(
-      entry.target.getAttribute('data-testid')?.split('-').at(-1)
-    );
-    const event = findEvent(id);
-    if (!event || event.readAt) continue;
-    tasks.set(event.taskId, Math.max(tasks.get(event.taskId) || 0, event.id));
-    visibilityObserver?.unobserve(entry.target);
-  }
-
-  // Для нескольких действий одной задачи используем один канонический запрос.
-  for (const [taskId, throughEventId] of tasks) {
-    void activity.markTaskRead(taskId, throughEventId);
-  }
+/** Переключает стандартный компонент без изменения персонального прочтения. */
+async function handleScopeChange(label: string): Promise<void> {
+  await activity.setScope(label === 'Общие' ? 'all' : 'mine');
+  if (content.value) content.value.scrollTop = 0;
 }
 
-/** Переподключает наблюдение только при смене списка, аккаунта или открытого окна. */
-async function observeVisibleEvents(): Promise<void> {
-  const revision = ++observationRevision;
-  visibilityObserver?.disconnect();
-  visibilityObserver = null;
+/** Догружает одну небольшую страницу у нижнего края, не отмечая её прочитанной. */
+async function loadVisiblePage(): Promise<void> {
   await nextTick();
-  if (
-    revision !== observationRevision ||
-    !content.value ||
-    typeof IntersectionObserver === 'undefined'
-  )
+  const element = content.value;
+  if (!element || activity.loading || activity.error || !activity.nextCursor)
     return;
-
-  visibilityObserver = new IntersectionObserver(readVisibleEntries, {
-    root: content.value,
-    threshold: 0.25
-  });
-  content.value
-    .querySelectorAll('[data-testid^="ProjectsActivity-History-Item-"]')
-    .forEach(element => visibilityObserver?.observe(element));
+  if (element.scrollHeight - element.scrollTop - element.clientHeight <= 200) {
+    await activity.loadMore();
+  }
 }
-
-watch(
-  [
-    () => activity.events,
-    () => activity.loading,
-    () => route.query.task,
-    () => auth._sessionRevision
-  ],
-  observeVisibleEvents,
-  { flush: 'post' }
-);
 
 onMounted(() => {
   activity.feedActive = true;
   void activity.refresh();
-  document.addEventListener('visibilitychange', observeVisibleEvents);
-  void observeVisibleEvents();
 });
 
 onUnmounted(() => {
   activity.feedActive = false;
-  observationRevision += 1;
-  visibilityObserver?.disconnect();
-  document.removeEventListener('visibilitychange', observeVisibleEvents);
 });
+
+/** Ошибка не заменяет историю: используем только штатное уведомление и не дублируем повторы. */
+watch(
+  () => activity.error,
+  (message): void => {
+    if (message) showError(message);
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
@@ -199,6 +168,12 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.projects-activity__switch {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  align-self: flex-start;
 }
 
 /* Выравниваем только личную ленту; история внутри задачи сохраняет свои отступы. */
@@ -243,12 +218,5 @@ onUnmounted(() => {
 
 .projects-activity__more {
   margin-top: 12px;
-}
-
-.projects-activity__error {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: var(--text-secondary);
 }
 </style>

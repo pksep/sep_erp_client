@@ -6,6 +6,38 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const projectsPageTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-created"]' },
+    content: {
+      title: 'Комментарии в моих заданиях',
+      description:
+        'Иконка показывает количество всех комментариев, включая ответы. Плашка с плюсом показывает новые комментарии. Они становятся прочитанными после открытия соответствующей задачи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-assigned"]' },
+    content: {
+      title: 'Комментарии в заданиях к исполнению',
+      description:
+        'Сумма относится ко всем задачам раздела, не только к загруженной странице. Такой же компонент в строке показывает комментарии только этой задачи.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-created"]' },
+    content: {
+      title: 'Мои задания',
+      description:
+        'Созданные вами задачи из доступных проектов, начиная с ближайшей даты исполнения. Раскрытие всех блоков запоминается для вашего аккаунта после перезагрузки; строка открывает задачу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-assigned"]' },
+    content: {
+      title: 'Задания к исполнению',
+      description:
+        'Все назначенные вам задачи. Задачи без даты находятся в конце; следующая порция загружается при прокрутке.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ProjectsPage-Main"]' },
     content: {
       title: 'Проекты',

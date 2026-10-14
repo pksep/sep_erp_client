@@ -261,6 +261,7 @@
     <ModalSplitProductionTaskOperation
       v-if="state.task && selectedOperationSplitPositionId !== null"
       :disabled="state.loader || getHasUnsavedChanges()"
+      :initial-operation-position-id="props.initialSplitOperationPositionId"
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
       @unmount-close="handleCloseOperationSplit"

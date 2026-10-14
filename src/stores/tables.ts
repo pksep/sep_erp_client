@@ -20,6 +20,17 @@ const useTablesStore = defineStore('tables', () => {
   // Состояние загруженны ли данные
   const isLoad = ref<boolean>(false);
   const isSending = ref<boolean>(false);
+  let pendingLoad: Promise<void> | null = null;
+  let pendingUserId: number | null = null;
+  let configRevision = 0;
+
+  /** Отделяет следующую загрузку от ответов до очистки или сохранения. */
+  const invalidateConfigLoad = (): void => {
+    configRevision += 1;
+    pendingLoad = null;
+    pendingUserId = null;
+    isLoad.value = false;
+  };
 
   /**
    * Устанавливает конфиг таблиц
@@ -32,28 +43,53 @@ const useTablesStore = defineStore('tables', () => {
 
     if (!auth) return;
 
-    const loadedConfig = await fetchGetTableConfigByUserId(auth.id);
+    // Вход и готовность маршрутизатора могут запросить один конфиг одновременно.
+    if (pendingLoad && pendingUserId === auth.id) return pendingLoad;
 
-    // Старый сохранённый конфиг дополняем новыми колонками через общий
-    // алгоритм сервера, сохраняя порядок и явное скрытие пользователем.
-    // Выполняется один раз при загрузке настроек, без дополнительных запросов.
-    configTables.value = {
-      ...loadedConfig,
-      production_task_by_user: createCorrectColumnConfig(
-        loadedConfig.production_task_by_user ?? [],
-        productionTaskByUserTableConfig
-      ),
-      production_task_by_operation: createCorrectColumnConfig(
-        loadedConfig.production_task_by_operation ?? [],
-        productionTaskByOperationTableConfig
-      ),
-      production_task_by_equipment: createCorrectColumnConfig(
-        loadedConfig.production_task_by_equipment ?? [],
-        productionTaskByEquipmentTableConfig
-      )
-    };
+    const loadRevision = ++configRevision;
+    pendingUserId = auth.id;
+    pendingLoad = (async (): Promise<void> => {
+      const loadedConfig = await fetchGetTableConfigByUserId(auth.id);
 
-    isLoad.value = true;
+      // Очистка, новый вход и сохранение делают прежний ответ неактуальным.
+      if (
+        loadRevision !== configRevision ||
+        authStore.getAuth?.id !== auth.id
+      ) {
+        return;
+      }
+
+      // Старый сохранённый конфиг дополняем новыми колонками через общий
+      // алгоритм сервера, сохраняя порядок и явное скрытие пользователем.
+      // Выполняется один раз при загрузке настроек, без дополнительных запросов.
+      configTables.value = {
+        ...loadedConfig,
+        production_task_by_user: createCorrectColumnConfig(
+          loadedConfig.production_task_by_user ?? [],
+          productionTaskByUserTableConfig
+        ),
+        production_task_by_operation: createCorrectColumnConfig(
+          loadedConfig.production_task_by_operation ?? [],
+          productionTaskByOperationTableConfig
+        ),
+        production_task_by_equipment: createCorrectColumnConfig(
+          loadedConfig.production_task_by_equipment ?? [],
+          productionTaskByEquipmentTableConfig
+        )
+      };
+
+      isLoad.value = true;
+    })();
+
+    try {
+      await pendingLoad;
+    } finally {
+      // Старый запрос не должен очистить ссылку на более новую загрузку.
+      if (loadRevision === configRevision) {
+        pendingLoad = null;
+        pendingUserId = null;
+      }
+    }
   };
 
   /**
@@ -61,7 +97,7 @@ const useTablesStore = defineStore('tables', () => {
    */
   const clearConfigTables = (): void => {
     configTables.value = null;
-    isLoad.value = false;
+    invalidateConfigLoad();
   };
 
   /**
@@ -82,7 +118,8 @@ const useTablesStore = defineStore('tables', () => {
         newConfigObject
       });
 
-      isLoad.value = false;
+      // После записи нужен новый GET, даже если прежнее чтение ещё выполняется.
+      invalidateConfigLoad();
 
       await getConfigTables();
 
