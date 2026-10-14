@@ -159,6 +159,7 @@ import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import {
   ContentEditorFormattingToolbar,
+  ContentEditorMentionList,
   ContentEditorSlashMenu,
   IconNameEnum
 } from '@pksep/yui';
@@ -167,7 +168,6 @@ import {
   EDITOR_MENTION_SLASH_COMMAND,
   filterEditorSlashCommands
 } from './utils/editor-slash-commands';
-import { ContentEditorMentionList } from '@pksep/yui/editor-mentions';
 import { MentionNode } from './MentionNode';
 import { useTiptapMentions } from './composables/useTiptapMentions';
 import './styles/editor-mentions.css';
