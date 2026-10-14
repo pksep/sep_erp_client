@@ -277,6 +277,11 @@
                       params: {
                         equipmentId: obj.operation?.equipmentId || 'null',
                         taskId: 'null'
+                      },
+                      query: {
+                        q: props?.izdeles?.detal.name,
+                        qAutomatic: props?.izdeles?.detal.name,
+                        qOperations: props?.izdeles?.detal.name
                       }
                     }"
                   >
@@ -292,6 +297,17 @@
                       params: {
                         userId: obj.operation?.userId || 'null',
                         taskId: 'null'
+                      },
+                      query: {
+                        q:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name,
+                        qAutomatic:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name,
+                        qOperations:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name
                       }
                     }"
                   >
