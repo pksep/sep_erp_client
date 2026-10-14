@@ -67,7 +67,7 @@ describe('main projects sections', () => {
     expect(declarations('.projects-grid[')['flex-wrap']).toBe('wrap');
   });
 
-  it('uses independent white panels without introducing a page scrollbar', (): void => {
+  it('scrolls favourites and all sections together while the history panel stays outside that scroll', (): void => {
     const section = declarations('.projects-section.accordion-yui-kit[');
     expect(section.background).toBe('var(--surface-overlay)');
     expect(section['--background']).toBe('var(--surface-overlay)');
@@ -75,11 +75,12 @@ describe('main projects sections', () => {
     expect(section['flex-shrink']).toBe('0');
     const left = declarations('.projects-page[');
     expect(left.background).toBeUndefined();
-    expect(left.overflow).toBe('hidden');
-    expect(left['overflow-y']).toBeUndefined();
-    expect(declarations('.projects-page__sections[')['overflow-y']).toBe(
-      'auto'
-    );
+    expect(left['overflow-y']).toBe('auto');
+    expect(left['overflow-x']).toBe('hidden');
+    expect(
+      declarations('.projects-page__sections[')['overflow-y']
+    ).toBeUndefined();
+    expect(declarations('.projects-page__sections[')['flex-shrink']).toBe('0');
     expect(declarations('.projects-page__favorites[').overflow).toBe('visible');
     expect(declarations('.projects-page__favorites[')['flex-shrink']).toBe('0');
     expect(left['min-height']).toBe('0');

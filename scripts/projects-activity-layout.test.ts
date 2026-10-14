@@ -93,7 +93,7 @@ describe('projects activity layout and visible read state', () => {
     expect(grid['min-height']).toBe('0');
     expect(grid.overflow).toBe('hidden');
     for (const [path, selector] of [
-      ['views/TaskBoard/ProjectsPage.vue', '.projects-page__sections['],
+      ['views/TaskBoard/ProjectsPage.vue', '.projects-page['],
       ['views/TaskBoard/ProjectsActivity.vue', '.projects-activity__content[']
     ]) {
       const panel = declarations(path, selector);

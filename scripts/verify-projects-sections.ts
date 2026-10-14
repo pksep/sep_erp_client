@@ -457,11 +457,11 @@ await check(
     assert.equal(assigned.open, true);
     assert.equal(
       created.querySelector('.projects-tasks-section__title')!.textContent,
-      'Мои задания'
+      'Задания к исполнению'
     );
     assert.equal(
       assigned.querySelector('.projects-tasks-section__title')!.textContent,
-      'Задания к исполнению'
+      'Мои задачи'
     );
     created.querySelector('summary')!.click();
     assert.equal(created.open, false);
@@ -481,6 +481,11 @@ await check(
     assert.ok(owned.closest('.projects-page__sections'));
     assert.ok(created.closest('.projects-page__sections'));
     assert.ok(assigned.closest('.projects-page__sections'));
+    const scrollingPage = favorites.closest('.projects-page');
+    assert.ok(scrollingPage);
+    for (const section of [owned, all, created, assigned]) {
+      assert.equal(section.closest('.projects-page'), scrollingPage);
+    }
     assert.equal(favorites.querySelector('summary'), null);
     assert.equal(favorites.hasAttribute('open'), false);
     assert.equal(favorites.classList.contains('accordion-yui-kit'), false);

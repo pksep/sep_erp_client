@@ -21,3 +21,13 @@ export interface ITaskDateValidationHarness {
   close: () => Promise<void>;
   validateDates: () => boolean;
 }
+
+/** Управляет сетью и локальным черновиком отдельно от настоящего сохранения формы. */
+export interface ITaskAutosaveHarness extends ITaskDateValidationHarness {
+  requests: (Date | null)[];
+  confirmUpdate: (ok: boolean) => void;
+  finishDraft: () => void;
+  releaseCleanup: () => void;
+  failCleanup: () => void;
+  cleanupCalls: () => number;
+}
