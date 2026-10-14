@@ -6,15 +6,15 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const projectsPageTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-created"]' },
+    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-assigned"]' },
     content: {
-      title: 'Комментарии в моих заданиях',
+      title: 'Комментарии в моих задачах',
       description:
         'Иконка показывает количество всех комментариев, включая ответы. Плашка с плюсом показывает новые комментарии. Они становятся прочитанными после открытия соответствующей задачи.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-assigned"]' },
+    attachTo: { element: '[data-tour-id="ProjectsPage-Comments-created"]' },
     content: {
       title: 'Комментарии в заданиях к исполнению',
       description:
@@ -22,26 +22,27 @@ export const projectsPageTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-created"]' },
+    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-assigned"]' },
     content: {
-      title: 'Мои задания',
+      title: 'Мои задачи',
       description:
-        'Созданные вами задачи из доступных проектов, начиная с ближайшей даты исполнения. Раскрытие всех блоков запоминается для вашего аккаунта после перезагрузки; строка открывает задачу.'
+        'Задачи, в которых вы назначены исполнителем, начиная с ближайшей даты исполнения. Раскрытие всех блоков запоминается для вашего аккаунта после перезагрузки; строка открывает задачу.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-assigned"]' },
+    attachTo: { element: '[data-tour-id="ProjectsPage-Tasks-created"]' },
     content: {
       title: 'Задания к исполнению',
       description:
-        'Все назначенные вам задачи. Задачи без даты находятся в конце; следующая порция загружается при прокрутке.'
+        'Задачи, которые создали вы. Задачи без даты находятся в конце; следующая порция загружается при прокрутке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ProjectsPage-Main"]' },
     content: {
       title: 'Проекты',
-      description: 'Основные элементы страницы «Проекты».'
+      description:
+        'Избранные проекты и списки прокручиваются вместе. История изменений остаётся на месте и прокручивается независимо.'
     }
   },
   {
