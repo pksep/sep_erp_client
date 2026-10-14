@@ -1,5 +1,8 @@
 <template>
-  <section class="permission-group">
+  <section
+    class="permission-group"
+    :style="{ '--permission-action-count': actionColumns.length }"
+  >
     <div class="permission-group__header">
       <button
         class="permission-group__header-button"
@@ -20,9 +23,6 @@
           <template v-if="hasActionPermissions(column.action)">
             <span class="permission-group__action-label">
               {{ column.title }}
-              <small v-if="isActionPartiallySelected(column.action)">
-                часть
-              </small>
             </span>
             <YToggle
               class="permission-group__action-toggle"
@@ -30,7 +30,9 @@
               :aria-label="getActionToggleAriaLabel(column)"
               :disabled="disabled"
               :model-value="isAnyActionPermissionSelected(column.action)"
-              :title="disabled ? disabledReason : undefined"
+              :title="
+                disabled ? disabledReason : getActionToggleAriaLabel(column)
+              "
               @update:model-value="
                 enabled => handleActionToggle(column.action, enabled)
               "
@@ -44,7 +46,9 @@
       <table class="permission-group__table">
         <thead>
           <tr>
-            <th class="permission-group__resource-heading">Раздел</th>
+            <th class="permission-group__resource-heading">
+              {{ resourceHeading }}
+            </th>
             <th v-for="column in actionColumns" :key="column.action">
               {{ column.title }}
             </th>
@@ -117,6 +121,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IPermissionGroupProps>(), {
+  resourceHeading: 'Наименование раздела',
   disabled: false,
   disabledReason: '',
   firstOpen: false
@@ -128,17 +133,25 @@ const isClientAccess = computed(
     props.resources.length === 1 &&
     props.resources[0].resource.code === 'chat.clients'
 );
-const actionColumns = computed<IPermissionActionColumn[]>(() =>
-  isClientAccess.value
-    ? [{ action: 'view', title: 'Полный доступ' }]
-    : [
-        { action: 'view', title: 'Просмотр' },
-        { action: 'create', title: 'Создание' },
-        { action: 'update', title: 'Изменение' },
-        { action: 'archive', title: 'Архивирование' },
-        { action: 'attach', title: 'Прикрепление' },
-        { action: 'detach', title: 'Открепление' }
-      ]
+/** Показывает столбцы существующих действий в стабильном порядке каталога. */
+const actionColumns = computed<IPermissionActionColumn[]>(
+  (): IPermissionActionColumn[] => {
+    // Особое название персонального доступа сохраняется для существующей категории.
+    if (isClientAccess.value)
+      return [{ action: 'view', title: 'Полный доступ' }];
+
+    const columns: IPermissionActionColumn[] = [
+      { action: 'view', title: 'Просмотр' },
+      { action: 'create', title: 'Создание' },
+      { action: 'update', title: 'Изменение' },
+      { action: 'archive', title: 'Архивирование' },
+      { action: 'attach', title: 'Прикрепление' },
+      { action: 'detach', title: 'Открепление' }
+    ];
+
+    // Убираются только пустые столбцы: набор прав и обработчики не изменяются.
+    return columns.filter(column => hasActionPermissions(column.action));
+  }
 );
 
 const state = reactive({
@@ -243,17 +256,31 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 
 <style scoped>
 .permission-group {
-  overflow: hidden;
-  border-radius: 10px;
+  --permission-resource-width: 520px;
+  --permission-resource-min-width: 300px;
+  --permission-action-width: 160px;
+  --permission-group-padding: 20px;
+  overflow-x: auto;
+  border-radius: 5px;
   background: var(--surface-overlay);
 }
 
 .permission-group__header {
+  box-sizing: border-box;
   width: 100%;
+  min-width: calc(
+    var(--permission-resource-min-width) + var(--permission-action-count) *
+      var(--permission-action-width) + 2 * var(--permission-group-padding)
+  );
   display: grid;
-  grid-template-columns: 34% 66%;
+  grid-template-columns:
+    minmax(
+      var(--permission-resource-min-width),
+      var(--permission-resource-width)
+    )
+    calc(var(--permission-action-count) * var(--permission-action-width));
   align-items: center;
-  padding: 0 32px;
+  padding: 0 var(--permission-group-padding);
   border: 0;
   color: var(--text-primary);
   background: transparent;
@@ -264,23 +291,39 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 24px 0;
+  gap: 30px;
+  padding: 20px 0;
   border: 0;
   color: inherit;
   background: transparent;
   cursor: pointer;
   text-align: left;
+  font-family: inherit;
+}
+
+.permission-group__header-button :deep(.accordion-button) {
+  flex-shrink: 0;
+  --accordion-button-background-color: var(--surface-input-secondary);
+}
+
+.permission-group__header-button:focus-visible {
+  outline: 2px solid var(--border-hover);
+  outline-offset: -2px;
+  border-radius: 5px;
 }
 
 .permission-group__action-permissions {
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(
+    var(--permission-action-count),
+    var(--permission-action-width)
+  );
   align-items: center;
   color: var(--gray-500);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 .permission-group__action-control {
@@ -289,61 +332,92 @@ const getResourceIndent = (depth: number): Record<string, string> => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 10px;
 }
 
 .permission-group__action-label {
   white-space: nowrap;
 }
 
-.permission-group__action-label small {
-  color: inherit;
-  font: inherit;
-}
-
 .permission-group__title {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 20px;
 }
 
 .permission-group__table-wrapper {
-  overflow-x: auto;
-  padding: 0 32px 28px;
+  position: relative;
+  padding: 0 var(--permission-group-padding) 20px;
+}
+
+.permission-group__table-wrapper::before {
+  position: absolute;
+  top: 40px;
+  right: var(--permission-group-padding);
+  left: var(--permission-group-padding);
+  height: 1px;
+  background: var(--border-table);
+  content: '';
+  pointer-events: none;
 }
 
 .permission-group__table {
-  width: 100%;
-  min-width: 1040px;
+  width: min(
+    100%,
+    calc(
+      var(--permission-resource-width) + var(--permission-action-count) *
+        var(--permission-action-width)
+    )
+  );
+  min-width: calc(
+    var(--permission-resource-min-width) + var(--permission-action-count) *
+      var(--permission-action-width)
+  );
   table-layout: fixed;
+  border: 0;
   border-collapse: collapse;
 }
 
 .permission-group__table th,
 .permission-group__table td {
-  padding: 13px 10px;
-  border-top: 1px solid var(--border-table);
+  padding: 10px;
+  border: 0;
   text-align: center;
   vertical-align: middle;
 }
 
 .permission-group__table th {
   color: var(--gray-500);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.permission-group__table th:not(:first-child) {
+  width: var(--permission-action-width);
+  box-sizing: border-box;
 }
 
 .permission-group__resource-heading,
 .permission-group__resource {
-  width: 34%;
+  padding-left: 90px !important;
   text-align: left !important;
+}
+
+.permission-group__resource-heading {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
 }
 
 .permission-group__resource span,
 .permission-group__subsection span {
   display: inline-block;
+  font-size: 16px;
+  line-height: 20px;
 }
 
 .permission-group__subsection td {
+  padding-left: 90px;
   color: var(--gray-500);
   font-weight: 700;
   text-align: left;
@@ -368,33 +442,37 @@ const getResourceIndent = (depth: number): Record<string, string> => {
 .permission-group
   :deep(.toggle-yui-kit-input:checked:disabled + label.toggle-yui-kit-label) {
   cursor: not-allowed;
-  opacity: 0.65;
 }
 
 @media (max-width: 720px) {
-  .permission-group__header {
-    display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0;
-    padding-bottom: 20px;
+  .permission-group {
+    --permission-resource-width: 260px;
+    --permission-resource-min-width: 220px;
+    --permission-action-width: 140px;
+    --permission-group-padding: 12px;
   }
 
   .permission-group__header-button {
-    width: 100%;
+    gap: 12px;
   }
 
-  .permission-group__action-permissions {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 22px;
-    justify-content: flex-start;
+  .permission-group__resource-heading,
+  .permission-group__resource,
+  .permission-group__subsection td {
+    padding-left: 72px !important;
   }
 
-  .permission-group__action-control {
-    flex-direction: row;
-    gap: 8px;
+  .permission-group__action-permissions,
+  .permission-group__table th {
+    font-size: 14px;
+  }
+
+  .permission-group__table-wrapper::before {
+    display: none;
+  }
+
+  .permission-group__table thead {
+    border-bottom: 1px solid var(--border-table);
   }
 }
 </style>
