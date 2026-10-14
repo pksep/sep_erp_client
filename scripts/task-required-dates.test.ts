@@ -75,6 +75,7 @@ function createHarness(): ITaskDateValidationHarness {
     props: harness.props,
     state: { form: harness.form },
     isArchived: harness.isArchived,
+    fieldPermissions: ref({ canEditFields: true, canEditDueDate: true }),
     isClosing: harness.isClosing,
     showError: (message: string): void => {
       harness.messages.push(message);
@@ -111,6 +112,29 @@ function createHarness(): ITaskDateValidationHarness {
 }
 
 describe('task date order', () => {
+  it.each([false, true])(
+    'does not trap a read-only viewer/executor when legacy dates are missing (due editing=%s)',
+    async (canEditDueDate): Promise<void> => {
+      const harness = createHarness();
+      harness.form.startDate = null;
+      harness.form.dueDate = null;
+      const close = initializer<() => Promise<void>>('handleCancel', {
+        props: harness.props,
+        isArchived: harness.isArchived,
+        isClosing: harness.isClosing,
+        fieldPermissions: ref({ canEditFields: false, canEditDueDate }),
+        validateRequiredTaskDates: (): boolean => {
+          throw new Error('Read-only dates must not block closing');
+        },
+        flushChanges: async (): Promise<boolean> => true,
+        emit: (event: string): void => {
+          harness.events.push(event);
+        }
+      });
+      await close();
+      expect(harness.events).toEqual(['unmount-close']);
+    }
+  );
   it.each(['startDate', 'dueDate'])(
     'rejects a reversed range when %s changes and repeats the notice on close',
     async field => {
@@ -366,6 +390,7 @@ describe('required task dates on explicit close', () => {
       const close = initializer<() => Promise<void>>('handleCancel', {
         props: harness.props,
         isArchived: harness.isArchived,
+        fieldPermissions: ref({ canEditFields: true, canEditDueDate: true }),
         isClosing: harness.isClosing,
         validateRequiredTaskDates
       });

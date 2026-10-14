@@ -9,10 +9,13 @@ import { renderToString } from '@vue/server-renderer';
 import ts from 'typescript';
 import type {
   ITaskActivityEvent,
-  ITaskActivityPage
+  ITaskActivityPage,
+  ITaskActivityQuery,
+  ITaskActivityReadTarget
 } from '../src/views/TaskBoard/interface/task-activity';
 import type { Component } from 'vue';
 import type { IActivityTestSocket } from './interface/task-activity-socket';
+import * as taskEntity from '../src/views/TaskBoard/utils/task-entity';
 
 registerTS(() => ts);
 
@@ -81,7 +84,9 @@ let pendingResponse: Promise<{
 }> | null = null;
 const readCalls: Array<[number, number]> = [];
 const api = {
-  fetchTaskActivity: async (): Promise<{
+  fetchTaskActivity: async (
+    query: ITaskActivityQuery = {}
+  ): Promise<{
     ok: boolean;
     status: number;
     data: ITaskActivityPage;
@@ -92,7 +97,17 @@ const api = {
       pendingResponse ?? {
         ok: feedStatus === 200,
         status: feedStatus,
-        data: structuredClone(page)
+        data: {
+          ...structuredClone(page),
+          items: structuredClone(page.items)
+            .filter(
+              item => query.afterId === undefined || item.id > query.afterId
+            )
+            .filter(item => !query.beforeId || item.id < query.beforeId)
+            .sort((left, right) =>
+              query.afterId ? left.id - right.id : right.id - left.id
+            )
+        }
       }
     );
   },
@@ -101,11 +116,15 @@ const api = {
     status: number;
     data: typeof counts;
   }> => ({ ok: countsStatus === 200, status: countsStatus, data: counts }),
-  readTaskActivity: async (
-    taskId: number,
-    through: number
-  ): Promise<{ ok: boolean; status: number; data: null }> => {
-    readCalls.push([taskId, through]);
+  readTaskActivity: async ({
+    taskId,
+    throughEventId
+  }: ITaskActivityReadTarget): Promise<{
+    ok: boolean;
+    status: number;
+    data: null;
+  }> => {
+    if (taskId && throughEventId) readCalls.push([taskId, throughEventId]);
 
     return (
       pendingReadResponse ?? {
@@ -161,6 +180,7 @@ assert.equal(activity.events[0].id, 10);
 assert.equal(requests, 1);
 
 counts = { total: 12, projects: { '1': 12 } };
+activity.resetSessionState();
 page = { items: [event(12), event(11)], nextCursor: 11 };
 await activity.refresh();
 page = { items: [event(11), event(10)], nextCursor: null };
@@ -320,6 +340,108 @@ await smallerRead;
 assert.equal(activity.counts.total, 0);
 assert.ok(activity.events.every(item => item.readAt));
 
+// Инкрементальное обновление не заменяет старые строки и не сбрасывает курсор старой истории.
+activity.resetSessionState();
+page = { items: [event(100), event(99)], nextCursor: 99 };
+counts = { total: 2, projects: { '1': 2 } };
+await activity.refresh();
+const originalRow = activity.events[0];
+page = { items: [event(102), event(101)], nextCursor: null };
+await activity.refresh();
+assert.deepEqual(
+  activity.events.map(item => item.id),
+  [102, 101, 100, 99]
+);
+assert.equal(activity.events[2], originalRow);
+assert.equal(activity.nextCursor, 99);
+const unchangedRows = activity.events;
+await activity.refresh();
+assert.equal(activity.events, unchangedRows);
+assert.equal(activity.loading, false);
+assert.equal(activity.nextCursor, 99);
+
+// Транзакция с меньшим ID, завершившаяся позже, не пропадает за большим курсором.
+activity.invalidateEvent(101);
+page = { items: [event(102), event(101), event(100)], nextCursor: null };
+feedStatus = 500;
+await activity.refresh();
+assert.equal(activity.pendingAfterId, 100); // Ошибка не теряет подсказку для следующей попытки.
+feedStatus = 200;
+page = { items: [event(102), event(101), event(100)], nextCursor: null };
+await activity.refresh();
+assert.equal(activity.newestEventId, 102);
+assert.equal(activity.events, unchangedRows);
+
+activity.invalidateEvent(98);
+activity.readBoundaries[42] = {
+  throughEventId: 102,
+  readAt: '2026-10-13T12:00:00Z'
+};
+page = {
+  items: [event(102), event(101), event(100), event(99), event(98)],
+  nextCursor: null
+};
+await activity.refresh();
+assert.ok(activity.events.some(item => item.id === 98));
+assert.equal(activity.events.find(item => item.id === 98)?.readAt, null);
+assert.deepEqual(
+  activity.events.map(item => item.id),
+  [102, 101, 100, 99, 98]
+);
+assert.equal(
+  new Set(activity.events.map(item => item.id)).size,
+  activity.events.length
+);
+
+// Общий режим не меняет личный счётчик; поздняя страница предыдущего режима игнорируется.
+pendingResponse = new Promise(resolve => {
+  resolveLate = resolve;
+});
+const oldScopePage = activity.loadMore();
+pendingResponse = null;
+page = { items: [{ ...event(104, 70), isRecipient: false }], nextCursor: null };
+await activity.setScope('all');
+assert.equal(activity.scope, 'all');
+assert.equal(activity.counts.total, 2);
+const openingGeneralTask = activity.markTaskRead(70);
+assert.equal(activity.counts.total, 2);
+await openingGeneralTask;
+resolveLate({
+  ok: true,
+  status: 200,
+  data: { items: [event(98)], nextCursor: 98 }
+});
+await oldScopePage;
+assert.deepEqual(
+  activity.events.map(item => item.id),
+  [104]
+);
+assert.equal(activity.loadingMore, false);
+
+// Снятие доступа удаляет уже показанные строки даже при пустой странице новых событий.
+page = { items: [], nextCursor: null, accessibleProjectIds: [] };
+await activity.refresh();
+assert.equal(activity.events.length, 0);
+
+// Вход в проект немедленно снимает весь его счётчик, включая ещё не загруженные события.
+activity.resetSessionState();
+page = { items: [event(110)], nextCursor: 109 };
+counts = { total: 12, projects: { '1': 10, '2': 2 } };
+await activity.refresh();
+pendingReadResponse = new Promise(resolve => {
+  resolveRead = resolve;
+});
+const enteringProject = activity.markProjectRead(1);
+assert.equal(activity.counts.total, 2);
+assert.equal(activity.counts.projects['1'], 0);
+assert.equal(activity.counts.projects['2'], 2);
+counts = { total: 2, projects: { '1': 0, '2': 2 } };
+resolveRead({ ok: true, status: 200, data: null });
+await enteringProject;
+pendingReadResponse = null;
+assert.equal(activity.events.length, 1);
+assert.equal(activity.nextCursor, 109);
+
 /** Компилирует штатный SFC вместе с настоящим Vue renderer, не проверяет строки исходника. */
 function component(file: string): Component {
   const path = `${process.cwd()}/src/views/TaskBoard/${file}`;
@@ -348,6 +470,7 @@ function component(file: string): Component {
     console,
     require: (name: string): unknown => {
       if (name === 'vue') return vue;
+      if (name === './utils/task-entity') return taskEntity;
       if (name === '@pksep/yui')
         return {
           BadgesTypeEnum: {
@@ -436,7 +559,7 @@ const logic = ts.transpileModule(
   `${source.slice(start, end)}\n({ openActivityTask, handleActivityTaskOpened });`,
   { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
 );
-const opened: Array<[number, number]> = [];
+const opened: Array<[number, number | undefined]> = [];
 const scope = vue.effectScope();
 const handlers = scope.run(() =>
   runInNewContext(logic.outputText, {
@@ -457,7 +580,7 @@ const handlers = scope.run(() =>
       events: [event(15), event(16)],
       markTaskRead: async (
         taskId: number,
-        through: number
+        through?: number
       ): Promise<boolean> => {
         opened.push([taskId, through]);
         return true;
@@ -488,6 +611,10 @@ auth._sessionRevision += 1;
 await vue.nextTick();
 await handlers.handleActivityTaskOpened(43);
 assert.equal(opened.length, 2); // Отложенное открытие прошлой сессии не отмечает другую сессию.
+await handlers.openActivityTask(event(15, 77));
+await handlers.handleActivityTaskOpened(77);
+await handlers.handleActivityTaskOpened(78); // Переход к родителю внутри модалки опережает обновление URL.
+assert.deepEqual(opened.at(-1), [78, undefined]);
 scope.stop();
 
 // Проверяем именно рабочий lifecycle личного канала, без внешнего сервера и браузера.
@@ -544,6 +671,7 @@ runInNewContext(connectionCode, {
     if (name === '@/stores/task-activity')
       return {
         useTaskActivityStore: () => ({
+          invalidateEvent: (): void => {},
           refresh: async (includeFeed = true): Promise<void> => {
             refreshes += 1;
             refreshedFeeds.push(includeFeed);

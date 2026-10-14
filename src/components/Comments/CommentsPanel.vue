@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import {
   computed,
+  onActivated,
   onMounted,
   onUnmounted,
   provide,
@@ -103,7 +104,7 @@ const runCommentSubmission = async (
   }
 };
 
-const resetPanelState = () => {
+const resetPanelState = (): void => {
   state.page = 0;
   commentText.value = '';
   rootEditorKey.value += 1;
@@ -164,7 +165,7 @@ const handleFetchPaginate = async () => {
   state.page++;
 };
 
-const initComments = async () => {
+const initComments = async (): Promise<void> => {
   if (!props.active) return;
 
   resetPanelState();
@@ -196,6 +197,20 @@ watch(
 onMounted(async () => {
   if (props.active) {
     await initComments();
+  }
+});
+
+onActivated(async () => {
+  // При возврате из подзадачи KeepAlive не повторяет mount и не меняет active.
+  // Загружаем прежнюю сущность, только если общий список уже занят другой панелью.
+  const contextKey = `${props.entityType}:${props.entityId}`;
+
+  if (
+    props.active &&
+    commentEntityStore._commentEntityContextKey !== contextKey
+  ) {
+    state.page = 0;
+    await handleFetchPaginate();
   }
 });
 

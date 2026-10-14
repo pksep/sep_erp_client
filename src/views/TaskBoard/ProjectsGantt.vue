@@ -234,6 +234,7 @@
     v-if="taskContext"
     :key="`${projectsStore.sessionRevision}:${taskContext.projectId}`"
     modal-only
+    @task-opened="activityStore.markTaskRead($event)"
     :modal-project-id="taskContext.projectId"
   />
 </template>
@@ -252,6 +253,7 @@ import type { ITaskBoardSelectOption } from './interface/task-filters';
 import TaskCard from './TaskCard.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import ProjectPage from './ProjectPage.vue';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import { useGanttPan } from './composables/useGanttPan';
 import { useProjectsGanttData } from './composables/useProjectsGanttData';
 import type {
@@ -284,6 +286,7 @@ import {
 } from './utils/projects-gantt';
 
 const props = defineProps<IProjectsGanttProps>();
+const activityStore = useTaskActivityStore();
 const api = useBoardApi();
 const router = useRouter();
 const route = useRoute();

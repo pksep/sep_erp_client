@@ -43,6 +43,30 @@ export const modalTaskTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ModalTask-CreatorFields"]' },
+    content: {
+      title: 'Поля создателя задачи',
+      description:
+        'Дату начала работ и остальные атрибуты может изменять только создатель задачи. Перемещение регулируется настройкой исходной колонки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-Entity"]' },
+    content: {
+      title: 'Сущность',
+      description:
+        'Название выбранного изделия, сборки или детали открывает стандартное окно краткой информации. Крестик открывает выбор для замены, доступный создателю задачи. Отмена выбора сохраняет прежнюю связь.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalTask-ExecutionDate"]' },
+    content: {
+      title: 'Дата исполнения',
+      description:
+        'Поле расположено ниже разделителя. Дату исполнения могут изменять создатель задачи и её текущие исполнители.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalTask-Filter-Filtr1-1"]' },
     content: {
       title: 'Фильтр 1',
