@@ -171,11 +171,11 @@ describe('personal task lists', () => {
 
   it('places both sections after MyProjects and uses actual standard accordion/list row without invented empty states', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
-    expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
+    expect(page.indexOf('scope="created"')).toBeGreaterThan(
       page.indexOf('</component>')
     );
-    expect(page.indexOf('scope="created"')).toBeGreaterThan(
-      page.indexOf('scope="assigned"')
+    expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
+      page.indexOf('scope="created"')
     );
     const sections = [...page.matchAll(/<ProjectsTasksSection\s[\s\S]*?\/>/g)];
     expect(
@@ -184,8 +184,8 @@ describe('personal task lists', () => {
         title: section.match(/title="([^"]+)"/)?.[1]
       }))
     ).toEqual([
-      { scope: 'assigned', title: 'Мои задачи' },
-      { scope: 'created', title: 'Задания к исполнению' }
+      { scope: 'created', title: 'Мои задачи' },
+      { scope: 'assigned', title: 'Задачи для меня' }
     ]);
     const component = readFileSync(
       'src/views/TaskBoard/ProjectsTasksSection.vue',
