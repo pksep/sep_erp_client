@@ -46,6 +46,7 @@
             :disabled="editingDisabled"
             :disabled-reason="editingDisabledReason"
             :first-open="index === 0"
+            :resource-heading="group.resourceHeading"
             :resources="group.resources"
             :selected-permission-ids="state.selectedPermissionIds"
             :title="group.title"
@@ -75,12 +76,9 @@ import PermissionGroup from '@/components/RoliUser/PermissionGroup.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useRolePermissionsStore } from '@/stores/role-permissions';
 import { useRolesStore } from '@/stores/roles';
-import {
-  IPermissionCatalogItem,
-  IRolePermissionsResponse
-} from '@/stores/interfaces/permissions/interface';
+import { IRolePermissionsResponse } from '@/stores/interfaces/permissions/interface';
 import { showMessage } from '@/utils';
-import { IFlatPermissionResource } from '@/components/RoliUser/interface/interface';
+import { buildRolePermissionCatalogGroups } from './helpers/role-permission-catalog';
 import {
   IPermissionCatalogGroup,
   IRolePermissionPageState
@@ -141,40 +139,8 @@ const saveDisabledReason = computed(() => {
 });
 
 const catalogGroups = computed<IPermissionCatalogGroup[]>(() =>
-  rolePermissionsStore.catalog
-    .filter(resource => resource.parent_id === null)
-    .sort(compareResources)
-    .map(group => ({
-      id: group.id,
-      title: group.title,
-      resources: flattenResources(group.id)
-    }))
+  buildRolePermissionCatalogGroups(rolePermissionsStore.catalog)
 );
-
-/** Сортирует ресурсы по порядку каталога и стабильному идентификатору. */
-const compareResources = (
-  left: IPermissionCatalogItem,
-  right: IPermissionCatalogItem
-): number => {
-  // Одинаковый sort_order разрешается стабильным первичным ключом.
-  return left.sort_order - right.sort_order || left.id - right.id;
-};
-
-/** Разворачивает дочерние ресурсы группы с сохранением уровня вложенности. */
-const flattenResources = (
-  parentId: number,
-  depth = 0
-): IFlatPermissionResource[] => {
-  // Прямые потомки сортируются так же, как на сервере.
-  const children = rolePermissionsStore.catalog
-    .filter(resource => resource.parent_id === parentId)
-    .sort(compareResources);
-  // Каждый потомок добавляется перед своей вложенной веткой.
-  return children.flatMap(resource => [
-    { resource, depth },
-    ...flattenResources(resource.id, depth + 1)
-  ]);
-};
 
 /** Нормализует идентификаторы разрешений для сохранения и сравнения. */
 const normalizePermissionIds = (permissionIds: number[]): number[] => {
@@ -332,6 +298,7 @@ const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 <style scoped>
 .roli-user-page {
   --base-page-font-size: 16px;
+  min-width: 0;
 }
 
 .roli-user-page__content,
@@ -341,16 +308,19 @@ const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 }
 
 .roli-user-page__content {
+  min-width: 0;
   gap: 15px;
 }
 
 .roli-user-page__groups {
-  gap: 20px;
+  min-width: 0;
+  gap: 15px;
 }
 
 .roli-user-page__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -361,17 +331,25 @@ const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 }
 
 .roli-user-page__button.button-yui-kit {
+  min-height: 44px;
   height: 44px;
-  padding: 12.5px 13px;
-  border-radius: 10px;
+  padding: 10px 13px;
+  border-radius: 5px;
 }
 
 .roli-user-page__notice,
 .roli-user-page__empty {
-  padding: 14px 18px;
-  border-radius: 8px;
-  color: var(--gray-500);
+  padding: 15px;
+  border-radius: 5px;
+  color: var(--text-primary);
   background: var(--surface-overlay);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.roli-user-page__notice {
+  font-size: 16px;
+  font-weight: 600;
 }
 
 @media (max-width: 720px) {
