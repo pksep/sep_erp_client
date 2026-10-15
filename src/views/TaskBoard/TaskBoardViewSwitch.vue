@@ -99,10 +99,10 @@ const model = defineModel<TTaskBoardView>({ required: true });
 <style scoped>
 .task-board-view-switch {
   display: flex;
-  flex: 0 0 90px;
-  width: 90px;
+  flex: 0 0 94px;
+  width: 94px;
   height: 50px;
-  padding: 5px;
+  padding: 3px;
   box-sizing: border-box;
   border-radius: 5px;
   background: var(--surface-overlay, #fff);
@@ -110,11 +110,11 @@ const model = defineModel<TTaskBoardView>({ required: true });
 
 .task-board-view-switch__button {
   display: flex;
-  flex: 0 0 40px;
+  flex: 0 0 44px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 5px;

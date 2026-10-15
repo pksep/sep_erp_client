@@ -807,6 +807,13 @@ tbody tr.table-yui-kit__tr:first-child {
   gap: 10px;
 }
 
+.modal-history-action__button {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+}
+
 .modal-history-action__filter {
   width: auto;
   --filter-padding: 11px 10px;

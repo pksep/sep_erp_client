@@ -457,11 +457,11 @@ await check(
     assert.equal(assigned.open, true);
     assert.equal(
       created.querySelector('.projects-tasks-section__title')!.textContent,
-      'Задания к исполнению'
+      'Мои задачи'
     );
     assert.equal(
       assigned.querySelector('.projects-tasks-section__title')!.textContent,
-      'Мои задачи'
+      'Задачи для меня'
     );
     created.querySelector('summary')!.click();
     assert.equal(created.open, false);

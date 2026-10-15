@@ -608,7 +608,6 @@ onBeforeUnmount(async () => {
 .metalloworking__order {
   --order-filter-table-height: calc(100vh - 378px);
   grid-area: order;
-  padding: 9px 0;
 }
 
 .metalloworking__objects {

@@ -8,7 +8,13 @@ export function getTaskFieldPermissions(
   task: ITaskFieldIdentity | null | undefined,
   userId: string | null
 ): ITaskFieldPermissions {
-  if (!task?.id) return { canEditFields: true, canEditDueDate: true };
+  if (!task?.id) {
+    return {
+      canEditFields: true,
+      canEditDueDate: true,
+      canEditStartDate: true
+    };
+  }
 
   const creatorId = task.createdById;
   const creator =
@@ -19,5 +25,9 @@ export function getTaskFieldPermissions(
     String(creatorId) === userId;
   const assignee = !!userId && task.assigneeIds.includes(userId);
 
-  return { canEditFields: creator, canEditDueDate: creator || assignee };
+  return {
+    canEditFields: creator,
+    canEditDueDate: creator,
+    canEditStartDate: creator || assignee
+  };
 }

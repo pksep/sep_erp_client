@@ -180,7 +180,7 @@ const userOptionsWithSelection = computed(() =>
   height: 85px;
   min-height: 85px;
   margin-bottom: 0;
-  padding: 30px 0 15px;
+  padding: 26px 0 15px;
   border-bottom: none;
 }
 
@@ -252,21 +252,21 @@ const userOptionsWithSelection = computed(() =>
   min-width: var(--calendar-year-content-width);
   height: 85px;
   min-height: 85px;
-  padding: 30px 0 15px;
+  padding: 26px 0 15px;
 }
 
 .calendar-toolbar--year .calendar-toolbar__actions {
-  height: 40px;
+  height: 44px;
 }
 
 .calendar-toolbar--year .calendar-toolbar__period--year {
-  height: 40px;
-  line-height: 40px;
+  height: 44px;
+  line-height: 44px;
 }
 
 .calendar-toolbar__select {
   --filter-padding: 0 12px;
-  height: 40px;
+  height: 44px;
 }
 
 .calendar-toolbar__select :deep(.filter__header) {
@@ -274,8 +274,8 @@ const userOptionsWithSelection = computed(() =>
   align-items: center;
   width: 100%;
   max-width: none;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   border-radius: 5px;
   box-shadow: 0 1px 2px #1018280a;
   gap: 6px;
@@ -303,8 +303,8 @@ const userOptionsWithSelection = computed(() =>
   align-items: center;
   justify-content: space-between;
   width: 111px;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 14px 0 10px;
   gap: 5px;
   color: var(--text-primary);
@@ -384,7 +384,7 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__select--project {
   display: none;
   width: 112px;
-  height: 40px;
+  height: 44px;
   transition: width 0.15s ease;
 }
 
@@ -394,7 +394,7 @@ const userOptionsWithSelection = computed(() =>
 
 .calendar-toolbar__select--employee {
   width: 210px;
-  height: 40px;
+  height: 44px;
 }
 
 .calendar-toolbar__select :deep(.base-yui-kit) {
@@ -443,8 +443,8 @@ const userOptionsWithSelection = computed(() =>
 .calendar-icon-button {
   justify-content: center;
   width: 42px;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   gap: 0;
   color: var(--text-primary);
@@ -462,8 +462,8 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__today {
   justify-content: center;
   width: 80px;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   color: var(--text-primary);
   border-radius: 5px;
@@ -488,8 +488,8 @@ const userOptionsWithSelection = computed(() =>
 .calendar-create__button {
   justify-content: center;
   width: 110px;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   gap: 8px;
   color: var(--white);

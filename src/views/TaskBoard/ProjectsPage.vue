@@ -213,16 +213,16 @@
             </component>
             <ProjectsTasksSection
               v-if="group.id === 'sections'"
-              key="assigned"
-              scope="assigned"
+              key="created"
+              scope="created"
               title="Мои задачи"
               @open-task="openPersonalTask"
             />
             <ProjectsTasksSection
               v-if="group.id === 'sections'"
-              key="created"
-              scope="created"
-              title="Задания к исполнению"
+              key="assigned"
+              scope="assigned"
+              title="Задачи для меня"
               @open-task="openPersonalTask"
             />
           </div>

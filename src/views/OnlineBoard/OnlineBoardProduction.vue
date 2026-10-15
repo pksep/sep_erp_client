@@ -36,6 +36,7 @@
             />
             <OperationTableProduction
               ref="excelTable"
+              class="online-board__table"
               data-testid="OnlineBoard-operationTable"
               data-tour-id="OnlineBoard-operationTable"
               :is-error-fetch="state.isErrorFetch"
@@ -1449,8 +1450,12 @@ onMounted(() => {
   background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 5px;
-  /* height: calc(100vh - 340px); */
+  height: calc(100vh - 285px);
   overflow: auto;
+}
+
+.online-board__table {
+  height: calc(100vh - 365px);
 }
 
 .switch {

@@ -489,16 +489,16 @@ describe('projects Gantt calendar', () => {
 
   it('shows the original named dates in the standard tooltip, not clipped or reordered endpoints', (): void => {
     expect(getGanttBar(task(new Date(2026, 8, 30), today), range)?.hint).toBe(
-      'Дата начала работ: 30.09.2026\nДата исполнения: 02.10.2026'
+      'Дата начала работ: 30.09.2026\nТребуемое время готовности: 02.10.2026'
     );
     expect(getGanttBar(task(new Date(2026, 9, 5), today), range)?.hint).toBe(
-      'Дата начала работ: 05.10.2026\nДата исполнения: 02.10.2026'
+      'Дата начала работ: 05.10.2026\nТребуемое время готовности: 02.10.2026'
     );
     expect(getGanttBar(task(today, null), range)?.hint).toBe(
-      'Дата начала работ: 02.10.2026\nДата исполнения: —'
+      'Дата начала работ: 02.10.2026\nТребуемое время готовности: —'
     );
     expect(getGanttBar(task(new Date('invalid'), today), range)?.hint).toBe(
-      'Дата начала работ: —\nДата исполнения: 02.10.2026'
+      'Дата начала работ: —\nТребуемое время готовности: 02.10.2026'
     );
   });
 
@@ -673,7 +673,7 @@ describe('projects Gantt calendar', () => {
       /\.projects-gantt__days \{[\s\S]*?\n\}/
     )?.[0];
     const gridStyle = gantt.match(
-      /\.projects-gantt__grid \{\n  background-image:[\s\S]*?\n\}/
+      /\.projects-gantt__grid \{\n {2}background-image:[\s\S]*?\n\}/
     )?.[0];
     expect(dayStyle).not.toContain('border-right');
     for (const style of [headerDaysStyle, gridStyle]) {

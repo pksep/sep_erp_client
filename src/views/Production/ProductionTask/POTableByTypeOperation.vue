@@ -215,6 +215,7 @@ import type {
 } from './interfaces/operation-resource-table';
 
 const usersStore = useUsersStore();
+const emits = defineEmits<{ (event: 'entity-closed'): void }>();
 const equipmentStore = useEquipmentStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -250,6 +251,8 @@ const unmountCloseModal = (): void => {
   // Сбрасываем идентификатор открытой сущности.
   state.isShowDetalModal = false;
   state.entityId = null;
+  // Родитель проверяет техпроцесс после завершения вложенного редактирования.
+  emits('entity-closed');
 };
 
 /**

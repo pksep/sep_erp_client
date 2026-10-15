@@ -18,6 +18,64 @@
   min-width: 0;
 }
 
+/* Видимые заголовки фильтров на страницах имеют одну высоту; chip не затрагиваем. */
+main.base-page
+  .base-page__content
+  :is(
+    .order-filter__header,
+    .parent-filter__header,
+    .production-filter__header,
+    .filter__header,
+    .filter-yui-kit__wrapper,
+    .date-picker-yui-kit__header
+  ) {
+  box-sizing: border-box;
+  height: 44px;
+}
+
+main.base-page
+  .base-page__content
+  :is(.order-filter__header, .production-filter__header) {
+  padding-block: 9px;
+}
+
+main.base-page .base-page__content .parent-filter__header {
+  padding-block: 6px;
+}
+
+main.base-page
+  .base-page__content
+  :is(.filter__header, .filter-yui-kit__wrapper, .date-picker-yui-kit__header) {
+  padding-block: 0;
+}
+
+main.base-page
+  .base-page__content
+  .file-window__filters
+  :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
+  box-sizing: border-box;
+  height: 44px;
+}
+
+/* Кнопки действий в строках фильтров выравниваем по высоте заголовков фильтров. */
+main.base-page
+  .base-page__content
+  :is(
+    .order-filter-controls > div[class$='__filters'],
+    .order-filter-wrapper__filters,
+    .result-work__responsible-block,
+    .actions__filters,
+    .order-suppliers__filters,
+    .shipments_filter,
+    .roli-user-page__header
+  )
+  > .button-yui-kit {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+}
+
 #app {
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
