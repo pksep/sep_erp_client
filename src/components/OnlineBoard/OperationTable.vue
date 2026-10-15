@@ -2091,7 +2091,6 @@ defineExpose({ excelColumnDefinitions });
 
 <style scoped>
 .operation-table {
-  height: calc(100vh - 416px);
   color: var(--text-primary);
 }
 

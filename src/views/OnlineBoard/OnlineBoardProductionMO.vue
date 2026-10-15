@@ -24,6 +24,7 @@
         <div class="content-block">
           <OperationTableProductionMO
             ref="excelTable"
+            class="online-board__table"
             data-testid="OnlineBoard-operationTable"
             :is-error-fetch="state.isErrorFetch"
             :is-loading="state.loader"
@@ -1004,7 +1005,11 @@ onUnmounted(() => {
   border-radius: 5px;
   overflow: auto;
 
-  /*height: calc(100vh - 340px);*/
+  height: calc(100vh - 285px);
+}
+
+.online-board__table {
+  height: calc(100vh - 320px);
 }
 
 .action-buttons {
