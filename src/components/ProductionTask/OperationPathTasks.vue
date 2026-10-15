@@ -52,7 +52,7 @@
             </button>
           </YTableTd>
         </YTableRow>
-        <YTableRow v-if="state.loading">
+        <YTableRow v-if="state.loading || state.reordering">
           <YTableTd colspan="8"><MiniLoader /></YTableTd>
         </YTableRow>
         <YTableRow v-else-if="state.error">
@@ -152,6 +152,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, reactive, watch } from 'vue';
 import useProductionTask from '@/api/production-task';
+import { waitForProductionRecalculation } from '@/api/production-recalculation';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type {
   IOperationPathTasksEmit,
@@ -184,6 +185,7 @@ const state = reactive({
   splitEntityId: null as number | null,
   requestVersion: 0
 });
+let reorderController: AbortController | null = null;
 
 /** Загружает тот же список ПЗ, что используется в «Списке заказов». */
 const loadTasks = async (): Promise<void> => {
@@ -231,8 +233,9 @@ const openTask = (task: IProductionTaskByEntity, split = false): void => {
 /** Перечитывает список и выбранное количество после серверного изменения ПЗ. */
 const refreshTasks = async (): Promise<void> => {
   // Даты и количества обновляются из канонического API после мутации.
+  const version = state.requestVersion + 1;
   await loadTasks();
-  emit('unmount-refresh');
+  if (version === state.requestVersion && !state.error) emit('unmount-refresh');
 };
 
 /** Сохраняет глобальную очередь тем же endpoint, что и список заказов. */
@@ -251,7 +254,13 @@ const reorderTask = async (target: IProductionTaskByEntity): Promise<void> => {
     state.reordering
   )
     return;
+  const controller = new AbortController();
+  reorderController = controller;
   state.reordering = true;
+  // Ответ старого запроса не должен перезаписать данные во время пересчёта.
+  state.requestVersion += 1;
+  state.loading = false;
+  let prioritySaved = false;
 
   try {
     await fetchReorderProductionTasks({
@@ -259,21 +268,52 @@ const reorderTask = async (target: IProductionTaskByEntity): Promise<void> => {
       targetProductionTaskId: target.id,
       placement: sourceIndex < targetIndex ? 'after' : 'before'
     });
+    prioritySaved = true;
+    controller.signal.throwIfAborted();
+    // PUT подтверждает очередь: даты читаем только после фонового пересчёта.
+    await waitForProductionRecalculation(controller.signal);
+    controller.signal.throwIfAborted();
     await refreshTasks();
   } catch (error) {
-    if (isClientError(error)) showMessage('', error.message, 'e');
+    if (controller.signal.aborted || isAbortError(error)) return;
+    if (prioritySaved) {
+      showMessage(
+        '',
+        'Приоритет ПЗ сохранён, но обновить данные после пересчёта не удалось. Повторите обновление модалки.',
+        'e'
+      );
+    } else if (isClientError(error)) showMessage('', error.message, 'e');
     else throw error;
   } finally {
-    state.reordering = false;
-    state.draggedId = null;
+    if (reorderController === controller) {
+      reorderController = null;
+      state.reordering = false;
+      state.draggedId = null;
+    }
   }
 };
 
-watch(() => [props.entityId, props.entityType], loadTasks, { immediate: true });
+/** Отменяет ожидание, если пользователь ушёл к другой сущности или закрыл путь. */
+const cancelReordering = (): void => {
+  reorderController?.abort();
+  reorderController = null;
+  state.reordering = false;
+  state.draggedId = null;
+};
+
+watch(
+  () => [props.entityId, props.entityType],
+  (): Promise<void> => {
+    cancelReordering();
+    return loadTasks();
+  },
+  { immediate: true }
+);
 
 onBeforeUnmount(() => {
   // Поздний ответ не должен менять контекст закрытого производственного пути.
   state.requestVersion += 1;
+  cancelReordering();
 });
 
 defineExpose({ refresh: loadTasks });

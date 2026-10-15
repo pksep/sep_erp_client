@@ -2,13 +2,13 @@
   <ModalRight
     class="operation-path-modal"
     data-tour-id="ModalOperationPath-Main"
-    width="1650px"
     display-close-btn
     :data-testid="props.dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedAssemble"
     :on-unmount-support="showProductionPathHelp"
     :open="props.open"
+    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
     @unmount-support="startThisTour"
@@ -27,7 +27,10 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template #production-tasks="{ warehouseQuantity }">
+        <template
+          v-if="isProductionTaskView"
+          #production-tasks="{ warehouseQuantity }"
+        >
           <OperationPathTasks
             v-if="productionTaskEntityType"
             ref="productionTasks"
@@ -275,6 +278,13 @@ const {
 const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
+
+/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
+const isProductionTaskView = computed<boolean>(() => {
+  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
+  return Boolean(props.productionTaskId);
+});
+
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.assembly,

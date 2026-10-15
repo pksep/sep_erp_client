@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="operation-path-modal"
-    width="1650px"
     display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedMetaloworking"
     :on-unmount-support="showProductionPathHelp"
     :open
+    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
   >
@@ -29,7 +29,10 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template #production-tasks="{ warehouseQuantity }">
+        <template
+          v-if="isProductionTaskView"
+          #production-tasks="{ warehouseQuantity }"
+        >
           <OperationPathTasks
             ref="productionTasks"
             :entity-id="state.fetchedMetaloworking.detal.id"
@@ -240,6 +243,13 @@ const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
   {}
 );
+
+/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
+const isProductionTaskView = computed<boolean>(() => {
+  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
+  return Boolean(props.productionTaskId);
+});
+
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.metalworking,

@@ -504,7 +504,7 @@
                   :is-show-readness="false"
                   :operations="item.operations"
                   :readness="0"
-                  @unmount-click-operation="handleClickOperation(item.id)"
+                  @unmount-click-operation="handleClickOperation(item)"
                 >
                   {{ item.name }}
                 </TableNameCell>
@@ -913,6 +913,7 @@
           :assembleId="state?.selectedId"
           :data-testid="`${props.dataTestid}-ModalOperationPath`"
           :open="state.isShowOperation"
+          :production-task-id="state.selectedProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
         <ModalDeficitForObjectNew
@@ -1093,6 +1094,7 @@ const state = reactive<{
   isShowAddWaybill: boolean;
   items: ITableComplectItemWithAction[];
   selectedId: number | null;
+  selectedProductionTaskId: number | null;
   selectedDescription: string;
   keyModal: number;
   selectedCommentEntity: any;
@@ -1123,6 +1125,7 @@ const state = reactive<{
   selectedDescription: '',
   items: [],
   selectedId: null,
+  selectedProductionTaskId: null,
   keyModal: 0,
   selectedCommentEntity: null,
   searchValue: props.searchValue,
@@ -1173,6 +1176,7 @@ const unmountCloseModal = (): void => {
   state.isShowDeficit = false;
   state.isShowAddWaybill = false;
   state.selectedId = null;
+  state.selectedProductionTaskId = null;
   state.selectedCommentEntity = null;
 };
 
@@ -1212,8 +1216,16 @@ const handleDoubleClick = (id: number): void => {
   state.isShowAddWaybill = true;
 };
 
-const handleClickOperation = (id: number) => {
-  state.selectedId = id;
+/** Открывает путь по ПЗ строки комплектации сборки или изделия на план. */
+const handleClickOperation = (item: ITableComplectItem): void => {
+  const productionTaskId = Number(item.productionTaskNumber);
+
+  // В строке хранится ID ПЗ из productionTaskId API, а «-» означает общий путь.
+  state.selectedId = item.id;
+  state.selectedProductionTaskId =
+    Number.isInteger(productionTaskId) && productionTaskId > 0
+      ? productionTaskId
+      : null;
   state.isShowOperation = true;
 };
 
