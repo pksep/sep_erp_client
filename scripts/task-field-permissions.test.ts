@@ -29,6 +29,7 @@ function patch(access: ITaskFieldPermissions): Record<string, unknown> {
       state: {
         form: {
           title: 'Changed',
+          description: '<p>Changed</p>',
           dueDate: '2026-10-22',
           startDate: '2026-10-12',
           priority: 'high'
@@ -37,6 +38,7 @@ function patch(access: ITaskFieldPermissions): Record<string, unknown> {
       lastSyncedTaskSnapshot: {
         id: task.id,
         title: 'Original',
+        description: '<p>Original</p>',
         dueDate: '2026-10-20',
         startDate: '2026-10-10',
         priority: 'low'
@@ -94,21 +96,24 @@ describe('task field permissions', () => {
   it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
     expect(getTaskFieldPermissions(task, '3')).toEqual({
       canEditFields: true,
+      canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
+      canEditDescription: false,
       canEditDueDate: false,
       canEditStartDate: false
     });
   });
 
-  it('allows every current executor the start date, never the deadline, and revokes access on removal', (): void => {
+  it('allows every current executor the description and start date, never the deadline, and revokes access on removal', (): void => {
     const identity = reactive({ ...task, assigneeIds: [...task.assigneeIds] });
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: true
     });
@@ -116,14 +121,45 @@ describe('task field permissions', () => {
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditDescription: false,
       canEditDueDate: false,
       canEditStartDate: false
     });
   });
 
+  it('uses the subtask own creator and executors without inheriting parent assignment', (): void => {
+    const child = { id: 152, createdById: 7, assigneeIds: ['1'] };
+
+    expect(getTaskFieldPermissions(task, '5').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '5').canEditDescription).toBe(false);
+    expect(getTaskFieldPermissions(child, '7').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '1').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '1').canEditFields).toBe(false);
+  });
+
+  it('keeps the description editor readonly for archives and unassigned viewers', (): void => {
+    const template = parse(
+      readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+    ).descriptor.template!.content;
+    const editor = template.match(/<TiptapEditor[\s\S]*?\/>/)![0];
+    const expression = editor.match(/:editable="([^"]+)"/)![1];
+
+    for (const userId of ['1', '3', '5', '7']) {
+      for (const isArchived of [false, true]) {
+        expect(
+          runInNewContext(expression, {
+            isArchived,
+            fieldPermissions: getTaskFieldPermissions(task, userId)
+          })
+        ).toBe(!isArchived && userId !== '1');
+      }
+    }
+  });
+
   it('fails closed while identity/creator are unknown but preserves new task creation', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
+      canEditDescription: false,
       canEditDueDate: false,
       canEditStartDate: false
     });
@@ -133,6 +169,7 @@ describe('task field permissions', () => {
     ).toBe(false);
     expect(getTaskFieldPermissions(null, null)).toEqual({
       canEditFields: true,
+      canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
@@ -140,18 +177,20 @@ describe('task field permissions', () => {
 
   it('sends only the permitted patch, including if protected values were changed programmatically', (): void => {
     expect(patch(getTaskFieldPermissions(task, '5'))).toEqual({
+      description: '<p>Changed</p>',
       startDate: '2026-10-12'
     });
     expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({});
     expect(patch(getTaskFieldPermissions(task, '3'))).toEqual({
       title: 'Changed',
+      description: '<p>Changed</p>',
       dueDate: '2026-10-22',
       startDate: '2026-10-12',
       priority: 'high'
     });
   });
 
-  it('replaces pending dates after assignment is revoked without discarding an authorized draft', async (): Promise<void> => {
+  it('replaces pending description and date after assignment is revoked without discarding an authorized draft', async (): Promise<void> => {
     const script = parse(
       readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
     ).descriptor.scriptSetup!.content;
@@ -159,6 +198,7 @@ describe('task field permissions', () => {
     const end = script.indexOf('const serializeTaskField =', start);
     const baseline = {
       id: task.id,
+      description: '<p>Server text</p>',
       assigneeIds: [...task.assigneeIds],
       dueDate: '2026-10-20T00:00:00.000Z',
       startDate: '2026-10-10T00:00:00.000Z',
@@ -171,6 +211,7 @@ describe('task field permissions', () => {
       const pendingStartDate = new Date('2026-10-12T00:00:00Z');
       const form = {
         ...baseline,
+        description: '<p>Unsaved local text</p>',
         dueDate: pendingDueDate,
         startDate: pendingStartDate
       };
@@ -206,6 +247,9 @@ describe('task field permissions', () => {
       );
       expect(form.startDate.toISOString()).toBe(
         userId === '5' ? baseline.startDate : pendingStartDate.toISOString()
+      );
+      expect(form.description).toBe(
+        userId === '5' ? baseline.description : '<p>Unsaved local text</p>'
       );
     }
   });
@@ -275,7 +319,7 @@ describe('task field permissions', () => {
     );
     expect(source).toContain(':readonly="!fieldPermissions.canEditFields"');
     expect(source).toContain(
-      ':editable="!isArchived && fieldPermissions.canEditFields"'
+      ':editable="!isArchived && fieldPermissions.canEditDescription"'
     );
     expect(source).toContain(
       ':inert="!fieldPermissions.canEditStartDate || undefined"'
