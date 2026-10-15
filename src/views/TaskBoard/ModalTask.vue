@@ -503,11 +503,12 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
+                data-tour-id="ModalTask-Description"
                 placeholder="Описание задачи"
                 media-slider
                 mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
-                :editable="!isArchived && fieldPermissions.canEditFields"
+                :editable="!isArchived && fieldPermissions.canEditDescription"
                 :emit-model-sync="false"
                 :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
@@ -1837,7 +1838,11 @@ const mergeRemoteTaskIntoForm = async (
     if (state.form.title === previousSnapshot.title) {
       state.form.title = nextSnapshot.title;
     }
-    if (state.form.description === previousSnapshot.description) {
+    if (
+      !nextPermissions.canEditDescription ||
+      state.form.description === previousSnapshot.description
+    ) {
+      // После снятия назначения не сохраняем оставшийся локальный текст исполнителя.
       state.form.description = nextSnapshot.description;
     }
     if (
@@ -1936,7 +1941,8 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
     if (
       !fieldPermissions.value.canEditFields &&
-      (field !== 'startDate' || !fieldPermissions.value.canEditStartDate)
+      !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
+      !(field === 'description' && fieldPermissions.value.canEditDescription)
     )
       continue;
     if (
