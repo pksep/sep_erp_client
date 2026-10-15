@@ -17,6 +17,7 @@ const storage = {
 };
 
 Object.defineProperty(globalThis, 'localStorage', { value: storage });
+Object.defineProperty(globalThis, 'sessionStorage', { value: storage });
 Object.defineProperty(globalThis, 'window', {
   value: {
     localStorage: storage,
@@ -47,6 +48,10 @@ mock.module('../src/utils/api/forbidden-interceptor', () => ({
 }));
 
 const { useAuthStore } = await import('../src/stores/auth');
+const { useNotificationsStore } = await import('../src/stores/notifications');
+const { SHOW_MESSAGE_STORAGE_KEY } = await import(
+  '../src/utils/constants/show-message'
+);
 const { usePermissionsStore } = await import('../src/stores/permissions');
 const { useTaskBoardProjectsStore } = await import(
   '../src/stores/task-board-projects'
@@ -372,6 +377,36 @@ await check(
       socket,
       /watch\([\s\S]*authStore\._sessionRevision,[\s\S]*disconnect,[\s\S]*flush: 'sync'/
     );
+  }
+);
+
+await check(
+  'current-device logout clears visible and reload-persisted notifications',
+  async (): Promise<void> => {
+    const notifications = useNotificationsStore();
+    notifications.addUserActionNotified({
+      id: 'old-session-error',
+      type: 'e',
+      title: 'Ошибка',
+      message: 'Не удалось связаться с сервером',
+      persistent: true
+    });
+    storage.setItem(
+      SHOW_MESSAGE_STORAGE_KEY,
+      JSON.stringify({
+        id: 'old-session-error',
+        type: 'e',
+        title: 'Ошибка',
+        message: 'Не удалось связаться с сервером',
+        expiresAt: Date.now() + 30000
+      })
+    );
+    window.location.pathname = '/';
+    useAuthStore().handleUnauthorized();
+
+    assert.equal(useAuthStore().getAuth, null);
+    assert.equal(notifications.getUserActionNotified.length, 0);
+    assert.equal(storage.getItem(SHOW_MESSAGE_STORAGE_KEY), null);
   }
 );
 
