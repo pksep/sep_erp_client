@@ -102,13 +102,13 @@ describe('task field permissions', () => {
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
-      canEditDescription: false,
+      canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
     });
   });
 
-  it('allows every current executor the description and start date, never the deadline, and revokes access on removal', (): void => {
+  it('revokes only date editing on removal while keeping description editing for everyone', (): void => {
     const identity = reactive({ ...task, assigneeIds: [...task.assigneeIds] });
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
@@ -121,45 +121,46 @@ describe('task field permissions', () => {
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
-      canEditDescription: false,
+      canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
     });
   });
 
-  it('uses the subtask own creator and executors without inheriting parent assignment', (): void => {
+  it('allows all viewers to edit subtask descriptions without granting access to other fields', (): void => {
     const child = { id: 152, createdById: 7, assigneeIds: ['1'] };
 
     expect(getTaskFieldPermissions(task, '5').canEditDescription).toBe(true);
-    expect(getTaskFieldPermissions(child, '5').canEditDescription).toBe(false);
+    expect(getTaskFieldPermissions(child, '5').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '5').canEditStartDate).toBe(false);
     expect(getTaskFieldPermissions(child, '7').canEditDescription).toBe(true);
     expect(getTaskFieldPermissions(child, '1').canEditDescription).toBe(true);
     expect(getTaskFieldPermissions(child, '1').canEditFields).toBe(false);
   });
 
-  it('keeps the description editor readonly for archives and unassigned viewers', (): void => {
+  it('enables descriptions for every viewer but keeps archives readonly', (): void => {
     const template = parse(
       readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
     ).descriptor.template!.content;
     const editor = template.match(/<TiptapEditor[\s\S]*?\/>/)![0];
     const expression = editor.match(/:editable="([^"]+)"/)![1];
 
-    for (const userId of ['1', '3', '5', '7']) {
+    for (const userId of ['1', '3', '5', '7', null]) {
       for (const isArchived of [false, true]) {
         expect(
           runInNewContext(expression, {
             isArchived,
             fieldPermissions: getTaskFieldPermissions(task, userId)
           })
-        ).toBe(!isArchived && userId !== '1');
+        ).toBe(!isArchived);
       }
     }
   });
 
-  it('fails closed while identity/creator are unknown but preserves new task creation', (): void => {
+  it('keeps protected fields closed during identity loading without restricting descriptions', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
-      canEditDescription: false,
+      canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
     });
@@ -180,7 +181,9 @@ describe('task field permissions', () => {
       description: '<p>Changed</p>',
       startDate: '2026-10-12'
     });
-    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({});
+    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({
+      description: '<p>Changed</p>'
+    });
     expect(patch(getTaskFieldPermissions(task, '3'))).toEqual({
       title: 'Changed',
       description: '<p>Changed</p>',
@@ -190,7 +193,7 @@ describe('task field permissions', () => {
     });
   });
 
-  it('replaces pending description and date after assignment is revoked without discarding an authorized draft', async (): Promise<void> => {
+  it('preserves description drafts after assignment removal but restores the protected date', async (): Promise<void> => {
     const script = parse(
       readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
     ).descriptor.scriptSetup!.content;
@@ -248,9 +251,7 @@ describe('task field permissions', () => {
       expect(form.startDate.toISOString()).toBe(
         userId === '5' ? baseline.startDate : pendingStartDate.toISOString()
       );
-      expect(form.description).toBe(
-        userId === '5' ? baseline.description : '<p>Unsaved local text</p>'
-      );
+      expect(form.description).toBe('<p>Unsaved local text</p>');
     }
   });
 

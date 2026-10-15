@@ -1838,11 +1838,7 @@ const mergeRemoteTaskIntoForm = async (
     if (state.form.title === previousSnapshot.title) {
       state.form.title = nextSnapshot.title;
     }
-    if (
-      !nextPermissions.canEditDescription ||
-      state.form.description === previousSnapshot.description
-    ) {
-      // После снятия назначения не сохраняем оставшийся локальный текст исполнителя.
+    if (state.form.description === previousSnapshot.description) {
       state.form.description = nextSnapshot.description;
     }
     if (
