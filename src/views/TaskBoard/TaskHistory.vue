@@ -608,10 +608,10 @@ const buildChangeLine = (
         id,
         parts: change.after
           ? [
-              textPart('Дата исполнения установлена на '),
+              textPart('Требуемое время готовности установлено на '),
               strongPart(formatDueDate(change.after))
             ]
-          : [textPart('Дата исполнения сброшена')]
+          : [textPart('Требуемое время готовности сброшено')]
       };
     case 'startDate':
       return {

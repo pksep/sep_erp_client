@@ -260,16 +260,17 @@
                         :height="16"
                         :width="16"
                       />
-                      <span>Дата начала работ</span>
+                      <span>Требуемое время готовности</span>
                     </div>
                     <div
                       class="task-modal__due-date"
                       @click="handleCalendarOpen"
                     >
                       <YCalendar
-                        :data-testid="`${props.dataTestid}-StartDate`"
-                        :set-date="state.form.startDate"
-                        @change="val => (state.form.startDate = val)"
+                        data-tour-id="ModalTask-ExecutionDate"
+                        :data-testid="`${props.dataTestid}-DueDate`"
+                        :set-date="state.form.dueDate"
+                        @change="val => (state.form.dueDate = val)"
                       />
                     </div>
                   </div>
@@ -473,9 +474,10 @@
                 <hr
                   class="task-modal__divider task-modal__attributes-divider"
                 />
+                <div class="task-modal__executor-heading">Для исполнителя</div>
                 <div
                   class="task-modal__attr-row"
-                  :inert="!fieldPermissions.canEditDueDate || undefined"
+                  :inert="!fieldPermissions.canEditStartDate || undefined"
                 >
                   <div class="task-modal__attr-label">
                     <YIcon
@@ -484,14 +486,14 @@
                       :height="16"
                       :width="16"
                     />
-                    <span>Дата исполнения</span>
+                    <span>Дата начала работ</span>
                   </div>
                   <div class="task-modal__due-date" @click="handleCalendarOpen">
                     <YCalendar
-                      data-tour-id="ModalTask-ExecutionDate"
-                      :data-testid="`${props.dataTestid}-DueDate`"
-                      :set-date="state.form.dueDate"
-                      @change="val => (state.form.dueDate = val)"
+                      data-tour-id="ModalTask-StartDate"
+                      :data-testid="`${props.dataTestid}-StartDate`"
+                      :set-date="state.form.startDate"
+                      @change="val => (state.form.startDate = val)"
                     />
                   </div>
                 </div>
@@ -1817,6 +1819,14 @@ const mergeRemoteTaskIntoForm = async (
 
   isHydratingDraft = true;
   try {
+    const nextPermissions = getTaskFieldPermissions(
+      {
+        id: nextSnapshot.id,
+        createdById: props.task?.createdById,
+        assigneeIds: nextSnapshot.assigneeIds
+      },
+      projectsStore.currentBoardUserId
+    );
     if (
       JSON.stringify(state.form.linkedEntity) ===
       JSON.stringify(previousSnapshot.linkedEntity)
@@ -1839,17 +1849,10 @@ const mergeRemoteTaskIntoForm = async (
       state.form.assigneeIds = [...nextSnapshot.assigneeIds];
     }
     if (
-      !getTaskFieldPermissions(
-        {
-          id: nextSnapshot.id,
-          createdById: props.task?.createdById,
-          assigneeIds: nextSnapshot.assigneeIds
-        },
-        projectsStore.currentBoardUserId
-      ).canEditDueDate ||
+      !nextPermissions.canEditDueDate ||
       normalizeTaskSyncDate(state.form.dueDate) === previousSnapshot.dueDate
     ) {
-      // После снятия назначения несохранённый срок не перекрывает данные сервера.
+      // Без права менять срок несохранённое значение не перекрывает данные сервера.
       state.form.dueDate = nextSnapshot.dueDate
         ? new Date(nextSnapshot.dueDate)
         : nextSnapshot.startDate
@@ -1857,8 +1860,10 @@ const mergeRemoteTaskIntoForm = async (
           : createDefaultTaskDate();
     }
     if (
+      !nextPermissions.canEditStartDate ||
       normalizeTaskSyncDate(state.form.startDate) === previousSnapshot.startDate
     ) {
+      // После снятия назначения начало работ снова берём с сервера.
       state.form.startDate = nextSnapshot.startDate
         ? new Date(nextSnapshot.startDate)
         : createDefaultTaskDate();
@@ -1931,7 +1936,7 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
     if (
       !fieldPermissions.value.canEditFields &&
-      (field !== 'dueDate' || !fieldPermissions.value.canEditDueDate)
+      (field !== 'startDate' || !fieldPermissions.value.canEditStartDate)
     )
       continue;
     if (
@@ -2008,7 +2013,7 @@ const flushChanges = async (): Promise<boolean> => {
           );
         if (patch.dueDate === null)
           throw new Error(
-            'Укажите дату исполнения — изменения пока не сохранены'
+            'Укажите требуемое время готовности. Изменения пока не сохранены'
           );
 
         if (
@@ -2016,7 +2021,7 @@ const flushChanges = async (): Promise<boolean> => {
           isTaskDateOrderInvalid()
         ) {
           throw new Error(
-            'Дата исполнения не может быть раньше даты начала работ'
+            'Требуемое время готовности не может быть раньше даты начала работ'
           );
         }
 
@@ -2320,7 +2325,9 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
 const validateRequiredTaskDates = (): boolean => {
   if (state.form.startDate && state.form.dueDate) {
     if (isTaskDateOrderInvalid()) {
-      showError('Дата исполнения не может быть раньше даты начала работ');
+      showError(
+        'Требуемое время готовности не может быть раньше даты начала работ'
+      );
 
       return false;
     }
@@ -2331,9 +2338,9 @@ const validateRequiredTaskDates = (): boolean => {
   // Явное действие пользователя повторяет уведомление независимо от ошибки автосохранения.
   const message = !state.form.startDate
     ? !state.form.dueDate
-      ? 'Укажите дату начала работ и дату исполнения'
+      ? 'Укажите дату начала работ и требуемое время готовности'
       : 'Укажите дату начала работ'
-    : 'Укажите дату исполнения';
+    : 'Укажите требуемое время готовности';
 
   showError(message);
 
@@ -2768,6 +2775,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 .task-modal__attributes-divider {
   width: 100%;
+}
+
+.task-modal__executor-heading {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .task-modal__attr-row {
