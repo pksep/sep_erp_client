@@ -10,10 +10,12 @@ import {
 } from '@pksep/zod-shared';
 import {
   ITableEmit,
+  ITableItemPopoverOption,
   ITableLoadProps,
   ITableProps,
   ITableRefreshEmit,
   ITableSortEmit,
+  ITableSortThItemWithNumber,
   IYModal
 } from '@/UI/interfaces/interfaces';
 
@@ -107,21 +109,48 @@ export interface ITableComplectItem extends IComment {
   firstPlanReadyDate?: string;
 }
 
-interface IPopoverOption {
-  value: string;
-  function: () => void;
-}
-
 export interface ITableComplectKitWithAction extends ITableCompletKit {
-  kitPopover: IPopoverOption[];
+  kitPopover: ITableItemPopoverOption[];
 }
 
 export interface ITableComplectItemWithAction
   extends Omit<ITableComplectItem, 'kits'>,
     IComment {
   isSelecte: boolean;
-  shipmentPopover: IPopoverOption[];
+  shipmentPopover: ITableItemPopoverOption[];
   kits: ITableComplectKitWithAction[] | null;
+}
+
+export type TableComplectSortField = Exclude<
+  ProductionPlanSortField,
+  ProductionPlanSortField.warehouseReadinessDate
+>;
+
+export type TableComplectActiveSortField = Exclude<
+  TableComplectSortField,
+  ProductionPlanSortField.startTimeDelay
+>;
+
+export interface ITableComplectState {
+  isShowCbed: boolean;
+  isShowProduct: boolean;
+  isShowOrders: boolean;
+  isShowDescription: boolean;
+  isShowHistory: boolean;
+  isShowOperation: boolean;
+  isShowDeficit: boolean;
+  isShowAddWaybill: boolean;
+  items: ITableComplectItemWithAction[];
+  selectedId: number | null;
+  selectedProductionTaskId: number | null;
+  selectedDescription: string;
+  keyModal: number;
+  selectedCommentEntity: ITableComplectItemWithAction | null;
+  searchValue: string;
+  sortColumns: Record<
+    TableComplectActiveSortField,
+    ITableSortThItemWithNumber<TableComplectActiveSortField>
+  >;
 }
 
 export interface ITableComplectNewProps

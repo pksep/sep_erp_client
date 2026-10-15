@@ -156,7 +156,8 @@ import { waitForProductionRecalculation } from '@/api/production-recalculation';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type {
   IOperationPathTasksEmit,
-  IOperationPathTasksProps
+  IOperationPathTasksProps,
+  IOperationPathTasksState
 } from './interface/operation-path-tasks';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
@@ -174,33 +175,41 @@ const emit = defineEmits<IOperationPathTasksEmit>();
 const permissions = usePermissionsStore();
 const { fetchProductionTasksByEntity, fetchReorderProductionTasks } =
   useProductionTask();
-const state = reactive({
-  tasks: [] as IProductionTaskByEntity[],
+const state = reactive<IOperationPathTasksState>({
+  tasks: [],
   loading: false,
   error: false,
   reordering: false,
-  draggedId: null as number | null,
-  menuId: null as number | null,
-  modalId: null as number | null,
-  splitEntityId: null as number | null,
+  draggedId: null,
+  menuId: null,
+  modalId: null,
+  splitEntityId: null,
   requestVersion: 0
 });
 let reorderController: AbortController | null = null;
+let loadController: AbortController | null = null;
 
 /** Загружает тот же список ПЗ, что используется в «Списке заказов». */
 const loadTasks = async (): Promise<void> => {
   // Права совпадают с существующей таблицей ПЗ; складская строка доступна всегда.
   const version = ++state.requestVersion;
-  if (!permissions.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)) return;
+  loadController?.abort();
+  loadController = null;
+  if (!permissions.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)) {
+    state.loading = false;
+    return;
+  }
+  const controller = new AbortController();
+  loadController = controller;
   state.loading = true;
   state.error = false;
 
   try {
     // API возвращает срок последней операции для каждой пары сущность/ПЗ.
-    const tasks = await fetchProductionTasksByEntity({
-      entityId: props.entityId,
-      entityType: props.entityType
-    });
+    const tasks = await fetchProductionTasksByEntity(
+      { entityId: props.entityId, entityType: props.entityType },
+      controller.signal
+    );
     if (version !== state.requestVersion) return;
 
     // Родительское ПЗ без позиции текущей сущности не задаёт её количество.
@@ -215,6 +224,7 @@ const loadTasks = async (): Promise<void> => {
     if (isClientError(error)) showMessage('', error.message, 'e');
     else throw error;
   } finally {
+    if (loadController === controller) loadController = null;
     if (version === state.requestVersion) state.loading = false;
   }
 };
@@ -259,6 +269,7 @@ const reorderTask = async (target: IProductionTaskByEntity): Promise<void> => {
   state.reordering = true;
   // Ответ старого запроса не должен перезаписать данные во время пересчёта.
   state.requestVersion += 1;
+  loadController?.abort();
   state.loading = false;
   let prioritySaved = false;
 
@@ -313,6 +324,7 @@ watch(
 onBeforeUnmount(() => {
   // Поздний ответ не должен менять контекст закрытого производственного пути.
   state.requestVersion += 1;
+  loadController?.abort();
   cancelReordering();
 });
 

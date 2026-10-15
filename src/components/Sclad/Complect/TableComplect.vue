@@ -944,7 +944,9 @@ import {
   ITableComplectItem,
   ITableComplectItemWithAction,
   ITableComplectKitWithAction,
-  ITableComplectNewProps
+  ITableComplectNewProps,
+  ITableComplectState,
+  TableComplectSortField
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import BaseImage from '@/UI/Files/BaseImage.vue';
@@ -1083,37 +1085,7 @@ const countCol = computed(() => (props.type === IzdType.cbed ? 27 : 26));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
-const state = reactive<{
-  isShowCbed: boolean;
-  isShowProduct: boolean;
-  isShowOrders: boolean;
-  isShowDescription: boolean;
-  isShowHistory: boolean;
-  isShowOperation: boolean;
-  isShowDeficit: boolean;
-  isShowAddWaybill: boolean;
-  items: ITableComplectItemWithAction[];
-  selectedId: number | null;
-  selectedProductionTaskId: number | null;
-  selectedDescription: string;
-  keyModal: number;
-  selectedCommentEntity: any;
-  searchValue: string;
-  sortColumns: Record<
-    Exclude<
-      ProductionPlanSortField,
-      | ProductionPlanSortField.warehouseReadinessDate
-      | ProductionPlanSortField.startTimeDelay
-    >,
-    ITableSortThItemWithNumber<
-      Exclude<
-        ProductionPlanSortField,
-        | ProductionPlanSortField.warehouseReadinessDate
-        | ProductionPlanSortField.startTimeDelay
-      >
-    >
-  >;
-}>({
+const state = reactive<ITableComplectState>({
   isShowCbed: false,
   isShowProduct: false,
   isShowOrders: false,
@@ -1289,11 +1261,6 @@ const getItemsWithAction = (
   };
 };
 
-type TableComplectSortField = Exclude<
-  ProductionPlanSortField,
-  ProductionPlanSortField.warehouseReadinessDate
->;
-
 /**
  * Возвращает активные колонки сортировки с внутренним приоритетом.
  * @returns Активные колонки сортировки.
@@ -1384,15 +1351,15 @@ const handleChangeSort = (sortType: TableComplectSortField): void => {
   emit('unmount-sort', getSortItemsForEmit());
 };
 
+/** Восстанавливает выделение при обновлении строк за линейное время. */
 const init = (): void => {
-  const oldSelectedIds: number[] = JSON.parse(
-    JSON.stringify(selectedIds.value)
-  );
+  // ID — числа: JSON-копия не нужна, Set исключает поиск по массиву на каждой строке.
+  const oldSelectedIds = new Set(selectedIds.value);
 
   state.items = props.items.map(item => getItemsWithAction(item));
 
   state.items.forEach(item => {
-    item.isSelecte = oldSelectedIds.includes(item.id);
+    item.isSelecte = oldSelectedIds.has(item.id);
   });
 };
 

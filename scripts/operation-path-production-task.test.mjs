@@ -90,9 +90,64 @@ test('task mark rows exclude other tasks; warehouse restores all marks without c
   assert.deepEqual(state.tableData[0].marks.map(mark => mark.id), [1]);
   assert.equal(state.tableData[0].operation.rowSpan, 2);
   assert.equal(operations[0].marks.length, 3);
+  assert.equal(operations[0].marks[0].idx, undefined);
   props.productionTaskId = null;
   applyTechProcess({ operations });
   assert.equal(state.tableData[0].marks.length, 3);
+  assert.notEqual(state.tableData[0].marks[0], operations[0].marks[0]);
+});
+
+test('operation path accepts operations without optional marks', () => {
+  const state = {};
+  const props = { productionTaskId: 51, isAssembly: true };
+  const { applyTechProcess } = loadFunctions('components/Sclad/OperationPathInfo.vue', ['applyTechProcess'], { state, props });
+  assert.equal(applyTechProcess({ operations: [{ id: 1, idx: 1 }] }), true);
+  assert.deepEqual(state.tableData[0].marks, []);
+  assert.equal(state.tableData[0].operation.rowSpan, 1);
+});
+
+test('completion selection survives row refresh without mutating input rows', () => {
+  const props = { items: [{ id: 2 }, { id: 3 }, { id: 4 }] };
+  const state = { items: [{ id: 1, isSelecte: true }, { id: 2, isSelecte: true }] };
+  const selectedIds = { get value() { return state.items.filter(item => item.isSelecte).map(item => item.id); } };
+  const { init } = loadFunctions('components/Sclad/Complect/TableComplect.vue', ['init'], {
+    state, props, selectedIds,
+    getItemsWithAction: item => ({ ...item, isSelecte: false })
+  });
+  init();
+  assert.deepEqual(state.items.map(item => item.isSelecte), [true, false, false]);
+  assert.equal(props.items[0].isSelecte, undefined);
+  state.items[0].isSelecte = false;
+  init();
+  assert.equal(state.items.some(item => item.isSelecte), false);
+});
+
+test('new task list request aborts the previous HTTP request and ignores its response', async () => {
+  const props = { entityId: 5, entityType: 'detal', productionTaskId: 51 };
+  const state = { requestVersion: 0, tasks: [] };
+  const requests = [];
+  const events = [];
+  const { loadTasks } = loadFunctions('components/ProductionTask/OperationPathTasks.vue', ['loadController', 'loadTasks'], {
+    props, state,
+    permissions: { canRequirement: () => true },
+    PRODUCTION_TASKS_VIEW_PERMISSION: {},
+    fetchProductionTasksByEntity: (_params, signal) => new Promise(resolve => requests.push({ signal, resolve })),
+    emit: (...args) => events.push(args),
+    isAbortError: () => false,
+    isClientError: () => false
+  });
+  const first = loadTasks();
+  props.entityId = 6;
+  const second = loadTasks();
+  assert.equal(requests[0].signal.aborted, true);
+  assert.equal(requests[1].signal.aborted, false);
+  requests[1].resolve([{ id: 51, quantity: 2, productionOperationPosId: 9 }]);
+  await second;
+  requests[0].resolve([{ id: 51, quantity: 999, productionOperationPosId: 9 }]);
+  await first;
+  assert.equal(state.tasks[0].quantity, 2);
+  assert.equal(events.length, 1);
+  assert.equal(state.loading, false);
 });
 
 for (const [file, load, entityField, processField, storeName, methodName, result] of [
@@ -168,7 +223,7 @@ test('task selector falls back to warehouse only on a successful empty list', as
   const events = [];
   let response = [{ id: 51, quantity: 10, productionOperationPosId: 9 }];
   let failure = false;
-  const { loadTasks } = loadFunctions('components/ProductionTask/OperationPathTasks.vue', ['loadTasks'], {
+  const { loadTasks } = loadFunctions('components/ProductionTask/OperationPathTasks.vue', ['loadController', 'loadTasks'], {
     props, state,
     permissions: { canRequirement: () => true },
     PRODUCTION_TASKS_VIEW_PERMISSION: {},
@@ -226,7 +281,7 @@ test('task reorder delegates canonical before/after placement and refreshes pers
   const state = { tasks, draggedId: 51, reordering: false, requestVersion: 0 };
   const calls = [];
   let refreshes = 0;
-  const { reorderTask } = loadFunctions('components/ProductionTask/OperationPathTasks.vue', ['reorderController', 'reorderTask'], {
+  const { reorderTask } = loadFunctions('components/ProductionTask/OperationPathTasks.vue', ['loadController', 'reorderController', 'reorderTask'], {
     state,
     fetchReorderProductionTasks: async data => calls.push(data),
     refreshTasks: async () => { refreshes += 1; },
@@ -257,7 +312,7 @@ function reorderScenario(overrides = {}) {
   let reads = 0;
   const calculation = new Promise(resolve => { finishCalculation = resolve; });
   const functions = loadFunctions('components/ProductionTask/OperationPathTasks.vue', [
-    'reorderController', 'loadTasks', 'refreshTasks', 'reorderTask', 'cancelReordering'
+    'loadController', 'reorderController', 'loadTasks', 'refreshTasks', 'reorderTask', 'cancelReordering'
   ], {
     state,
     props: { entityId: 5, entityType: 'detal', productionTaskId: 51 },

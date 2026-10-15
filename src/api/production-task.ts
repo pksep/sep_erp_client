@@ -301,7 +301,8 @@ const useProductionTask = () => {
    * @returns Список производственных заданий выбранной сущности.
    */
   const fetchProductionTasksByEntity = async (
-    data: ProductionTaskByEntityDtoZodType
+    data: ProductionTaskByEntityDtoZodType,
+    signal?: AbortSignal
   ): Promise<IProductionTaskByEntity[]> => {
     // Преобразуем параметры сущности в строку запроса для GET endpoint.
     const query = new URLSearchParams({
@@ -313,7 +314,8 @@ const useProductionTask = () => {
     const response = await serverApi.get(
       `/production-task/by-entity?${query.toString()}`,
       {
-        parsed: true
+        parsed: true,
+        request: { signal }
       }
     );
 

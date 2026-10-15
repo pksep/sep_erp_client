@@ -229,6 +229,7 @@ import MiniLoader from '@/UI/MiniLoader.vue';
 import OperationPathAdditionalProcess from '@/components/ProductionTask/OperationPathAdditionalProcess.vue';
 import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
@@ -256,10 +257,14 @@ const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
     () => props.metaloworkingId
   );
 
-const state = reactive({
+const taskContext: IOperationPathTaskContext = {
   selectedProductionTaskId: props.productionTaskId || null,
-  selectedProductionTaskQuantity: null as number | null,
-  entityRequestVersion: 0,
+  selectedProductionTaskQuantity: null,
+  entityRequestVersion: 0
+};
+
+const state = reactive({
+  ...taskContext,
   fetchedMetaloworkingProcess: null,
   fetchedMetaloworking: null,
 

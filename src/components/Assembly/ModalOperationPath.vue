@@ -267,6 +267,7 @@ import MiniLoader from '@/UI/MiniLoader.vue';
 import OperationPathAdditionalProcess from '@/components/ProductionTask/OperationPathAdditionalProcess.vue';
 import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
 
 const assembleStore = useAssembleStore();
 const {
@@ -300,10 +301,14 @@ const additionalProcess = ref<InstanceType<
   typeof OperationPathAdditionalProcess
 > | null>(null);
 
-const state = reactive({
+const taskContext: IOperationPathTaskContext = {
   selectedProductionTaskId: props.productionTaskId || null,
-  selectedProductionTaskQuantity: null as number | null,
-  entityRequestVersion: 0,
+  selectedProductionTaskQuantity: null,
+  entityRequestVersion: 0
+};
+
+const state = reactive({
+  ...taskContext,
   tp: null,
 
   loader: false,

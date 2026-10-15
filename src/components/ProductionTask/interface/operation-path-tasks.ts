@@ -12,3 +12,22 @@ export interface IOperationPathTasksEmit {
   (event: 'unmount-select', task: IProductionTaskByEntity | null): void;
   (event: 'unmount-refresh'): void;
 }
+
+export interface IOperationPathTasksState {
+  tasks: IProductionTaskByEntity[];
+  loading: boolean;
+  error: boolean;
+  reordering: boolean;
+  draggedId: number | null;
+  menuId: number | null;
+  modalId: number | null;
+  splitEntityId: number | null;
+  requestVersion: number;
+}
+
+/** Общий контекст выбранного ПЗ в обоих видах производственного пути. */
+export interface IOperationPathTaskContext {
+  selectedProductionTaskId: number | null;
+  selectedProductionTaskQuantity: number | null;
+  entityRequestVersion: number;
+}
