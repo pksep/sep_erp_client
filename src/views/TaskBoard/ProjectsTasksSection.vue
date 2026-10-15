@@ -1,9 +1,9 @@
 <template>
   <YAccordion
     class="projects-tasks-section"
-    :open="sectionPreferences.isOpen(scope)"
     :data-testid="`ProjectsPage-Tasks-${scope}`"
     :data-tour-id="`ProjectsPage-Tasks-${scope}`"
+    :open="sectionPreferences.isOpen(scope)"
     @toggle="handleToggle"
   >
     <template #summary>
@@ -11,9 +11,9 @@
       <CommentCounter
         v-if="commentCounters.state.scopes[scope].loaded"
         class="projects-tasks-section__comments"
+        :data-tour-id="`ProjectsPage-Comments-${scope}`"
         :total="commentCounters.state.scopes[scope].total"
         :unread="commentCounters.state.scopes[scope].unread"
-        :data-tour-id="`ProjectsPage-Comments-${scope}`"
       />
     </template>
     <div class="projects-tasks-section__body">
