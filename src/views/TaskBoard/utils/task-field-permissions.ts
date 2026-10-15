@@ -3,7 +3,7 @@ import type {
   ITaskFieldPermissions
 } from '../interface/task-field-permissions';
 
-/** Создание остаётся прежним; неизвестная идентичность не открывает чужие поля. */
+/** Описание доступно всем с доступом к задаче; остальные поля сохраняют свои правила. */
 export function getTaskFieldPermissions(
   task: ITaskFieldIdentity | null | undefined,
   userId: string | null
@@ -28,7 +28,7 @@ export function getTaskFieldPermissions(
 
   return {
     canEditFields: creator,
-    canEditDescription: creator || assignee,
+    canEditDescription: true,
     canEditDueDate: creator,
     canEditStartDate: creator || assignee
   };
