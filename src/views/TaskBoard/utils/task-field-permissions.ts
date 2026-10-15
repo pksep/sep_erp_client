@@ -11,6 +11,7 @@ export function getTaskFieldPermissions(
   if (!task?.id) {
     return {
       canEditFields: true,
+      canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     };
@@ -27,6 +28,7 @@ export function getTaskFieldPermissions(
 
   return {
     canEditFields: creator,
+    canEditDescription: creator || assignee,
     canEditDueDate: creator,
     canEditStartDate: creator || assignee
   };
