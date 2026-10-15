@@ -189,7 +189,8 @@ const loadProcess = async (force = false): Promise<void> => {
     localState.isLoaded = Boolean(result);
   } catch (error) {
     // Отмена устаревшего запроса не должна включать ошибку таблицы.
-    if (isAbortError(error)) return;
+    if (requestVersion !== localState.requestVersion || isAbortError(error))
+      return;
 
     // Ошибка списка ПЗ отображается стандартным состоянием таблицы.
     processState.isFetchError = true;
@@ -315,12 +316,22 @@ watch(
     props.catalogEntityId,
     props.catalogEntityType,
     props.entityType,
-    props.operationId,
-    props.productionTaskId
+    props.operationId
   ],
   () => {
     // Исключаем перенос данных ПЗ между разными производственными сущностями.
     reset();
+  }
+);
+
+watch(
+  () => props.productionTaskId,
+  async () => {
+    // Сохраняем раскрытие при выборе другого ПЗ той же производственной позиции.
+    const isOpen = localState.isOpen;
+    reset();
+    localState.isOpen = isOpen;
+    if (isOpen) await loadProcess(true);
   }
 );
 

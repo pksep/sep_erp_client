@@ -207,6 +207,8 @@ export interface IModalWorkingsOperationsEmits extends IYModalEmit {
 }
 
 export interface IOperationPathInfoProps extends IDataTestidProp {
+  productionTaskId?: number | null;
+  productionTaskQuantity?: number | null;
   isAssembly?: boolean;
   isFetchError?: boolean;
   tp: any;

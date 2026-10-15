@@ -279,12 +279,14 @@
         <ModalOperationPath
           :assemble-id="state.selectedId"
           :open="state.isShowOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
           :metaloworking-id="state.selectedId"
           :open="state.isShowOperationMetalloworkingModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
@@ -2497,6 +2499,8 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
  * @param position
  */
 const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
+  // В адаптере этой таблицы id — идентификатор ПЗ, а не производственной позиции.
+  state.selectProductionTaskId = position.id;
   if (position.type === IzdType.detal) {
     state.selectedId = position.metalloworkinId;
     state.isShowOperationMetalloworkingModal = true;

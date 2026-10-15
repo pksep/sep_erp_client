@@ -16,4 +16,6 @@ export interface IProductionTaskByEntity extends ProductionTaskByEntityZodType {
   quantity: number;
   countCreated: number;
   plan_ready_time: Date | string | null;
+  /** Поле расширенного API; optional для совместимости с опубликованным zod-shared. */
+  last_operation_plan_ready_time?: Date | string | null;
 }

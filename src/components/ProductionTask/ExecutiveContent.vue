@@ -285,6 +285,7 @@
       :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
       :metaloworking-id="state.selectedId"
       :open="state.isShowMetalloworkingOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
 
@@ -292,6 +293,7 @@
       :assemble-id="state.selectedId"
       :data-testid="`${dataTestid}-ModalOperationPathAssemble`"
       :open="state.isShowAssembleOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
 
@@ -2466,6 +2468,8 @@ const handleClickName = (item: IExecutiveContentItem) => {
 
 const handleClickOperation = (item: IExecutiveContentItem) => {
   state.selectedId = item.id;
+  // Сохраняем контекст задания при открытии из таблицы пользователя.
+  state.selectProductionTaskId = item.productionTaskId;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
   }
