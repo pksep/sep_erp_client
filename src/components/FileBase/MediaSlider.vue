@@ -119,7 +119,10 @@ const processFile = async (file: any): Promise<IMediaSliderPreparedFile> => {
 
         try {
           // Проверяем наличие файла; для img/pdf дополнительно валидируем content-type.
-          const loadFile = await getLoadFile(file.path, getExpectedFileType(res));
+          const loadFile = await getLoadFile(
+            file.path,
+            getExpectedFileType(res)
+          );
 
           // Если CDN вернул ошибку, HTML или неверный строгий тип, показываем ошибку файла.
           if (!loadFile) {
