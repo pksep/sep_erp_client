@@ -5,10 +5,10 @@
     :aria-label="`Комментарии: ${total}, новых: ${unread}`"
   >
     <YIcon
-      name="message"
       color="var(--text-secondary)"
-      :width="16"
+      name="message"
       :height="16"
+      :width="16"
     />
     <span class="comment-counter__total">{{ total }}</span>
     <YBadges v-if="unread > 0" type="blue" :text="`+${unread}`" />

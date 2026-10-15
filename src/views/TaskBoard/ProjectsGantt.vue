@@ -234,8 +234,8 @@
     v-if="taskContext"
     :key="`${projectsStore.sessionRevision}:${taskContext.projectId}`"
     modal-only
-    @task-opened="activityStore.markTaskRead($event)"
     :modal-project-id="taskContext.projectId"
+    @task-opened="activityStore.markTaskRead($event)"
   />
 </template>
 

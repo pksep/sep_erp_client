@@ -221,11 +221,11 @@
                       size="small"
                       type="ghost"
                       :data-testid="`${props.dataTestid}-EntitySelect`"
-                      :title="taskEntityLabel(state.form.linkedEntity)"
                       :disabled="
                         !state.form.linkedEntity &&
                         !fieldPermissions.canEditFields
                       "
+                      :title="taskEntityLabel(state.form.linkedEntity)"
                       @click="handleEntityClick"
                     >
                       <YBadges
@@ -235,12 +235,12 @@
                           fieldPermissions.canEditFields &&
                           !isArchived
                         "
-                        :type="state.form.linkedEntity ? 'blue' : 'default'"
                         :text="
                           state.form.linkedEntity
                             ? state.form.linkedEntity.name
                             : 'Не выбрана'
                         "
+                        :type="state.form.linkedEntity ? 'blue' : 'default'"
                         @remove="openEntityPicker"
                       />
                     </YButton>
@@ -745,27 +745,27 @@
   <ModalBaseProductNew
     v-if="entityPickerOpen"
     open
+    :data-testid="`${props.dataTestid}-EntityPicker`"
+    :is-show-detal="true"
     :list="[]"
     :select-is-many="false"
-    :is-show-detal="true"
-    :data-testid="`${props.dataTestid}-EntityPicker`"
-    @unmount="selectEntity"
     @close="entityPickerOpen = false"
+    @unmount="selectEntity"
   />
   <!-- Изделие и сборка загружают данные при переходе open из false в true после монтирования. -->
   <ModalProduct
     v-if="entityInfo?.type === 'product'"
     :id="entityInfo.id"
     :open="entityInfoOpen"
-    @vue:mounted="entityInfoOpen = true"
     @unmount-close="entityInfo = null"
+    @vue:mounted="entityInfoOpen = true"
   />
   <ModalCbed
     v-if="entityInfo?.type === 'cbed'"
     :id="entityInfo.id"
     :open="entityInfoOpen"
-    @vue:mounted="entityInfoOpen = true"
     @unmount-close="entityInfo = null"
+    @vue:mounted="entityInfoOpen = true"
   />
   <ModalDetal
     v-if="entityInfo?.type === 'detal'"
