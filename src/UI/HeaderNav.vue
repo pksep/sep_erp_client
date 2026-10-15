@@ -8,11 +8,24 @@
       @click.capture="blockRestrictedUserMenuItem"
     >
       <button
-        class="header__icon"
+        class="header__icon notification"
         data-testid="Header-UserMenu-Message"
+        :aria-label="`Чат: ${chatNotifications.unreadCount} непрочитанных уведомлений`"
         @click="goToChat"
       >
         <YIcon name="message" />
+        <span
+          v-if="chatNotifications.unreadCount > 0"
+          class="notification__badge"
+          data-testid="Header-Chat-UnreadCount"
+          :class="{ 'notification__badge--muted': chatNotifications.mutedOnly }"
+        >
+          {{
+            chatNotifications.unreadCount > 99
+              ? '99+'
+              : chatNotifications.unreadCount
+          }}
+        </span>
       </button>
       <button
         class="header__icon notification"
@@ -114,6 +127,7 @@ import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
 import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
+import { useChatNotificationsStore } from '@/stores/chat-notifications';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -121,6 +135,13 @@ const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
 const themeStore = useThemeStore();
 const downloads = useExcelDownloadsStore();
+const chatNotifications = useChatNotificationsStore();
+
+/** Состояние предыдущего пользователя не переносится в новую ERP-сессию. */
+watch(
+  () => authStore.getAuth?.id,
+  () => chatNotifications.reset()
+);
 
 /** Не накладываем две правые панели друг на друга. */
 const openDownloads = (): void => {
@@ -386,6 +407,7 @@ watch(
 
     // При выключенном сервисе уведомлений дополнительно гарантируем отсутствие сокета.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      chatNotifications.reset();
       notificationStore.cleanupWebSockets();
       notificationStore.clearPushNotifications();
       hideNotificationPush();
@@ -421,6 +443,7 @@ watch(
         return;
       }
 
+      chatNotifications.reset();
       notificationStore.cleanupWebSockets();
       notificationStore.clearPushNotifications();
       hideNotificationPush();
@@ -434,6 +457,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  chatNotifications.reset();
   downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
@@ -506,6 +530,10 @@ onUnmounted(() => {
   justify-content: center;
   padding: 0 4px;
   border: 1.5px solid var(--surface-overlay);
+}
+
+.notification__badge--muted {
+  background-color: var(--text-disabled);
 }
 
 .header__downloads {

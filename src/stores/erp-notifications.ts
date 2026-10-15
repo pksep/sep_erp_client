@@ -6,6 +6,9 @@ import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from './auth';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { playNotificationSound } from '@/utils/notification-sound';
+import { useChatNotificationsStore } from './chat-notifications';
+import { NOTIFICATION_SERVICE_URL } from '@/utils/notification-service';
+import type { ChatNotificationUpdate } from './interface/chat-notifications.interface';
 
 const api = useNotificationApi();
 const bc = new BroadcastChannel('notifications-channel');
@@ -537,7 +540,7 @@ export const useNotificationStore = defineStore('notification', () => {
     // но для простоты принудительно пересоздаем при вызове из вотчера
     cleanupWebSockets();
 
-    const url = import.meta.env.VITE_NOTIFICATION_SERVICE_URL;
+    const url = NOTIFICATION_SERVICE_URL;
 
     socket = io(url, {
       path: '/api/ws/notifications',
@@ -552,6 +555,17 @@ export const useNotificationStore = defineStore('notification', () => {
     socket.on('connect', () => {
       console.log('WebSocket: подключено к сервису уведомлений');
       void loadUnreadCount();
+      void useChatNotificationsStore().load();
+    });
+
+    // Чат использует существующее соединение, сохраняя отдельный счётчик.
+    socket.on('chat-notifications:updated', (event: ChatNotificationUpdate) => {
+      void useChatNotificationsStore().load(
+        event.kind === 'created',
+        event.source && event.messageId
+          ? { source: event.source, messageId: event.messageId }
+          : undefined
+      );
     });
 
     socket.on('notification', async (notification: INotification) => {
