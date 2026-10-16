@@ -1089,10 +1089,6 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-:deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
-  height: 127px;
-}
-
 :deep(
     fieldset.users-block__textarea
       textarea.input-yui-kit__input:read-only::placeholder
