@@ -638,10 +638,6 @@ const { startThisTour } = useTour(
   gap: 15px;
 }
 
-:deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
-  height: 111px !important;
-}
-
 :deep(.order-filter-settings__table) {
   height: calc(100vh - 400px);
 }
