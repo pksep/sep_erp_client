@@ -100,6 +100,10 @@
             Операции
           </YTableTh>
 
+          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
+            Начало работ по операции
+          </YTableTh>
+
           <YTableTh
             data-testid="OperationPathInfo-Thead-WorkStartReadinessDelay"
           >
@@ -124,10 +128,6 @@
             >
               Просрочка расчётного начала работ, ч
             </YTooltip>
-          </YTableTh>
-
-          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
-            Начало работ по операции
           </YTableTh>
 
           <YTableTh data-testid="OperationPathInfo-Thead-CalculatedStartTime">
@@ -231,36 +231,6 @@
                 {{ obj.operation.full_name }}
               </YTableTd>
 
-              <!-- Просрочка готовности начала работ, ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="center"
-                data-testid="OperationPathInfo-Tbody-WorkStartReadinessDelay"
-                :rowspan="obj.operation.rowSpan"
-              >
-                {{
-                  getOperationDelayTime(
-                    obj.operation,
-                    'workStartReadinessDelay'
-                  )
-                }}
-              </YTableTd>
-
-              <!-- Просрочка расчётного начала работ, ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="center"
-                data-testid="OperationPathInfo-Tbody-CalculatedStartTimeDelay"
-                :rowspan="obj.operation.rowSpan"
-              >
-                {{
-                  getOperationDelayTime(
-                    obj.operation,
-                    'calculatedStartTimeDelay'
-                  )
-                }}
-              </YTableTd>
-
               <!-- Начало работ по операции -->
               <YTableTd
                 class="center"
@@ -318,6 +288,36 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+              </YTableTd>
+
+              <!-- Просрочка готовности начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-WorkStartReadinessDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'workStartReadinessDelay'
+                  )
+                }}
+              </YTableTd>
+
+              <!-- Просрочка расчётного начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="center"
+                data-testid="OperationPathInfo-Tbody-CalculatedStartTimeDelay"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getOperationDelayTime(
+                    obj.operation,
+                    'calculatedStartTimeDelay'
+                  )
+                }}
               </YTableTd>
 
               <!-- Расчётная дата начала работ -->
