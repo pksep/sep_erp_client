@@ -124,6 +124,7 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  assignmentId?: number | null;
   id: number;
   idx: number;
   entity?: Pick<ModelDetal, 'actual_shipment_id'>;
@@ -207,7 +208,8 @@ export interface IExecuterEmit {
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
@@ -333,7 +335,8 @@ export interface IExecutiveContentEmit
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
 }
 
@@ -401,7 +404,8 @@ export interface IExecutiveEquipmentEmit
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }

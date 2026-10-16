@@ -114,7 +114,7 @@
       <template v-else>
         <YTableRow
           v-for="(position, pIdx) in state.positons"
-          :key="`${position.id}-${position.entityId}`"
+          :key="`${position.id}-${position.entityId}-${position.operationPosId}-${position.assignmentId ?? 'operation'}`"
           class="executive-table__row"
           is-observed
           :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
@@ -637,7 +637,7 @@ const {
   paginate,
   state: stateEquipment,
   getEquipmentById
-} = useEquipemntesFilter(+typeOperationId);
+} = useEquipemntesFilter(+typeOperationId, { includeAllEquipment: true });
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
@@ -792,10 +792,6 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     column => !isProductionTaskCompletionColumn(column)
   );
 });
-
-const isParentFilterOptionsExist = computed(
-  () => props.executerOptions !== undefined && props.executerOptions !== null
-);
 
 const handleClickOnMaterial = (item: IExecutiveTableItemNew): void => {
   if (item.material && item.material.id) {
@@ -1086,6 +1082,18 @@ const handleLoadOptionsUsers = (position: IExecutiveTableItemNew): void => {
   }
 };
 
+/** Загружает полный список станков с отметками для типа операции строки. */
+const handleLoadOptionsEquipment = (position: IExecutiveTableItemNew): void => {
+  const currentTypeOperationId = getPositionTypeOperationId(position);
+
+  // Фильтр страницы может содержать только прикреплённые станки и не ограничивает назначение.
+  if (
+    !stateEquipment.optionsByTypeOperationId[currentTypeOperationId]?.length
+  ) {
+    void loadEquipmentForFilter(currentTypeOperationId);
+  }
+};
+
 /**
  * Возвращает список опций для фильтра исполнителя строки.
  * @param position - Строка производственного задания.
@@ -1138,8 +1146,11 @@ const isEquipmentOptionDisabled = (
 const getEquipmentFilterOptions = (
   position: IExecutiveTableItemNew
 ): IOption<string>[] => {
-  // Берем родительские options или локально загруженный список оборудования.
-  const equipmentOptions = props.executerOptions || stateEquipment.options;
+  // Список фильтра страницы не ограничивает назначение станка текущей операции.
+  const equipmentOptions =
+    stateEquipment.optionsByTypeOperationId[
+      getPositionTypeOperationId(position)
+    ] || (getPositionTypeOperationId(position) ? [] : stateEquipment.options);
 
   // Создаем новый массив, чтобы disabled пересчитывался отдельно для каждой строки.
   return equipmentOptions.map(option => ({
@@ -1174,7 +1185,9 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки исполнителя.
  */
-const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
+const renderExecuterCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
   return h(
     ProductionTaskExecuterCell,
     getExecuterSplitBindings(data.position),
@@ -1190,10 +1203,14 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
             title: '',
             options: getExecuterFilterOptions(data.position),
             onChange: (id: string) =>
-              handleChangeExecuter(data.position.operationPosId, id),
+              handleChangeExecuter(
+                data.position.operationPosId,
+                id,
+                data.position.assignmentId
+              ),
             onUnmountOpenOnce: isUserExecuterType()
               ? () => handleLoadOptionsUsers(data.position)
-              : undefined,
+              : () => handleLoadOptionsEquipment(data.position),
             onUnmountPagination: isUserExecuterType() ? undefined : paginate,
             onDisabledClick: isUserExecuterType()
               ? undefined
@@ -2538,11 +2555,14 @@ const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
  */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number | null
 ): void => {
   // Находим строку, чтобы проверить ограничения выбора оборудования.
   const position = state.positons.find(
-    item => item.operationPosId === operationPosId
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   if (position && isEquipmentOptionDisabled(position, +executerId)) {
@@ -2560,7 +2580,13 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executerLabel);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executerLabel,
+    assignmentId
+  );
 };
 
 /**
@@ -2640,7 +2666,7 @@ const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
 
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
-  if (!isUserExecuterType() && !isParentFilterOptionsExist.value) {
+  if (!isUserExecuterType()) {
     loadEquipmentForFilter();
   }
 });

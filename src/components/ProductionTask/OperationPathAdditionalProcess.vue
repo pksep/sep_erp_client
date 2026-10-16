@@ -244,7 +244,8 @@ const refreshIfOpen = async (): Promise<void> => {
 const handleChangeExecuter = async (
   operationPosId: number,
   executerId: number,
-  executerLabel: string
+  executerLabel: string,
+  assignmentId?: number | null
 ): Promise<void> => {
   // Находим изменяемую строку в данных общей таблицы ПЗ.
   const operation = processState.items
@@ -256,13 +257,20 @@ const handleChangeExecuter = async (
   try {
     if (operation.executerType === ExecutiveTypeEnum.equipment) {
       // Для металлообработки сохраняем выбранное оборудование.
-      await fetchSetEquipmentToProductionTaskItem(operationPosId, executerId);
+      await fetchSetEquipmentToProductionTaskItem(
+        operationPosId,
+        executerId,
+        assignmentId
+      );
     } else {
       // Для сборки сохраняем выбранного ответственного пользователя.
-      await fetchSetResponsibleToProductionTaskItem({
-        productionPosId: operationPosId,
-        userId: executerId
-      });
+      await fetchSetResponsibleToProductionTaskItem(
+        {
+          productionPosId: operationPosId,
+          userId: executerId
+        },
+        assignmentId
+      );
     }
 
     // Перечитываем расчётные данные всех ПЗ после серверного изменения.
@@ -272,7 +280,7 @@ const handleChangeExecuter = async (
       .flatMap(item => item.operations)
       .find(item => item.operationPosId === operationPosId);
 
-    if (refreshedOperation) {
+    if (refreshedOperation && !assignmentId) {
       // Серверное назначение уже сохранено; фиксируем его в изменённой строке.
       refreshedOperation.executerEntity = {
         id: executerId,

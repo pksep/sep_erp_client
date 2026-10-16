@@ -1195,7 +1195,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                         onChange: (id: string) =>
                           unmountChangeUser(
                             id,
-                            data.position.operationPositionId
+                            data.position.operationPositionId,
+                            data.position.assignmentId
                           ),
                         onUnmountOpenOnce: () =>
                           handleLoadOptionsUsers(
@@ -2403,9 +2404,11 @@ const handleChangeOrder = (val: {
   );
 };
 
+/** Передаёт выбранную долю вместе с новым сотрудником. */
 const unmountChangeUser = (
   userId: string,
-  operationPositionId: number
+  operationPositionId: number,
+  assignmentId?: number | null
 ): void => {
   const user = getUserById(userId);
 
@@ -2414,7 +2417,13 @@ const unmountChangeUser = (
     return;
   }
 
-  emit('unmount-change-executer', operationPositionId, +user.id, user.login);
+  emit(
+    'unmount-change-executer',
+    operationPositionId,
+    +user.id,
+    user.login,
+    assignmentId
+  );
 };
 
 const unmountCloseModal = () => {

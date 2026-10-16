@@ -12,7 +12,13 @@ const {
 } = require('../node_modules/@pksep/zod-shared/dist/excel-export/production-task-card.js');
 
 /** Executes production handlers with isolated API and page dependencies. */
-function loadHandlers(path, names, dependencies, watchedNames = []) {
+function loadHandlers(
+  path,
+  names,
+  dependencies,
+  watchedNames = [],
+  includeMounted = false
+) {
   const source = readFileSync(
     new URL(`../src/${path}`, import.meta.url),
     'utf8'
@@ -43,6 +49,15 @@ function loadHandlers(path, names, dependencies, watchedNames = []) {
     }
 
     // Run selected production watchers with Vue's actual scheduling.
+    if (
+      includeMounted &&
+      ts.isExpressionStatement(node) &&
+      ts.isCallExpression(node.expression) &&
+      node.expression.expression.getText(parsed) === 'onMounted'
+    ) {
+      watchers.push(node.getText(parsed));
+    }
+
     if (
       ts.isExpressionStatement(node) &&
       ts.isCallExpression(node.expression) &&
@@ -876,6 +891,238 @@ test('split dialog selects the current operation instead of the first available 
   }
 });
 
+for (const linkedUsers of [[{ id: 1 }], []]) {
+  test(`task creation and decomposition keep unlinked selections with ${linkedUsers.length} linked users`, async () => {
+    let initialize;
+    const state = {
+      getUsers: [
+        { id: 1, login: 'First' },
+        { id: 2, login: 'Second' }
+      ],
+      getEquipments: [
+        { id: 10, name: 'Z Linked' },
+        { id: 11, name: 'A Other' },
+        { id: 12, name: 'B Taken' }
+      ],
+      getUsersForMultiselect: []
+    };
+    const props = {
+      typeOperationId: 71,
+      usedEquipmentsByEntityId: { 1: [12] },
+      items: [
+        {
+          id: 100,
+          typeIzd: 'detal',
+          entity: { id: 1 },
+          selectedUsers: [2],
+          selectedEquipments: [11]
+        }
+      ]
+    };
+    const defaultUser = ref([]);
+    const defaultEquipment = ref({});
+
+    // Execute the table's actual mount callback without opening ERP dialogs.
+    const table = loadHandlers(
+      'views/Production/ProductionTask/POTableByTypeOperation.vue',
+      [
+        'setDefaultAvailableEquipment',
+        'getEquipmentOptions',
+        'isEquipmentDisabledForItem',
+        'getUsedEquipmentIdsInCurrentOperation'
+      ],
+      {
+        state,
+        props,
+        defaultUser,
+        defaultEquipment,
+        EntityTypes: { detal: 'detal' },
+        usersStore: { getUsersByTypeOperation: async () => linkedUsers },
+        equipmentStore: {
+          fetchAllEquipment: async () => {},
+          getEquipmentsByTypeOperation: async () =>
+            linkedUsers.length ? [{ id: 10 }] : []
+        },
+        onMounted: callback => {
+          initialize = callback;
+        }
+      },
+      [],
+      true
+    );
+
+    await initialize();
+    assert.deepEqual(props.items[0].selectedUsers, [2]);
+    assert.equal(defaultUser.value[0].id, 2);
+    assert.equal(state.getUsersForMultiselect.length, 2);
+    assert.equal(
+      state.getUsersForMultiselect.find(user => user.id === 1).used,
+      linkedUsers.length > 0
+    );
+    assert.equal(
+      state.getUsersForMultiselect.find(user => user.id === 2).used,
+      false
+    );
+    assert.deepEqual(props.items[0].selectedEquipments, [11]);
+    assert.equal(defaultEquipment.value['100-0'], 11);
+    const equipmentOptions = table.getEquipmentOptions(props.items[0]);
+    assert.equal(equipmentOptions.length, 3);
+    assert.equal(
+      equipmentOptions.find(item => item.id === 10).used,
+      linkedUsers.length > 0
+    );
+    assert.equal(equipmentOptions.find(item => item.id === 11).used, false);
+    assert.equal(equipmentOptions.find(item => item.id === 11).disabled, false);
+    assert.equal(equipmentOptions.find(item => item.id === 12).disabled, true);
+    assert.equal(equipmentOptions[0].id, linkedUsers.length ? 10 : 11);
+  });
+}
+
+for (const operationTypes of [71, [71, 72]]) {
+  test(`equipment assignment filter includes all machines for ${operationTypes} without duplicate pages`, async () => {
+    const all = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      name: `Machine ${index + 1}`
+    }));
+    let allCalls = 0;
+    let pageCalls = 0;
+    const { useEquipemntesFilter } = loadHandlers(
+      'extensions/equipments/use-equipments-filter.ts',
+      ['useEquipemntesFilter'],
+      {
+        reactive,
+        watch: () => {},
+        nextTick,
+        useFilters: () => ({ setQueries: () => {} }),
+        useEquipmentStore: () => ({
+          getEquipmentsByTypeOperation: async id => [
+            { id: id === 71 ? 30 : 29 }
+          ]
+        }),
+        useEquipment: () => ({
+          fetchAllEquipment: async light => {
+            assert.equal(light, true);
+            allCalls++;
+            return all;
+          },
+          fetchEquipmentPaginate: async () => {
+            pageCalls++;
+            return { rows: [all[29]], count: 1 };
+          }
+        }),
+        showMessage: (...args) => {
+          assert.fail(args.join(' '));
+        }
+      }
+    );
+    const filter = useEquipemntesFilter(operationTypes, {
+      includeAllEquipment: true
+    });
+    await filter.loadEquipmentForFilter();
+    assert.equal(filter.state.optionsByTypeOperationId[71].length, 30);
+    assert.equal(filter.state.optionsByTypeOperationId[71][0].key, '30');
+    assert.equal(filter.state.optionsByTypeOperationId[71][0].used, true);
+    assert.equal(
+      filter.state.optionsByTypeOperationId[71].find(item => item.key === '1')
+        .used,
+      false
+    );
+    assert.equal(filter.getEquipmentById(1).name, 'Machine 1');
+    if (Array.isArray(operationTypes))
+      assert.equal(filter.state.optionsByTypeOperationId[72][0].key, '29');
+    await filter.paginate(71);
+    assert.equal(allCalls, 1);
+    await filter.loadEquipmentForFilter();
+    assert.equal(filter.state.optionsByTypeOperationId[71].length, 30);
+    assert.equal(pageCalls, 0);
+
+    // Viewing filters retain their original operation-scoped API and pagination.
+    const viewingFilter = useEquipemntesFilter(71);
+    await viewingFilter.loadEquipmentForFilter();
+    assert.equal(viewingFilter.state.optionsByTypeOperationId[71].length, 1);
+    assert.equal(pageCalls, 1);
+
+    // Opening several operation rows during the initial load must populate every cache.
+    const concurrent = useEquipemntesFilter(undefined, {
+      includeAllEquipment: true
+    });
+    const previousCalls = allCalls;
+    await Promise.all([
+      concurrent.loadEquipmentForFilter(),
+      concurrent.loadEquipmentForFilter(71),
+      concurrent.loadEquipmentForFilter(72)
+    ]);
+    assert.equal(concurrent.state.optionsByTypeOperationId[71].length, 30);
+    assert.equal(concurrent.state.optionsByTypeOperationId[72].length, 30);
+    assert.equal(allCalls, previousCalls + 1);
+  });
+}
+
+test('operation table assigns machines outside the page filter and keeps occupied ones disabled', async () => {
+  const stateEquipment = reactive({
+    options: [],
+    optionsByTypeOperationId: {}
+  });
+  const props = { executerOptions: [{ key: '10', value: 'Linked' }] };
+  const loaded = [];
+  const table = loadHandlers(
+    'components/ProductionTask/ExecutiveTableNew.vue',
+    [
+      'getPositionTypeOperationId',
+      'getEquipmentFilterOptions',
+      'isEquipmentOptionDisabled',
+      'handleLoadOptionsEquipment'
+    ],
+    {
+      props,
+      stateEquipment,
+      isUserExecuterType: () => false,
+      IzdType: { detal: 'detal' },
+      loadEquipmentForFilter: async typeId => {
+        loaded.push(typeId);
+        stateEquipment.optionsByTypeOperationId[typeId] = [
+          { key: '10', value: 'Linked', used: true },
+          { key: '11', value: 'Other', used: false },
+          { key: '12', value: 'Taken', used: false }
+        ];
+      }
+    }
+  );
+  const position = {
+    type: 'detal',
+    currentOperation: { typeOperationId: 71 },
+    usedEquipmentsId: [12],
+    executerEntity: { id: 10 }
+  };
+
+  table.handleLoadOptionsEquipment(position);
+  await nextTick();
+  const options = table.getEquipmentFilterOptions(position);
+  assert.equal(options.length, 3);
+  assert.equal(options.find(item => item.key === '11').disabled, false);
+  assert.equal(options.find(item => item.key === '12').disabled, true);
+  assert.equal(options[0].used, true);
+  table.handleLoadOptionsEquipment(position);
+  assert.deepEqual(loaded, [71]);
+});
+
+test('split preview resolves an unlinked user name from the common directory', () => {
+  const { getUserName } = loadHandlers(
+    'components/Production/ProductionTaskOperationAssignments.vue',
+    ['getUserName'],
+    {
+      getUserById: id => (id === 2 ? { login: 'Другой сотрудник' } : undefined)
+    }
+  );
+
+  assert.equal(
+    getUserName(2, {
+      operation: { operation: { typeOperation: { users: [] } } }
+    }),
+    'Другой сотрудник'
+  );
+});
+
 for (const workingType of ['ass', 'metall']) {
   test(`${workingType}: modal selects available resources, preserves manual selection and saves only entered quantities`, async () => {
     const userId = ref(null);
@@ -884,6 +1131,7 @@ for (const workingType of ['ass', 'metall']) {
     const drafts = ref([]);
     const removedAssignmentIds = ref([]);
     const equipmentState = reactive({ optionsByTypeOperationId: {} });
+    const usersState = reactive({ optionsByTypeOperationId: {} });
     const stops = [];
     let noResources = false;
     const props = reactive({
@@ -907,8 +1155,7 @@ for (const workingType of ['ass', 'metall']) {
                   typeOperation: {
                     users: [
                       { id: 1, login: 'Assigned' },
-                      { id: 2, login: 'First' },
-                      { id: 3, login: 'Second' }
+                      { id: 2, login: 'First' }
                     ]
                   }
                 }
@@ -952,6 +1199,17 @@ for (const workingType of ['ass', 'metall']) {
         drafts,
         removedAssignmentIds,
         equipmentState,
+        usersState,
+        loadUsersForFilter: async typeId => {
+          assert.equal(typeId, 71);
+          usersState.optionsByTypeOperationId[71] = noResources
+            ? []
+            : [
+                { key: '1', value: 'Assigned', used: true },
+                { key: '2', value: 'First', used: true },
+                { key: '3', value: 'Second' }
+              ];
+        },
         draftKey: 0,
         selectedOperationId: ref(null),
         sourceAssignmentId: ref(null),
@@ -1003,8 +1261,18 @@ for (const workingType of ['ass', 'metall']) {
 
       quantity.value = 2;
       assert.equal(form.canSubmit.value, true);
+      // A user outside the operation type is selectable and keeps the green mark off.
+      assert.equal(
+        form.userOptions.value.find(option => option.key === '3').used,
+        undefined
+      );
       form.addDraft();
       await nextTick();
+      // Assembly still forbids selecting the same user in another share.
+      assert.equal(
+        form.userOptions.value.find(option => option.key === '3').disabled,
+        workingType === 'ass'
+      );
       assert.equal(userId.value, workingType === 'ass' ? 2 : 1);
       assert.equal(equipmentId.value, workingType === 'metall' ? 10 : null);
       assert.equal(quantity.value, 0);
@@ -1250,5 +1518,241 @@ for (const [page, routeParam] of [
     });
     assert.deepEqual(reloads, [9, 9, 9]);
     assert.equal(state.isOpen, false);
+  });
+}
+
+for (const type of ['user', 'equipment']) {
+  test(`${type}: resource API preserves the legacy URL and addresses an explicit share`, async () => {
+    const requests = [];
+    const api = loadHandlers(
+      'api/production-task.ts',
+      [
+        'fetchSetEquipmentToProductionTaskItem',
+        'fetchSetResponsibleToProductionTaskItem'
+      ],
+      {
+        serverApi: {
+          put: async (...args) => {
+            requests.push(args);
+            return true;
+          }
+        }
+      }
+    );
+    if (type === 'user') {
+      await api.fetchSetResponsibleToProductionTaskItem(
+        { productionPosId: 71, userId: 42 },
+        82
+      );
+      await api.fetchSetResponsibleToProductionTaskItem({
+        productionPosId: 71,
+        userId: 42
+      });
+    } else {
+      await api.fetchSetEquipmentToProductionTaskItem(71, 42, 82);
+      await api.fetchSetEquipmentToProductionTaskItem(71, 42);
+    }
+    const resource = type === 'user' ? 'responsible' : 'equipment';
+    assert.equal(
+      requests[0][0],
+      `/production-task/set/${resource}/71/42?assignmentId=82`
+    );
+    assert.equal(requests[1][0], `/production-task/set/${resource}/71/42`);
+  });
+
+  test(`${type}: process share reassignment reloads dates without replacing the primary resource`, async () => {
+    const calls = [];
+    const primary = {
+      operationPosId: 71,
+      executerType: type,
+      executerEntity: { id: 9, label: 'Primary' },
+      assignments: [
+        { id: 81, userId: 9 },
+        { id: 82, userId: 10 }
+      ]
+    };
+    const processState = { items: [{ operations: [primary] }] };
+    const { handleChangeExecuter } = loadHandlers(
+      'components/ProductionTask/OperationPathAdditionalProcess.vue',
+      ['handleChangeExecuter'],
+      {
+        processState,
+        ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
+        fetchSetEquipmentToProductionTaskItem: async (...args) =>
+          calls.push(['equipment', ...args]),
+        fetchSetResponsibleToProductionTaskItem: async (...args) =>
+          calls.push(['user', ...args]),
+        loadProcess: async force => {
+          calls.push(['reload', force]);
+          primary.assignments[1] = {
+            id: 82,
+            userId: 42,
+            equipmentId: 42,
+            startTime: '2026-10-16T08:00:00Z',
+            calculateNeedsTime: '2026-10-19T08:00:00Z'
+          };
+        },
+        localState: { activeProductionTaskId: 937 },
+        emit: (...args) => calls.push(args),
+        isClientError: () => false,
+        showMessage: () => assert.fail('Unexpected error')
+      }
+    );
+    await handleChangeExecuter(71, 42, 'New resource', 82);
+    assert.deepEqual(
+      calls[0],
+      type === 'user'
+        ? ['user', { productionPosId: 71, userId: 42 }, 82]
+        : ['equipment', 71, 42, 82]
+    );
+    assert.deepEqual(calls.slice(1), [
+      ['reload', true],
+      ['unmount-refresh', 937]
+    ]);
+    assert.deepEqual(primary.executerEntity, { id: 9, label: 'Primary' });
+    assert.equal(primary.assignments[0].userId, 9);
+    assert.equal(primary.assignments[1].userId, 42);
+    assert.equal(primary.assignments[1].startTime, '2026-10-16T08:00:00Z');
+    assert.equal(
+      primary.assignments[1].calculateNeedsTime,
+      '2026-10-19T08:00:00Z'
+    );
+  });
+}
+
+test('process resource conflict leaves the share and its dates unchanged', async () => {
+  const before = {
+    operationPosId: 71,
+    executerType: 'user',
+    assignments: [{ id: 82, userId: 10, startTime: 'saved' }]
+  };
+  const messages = [];
+  const { handleChangeExecuter } = loadHandlers(
+    'components/ProductionTask/OperationPathAdditionalProcess.vue',
+    ['handleChangeExecuter'],
+    {
+      processState: { items: [{ operations: [before] }] },
+      ExecutiveTypeEnum: { equipment: 'equipment' },
+      fetchSetResponsibleToProductionTaskItem: async () => {
+        throw new Error('Resource already assigned');
+      },
+      loadProcess: () =>
+        assert.fail('Rejected mutation must not reload as successful'),
+      isClientError: () => true,
+      showMessage: (...args) => messages.push(args)
+    }
+  );
+  await handleChangeExecuter(71, 42, 'New resource', 82);
+  assert.deepEqual(before.assignments, [
+    { id: 82, userId: 10, startTime: 'saved' }
+  ]);
+  assert.deepEqual(messages, [['', 'Resource already assigned', 'e']]);
+});
+
+for (const resource of ['user', 'equipment']) {
+  test(`${resource}: resource table selects the matching share even when the parent id is repeated`, async () => {
+    const calls = [];
+    const primary = {
+      operationPositionId: 71,
+      operationPosId: 71,
+      assignmentId: 81,
+      responsibleUser: { id: 42 },
+      executerEntity: { id: 42 }
+    };
+    const secondary = {
+      ...primary,
+      assignmentId: 82,
+      responsibleUser: { id: 10 },
+      executerEntity: { id: 10 }
+    };
+    const name = resource === 'user' ? 'changeResponsible' : 'changeEquipment';
+    const { [name]: change } = loadHandlers(
+      `views/Production/ProductionTask/extensions/use-task-by-${resource}-table.ts`,
+      [name],
+      {
+        state: { positions: [primary, secondary], tasks: [primary, secondary] },
+        fetchSetResponsibleToProductionTaskItem: async (...args) =>
+          calls.push(['user', ...args]),
+        fetchSetEquipmentToProductionTaskItem: async (...args) =>
+          calls.push(['equipment', ...args]),
+        reload: async id => calls.push(['reload', id]),
+        route: { params: { userId: '10', equipmentId: '10' } },
+        isClientError: () => false
+      }
+    );
+    await change(71, 42, 82);
+    assert.deepEqual(calls, [
+      resource === 'user'
+        ? ['user', { productionPosId: 71, userId: 42 }, 82]
+        : ['equipment', 71, 42, 82],
+      ['reload', 10]
+    ]);
+  });
+}
+
+test('operation process disables equipment in secondary shares and preserves the current machine', () => {
+  const { isEquipmentOptionDisabled } = loadHandlers(
+    'components/ProductionTask/OperationByPTTable.vue',
+    ['isEquipmentOptionDisabled'],
+    {
+      props: { type: 'metall' },
+      StockOrderType: { metall: 'metall' }
+    }
+  );
+  const current = {
+    operationPosId: 71,
+    equipmentId: 12,
+    assignment: { id: 81 }
+  };
+  const pt = {
+    operations: [
+      {
+        operationPosId: 71,
+        assignments: [
+          { id: 81, equipmentId: 12 },
+          { id: 82, equipmentId: 13 }
+        ]
+      },
+      { operationPosId: 72, equipmentId: 14 }
+    ]
+  };
+  assert.equal(isEquipmentOptionDisabled(pt, current, 12), false);
+  assert.equal(isEquipmentOptionDisabled(pt, current, 13), true);
+  assert.equal(isEquipmentOptionDisabled(pt, current, 14), true);
+  assert.equal(isEquipmentOptionDisabled(pt, current, 15), false);
+});
+
+for (const component of [
+  'OperationByPTTable',
+  'ExecutiveContent',
+  'ExecutiveEquipment',
+  'ExecutiveTableNew'
+]) {
+  test(`${component}: resource change event includes the selected share`, () => {
+    const events = [];
+    const isUser = component === 'ExecutiveContent';
+    const handler = isUser ? 'unmountChangeUser' : 'handleChangeExecuter';
+    const selected = { operationPosId: 71, assignmentId: 82 };
+    const methods = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      [handler],
+      {
+        state: { positions: [selected], positons: [selected] },
+        emit: (...args) => events.push(args),
+        getEquipmentById: () => ({ id: 42, name: 'Resource' }),
+        getUserById: () => ({ id: 42, login: 'Resource' }),
+        getExecuterLabel: () => 'Resource',
+        isEquipmentOptionDisabled: item => {
+          assert.equal(item.assignmentId, 82);
+          return false;
+        },
+        showMessage: () => assert.fail('Unexpected resource rejection')
+      }
+    );
+    if (isUser) methods[handler]('42', 71, 82);
+    else methods[handler](71, '42', 82);
+    assert.deepEqual(events, [
+      ['unmount-change-executer', 71, 42, 'Resource', 82]
+    ]);
   });
 }

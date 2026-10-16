@@ -680,10 +680,13 @@ const unmountChangePosition = async (): Promise<void> => {
 const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
-  executerLabel: string
+  executerLabel: string,
+  assignmentId?: number | null
 ): Promise<void> => {
   const task = state.positions.find(
-    item => item.operationPosId === operationPosId
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   // Если строка не найдена, сохранять нечего.
@@ -692,13 +695,8 @@ const unmountChangeExecuter = async (
   // Повторный выбор текущего исполнителя не отправляем на сервер.
   if (task?.executerEntity?.id === executerId) return;
 
-  // Сразу обновляем локальную строку, чтобы интерфейс отреагировал без перезагрузки.
-  task.executerEntity = {
-    id: executerId,
-    label: executerLabel
-  };
-
   await saveExecuterInPosition(task, executerId);
+  await reloadOperation();
 };
 
 const unmountSearch = (value: string): void => {
@@ -777,16 +775,20 @@ const saveExecuterInPosition = async (
       // Для оборудования используем  API назначения оборудования.
       await fetchSetEquipmentToProductionTaskItem(
         task.operationPosId,
-        executerId
+        executerId,
+        task.assignmentId
       );
       return;
     }
 
     // Для пользователя используем API назначения ответственного.
-    await fetchSetResponsibleToProductionTaskItem({
-      productionPosId: task.operationPosId,
-      userId: executerId
-    });
+    await fetchSetResponsibleToProductionTaskItem(
+      {
+        productionPosId: task.operationPosId,
+        userId: executerId
+      },
+      task.assignmentId
+    );
   } catch (error) {
     if (isClientError(error)) {
       // Ошибки API показываем пользователю.
@@ -832,6 +834,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    assignmentId: item.assignmentId ?? null,
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',

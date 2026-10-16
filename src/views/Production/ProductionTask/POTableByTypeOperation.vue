@@ -224,8 +224,7 @@ const defaultUser = ref<(IOperationUserOption | null | undefined)[] | null>(
 );
 const defaultEquipment = ref<Record<string, number | ''>>({});
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {
-  usedEquipmentsByEntityId: () => ({}),
-  qualifiedUsersOnly: false
+  usedEquipmentsByEntityId: () => ({})
 });
 
 const state = reactive({
@@ -499,29 +498,14 @@ onMounted(async () => {
     }
 
     props.items.forEach(item => {
-      // В строгом режиме заменяем унаследованное невалидное назначение.
-      const hasQualifiedSelection = item.selectedUsers.some(userId =>
-        userIds.has(userId)
-      );
-
-      if (props.qualifiedUsersOnly && !hasQualifiedSelection) {
-        item.selectedUsers = responsibleUsers[0]
-          ? [responsibleUsers[0].id]
-          : [];
-        return;
-      }
-
+      // Сохраняем уже выбранного сотрудника независимо от привязки к типу.
       if (item.selectedUsers.length === 0 && responsibleUsers[0]) {
         item.selectedUsers = [responsibleUsers[0].id];
       }
     });
 
-    // При разделении backend принимает только квалифицированных исполнителей.
-    const availableUsers = props.qualifiedUsersOnly
-      ? responsibleUsers
-      : [...responsibleUsers, ...otherUsers];
-
-    state.getUsersForMultiselect = availableUsers.sort(
+    // Как в отметках, привязка задаёт зелёный кружок и порядок, но не ограничивает выбор.
+    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers].sort(
       (a, b) =>
         Number(b.used) - Number(a.used) || a.login.localeCompare(b.login)
     );
@@ -545,22 +529,20 @@ onMounted(async () => {
     const equipmentIds = new Set<number>(
       equipmentResult.map(equipment => equipment.id)
     );
-    const responsibleEquipments: IOperationEquipmentOption[] = [];
-
-    for (const equipment of state.getEquipments) {
-      if (equipmentIds.has(equipment.id)) {
-        responsibleEquipments.push({
+    // Любой станок доступен для назначения; прикреплённые отмечены и показаны первыми.
+    state.getEquipmentsForMultiselect = state.getEquipments
+      .map(
+        (equipment): IOperationEquipmentOption => ({
           ...equipment,
           key: String(equipment.id),
           value: equipment.name,
-          used: true
-        });
-      }
-    }
-
-    state.getEquipmentsForMultiselect = [...responsibleEquipments].sort(
-      (a, b) => a.name.localeCompare(b.name)
-    );
+          used: equipmentIds.has(equipment.id)
+        })
+      )
+      .sort(
+        (a, b) =>
+          Number(b.used) - Number(a.used) || a.name.localeCompare(b.name)
+      );
 
     props.items.forEach((item, inx) => {
       // Для каждой позиции выбираем default, который не находится в disabled.

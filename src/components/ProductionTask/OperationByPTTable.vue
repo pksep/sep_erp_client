@@ -179,31 +179,13 @@
           </YTableTd>
 
           <!-- Оборудование / исполнитель -->
-          <YTableTd
-            v-if="operation.assignment"
-            class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-Assignment-${operation.assignment.id}-Execution`"
-          >
-            <button
-              v-permission-disabled="
-                operation.executerType === ExecutiveTypeEnum.user
-                  ? EMPLOYEES_VIEW_PERMISSION
-                  : undefined
-              "
-              class="operation-by-pt-table__task-button operation-by-pt-table__assignment-button link"
-              type="button"
-              @click="handleClickOnExecuter(operation)"
-            >
-              {{ operation.executerEntity?.label }}
-              ({{ operation.assignment.quantity }}/{{
-                operation.assignment.countCreated
-              }})
-            </button>
-          </YTableTd>
           <ProductionTaskExecuterCell
-            v-else
             class="operation-by-pt-table__td"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution`"
+            :data-testid="
+              operation.assignment
+                ? `${dataTestid}-Assignment-${operation.assignment.id}-Execution`
+                : `${dataTestid}-RowOperation-${pt.id}-Execution`
+            "
             :split-disabled-reason="getSplitDisabledReason(pt)"
             @split="handleOpenSplit(pt)"
           >
@@ -217,7 +199,11 @@
               :options="getEquipmentFilterOptions(pt, operation)"
               @change="
                 (id: string) =>
-                  handleChangeExecuter(operation.operationPosId, id)
+                  handleChangeExecuter(
+                    operation.operationPosId,
+                    id,
+                    operation.assignment?.id
+                  )
               "
               @disabled-click="handleDisabledEquipmentOptionClick"
               @unmount-open.once="
@@ -237,6 +223,11 @@
                     @click="handleClickOnExecuter(operation)"
                   >
                     {{ operation?.executerEntity?.label }}
+                    <span v-if="operation.assignment">
+                      ({{ operation.assignment.quantity }}/{{
+                        operation.assignment.countCreated
+                      }})
+                    </span>
                   </div>
 
                   <YButton
@@ -294,7 +285,12 @@
                 ] || []
               "
               @change="
-                (id: string) => handleChangeUser(operation.operationPosId, id)
+                (id: string) =>
+                  handleChangeUser(
+                    operation.operationPosId,
+                    id,
+                    operation.assignment?.id
+                  )
               "
               @unmount-open.once="
                 handleLoadOptionsUsers(operation.typeOperationId)
@@ -313,6 +309,11 @@
                     @click="handleClickOnExecuter(operation)"
                   >
                     {{ operation?.executerEntity?.label }}
+                    <span v-if="operation.assignment">
+                      ({{ operation.assignment.quantity }}/{{
+                        operation.assignment.countCreated
+                      }})
+                    </span>
                   </div>
 
                   <YButton
@@ -540,6 +541,7 @@
 <script setup lang="ts">
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ProductionTaskExecuterCell from '@/components/ProductionTask/ProductionTaskExecuterCell.vue';
+import type { IOption } from '@/components/interface';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -615,7 +617,7 @@ const {
   state: stateEquipment,
   getEquipmentById,
   resetParams
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const {
   loadUsersForFilter,
@@ -1034,9 +1036,11 @@ const handleClickOnExecuter = (
   openInNewTab(route.fullPath);
 };
 
+/** Сохраняет оборудование конкретной доли операции. */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number
 ): void => {
   const executer = getEquipmentById(executerId);
 
@@ -1045,17 +1049,34 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executer.name,
+    assignmentId
+  );
 };
 
-const handleChangeUser = (operationPosId: number, userId: string): void => {
+/** Сохраняет пользователя конкретной доли операции. */
+const handleChangeUser = (
+  operationPosId: number,
+  userId: string,
+  assignmentId?: number
+): void => {
   const user = getUserById(userId);
 
   if (!user) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
     return;
   }
-  emit('unmount-change-executer', operationPosId, +userId, user.login);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +userId,
+    user.login,
+    assignmentId
+  );
 };
 
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {
@@ -1086,7 +1107,7 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
  */
 const isEquipmentOptionDisabled = (
   pt: IOperationByPtTableItem,
-  operation: IOperationTableByPtOperation,
+  operation: IOperationByPtDisplayRow,
   equipmentId: number
 ): boolean => {
   // Для не metall-режима правило блокировки оборудования не применяется.
@@ -1096,10 +1117,15 @@ const isEquipmentOptionDisabled = (
   if (operation.equipmentId === equipmentId) return false;
 
   // Блокируем станок, если он уже выбран в другой операции этой же позиции.
-  return pt.operations.some(
-    item =>
-      item.operationPosId !== operation.operationPosId &&
-      item.equipmentId === equipmentId
+  return pt.operations.some(item =>
+    item.assignments?.length
+      ? item.assignments.some(
+          assignment =>
+            assignment.id !== operation.assignment?.id &&
+            assignment.equipmentId === equipmentId
+        )
+      : item.operationPosId !== operation.operationPosId &&
+        item.equipmentId === equipmentId
   );
 };
 
@@ -1112,8 +1138,8 @@ const isEquipmentOptionDisabled = (
  */
 const getEquipmentFilterOptions = (
   pt: IOperationByPtTableItem,
-  operation: IOperationTableByPtOperation
-) => {
+  operation: IOperationByPtDisplayRow
+): IOption<string>[] => {
   // Берем options по типу текущей операции.
   const equipmentOptions =
     stateEquipment.optionsByTypeOperationId[operation.typeOperationId] || [];
@@ -1238,10 +1264,6 @@ th.operation-by-pt-table__th {
   font: inherit;
   background: transparent;
   cursor: pointer;
-}
-
-.operation-by-pt-table__assignment-button {
-  color: var(--text-link);
 }
 
 .operation-by-pt-table__executer-wrapper {

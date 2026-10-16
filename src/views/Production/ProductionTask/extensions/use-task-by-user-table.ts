@@ -559,12 +559,15 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    */
   const changeResponsible = async (
     operationPosId: number,
-    userId: number
+    userId: number,
+    assignmentId?: number | null
   ): Promise<void> => {
     try {
       // Находим текущую строку в этой таблице.
       const task = state.positions.find(
-        item => item.operationPositionId === operationPosId
+        item =>
+          item.operationPositionId === operationPosId &&
+          (item.assignmentId ?? null) === (assignmentId ?? null)
       );
 
       // Если строка не принадлежит таблице, ничего не меняем.
@@ -574,10 +577,13 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       if (task.responsibleUser?.id === userId) return;
 
       // Сохраняем нового исполнителя на сервере.
-      await fetchSetResponsibleToProductionTaskItem({
-        productionPosId: operationPosId,
-        userId
-      });
+      await fetchSetResponsibleToProductionTaskItem(
+        {
+          productionPosId: operationPosId,
+          userId
+        },
+        assignmentId
+      );
 
       // Обновляем текущую таблицу после успешной смены.
       await reload(Number(route.params.userId));

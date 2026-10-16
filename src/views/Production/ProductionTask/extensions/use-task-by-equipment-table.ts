@@ -598,12 +598,15 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
    */
   const changeEquipment = async (
     operationPosId: number,
-    equipmentId: number
+    equipmentId: number,
+    assignmentId?: number | null
   ): Promise<void> => {
     try {
       // Находим строку только внутри текущей таблицы.
       const task = state.tasks.find(
-        item => item.operationPosId === operationPosId
+        item =>
+          item.operationPosId === operationPosId &&
+          (item.assignmentId ?? null) === (assignmentId ?? null)
       );
 
       // Если строка не принадлежит таблице, ничего не меняем.
@@ -615,7 +618,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       // Сохраняем оборудование на сервере.
       await fetchSetEquipmentToProductionTaskItem(
         task.operationPosId,
-        equipmentId
+        equipmentId,
+        assignmentId
       );
 
       // После изменения обновляем текущую таблицу.

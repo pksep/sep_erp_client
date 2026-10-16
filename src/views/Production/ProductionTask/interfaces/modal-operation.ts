@@ -7,6 +7,5 @@ export interface IModalOperationProps extends IDataTestidProp, IYModal {
   operation: IUniqueOperation;
   operations: IUniqueOperation[];
   workType: StockOrderType;
-  qualifiedUsersOnly?: boolean;
   refreshOperations?: () => Promise<boolean>;
 }

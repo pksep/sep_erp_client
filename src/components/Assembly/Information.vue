@@ -308,7 +308,7 @@ const {
   getEquipmentById,
   loadEquipmentForFilter,
   paginate: paginateEquipment
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
