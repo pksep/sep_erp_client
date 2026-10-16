@@ -78,143 +78,7 @@
             <div class="task-by-equipment__excel-layout">
               <Accordion
                 class="task-by-equipment__accordion-table"
-                title="Остальные типы расчета"
-                :open="accordionOpenState.operations"
-                :type="AccordionTypeEnum.white"
-                @unmount-toggle="handleOperationsAccordionToggle"
-              >
-                <div
-                  id="task-by-equipment-operations-print-content"
-                  class="task-by-equipment__print-content"
-                >
-                  <div class="task-by-equipment__table-filter">
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      :data-testid="`TaskByEquipment-Content-Operations-RangeTooltip`"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Operations-Range"
-                        data-tour-id="TaskByEquipment-Filter-Operations-Range"
-                        is-range
-                        :range="rangeOperations"
-                        @change="handleRangeOperation"
-                      />
-                    </YTooltip>
-                    <YTooltip
-                      hint="Дата требуемой готовности на текущую операцию"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Operations-ReadyRange"
-                        data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"
-                        is-range
-                        :range="requiredReadyRangeOperation"
-                        @change="handleRequiredReadyRangeOperation"
-                      />
-                    </YTooltip>
-                  </div>
-
-                  <div class="task-by-equipment__table-layout">
-                    <ExecutiveEquipment
-                      ref="operationExecutiveEquipment"
-                      class="task-by-equipment__table"
-                      data-testid="TaskByEquipment-Content-List-OperationsExecutiveEquipment"
-                      tour-id-prefix="TaskByEquipment-OperationsTable"
-                      allow-operation-split
-                      manage-manual-start-time
-                      :items="stateOperation.tasks"
-                      :search-value="stateOperation.searchString"
-                      :selected-columns="
-                        isOpen
-                          ? settingsState.selectedColumns
-                          : printSelectionVisible.operations
-                            ? printSelection.operations
-                            : excelSelection.operations
-                      "
-                      :sort-arr="visibleColumns"
-                      :total-info="stateOperation.totalInfo"
-                      @reorder-production-tasks="handleReorderProductionTasks"
-                      @unmount-change-executer="
-                        (operationPosId, equipmentId) =>
-                          handleChangeEquipment(
-                            changeEquipmentOperation,
-                            operationPosId,
-                            equipmentId
-                          )
-                      "
-                      @unmount-change-idx="unmountChangeIndex"
-                      @unmount-decompose="openDecompositionModal"
-                      @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="callPaginationOperation"
-                      @unmount-search="handleSearchOperation"
-                      @unmount-sort="handleSortOperation"
-                      @unmount-split-operation="openOperationSplitModal"
-                    />
-                    <div class="task-by-equipment__export-actions no-print">
-                      <TableExcelExportControl
-                        id="task-by-equipment-print-operations"
-                        ref="operationPrintControl"
-                        button-icon="printer"
-                        button-label="Печать"
-                        class="task-by-equipment__button"
-                        data-testid="TaskByEquipment-Content-Operations-ButtonPrint"
-                        data-tour-id="TaskByEquipment-Operations-Print"
-                        side-panel-container=".task-by-equipment__excel-layout"
-                        submit-label="Печать"
-                        side-panel
-                        :column-definitions="operationPrintColumnDefinitions"
-                        :disabled="stateOperation.loader || isOpen || isSending"
-                        :submit-selection="
-                          columns =>
-                            handlePrint(
-                              'task-by-equipment-operations-print-content',
-                              columns
-                            )
-                        "
-                        @selection-change="
-                          printSelection.operations =
-                            $event as Set<tablesEnumConfig>
-                        "
-                        @selection-visibility-change="
-                          printSelectionVisible.operations = $event;
-                          $event &&
-                            operationExcelExport?.closeColumnSelection();
-                        "
-                      />
-
-                      <TableExcelExportControl
-                        ref="operationExcelExport"
-                        data-testid="TaskByEquipment-operations-ExcelExport"
-                        data-tour-id="TaskByEquipment-operations-ExcelExport"
-                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                        side-panel-container=".task-by-equipment__excel-layout"
-                        side-panel
-                        :column-definitions="
-                          operationExecutiveEquipment?.excelColumnDefinitions ??
-                          {}
-                        "
-                        :create-request="createOperationExcelExportRequest"
-                        :disabled="stateOperation.loader || isOpen"
-                        @selection-change="
-                          excelSelection.operations =
-                            $event as Set<tablesEnumConfig>
-                        "
-                        @selection-visibility-change="
-                          $event &&
-                            operationPrintControl?.closeColumnSelection()
-                        "
-                      />
-                    </div>
-                  </div>
-                </div>
-              </Accordion>
-            </div>
-
-            <div class="task-by-equipment__excel-layout">
-              <Accordion
-                class="task-by-equipment__accordion-table"
-                title="Типа расчета “Автоматически”"
+                title="Производственные задания"
                 :open="accordionOpenState.automatic"
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
@@ -562,7 +426,6 @@ import {
   ReorderProductionTasksDtoZodType,
   StockOrderType,
   tablesEnumConfig,
-  WorkStartCalcTypeFilter,
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
@@ -609,27 +472,20 @@ const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
 const excelSelection = reactive({
-  operations: new Set<tablesEnumConfig>(),
   automatic: new Set<tablesEnumConfig>(),
   cbed: new Set<tablesEnumConfig>()
 });
 
 // Выбор печати независим для каждого блока и не сохраняется в configTable пользователя.
 const printSelection = reactive({
-  operations: new Set<tablesEnumConfig>(),
   automatic: new Set<tablesEnumConfig>(),
   cbed: new Set<tablesEnumConfig>()
 });
 
 const printSelectionVisible = reactive({
-  operations: false,
   automatic: false,
   cbed: false
 });
-
-const operationPrintControl = useTemplateRef<
-  InstanceType<typeof TableExcelExportControl>
->('operationPrintControl');
 
 const automaticPrintControl = useTemplateRef<
   InstanceType<typeof TableExcelExportControl>
@@ -640,9 +496,6 @@ const cbedPrintControl =
     'cbedPrintControl'
   );
 
-const operationExcelExport = useTemplateRef<
-  InstanceType<typeof TableExcelExportControl>
->('operationExcelExport');
 const automaticExcelExport = useTemplateRef<
   InstanceType<typeof TableExcelExportControl>
 >('automaticExcelExport');
@@ -687,10 +540,8 @@ const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
 /** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
 watch(isOpen, opened => {
   if (opened) {
-    operationExcelExport.value?.closeColumnSelection();
     automaticExcelExport.value?.closeColumnSelection();
     cbedExcelExport.value?.closeColumnSelection();
-    operationPrintControl.value?.closeColumnSelection();
     automaticPrintControl.value?.closeColumnSelection();
     cbedPrintControl.value?.closeColumnSelection();
   }
@@ -719,7 +570,6 @@ const handlePrint = async (
     documentTitle: 'Производственное задание',
     ignoreElements: [
       'task-by-equipment-print-automatic',
-      'task-by-equipment-print-operations',
       'task-by-equipment-print-cbed',
       'executive-table__th_mark',
       'executive-table__td_mark'
@@ -759,8 +609,7 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const accordionOpenState = reactive({
   automatic: true,
-  cbed: true,
-  operations: true
+  cbed: true
 });
 const decompositionModal = reactive({
   operationSplitOnly: false,
@@ -839,51 +688,24 @@ const {
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {
-    endDate: props.automaticEndDate ?? props.endDate,
+    endDate: props.automaticEndDate ?? props.operationsEndDate ?? props.endDate,
     isShowCbed: false,
-    q: props.qAutomatic || props.q,
+    q: props.qAutomatic || props.qOperations || props.q,
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
     queryReadyStartDateKey: 'automaticReadyStartDate',
     queryReadyEndDateKey: 'automaticReadyEndDate',
-    readyStartDate: props.automaticReadyStartDate ?? props.readyStartDate,
-    readyEndDate: props.automaticReadyEndDate ?? props.readyEndDate,
-    startDate: props.automaticStartDate ?? props.startDate,
-    workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
-  }
-});
-
-const {
-  changeEquipment: changeEquipmentOperation,
-  handleRange: handleRangeOperation,
-  handleSearch: handleSearchOperation,
-  range: rangeOperations,
-  requiredReadyRange: requiredReadyRangeOperation,
-  handleRequiredReadyRange: handleRequiredReadyRangeOperation,
-  reset: resetOperation,
-  reload: reloadOperation,
-  createExcelExportRequest: createOperationExcelExportRequest,
-  state: stateOperation,
-  handleSort: handleSortOperation,
-  callPagination: callPaginationOperation
-} = useTaskByEquipmentTable({
-  filters: {
-    endDate: props.operationsEndDate ?? props.endDate,
-    isShowCbed: false,
-    q: props.qOperations,
-    queryEndDateKey: 'operationsEndDate',
-    querySearchKey: 'qOperations',
-    queryStartDateKey: 'operationsStartDate',
-    queryReadyStartDateKey: 'operationsReadyStartDate',
-    queryReadyEndDateKey: 'operationsReadyEndDate',
-    readyStartDate: props.operationsReadyStartDate ?? props.readyStartDate,
-    readyEndDate: props.operationsReadyEndDate ?? props.readyEndDate,
-    startDate: props.operationsStartDate ?? props.startDate,
-    workStartCalcTypeFilter: [
-      WorkStartCalcTypeFilter.byNextOperation,
-      WorkStartCalcTypeFilter.byPrevOperation
-    ]
+    readyStartDate:
+      props.automaticReadyStartDate ??
+      props.operationsReadyStartDate ??
+      props.readyStartDate,
+    readyEndDate:
+      props.automaticReadyEndDate ??
+      props.operationsReadyEndDate ??
+      props.readyEndDate,
+    startDate:
+      props.automaticStartDate ?? props.operationsStartDate ?? props.startDate
   }
 });
 
@@ -1033,9 +855,6 @@ const settingsState = reactive<{
 const automaticExecutiveEquipment = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('automaticExecutiveEquipment');
-const operationExecutiveEquipment = useTemplateRef<InstanceType<
-  typeof ExecutiveEquipment
-> | null>('operationExecutiveEquipment');
 const cbedExecutiveEquipment = useTemplateRef<InstanceType<
   typeof ExecutiveEquipment
 > | null>('cbedExecutiveEquipment');
@@ -1064,12 +883,6 @@ const getPrintColumnDefinitions = (
   // Общий алгоритм оставляет только реальные столбцы данного экземпляра в его порядке.
   return getVisibleExcelColumnDefinitions(definitions, fields);
 };
-
-const operationPrintColumnDefinitions = computed<
-  Record<string, ExcelExportColumnDefinition>
->(() =>
-  getPrintColumnDefinitions(operationExecutiveEquipment.value?.printColumnKeys)
-);
 
 const automaticPrintColumnDefinitions = computed<
   Record<string, ExcelExportColumnDefinition>
@@ -1101,16 +914,13 @@ const { startThisTour: startTour } = useTour(
 
 const isPageLoading = computed<boolean>(() => {
   // Общий loader виден, если грузится хотя бы одна таблица.
-  return stateAutomatic.loader || stateOperation.loader || stateCbed.loader;
+  return stateAutomatic.loader || stateCbed.loader;
 });
 
 const equipmentName = computed<string>(() => {
   // Название оборудования одинаковое для всех таблиц, но любая может загрузиться первой.
   return (
-    stateAutomatic.data.equipment?.name ||
-    stateOperation.data.equipment?.name ||
-    stateCbed.data.equipment?.name ||
-    ''
+    stateAutomatic.data.equipment?.name || stateCbed.data.equipment?.name || ''
   );
 });
 
@@ -1438,11 +1248,7 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
   if (!equipmentId) return;
 
   // Все таблицы загружаются сразу при входе на страницу, независимо от accordion.
-  await Promise.all([
-    reloadAutomatic(equipmentId),
-    reloadOperation(equipmentId),
-    reloadCbed(equipmentId)
-  ]);
+  await Promise.all([reloadAutomatic(equipmentId), reloadCbed(equipmentId)]);
 };
 
 /**
@@ -1713,7 +1519,7 @@ const reloadTablesByChangedDates = async (
 ): Promise<void> => {
   const reloadPromises: Promise<void>[] = [];
 
-  // Автоматическую таблицу обновляем только при изменении ее дат.
+  // Общую таблицу обновляем при изменении её диапазона дат.
   if (
     isTableDateRangeChanged(
       toQuery,
@@ -1723,18 +1529,6 @@ const reloadTablesByChangedDates = async (
     )
   ) {
     reloadPromises.push(reloadAutomatic(equipmentId));
-  }
-
-  // Таблицу остальных типов обновляем только при изменении ее дат.
-  if (
-    isTableDateRangeChanged(
-      toQuery,
-      fromQuery,
-      'operationsStartDate',
-      'operationsEndDate'
-    )
-  ) {
-    reloadPromises.push(reloadOperation(equipmentId));
   }
 
   // Таблицу сборок и изделий обновляем только при изменении ее дат.
@@ -1749,7 +1543,7 @@ const reloadTablesByChangedDates = async (
 };
 
 /**
- * Обрабатывает переключение accordion автоматического расчета.
+ * Обрабатывает сворачивание общей таблицы всех типов расчёта.
  * @param isOpen - Текущее состояние accordion.
  */
 const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
@@ -1757,17 +1551,6 @@ const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
   if (!isOpen) automaticPrintControl.value?.closeColumnSelection();
   // Синхронизируем локальное состояние открытия.
   accordionOpenState.automatic = isOpen;
-};
-
-/**
- * Обрабатывает переключение accordion расчета по операциям.
- * @param isOpen - Текущее состояние accordion.
- */
-const handleOperationsAccordionToggle = (isOpen: boolean): void => {
-  if (!isOpen) operationExcelExport.value?.closeColumnSelection();
-  if (!isOpen) operationPrintControl.value?.closeColumnSelection();
-  // Синхронизируем локальное состояние открытия.
-  accordionOpenState.operations = isOpen;
 };
 
 /**
@@ -1791,17 +1574,11 @@ const reset = (): void => {
   // Закрываем модалки первой таблицы.
   automaticExecutiveEquipment.value?.unmountCloseModal();
 
-  // Закрываем модалки второй таблицы.
-  operationExecutiveEquipment.value?.unmountCloseModal();
-
   // Закрываем модалки третьей таблицы.
   cbedExecutiveEquipment.value?.unmountCloseModal();
 
   // Сбрасываем данные первой таблицы.
   resetAutomatic();
-
-  // Сбрасываем данные второй таблицы.
-  resetOperation();
 
   // Сбрасываем данные третьей таблицы.
   resetCbed();
