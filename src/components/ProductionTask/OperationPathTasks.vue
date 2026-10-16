@@ -1,5 +1,12 @@
 <template>
-  <div class="operation-path-tasks" data-tour-id="OperationPathTasks-Selection">
+  <div
+    class="operation-path-tasks"
+    data-tour-id="OperationPathTasks-Selection"
+    :aria-busy="state.loading || state.reordering"
+    :class="{
+      'operation-path-tasks--busy': state.loading || state.reordering
+    }"
+  >
     <YTable
       data-testid="OperationPathTasks-Table"
       :is-show-horizontal-scroll="false"
@@ -52,10 +59,7 @@
             </button>
           </YTableTd>
         </YTableRow>
-        <YTableRow v-if="state.loading || state.reordering">
-          <YTableTd colspan="8"><MiniLoader /></YTableTd>
-        </YTableRow>
-        <YTableRow v-else-if="state.error">
+        <YTableRow v-if="state.error">
           <YTableTd class="center" colspan="8">
             <YButton size="little" type="outline" @click="loadTasks">
               Повторить загрузку ПЗ
@@ -137,6 +141,15 @@
         </YTableRow>
       </template>
     </YTable>
+    <!-- Скрытая таблица сохраняет высоту и прокрутку на время пересчёта. -->
+    <div
+      v-if="state.loading || state.reordering"
+      aria-label="Загрузка производственных заданий"
+      class="operation-path-tasks__loader"
+      role="status"
+    >
+      <MiniLoader />
+    </div>
     <ModalOneProductionTaskNew
       v-if="state.modalId"
       :id="state.modalId"
@@ -333,8 +346,23 @@ defineExpose({ refresh: loadTasks });
 
 <style scoped>
 .operation-path-tasks {
+  position: relative;
   width: 610px;
   border-radius: 15px;
+}
+
+/* Не добавляем строку загрузки: геометрия таблицы остаётся прежней. */
+.operation-path-tasks--busy :deep(.scroll-wrapper),
+.operation-path-tasks--busy :deep(.scroll-wrapper *) {
+  visibility: hidden;
+}
+
+.operation-path-tasks__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .operation-path-tasks :deep(.scroll-wrapper__slot) {
