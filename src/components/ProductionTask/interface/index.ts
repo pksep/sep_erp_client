@@ -424,7 +424,9 @@ export interface IOperationTableByPtOperation {
   productionOperationId: number;
   name: string;
   userId: number | null;
+  userLogin?: string | null;
   equipmentId: number | null;
+  equipmentName?: string | null;
   timeToPrepare: number;
   complited: number;
   startTime: string;
@@ -508,9 +510,16 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
   productionTaskId?: number;
 }
 
-export interface IOperationByPtTableEmit
-  extends IExecuterEmit,
-    ITableRefreshEmit {}
+export interface IOperationByPtTableEmit extends ITableRefreshEmit {
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string,
+    assignmentId: number | null | undefined,
+    resourceType: ExecutiveTypeEnum
+  ): void;
+}
 
 export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
   catalogEntityId?: number | null;

@@ -143,6 +143,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     };
   };
 
+  /** Сохраняет оба ресурса операции независимо от основного ресурса вида производства. */
   const getOperation = (
     item: ITaskByOperationsWithDelays
   ): IOperationTableByPtOperation => {
@@ -188,7 +189,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       calculatedStartTimeDelay: item.calculatedStartTimeDelay,
       productionDelay: item.productionDelay,
       equipmentId: item.equipmentId,
+      equipmentName: item.equipmentName,
       userId: item.userId,
+      userLogin: item.userLogin,
       mainTime: item.mainTime,
       executerEntity,
       executerType

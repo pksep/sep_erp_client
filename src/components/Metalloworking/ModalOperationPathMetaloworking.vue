@@ -562,8 +562,8 @@ const initialize = async (
 const handleHeaderExecuterRefresh = async (
   productionTaskId?: number | null
 ): Promise<void> => {
-  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
-  await initialize(
+  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
+  await loadMetalworking(
     productionTaskId || state.activeProductionTaskId || props.productionTaskId
   );
 
@@ -579,8 +579,8 @@ const handleHeaderExecuterRefresh = async (
 const handleAdditionalProcessExecuterRefresh = async (
   productionTaskId: number | null
 ): Promise<void> => {
-  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
-  await initialize(productionTaskId || props.productionTaskId);
+  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
+  await loadMetalworking(productionTaskId || props.productionTaskId);
 };
 
 /**

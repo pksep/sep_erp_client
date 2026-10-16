@@ -7,7 +7,8 @@
     :type="AccordionTypeEnum.minor"
     @unmount-toggle="handleToggle"
   >
-    <MiniLoader v-if="localState.isLoading" />
+    <!-- При повторной загрузке сохраняем таблицу, её сортировку и открытые строки. -->
+    <MiniLoader v-if="localState.isLoading && !localState.isLoaded" />
 
     <h3
       v-else-if="localState.isNoProductionTask"
@@ -123,8 +124,6 @@ const loadProcess = async (force = false): Promise<void> => {
     props.productionTaskId || localState.activeProductionTaskId || undefined;
   localState.isLoading = true;
   localState.isNoProductionTask = false;
-  localState.activeProductionTaskId = null;
-  localState.activeOperationPositionId = null;
   processState.isFetchError = false;
 
   try {
@@ -146,6 +145,8 @@ const loadProcess = async (force = false): Promise<void> => {
       processState.items = [];
       localState.isNoProductionTask = true;
       localState.isLoaded = true;
+      localState.activeProductionTaskId = null;
+      localState.activeOperationPositionId = null;
       emit('unmount-active-operation-position', null, null);
       return;
     }
@@ -239,13 +240,16 @@ const refreshIfOpen = async (): Promise<void> => {
  *
  * @param operationPosId Идентификатор позиции операции ПЗ.
  * @param executerId Идентификатор пользователя или оборудования.
- * @param executerLabel Отображаемое имя выбранного исполнителя.
+ * @param _executerLabel Подпись из списка; сохранённые данные перечитываются с сервера.
+ * @param assignmentId Доля разделённой операции.
+ * @param resourceType Ресурс выбранного столбца независимо от вида производства.
  */
 const handleChangeExecuter = async (
   operationPosId: number,
   executerId: number,
-  executerLabel: string,
-  assignmentId?: number | null
+  _executerLabel: string,
+  assignmentId?: number | null,
+  resourceType?: ExecutiveTypeEnum
 ): Promise<void> => {
   // Находим изменяемую строку в данных общей таблицы ПЗ.
   const operation = processState.items
@@ -255,15 +259,17 @@ const handleChangeExecuter = async (
   if (!operation) return;
 
   try {
-    if (operation.executerType === ExecutiveTypeEnum.equipment) {
-      // Для металлообработки сохраняем выбранное оборудование.
+    if (
+      (resourceType ?? operation.executerType) === ExecutiveTypeEnum.equipment
+    ) {
+      // Столбец оборудования использует equipment API и для сборок.
       await fetchSetEquipmentToProductionTaskItem(
         operationPosId,
         executerId,
         assignmentId
       );
     } else {
-      // Для сборки сохраняем выбранного ответственного пользователя.
+      // Столбец исполнителя использует responsible API и для МО.
       await fetchSetResponsibleToProductionTaskItem(
         {
           productionPosId: operationPosId,
@@ -275,24 +281,6 @@ const handleChangeExecuter = async (
 
     // Перечитываем расчётные данные всех ПЗ после серверного изменения.
     await loadProcess(true);
-
-    const refreshedOperation = processState.items
-      .flatMap(item => item.operations)
-      .find(item => item.operationPosId === operationPosId);
-
-    if (refreshedOperation && !assignmentId) {
-      // Серверное назначение уже сохранено; фиксируем его в изменённой строке.
-      refreshedOperation.executerEntity = {
-        id: executerId,
-        label: executerLabel
-      };
-
-      if (refreshedOperation.executerType === ExecutiveTypeEnum.equipment) {
-        refreshedOperation.equipmentId = executerId;
-      } else {
-        refreshedOperation.userId = executerId;
-      }
-    }
 
     // Шапка должна перечитать назначение именно подсвеченного ПЗ.
     emit('unmount-refresh', localState.activeProductionTaskId);

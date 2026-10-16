@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import * as Vue from 'vue';
+import { compile, parse } from '@vue/compiler-dom';
+import { renderToString } from '@vue/server-renderer';
+import { parse as parseSfc } from '@vue/compiler-sfc';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -1738,6 +1742,7 @@ for (const component of [
       [handler],
       {
         state: { positions: [selected], positons: [selected] },
+        ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
         emit: (...args) => events.push(args),
         getEquipmentById: () => ({ id: 42, name: 'Resource' }),
         getUserById: () => ({ id: 42, login: 'Resource' }),
@@ -1752,7 +1757,635 @@ for (const component of [
     if (isUser) methods[handler]('42', 71, 82);
     else methods[handler](71, '42', 82);
     assert.deepEqual(events, [
-      ['unmount-change-executer', 71, 42, 'Resource', 82]
+      [
+        'unmount-change-executer',
+        71,
+        42,
+        'Resource',
+        82,
+        ...(component === 'OperationByPTTable' ? ['equipment'] : [])
+      ]
     ]);
+  });
+}
+
+for (const productionType of ['ass', 'metall']) {
+  for (const resourceType of ['user', 'equipment']) {
+    for (const assignmentId of [undefined, 82]) {
+      test(`${productionType}: ${resourceType} column saves the ${assignmentId ? 'selected share' : 'ordinary operation'} through its own API and reloads both resources`, async () => {
+        const calls = [];
+        const operation = {
+          operationPosId: 71,
+          executerType: productionType === 'ass' ? 'user' : 'equipment',
+          userId: 9,
+          userLogin: 'Saved worker',
+          equipmentId: 12,
+          equipmentName: 'Saved machine'
+        };
+        const processState = { items: [{ operations: [operation] }] };
+        const { handleChangeExecuter } = loadHandlers(
+          'components/ProductionTask/OperationPathAdditionalProcess.vue',
+          ['handleChangeExecuter'],
+          {
+            processState,
+            ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
+            fetchSetResponsibleToProductionTaskItem: async (...args) =>
+              calls.push(['user', ...args]),
+            fetchSetEquipmentToProductionTaskItem: async (...args) =>
+              calls.push(['equipment', ...args]),
+            loadProcess: async force => {
+              calls.push(['reload', force]);
+              processState.items = [
+                {
+                  operations: [
+                    {
+                      ...operation,
+                      [resourceType === 'user' ? 'userId' : 'equipmentId']: 42,
+                      startTime: 'new start',
+                      requiredTime: 'new required date'
+                    }
+                  ]
+                }
+              ];
+            },
+            localState: { activeProductionTaskId: 937 },
+            emit: (...args) => calls.push(args),
+            isClientError: () => false
+          }
+        );
+        await handleChangeExecuter(
+          71,
+          42,
+          'Selected resource',
+          assignmentId,
+          resourceType
+        );
+        assert.deepEqual(calls, [
+          resourceType === 'user'
+            ? ['user', { productionPosId: 71, userId: 42 }, assignmentId]
+            : ['equipment', 71, 42, assignmentId],
+          ['reload', true],
+          ['unmount-refresh', 937]
+        ]);
+        const saved = processState.items[0].operations[0];
+        assert.equal(
+          saved[resourceType === 'user' ? 'equipmentId' : 'userId'],
+          resourceType === 'user' ? 12 : 9
+        );
+        assert.equal(saved.startTime, 'new start');
+        assert.equal(saved.requiredTime, 'new required date');
+      });
+    }
+  }
+
+  test(`${productionType}: operation rows retain both names before filter directories are loaded`, () => {
+    const enums = { user: 'user', equipment: 'equipment' };
+    const { getOperation } = loadHandlers(
+      'components/ProductionTask/extensions/use-operation-by-pt-table.ts',
+      ['getOperation'],
+      {
+        ExecutiveTypeEnum: enums,
+        StockOrderType: { ass: 'ass', metall: 'metall' },
+        worksHors: () => 10
+      }
+    );
+    const methods = loadHandlers(
+      'components/ProductionTask/OperationByPTTable.vue',
+      ['getAssignmentRow', 'getOperationResource'],
+      { ExecutiveTypeEnum: enums }
+    );
+    const parent = getOperation({
+      type: productionType,
+      operationId: 7,
+      operationPositionId: 71,
+      userId: 9,
+      userLogin: 'Parent worker',
+      equipmentId: 12,
+      equipmentName: 'Parent machine'
+    });
+    assert.deepEqual(methods.getOperationResource(parent, 'user'), {
+      id: 9,
+      label: 'Parent worker'
+    });
+    assert.deepEqual(methods.getOperationResource(parent, 'equipment'), {
+      id: 12,
+      label: 'Parent machine'
+    });
+    const row = methods.getAssignmentRow(
+      parent,
+      {
+        id: 82,
+        userId: 10,
+        userLogin: 'Share worker',
+        equipmentId: 13,
+        equipmentName: 'Share machine',
+        quantity: 6,
+        countCreated: 2
+      },
+      1,
+      2
+    );
+    assert.deepEqual(methods.getOperationResource(row, 'user'), {
+      id: 10,
+      label: 'Share worker'
+    });
+    assert.deepEqual(methods.getOperationResource(row, 'equipment'), {
+      id: 13,
+      label: 'Share machine'
+    });
+    assert.equal(row.assignment.id, 82);
+    assert.equal(row.operationRowspan, 2);
+    assert.equal(parent.userId, 9);
+    assert.equal(parent.equipmentId, 12);
+    assert.equal(
+      methods.getOperationResource({ ...row, equipmentId: null }, 'equipment'),
+      null
+    );
+  });
+}
+
+test('both resource columns and their editable cells are adjacent in the actual Vue template', () => {
+  const source = readFileSync(
+    new URL(
+      '../src/components/ProductionTask/OperationByPTTable.vue',
+      import.meta.url
+    ),
+    'utf8'
+  );
+  const template = source
+    .split('<template>')[1]
+    .split('<script setup')[0]
+    .trim()
+    .replace(/<\/template>$/, '');
+  const ast = parse(template);
+  const header = ast.children[0].children.find(
+    node =>
+      node.tag === 'template' &&
+      node.props.some(prop => prop.arg?.content === 'head')
+  );
+  const ths = header.children
+    .find(node => node.tag === 'YHeadTableRow')
+    .children.filter(node => node.tag);
+  const userIndex = ths.findIndex(node =>
+    node.props.some(
+      prop =>
+        prop.name === 'data-tour-id' &&
+        prop.value?.content === 'OperationByPTTable-Column-User'
+    )
+  );
+  assert.ok(userIndex >= 0);
+  assert.ok(
+    ths[userIndex + 1].props.some(
+      prop =>
+        prop.name === 'data-tour-id' &&
+        prop.value?.content === 'OperationByPTTable-Column-Stolbec3-3'
+    )
+  );
+  const body = ast.children[0].children.find(
+    node =>
+      node.tag === 'template' &&
+      node.props.some(prop => prop.arg?.content === 'body')
+  );
+  const row = body.children
+    .find(node => node.tag === 'template')
+    .children.find(node => node.tag === 'YTableRow');
+  const cells = row.children.filter(node => node.tag);
+  const resourceIndex = cells.findIndex(node =>
+    node.children.some(
+      child =>
+        child.tag === 'YBaseFilter' &&
+        child.props.some(
+          prop =>
+            prop.name === 'data-tour-id' &&
+            prop.value?.content === 'OperationByPTTable-Filter-Vybrat-2'
+        )
+    )
+  );
+  assert.ok(resourceIndex >= 0);
+  const equipment = cells[resourceIndex + 1];
+  assert.equal(equipment.tag, 'ProductionTaskExecuterCell');
+  assert.ok(
+    equipment.children.some(
+      child =>
+        child.tag === 'YBaseFilter' &&
+        child.props.some(
+          prop =>
+            prop.name === 'data-tour-id' &&
+            prop.value?.content === 'OperationByPTTable-Filter-Vybrat-1'
+        )
+    )
+  );
+});
+
+for (const assigned of [true, false]) {
+  test(`resource cells render ${assigned ? 'both saved share names' : 'two independent selection buttons'}`, async () => {
+    const source = readFileSync(
+      new URL(
+        '../src/components/ProductionTask/OperationByPTTable.vue',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    const cells = source.slice(
+      source.indexOf('          <!-- Исполнитель и оборудование'),
+      source.indexOf('          <!-- Время выполнения')
+    );
+    const { code } = compile(
+      `<table><tbody><tr>${cells}</tr></tbody></table>`,
+      { mode: 'function', prefixIdentifiers: true }
+    );
+    const { outputText } = ts.transpileModule(code, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 }
+    });
+    const render = new Function('Vue', outputText)(Vue);
+    const { getOperationResource } = loadHandlers(
+      'components/ProductionTask/OperationByPTTable.vue',
+      ['getOperationResource'],
+      {
+        ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' }
+      }
+    );
+    const ctx = {
+      operation: {
+        rowKey: 'assignment-82',
+        operationPosId: 71,
+        userId: assigned ? 10 : null,
+        equipmentId: assigned ? 13 : null,
+        userLogin: 'Share worker',
+        equipmentName: 'Share machine',
+        assignment: { id: 82, quantity: 6, countCreated: 2 }
+      },
+      pt: { id: 937 },
+      dataTestid: 'Process',
+      getOperationResource,
+      ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
+      EMPLOYEES_VIEW_PERMISSION: {},
+      getUserFilterOptions: () => [],
+      getEquipmentFilterOptions: () => [],
+      getSplitDisabledReason: () => '',
+      handleOpenSplit: () => {},
+      handleChangeUser: () => {},
+      handleChangeExecuter: () => {},
+      handleClickOnExecuter: () => {},
+      handleDisabledUserOptionClick: () => {},
+      handleDisabledEquipmentOptionClick: () => {},
+      handleLoadOptionsUsers: () => {},
+      handleLoadOptionsEquipment: () => {},
+      paginate: () => {}
+    };
+    const app = Vue.createSSRApp({ render, setup: () => ctx });
+    for (const name of [
+      'YTableTd',
+      'ProductionTaskExecuterCell',
+      'YButton',
+      'YIcon'
+    ]) {
+      app.component(name, {
+        setup:
+          (_props, { slots }) =>
+          () =>
+            Vue.h(
+              name === 'YButton' ? 'button' : name === 'YIcon' ? 'span' : 'td',
+              slots.default?.()
+            )
+      });
+    }
+    app.component('YBaseFilter', {
+      setup:
+        (_props, { slots }) =>
+        () =>
+          Vue.h(
+            'div',
+            { class: 'resource-filter' },
+            slots.body({ closeOpenList: () => {} })
+          )
+    });
+    app.directive('permission-disabled', { getSSRProps: () => ({}) });
+    const html = await renderToString(app);
+    assert.equal(
+      (html.match(/class="resource-filter\b[^"]*"/g) || []).length,
+      2,
+      html
+    );
+    assert.equal(
+      (html.match(/>\s*Выбрать\s*<\/button>/g) || []).length,
+      assigned ? 0 : 2,
+      html
+    );
+    if (assigned) {
+      assert.ok(html.indexOf('Share worker') < html.indexOf('Share machine'));
+      assert.ok(html.includes('(6/2)'));
+    }
+  });
+}
+
+test('assembly duplicate-user restrictions do not restrict users on МО or unrelated operations', () => {
+  const pt = {
+    operations: [
+      {
+        operationPosId: 71,
+        assignments: [
+          { id: 81, userId: 9 },
+          { id: 82, userId: 10 }
+        ]
+      },
+      { operationPosId: 72, assignments: [{ id: 83, userId: 11 }] }
+    ]
+  };
+  const options = [9, 10, 11, 12].map(id => ({
+    key: String(id),
+    value: String(id),
+    used: id === 9
+  }));
+  for (const type of ['ass', 'metall']) {
+    const { getUserFilterOptions } = loadHandlers(
+      'components/ProductionTask/OperationByPTTable.vue',
+      ['getUserFilterOptions'],
+      {
+        props: { type },
+        StockOrderType: { ass: 'ass' },
+        stateUsers: { optionsByTypeOperationId: { 1: options } }
+      }
+    );
+    const result = getUserFilterOptions(pt, {
+      operationPosId: 71,
+      typeOperationId: 1,
+      assignment: { id: 82 }
+    });
+    assert.deepEqual(
+      result.map(option => Boolean(option.disabled)),
+      type === 'ass'
+        ? [true, false, false, false]
+        : [false, false, false, false]
+    );
+    assert.equal(result[0].used, true);
+    assert.equal(options[0].disabled, undefined);
+  }
+});
+
+test('user column emits its resource type and assignment identity on МО too', () => {
+  const events = [];
+  const { handleChangeUser } = loadHandlers(
+    'components/ProductionTask/OperationByPTTable.vue',
+    ['handleChangeUser'],
+    {
+      ExecutiveTypeEnum: { user: 'user' },
+      getUserById: () => ({ id: 42, login: 'Worker' }),
+      emit: (...args) => events.push(args)
+    }
+  );
+  handleChangeUser(71, '42', 82);
+  assert.deepEqual(events, [
+    ['unmount-change-executer', 71, 42, 'Worker', 82, 'user']
+  ]);
+});
+
+for (const [path, loader] of [
+  ['Assembly/ModalOperationPath.vue', 'loadAssemble'],
+  ['Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking']
+]) {
+  for (const source of ['Header', 'AdditionalProcess']) {
+    test(`${path}: ${source} resource refresh keeps the modal mounted and the active task`, async () => {
+      let finish;
+      const response = new Promise(resolve => {
+        finish = resolve;
+      });
+      const calls = [];
+      const state = reactive({ loader: false, activeProductionTaskId: 937 });
+      const method = `handle${source}ExecuterRefresh`;
+      const { [method]: refresh } = loadHandlers(
+        `components/${path}`,
+        [method],
+        {
+          state,
+          props: { productionTaskId: 50 },
+          [loader]: async taskId => {
+            calls.push(['entity', taskId]);
+            await response;
+            return true;
+          },
+          initialize: () =>
+            assert.fail('Full initialization would unmount the open process'),
+          additionalProcess: {
+            value: { refreshIfOpen: async () => calls.push(['process']) }
+          }
+        }
+      );
+      const refreshing = refresh(937);
+      assert.equal(state.loader, false);
+      assert.deepEqual(calls, [['entity', 937]]);
+      finish();
+      await refreshing;
+      assert.equal(state.loader, false);
+      assert.deepEqual(
+        calls,
+        source === 'Header' ? [['entity', 937], ['process']] : [['entity', 937]]
+      );
+    });
+  }
+}
+
+/** Creates a Vue host without browser globals to verify actual mount/unmount behavior. */
+function createProcessRenderer() {
+  const node = (type, text = '') => ({
+    type,
+    text,
+    children: [],
+    parent: null
+  });
+  const renderer = Vue.createRenderer({
+    createElement: type => node(type),
+    createText: text => node('text', text),
+    createComment: text => node('comment', text),
+    setText: (target, text) => {
+      target.text = text;
+    },
+    setElementText: (target, text) => {
+      target.children = [];
+      target.text = text;
+    },
+    parentNode: target => target.parent,
+    nextSibling: target => {
+      const siblings = target.parent?.children || [];
+      return siblings[siblings.indexOf(target) + 1] || null;
+    },
+    patchProp: () => {},
+    insert: (target, parent, anchor = null) => {
+      if (target.parent) {
+        target.parent.children.splice(
+          target.parent.children.indexOf(target),
+          1
+        );
+      }
+      const index = anchor
+        ? parent.children.indexOf(anchor)
+        : parent.children.length;
+      parent.children.splice(index, 0, target);
+      target.parent = parent;
+    },
+    remove: target => {
+      if (target.parent) {
+        target.parent.children.splice(
+          target.parent.children.indexOf(target),
+          1
+        );
+        target.parent = null;
+      }
+    }
+  });
+  return { ...renderer, root: node('root') };
+}
+
+for (const failed of [false, true]) {
+  test(`process refresh ${failed ? 'failure preserves the open table for retry' : 'updates rows without unmounting the open table'}`, async () => {
+    const props = {
+      entityId: 10,
+      entityType: 'ass',
+      catalogEntityId: 20,
+      catalogEntityType: 'cbed',
+      operationId: 7,
+      productionTaskId: 937
+    };
+    const localState = reactive({
+      isOpen: true,
+      isLoading: false,
+      isLoaded: true,
+      isNoProductionTask: false,
+      activeProductionTaskId: 937,
+      activeOperationPositionId: 71,
+      requestVersion: 0
+    });
+    const processState = reactive({
+      items: [
+        {
+          id: 937,
+          operations: [
+            { id: 7, operationPosId: 71, userLogin: 'Previous worker' }
+          ]
+        }
+      ],
+      isFetchError: false
+    });
+    let finish;
+    const response = new Promise(resolve => {
+      finish = resolve;
+    });
+    const events = [];
+    const handlers = loadHandlers(
+      'components/ProductionTask/OperationPathAdditionalProcess.vue',
+      ['loadProcess', 'refreshIfOpen', 'handleToggle'],
+      {
+        props,
+        localState,
+        processState,
+        fetchProductionTasksByEntity: async () => {
+          await response;
+          if (failed) throw new Error('Request failed');
+          return [{ productionOperationPosId: 601 }];
+        },
+        fetchTaskByOperation: async (...args) => {
+          assert.deepEqual(args, [10, 'ass', 7, 937]);
+          processState.items = [
+            {
+              id: 937,
+              operations: [
+                {
+                  id: 7,
+                  operationPosId: 71,
+                  userLogin: 'New worker',
+                  requiredTime: 'new date'
+                }
+              ]
+            }
+          ];
+          return { mainEntity: { productionTaskId: 937 } };
+        },
+        emit: (...args) => events.push(args),
+        isClientError: () => true,
+        isAbortError: () => false,
+        showMessage: () => {}
+      }
+    );
+    const source = readFileSync(
+      new URL(
+        '../src/components/ProductionTask/OperationPathAdditionalProcess.vue',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    const { descriptor } = parseSfc(source);
+    const { code } = compile(descriptor.template.content, {
+      mode: 'function',
+      prefixIdentifiers: true
+    });
+    const render = new Function('Vue', code)(Vue);
+    const { createApp, root } = createProcessRenderer();
+    let mounts = 0;
+    let unmounts = 0;
+    let renderedName = '';
+    const app = createApp({
+      render,
+      setup: () => ({
+        ...props,
+        localState,
+        processState,
+        ...handlers,
+        dataTestid: 'Process',
+        AccordionTypeEnum: { minor: 'minor' },
+        handleChangeExecuter: () => {}
+      })
+    });
+    app.component('Accordion', {
+      props: ['open'],
+      setup:
+        (input, { slots }) =>
+        () =>
+          Vue.h('section', input.open ? slots.default?.() : [])
+    });
+    app.component('MiniLoader', { setup: () => () => Vue.h('loader') });
+    app.component('OperationByPTTable', {
+      props: ['items', 'isFetchError'],
+      setup: input => {
+        Vue.onMounted(() => {
+          mounts += 1;
+        });
+        Vue.onUnmounted(() => {
+          unmounts += 1;
+        });
+        return () => {
+          renderedName = input.items[0]?.operations[0]?.userLogin;
+          return Vue.h('table', renderedName);
+        };
+      }
+    });
+    app.mount(root);
+    const refreshing = handlers.refreshIfOpen();
+    await nextTick();
+    assert.equal(localState.isOpen, true);
+    assert.equal(localState.isLoading, true);
+    assert.equal(localState.activeProductionTaskId, 937);
+    assert.equal(localState.activeOperationPositionId, 71);
+    assert.equal(mounts, 1);
+    assert.equal(unmounts, 0);
+    assert.equal(renderedName, 'Previous worker');
+    finish();
+    await refreshing;
+    await nextTick();
+    assert.equal(localState.isOpen, true);
+    assert.equal(localState.isLoading, false);
+    assert.equal(mounts, 1);
+    assert.equal(unmounts, 0);
+    assert.equal(renderedName, failed ? 'Previous worker' : 'New worker');
+    assert.equal(processState.isFetchError, failed);
+    if (!failed) {
+      assert.equal(
+        processState.items[0].operations[0].requiredTime,
+        'new date'
+      );
+      assert.deepEqual(events, [
+        ['unmount-active-operation-position', 71, 937]
+      ]);
+    }
+    app.unmount();
   });
 }
