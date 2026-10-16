@@ -696,8 +696,8 @@ for (const [page, type] of [
 }
 
 for (const [page, routeParam, tableCount] of [
-  ['TaskByUser', 'userId', 2],
-  ['TaskByEquipment', 'equipmentId', 3]
+  ['TaskByUser', 'userId', 1],
+  ['TaskByEquipment', 'equipmentId', 2]
 ]) {
   test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
     const decompositionModal = {};
@@ -751,10 +751,8 @@ for (const [page, routeParam, tableCount] of [
 
     if (page === 'TaskByUser') {
       dependencies.automaticTable = { reload: reload('automatic') };
-      dependencies.operationTable = { reload: reload('operations') };
     } else {
       dependencies.reloadAutomatic = reload('automatic');
-      dependencies.reloadOperation = reload('operations');
       dependencies.reloadCbed = reload('cbed');
     }
 
@@ -1167,10 +1165,100 @@ test('split selector uses nested technical indexes when the entity process is un
   );
 });
 
+test('calculation type indicator describes every custom type and reacts when the row changes', () => {
+  const cases = [
+    [
+      'prevOperationReadinessDate',
+      'hand',
+      'По дате готовности предыдущей операции'
+    ],
+    ['nextOperationWorkStart', 'hand', 'По началу работ следующей операции'],
+    ['byStockOrderDate', 'hand', 'По дате заказа на склад'],
+    ['byDeficitChildren', 'hand', 'По дефициту дочерних изделий']
+  ];
+  const props = reactive({ workStartCalcType: 'automatic' });
+  const { indicator } = loadHandlers(
+    'components/ProductionTask/WorkStartCalcTypeIcon.vue',
+    ['indicator'],
+    {
+      props,
+      computed,
+      WorkStartCalcType: Object.fromEntries(
+        cases.map(([type]) => [type, type])
+      ),
+      IconNameEnum: Object.fromEntries(cases.map(([, icon]) => [icon, icon])),
+      WorkStartCalcTypeLabelEnum: Object.fromEntries(
+        cases.map(([type, , label]) => [type, label])
+      )
+    }
+  );
+
+  for (const [type, icon, label] of cases) {
+    props.workStartCalcType = type;
+    assert.deepEqual(indicator.value, { icon, label });
+  }
+
+  for (const type of ['automatic', 'unknown', undefined, null]) {
+    props.workStartCalcType = type;
+    assert.equal(indicator.value, null);
+  }
+});
+
 for (const [component, idKey] of [
   ['ExecutiveContent', 'operationPositionId'],
   ['ExecutiveEquipment', 'operationPosId']
 ]) {
+  test(`${component}: custom calculations use an informational icon and automatic calculations keep editing`, () => {
+    const props = { manageManualStartTime: true, dataTestid: 'MergedTasks' };
+    const { renderStartTimeControl } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'renderStartTimeControl'],
+      {
+        props,
+        WorkStartCalcType: { automatic: 'automatic' },
+        WorkStartCalcTypeIcon: 'calculation-type-icon',
+        h: (component, props, slots) => ({ component, props, slots }),
+        permissionsStore: { canRequirement: () => false },
+        PRODUCTION_TASK_START_TIME_UPDATE_POLICY: { reason: 'Нет доступа' },
+        YTooltip: 'tooltip',
+        Button: 'button',
+        SizesEnum: { little: 'little' },
+        ButtonTypeEnum: { ghost: 'ghost' }
+      }
+    );
+
+    for (const workStartCalcType of [
+      'prevOperationReadinessDate',
+      'nextOperationWorkStart',
+      'byStockOrderDate',
+      'byDeficitChildren'
+    ]) {
+      const icon = renderStartTimeControl({
+        id: 1,
+        [idKey]: 71,
+        workStartCalcType
+      });
+      assert.equal(icon.component, 'calculation-type-icon');
+      assert.equal(icon.props.workStartCalcType, workStartCalcType);
+      assert.equal(icon.props.onClick, undefined);
+    }
+
+    const automatic = renderStartTimeControl({
+      id: 1,
+      [idKey]: 71,
+      workStartCalcType: 'automatic'
+    });
+    assert.equal(automatic.component, 'tooltip');
+    assert.equal(automatic.slots.default().props.disabled, true);
+    assert.equal(automatic.props.hint, 'Нет доступа');
+
+    props.manageManualStartTime = false;
+    assert.equal(
+      renderStartTimeControl({ workStartCalcType: 'byStockOrderDate' }),
+      null
+    );
+  });
+
   test(`${component}: manual start editor carries the selected resource assignment`, () => {
     const events = [];
     const { openManualStartTimeEditor } = loadHandlers(

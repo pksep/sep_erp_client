@@ -385,6 +385,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -545,13 +546,20 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
 };
 
 /**
- * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
  * @param item - Строка производственного задания.
- * @returns Кнопка редактирования либо null для недоступной строки.
+ * @returns Кнопка, информационная иконка либо null для других страниц.
  */
-const renderManualStartTimeButton = (item: IExecutiveTableItem): VNodeChild => {
-  // Кнопка присутствует только на целевой странице и automatic-операциях.
-  if (!canManageManualStartTime(item)) return null;
+const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
+  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
+  if (!props.manageManualStartTime) return null;
+
+  if (!canManageManualStartTime(item)) {
+    return h(WorkStartCalcTypeIcon, {
+      dataTestid: `${props.dataTestid}-Row${item.id}-StartTimeCalcType`,
+      workStartCalcType: item.workStartCalcType
+    });
+  }
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -1351,7 +1359,7 @@ const renderStartTimeCell = (data: ExecutiveEquipmentRenderData) => {
             ])
           })
         : '',
-      renderManualStartTimeButton(data.item)
+      renderStartTimeControl(data.item)
     ]
   );
 };
