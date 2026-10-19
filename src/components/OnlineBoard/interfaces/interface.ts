@@ -37,6 +37,7 @@ export interface IOnlineBoardProductionEntity {
 }
 
 export interface IOnlineBoardProductionOperation extends ModelOperation {
+  startTime?: string | Date | null;
   calculateNeedsTime?: string | Date | null;
   countCreated?: number;
   isCorrectDate?: boolean;

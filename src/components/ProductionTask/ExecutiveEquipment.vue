@@ -391,10 +391,7 @@ import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
@@ -1319,36 +1316,27 @@ const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: ExecutiveEquipmentRenderData) => {
-  const startTimeClass = getStartTimeClass(
-    data.item.startTime,
-    data.item.firstPlanReadyDate
+const renderStartTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
+  // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
+  const alert = getOperationStartAlert(
+    data.item.startTimeValue,
+    data.item.prevOperation?.dateExecute
   );
 
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', startTimeClass],
+      class: ['executive-table__td center', alert.className],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
-      data.item?.startTime || '-',
-      startTimeClass
+      data.item.startTime || '-',
+      alert.tooltip
         ? h(TableTimeAttentionIcon, {
             class: 'executive-table__icon_time',
-            tooltip: getDateTooltip([
-              [
-                getCheckLateStartTime(data.item.startTime),
-                DateAlertMessage.earlyStartTime
-              ],
-              [
-                getCheckOverlayStartTime(
-                  data.item.startTime,
-                  data.item.firstPlanReadyDate
-                ),
-                DateAlertMessage.earlyStartTimeOperation
-              ]
-            ])
+            tooltip: alert.tooltip
           })
         : '',
       renderManualStartTimeButton(data.item)
@@ -1480,6 +1468,19 @@ const renderOperationCell = (
       count: operation?.total,
       dataTestid: `${props.dataTestid}-Row${data.item.id}-${testId}`,
       dateExecute: operation?.dateExecute,
+      startTime: operation?.startTime,
+      prevDateExecute:
+        key === tablesEnumConfig.currentOperation
+          ? data.item.prevOperation?.dateExecute
+          : key === tablesEnumConfig.nextOperation
+            ? data.item.currentOperation?.dateExecute
+            : undefined,
+      nextStartTime:
+        key === tablesEnumConfig.prevOperation
+          ? data.item.currentOperation?.startTime
+          : key === tablesEnumConfig.currentOperation
+            ? data.item.nextOperation?.startTime
+            : undefined,
       executionTime: operation?.executionTime,
       finishedCount: operation?.complited,
       isCorrectDate: operation?.isCorrectDate,

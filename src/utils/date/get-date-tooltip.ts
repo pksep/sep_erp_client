@@ -6,20 +6,13 @@
 const getDateTooltip = (
   items: [calle: string | boolean, tooltip: string][]
 ): string => {
-  let result = '';
-  let idx = 0;
-  for (const [calle, tooltip] of items) {
-    if (calle === true || calle !== '') {
-      if (idx === 0) {
-        result = tooltip;
-      } else {
-        result += `. ${tooltip}`;
-      }
-    }
+  // false и пустой CSS-класс означают отсутствие соответствующей ошибки.
+  const messages = items
+    .filter(([condition]) => Boolean(condition))
+    .map(([, tooltip]) => tooltip);
 
-    idx++;
-  }
-  return result;
+  // Разделители добавляются только между действительно активными причинами.
+  return messages.join('. ');
 };
 
 export default getDateTooltip;
