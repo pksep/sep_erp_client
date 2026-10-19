@@ -5,7 +5,10 @@ import { parse, compileScript } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import { renderToString } from '@vue/server-renderer';
 import { IUnitsMeasurement, ModelEdizm } from '@pksep/zod-shared';
-import { getMaterialDemandLabels } from '../src/utils/material-demand';
+import {
+  getMaterialDemandLabels,
+  roundMaterialDemandPieces
+} from '../src/utils/material-demand';
 
 const vue = await import('vue');
 const measurements: ModelEdizm[] = [
@@ -93,13 +96,88 @@ describe('Материальная потребность: единицы', () =
     ).toEqual(['-3 шт', '-3 м', '-0.75 кг', '-0.3 м²']);
   });
 
-  it('сохраняет нули и дробные значения без округления до целых', () => {
+  it('округляет только штуки, сохраняя нули и дробные значения других ЕИ', () => {
     expect(
       getMaterialDemandLabels(0, units, measurements, translateUnit)
     ).toEqual(['0 шт', '0 м']);
     expect(
       getMaterialDemandLabels(1.2, units, measurements, translateUnit)
-    ).toEqual(['1.2 шт', '1.2 м']);
+    ).toEqual(['2 шт', '1.2 м']);
+  });
+
+  it('показывает 1 шт / 0.8 кг / 0.8 м на сборку и 3 шт / 2.4 кг / 2.4 м на заказ', () => {
+    const materialUnits = [
+      units[0],
+      { unitTypeId: 3, convertRate: 1, isBase: false },
+      units[1]
+    ];
+
+    expect(
+      getMaterialDemandLabels(0.8, materialUnits, measurements, translateUnit)
+    ).toEqual(['1 шт', '0.8 кг', '0.8 м']);
+    expect(
+      getMaterialDemandLabels(
+        0.8 * 3,
+        materialUnits,
+        measurements,
+        translateUnit
+      )
+    ).toEqual(['3 шт', '2.4 кг', '2.4 м']);
+    expect(
+      getMaterialDemandLabels(
+        2.4,
+        [{ unitTypeId: 3, convertRate: 0.25, isBase: true }],
+        measurements,
+        translateUnit
+      )
+    ).toEqual(['3 шт', '0.6 кг']);
+  });
+
+  it('округляет штуки без добавления единицы из-за погрешности вычислений', () => {
+    expect(roundMaterialDemandPieces(0)).toBe(0);
+    expect(roundMaterialDemandPieces(0.8)).toBe(1);
+    expect(roundMaterialDemandPieces(0.8 * 3)).toBe(3);
+    expect(roundMaterialDemandPieces(3.0000000000000004)).toBe(3);
+  });
+
+  it('умножает округлённую штучную норму на ЗС, сохраняя точные остальные ЕИ', () => {
+    const materialUnits = [
+      units[0],
+      { unitTypeId: 3, convertRate: 1, isBase: false },
+      units[1]
+    ];
+
+    for (const [count, exact] of [
+      [0, 0],
+      [3, 2.4],
+      [5, 4],
+      [10, 8]
+    ]) {
+      expect(
+        getMaterialDemandLabels(
+          0.8 * count,
+          materialUnits,
+          measurements,
+          translateUnit,
+          roundMaterialDemandPieces(0.8) * count
+        )
+      ).toEqual([`${count} шт`, `${exact} кг`, `${exact} м`]);
+    }
+  });
+
+  it('рендерит 5 шт / 4 м при ЗС 5 и норме 0.8 м на одну сборку', async () => {
+    const component = loadValueComponent();
+    const app = vue.createSSRApp({
+      render: () =>
+        vue.h(component, {
+          value: 4,
+          pieces: 5,
+          units
+        })
+    });
+    const html = await renderToString(app);
+
+    expect(html.replace(/<[^>]*>/g, '')).toBe('5 шт / 4 м');
   });
 
   it('для штучного учета выводит только шт и не придумывает коэффициенты', () => {
@@ -151,6 +229,12 @@ describe('Материальная потребность: единицы', () =
     };
 
     expect(await render()).toBe('36 шт / 36 м');
+
+    props.value = 0.8;
+    expect(await render()).toBe('1 шт / 0.8 м');
+
+    props.value = 0.8 * 3;
+    expect(await render()).toBe('3 шт / 2.4 м');
 
     props.value = -12;
     expect(await render()).toBe('-12 шт / -12 м');

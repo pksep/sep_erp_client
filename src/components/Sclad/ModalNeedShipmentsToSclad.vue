@@ -231,6 +231,10 @@
                 >
                   <MaterialDemandValue
                     v-if="props.type === IzdType.material"
+                    :pieces="
+                      roundMaterialDemandPieces(item.needsForIzd) *
+                      item.productionOrdered
+                    "
                     :units="materialUnits"
                     :value="item.needsForIzdSclad"
                   />
@@ -244,7 +248,7 @@
             class="modal-need-shipments-to-sclad__info"
             data-testid="ModalNeedShipmentsToSclad-Total"
           >
-            Всего: {{ state.allNeedsCount }}
+            Всего: {{ totalNeeds }}
           </div>
 
           <div class="modal-need-shipment-to-sclad__hint-storage"></div>
@@ -323,6 +327,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import MaterialDemandValue from './MaterialDemandValue.vue';
 import { useEdizmStore } from '@/stores/edizm';
+import { roundMaterialDemandPieces } from '@/utils/material-demand';
 
 const productStore = useProductStore();
 const edizmStore = useEdizmStore();
@@ -384,7 +389,7 @@ const designation = computed((): string | undefined => {
   return entity && 'designation' in entity ? entity.designation : undefined;
 });
 
-/** Использует коэффициенты выбранного материала для обеих колонок и итога. */
+/** Использует коэффициенты выбранного материала для обеих колонок потребности. */
 const materialUnits = computed((): IUnitsMeasurement[] => {
   const entity = state.izd;
 
@@ -392,6 +397,19 @@ const materialUnits = computed((): IUnitsMeasurement[] => {
   return entity && 'units_measurement' in entity
     ? entity.units_measurement
     : [];
+});
+
+/** Суммирует отображаемые штуки по заказам, сохраняя итог без подписи ЕИ. */
+const totalNeeds = computed((): number => {
+  // Штучную норму округляем до умножения, как в колонке потребности на 1 шт.
+  return props.type === IzdType.material
+    ? state.parents.reduce(
+        (sum, item) =>
+          sum +
+          roundMaterialDemandPieces(item.needsForIzd) * item.productionOrdered,
+        0
+      )
+    : Number(state.allNeedsCount.toPrecision(15));
 });
 
 const unmountClose = (): void => {

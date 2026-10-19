@@ -26,7 +26,8 @@ const labels = computed((): string[] => {
     props.value,
     props.units,
     measurements.allEdizm,
-    shortName => $tt('unitDefignation', shortName)
+    shortName => $tt('unitDefignation', shortName),
+    props.pieces
   );
 });
 </script>

@@ -73,6 +73,7 @@ export interface IBelonginItem {
 export interface IMaterialDemandValueProps {
   value?: number | null;
   units?: IUnitsMeasurement[];
+  pieces?: number;
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
