@@ -102,7 +102,7 @@ const emit = defineEmits<{
 <style scoped>
 .task-location-picker {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex: 0 1 auto;
   min-width: 0;
   width: fit-content;
@@ -120,20 +120,25 @@ const emit = defineEmits<{
   min-width: 0;
   width: max-content;
   max-width: 100%;
+  background: transparent;
 }
 
-.task-location-picker__segment :deep(.filter__header) {
+.task-location-picker__segment
+  :deep(.select-list-yui-kit__current.filter__header) {
   width: max-content;
   max-width: 100%;
-  height: 32px;
+  height: 100%;
   box-sizing: border-box;
   padding: 6px 8px;
   border: 0;
   border-radius: 9px;
   overflow: hidden;
+  /* Общий фон рисует родитель, включая открытый и активный сегменты. */
+  background: transparent;
 }
 
-.task-location-picker__segment :deep(.filter__header:hover) {
+.task-location-picker__segment
+  :deep(.select-list-yui-kit__current.filter__header:hover) {
   background: var(--table-surface-hover, #f2f7ff);
 }
 
@@ -161,6 +166,7 @@ const emit = defineEmits<{
 }
 
 .task-location-picker__separator {
+  align-self: center;
   flex: 0 0 auto;
   color: var(--text-secondary);
   user-select: none;
