@@ -1961,7 +1961,7 @@ const isTaskDateOrderInvalid = (): boolean => {
 };
 
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
-const flushChanges = async (): Promise<boolean> => {
+const flushChanges = async (includeDescription = true): Promise<boolean> => {
   if (isArchived.value) return true;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
@@ -1969,13 +1969,15 @@ const flushChanges = async (): Promise<boolean> => {
   if (autosaveInFlight) {
     const pendingSave = autosaveInFlight;
     const saved = await pendingSave.promise;
+    const pendingPatch = getPendingTaskPatch();
+    if (!includeDescription) delete pendingPatch.description;
+
     // Старый отказ не должен поглотить исправление, введённое во время запроса.
     if (
-      !saved &&
       props.task?.id === pendingSave.taskId &&
-      JSON.stringify(getPendingTaskPatch()) !== pendingSave.patchKey
+      (saved || JSON.stringify(pendingPatch) !== pendingSave.patchKey)
     )
-      return flushChanges();
+      return flushChanges(includeDescription);
 
     return saved;
   }
@@ -1989,6 +1991,9 @@ const flushChanges = async (): Promise<boolean> => {
     try {
       while (props.task?.id === taskId) {
         const patch = getPendingTaskPatch();
+        // Фоновые записи атрибутов не дробят редактирование описания на события истории.
+        if (!includeDescription) delete patch.description;
+
         saveOperation.patchKey = JSON.stringify(patch);
         const fields = Object.keys(patch) as (keyof typeof state.form)[];
         const { location, isIncompleteChange } = resolveLocation();
@@ -1998,10 +2003,13 @@ const flushChanges = async (): Promise<boolean> => {
           location.columnId !== lastSyncedTaskSnapshot?.columnId;
         // Промежуточный выбор расположения не перемещает задачу и не мешает записи других полей.
         if (!fields.length && !shouldMove) {
-          saveStatus.value = 'saved';
+          const hasPendingText = Object.keys(getPendingTaskPatch()).length > 0;
+          saveStatus.value = hasPendingText ? 'pending' : 'saved';
           saveError.value = '';
           // Подтверждённая сервером запись не ждёт вспомогательного хранилища браузера.
-          if (didSave) void deleteTaskDraft(getDraftContext()).catch(() => {});
+          if (didSave && !hasPendingText)
+            void deleteTaskDraft(getDraftContext()).catch(() => {});
+          if (hasPendingText) void persistDraftNow();
           return true;
         }
         if (isTextComposing.value || isTaskContentUploading.value) return false;
@@ -2108,7 +2116,7 @@ const flushChanges = async (): Promise<boolean> => {
   }
 };
 
-/** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */
+/** Сохраняет атрибуты сразу, а описание оставляет в черновике до завершения редактирования. */
 const scheduleTaskAutosave = (): void => {
   if (isArchived.value) return;
   if (
@@ -2120,6 +2128,8 @@ const scheduleTaskAutosave = (): void => {
   )
     return;
   const patch = getPendingTaskPatch();
+  delete patch.description;
+
   const { location, isIncompleteChange } = resolveLocation();
   const shouldMove =
     canChangeLocation.value &&
@@ -2134,7 +2144,7 @@ const scheduleTaskAutosave = (): void => {
     ) && !shouldMove;
   autosaveTimer = setTimeout(
     () => {
-      void flushChanges();
+      void flushChanges(false);
     },
     textOnly ? 600 : 0
   );
@@ -2146,7 +2156,7 @@ const handleCompositionEnd = (): void => {
   scheduleTaskAutosave();
 };
 
-/** Уход из текстового поля сохраняет последние символы, не ожидая таймера. */
+/** Уход из поля сохраняет атрибуты; описание подтверждается при сохранении или закрытии карточки. */
 const handleAutosaveBlur = (event: FocusEvent): void => {
   const target = event.target;
   // Выбор доски/колонки и редактор комментария не являются текстовыми полями задачи.
@@ -2160,7 +2170,7 @@ const handleAutosaveBlur = (event: FocusEvent): void => {
   )
     return;
   if (props.task && !isHydratingDraft && !isTextComposing.value)
-    void flushChanges();
+    void flushChanges(false);
 };
 
 /** Ссылка на вложение сохраняется только после завершения штатной загрузки файла. */
