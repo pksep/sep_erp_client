@@ -395,6 +395,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -516,15 +517,22 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
 };
 
 /**
- * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
  * @param position - Строка производственного задания.
- * @returns Кнопка редактирования либо null для недоступной строки.
+ * @returns Кнопка, информационная иконка либо null для других страниц.
  */
-const renderManualStartTimeButton = (
+const renderStartTimeControl = (
   position: IExecutiveContentItem
 ): VNodeChild => {
-  // Кнопка присутствует только на целевой странице и automatic-операциях.
-  if (!canManageManualStartTime(position)) return null;
+  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
+  if (!props.manageManualStartTime) return null;
+
+  if (!canManageManualStartTime(position)) {
+    return h(WorkStartCalcTypeIcon, {
+      dataTestid: `${props.dataTestid}-Row${position.id}-StartTimeCalcType`,
+      workStartCalcType: position.workStartCalcType
+    });
+  }
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -1402,7 +1410,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                       tooltip: alert.tooltip
                     })
                   : '',
-                renderManualStartTimeButton(data.position)
+                renderStartTimeControl(data.position)
               ]
             );
           }
