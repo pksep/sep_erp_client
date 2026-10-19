@@ -355,6 +355,29 @@
                         :height="16"
                         :width="16"
                       />
+                      <span>Контроллер</span>
+                    </div>
+                    <BoardUserFilter
+                      class="task-modal__compact-filter"
+                      data-tour-id="ModalTask-Controllers"
+                      default-option="Выберите контроллера"
+                      fixed-options
+                      :data-testid="`${props.dataTestid}-ControllersFilter`"
+                      :is-posible-to-clear="false"
+                      :model-value="state.form.controllerIds"
+                      :options="usersOptions"
+                      @update:model-value="handleControllersChange"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-assignees"
+                        :height="16"
+                        :width="16"
+                      />
                       <span>Исполнители</span>
                     </div>
                     <BoardUserFilter
@@ -905,6 +928,7 @@ export interface IModalTaskProps {
   task?: {
     linkedEntity?: ITaskEntity | null;
     createdById?: number;
+    controllerIds?: string[];
     isArchived?: boolean;
     id: number;
     taskNumber: number;
@@ -947,6 +971,7 @@ export interface ITaskSavePayload {
   descriptionChanged: boolean;
   columnId: number | null;
   parentTaskId?: number | null;
+  controllerIds?: string[];
   assigneeIds: string[];
   priority: string;
   tags: string[];
@@ -977,6 +1002,15 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const projectsStore = useTaskBoardProjectsStore();
+/** Не допускает пустой список и использует штатное сохранение атрибутов. */
+const handleControllersChange = (ids: string[]): void => {
+  if (!ids.length) {
+    showWarning('У задачи должен быть хотя бы один контроллер');
+    return;
+  }
+  state.form.controllerIds = [...ids];
+};
+
 const fieldPermissions = computed(() =>
   getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
 );
@@ -1185,6 +1219,7 @@ const state = reactive({
     linkedEntity: null as ITaskEntity | null,
     title: '',
     description: '',
+    controllerIds: [] as string[],
     assigneeIds: [] as string[],
     dueDate: createDefaultTaskDate() as Date | null,
     startDate: createDefaultTaskDate() as Date | null,
@@ -1288,6 +1323,7 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
     taskNumber: task.taskNumber,
     title: task.title,
     description: task.description,
+    controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
     assigneeIds: [...task.assigneeIds],
     dueDate: normalizeTaskSyncDate(task.dueDate),
     startDate: normalizeTaskSyncDate(task.startDate),
@@ -1314,6 +1350,14 @@ const areTaskSyncArraysEqual = (left: string[], right: string[]): boolean => {
 };
 
 let lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
+
+watch(
+  () => projectsStore.currentBoardUserId,
+  userId => {
+    if (props.open && !props.task && userId && !state.form.controllerIds.length)
+      state.form.controllerIds = [userId];
+  }
+);
 
 /** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
 const activeCommentsTarget = computed(() =>
@@ -1766,6 +1810,9 @@ const applyBaseFormState = () => {
     state.form.linkedEntity = normalizeTaskEntity(props.task.linkedEntity);
     state.form.title = props.task.title;
     state.form.description = props.task.description;
+    state.form.controllerIds = [
+      ...(props.task.controllerIds ?? [String(props.task.createdById)])
+    ];
     state.form.assigneeIds = [...props.task.assigneeIds];
     state.form.dueDate = props.task.dueDate
       ? new Date(props.task.dueDate)
@@ -1784,6 +1831,9 @@ const applyBaseFormState = () => {
   state.form.title = '';
   state.form.linkedEntity = null;
   state.form.description = '';
+  state.form.controllerIds = projectsStore.currentBoardUserId
+    ? [projectsStore.currentBoardUserId]
+    : [];
   state.form.assigneeIds = [];
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
@@ -1824,6 +1874,7 @@ const mergeRemoteTaskIntoForm = async (
       {
         id: nextSnapshot.id,
         createdById: props.task?.createdById,
+        controllerIds: nextSnapshot.controllerIds,
         assigneeIds: nextSnapshot.assigneeIds
       },
       projectsStore.currentBoardUserId
@@ -1834,6 +1885,29 @@ const mergeRemoteTaskIntoForm = async (
     ) {
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
     }
+    if (
+      !nextPermissions.canEditFields ||
+      areTaskSyncArraysEqual(
+        state.form.controllerIds ?? [],
+        previousSnapshot.controllerIds ?? []
+      )
+    ) {
+      state.form.controllerIds = [...nextSnapshot.controllerIds];
+    }
+
+    // Отзыв полномочий не оставляет в закрытых полях неподтверждённые правки.
+    if (!nextPermissions.canEditFields) {
+      state.form.title = nextSnapshot.title;
+      state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+      state.form.priority = nextSnapshot.priority;
+      state.form.tags = [...nextSnapshot.tags];
+      state.form.approvalStatus = nextSnapshot.approvalStatus;
+      state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
+        nextSnapshot.customAttributeValues
+      );
+    }
+
     // Равенство прежнему снимку означает, что пользователь поле не менял.
     if (state.form.title === previousSnapshot.title) {
       state.form.title = nextSnapshot.title;
@@ -2182,6 +2256,7 @@ const persistDraftNow = async () => {
       linkedEntity: normalizeTaskEntity(state.form.linkedEntity),
       title: state.form.title,
       description: state.form.description,
+      controllerIds: [...state.form.controllerIds],
       assigneeIds: [...state.form.assigneeIds],
       dueDate: state.form.dueDate,
       startDate: state.form.startDate,
@@ -2218,6 +2293,7 @@ watch(
     linkedEntity: state.form.linkedEntity,
     title: state.form.title,
     description: state.form.description,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     dueDate: state.form.dueDate,
     startDate: state.form.startDate,
@@ -2277,6 +2353,9 @@ watch(
         state.form.linkedEntity = normalizeTaskEntity(draft.linkedEntity);
         state.form.title = draft.title;
         state.form.description = draft.description;
+        state.form.controllerIds = [
+          ...(draft.controllerIds ?? state.form.controllerIds)
+        ];
         state.form.assigneeIds = [...draft.assigneeIds];
         state.form.dueDate = draft.dueDate
           ? new Date(draft.dueDate)
@@ -2442,6 +2521,7 @@ const handleSave = (): void => {
     descriptionChanged: isDescriptionChangedByUser,
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     priority: state.form.priority,
     tags: state.form.tags,

@@ -3188,6 +3188,7 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     startDate: payload.startDate,
     customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
+    controllerIds: payload.controllerIds,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -3320,6 +3321,7 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     startDate: payload.startDate,
     customAttributeValues: payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
+    controllerIds: payload.controllerIds,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };
