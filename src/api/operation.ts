@@ -6,9 +6,9 @@ import {
   ITypeOperationInWork,
   ModelOperation,
   ModelTypeOperation,
-  StockOrderType,
-  UpdateTypeOperationDto
+  StockOrderType
 } from '@pksep/zod-shared';
+import { IUpdateTypeOperationRequest } from './interface/operation.interface';
 
 const useOperation = () => {
   /**
@@ -54,7 +54,7 @@ const useOperation = () => {
 
   /** Обновляет существующий тип технологической операции. */
   const fetchUpdateTypeOperation = async (
-    data: UpdateTypeOperationDto
+    data: IUpdateTypeOperationRequest
   ): Promise<ModelTypeOperation> => {
     // Отправляем актуальные данные типа операции напрямую в API.
     const response = await serverApi.post(

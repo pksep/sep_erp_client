@@ -126,11 +126,6 @@ export type TableComplectSortField = Exclude<
   ProductionPlanSortField.warehouseReadinessDate
 >;
 
-export type TableComplectActiveSortField = Exclude<
-  TableComplectSortField,
-  ProductionPlanSortField.startTimeDelay
->;
-
 export interface ITableComplectState {
   isShowCbed: boolean;
   isShowProduct: boolean;
@@ -148,8 +143,8 @@ export interface ITableComplectState {
   selectedCommentEntity: ITableComplectItemWithAction | null;
   searchValue: string;
   sortColumns: Record<
-    TableComplectActiveSortField,
-    ITableSortThItemWithNumber<TableComplectActiveSortField>
+    TableComplectSortField,
+    ITableSortThItemWithNumber<TableComplectSortField>
   >;
 }
 

@@ -3,6 +3,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const {
+  getProductionTaskCardPositions,
+  getProductionTaskCardOperations
+} = require('../node_modules/@pksep/zod-shared/dist/excel-export/production-task-card.js');
 
 /** Executes production handlers with isolated API and page dependencies. */
 function loadHandlers(path, names, dependencies, watchedNames = []) {
@@ -69,6 +76,267 @@ function loadHandlers(path, names, dependencies, watchedNames = []) {
     `${outputText}\nreturn { ${names.join(', ')} };`
   )(...Object.values(dependencies));
 }
+
+/** Runs the real card refresh and row builders against delayed worker responses. */
+function appendCardFixture(type = 'ass') {
+  const position = (id, quantity = 2, idx = id) => ({
+    id: id + 1000,
+    type,
+    [`${type}_id`]: id,
+    quantity,
+    idx,
+    operation_positions: [
+      { id: id + 2000, operation_id: id + 3000, user_id: 7 }
+    ]
+  });
+  const working = id => ({
+    id,
+    myQuantity: 2,
+    idx: id,
+    cbed: {
+      id,
+      name: `Позиция ${id}`,
+      techProcesses: {
+        operations: [
+          { id: id + 3000, name: `${id + 4000}`, full_name: `Операция ${id}` }
+        ]
+      }
+    }
+  });
+  const task = ids => ({
+    id: 687,
+    working_type: type,
+    description: '',
+    due_data: '2026-10-14',
+    production_operation_pos: ids.map(id => position(id)),
+    workingPosition: ids.map(working)
+  });
+  const state = reactive({
+    task: task([1]),
+    loader: false,
+    pendingPositionIds: {},
+    initialTaskState: { description: '', dueDate: '2026-10-14' },
+    initialOperationPositionState: { 1: { quantity: 2, idx: 1 } }
+  });
+  const props = { id: 687, open: true };
+  const date = { value: '2026-10-14' };
+  const messages = [];
+  const events = [];
+  const delays = [];
+  let reads = 0;
+  let read = () => task([1, 25, 26]);
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'unmountAddPosition',
+      'waitForProductionTaskPositionUpdates',
+      'getEntityIdByOperationPos',
+      'setDate',
+      'setInitialTaskState',
+      'setInitialOperationPositionState',
+      'setInitialOperationEntityOrder',
+      'setItems',
+      'getTaskItems',
+      'setCurrentTaskData',
+      'setTypeOperation',
+      'setOrders'
+    ],
+    {
+      state,
+      props,
+      date,
+      dateMethods: {
+        formatToPostgresTimeFromat: value =>
+          value instanceof Date ? value.toISOString().slice(0, 10) : value
+      },
+      fetchProductionTaskById: async id => {
+        assert.equal(id, 687);
+        reads++;
+        return read();
+      },
+      window: {
+        setTimeout: (resolve, delay) => {
+          delays.push(delay);
+          assert.equal(state.loader, true);
+          assert.equal(messages.length, 0);
+          resolve();
+        }
+      },
+      getProductionTaskCardPositions,
+      getProductionTaskCardOperations,
+      getTableItem: (item, stockOrderType, operation) => ({
+        id: item.id,
+        name: item.cbed.name,
+        stockOrderType,
+        myQuantity: item.myQuantity,
+        initialMyQuantity: item.myQuantity,
+        idx: item.idx
+      }),
+      getProductionTaskSubtaskNumber: () => null,
+      getFormattedTimeToProductionMyQuantity: () => '',
+      setUsers: () => events.push('users'),
+      showMessage: (...args) => messages.push(args),
+      emit: event => events.push(event)
+    }
+  );
+
+  return {
+    ...handlers,
+    state,
+    props,
+    date,
+    task,
+    messages,
+    events,
+    delays,
+    get reads() {
+      return reads;
+    },
+    setRead: callback => {
+      read = callback;
+    }
+  };
+}
+
+for (const type of ['ass', 'metall']) {
+  test(`${type}: append waits for every queued position and refreshes visible entities and operations`, async () => {
+    const page = appendCardFixture(type);
+    const responses = [
+      page.task([1]),
+      page.task([1, 25]),
+      page.task([1, 25, 26])
+    ];
+    // A working entity alone does not prove the operation-position transaction is visible.
+    responses[1].workingPosition = responses[2].workingPosition;
+    page.setRead(() => responses.shift());
+
+    await page.unmountAddPosition([25, 26]);
+
+    assert.equal(page.reads, 3);
+    assert.deepEqual(page.delays, [100, 200]);
+    assert.deepEqual(
+      page.state.items.map(row => row.id),
+      [1, 25, 26]
+    );
+    assert.deepEqual(
+      page.state.familyItems.map(row => row.entityPositionId),
+      [1, 25, 26]
+    );
+    assert.deepEqual(
+      page.state.typeOperations.map(operation => operation.tOperationName),
+      ['Операция 1', 'Операция 25', 'Операция 26']
+    );
+    assert.deepEqual(page.events, ['users', 'unmount-updated']);
+    assert.deepEqual(page.messages, [['', 'Позиции добавлены в ПЗ', 's']]);
+    assert.equal(page.state.loader, false);
+  });
+}
+
+test('append refresh preserves unsaved description, date, quantity and order with saved baselines', async () => {
+  const page = appendCardFixture();
+  page.state.task.description = 'Черновик';
+  page.date.value = '2026-10-20';
+  page.state.task.production_operation_pos[0].quantity = 7;
+  page.state.task.production_operation_pos[0].idx = 3;
+  page.state.pendingPositionIds = { 1: true };
+
+  await page.unmountAddPosition([25, 26]);
+
+  assert.equal(page.state.task.description, 'Черновик');
+  assert.equal(page.date.value, '2026-10-20');
+  assert.equal(page.state.items[0].myQuantity, 7);
+  assert.equal(page.state.items[0].idx, 3);
+  assert.equal(page.state.items[0].initialMyQuantity, 2);
+  assert.equal(page.state.familyItems[0].initialMyQuantity, 2);
+  assert.deepEqual(page.state.pendingPositionIds, { 1: true });
+  assert.deepEqual(page.state.initialTaskState, {
+    description: '',
+    dueDate: '2026-10-14'
+  });
+  assert.deepEqual(page.state.initialOperationPositionState[1], {
+    quantity: 2,
+    idx: 1
+  });
+  assert.deepEqual(page.state.initialOperationPositionState[25], {
+    quantity: 2,
+    idx: 25
+  });
+});
+
+for (const failure of [
+  'read-error',
+  'timeout',
+  'close',
+  'switch-task',
+  'reopen'
+]) {
+  test(`append refresh handles ${failure} without claiming success or applying stale data`, async () => {
+    const page = appendCardFixture();
+    const draft = page.state.task;
+    page.setRead(() => {
+      if (failure === 'read-error') throw new Error('GET failed');
+      if (failure === 'close') page.props.open = false;
+      if (failure === 'reopen') page.state.task = page.task([1]);
+      if (failure === 'switch-task') {
+        page.props.id = 688;
+        page.state.task = { id: 688 };
+      }
+      return page.task([1]);
+    });
+
+    await page.unmountAddPosition([25, 26]);
+
+    if (failure !== 'switch-task' && failure !== 'reopen')
+      assert.equal(page.state.task, draft);
+    assert.equal(
+      page.messages.some(message => message[2] === 's'),
+      false
+    );
+    if (
+      failure === 'close' ||
+      failure === 'switch-task' ||
+      failure === 'reopen'
+    ) {
+      assert.deepEqual(page.events, []);
+      assert.deepEqual(page.messages, []);
+      if (failure === 'switch-task') assert.equal(page.state.task.id, 688);
+    } else {
+      assert.equal(page.state.loader, false);
+      assert.deepEqual(page.events, ['unmount-updated']);
+      assert.equal(page.messages[0][2], 'w');
+    }
+    assert.equal(page.reads, failure === 'timeout' ? 9 : 1);
+  });
+}
+
+test('existing quantity/order save waits for matching server values', async () => {
+  const page = appendCardFixture();
+  page.state.task.production_operation_pos[0].quantity = 7;
+  page.state.task.production_operation_pos[0].idx = 3;
+  page.state.loader = true;
+  const responses = [page.task([1]), page.task([1])];
+  responses[1].production_operation_pos[0].quantity = 7;
+  responses[1].production_operation_pos[0].idx = 3;
+  const saved = responses[1];
+  page.setRead(() => responses.shift());
+
+  assert.equal(await page.waitForProductionTaskPositionUpdates([1001]), saved);
+  assert.equal(page.reads, 2);
+});
+
+test('append wrapper forwards added entity IDs after closing the wizard', () => {
+  const events = [];
+  const { unmountAddPosition } = loadHandlers(
+    'views/Production/ProductionTask/ModalPTSort.vue',
+    ['closeModal', 'unmountAddPosition'],
+    { emits: (...args) => events.push(args) }
+  );
+  unmountAddPosition([25, 26]);
+  assert.deepEqual(events, [
+    ['unmount-close'],
+    ['unmount-add-position', [25, 26]]
+  ]);
+});
 
 for (const productionOperationType of ['ass', 'metall']) {
   for (const isNew of [true, false]) {

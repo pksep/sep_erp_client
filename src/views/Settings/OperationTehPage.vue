@@ -774,6 +774,7 @@ const editTypeOperation = async (
     preTimeMinute: +form.preTimeMinute,
     helperTimeMinute: +form.helperTimeMinute,
     equipmentIds: form.equipmentIds,
+    equipmentSort: form.equipmentSort,
     workStartCalcType: form.workStartCalcType
   });
 

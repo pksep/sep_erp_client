@@ -59,6 +59,7 @@ export interface ITaskBoardTask {
   id: number;
   taskNumber: number;
   createdById: number;
+  controllerIds?: string[];
   title: string;
   description: string;
   assigneeIds: string[];
@@ -75,6 +76,7 @@ export interface ITaskBoardTask {
 }
 
 export interface ITaskFormPayload {
+  controllerIds?: string[];
   linkedEntity?: ITaskEntity | null;
   title: string;
   description?: string;
@@ -176,6 +178,7 @@ function mapTask(task: any): ITaskBoardTask {
     id: task.id,
     taskNumber: task.taskNumber,
     createdById: Number(task.createdById),
+    controllerIds: (task.controllerIds ?? [task.createdById]).map(String),
     title: task.title,
     description: task.description || '',
     assigneeIds: (task.assignees || task.taskAssignees || []).map(
@@ -203,6 +206,7 @@ function cloneTask(task: ITaskBoardTask): ITaskBoardTask {
   return {
     ...task,
     linkedEntity: normalizeTaskEntity(task.linkedEntity),
+    controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
     assigneeIds: [...task.assigneeIds],
     tags: [...task.tags],
     dueDate: task.dueDate ? new Date(task.dueDate) : null,
@@ -327,6 +331,9 @@ function buildTaskPayload(payload: Partial<ITaskFormPayload>) {
             ])
           )
         }
+      : {}),
+    ...(payload.controllerIds !== undefined
+      ? { controllerIds: payload.controllerIds.map(Number) }
       : {}),
     ...(payload.assigneeIds !== undefined
       ? { assigneeIds: payload.assigneeIds.map(Number) }

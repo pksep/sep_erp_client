@@ -1,4 +1,5 @@
-import { onUnmounted, ref } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
 import type {
   ICalendarCommentCreatedSocketPayload,
@@ -12,6 +13,23 @@ const CALENDAR_SOCKET_PATH =
 
 export function useCalendarSocket() {
   const socket = ref<Socket | null>(null);
+  const authStore = useAuthStore();
+
+  // A rotated cookie must replace the access token captured by the old channel.
+  watch(
+    () => authStore.getAuth?.token,
+    token => {
+      if (!token) {
+        disconnect();
+        return;
+      }
+
+      if (socket.value) {
+        socket.value.disconnect();
+        socket.value.connect();
+      }
+    }
+  );
 
   function connect() {
     if (socket.value?.connected) return;

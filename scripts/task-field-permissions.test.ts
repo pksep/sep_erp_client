@@ -27,12 +27,20 @@ function patch(access: ITaskFieldPermissions): Record<string, unknown> {
       props: { task },
       fieldPermissions: ref(access),
       state: {
-        form: { title: 'Changed', dueDate: '2026-10-22', priority: 'high' }
+        form: {
+          title: 'Changed',
+          description: '<p>Changed</p>',
+          dueDate: '2026-10-22',
+          startDate: '2026-10-12',
+          priority: 'high'
+        }
       },
       lastSyncedTaskSnapshot: {
         id: task.id,
         title: 'Original',
+        description: '<p>Original</p>',
         dueDate: '2026-10-20',
+        startDate: '2026-10-10',
         priority: 'low'
       },
       serializeTaskField: (_key: string, value: unknown): string =>
@@ -88,33 +96,73 @@ describe('task field permissions', () => {
   it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
     expect(getTaskFieldPermissions(task, '3')).toEqual({
       canEditFields: true,
-      canEditDueDate: true
+      canEditDescription: true,
+      canEditDueDate: true,
+      canEditStartDate: true
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
-      canEditDueDate: false
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: false
     });
   });
 
-  it('allows every current executor only the due date and updates on assignment removal', (): void => {
+  it('revokes only date editing on removal while keeping description editing for everyone', (): void => {
     const identity = reactive({ ...task, assigneeIds: [...task.assigneeIds] });
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
       canEditFields: false,
-      canEditDueDate: true
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: true
     });
     expect(getTaskFieldPermissions(task, '7')).toEqual(access.value);
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
-      canEditDueDate: false
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: false
     });
   });
 
-  it('fails closed while identity/creator are unknown but preserves new task creation', (): void => {
+  it('allows all viewers to edit subtask descriptions without granting access to other fields', (): void => {
+    const child = { id: 152, createdById: 7, assigneeIds: ['1'] };
+
+    expect(getTaskFieldPermissions(task, '5').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '5').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '5').canEditStartDate).toBe(false);
+    expect(getTaskFieldPermissions(child, '7').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '1').canEditDescription).toBe(true);
+    expect(getTaskFieldPermissions(child, '1').canEditFields).toBe(false);
+  });
+
+  it('enables descriptions for every viewer but keeps archives readonly', (): void => {
+    const template = parse(
+      readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+    ).descriptor.template!.content;
+    const editor = template.match(/<TiptapEditor[\s\S]*?\/>/)![0];
+    const expression = editor.match(/:editable="([^"]+)"/)![1];
+
+    for (const userId of ['1', '3', '5', '7', null]) {
+      for (const isArchived of [false, true]) {
+        expect(
+          runInNewContext(expression, {
+            isArchived,
+            fieldPermissions: getTaskFieldPermissions(task, userId)
+          })
+        ).toBe(!isArchived);
+      }
+    }
+  });
+
+  it('keeps protected fields closed during identity loading without restricting descriptions', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
-      canEditDueDate: false
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: false
     });
     expect(
       getTaskFieldPermissions({ ...task, createdById: undefined }, '3')
@@ -122,23 +170,30 @@ describe('task field permissions', () => {
     ).toBe(false);
     expect(getTaskFieldPermissions(null, null)).toEqual({
       canEditFields: true,
-      canEditDueDate: true
+      canEditDescription: true,
+      canEditDueDate: true,
+      canEditStartDate: true
     });
   });
 
   it('sends only the permitted patch, including if protected values were changed programmatically', (): void => {
     expect(patch(getTaskFieldPermissions(task, '5'))).toEqual({
-      dueDate: '2026-10-22'
+      description: '<p>Changed</p>',
+      startDate: '2026-10-12'
     });
-    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({});
+    expect(patch(getTaskFieldPermissions(task, '1'))).toEqual({
+      description: '<p>Changed</p>'
+    });
     expect(patch(getTaskFieldPermissions(task, '3'))).toEqual({
       title: 'Changed',
+      description: '<p>Changed</p>',
       dueDate: '2026-10-22',
+      startDate: '2026-10-12',
       priority: 'high'
     });
   });
 
-  it('replaces a pending date with the server value when assignment is revoked without discarding an authorized draft', async (): Promise<void> => {
+  it('preserves description drafts after assignment removal but restores the protected date', async (): Promise<void> => {
     const script = parse(
       readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
     ).descriptor.scriptSetup!.content;
@@ -146,6 +201,8 @@ describe('task field permissions', () => {
     const end = script.indexOf('const serializeTaskField =', start);
     const baseline = {
       id: task.id,
+      controllerIds: ['3'],
+      description: '<p>Server text</p>',
       assigneeIds: [...task.assigneeIds],
       dueDate: '2026-10-20T00:00:00.000Z',
       startDate: '2026-10-10T00:00:00.000Z',
@@ -154,11 +211,13 @@ describe('task field permissions', () => {
     };
 
     for (const userId of ['3', '5', '7']) {
-      const pendingDate = new Date('2026-10-25T00:00:00Z');
+      const pendingDueDate = new Date('2026-10-25T00:00:00Z');
+      const pendingStartDate = new Date('2026-10-12T00:00:00Z');
       const form = {
         ...baseline,
-        dueDate: pendingDate,
-        startDate: new Date(baseline.startDate)
+        description: '<p>Unsaved local text</p>',
+        dueDate: pendingDueDate,
+        startDate: pendingStartDate
       };
 
       await runInNewContext(
@@ -188,8 +247,12 @@ describe('task field permissions', () => {
       );
 
       expect(form.dueDate.toISOString()).toBe(
-        userId === '5' ? baseline.dueDate : pendingDate.toISOString()
+        userId === '3' ? pendingDueDate.toISOString() : baseline.dueDate
       );
+      expect(form.startDate.toISOString()).toBe(
+        userId === '5' ? baseline.startDate : pendingStartDate.toISOString()
+      );
+      expect(form.description).toBe('<p>Unsaved local text</p>');
     }
   });
 
@@ -225,7 +288,7 @@ describe('task field permissions', () => {
     );
   });
 
-  it('places the single execution date after creator attributes and a standard full-width divider', (): void => {
+  it('places the deadline in creator attributes and the start date below the divider labelled for executors', (): void => {
     const source = readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8');
     const { descriptor } = parse(source);
     expect(
@@ -240,18 +303,28 @@ describe('task field permissions', () => {
     ).not.toThrow();
     const template = descriptor.template!.content;
     expect(template.match(/-DueDate`/g)?.length).toBe(1);
+    expect(template.match(/-StartDate`/g)?.length).toBe(1);
     expect(template.indexOf('task-modal__attributes-divider')).toBeGreaterThan(
       template.indexOf('<YInputNumber')
     );
-    expect(template.indexOf('-DueDate`')).toBeGreaterThan(
+    expect(template.indexOf('-DueDate`')).toBeLessThan(
       template.indexOf('task-modal__attributes-divider')
+    );
+    expect(template.indexOf('Требуемое время готовности')).toBeLessThan(
+      template.indexOf('task-modal__attributes-divider')
+    );
+    expect(template.indexOf('Для исполнителя')).toBeGreaterThan(
+      template.indexOf('task-modal__attributes-divider')
+    );
+    expect(template.indexOf('-StartDate`')).toBeGreaterThan(
+      template.indexOf('Для исполнителя')
     );
     expect(source).toContain(':readonly="!fieldPermissions.canEditFields"');
     expect(source).toContain(
-      ':editable="!isArchived && fieldPermissions.canEditFields"'
+      ':editable="!isArchived && fieldPermissions.canEditDescription"'
     );
     expect(source).toContain(
-      ':inert="!fieldPermissions.canEditDueDate || undefined"'
+      ':inert="!fieldPermissions.canEditStartDate || undefined"'
     );
     const card = readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8');
     expect(card).toContain(

@@ -33,6 +33,8 @@ const model = defineModel();
 
 <style scoped>
 .settings-chip__chip {
+  box-sizing: border-box;
+  height: 44px;
   padding: 9px;
   color: var(--text-secondary);
 }

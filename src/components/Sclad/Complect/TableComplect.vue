@@ -35,6 +35,9 @@
       <!-- Начало работ -->
       <col style="width: 90px" />
 
+      <!-- Просрочка готовности начала работ, ч -->
+      <col style="width: 100px" />
+
       <!-- Просрочка расчётного начала работ, ч -->
       <col style="width: 100px" />
 
@@ -169,6 +172,21 @@
         >
           Начало работ
         </YTableTh>
+
+        <TableThSort
+          v-model="
+            state.sortColumns[ProductionPlanSortField.startTimeDelay].sortDesc
+          "
+          class="table-complect__th table-complect__th_start-time-delay"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-StartTimeDelay`"
+          :disabled="isLoading || isPaginating"
+          @unmount-change="
+            handleChangeSort(ProductionPlanSortField.startTimeDelay)
+          "
+        >
+          Просрочка готовности начала работ, ч
+        </TableThSort>
 
         <TableThSort
           v-model="
@@ -562,6 +580,21 @@
                 />
               </YTableTd>
 
+              <!-- Просрочка готовности начала работ, ч -->
+              <YTableTd
+                v-number-colored.isPositive
+                class="table-complect__td center"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-StartTimeDelay`"
+                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              >
+                {{
+                  typeof item.startTimeDelay === 'number'
+                    ? getTimeHoursFromMinutes(item.startTimeDelay)
+                    : '-'
+                }}
+              </YTableTd>
+
+              <!-- Просрочка расчётного начала работ, ч -->
               <YTableTd
                 v-number-colored.isPositive
                 class="table-complect__td center"
@@ -1081,7 +1114,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 27 : 26));
+const countCol = computed(() => (props.type === IzdType.cbed ? 28 : 27));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
@@ -1116,6 +1149,11 @@ const state = reactive<ITableComplectState>({
 
     [ProductionPlanSortField.orderedByProduction]: {
       sortField: ProductionPlanSortField.orderedByProduction,
+      sortDesc: undefined,
+      number: 0
+    },
+    [ProductionPlanSortField.startTimeDelay]: {
+      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined,
       number: 0
     },

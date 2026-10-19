@@ -120,6 +120,7 @@
         editable
         :open="state.showModalOpenFile"
         :parametrs="state.itemFiles"
+        @unmount-change="updateFile"
         @unmount-close="unmountCloseModal"
         @unmount-status="unmount"
       />
@@ -195,15 +196,46 @@ const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
 };
 
+/**
+ * Показывает результат загрузки или сохранения и добавляет только новые файлы.
+ */
 const unmount = (res): void => {
   if (!res) {
     return;
   }
 
-  fileWindowRef.value?.addedDocument(res.files);
+  // Список файлов приходит при загрузке; сохранение карточки содержит только статус.
+  if (res.files) {
+    fileWindowRef.value?.addedDocument(res.files);
+    state.itemFiles = null;
+  }
 
   showMessage('', res.message, res.type);
-  state.itemFiles = null;
+};
+
+/**
+ * Синхронизирует выбранный файл и таблицу после сохранения карточки.
+ */
+const updateFile = async (file: ModelDocuments): Promise<void> => {
+  // Ответ сохранения уже содержит новые значения, поэтому показываем их сразу.
+  if (file?.id == null) return;
+
+  state.itemFiles = { ...state.itemFiles, ...file, type_open_modal: 'edit' };
+  fileWindowRef.value?.updateDocument(file);
+
+  try {
+    // Полная модель содержит связи и ответственного для следующего открытия карточки.
+    const updatedFile = await fetchFileById(file.id);
+
+    // За время запроса пользователь мог выбрать другой файл.
+    if (!updatedFile || state.itemFiles?.id !== file.id) return;
+
+    state.itemFiles = { ...updatedFile, type_open_modal: 'edit' };
+    fileWindowRef.value?.updateDocument(updatedFile);
+  } catch (error) {
+    // Сохранённые значения уже показаны из ответа обновления.
+    if (!isClientError(error)) throw error;
+  }
 };
 
 const banned = async (): Promise<void> => {

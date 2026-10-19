@@ -98,6 +98,11 @@
                   :in-modal="state.inModal"
                   :operations="operations"
                   :qualified-users-only="isDecomposition"
+                  :refresh-operations="
+                    props.productionTaskId && !isDecomposition
+                      ? refreshOperationAssignments
+                      : undefined
+                  "
                   :work-type="state.productionOperationType"
                 />
               </div>
@@ -217,7 +222,7 @@ import type { IUniqueOperation } from './interfaces/production-task-extenstions'
 const route = useRoute();
 
 const emits = defineEmits<{
-  (e: 'unmount-add-position'): void;
+  (e: 'unmount-add-position', positionIds: number[]): void;
   (e: 'unmount-decomposition', result: SplitProductionTaskDtoZodType): void;
 }>();
 const props = withDefaults(defineProps<ICreateProductionTask>(), {
@@ -239,6 +244,7 @@ const {
   deletePosition,
   createProductionTask,
   addingProductionTask,
+  refreshSelectedOperations,
   updateOperationList
 } = useMainCreateProductionTask({
   props,
@@ -259,6 +265,20 @@ const operations = computed(() => {
 const isDecomposition = computed(
   () => props.mode === CreateProductionTaskMode.decomposition
 );
+
+/** Проверяет актуальность операций при добавлении позиций в существующее ПЗ. */
+const refreshOperationAssignments = async (): Promise<void> => {
+  // Штатное обновление сохраняет назначения только неизменённых операций.
+  const needsReassignment = await refreshSelectedOperations(true);
+
+  if (needsReassignment) {
+    showMessage(
+      '',
+      'Технологический процесс изменился. Операции обновлены. Назначьте исполнителей и оборудование для новых и изменённых операций.',
+      'w'
+    );
+  }
+};
 
 /**
  * Автоматически выбирает единственную позицию и открывает этап количества.
@@ -434,7 +454,7 @@ const buildDecompositionResult = (): SplitProductionTaskDtoZodType | null => {
 /** Завершает текущий модальный сценарий штатного мастера создания ПЗ. */
 const handleModalSubmit = async (): Promise<void> => {
   if (!isDecomposition.value) {
-    // Существующий append-сценарий сохраняет прежний API и поведение.
+    // Штатное сохранение добавляемых позиций также обрабатывает конфликт техпроцесса.
     await addingProductionTask(operations.value);
     return;
   }
@@ -636,10 +656,6 @@ const { startThisTour } = useTour(
 
 :deep(.create-production-task .filter) {
   gap: 15px;
-}
-
-:deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
-  height: 111px !important;
 }
 
 :deep(.order-filter-settings__table) {

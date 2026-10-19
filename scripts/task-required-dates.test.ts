@@ -78,7 +78,11 @@ function createHarness(): ITaskDateValidationHarness {
     props: harness.props,
     state: { form: harness.form },
     isArchived: harness.isArchived,
-    fieldPermissions: ref({ canEditFields: true, canEditDueDate: true }),
+    fieldPermissions: ref({
+      canEditFields: true,
+      canEditDueDate: true,
+      canEditStartDate: true
+    }),
     isClosing: harness.isClosing,
     showError: (message: string): void => {
       harness.messages.push(message);
@@ -115,9 +119,11 @@ function createHarness(): ITaskDateValidationHarness {
 }
 
 /** Исполняет реальную очередь сохранения и закрытие с задержанными ответами. */
-function createAutosaveHarness(): ITaskAutosaveHarness {
+function createAutosaveHarness(
+  field: 'dueDate' | 'startDate' = 'dueDate'
+): ITaskAutosaveHarness {
   const harness = createHarness();
-  let confirmedDate = harness.form.dueDate;
+  let confirmedDate = harness.form[field];
   let confirmUpdate: (ok: boolean) => void = (): void => {};
   let finishDraft: () => void = (): void => {};
   let releaseCleanup: () => void = (): void => {};
@@ -144,10 +150,10 @@ function createAutosaveHarness(): ITaskAutosaveHarness {
     saveStatus: ref('pending'),
     saveError: ref(''),
     lastSyncedTaskSnapshot: null,
-    getPendingTaskPatch: (): { dueDate?: Date | null } =>
-      harness.form.dueDate?.getTime() === confirmedDate?.getTime()
+    getPendingTaskPatch: (): Partial<ITaskDateValidationHarness['form']> =>
+      harness.form[field]?.getTime() === confirmedDate?.getTime()
         ? {}
-        : { dueDate: harness.form.dueDate },
+        : { [field]: harness.form[field] },
     resolveLocation: (): object => ({
       location: { columnId: 7 },
       isIncompleteChange: false
@@ -172,12 +178,13 @@ function createAutosaveHarness(): ITaskAutosaveHarness {
     autosaveStore: {
       updateTask: (
         _id: number,
-        patch: { dueDate: Date | null }
+        patch: Partial<ITaskDateValidationHarness['form']>
       ): Promise<object> => {
-        requests.push(patch.dueDate);
+        const date = patch[field] ?? null;
+        requests.push(date);
         return new Promise(resolve => {
           confirmUpdate = (ok: boolean): void => {
-            if (ok) confirmedDate = patch.dueDate;
+            if (ok) confirmedDate = date;
             resolve({
               ok,
               data: ok ? {} : null,
@@ -212,6 +219,135 @@ async function settleAutosave(): Promise<void> {
 }
 
 describe('task autosave recovery', () => {
+  it('keeps description pauses in the draft and saves its final text once after attribute autosave', async (): Promise<void> => {
+    const form: Record<string, string> = {
+      description: 'Before',
+      priority: ''
+    };
+    const baseline = { ...form };
+    const requests: Record<string, string>[] = [];
+    const timers: (() => void)[] = [];
+    let draftSaves = 0;
+    let draftDeletes = 0;
+    const dependencies: Record<string, unknown> = {
+      props: { open: true, task: { id: 29 } },
+      state: { form },
+      lastSyncedTaskSnapshot: null,
+      isArchived: ref(false),
+      isHydratingDraft: false,
+      isTextComposing: ref(false),
+      isTaskContentUploading: ref(false),
+      autosaveTimer: null,
+      autosaveInFlight: null,
+      saveStatus: ref('pending'),
+      saveError: ref(''),
+      canChangeLocation: ref(false),
+      getPendingTaskPatch: (): Record<string, string> =>
+        Object.fromEntries(
+          Object.entries(form).filter(([key, value]) => baseline[key] !== value)
+        ),
+      resolveLocation: (): object => ({
+        location: { columnId: 7 },
+        isIncompleteChange: false
+      }),
+      setTimeout: (callback: () => void): number => {
+        timers.push(callback);
+
+        return timers.length;
+      },
+      clearTimeout: (): void => {},
+      isTaskDateOrderInvalid: (): boolean => false,
+      createTaskSyncSnapshot: (): null => null,
+      nextTick: async (): Promise<void> => {},
+      persistDraftNow: async (): Promise<void> => {
+        draftSaves += 1;
+      },
+      deleteTaskDraft: async (): Promise<void> => {
+        draftDeletes += 1;
+      },
+      getDraftContext: (): object => ({ taskId: 29 }),
+      autosaveStore: {
+        updateTask: async (
+          _taskId: number,
+          patch: Record<string, string>
+        ): Promise<object> => {
+          requests.push({ ...patch });
+          Object.assign(baseline, patch);
+
+          return { ok: true, data: {} };
+        }
+      }
+    };
+    const flush = initializer<
+      (includeDescription?: boolean) => Promise<boolean>
+    >('flushChanges', dependencies);
+    dependencies.flushChanges = flush;
+    const schedule = initializer<() => void>(
+      'scheduleTaskAutosave',
+      dependencies
+    );
+
+    for (const description of ['One', 'One new', 'One new sentence.']) {
+      form.description = description;
+      schedule();
+      await settleAutosave();
+    }
+
+    expect(timers).toHaveLength(0);
+    expect(requests).toHaveLength(0);
+
+    form.priority = 'high';
+    schedule();
+    timers.shift()!();
+    await settleAutosave();
+
+    expect(requests).toEqual([{ priority: 'high' }]);
+    expect(form.description).toBe('One new sentence.');
+    expect(draftSaves).toBe(1);
+    expect(draftDeletes).toBe(0);
+
+    expect(await flush()).toBe(true);
+    expect(requests).toEqual([
+      { priority: 'high' },
+      { description: 'One new sentence.' }
+    ]);
+    expect(draftDeletes).toBe(1);
+
+    expect(await flush()).toBe(true);
+    expect(requests).toHaveLength(2);
+  });
+
+  it('saves a corrected start date and closes after rejection without changing the deadline', async (): Promise<void> => {
+    const test = createAutosaveHarness('startDate');
+    const deadline = test.form.dueDate?.getTime();
+    test.form.startDate = new Date('2026-10-09T00:00:00Z');
+
+    void test.flushChanges();
+    await settleAutosave();
+
+    expect(test.messages).toEqual([
+      'Требуемое время готовности не может быть раньше даты начала работ'
+    ]);
+    expect(test.requests).toHaveLength(0);
+
+    test.form.startDate = new Date('2026-10-06T00:00:00Z');
+    void test.close();
+    await settleAutosave();
+
+    expect(test.requests.map(date => date?.toISOString())).toEqual([
+      '2026-10-06T00:00:00.000Z'
+    ]);
+    expect(test.events).toEqual([]);
+
+    test.confirmUpdate(true);
+    await settleAutosave();
+
+    expect(test.events).toEqual(['unmount-close']);
+    expect(test.form.dueDate?.getTime()).toBe(deadline);
+    test.finishDraft();
+    test.releaseCleanup();
+  });
+
   it('saves the corrected date and closes without waiting for blocked local draft storage', async (): Promise<void> => {
     const test = createAutosaveHarness();
     test.form.dueDate = new Date('2026-10-06T00:00:00Z');
@@ -310,8 +446,8 @@ describe('task autosave recovery', () => {
 
 describe('task date order', () => {
   it.each([false, true])(
-    'does not trap a read-only viewer/executor when legacy dates are missing (due editing=%s)',
-    async (canEditDueDate): Promise<void> => {
+    'does not trap a read-only viewer/executor when legacy dates are missing (start editing=%s)',
+    async (canEditStartDate): Promise<void> => {
       const harness = createHarness();
       harness.form.startDate = null;
       harness.form.dueDate = null;
@@ -319,7 +455,11 @@ describe('task date order', () => {
         props: harness.props,
         isArchived: harness.isArchived,
         isClosing: harness.isClosing,
-        fieldPermissions: ref({ canEditFields: false, canEditDueDate }),
+        fieldPermissions: ref({
+          canEditFields: false,
+          canEditDueDate: false,
+          canEditStartDate
+        }),
         validateRequiredTaskDates: (): boolean => {
           throw new Error('Read-only dates must not block closing');
         },
@@ -346,8 +486,8 @@ describe('task date order', () => {
       await harness.close();
 
       expect(harness.messages).toEqual([
-        'Дата исполнения не может быть раньше даты начала работ',
-        'Дата исполнения не может быть раньше даты начала работ'
+        'Требуемое время готовности не может быть раньше даты начала работ',
+        'Требуемое время готовности не может быть раньше даты начала работ'
       ]);
       expect(harness.events).toEqual([]);
       expect(harness.flushCalls).toBe(0);
@@ -396,7 +536,7 @@ describe('task date order', () => {
 
     expect(harness.events).toEqual([]);
     expect(harness.messages).toEqual([
-      'Дата исполнения не может быть раньше даты начала работ'
+      'Требуемое время готовности не может быть раньше даты начала работ'
     ]);
   });
 
@@ -448,7 +588,7 @@ describe('task date order', () => {
     expect(updateCalls).toBe(0);
     expect(harness.draftSaveCalls).toBe(1);
     expect(harness.messages).toEqual([
-      'Дата исполнения не может быть раньше даты начала работ'
+      'Требуемое время готовности не может быть раньше даты начала работ'
     ]);
     expect(harness.form.dueDate?.toISOString()).toBe(
       '2026-10-06T00:00:00.000Z'
@@ -459,8 +599,8 @@ describe('task date order', () => {
 describe('required task dates on explicit close', () => {
   it.each([
     ['startDate', 'Укажите дату начала работ'],
-    ['dueDate', 'Укажите дату исполнения'],
-    ['both', 'Укажите дату начала работ и дату исполнения']
+    ['dueDate', 'Укажите требуемое время готовности'],
+    ['both', 'Укажите дату начала работ и требуемое время готовности']
   ])(
     'keeps the task open and identifies missing %s on every close',
     async (field, message) => {
@@ -497,8 +637,8 @@ describe('required task dates on explicit close', () => {
 
   it.each([
     ['startDate', 'Укажите дату начала работ'],
-    ['dueDate', 'Укажите дату исполнения'],
-    ['both', 'Укажите дату начала работ и дату исполнения']
+    ['dueDate', 'Укажите требуемое время готовности'],
+    ['both', 'Укажите дату начала работ и требуемое время готовности']
   ])(
     'blocks creation with missing %s using the same validation',
     (field, message) => {
@@ -555,15 +695,15 @@ describe('required task dates on explicit close', () => {
     expect(await flush()).toBe(false);
     expect(await flush()).toBe(false);
     expect(harness.messages).toEqual([
-      'Укажите дату исполнения — изменения пока не сохранены'
+      'Укажите требуемое время готовности. Изменения пока не сохранены'
     ]);
     expect(saveError.value).toBe(harness.messages[0]);
 
     await harness.close();
     await harness.close();
     expect(harness.messages.slice(1)).toEqual([
-      'Укажите дату исполнения',
-      'Укажите дату исполнения'
+      'Укажите требуемое время готовности',
+      'Укажите требуемое время готовности'
     ]);
     expect(harness.events).toEqual([]);
   });
@@ -601,7 +741,7 @@ describe('required task dates on explicit close', () => {
       expect(notifications.getUserActionNotified).toHaveLength(1);
       expect(notifications.getUserActionNotified[0]).toMatchObject({
         title: 'Ошибка',
-        message: 'Укажите дату исполнения',
+        message: 'Укажите требуемое время готовности',
         type: 'e'
       });
       expect(notifications.getUserActionNotified[0].id).toBeGreaterThan(

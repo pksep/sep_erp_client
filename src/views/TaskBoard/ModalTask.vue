@@ -260,16 +260,17 @@
                         :height="16"
                         :width="16"
                       />
-                      <span>Дата начала работ</span>
+                      <span>Требуемое время готовности</span>
                     </div>
                     <div
                       class="task-modal__due-date"
                       @click="handleCalendarOpen"
                     >
                       <YCalendar
-                        :data-testid="`${props.dataTestid}-StartDate`"
-                        :set-date="state.form.startDate"
-                        @change="val => (state.form.startDate = val)"
+                        data-tour-id="ModalTask-ExecutionDate"
+                        :data-testid="`${props.dataTestid}-DueDate`"
+                        :set-date="state.form.dueDate"
+                        @change="val => (state.form.dueDate = val)"
                       />
                     </div>
                   </div>
@@ -343,6 +344,29 @@
                     <TaskPrioritySelect
                       v-model="state.form.priority"
                       :data-testid="`${props.dataTestid}-PrioritySelect`"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-assignees"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Контроллер</span>
+                    </div>
+                    <BoardUserFilter
+                      class="task-modal__compact-filter"
+                      data-tour-id="ModalTask-Controllers"
+                      default-option="Выберите контроллера"
+                      fixed-options
+                      :data-testid="`${props.dataTestid}-ControllersFilter`"
+                      :is-posible-to-clear="false"
+                      :model-value="state.form.controllerIds"
+                      :options="usersOptions"
+                      @update:model-value="handleControllersChange"
                     />
                   </div>
 
@@ -473,9 +497,10 @@
                 <hr
                   class="task-modal__divider task-modal__attributes-divider"
                 />
+                <div class="task-modal__executor-heading">Для исполнителя</div>
                 <div
                   class="task-modal__attr-row"
-                  :inert="!fieldPermissions.canEditDueDate || undefined"
+                  :inert="!fieldPermissions.canEditStartDate || undefined"
                 >
                   <div class="task-modal__attr-label">
                     <YIcon
@@ -484,14 +509,14 @@
                       :height="16"
                       :width="16"
                     />
-                    <span>Дата исполнения</span>
+                    <span>Дата начала работ</span>
                   </div>
                   <div class="task-modal__due-date" @click="handleCalendarOpen">
                     <YCalendar
-                      data-tour-id="ModalTask-ExecutionDate"
-                      :data-testid="`${props.dataTestid}-DueDate`"
-                      :set-date="state.form.dueDate"
-                      @change="val => (state.form.dueDate = val)"
+                      data-tour-id="ModalTask-StartDate"
+                      :data-testid="`${props.dataTestid}-StartDate`"
+                      :set-date="state.form.startDate"
+                      @change="val => (state.form.startDate = val)"
                     />
                   </div>
                 </div>
@@ -501,11 +526,12 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
+                data-tour-id="ModalTask-Description"
                 placeholder="Описание задачи"
                 media-slider
                 mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
-                :editable="!isArchived && fieldPermissions.canEditFields"
+                :editable="!isArchived && fieldPermissions.canEditDescription"
                 :emit-model-sync="false"
                 :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
@@ -902,6 +928,7 @@ export interface IModalTaskProps {
   task?: {
     linkedEntity?: ITaskEntity | null;
     createdById?: number;
+    controllerIds?: string[];
     isArchived?: boolean;
     id: number;
     taskNumber: number;
@@ -944,6 +971,7 @@ export interface ITaskSavePayload {
   descriptionChanged: boolean;
   columnId: number | null;
   parentTaskId?: number | null;
+  controllerIds?: string[];
   assigneeIds: string[];
   priority: string;
   tags: string[];
@@ -974,6 +1002,15 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
 const projectsStore = useTaskBoardProjectsStore();
+/** Не допускает пустой список и использует штатное сохранение атрибутов. */
+const handleControllersChange = (ids: string[]): void => {
+  if (!ids.length) {
+    showWarning('У задачи должен быть хотя бы один контроллер');
+    return;
+  }
+  state.form.controllerIds = [...ids];
+};
+
 const fieldPermissions = computed(() =>
   getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
 );
@@ -1182,6 +1219,7 @@ const state = reactive({
     linkedEntity: null as ITaskEntity | null,
     title: '',
     description: '',
+    controllerIds: [] as string[],
     assigneeIds: [] as string[],
     dueDate: createDefaultTaskDate() as Date | null,
     startDate: createDefaultTaskDate() as Date | null,
@@ -1285,6 +1323,7 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
     taskNumber: task.taskNumber,
     title: task.title,
     description: task.description,
+    controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
     assigneeIds: [...task.assigneeIds],
     dueDate: normalizeTaskSyncDate(task.dueDate),
     startDate: normalizeTaskSyncDate(task.startDate),
@@ -1311,6 +1350,14 @@ const areTaskSyncArraysEqual = (left: string[], right: string[]): boolean => {
 };
 
 let lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
+
+watch(
+  () => projectsStore.currentBoardUserId,
+  userId => {
+    if (props.open && !props.task && userId && !state.form.controllerIds.length)
+      state.form.controllerIds = [userId];
+  }
+);
 
 /** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
 const activeCommentsTarget = computed(() =>
@@ -1763,6 +1810,9 @@ const applyBaseFormState = () => {
     state.form.linkedEntity = normalizeTaskEntity(props.task.linkedEntity);
     state.form.title = props.task.title;
     state.form.description = props.task.description;
+    state.form.controllerIds = [
+      ...(props.task.controllerIds ?? [String(props.task.createdById)])
+    ];
     state.form.assigneeIds = [...props.task.assigneeIds];
     state.form.dueDate = props.task.dueDate
       ? new Date(props.task.dueDate)
@@ -1781,6 +1831,9 @@ const applyBaseFormState = () => {
   state.form.title = '';
   state.form.linkedEntity = null;
   state.form.description = '';
+  state.form.controllerIds = projectsStore.currentBoardUserId
+    ? [projectsStore.currentBoardUserId]
+    : [];
   state.form.assigneeIds = [];
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
@@ -1817,12 +1870,44 @@ const mergeRemoteTaskIntoForm = async (
 
   isHydratingDraft = true;
   try {
+    const nextPermissions = getTaskFieldPermissions(
+      {
+        id: nextSnapshot.id,
+        createdById: props.task?.createdById,
+        controllerIds: nextSnapshot.controllerIds,
+        assigneeIds: nextSnapshot.assigneeIds
+      },
+      projectsStore.currentBoardUserId
+    );
     if (
       JSON.stringify(state.form.linkedEntity) ===
       JSON.stringify(previousSnapshot.linkedEntity)
     ) {
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
     }
+    if (
+      !nextPermissions.canEditFields ||
+      areTaskSyncArraysEqual(
+        state.form.controllerIds ?? [],
+        previousSnapshot.controllerIds ?? []
+      )
+    ) {
+      state.form.controllerIds = [...nextSnapshot.controllerIds];
+    }
+
+    // Отзыв полномочий не оставляет в закрытых полях неподтверждённые правки.
+    if (!nextPermissions.canEditFields) {
+      state.form.title = nextSnapshot.title;
+      state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+      state.form.priority = nextSnapshot.priority;
+      state.form.tags = [...nextSnapshot.tags];
+      state.form.approvalStatus = nextSnapshot.approvalStatus;
+      state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
+        nextSnapshot.customAttributeValues
+      );
+    }
+
     // Равенство прежнему снимку означает, что пользователь поле не менял.
     if (state.form.title === previousSnapshot.title) {
       state.form.title = nextSnapshot.title;
@@ -1839,17 +1924,10 @@ const mergeRemoteTaskIntoForm = async (
       state.form.assigneeIds = [...nextSnapshot.assigneeIds];
     }
     if (
-      !getTaskFieldPermissions(
-        {
-          id: nextSnapshot.id,
-          createdById: props.task?.createdById,
-          assigneeIds: nextSnapshot.assigneeIds
-        },
-        projectsStore.currentBoardUserId
-      ).canEditDueDate ||
+      !nextPermissions.canEditDueDate ||
       normalizeTaskSyncDate(state.form.dueDate) === previousSnapshot.dueDate
     ) {
-      // После снятия назначения несохранённый срок не перекрывает данные сервера.
+      // Без права менять срок несохранённое значение не перекрывает данные сервера.
       state.form.dueDate = nextSnapshot.dueDate
         ? new Date(nextSnapshot.dueDate)
         : nextSnapshot.startDate
@@ -1857,8 +1935,10 @@ const mergeRemoteTaskIntoForm = async (
           : createDefaultTaskDate();
     }
     if (
+      !nextPermissions.canEditStartDate ||
       normalizeTaskSyncDate(state.form.startDate) === previousSnapshot.startDate
     ) {
+      // После снятия назначения начало работ снова берём с сервера.
       state.form.startDate = nextSnapshot.startDate
         ? new Date(nextSnapshot.startDate)
         : createDefaultTaskDate();
@@ -1931,7 +2011,8 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
     if (
       !fieldPermissions.value.canEditFields &&
-      (field !== 'dueDate' || !fieldPermissions.value.canEditDueDate)
+      !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
+      !(field === 'description' && fieldPermissions.value.canEditDescription)
     )
       continue;
     if (
@@ -1954,7 +2035,7 @@ const isTaskDateOrderInvalid = (): boolean => {
 };
 
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
-const flushChanges = async (): Promise<boolean> => {
+const flushChanges = async (includeDescription = true): Promise<boolean> => {
   if (isArchived.value) return true;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
@@ -1962,13 +2043,15 @@ const flushChanges = async (): Promise<boolean> => {
   if (autosaveInFlight) {
     const pendingSave = autosaveInFlight;
     const saved = await pendingSave.promise;
+    const pendingPatch = getPendingTaskPatch();
+    if (!includeDescription) delete pendingPatch.description;
+
     // Старый отказ не должен поглотить исправление, введённое во время запроса.
     if (
-      !saved &&
       props.task?.id === pendingSave.taskId &&
-      JSON.stringify(getPendingTaskPatch()) !== pendingSave.patchKey
+      (saved || JSON.stringify(pendingPatch) !== pendingSave.patchKey)
     )
-      return flushChanges();
+      return flushChanges(includeDescription);
 
     return saved;
   }
@@ -1982,6 +2065,9 @@ const flushChanges = async (): Promise<boolean> => {
     try {
       while (props.task?.id === taskId) {
         const patch = getPendingTaskPatch();
+        // Фоновые записи атрибутов не дробят редактирование описания на события истории.
+        if (!includeDescription) delete patch.description;
+
         saveOperation.patchKey = JSON.stringify(patch);
         const fields = Object.keys(patch) as (keyof typeof state.form)[];
         const { location, isIncompleteChange } = resolveLocation();
@@ -1991,10 +2077,13 @@ const flushChanges = async (): Promise<boolean> => {
           location.columnId !== lastSyncedTaskSnapshot?.columnId;
         // Промежуточный выбор расположения не перемещает задачу и не мешает записи других полей.
         if (!fields.length && !shouldMove) {
-          saveStatus.value = 'saved';
+          const hasPendingText = Object.keys(getPendingTaskPatch()).length > 0;
+          saveStatus.value = hasPendingText ? 'pending' : 'saved';
           saveError.value = '';
           // Подтверждённая сервером запись не ждёт вспомогательного хранилища браузера.
-          if (didSave) void deleteTaskDraft(getDraftContext()).catch(() => {});
+          if (didSave && !hasPendingText)
+            void deleteTaskDraft(getDraftContext()).catch(() => {});
+          if (hasPendingText) void persistDraftNow();
           return true;
         }
         if (isTextComposing.value || isTaskContentUploading.value) return false;
@@ -2008,7 +2097,7 @@ const flushChanges = async (): Promise<boolean> => {
           );
         if (patch.dueDate === null)
           throw new Error(
-            'Укажите дату исполнения — изменения пока не сохранены'
+            'Укажите требуемое время готовности. Изменения пока не сохранены'
           );
 
         if (
@@ -2016,7 +2105,7 @@ const flushChanges = async (): Promise<boolean> => {
           isTaskDateOrderInvalid()
         ) {
           throw new Error(
-            'Дата исполнения не может быть раньше даты начала работ'
+            'Требуемое время готовности не может быть раньше даты начала работ'
           );
         }
 
@@ -2101,7 +2190,7 @@ const flushChanges = async (): Promise<boolean> => {
   }
 };
 
-/** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */
+/** Сохраняет атрибуты сразу, а описание оставляет в черновике до завершения редактирования. */
 const scheduleTaskAutosave = (): void => {
   if (isArchived.value) return;
   if (
@@ -2113,6 +2202,8 @@ const scheduleTaskAutosave = (): void => {
   )
     return;
   const patch = getPendingTaskPatch();
+  delete patch.description;
+
   const { location, isIncompleteChange } = resolveLocation();
   const shouldMove =
     canChangeLocation.value &&
@@ -2127,7 +2218,7 @@ const scheduleTaskAutosave = (): void => {
     ) && !shouldMove;
   autosaveTimer = setTimeout(
     () => {
-      void flushChanges();
+      void flushChanges(false);
     },
     textOnly ? 600 : 0
   );
@@ -2139,7 +2230,7 @@ const handleCompositionEnd = (): void => {
   scheduleTaskAutosave();
 };
 
-/** Уход из текстового поля сохраняет последние символы, не ожидая таймера. */
+/** Уход из поля сохраняет атрибуты; описание подтверждается при сохранении или закрытии карточки. */
 const handleAutosaveBlur = (event: FocusEvent): void => {
   const target = event.target;
   // Выбор доски/колонки и редактор комментария не являются текстовыми полями задачи.
@@ -2153,7 +2244,7 @@ const handleAutosaveBlur = (event: FocusEvent): void => {
   )
     return;
   if (props.task && !isHydratingDraft && !isTextComposing.value)
-    void flushChanges();
+    void flushChanges(false);
 };
 
 /** Ссылка на вложение сохраняется только после завершения штатной загрузки файла. */
@@ -2175,6 +2266,7 @@ const persistDraftNow = async () => {
       linkedEntity: normalizeTaskEntity(state.form.linkedEntity),
       title: state.form.title,
       description: state.form.description,
+      controllerIds: [...state.form.controllerIds],
       assigneeIds: [...state.form.assigneeIds],
       dueDate: state.form.dueDate,
       startDate: state.form.startDate,
@@ -2211,6 +2303,7 @@ watch(
     linkedEntity: state.form.linkedEntity,
     title: state.form.title,
     description: state.form.description,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     dueDate: state.form.dueDate,
     startDate: state.form.startDate,
@@ -2270,6 +2363,9 @@ watch(
         state.form.linkedEntity = normalizeTaskEntity(draft.linkedEntity);
         state.form.title = draft.title;
         state.form.description = draft.description;
+        state.form.controllerIds = [
+          ...(draft.controllerIds ?? state.form.controllerIds)
+        ];
         state.form.assigneeIds = [...draft.assigneeIds];
         state.form.dueDate = draft.dueDate
           ? new Date(draft.dueDate)
@@ -2320,7 +2416,9 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
 const validateRequiredTaskDates = (): boolean => {
   if (state.form.startDate && state.form.dueDate) {
     if (isTaskDateOrderInvalid()) {
-      showError('Дата исполнения не может быть раньше даты начала работ');
+      showError(
+        'Требуемое время готовности не может быть раньше даты начала работ'
+      );
 
       return false;
     }
@@ -2331,9 +2429,9 @@ const validateRequiredTaskDates = (): boolean => {
   // Явное действие пользователя повторяет уведомление независимо от ошибки автосохранения.
   const message = !state.form.startDate
     ? !state.form.dueDate
-      ? 'Укажите дату начала работ и дату исполнения'
+      ? 'Укажите дату начала работ и требуемое время готовности'
       : 'Укажите дату начала работ'
-    : 'Укажите дату исполнения';
+    : 'Укажите требуемое время готовности';
 
   showError(message);
 
@@ -2433,6 +2531,7 @@ const handleSave = (): void => {
     descriptionChanged: isDescriptionChangedByUser,
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     priority: state.form.priority,
     tags: state.form.tags,
@@ -2770,6 +2869,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   width: 100%;
 }
 
+.task-modal__executor-heading {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .task-modal__attr-row {
   display: flex;
   align-items: center;
@@ -2912,6 +3017,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border-color: transparent;
 }
 
+.task-modal__entity-select :deep(.default-yui-kit span.badges-text),
 .task-modal__compact-filter
   :deep(.filter__options-badge.default-yui-kit span.badges-text) {
   color: var(--text-secondary);

@@ -1,6 +1,9 @@
+import type { OperationDateValue } from './interface/operation-date-alert';
+
+/** Возвращает цвет начала работ по исходным датам текущей и предыдущей операции. */
 const getStartTimeClass = (
-  startTime?: string | Date,
-  firstPlanReadyDate?: string | Date
+  startTime?: OperationDateValue,
+  previousOperationEndTime?: OperationDateValue
 ): string => {
   if (!startTime) return '';
 
@@ -11,7 +14,10 @@ const getStartTimeClass = (
     return 'color_red';
   }
 
-  const isOverlay = getCheckOverlayStartTime(startTime, firstPlanReadyDate);
+  const isOverlay = getCheckOverlayStartTime(
+    startTime,
+    previousOperationEndTime
+  );
 
   // Условие 2: Наложение на предыдущую операцию
   if (isOverlay) {
@@ -26,7 +32,7 @@ const getStartTimeClass = (
  * @param startTime
  * @returns
  */
-const getCheckLateStartTime = (startTime?: string | Date): boolean => {
+const getCheckLateStartTime = (startTime?: OperationDateValue): boolean => {
   if (!startTime) return false;
 
   const start = new Date(startTime).getTime();
@@ -38,21 +44,21 @@ const getCheckLateStartTime = (startTime?: string | Date): boolean => {
 /**
  * Проверка наложения на предыдущую операцию
  * @param startTime
- * @param firstPlanReadyDate
+ * @param previousOperationEndTime Расчётное окончание предыдущей операции.
  * @returns
  */
 const getCheckOverlayStartTime = (
-  startTime?: string | Date,
-  firstPlanReadyDate?: string | Date
+  startTime?: OperationDateValue,
+  previousOperationEndTime?: OperationDateValue
 ): boolean => {
   if (!startTime) return false;
 
-  if (!firstPlanReadyDate) return false;
+  if (!previousOperationEndTime) return false;
 
   const start = new Date(startTime).getTime();
-  const firstPlanReady = new Date(firstPlanReadyDate).getTime();
+  const previousEnd = new Date(previousOperationEndTime).getTime();
 
-  return start < firstPlanReady;
+  return start < previousEnd;
 };
 
 export default getStartTimeClass;
