@@ -1,6 +1,7 @@
 import {
   EntityTypes,
   IzdType,
+  IUnitsMeasurement,
   ModelMarks,
   ModelOperation,
   ModelProductDeficit,
@@ -67,6 +68,11 @@ export interface IBelonginItem {
     value: string;
     function: () => void;
   }[];
+}
+
+export interface IMaterialDemandValueProps {
+  value?: number | null;
+  units?: IUnitsMeasurement[];
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
