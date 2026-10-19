@@ -3017,6 +3017,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border-color: transparent;
 }
 
+.task-modal__entity-select :deep(.default-yui-kit span.badges-text),
 .task-modal__compact-filter
   :deep(.filter__options-badge.default-yui-kit span.badges-text) {
   color: var(--text-secondary);
