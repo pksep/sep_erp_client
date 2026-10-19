@@ -898,6 +898,8 @@ section.file-modal__content {
 }
 
 .file-modal__content__picture {
+  display: flex;
+  justify-content: center;
   margin: 0;
 }
 
