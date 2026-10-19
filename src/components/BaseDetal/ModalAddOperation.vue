@@ -118,7 +118,7 @@
                 >
                 <YInputNumber
                   v-model="state.mainTime"
-                  class="initial"
+                  class="initial modal-add-operation__main-time-input"
                   min="0"
                   :data-testid="`${dataTestid}-MainTimeInput`"
                 />
@@ -1034,6 +1034,42 @@ onUnmounted(() => {
       }
     }
   }
+}
+
+/* Четыре колонки делят доступную ширину вместе с промежутками между ними. */
+.modal-add-operation__options > .modal-add-operation__time-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.modal-add-operation__options > .modal-add-operation__time-fields > div {
+  width: auto;
+  min-width: 0;
+}
+
+/* Поле и кнопки остаются внутри фиксированной высоты библиотечного fieldset. */
+.modal-add-operation__main-time-input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.modal-add-operation__main-time-input :deep(.input-yui-kit__input) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - 42px);
+  min-width: 0;
+  height: 100%;
+  padding-right: 8px;
+}
+
+.modal-add-operation__main-time-input :deep(.input-yui-kit__buttons) {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  margin-right: 0;
+  transform: translateY(-50%);
 }
 
 h3 {
