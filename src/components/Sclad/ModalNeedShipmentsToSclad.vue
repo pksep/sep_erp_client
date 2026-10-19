@@ -244,13 +244,7 @@
             class="modal-need-shipments-to-sclad__info"
             data-testid="ModalNeedShipmentsToSclad-Total"
           >
-            Всего:
-            <MaterialDemandValue
-              v-if="props.type === IzdType.material"
-              :units="materialUnits"
-              :value="state.allNeedsCount"
-            />
-            <template v-else>{{ state.allNeedsCount }}</template>
+            Всего: {{ state.allNeedsCount }}
           </div>
 
           <div class="modal-need-shipment-to-sclad__hint-storage"></div>
