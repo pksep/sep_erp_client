@@ -383,7 +383,9 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.kolvo_shipments - props.izdeles.kolvo_create
+                      props.productionTaskQuantity ??
+                        props.izdeles.kolvo_shipments -
+                          props.izdeles.kolvo_create
                     )
                   )
                 }}
@@ -557,11 +559,15 @@ import {
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useMarkStore } from '@/stores/marks';
 import {
   IOperationPathInfoEmit,
-  IOperationPathInfoProps
+  IOperationPathInfoProps,
+  IOperationPathTaskOperation,
+  OperationPathQuantitySource,
+  OperationPathDelayField,
+  OperationWithDelay
 } from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -580,12 +586,6 @@ import type {
 } from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
 
-type OperationPathDelayField =
-  | 'workStartReadinessDelay'
-  | 'calculatedStartTimeDelay';
-
-type OperationWithDelay = ModelOperation &
-  Partial<Record<OperationPathDelayField, number | null>>;
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
@@ -762,13 +762,34 @@ const deleteMarkChild = async (): Promise<void> => {
   emit('unmount-change-operations', state.operation_list);
 };
 
-const returnKolvoCreateMark = (oper, brak = true) => {
+/** Возвращает изготовленное количество выбранного ПЗ или прежнюю сумму отметок. */
+const returnKolvoCreateMark = (
+  oper: IOperationPathTaskOperation | null | undefined,
+  brak = true
+): number => {
   if (!oper) return 0;
+
+  // Сервер обогащает операции countCreated именно для переданного ПЗ.
+  if (props.productionTaskId) return Number(oper.countCreated ?? 0);
 
   return returnKolvoCreateWorking(oper.marks, brak);
 };
 
-const returnLeftToDoByMarks = (oper, izdeles) => {
+/** Вычисляет остаток относительно выбранного количества без изменения складского расчёта. */
+const returnLeftToDoByMarks = (
+  oper: IOperationPathTaskOperation,
+  izdeles: OperationPathQuantitySource
+): number => {
+  if (
+    props.productionTaskQuantity !== null &&
+    props.productionTaskQuantity !== undefined
+  ) {
+    // Изготовленное в других ПЗ не уменьшает остаток текущего задания.
+    return Math.max(
+      props.productionTaskQuantity - returnKolvoCreateMark(oper, false),
+      0
+    );
+  }
   if (props.isAssembly) {
     return leftToDoByMarks(oper, izdeles);
   } else {
@@ -779,7 +800,24 @@ const returnLeftToDoByMarks = (oper, izdeles) => {
   }
 };
 
-const returnStatus = oper => {
+/** Вычисляет готовность выбранного ПЗ либо прежнюю складскую готовность. */
+const returnStatus = (oper: IOperationPathTaskOperation): number => {
+  if (
+    props.productionTaskQuantity !== null &&
+    props.productionTaskQuantity !== undefined
+  ) {
+    // Нулевое количество не создаёт NaN/Infinity в индикаторе.
+    return props.productionTaskQuantity > 0
+      ? Math.min(
+          Math.round(
+            (returnKolvoCreateMark(oper, false) /
+              props.productionTaskQuantity) *
+              100
+          ),
+          100
+        )
+      : 0;
+  }
   if (props.isAssembly) {
     const { kolvo_shipments, kolvo_create } = props.izdeles;
     const created = returnKolvoCreateMark(oper, false);
@@ -836,22 +874,30 @@ const applyTechProcess = (techprocess: ModelTechProcess): boolean => {
   if (!techprocess) return false;
 
   // Подготавливаем операции и строки отдельно от текущего состояния.
-  const operations = [...((techprocess as any)?.operations || [])];
+  const operations = [...(techprocess.operations || [])];
   const tableData = [];
 
   // Формируем строки операций и связанных отметок.
   operations.forEach((operation, index) => {
-    const object = operation;
-    object.number = index + 1;
-    object.rowSpan = operation.marks.length + 1;
+    // В выбранном ПЗ показываем его отметки; исходный набор сохраняем для записи.
+    const marks = props.productionTaskId
+      ? (operation.marks || []).filter(
+          mark => mark.production_task_id === props.productionTaskId
+        )
+      : operation.marks || [];
+    const object = {
+      ...operation,
+      number: index + 1,
+      rowSpan: marks.length + 1
+    };
     const item = {
       operation: object,
       marks: []
     };
 
-    operation.marks.forEach(mark => {
-      const object = mark;
-      object.idx = operation.idx;
+    marks.forEach(mark => {
+      // Строка таблицы не должна изменять исходную отметку общего ответа API.
+      const object = { ...mark, idx: operation.idx };
       item.marks.push(object);
     });
     tableData.push(item);
@@ -932,6 +978,14 @@ onMounted(() => {
   // Начальную таблицу строим из данных родителя без повторного HTTP-запроса.
   if (!applyTechProcess(props.tp)) return;
 });
+
+watch(
+  () => [props.tp, props.productionTaskId],
+  () => {
+    // Смена ПЗ перечитывает строки из обогащённого ответа родительского окна.
+    applyTechProcess(props.tp);
+  }
+);
 
 defineExpose({
   setOperation,

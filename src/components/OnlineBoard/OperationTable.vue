@@ -213,6 +213,7 @@
           :assemble-id="state.assembleId"
           :data-testid="`OperationTable-PrintControls-ModalOperation`"
           :open="state.showAssembleOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-change-options="unmountChangeOperations"
           @unmount-close="closeOperationModal"
         />
@@ -221,6 +222,7 @@
           :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.metaloworkingId"
           :open="state.showOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-close="closeOperationModal"
           @unmount-mark-ban="unmountBanMark"
@@ -2055,6 +2057,8 @@ const openOperationPath = entity => {
   if (!entity.operations || !entity.operations?.length)
     return showMessage('', 'Нет Технологической операции!', 'w');
 
+  // Строки без ПЗ сохраняют стандартный складской путь.
+  state.selectProductionTaskId = entity.productionTaskId || null;
   if (props.workingType === StockOrderType.ass) {
     state.assembleId = entity?.id;
     state.showAssembleOperationPathModal = true;

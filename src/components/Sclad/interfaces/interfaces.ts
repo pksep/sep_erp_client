@@ -2,6 +2,7 @@ import {
   EntityTypes,
   IzdType,
   ModelMarks,
+  ModelAssemble,
   ModelOperation,
   ModelProductDeficit,
   ModelStockOrder,
@@ -207,12 +208,31 @@ export interface IModalWorkingsOperationsEmits extends IYModalEmit {
 }
 
 export interface IOperationPathInfoProps extends IDataTestidProp {
+  productionTaskId?: number | null;
+  productionTaskQuantity?: number | null;
   isAssembly?: boolean;
   isFetchError?: boolean;
   tp: any;
   izdeles: any;
   metaloworkingId?: number;
 }
+
+export type OperationPathDelayField =
+  | 'workStartReadinessDelay'
+  | 'calculatedStartTimeDelay';
+
+export type OperationWithDelay = ModelOperation &
+  Partial<Record<OperationPathDelayField, number | null>>;
+
+/** Операция из обогащённого ответа производственного пути выбранного ПЗ. */
+export interface IOperationPathTaskOperation extends ModelOperation {
+  countCreated?: number;
+}
+
+export type OperationPathQuantitySource = Pick<
+  ModelAssemble,
+  'kolvo_shipments' | 'kolvo_create'
+>;
 
 export interface IOperationPathInfoEmit {
   (e: 'unmount-refresh'): void;
