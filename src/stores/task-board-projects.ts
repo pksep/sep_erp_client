@@ -316,17 +316,23 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
 
     async deleteProject(projectId: number): Promise<IBoardActionResult> {
       try {
-        const { ok } = await boardApi.deleteProject(projectId);
+        const { ok, data } = await boardApi.deleteProject(projectId);
         if (!ok) {
-          return { ok: false, message: 'Не удалось удалить проект' };
+          return {
+            ok: false,
+            message: extractBoardApiError(
+              data,
+              'Не удалось перенести проект в архив'
+            )
+          };
         }
 
         this.projects = this.projects.filter(
           project => project.id !== projectId
         );
-        return { ok: true, message: 'Проект удалён' };
+        return { ok: true, message: 'Проект перенесён в архив' };
       } catch {
-        return { ok: false, message: 'Не удалось удалить проект' };
+        return { ok: false, message: 'Не удалось перенести проект в архив' };
       }
     },
 

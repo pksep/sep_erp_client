@@ -288,10 +288,10 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import {
+  getOperationDateNeighbours,
+  getOperationSequenceStartAlert
+} from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -872,40 +872,32 @@ const renderEntityTypeCell = (data: OperationRenderData): VNodeChild =>
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: OperationRenderData): VNodeChild =>
-  h(
+const renderStartTimeCell = (data: OperationRenderData): VNodeChild => {
+  // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
+  const alert = getOperationSequenceStartAlert(
+    data.item.startTime,
+    data.item.entity?.techProcesses?.operations || []
+  );
+
+  return h(
     TableTd,
     {
-      class: [
-        'center operation-table__td',
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-      ],
+      class: ['center operation-table__td', alert.className],
       'data-testid': 'OperationTable-tdStartTime'
     },
-    {
-      default: () => [
-        getLocalDateAndTime(data.item.startTime, true),
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-          ? h(TableTimeAttentionIcon, {
-              class: 'operation-table__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckLateStartTime(data.item.startTime),
-                  DateAlertMessage.earlyStartTime
-                ],
-                [
-                  getCheckOverlayStartTime(
-                    data.item.startTime,
-                    data.item.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.item.startTime
+        ? getLocalDateAndTime(data.item.startTime, true)
+        : '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'operation-table__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
+};
 
 /**
  * Рендерит требуемое время готовности.
@@ -1054,7 +1046,15 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
           isShowMaterialInfo:
             operInx === 0 && props.workingType === StockOrderType.metall,
           mainTime: operation.mainTime,
-          startTime: data.item.startTime,
+          startTime: operation.startTime,
+          prevDateExecute: getOperationDateNeighbours(
+            operation,
+            data.item.entity?.techProcesses?.operations || []
+          ).previous?.calculateNeedsTime,
+          nextStartTime: getOperationDateNeighbours(
+            operation,
+            data.item.entity?.techProcesses?.operations || []
+          ).next?.startTime,
           onUnmountClick: (operationId: number) =>
             handleClickOnOperation(
               operationId,

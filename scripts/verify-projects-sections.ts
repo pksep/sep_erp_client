@@ -324,6 +324,28 @@ await check(
       { computed, ...refs }
     );
     let favoriteUpdate: Promise<unknown> | null = null;
+    const accessStart = script.indexOf('const canEditProject =');
+    const accessEnd = script.indexOf(
+      '/** Открывает редактирование проекта',
+      accessStart
+    );
+    const canEditProject: (project: IBoardProjectItem) => boolean =
+      runInNewContext(
+        ts.transpileModule(
+          `${script.slice(accessStart, accessEnd)}\ncanEditProject;`,
+          {
+            compilerOptions: { target: ts.ScriptTarget.ES2022 }
+          }
+        ).outputText,
+        {
+          taskBoardProjectsStore: store,
+          usePermissionsStore: () => ({ canRequirement: (): boolean => true }),
+          PROJECTS_PERMISSIONS: {
+            update: { resource: 'general.projects', action: 'update' }
+          }
+        }
+      );
+
     const page = defineComponent({
       render,
       setup: () => ({
@@ -354,6 +376,7 @@ await check(
         formatDate: (): string => 'Oct 1',
         openCreateModal: (): void => {},
         openEditModal: (): void => {},
+        canEditProject,
         startThisTour: (): void => {},
         handleViewChange: (): void => {},
         onProjectDragStart: (): void => {},
