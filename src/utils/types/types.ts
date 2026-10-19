@@ -29,6 +29,11 @@ export interface IDataBaseEntity {
   updatedAt: string;
 }
 
+export interface IEquipmentSortItem {
+  id: number;
+  position: number;
+}
+
 export interface IPagination<T> {
   count: number;
   rows: T[];
