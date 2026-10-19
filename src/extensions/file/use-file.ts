@@ -1,6 +1,7 @@
 import imageApi from '@/utils/api/image-api';
 import { isClientError, isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
+import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 
 type TExpectedFileType = 'img' | 'pdf' | 'movi' | 'doc';
 
@@ -22,6 +23,9 @@ const useFile = () => {
     filePath: string,
     name?: string
   ): Promise<void> => {
+    // Не обращаемся к отключённому хранилищу даже при ручном скачивании.
+    if (!IS_FILE_SERVICE_ENABLED) return;
+
     try {
       if (filePath === '') {
         return;
@@ -108,8 +112,15 @@ const useFile = () => {
   const getLoadFile = (
     url: string,
     expectedType?: TExpectedFileType
-  ): Promise<string | null> =>
-    fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
+  ): Promise<string | null> => {
+    // В dev-offline сохраняем локальные превью без HEAD-запроса в хранилище.
+    if (!IS_FILE_SERVICE_ENABLED) {
+      const isLocalPreview = url.startsWith('blob:') || url.startsWith('data:');
+
+      return Promise.resolve(isLocalPreview ? url : null);
+    }
+
+    return fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
       try {
         const isExist = await imageApi.head(url);
         if (!isExist.ok) {
@@ -135,6 +146,7 @@ const useFile = () => {
         throw error;
       }
     });
+  };
 
   return { downloadFile, getCachedFileUrl, getLoadFile };
 };
