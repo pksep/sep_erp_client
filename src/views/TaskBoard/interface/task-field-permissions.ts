@@ -1,6 +1,7 @@
 export interface ITaskFieldIdentity {
   id: number;
   createdById?: number;
+  controllerIds?: string[];
   assigneeIds: string[];
 }
 

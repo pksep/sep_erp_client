@@ -455,7 +455,7 @@ const resolveTagReference = (value: unknown): ITaskHistoryTagReference => {
 };
 
 /**
- * Формирует строку изменения исполнителей.
+ * Формирует строку изменения назначений исполнителей или контроллеров.
  */
 const buildAssigneesLine = (
   change: ITaskHistoryChange,
@@ -464,13 +464,18 @@ const buildAssigneesLine = (
   // Показываем только фактически добавленных и удалённых исполнителей.
   const { addedIds, removedIds } = getCollectionDelta(change);
   const parts: ITaskHistoryPart[] = [];
+  const controller = change.field === 'controllerIds';
 
   if (addedIds.length) {
     parts.push(
       textPart(
         addedIds.length === 1
-          ? 'Исполнитель добавлен: '
-          : 'Исполнители добавлены: '
+          ? controller
+            ? 'Контроллер добавлен: '
+            : 'Исполнитель добавлен: '
+          : controller
+            ? 'Контроллеры добавлены: '
+            : 'Исполнители добавлены: '
       ),
       ...buildBadgeParts(addedIds, resolveUserName)
     );
@@ -483,8 +488,12 @@ const buildAssigneesLine = (
     parts.push(
       textPart(
         removedIds.length === 1
-          ? 'Исполнитель удалён: '
-          : 'Исполнители удалены: '
+          ? controller
+            ? 'Контроллер удалён: '
+            : 'Исполнитель удалён: '
+          : controller
+            ? 'Контроллеры удалены: '
+            : 'Исполнители удалены: '
       ),
       ...buildBadgeParts(removedIds, resolveUserName)
     );
@@ -600,6 +609,7 @@ const buildChangeLine = (
       };
     }
     case 'assigneeIds':
+    case 'controllerIds':
       return buildAssigneesLine(change, id);
     case 'tagIds':
       return buildTagsLine(change, id);
@@ -732,6 +742,7 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           'priority',
           'approvalStatus',
           'assigneeIds',
+          'controllerIds',
           'tagIds',
           'dueDate',
           'startDate',
@@ -745,7 +756,7 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           lines.push(line);
         } else if (
           line &&
-          !['assigneeIds', 'tagIds'].includes(change.field) &&
+          !['assigneeIds', 'controllerIds', 'tagIds'].includes(change.field) &&
           change.after
         ) {
           lines.push(line);

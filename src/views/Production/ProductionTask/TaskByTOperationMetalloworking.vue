@@ -800,6 +800,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     parentProductionTaskId: item.parentProductionTaskId ?? null,
     transferableQuantity: item.transferableQuantity ?? 0,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
+    // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
+    startTimeValue: item.startTime,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,

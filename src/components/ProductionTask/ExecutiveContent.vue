@@ -408,10 +408,7 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -1387,46 +1384,28 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-StartTime',
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
+          render: (data: { position: IExecutiveContentItem }): VNodeChild => {
+            // Проверяем исходную дату и окончание предыдущей операции этого ПЗ.
+            const alert = getOperationStartAlert(
+              data.position.startTimeValue,
+              data.position.prevOperation?.dateExecute
+            );
+
+            return h(
               TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  getStartTimeClass(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  )
-                ]
-              },
-              {
-                default: () => [
-                  data.position.startTime,
-                  getCheckOverlayStartTime(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  ) || getCheckLateStartTime(data.position.startTime)
-                    ? h(TableTimeAttentionIcon, {
-                        class: 'executive-table__icon_time',
-                        tooltip: getDateTooltip([
-                          [
-                            getCheckOverlayStartTime(
-                              data.position.startTime,
-                              data.position.firstPlanReadyDate
-                            ),
-                            DateAlertMessage.earlyStartTimeOperation
-                          ],
-                          [
-                            getCheckLateStartTime(data.position.startTime),
-                            DateAlertMessage.earlyStartTime
-                          ]
-                        ])
-                      })
-                    : '',
-                  renderManualStartTimeButton(data.position)
-                ]
-              }
-            )
+              { class: ['executive-table__td center', alert.className] },
+              () => [
+                data.position.startTime,
+                alert.tooltip
+                  ? h(TableTimeAttentionIcon, {
+                      class: 'executive-table__icon_time',
+                      tooltip: alert.tooltip
+                    })
+                  : '',
+                renderManualStartTimeButton(data.position)
+              ]
+            );
+          }
         });
         break;
 
@@ -1872,6 +1851,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.prevOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
                 dateExecute: data.position.prevOperation?.dateExecute,
+                startTime: data.position.prevOperation?.startTime,
+                nextStartTime: data.position.currentOperation?.startTime,
                 executionTime: data?.position?.prevOperation?.executionTime,
                 finishedCount: data.position.prevOperation?.complited,
                 isCorrectDate: data?.position?.prevOperation?.isCorrectDate,
@@ -1911,6 +1892,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.currentOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
                 dateExecute: data.position.currentOperation?.dateExecute,
+                startTime: data.position.currentOperation?.startTime,
+                prevDateExecute: data.position.prevOperation?.dateExecute,
+                nextStartTime: data.position.nextOperation?.startTime,
                 executionTime: data?.position?.currentOperation?.executionTime,
                 finishedCount: data.position.currentOperation?.complited,
                 isCorrectDate: data?.position?.currentOperation?.isCorrectDate,
@@ -1950,6 +1934,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.nextOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,
                 dateExecute: data.position.nextOperation?.dateExecute,
+                startTime: data.position.nextOperation?.startTime,
+                prevDateExecute: data.position.currentOperation?.dateExecute,
                 executionTime: data?.position?.nextOperation?.executionTime,
                 finishedCount: data.position.nextOperation?.complited,
                 isCorrectDate: data?.position?.nextOperation?.isCorrectDate,

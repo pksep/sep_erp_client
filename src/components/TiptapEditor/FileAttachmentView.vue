@@ -1,42 +1,51 @@
 <template>
   <NodeViewWrapper class="file-attachment" contenteditable="false">
-    <div class="file-attachment__card">
-      <div class="file-attachment__icon">
-        <svg fill="none" height="20" viewBox="0 0 24 24" width="20">
-          <path
-            d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-          />
-          <polyline
-            points="14,2 14,8 20,8"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-          />
-        </svg>
-      </div>
-      <div class="file-attachment__info">
-        <a
-          class="file-attachment__name"
-          rel="noopener noreferrer"
-          target="_blank"
-          :href="node.attrs.src"
-        >
-          {{ node.attrs.fileName || 'Файл' }}
-        </a>
-        <span class="file-attachment__meta">{{
-          formatSize(node.attrs.fileSize)
-        }}</span>
-      </div>
+    <div
+      class="file-attachment__card"
+      @mousedown.prevent
+      @click="downloadAttachment"
+    >
+      <button
+        class="file-attachment__download"
+        type="button"
+        :disabled="isDownloading"
+        :aria-busy="isDownloading"
+        @mousedown.prevent
+        @click.stop="downloadAttachment"
+      >
+        <div class="file-attachment__icon">
+          <svg fill="none" height="20" viewBox="0 0 24 24" width="20">
+            <path
+              d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <polyline
+              points="14,2 14,8 20,8"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+          </svg>
+        </div>
+        <div class="file-attachment__info">
+          <span class="file-attachment__name">
+            {{ node.attrs.fileName || 'Файл' }}
+          </span>
+          <span class="file-attachment__meta">{{
+            formatSize(node.attrs.fileSize)
+          }}</span>
+          <span v-if="isDownloading" role="status">Скачивание…</span>
+        </div>
+      </button>
       <button
         v-if="editor?.isEditable"
         class="file-attachment__remove"
         title="Удалить"
-        @click="deleteNode"
+        @click.stop="deleteNode"
       >
         ✕
       </button>
@@ -46,8 +55,31 @@
 
 <script setup lang="ts">
 import { NodeViewWrapper, nodeViewProps } from '@tiptap/vue-3';
+import { ref } from 'vue';
+import useFile from '@/extensions/file/use-file';
+import { showMessage } from '@/utils';
 
 const props = defineProps(nodeViewProps);
+
+const { downloadFile } = useFile();
+const isDownloading = ref(false);
+
+/** Скачивает файл по всей площади плашки, не выделяя узел редактора. */
+const downloadAttachment = async (): Promise<void> => {
+  if (isDownloading.value || !props.node.attrs.src) return;
+
+  isDownloading.value = true;
+  try {
+    await downloadFile(
+      props.node.attrs.src,
+      props.node.attrs.fileName || 'Файл'
+    );
+  } catch {
+    showMessage('', 'Не удалось скачать файл. Повторите попытку.', 'e');
+  } finally {
+    isDownloading.value = false;
+  }
+};
 
 const formatSize = (bytes: number): string => {
   if (!bytes) return '';
@@ -56,7 +88,7 @@ const formatSize = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const deleteNode = () => {
+const deleteNode = (): void => {
   props.deleteNode();
 };
 </script>
@@ -67,10 +99,13 @@ const deleteNode = () => {
 }
 
 .file-attachment__card {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 0;
   background: var(--surface-overlay, #f8f9fd);
   border: 1px solid var(--border-table, #e7e7e7);
   border-radius: 8px;
@@ -78,8 +113,30 @@ const deleteNode = () => {
   max-width: 400px;
 }
 
+.file-attachment__download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.file-attachment__download:disabled {
+  cursor: progress;
+}
+
 .file-attachment__card:hover {
-  background: var(----table-surface-hover, #eef4ff);
+  background: var(--table-surface-hover, #eef4ff);
 }
 
 .file-attachment__icon {
