@@ -343,15 +343,17 @@ import type {
   IOperationAssignmentsEmit
 } from '@/components/Production/interface/operation-assignment-split';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import { useEquipmentStore } from '@/stores/equipment';
 import { showMessage } from '@/utils';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import { isClientError } from '@pksep/reqi';
-import { StockOrderType } from '@pksep/zod-shared';
+import { ModelEquipment, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<IOperationAssignmentsProps>();
 const emit = defineEmits<IOperationAssignmentsEmit>();
 const { fetchSplitOperationPosition } = useProductionTask();
+const equipmentStore = useEquipmentStore();
 const {
   loadEquipmentForFilter,
   paginate: paginateEquipment,
@@ -366,6 +368,9 @@ const equipmentId = ref<number | null>(null);
 const saving = ref(false);
 const drafts = ref<IOperationAssignmentDraft[]>([]);
 const removedAssignmentIds = ref<number[]>([]);
+const equipmentPositionsByTypeOperationId = ref<
+  Record<number, Map<number, number>>
+>({});
 let draftKey = 0;
 
 /** Возвращает только сохранённые операции открытого ПЗ. */
@@ -532,6 +537,13 @@ const userOptions = computed(() => {
 
 /** Блокирует оборудование, уже занятое этой позицией ПЗ. */
 const equipmentOptions = computed(() => {
+  const currentTypeOperationId = typeOperationId.value || 0;
+  const positions =
+    equipmentPositionsByTypeOperationId.value[currentTypeOperationId];
+
+  // Ждём сохранённый порядок, прежде чем выбирать первый доступный станок.
+  if (!positions) return [];
+
   const position = selectedRow.value?.position;
   const usedIds = new Set(
     (position?.operation_positions || [])
@@ -549,15 +561,21 @@ const equipmentOptions = computed(() => {
       })
   );
 
-  return (
-    equipmentState.optionsByTypeOperationId[typeOperationId.value || 0] || []
-  ).map(option => ({
-    ...option,
-    disabled:
-      option.disabled ||
-      usedIds.has(Number(option.key)) ||
-      drafts.value.some(draft => draft.equipmentId === Number(option.key))
-  }));
+  return [
+    ...(equipmentState.optionsByTypeOperationId[currentTypeOperationId] || [])
+  ]
+    .sort(
+      (left, right) =>
+        (positions.get(Number(left.key)) ?? Number.MAX_SAFE_INTEGER) -
+        (positions.get(Number(right.key)) ?? Number.MAX_SAFE_INTEGER)
+    )
+    .map(option => ({
+      ...option,
+      disabled:
+        option.disabled ||
+        usedIds.has(Number(option.key)) ||
+        drafts.value.some(draft => draft.equipmentId === Number(option.key))
+    }));
 });
 
 /** Проверяет форму перед отправкой того же контракта, что проверяет сервер. */
@@ -776,13 +794,57 @@ async function selectOperation(operationPositionId: number): Promise<void> {
   removedAssignmentIds.value = [];
   quantity.value = props.modalForm ? 0 : 1;
   userId.value = null;
-  equipmentId.value = null;
+  // Показываем оборудование выбранного исходного назначения, а не первую опцию.
+  equipmentId.value =
+    currentAssignments.value.find(
+      assignment => assignment.id === sourceAssignmentId.value
+    )?.equipment_id ??
+    selectedRow.value?.operation.equipment_id ??
+    null;
+
+  const selectedTypeOperationId = typeOperationId.value;
 
   if (
     props.task.working_type === StockOrderType.metall &&
-    typeOperationId.value
+    selectedTypeOperationId
   ) {
-    await loadEquipmentForFilter(typeOperationId.value);
+    if (!equipmentPositionsByTypeOperationId.value[selectedTypeOperationId]) {
+      try {
+        // Канонический запрос возвращает оборудование в порядке типа операции.
+        const sortedEquipments: ModelEquipment[] =
+          await equipmentStore.getEquipmentsByTypeOperation(
+            selectedTypeOperationId
+          );
+
+        // Сохраняем прежнее правило: архивное оборудование нельзя назначить.
+        const availableEquipments = sortedEquipments.filter(
+          equipment => !equipment.ban
+        );
+
+        // Загружаем весь порядок сразу, чтобы ранние позиции не терялись за пагинацией.
+        if (sortedEquipments.length) {
+          equipmentState.optionsByTypeOperationId[selectedTypeOperationId] =
+            availableEquipments.map(equipment => ({
+              key: String(equipment.id),
+              value: equipment.name
+            }));
+          equipmentState.totalCountByTypeOperationId[selectedTypeOperationId] =
+            availableEquipments.length;
+        } else {
+          await loadEquipmentForFilter(selectedTypeOperationId);
+        }
+
+        equipmentPositionsByTypeOperationId.value[selectedTypeOperationId] =
+          new Map(
+            sortedEquipments.map((equipment, index) => [equipment.id, index])
+          );
+      } catch {
+        // Если порядок недоступен, сохраняем исходный порядок списка.
+        equipmentPositionsByTypeOperationId.value[selectedTypeOperationId] =
+          new Map();
+        await loadEquipmentForFilter(selectedTypeOperationId);
+      }
+    }
   }
 }
 
@@ -834,8 +896,8 @@ function cancelSplit(): void {
 defineExpose({ save: submitSplit });
 
 watch(
-  [userOptions, equipmentOptions],
-  /** Выбирает первый доступный ресурс при открытии и подготовке следующей доли. */
+  userOptions,
+  /** Выбирает исполнителя по умолчанию, сохраняя выбор оборудования пользователя. */
   (): void => {
     if (!props.modalForm || !selectedRow.value) return;
 
@@ -844,18 +906,6 @@ watch(
       const firstUser = userOptions.value.find(option => !option.disabled);
 
       userId.value = firstUser ? Number(firstUser.key) : null;
-    }
-
-    // Список оборудования приходит асинхронно и использует штатные ограничения.
-    if (
-      props.task.working_type === StockOrderType.metall &&
-      equipmentId.value === null
-    ) {
-      const firstEquipment = equipmentOptions.value.find(
-        option => !option.disabled
-      );
-
-      equipmentId.value = firstEquipment ? Number(firstEquipment.key) : null;
     }
   }
 );
