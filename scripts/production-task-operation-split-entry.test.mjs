@@ -715,8 +715,8 @@ for (const [page, type] of [
 }
 
 for (const [page, routeParam, tableCount] of [
-  ['TaskByUser', 'userId', 2],
-  ['TaskByEquipment', 'equipmentId', 3]
+  ['TaskByUser', 'userId', 1],
+  ['TaskByEquipment', 'equipmentId', 2]
 ]) {
   test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
     const decompositionModal = {};
@@ -770,10 +770,8 @@ for (const [page, routeParam, tableCount] of [
 
     if (page === 'TaskByUser') {
       dependencies.automaticTable = { reload: reload('automatic') };
-      dependencies.operationTable = { reload: reload('operations') };
     } else {
       dependencies.reloadAutomatic = reload('automatic');
-      dependencies.reloadOperation = reload('operations');
       dependencies.reloadCbed = reload('cbed');
     }
 
@@ -895,8 +893,12 @@ test('split dialog selects the current operation instead of the first available 
   }
 });
 
-for (const linkedUsers of [[{ id: 1 }], []]) {
-  test(`task creation and decomposition keep unlinked selections with ${linkedUsers.length} linked users`, async () => {
+for (const { linkedUsers, linkedEquipments } of [
+  { linkedUsers: [{ id: 1 }], linkedEquipments: [{ id: 10 }] },
+  { linkedUsers: [], linkedEquipments: [] },
+  { linkedUsers: [{ id: 1 }], linkedEquipments: [{ id: 12 }, { id: 10 }] }
+]) {
+  test(`task creation and decomposition keep unlinked selections with ${linkedUsers.length} linked users and equipment order ${linkedEquipments.map(item => item.id)}`, async () => {
     let initialize;
     const state = {
       getUsers: [
@@ -944,8 +946,7 @@ for (const linkedUsers of [[{ id: 1 }], []]) {
         usersStore: { getUsersByTypeOperation: async () => linkedUsers },
         equipmentStore: {
           fetchAllEquipment: async () => {},
-          getEquipmentsByTypeOperation: async () =>
-            linkedUsers.length ? [{ id: 10 }] : []
+          getEquipmentsByTypeOperation: async () => linkedEquipments
         },
         onMounted: callback => {
           initialize = callback;
@@ -973,12 +974,18 @@ for (const linkedUsers of [[{ id: 1 }], []]) {
     assert.equal(equipmentOptions.length, 3);
     assert.equal(
       equipmentOptions.find(item => item.id === 10).used,
-      linkedUsers.length > 0
+      linkedEquipments.some(item => item.id === 10)
     );
     assert.equal(equipmentOptions.find(item => item.id === 11).used, false);
     assert.equal(equipmentOptions.find(item => item.id === 11).disabled, false);
     assert.equal(equipmentOptions.find(item => item.id === 12).disabled, true);
-    assert.equal(equipmentOptions[0].id, linkedUsers.length ? 10 : 11);
+    assert.equal(equipmentOptions[0].id, linkedEquipments[0]?.id ?? 11);
+    if (linkedEquipments.length === 2) {
+      assert.deepEqual(
+        equipmentOptions.map(item => item.id),
+        [12, 10, 11]
+      );
+    }
   });
 }
 
@@ -1128,7 +1135,7 @@ test('split preview resolves an unlinked user name from the common directory', (
 });
 
 for (const workingType of ['ass', 'metall']) {
-  test(`${workingType}: modal selects available resources, preserves manual selection and saves only entered quantities`, async () => {
+  test(`${workingType}: modal preserves source equipment, manual selection and entered quantities`, async () => {
     const userId = ref(null);
     const equipmentId = ref(null);
     const quantity = ref(0);
@@ -1183,6 +1190,7 @@ for (const workingType of ['ass', 'metall']) {
         'typeOperationId',
         'userOptions',
         'equipmentOptions',
+        'equipmentPositionsByTypeOperationId',
         'selectOperation',
         'getDraftQuantity',
         'maxTransferQuantity',
@@ -1197,12 +1205,16 @@ for (const workingType of ['ass', 'metall']) {
       {
         props,
         computed,
+        ref,
         userId,
         equipmentId,
         quantity,
         drafts,
         removedAssignmentIds,
         equipmentState,
+        equipmentStore: {
+          getEquipmentsByTypeOperation: async () => [{ id: 11 }, { id: 10 }]
+        },
         usersState,
         loadUsersForFilter: async typeId => {
           assert.equal(typeId, 71);
@@ -1243,12 +1255,22 @@ for (const workingType of ['ass', 'metall']) {
       const opening = form.selectOperation(42);
       await nextTick();
       assert.equal(userId.value, workingType === 'ass' ? 2 : 1);
-      assert.equal(equipmentId.value, null);
+      assert.equal(equipmentId.value, 9);
       assert.equal(form.canSave.value, false);
       finishEquipment();
       await opening;
       await nextTick();
-      assert.equal(equipmentId.value, workingType === 'metall' ? 10 : null);
+      assert.equal(equipmentId.value, 9);
+      if (workingType === 'metall') {
+        assert.deepEqual(
+          form.equipmentOptions.value.map(item => item.key),
+          ['11', '10', '9', '8']
+        );
+        assert.equal(
+          form.equipmentOptions.value.find(item => item.key === '9').disabled,
+          true
+        );
+      }
 
       // Loading more resources does not override the user's chosen resource.
       userId.value = 3;
@@ -1261,7 +1283,7 @@ for (const workingType of ['ass', 'metall']) {
       }
       await nextTick();
       assert.equal(userId.value, 3);
-      assert.equal(equipmentId.value, workingType === 'metall' ? 11 : null);
+      assert.equal(equipmentId.value, workingType === 'metall' ? 11 : 9);
 
       quantity.value = 2;
       assert.equal(form.canSubmit.value, true);
@@ -1278,12 +1300,12 @@ for (const workingType of ['ass', 'metall']) {
         workingType === 'ass'
       );
       assert.equal(userId.value, workingType === 'ass' ? 2 : 1);
-      assert.equal(equipmentId.value, workingType === 'metall' ? 10 : null);
+      assert.equal(equipmentId.value, null);
       assert.equal(quantity.value, 0);
       assert.equal(form.canSave.value, true);
       assert.deepEqual(form.getSplitPayload(), {
         userId: 3,
-        equipmentId: workingType === 'metall' ? 11 : null,
+        equipmentId: workingType === 'metall' ? 11 : 9,
         quantity: 2
       });
 
@@ -1299,7 +1321,7 @@ for (const workingType of ['ass', 'metall']) {
         removeAssignmentIds: [20]
       });
 
-      // No available resource leaves the default selection empty.
+      // An empty directory preserves the source display without permitting a new share.
       noResources = true;
       props.task.production_operation_pos[0].operation_positions[0].operation.typeOperation.users =
         [];
@@ -1307,7 +1329,8 @@ for (const workingType of ['ass', 'metall']) {
       await form.selectOperation(42);
       await nextTick();
       assert.equal(userId.value, null);
-      assert.equal(equipmentId.value, null);
+      assert.equal(equipmentId.value, 9);
+      assert.equal(form.canSubmit.value, false);
     } finally {
       stops.forEach(stop => stop());
     }
@@ -1439,10 +1462,100 @@ test('split selector uses nested technical indexes when the entity process is un
   );
 });
 
+test('calculation type indicator describes every custom type and reacts when the row changes', () => {
+  const cases = [
+    [
+      'prevOperationReadinessDate',
+      'hand',
+      'По дате готовности предыдущей операции'
+    ],
+    ['nextOperationWorkStart', 'hand', 'По началу работ следующей операции'],
+    ['byStockOrderDate', 'hand', 'По дате заказа на склад'],
+    ['byDeficitChildren', 'hand', 'По дефициту дочерних изделий']
+  ];
+  const props = reactive({ workStartCalcType: 'automatic' });
+  const { indicator } = loadHandlers(
+    'components/ProductionTask/WorkStartCalcTypeIcon.vue',
+    ['indicator'],
+    {
+      props,
+      computed,
+      WorkStartCalcType: Object.fromEntries(
+        cases.map(([type]) => [type, type])
+      ),
+      IconNameEnum: Object.fromEntries(cases.map(([, icon]) => [icon, icon])),
+      WorkStartCalcTypeLabelEnum: Object.fromEntries(
+        cases.map(([type, , label]) => [type, label])
+      )
+    }
+  );
+
+  for (const [type, icon, label] of cases) {
+    props.workStartCalcType = type;
+    assert.deepEqual(indicator.value, { icon, label });
+  }
+
+  for (const type of ['automatic', 'unknown', undefined, null]) {
+    props.workStartCalcType = type;
+    assert.equal(indicator.value, null);
+  }
+});
+
 for (const [component, idKey] of [
   ['ExecutiveContent', 'operationPositionId'],
   ['ExecutiveEquipment', 'operationPosId']
 ]) {
+  test(`${component}: custom calculations use an informational icon and automatic calculations keep editing`, () => {
+    const props = { manageManualStartTime: true, dataTestid: 'MergedTasks' };
+    const { renderStartTimeControl } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'renderStartTimeControl'],
+      {
+        props,
+        WorkStartCalcType: { automatic: 'automatic' },
+        WorkStartCalcTypeIcon: 'calculation-type-icon',
+        h: (component, props, slots) => ({ component, props, slots }),
+        permissionsStore: { canRequirement: () => false },
+        PRODUCTION_TASK_START_TIME_UPDATE_POLICY: { reason: 'Нет доступа' },
+        YTooltip: 'tooltip',
+        Button: 'button',
+        SizesEnum: { little: 'little' },
+        ButtonTypeEnum: { ghost: 'ghost' }
+      }
+    );
+
+    for (const workStartCalcType of [
+      'prevOperationReadinessDate',
+      'nextOperationWorkStart',
+      'byStockOrderDate',
+      'byDeficitChildren'
+    ]) {
+      const icon = renderStartTimeControl({
+        id: 1,
+        [idKey]: 71,
+        workStartCalcType
+      });
+      assert.equal(icon.component, 'calculation-type-icon');
+      assert.equal(icon.props.workStartCalcType, workStartCalcType);
+      assert.equal(icon.props.onClick, undefined);
+    }
+
+    const automatic = renderStartTimeControl({
+      id: 1,
+      [idKey]: 71,
+      workStartCalcType: 'automatic'
+    });
+    assert.equal(automatic.component, 'tooltip');
+    assert.equal(automatic.slots.default().props.disabled, true);
+    assert.equal(automatic.props.hint, 'Нет доступа');
+
+    props.manageManualStartTime = false;
+    assert.equal(
+      renderStartTimeControl({ workStartCalcType: 'byStockOrderDate' }),
+      null
+    );
+  });
+
   test(`${component}: manual start editor carries the selected resource assignment`, () => {
     const events = [];
     const { openManualStartTimeEditor } = loadHandlers(
@@ -1846,6 +1959,10 @@ for (const productionType of ['ass', 'metall']) {
       {
         ExecutiveTypeEnum: enums,
         StockOrderType: { ass: 'ass', metall: 'metall' },
+        getOperationDateNeighbours: (item, operations) => {
+          assert.equal(operations[1], item);
+          return { previous: operations[0] };
+        },
         worksHors: () => 10
       }
     );
@@ -1854,7 +1971,7 @@ for (const productionType of ['ass', 'metall']) {
       ['getAssignmentRow', 'getOperationResource'],
       { ExecutiveTypeEnum: enums }
     );
-    const parent = getOperation({
+    const operation = {
       type: productionType,
       operationId: 7,
       operationPositionId: 71,
@@ -1862,7 +1979,10 @@ for (const productionType of ['ass', 'metall']) {
       userLogin: 'Parent worker',
       equipmentId: 12,
       equipmentName: 'Parent machine'
-    });
+    };
+    const previous = { calculateNeedsTime: '2026-10-19T12:00:00Z' };
+    const parent = getOperation(operation, [previous, operation]);
+    assert.equal(parent.previousOperationEndTime, previous.calculateNeedsTime);
     assert.deepEqual(methods.getOperationResource(parent, 'user'), {
       id: 9,
       label: 'Parent worker'

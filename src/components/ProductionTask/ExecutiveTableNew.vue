@@ -397,10 +397,7 @@ import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import usePopover from '@/extensions/popover/use-popover';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -1321,40 +1318,29 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
-  const alertClass = getStartTimeClass(
-    data.position.startTime,
-    data.position.firstPlanReadyDate
+const renderStartTimeCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
+  // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
+  const alert = getOperationStartAlert(
+    data.position.startTimeValue,
+    data.position.prevOperation?.dateExecute
   );
 
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alertClass]
+      class: ['executive-table__td center', alert.className]
     },
-    {
-      default: () => [
-        data.position.startTime,
-        alertClass
-          ? h(TableTimeAttentionIcon, {
-              class: 'executive-table__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckOverlayStartTime(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ],
-                [
-                  getCheckLateStartTime(data.position.startTime),
-                  DateAlertMessage.earlyStartTime
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.position.startTime || '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'executive-table__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
 };
 
@@ -1457,6 +1443,19 @@ const renderOperationCell = (
       class: 'executive-table__td',
       count: operation?.total,
       dateExecute: operation?.dateExecute,
+      startTime: operation?.startTime,
+      prevDateExecute:
+        key === tablesEnumConfig.currentOperation
+          ? data.position.prevOperation?.dateExecute
+          : key === tablesEnumConfig.nextOperation
+            ? data.position.currentOperation?.dateExecute
+            : undefined,
+      nextStartTime:
+        key === tablesEnumConfig.prevOperation
+          ? data.position.currentOperation?.startTime
+          : key === tablesEnumConfig.currentOperation
+            ? data.position.nextOperation?.startTime
+            : undefined,
       executionTime: operation?.executionTime,
       finishedCount: operation?.complited,
       isCorrectDate: operation?.isCorrectDate,

@@ -649,7 +649,11 @@
   <ModalProject
     data-testid="ProjectPage-ProjectSettingsModal"
     :is-saving="state.isProjectSaving"
-    :open="state.isProjectSettingsOpen"
+    :open="
+      state.isProjectSettingsOpen &&
+      canEditCurrentProject &&
+      permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+    "
     :project="currentProject"
     :users-options="usersOptions"
     @unmount-close="closeProjectSettings"
@@ -798,7 +802,6 @@ import {
   type IBoardProjectForm,
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
-import { useAuthStore } from '@/stores/auth';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
@@ -818,7 +821,6 @@ const emit = defineEmits<{ taskOpened: [taskId: number] }>();
 
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
-const authStore = useAuthStore();
 const activityStore = useTaskActivityStore();
 const permissionsStore = usePermissionsStore();
 const {
@@ -895,7 +897,10 @@ const projectOptions = computed(() => {
 });
 const canEditCurrentProject = computed(
   () =>
-    Number(authStore.getAuth?.id) === Number(currentProject.value?.createdById)
+    !!taskBoardProjectsStore.currentBoardUserId &&
+    Number(taskBoardProjectsStore.currentBoardUserId) ===
+      Number(currentProject.value?.createdById) &&
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
 );
 
 /** Разрешает операции drag-and-drop только роли с правом изменения проектов. */
@@ -2211,7 +2216,12 @@ const getInitials = (title: string): string => {
 /** Открывает существующее окно редактирования проекта только его создателю. */
 const openProjectSettings = (): void => {
   // Повторяем проверку в обработчике, даже если кнопка уже скрыта в шаблоне.
-  if (!canEditCurrentProject.value || !currentProject.value) return;
+  if (
+    !canEditCurrentProject.value ||
+    !currentProject.value ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+  )
+    return;
   state.isProjectSettingsOpen = true;
 };
 
@@ -3188,6 +3198,7 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     startDate: payload.startDate,
     customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
+    controllerIds: payload.controllerIds,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -3320,6 +3331,7 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     startDate: payload.startDate,
     customAttributeValues: payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
+    controllerIds: payload.controllerIds,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };

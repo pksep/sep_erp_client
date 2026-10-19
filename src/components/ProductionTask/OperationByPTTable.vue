@@ -409,10 +409,10 @@
           <YTableTd
             class="operation-by-pt-table__td center"
             :class="
-              getStartTimeClass(
+              getOperationStartAlert(
                 operation.startTime,
-                operation.firstPlanReadyDate
-              )
+                operation.previousOperationEndTime
+              ).className
             "
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
@@ -424,26 +424,17 @@
 
             <TableTimeAttentionIcon
               v-if="
-                getStartTimeClass(
+                getOperationStartAlert(
                   operation.startTime,
-                  operation.firstPlanReadyDate
-                )
+                  operation.previousOperationEndTime
+                ).tooltip
               "
               class="operation-by-pt-table__icon_time"
               :tooltip="
-                getDateTooltip([
-                  [
-                    getCheckOverlayStartTime(
-                      operation.startTime,
-                      operation.firstPlanReadyDate
-                    ),
-                    DateAlertMessage.earlyStartTimeOperation
-                  ],
-                  [
-                    getCheckLateStartTime(operation.startTime),
-                    DateAlertMessage.earlyStartTime
-                  ]
-                ])
+                getOperationStartAlert(
+                  operation.startTime,
+                  operation.previousOperationEndTime
+                ).tooltip
               "
             />
           </YTableTd>
@@ -590,10 +581,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';

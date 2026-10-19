@@ -526,22 +526,30 @@ onMounted(async () => {
   );
 
   if (equipmentResult) {
-    const equipmentIds = new Set<number>(
-      equipmentResult.map(equipment => equipment.id)
+    // Сохраняем порядок ID, заданный для оборудования типа операции.
+    const equipmentIds: number[] = equipmentResult.map(
+      equipment => equipment.id
     );
-    // Любой станок доступен для назначения; прикреплённые отмечены и показаны первыми.
+    const equipmentPositions = new Map<number, number>(
+      equipmentIds.map((id, position) => [id, position])
+    );
+
+    // Все станки доступны; прикреплённые идут первыми в сохранённом порядке типа операции.
     state.getEquipmentsForMultiselect = state.getEquipments
       .map(
         (equipment): IOperationEquipmentOption => ({
           ...equipment,
           key: String(equipment.id),
           value: equipment.name,
-          used: equipmentIds.has(equipment.id)
+          used: equipmentPositions.has(equipment.id)
         })
       )
       .sort(
         (a, b) =>
-          Number(b.used) - Number(a.used) || a.name.localeCompare(b.name)
+          Number(b.used) - Number(a.used) ||
+          (equipmentPositions.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+            (equipmentPositions.get(b.id) ?? Number.MAX_SAFE_INTEGER) ||
+          a.name.localeCompare(b.name)
       );
 
     props.items.forEach((item, inx) => {

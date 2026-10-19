@@ -16,6 +16,7 @@ import {
 import { reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import { getOperationDateNeighbours } from '@/utils/date/get-operation-date-alert';
 
 const useOperationByPtTable = (options?: IExtenstionOptions) => {
   const { fetchTaskByOperation: fetchTaskByOperationApi } = useProductionTask();
@@ -139,13 +140,16 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       parentProductionTaskId: item.parentProductionTaskId ?? null,
       transferableQuantity: Math.max(0, Number(item.quantity || 0) - 1),
       orderedByPt: item.quantity,
-      operations: operations.map(operation => getOperation(operation))
+      operations: operations.map(operation =>
+        getOperation(operation, operations)
+      )
     };
   };
 
-  /** Сохраняет оба ресурса операции независимо от основного ресурса вида производства. */
+  /** Сохраняет оба ресурса, даты операции и границу предыдущей операции того же ПЗ. */
   const getOperation = (
-    item: ITaskByOperationsWithDelays
+    item: ITaskByOperationsWithDelays,
+    operations: ITaskByOperationsWithDelays[]
   ): IOperationTableByPtOperation => {
     let executerEntity: IExecutiveTableItemAbstact | null = null;
     let executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user;
@@ -176,6 +180,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       operationPosId: item.operationPositionId,
       complited: +item.countCreated,
       startTime: item.startTime?.toString(),
+      // Граница остаётся общей для всех назначений этой операции.
+      previousOperationEndTime: getOperationDateNeighbours(item, operations)
+        .previous?.calculateNeedsTime,
       typeOperationId: +item.name,
       productionOperationId: item.productionOperationId,
       plannedTime: item.calculateNeedsTime?.toString() || null,
