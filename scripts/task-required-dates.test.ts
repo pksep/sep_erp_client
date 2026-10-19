@@ -219,6 +219,104 @@ async function settleAutosave(): Promise<void> {
 }
 
 describe('task autosave recovery', () => {
+  it('keeps description pauses in the draft and saves its final text once after attribute autosave', async (): Promise<void> => {
+    const form: Record<string, string> = {
+      description: 'Before',
+      priority: ''
+    };
+    const baseline = { ...form };
+    const requests: Record<string, string>[] = [];
+    const timers: (() => void)[] = [];
+    let draftSaves = 0;
+    let draftDeletes = 0;
+    const dependencies: Record<string, unknown> = {
+      props: { open: true, task: { id: 29 } },
+      state: { form },
+      lastSyncedTaskSnapshot: null,
+      isArchived: ref(false),
+      isHydratingDraft: false,
+      isTextComposing: ref(false),
+      isTaskContentUploading: ref(false),
+      autosaveTimer: null,
+      autosaveInFlight: null,
+      saveStatus: ref('pending'),
+      saveError: ref(''),
+      canChangeLocation: ref(false),
+      getPendingTaskPatch: (): Record<string, string> =>
+        Object.fromEntries(
+          Object.entries(form).filter(([key, value]) => baseline[key] !== value)
+        ),
+      resolveLocation: (): object => ({
+        location: { columnId: 7 },
+        isIncompleteChange: false
+      }),
+      setTimeout: (callback: () => void): number => {
+        timers.push(callback);
+
+        return timers.length;
+      },
+      clearTimeout: (): void => {},
+      isTaskDateOrderInvalid: (): boolean => false,
+      createTaskSyncSnapshot: (): null => null,
+      nextTick: async (): Promise<void> => {},
+      persistDraftNow: async (): Promise<void> => {
+        draftSaves += 1;
+      },
+      deleteTaskDraft: async (): Promise<void> => {
+        draftDeletes += 1;
+      },
+      getDraftContext: (): object => ({ taskId: 29 }),
+      autosaveStore: {
+        updateTask: async (
+          _taskId: number,
+          patch: Record<string, string>
+        ): Promise<object> => {
+          requests.push({ ...patch });
+          Object.assign(baseline, patch);
+
+          return { ok: true, data: {} };
+        }
+      }
+    };
+    const flush = initializer<
+      (includeDescription?: boolean) => Promise<boolean>
+    >('flushChanges', dependencies);
+    dependencies.flushChanges = flush;
+    const schedule = initializer<() => void>(
+      'scheduleTaskAutosave',
+      dependencies
+    );
+
+    for (const description of ['One', 'One new', 'One new sentence.']) {
+      form.description = description;
+      schedule();
+      await settleAutosave();
+    }
+
+    expect(timers).toHaveLength(0);
+    expect(requests).toHaveLength(0);
+
+    form.priority = 'high';
+    schedule();
+    timers.shift()!();
+    await settleAutosave();
+
+    expect(requests).toEqual([{ priority: 'high' }]);
+    expect(form.description).toBe('One new sentence.');
+    expect(draftSaves).toBe(1);
+    expect(draftDeletes).toBe(0);
+
+    expect(await flush()).toBe(true);
+    expect(requests).toEqual([
+      { priority: 'high' },
+      { description: 'One new sentence.' }
+    ]);
+    expect(draftDeletes).toBe(1);
+
+    expect(await flush()).toBe(true);
+    expect(requests).toHaveLength(2);
+  });
+
   it('saves a corrected start date and closes after rejection without changing the deadline', async (): Promise<void> => {
     const test = createAutosaveHarness('startDate');
     const deadline = test.form.dueDate?.getTime();
