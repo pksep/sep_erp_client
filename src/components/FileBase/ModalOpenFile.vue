@@ -385,7 +385,7 @@ import { modalOpenFileTour } from './modal-open-file.tour';
  */
 
 import print from 'print-js';
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
 import {
@@ -549,7 +549,11 @@ const handleCancelEdit = () => {
 };
 
 const closeModal = (): void => {
-  emit('unmount-close');
+  state.isShowSliderModal = false;
+
+  nextTick(() => {
+    emit('unmount-close');
+  });
 };
 
 const update = async (): Promise<void> => {
