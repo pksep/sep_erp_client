@@ -372,4 +372,8 @@ th.workload-executer-table__th {
   max-width: 100%;
   white-space: normal;
 }
+
+.workload-executer-table__timing {
+  text-decoration: underline;
+}
 </style>

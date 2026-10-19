@@ -576,4 +576,8 @@ td.workload-table__td_cells {
 .workload-table__skeleton {
   min-height: 1lh;
 }
+
+.workload-table__timing {
+  text-decoration: underline;
+}
 </style>
