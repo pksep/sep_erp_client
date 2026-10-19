@@ -33,7 +33,7 @@ describe('outgoing column permission controls', () => {
   it('offers exactly two standard choices and defaults old columns to any actions', (): void => {
     expect(COLUMN_MOVE_PERMISSION_OPTIONS.map(option => option.value)).toEqual([
       'Любые действия',
-      'Могут двигать только владельцы'
+      'Могут двигать только контроллеры'
     ]);
     expect(normalizeColumnMovePermission(undefined)).toBe('any_actions');
     expect(normalizeColumnMovePermission(null)).toBe('any_actions');
