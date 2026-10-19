@@ -297,6 +297,10 @@
           >
             <template #head>
               <YHeadTableRow class="modal-operation-teh__equipment-head-row">
+                <YTableTh
+                  aria-label="Порядок оборудования"
+                  class="modal-operation-teh__equipment-th modal-operation-teh__equipment-th_drag"
+                />
                 <YTableTh class="modal-operation-teh__equipment-th">
                   Наименование
                 </YTableTh>
@@ -321,21 +325,24 @@
                     class="modal-operation-teh__equipment-row"
                     :data-testid="`ModalOperationTeh-Equipment-Row${equipment.id}`"
                   >
+                    <YTableTd
+                      class="modal-operation-teh__equipment-td modal-operation-teh__equipment-td_drag"
+                    >
+                      <button
+                        class="modal-operation-teh__drag-handle"
+                        type="button"
+                        :aria-label="`Изменить порядок: ${equipment.name}`"
+                        :data-testid="`ModalOperationTeh-Equipment-Drag${equipment.id}`"
+                        :disabled="state.equipments.length < 2"
+                        @keydown.down.prevent="moveEquipment(equipment.id, 1)"
+                        @keydown.up.prevent="moveEquipment(equipment.id, -1)"
+                      >
+                        <YIcon height="20" name="move" width="20" />
+                      </button>
+                    </YTableTd>
+
                     <YTableTd class="modal-operation-teh__equipment-td">
-                      <div class="modal-operation-teh__equipment-name">
-                        <button
-                          class="modal-operation-teh__drag-handle"
-                          type="button"
-                          :aria-label="`Изменить порядок: ${equipment.name}`"
-                          :data-testid="`ModalOperationTeh-Equipment-Drag${equipment.id}`"
-                          :disabled="state.equipments.length < 2"
-                          @keydown.down.prevent="moveEquipment(equipment.id, 1)"
-                          @keydown.up.prevent="moveEquipment(equipment.id, -1)"
-                        >
-                          <YIcon height="20" name="move" width="20" />
-                        </button>
-                        <span>{{ equipment.name }}</span>
-                      </div>
+                      {{ equipment.name }}
                     </YTableTd>
 
                     <YTableTd
@@ -773,6 +780,10 @@ const { startThisTour } = useTour(
   height: 40px;
 }
 
+.modal-operation-teh__equipment-th_drag {
+  width: 50px;
+}
+
 .modal-operation-teh__equipment-th_delete {
   width: 50px;
 }
@@ -781,10 +792,8 @@ const { startThisTour } = useTour(
   --td-vertical-padding: 7px;
 }
 
-.modal-operation-teh__equipment-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.modal-operation-teh__equipment-td_drag {
+  text-align: center;
 }
 
 .modal-operation-teh__drag-handle {
