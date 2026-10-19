@@ -3,7 +3,12 @@
     class="project-modal short-information__modal"
     data-tour-id="ModalProject-Main"
     :data-testid="props.dataTestid"
-    :open="props.open"
+    :open="
+      props.open &&
+      canManageProject &&
+      (!isEditMode ||
+        permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update))
+    "
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
@@ -41,7 +46,7 @@
           <h4 class="short-information__category-title">Наименование:</h4>
           <YInput
             v-model="state.form.name"
-            class="minor"
+            class="minor project-modal__name"
             data-tour-id="ModalProject-Field-Pole1-1"
             hide-clear-button
             :data-testid="`${props.dataTestid}-NameInput`"
@@ -167,6 +172,7 @@
           <h4 class="short-information__category-title">Описание проекта</h4>
           <YTextarea
             v-model="state.form.description"
+            class="project-modal__description"
             data-tour-id="ModalProject-Field-VvediteOpisanieProekta-3"
             maxlength="500"
             placeholder="Введите описание проекта"
@@ -196,7 +202,9 @@
             }"
             data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="props.isSaving || hasInvalidTaskAttributes"
+            :disabled="
+              props.isSaving || hasInvalidTaskAttributes || !canManageProject
+            "
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -213,7 +221,12 @@
           data-tour-id="ModalProject-Button-VArhiv-5"
           type="outline"
           :data-testid="`${props.dataTestid}-ArchiveBtn`"
-          :disabled="props.isSaving"
+          :disabled="props.isSaving || !canManageProject"
+          :title="
+            canManageProject
+              ? undefined
+              : 'Перенести проект в архив может только его администратор'
+          "
           @click="state.isConfirmOpen = true"
         >
           В Архив
@@ -263,8 +276,10 @@ import ModalTag from './ModalTag.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
+import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { generateProjectPrefix } from '@/utils/project-prefix';
 import type {
   ITaskAttributeDefinition,
@@ -286,6 +301,7 @@ export interface IProjectModalProps {
   usersOptions?: IBoardUserOption[];
   project?: {
     id: number;
+    createdById: number;
     title: string;
     prefix: string;
     description: string;
@@ -331,10 +347,29 @@ const taskAttributePermission = computed(() =>
 
 const authStore = useAuthStore();
 
-const adminName = computed(() => {
-  const user = authStore.getAuth;
-  if (user?.login) return `${user.login} (Вы)`;
-  return 'Вы';
+const projectsStore = useTaskBoardProjectsStore();
+
+const permissionsStore = usePermissionsStore();
+
+const canManageProject = computed((): boolean => {
+  if (!props.project) return true;
+
+  return (
+    !!projectsStore.currentBoardUserId &&
+    Number(projectsStore.currentBoardUserId) ===
+      Number(props.project.createdById)
+  );
+});
+
+const adminName = computed((): string => {
+  if (!props.project) return `${authStore.getAuth?.login || 'Вы'} (Вы)`;
+
+  const creator = props.usersOptions.find(
+    user => Number(user.key) === Number(props.project?.createdById)
+  );
+  const name = creator?.value || `Пользователь №${props.project.createdById}`;
+
+  return canManageProject.value ? `${name} (Вы)` : name;
 });
 
 const createdDate = computed(() => {
@@ -421,7 +456,7 @@ const handleCancel = (): void => {
 };
 
 const handleSave = (): void => {
-  if (props.isSaving) return;
+  if (props.isSaving || !canManageProject.value) return;
   if (hasInvalidTaskAttributes.value) return;
   emit('unmount-save', { ...state.form });
 };
@@ -445,7 +480,7 @@ const removeTaskAttribute = (attributeId: string): void => {
 };
 
 const handleArchive = (): void => {
-  if (props.isSaving) return;
+  if (props.isSaving || !canManageProject.value) return;
   state.isConfirmOpen = false;
   if (props.project) {
     emit('unmount-delete', props.project.id);
@@ -568,8 +603,17 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   line-height: 21px;
 }
 
-/* Textarea — стиль как readonly в ModalCbed, но редактируемый */
-:deep(fieldset.input-yui-kit textarea.input-yui-kit__input) {
+/* Поля проекта используют тот же голубой фон, что стандартные minor-поля. */
+.project-modal__name.input-yui-kit,
+.project-modal__description.input-yui-kit {
+  background-color: var(--table-surface-header);
+}
+
+/* Описание остаётся многострочным и допускает увеличение высоты. */
+.project-modal__description :deep(textarea.input-yui-kit__input) {
+  min-height: 120px;
+  height: auto;
+  resize: vertical;
   border: 0;
   border-radius: 5px;
   font-size: 14px;
