@@ -522,7 +522,7 @@
                   :is-show-readness="false"
                   :operations="item.operations"
                   :readness="0"
-                  @unmount-click-operation="handleClickOperation(item.id)"
+                  @unmount-click-operation="handleClickOperation(item)"
                 >
                   {{ item.name }}
                 </TableNameCell>
@@ -946,6 +946,7 @@
           :assembleId="state?.selectedId"
           :data-testid="`${props.dataTestid}-ModalOperationPath`"
           :open="state.isShowOperation"
+          :production-task-id="state.selectedProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
         <ModalDeficitForObjectNew
@@ -976,7 +977,9 @@ import {
   ITableComplectItem,
   ITableComplectItemWithAction,
   ITableComplectKitWithAction,
-  ITableComplectNewProps
+  ITableComplectNewProps,
+  ITableComplectState,
+  TableComplectSortField
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import BaseImage from '@/UI/Files/BaseImage.vue';
@@ -1115,34 +1118,7 @@ const countCol = computed(() => (props.type === IzdType.cbed ? 28 : 27));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
-const state = reactive<{
-  isShowCbed: boolean;
-  isShowProduct: boolean;
-  isShowOrders: boolean;
-  isShowDescription: boolean;
-  isShowHistory: boolean;
-  isShowOperation: boolean;
-  isShowDeficit: boolean;
-  isShowAddWaybill: boolean;
-  items: ITableComplectItemWithAction[];
-  selectedId: number | null;
-  selectedDescription: string;
-  keyModal: number;
-  selectedCommentEntity: any;
-  searchValue: string;
-  sortColumns: Record<
-    Exclude<
-      ProductionPlanSortField,
-      ProductionPlanSortField.warehouseReadinessDate
-    >,
-    ITableSortThItemWithNumber<
-      Exclude<
-        ProductionPlanSortField,
-        ProductionPlanSortField.warehouseReadinessDate
-      >
-    >
-  >;
-}>({
+const state = reactive<ITableComplectState>({
   isShowCbed: false,
   isShowProduct: false,
   isShowOrders: false,
@@ -1154,6 +1130,7 @@ const state = reactive<{
   selectedDescription: '',
   items: [],
   selectedId: null,
+  selectedProductionTaskId: null,
   keyModal: 0,
   selectedCommentEntity: null,
   searchValue: props.searchValue,
@@ -1209,6 +1186,7 @@ const unmountCloseModal = (): void => {
   state.isShowDeficit = false;
   state.isShowAddWaybill = false;
   state.selectedId = null;
+  state.selectedProductionTaskId = null;
   state.selectedCommentEntity = null;
 };
 
@@ -1248,8 +1226,16 @@ const handleDoubleClick = (id: number): void => {
   state.isShowAddWaybill = true;
 };
 
-const handleClickOperation = (id: number) => {
-  state.selectedId = id;
+/** Открывает путь по ПЗ строки комплектации сборки или изделия на план. */
+const handleClickOperation = (item: ITableComplectItem): void => {
+  const productionTaskId = Number(item.productionTaskNumber);
+
+  // В строке хранится ID ПЗ из productionTaskId API, а «-» означает общий путь.
+  state.selectedId = item.id;
+  state.selectedProductionTaskId =
+    Number.isInteger(productionTaskId) && productionTaskId > 0
+      ? productionTaskId
+      : null;
   state.isShowOperation = true;
 };
 
@@ -1312,11 +1298,6 @@ const getItemsWithAction = (
     kits: kitWithAction
   };
 };
-
-type TableComplectSortField = Exclude<
-  ProductionPlanSortField,
-  ProductionPlanSortField.warehouseReadinessDate
->;
 
 /**
  * Возвращает активные колонки сортировки с внутренним приоритетом.
@@ -1408,15 +1389,15 @@ const handleChangeSort = (sortType: TableComplectSortField): void => {
   emit('unmount-sort', getSortItemsForEmit());
 };
 
+/** Восстанавливает выделение при обновлении строк за линейное время. */
 const init = (): void => {
-  const oldSelectedIds: number[] = JSON.parse(
-    JSON.stringify(selectedIds.value)
-  );
+  // ID — числа: JSON-копия не нужна, Set исключает поиск по массиву на каждой строке.
+  const oldSelectedIds = new Set(selectedIds.value);
 
   state.items = props.items.map(item => getItemsWithAction(item));
 
   state.items.forEach(item => {
-    item.isSelecte = oldSelectedIds.includes(item.id);
+    item.isSelecte = oldSelectedIds.has(item.id);
   });
 };
 

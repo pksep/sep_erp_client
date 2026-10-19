@@ -2265,6 +2265,41 @@ for (const [path, loader] of [
   ['Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking']
 ]) {
   for (const source of ['Header', 'AdditionalProcess']) {
+    for (const selectedProductionTaskId of [52, null]) {
+      test(`${path}: ${source} refresh preserves ${selectedProductionTaskId === null ? 'warehouse' : 'selected task'} context after switching`, async () => {
+        const calls = [];
+        const state = {
+          loader: false,
+          activeProductionTaskId: 937,
+          selectedProductionTaskId
+        };
+        const method = `handle${source}ExecuterRefresh`;
+        const { [method]: refresh } = loadHandlers(
+          `components/${path}`,
+          [method],
+          {
+            state,
+            props: { productionTaskId: 50 },
+            [loader]: async taskId => calls.push(['entity', taskId]),
+            initialize: () =>
+              assert.fail('Refresh must keep the table mounted'),
+            additionalProcess: {
+              value: { refreshIfOpen: async () => calls.push(['process']) }
+            }
+          }
+        );
+
+        await refresh(source === 'Header' ? undefined : null);
+        assert.equal(state.loader, false);
+        assert.deepEqual(
+          calls,
+          source === 'Header'
+            ? [['entity', selectedProductionTaskId], ['process']]
+            : [['entity', selectedProductionTaskId]]
+        );
+      });
+    }
+
     test(`${path}: ${source} resource refresh keeps the modal mounted and the active task`, async () => {
       let finish;
       const response = new Promise(resolve => {
