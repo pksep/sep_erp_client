@@ -98,13 +98,13 @@ export interface ICreateProductionTaskStateOptions {
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
   props: ICreateProductionTask;
-  emits: (event: 'unmount-add-position') => void;
+  emits: (event: 'unmount-add-position', positionIds: number[]) => void;
 }
 
 export interface IMainCreateProductionTaskOptions {
   props: ICreateProductionTask;
   productionOperationType?: StockOrderType;
-  emits: (event: 'unmount-add-position') => void;
+  emits: (event: 'unmount-add-position', positionIds: number[]) => void;
 }
 
 export interface IMainCreateProductionTaskReturn {
@@ -121,6 +121,7 @@ export interface IMainCreateProductionTaskReturn {
   createProductionTask: (operations) => Promise<boolean>;
   addingProductionTask: (operations) => Promise<boolean>;
   updateOperationList: () => void;
+  refreshSelectedOperations: (onlyIfChanged?: boolean) => Promise<boolean>;
   clearAllState: () => void;
   handleSwitch: ({ index }: { index: number }) => Promise<void>;
   arrayByWorkType: (typeWork: StockOrderType) => IUniqueOperation[];

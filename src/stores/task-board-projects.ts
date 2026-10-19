@@ -9,6 +9,9 @@ import {
   PROJECT_PREFIX_MAX_ATTEMPTS
 } from '@/utils/project-prefix';
 import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
+import { useAuthStore } from '@/stores/auth';
+import { useTaskBoardStore } from '@/stores/task-board';
+import { getGanttSelfUser } from '@/views/TaskBoard/utils/projects-gantt';
 
 export interface IBoardTagItem {
   value: string;
@@ -155,9 +158,32 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
     sessionRevision: 0
   }),
   getters: {
+    /** Общий кэш Board ID для полей задачи, без совпадения с произвольным ERP ID. */
+    currentBoardUserId(state): string | null {
+      return (
+        getGanttSelfUser(
+          state.usersOptions.length
+            ? state.usersOptions
+            : useTaskBoardStore().usersOptions,
+          useAuthStore().getAuth?.tabel
+        )?.key ?? null
+      );
+    },
     favoriteProjects: state =>
       state.projects.filter(project => project.isFavorite),
-    myProjects: state => state.projects.filter(project => !project.isFavorite)
+    /** Показывает созданные текущим пользователем проекты независимо от избранного. */
+    myProjects(state): IBoardProjectItem[] {
+      // ID пользователя ERP и доски различаются: используем штатное сопоставление по табелю.
+      const self = getGanttSelfUser(
+        state.usersOptions,
+        useAuthStore().getAuth?.tabel
+      );
+      const ownerId = Number(self?.key);
+
+      if (!Number.isSafeInteger(ownerId) || ownerId <= 0) return [];
+
+      return state.projects.filter(project => project.createdById === ownerId);
+    }
   },
   actions: {
     /** Удаляет снимки предыдущего аккаунта и запрещает поздний откат его порядка. */

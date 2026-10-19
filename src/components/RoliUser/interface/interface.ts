@@ -10,6 +10,7 @@ export interface IFlatPermissionResource {
 
 export interface IPermissionGroupProps {
   title: string;
+  resourceHeading?: string;
   resources: IFlatPermissionResource[];
   selectedPermissionIds: number[];
   disabled?: boolean;

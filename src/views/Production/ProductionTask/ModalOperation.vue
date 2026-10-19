@@ -17,6 +17,7 @@
         :qualified-users-only="props.qualifiedUsersOnly"
         :type-operation-id="props.operation.tOperationId"
         :used-equipments-by-entity-id="usedEquipmentsByEntityId"
+        @entity-closed="refreshOperations"
       />
     </template>
 
@@ -25,6 +26,7 @@
         <YButton
           data-tour-id="ModalOperation-Button-Otmenit-1"
           type="outline"
+          :disabled="isRefreshingOperations"
           @click="unmountCancel"
           >Отменить</YButton
         >
@@ -56,11 +58,13 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { computed, ref, watch } from 'vue';
 import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
 import type { IOperationResourceSelection } from './interfaces/parallel-assignment';
+import { showMessage } from '@/utils';
 
 const emits = defineEmits(['unmount-close']);
 const props = defineProps<IModalOperationProps>();
 
 const prevProductionOperatioins = ref<IOperationResourceSelection[]>([]);
+const isRefreshingOperations = ref(false);
 
 /**
  * Собирает занятое оборудование по id детали из других операций.
@@ -110,6 +114,9 @@ const usedEquipmentsByEntityId = computed<Record<number, number[]>>(() => {
  * Проверяет, можно ли сохранить выбранные исполнители и оборудование.
  */
 const isDisableSave = computed<boolean>(() => {
+  // Пока техпроцесс читается, прежний выбор нельзя подтвердить.
+  if (isRefreshingOperations.value) return true;
+
   const usedEquipmentByEntity = new Map<number, Set<number>>();
 
   for (const item of props.operation.productionOperatioins) {
@@ -145,15 +152,44 @@ const isDisableSave = computed<boolean>(() => {
 /**
  * Закрывает модалку с сохранением выбранных исполнителей и оборудования.
  */
-const unmountClose = (): void => {
+const unmountClose = async (): Promise<void> => {
+  // Проверяем операции повторно, в том числе после ошибки предыдущего чтения.
+  if (isDisableSave.value || !(await refreshOperations())) return;
+
   // Сообщаем родителю, что модалку нужно закрыть.
   emits('unmount-close');
+};
+
+/** Проверяет техпроцесс и сохраняет окно назначения открытым при ошибке чтения. */
+const refreshOperations = async (): Promise<boolean> => {
+  if (isRefreshingOperations.value) return false;
+  if (!props.refreshOperations) return true;
+
+  isRefreshingOperations.value = true;
+
+  try {
+    // При изменениях родитель закроет устаревший снимок и обновит третий шаг.
+    return await props.refreshOperations();
+  } catch {
+    showMessage(
+      '',
+      'Не удалось проверить технологический процесс. Повторите добавление назначения, чтобы загрузить актуальные операции.',
+      'e'
+    );
+
+    return false;
+  } finally {
+    isRefreshingOperations.value = false;
+  }
 };
 
 /**
  * Закрывает модалку и откатывает изменения к состоянию на момент открытия.
  */
 const unmountCancel = (): void => {
+  // Не откатываем строки одновременно с их обновлением из техпроцесса.
+  if (isRefreshingOperations.value) return;
+
   // Сначала закрываем модалку через родительский компонент.
   emits('unmount-close');
 

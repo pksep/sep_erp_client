@@ -2,6 +2,7 @@ import type { ITaskHistoryEvent } from './task-history';
 
 export interface ITaskActivityEvent extends ITaskHistoryEvent {
   readAt: string | null;
+  isRecipient?: boolean;
   taskId: number;
   taskProjectId: number;
   taskTitle: string;
@@ -12,6 +13,25 @@ export interface ITaskActivityEvent extends ITaskHistoryEvent {
 export interface ITaskActivityPage {
   items: ITaskActivityEvent[];
   nextCursor: number | null;
+  accessibleProjectIds?: number[];
+}
+
+export type TTaskActivityScope = 'mine' | 'all';
+
+export interface ITaskActivityQuery {
+  scope?: TTaskActivityScope;
+  beforeId?: number | null;
+  afterId?: number;
+}
+
+export interface ITaskActivityReadTarget {
+  taskId?: number;
+  projectId?: number;
+  throughEventId?: number;
+}
+
+export interface ITaskActivityReadResult {
+  throughEventId: number;
 }
 
 export interface ITaskActivityCounts {
@@ -22,6 +42,7 @@ export interface ITaskActivityCounts {
 /** Изменение прочтения не требует повторной загрузки неизменяемых событий истории. */
 export interface ITaskActivityChange {
   readOnly?: boolean;
+  eventId?: number;
 }
 
 /** Подтверждённая граница защищает подгружаемую страницу от более раннего ответа. */

@@ -261,6 +261,7 @@
     <ModalSplitProductionTaskOperation
       v-if="state.task && selectedOperationSplitPositionId !== null"
       :disabled="state.loader || getHasUnsavedChanges()"
+      :initial-operation-position-id="props.initialSplitOperationPositionId"
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
       @unmount-close="handleCloseOperationSplit"
@@ -577,13 +578,121 @@ const unmountChangeDate = (date: Date): void => {
 };
 
 /**
- * Обновляет данные в модальном окне при добавление позиции
+ * Показывает добавленные позиции после фактического сохранения фоновой очередью.
  */
-const unmountAddPosition = async (): Promise<void> => {
-  await init();
+const unmountAddPosition = async (positionIds: number[]): Promise<void> => {
+  const taskId = props.id;
+  const draft = state.task;
+  if (!taskId || !props.open || !draft) return;
 
-  // Родительский экран перечитает зависимые таблицы после успешного добавления.
-  emit('unmount-updated');
+  let refreshedTask = draft;
+
+  // Перечитывание состава не должно сбрасывать несохранённые поля основной карточки.
+  const draftDescription = draft.description;
+  const descriptionChanged =
+    (draftDescription || '') !== state.initialTaskState.description;
+  const draftDate = date.value;
+  const dateChanged =
+    (draftDate ? dateMethods.formatToPostgresTimeFromat(draftDate) : null) !==
+    state.initialTaskState.dueDate;
+  const pendingPositionIds = { ...state.pendingPositionIds };
+  const positionDrafts = draft.production_operation_pos.map(position => {
+    const initial =
+      state.initialOperationPositionState[getEntityIdByOperationPos(position)];
+
+    return {
+      id: position.id,
+      quantity:
+        initial && Number(position.quantity) !== initial.quantity
+          ? position.quantity
+          : undefined,
+      idx: initial && position.idx !== initial.idx ? position.idx : undefined
+    };
+  });
+  state.loader = true;
+
+  try {
+    const task = await waitForProductionTaskPositionUpdates([], positionIds);
+    if (!props.open || props.id !== taskId || state.task !== draft) return;
+
+    if (!task) {
+      showMessage(
+        '',
+        'Добавление позиций ещё не подтверждено сервером. Обновите карточку ПЗ позднее.',
+        'w'
+      );
+      return;
+    }
+
+    // Исходные значения берём из сохранённого ответа, затем возвращаем только локальные правки.
+    state.task = task;
+    refreshedTask = state.task;
+    setDate();
+    setInitialTaskState();
+    setInitialOperationPositionState();
+    setInitialOperationEntityOrder();
+    if (descriptionChanged) task.description = draftDescription;
+    if (dateChanged) date.value = draftDate;
+
+    const draftById = new Map(
+      positionDrafts.map(position => [position.id, position])
+    );
+    for (const position of task.production_operation_pos) {
+      const positionDraft = draftById.get(position.id);
+      if (positionDraft?.quantity !== undefined)
+        position.quantity = positionDraft.quantity;
+      if (positionDraft?.idx !== undefined) position.idx = positionDraft.idx;
+    }
+    task.production_operation_pos.sort((left, right) => left.idx - right.idx);
+    const positionByEntityId = new Map(
+      task.production_operation_pos.map(position => [
+        getEntityIdByOperationPos(position),
+        position
+      ])
+    );
+    // Таблицы берут количество и порядок из workingPosition, сохранение — из production_operation_pos.
+    for (const item of task.workingPosition) {
+      const position = positionByEntityId.get(item.id);
+      if (!position) continue;
+
+      item.myQuantity = Number(position.quantity);
+      item.idx = position.idx;
+    }
+    state.pendingPositionIds = pendingPositionIds;
+
+    // Те же построители обновляют сущности, операции, исполнителей и заказы основной карточки.
+    setItems();
+    setCurrentTaskData();
+    // Ограничения редактирования считают остаток от сохранённого количества, а не от черновика.
+    for (const item of state.items) {
+      item.initialMyQuantity =
+        state.initialOperationPositionState[item.id]?.quantity ??
+        item.initialMyQuantity;
+    }
+    for (const item of state.familyItems) {
+      item.initialMyQuantity =
+        state.initialOperationPositionState[item.entityPositionId]?.quantity ??
+        item.initialMyQuantity;
+    }
+    setUsers();
+    setTypeOperation();
+    setOrders();
+    showMessage('', 'Позиции добавлены в ПЗ', 's');
+  } catch {
+    if (!props.open || props.id !== taskId || state.task !== refreshedTask)
+      return;
+
+    showMessage(
+      '',
+      'Не удалось проверить добавление позиций. Обновите карточку ПЗ перед повторным добавлением.',
+      'w'
+    );
+  } finally {
+    if (props.open && props.id === taskId && state.task === refreshedTask) {
+      state.loader = false;
+      emit('unmount-updated');
+    }
+  }
 };
 
 /** Перечитывает карточку и связанные таблицы после разделения операции. */
@@ -824,14 +933,21 @@ const unmountDeletePosition = (
 };
 
 /**
- * Ожидает, пока фоновая очередь сохранит изменённые количество и порядок позиций.
+ * Ожидает сохранения изменений и появления добавленных позиций фоновой очередью.
  * @param operationPositionIds Идентификаторы отправленных на обновление позиций.
+ * @param addedPositionIds Идентификаторы добавляемых сборок или металлообработок.
  */
 const waitForProductionTaskPositionUpdates = async (
-  operationPositionIds: number[]
-): Promise<void> => {
+  operationPositionIds: number[],
+  addedPositionIds: number[] = []
+): Promise<ProductionTaskWithSubtasksZodType | undefined> => {
   // Без текущего ПЗ или отправленных позиций ожидать серверные изменения не нужно.
-  if (!state.task || operationPositionIds.length === 0) return;
+  if (!state.task || (!operationPositionIds.length && !addedPositionIds.length))
+    return;
+
+  const taskId = props.id;
+  const workingType = state.task.working_type;
+  const initialTask = state.task;
 
   // Set исключает повторную проверку позиции, изменённой одновременно по количеству и порядку.
   const operationPositionIdSet = new Set(operationPositionIds);
@@ -853,15 +969,20 @@ const waitForProductionTaskPositionUpdates = async (
   );
 
   // Если отправленные позиции исчезли из локальной модели, сравнивать нечего.
-  if (expectedPositionById.size === 0) return;
+  if (expectedPositionById.size === 0 && !addedPositionIds.length) return;
 
   // Интервалы покрывают обычный запуск очереди и одну задержанную повторную попытку.
   const retryDelaysMs = [100, 200, 400, 800, 1600, 3200, 5000, 5000];
 
   for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+    // Закрытая карточка или другое ПЗ не должны получать результат прежнего ожидания.
+    if (!props.open || props.id !== taskId || state.task !== initialTask)
+      return;
+
     // Один семейный GET проверяет сразу все отправленные позиции без N+1.
-    const productionTaskFamily =
-      await productionTaskStore.fetchProductionTaskById(props.id);
+    const productionTaskFamily = await fetchProductionTaskById(taskId);
+    if (!props.open || props.id !== taskId || state.task !== initialTask)
+      return;
     const actualPositionById = new Map<
       number,
       { quantity: number; idx: number }
@@ -886,7 +1007,21 @@ const waitForProductionTaskPositionUpdates = async (
       }
     );
 
-    if (isUpdateCompleted) return;
+    // Проверяем оба состава: одной связи сущности с ПЗ недостаточно для отображения операций.
+    const actualAddedPositionIds = new Set(
+      (productionTaskFamily?.production_operation_pos || [])
+        .filter(position => position.type === workingType)
+        .map(getEntityIdByOperationPos)
+    );
+    const workingPositionIds = new Set(
+      (productionTaskFamily?.workingPosition || []).map(position => position.id)
+    );
+    const isAdditionCompleted = addedPositionIds.every(
+      id => actualAddedPositionIds.has(id) && workingPositionIds.has(id)
+    );
+
+    if (productionTaskFamily && isUpdateCompleted && isAdditionCompleted)
+      return productionTaskFamily;
 
     // После последней проверки не создаём дополнительную задержку интерфейса.
     const retryDelayMs = retryDelaysMs[attempt];

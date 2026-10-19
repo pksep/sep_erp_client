@@ -410,7 +410,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
   padding: 9px 0;
   --order-filter-table-height: var(
     --operation-order-filter-table-height,
-    calc(100vh - 333px)
+    calc(100vh - 335px)
   );
   grid-area: order;
 }
@@ -423,7 +423,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 }
 
 .complect-metalloworking__table-wrapper {
-  height: calc(100vh - 280px);
+  height: calc(100vh - 285px);
   padding: 10px;
   border-radius: 5px;
   background-color: var(--surface-overlay);
@@ -436,7 +436,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 }
 
 .complect-metalloworking__table {
-  height: calc(100vh - 310px);
+  height: calc(100vh - 315px);
 }
 
 .complect-metalloworking__select-column {

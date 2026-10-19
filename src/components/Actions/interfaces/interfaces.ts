@@ -1,4 +1,5 @@
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
+import type { Node } from '@vue-flow/core';
 import type {
   ITableLoadProps,
   ITableProps,
@@ -25,6 +26,19 @@ export interface IModalChainProps extends IDataTestidProp {
   actionId?: number | null;
   open?: boolean;
 }
+
+/** Данные блока цепочки; used управляет его непрозрачностью. */
+export interface IActionChainNodeData {
+  label: string;
+  createdAt?: ModelActions['createdAt'];
+  used: boolean;
+}
+
+/** Поля узла, которыми управляет модалка, без внутреннего состояния Vue Flow. */
+export type IActionChainNode = Pick<
+  Node<IActionChainNodeData>,
+  'id' | 'type' | 'data' | 'position'
+>;
 
 export interface ITableActionEmits extends ITableRefreshEmit {
   (e: 'unmount-scroll', event: Event): void;

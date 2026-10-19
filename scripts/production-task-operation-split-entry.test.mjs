@@ -2,9 +2,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const {
+  getProductionTaskCardPositions,
+  getProductionTaskCardOperations
+} = require('../node_modules/@pksep/zod-shared/dist/excel-export/production-task-card.js');
 
 /** Executes production handlers with isolated API and page dependencies. */
-function loadHandlers(path, names, dependencies) {
+function loadHandlers(path, names, dependencies, watchedNames = []) {
   const source = readFileSync(
     new URL(`../src/${path}`, import.meta.url),
     'utf8'
@@ -18,9 +26,14 @@ function loadHandlers(path, names, dependencies) {
     true
   );
   const declarations = [];
+  const watchers = [];
 
   /** Keeps the complete handler body rather than a copy of its implementation. */
   function visit(node) {
+    if (ts.isFunctionDeclaration(node) && names.includes(node.name?.text)) {
+      declarations.push(node.getText(parsed));
+    }
+
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
@@ -29,20 +42,301 @@ function loadHandlers(path, names, dependencies) {
       declarations.push(`const ${node.getText(parsed)};`);
     }
 
+    // Run selected production watchers with Vue's actual scheduling.
+    if (
+      ts.isExpressionStatement(node) &&
+      ts.isCallExpression(node.expression) &&
+      node.expression.expression.getText(parsed) === 'watch'
+    ) {
+      const watched = node.expression.arguments[0];
+      if (
+        ts.isArrayLiteralExpression(watched) &&
+        watched.elements.every(element =>
+          watchedNames.includes(element.getText(parsed))
+        )
+      ) {
+        watchers.push(node.getText(parsed));
+      }
+    }
+
     ts.forEachChild(node, visit);
   }
 
   visit(parsed);
   assert.equal(declarations.length, names.length);
-  const { outputText } = ts.transpileModule(declarations.join('\n'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022 }
-  });
+  const { outputText } = ts.transpileModule(
+    [...declarations, ...watchers].join('\n'),
+    {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 }
+    }
+  );
 
   return new Function(
     ...Object.keys(dependencies),
     `${outputText}\nreturn { ${names.join(', ')} };`
   )(...Object.values(dependencies));
 }
+
+/** Runs the real card refresh and row builders against delayed worker responses. */
+function appendCardFixture(type = 'ass') {
+  const position = (id, quantity = 2, idx = id) => ({
+    id: id + 1000,
+    type,
+    [`${type}_id`]: id,
+    quantity,
+    idx,
+    operation_positions: [
+      { id: id + 2000, operation_id: id + 3000, user_id: 7 }
+    ]
+  });
+  const working = id => ({
+    id,
+    myQuantity: 2,
+    idx: id,
+    cbed: {
+      id,
+      name: `Позиция ${id}`,
+      techProcesses: {
+        operations: [
+          { id: id + 3000, name: `${id + 4000}`, full_name: `Операция ${id}` }
+        ]
+      }
+    }
+  });
+  const task = ids => ({
+    id: 687,
+    working_type: type,
+    description: '',
+    due_data: '2026-10-14',
+    production_operation_pos: ids.map(id => position(id)),
+    workingPosition: ids.map(working)
+  });
+  const state = reactive({
+    task: task([1]),
+    loader: false,
+    pendingPositionIds: {},
+    initialTaskState: { description: '', dueDate: '2026-10-14' },
+    initialOperationPositionState: { 1: { quantity: 2, idx: 1 } }
+  });
+  const props = { id: 687, open: true };
+  const date = { value: '2026-10-14' };
+  const messages = [];
+  const events = [];
+  const delays = [];
+  let reads = 0;
+  let read = () => task([1, 25, 26]);
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'unmountAddPosition',
+      'waitForProductionTaskPositionUpdates',
+      'getEntityIdByOperationPos',
+      'setDate',
+      'setInitialTaskState',
+      'setInitialOperationPositionState',
+      'setInitialOperationEntityOrder',
+      'setItems',
+      'getTaskItems',
+      'setCurrentTaskData',
+      'setTypeOperation',
+      'setOrders'
+    ],
+    {
+      state,
+      props,
+      date,
+      dateMethods: {
+        formatToPostgresTimeFromat: value =>
+          value instanceof Date ? value.toISOString().slice(0, 10) : value
+      },
+      fetchProductionTaskById: async id => {
+        assert.equal(id, 687);
+        reads++;
+        return read();
+      },
+      window: {
+        setTimeout: (resolve, delay) => {
+          delays.push(delay);
+          assert.equal(state.loader, true);
+          assert.equal(messages.length, 0);
+          resolve();
+        }
+      },
+      getProductionTaskCardPositions,
+      getProductionTaskCardOperations,
+      getTableItem: (item, stockOrderType, operation) => ({
+        id: item.id,
+        name: item.cbed.name,
+        stockOrderType,
+        myQuantity: item.myQuantity,
+        initialMyQuantity: item.myQuantity,
+        idx: item.idx
+      }),
+      getProductionTaskSubtaskNumber: () => null,
+      getFormattedTimeToProductionMyQuantity: () => '',
+      setUsers: () => events.push('users'),
+      showMessage: (...args) => messages.push(args),
+      emit: event => events.push(event)
+    }
+  );
+
+  return {
+    ...handlers,
+    state,
+    props,
+    date,
+    task,
+    messages,
+    events,
+    delays,
+    get reads() {
+      return reads;
+    },
+    setRead: callback => {
+      read = callback;
+    }
+  };
+}
+
+for (const type of ['ass', 'metall']) {
+  test(`${type}: append waits for every queued position and refreshes visible entities and operations`, async () => {
+    const page = appendCardFixture(type);
+    const responses = [
+      page.task([1]),
+      page.task([1, 25]),
+      page.task([1, 25, 26])
+    ];
+    // A working entity alone does not prove the operation-position transaction is visible.
+    responses[1].workingPosition = responses[2].workingPosition;
+    page.setRead(() => responses.shift());
+
+    await page.unmountAddPosition([25, 26]);
+
+    assert.equal(page.reads, 3);
+    assert.deepEqual(page.delays, [100, 200]);
+    assert.deepEqual(
+      page.state.items.map(row => row.id),
+      [1, 25, 26]
+    );
+    assert.deepEqual(
+      page.state.familyItems.map(row => row.entityPositionId),
+      [1, 25, 26]
+    );
+    assert.deepEqual(
+      page.state.typeOperations.map(operation => operation.tOperationName),
+      ['Операция 1', 'Операция 25', 'Операция 26']
+    );
+    assert.deepEqual(page.events, ['users', 'unmount-updated']);
+    assert.deepEqual(page.messages, [['', 'Позиции добавлены в ПЗ', 's']]);
+    assert.equal(page.state.loader, false);
+  });
+}
+
+test('append refresh preserves unsaved description, date, quantity and order with saved baselines', async () => {
+  const page = appendCardFixture();
+  page.state.task.description = 'Черновик';
+  page.date.value = '2026-10-20';
+  page.state.task.production_operation_pos[0].quantity = 7;
+  page.state.task.production_operation_pos[0].idx = 3;
+  page.state.pendingPositionIds = { 1: true };
+
+  await page.unmountAddPosition([25, 26]);
+
+  assert.equal(page.state.task.description, 'Черновик');
+  assert.equal(page.date.value, '2026-10-20');
+  assert.equal(page.state.items[0].myQuantity, 7);
+  assert.equal(page.state.items[0].idx, 3);
+  assert.equal(page.state.items[0].initialMyQuantity, 2);
+  assert.equal(page.state.familyItems[0].initialMyQuantity, 2);
+  assert.deepEqual(page.state.pendingPositionIds, { 1: true });
+  assert.deepEqual(page.state.initialTaskState, {
+    description: '',
+    dueDate: '2026-10-14'
+  });
+  assert.deepEqual(page.state.initialOperationPositionState[1], {
+    quantity: 2,
+    idx: 1
+  });
+  assert.deepEqual(page.state.initialOperationPositionState[25], {
+    quantity: 2,
+    idx: 25
+  });
+});
+
+for (const failure of [
+  'read-error',
+  'timeout',
+  'close',
+  'switch-task',
+  'reopen'
+]) {
+  test(`append refresh handles ${failure} without claiming success or applying stale data`, async () => {
+    const page = appendCardFixture();
+    const draft = page.state.task;
+    page.setRead(() => {
+      if (failure === 'read-error') throw new Error('GET failed');
+      if (failure === 'close') page.props.open = false;
+      if (failure === 'reopen') page.state.task = page.task([1]);
+      if (failure === 'switch-task') {
+        page.props.id = 688;
+        page.state.task = { id: 688 };
+      }
+      return page.task([1]);
+    });
+
+    await page.unmountAddPosition([25, 26]);
+
+    if (failure !== 'switch-task' && failure !== 'reopen')
+      assert.equal(page.state.task, draft);
+    assert.equal(
+      page.messages.some(message => message[2] === 's'),
+      false
+    );
+    if (
+      failure === 'close' ||
+      failure === 'switch-task' ||
+      failure === 'reopen'
+    ) {
+      assert.deepEqual(page.events, []);
+      assert.deepEqual(page.messages, []);
+      if (failure === 'switch-task') assert.equal(page.state.task.id, 688);
+    } else {
+      assert.equal(page.state.loader, false);
+      assert.deepEqual(page.events, ['unmount-updated']);
+      assert.equal(page.messages[0][2], 'w');
+    }
+    assert.equal(page.reads, failure === 'timeout' ? 9 : 1);
+  });
+}
+
+test('existing quantity/order save waits for matching server values', async () => {
+  const page = appendCardFixture();
+  page.state.task.production_operation_pos[0].quantity = 7;
+  page.state.task.production_operation_pos[0].idx = 3;
+  page.state.loader = true;
+  const responses = [page.task([1]), page.task([1])];
+  responses[1].production_operation_pos[0].quantity = 7;
+  responses[1].production_operation_pos[0].idx = 3;
+  const saved = responses[1];
+  page.setRead(() => responses.shift());
+
+  assert.equal(await page.waitForProductionTaskPositionUpdates([1001]), saved);
+  assert.equal(page.reads, 2);
+});
+
+test('append wrapper forwards added entity IDs after closing the wizard', () => {
+  const events = [];
+  const { unmountAddPosition } = loadHandlers(
+    'views/Production/ProductionTask/ModalPTSort.vue',
+    ['closeModal', 'unmountAddPosition'],
+    { emits: (...args) => events.push(args) }
+  );
+  unmountAddPosition([25, 26]);
+  assert.deepEqual(events, [
+    ['unmount-close'],
+    ['unmount-add-position', [25, 26]]
+  ]);
+});
 
 for (const productionOperationType of ['ass', 'metall']) {
   for (const isNew of [true, false]) {
@@ -185,7 +479,11 @@ for (const [component, row, popoverKey] of [
     { id: 81, productionTaskId: 473, operationPositionId: 42 },
     42
   ],
-  ['ExecutiveEquipment', { id: 81, productionTaskId: 473 }, '81-473']
+  [
+    'ExecutiveEquipment',
+    { id: 81, productionTaskId: 473, operationPosId: 42 },
+    '81-473'
+  ]
 ]) {
   test(`${component}: plus splits the operation and menu splits the task with its quantity restriction`, () => {
     const events = [];
@@ -212,7 +510,7 @@ for (const [component, row, popoverKey] of [
     assert.equal(plus.splitLabel, 'Разделить операцию');
     assert.equal(plus.splitDisabledReason, '');
     plus.onSplit();
-    assert.deepEqual(events, [['unmount-split-operation', 473, 81]]);
+    assert.deepEqual(events, [['unmount-split-operation', 473, 81, 42]]);
 
     events.length = 0;
     const disabledOptions = getDecompositionOptions(completedRow);
@@ -292,6 +590,7 @@ for (const [entityField, entityId] of [
     plus.onSplit();
     assert.deepEqual(decompositionModal, {
       operationSplitOnly: true,
+      operationPositionId: 42,
       productionTaskId: 473,
       entityId,
       isOpen: true
@@ -300,6 +599,7 @@ for (const [entityField, entityId] of [
     assert.deepEqual(events, []);
     assert.deepEqual(decompositionModal, {
       operationSplitOnly: false,
+      operationPositionId: null,
       productionTaskId: null,
       entityId: null,
       isOpen: false
@@ -321,6 +621,7 @@ for (const [entityField, entityId] of [
     assert.deepEqual(events, [['close', 42]]);
     assert.deepEqual(decompositionModal, {
       operationSplitOnly: false,
+      operationPositionId: null,
       productionTaskId: 473,
       entityId,
       isOpen: true
@@ -410,9 +711,10 @@ for (const [page, routeParam, tableCount] of [
       { decompositionModal }
     );
 
-    handlers.openOperationSplitModal(473, 81);
+    handlers.openOperationSplitModal(473, 81, 42);
     assert.deepEqual(decompositionModal, {
       operationSplitOnly: true,
+      operationPositionId: 42,
       productionTaskId: 473,
       entityId: 81,
       isOpen: true
@@ -421,10 +723,12 @@ for (const [page, routeParam, tableCount] of [
     assert.equal(decompositionModal.isOpen, false);
     assert.equal(decompositionModal.productionTaskId, null);
     assert.equal(decompositionModal.entityId, null);
+    assert.equal(decompositionModal.operationPositionId, null);
     handlers.openDecompositionModal(500, 90);
     assert.equal(decompositionModal.operationSplitOnly, false);
     assert.equal(decompositionModal.productionTaskId, 500);
     assert.equal(decompositionModal.entityId, 90);
+    assert.equal(decompositionModal.operationPositionId, null);
   });
 
   test(`${page}: completion waits for every table and workload to reload`, async () => {
@@ -532,6 +836,244 @@ test('ordinary task card remains open and refreshes its saved assignments', asyn
   await handlers.handleOperationAssignmentsUpdated();
   assert.deepEqual(events, ['init', 'unmount-updated']);
   assert.equal(state.loader, false);
+});
+
+test('split dialog selects the current operation instead of the first available operation', () => {
+  const props = { initialOperationPositionId: 42, disabled: false };
+  const operationOptions = {
+    value: [
+      { key: '41', disabled: false },
+      { key: '42', disabled: false },
+      { key: '43', disabled: true }
+    ]
+  };
+  const { selectedOperationId, selectOperation } = loadHandlers(
+    'components/Production/ModalSplitProductionTaskOperation.vue',
+    ['selectedOperationId', 'selectOperation'],
+    {
+      props,
+      operationOptions,
+      ref,
+      saving: ref(false),
+      hasDrafts: ref(false),
+      submitReady: ref(false)
+    }
+  );
+
+  assert.equal(selectedOperationId.value, 42);
+  selectOperation('41');
+  assert.equal(selectedOperationId.value, 41);
+  selectOperation('43');
+  assert.equal(selectedOperationId.value, null);
+
+  for (const initialOperationPositionId of [undefined, 43, 999]) {
+    const initialized = loadHandlers(
+      'components/Production/ModalSplitProductionTaskOperation.vue',
+      ['selectedOperationId'],
+      { props: { initialOperationPositionId }, operationOptions, ref }
+    );
+    assert.equal(initialized.selectedOperationId.value, null);
+  }
+});
+
+for (const workingType of ['ass', 'metall']) {
+  test(`${workingType}: modal selects available resources, preserves manual selection and saves only entered quantities`, async () => {
+    const userId = ref(null);
+    const equipmentId = ref(null);
+    const quantity = ref(0);
+    const drafts = ref([]);
+    const removedAssignmentIds = ref([]);
+    const equipmentState = reactive({ optionsByTypeOperationId: {} });
+    const stops = [];
+    let noResources = false;
+    const props = reactive({
+      modalForm: true,
+      task: {
+        working_type: workingType,
+        workingPosition: [],
+        production_operation_pos: [
+          {
+            id: 81,
+            quantity: 10,
+            operation_positions: [
+              {
+                id: 42,
+                user_id: 1,
+                equipment_id: 9,
+                count_created: 0,
+                is_relevance: true,
+                operation: {
+                  tOperationId: 71,
+                  typeOperation: {
+                    users: [
+                      { id: 1, login: 'Assigned' },
+                      { id: 2, login: 'First' },
+                      { id: 3, login: 'Second' }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    });
+    let finishEquipment;
+    const equipmentLoaded = new Promise(resolve => {
+      finishEquipment = resolve;
+    });
+    const form = loadHandlers(
+      'components/Production/ProductionTaskOperationAssignments.vue',
+      [
+        'rows',
+        'selectedRow',
+        'savedAssignments',
+        'currentAssignments',
+        'typeOperationId',
+        'userOptions',
+        'equipmentOptions',
+        'selectOperation',
+        'getDraftQuantity',
+        'maxTransferQuantity',
+        'sourceResourceAssigned',
+        'canSubmit',
+        'addDraft',
+        'draftsValid',
+        'getDraftLimit',
+        'canSave',
+        'getSplitPayload'
+      ],
+      {
+        props,
+        computed,
+        userId,
+        equipmentId,
+        quantity,
+        drafts,
+        removedAssignmentIds,
+        equipmentState,
+        draftKey: 0,
+        selectedOperationId: ref(null),
+        sourceAssignmentId: ref(null),
+        saving: ref(false),
+        PARALLEL_ASSIGNMENTS_ENABLED: true,
+        StockOrderType: { ass: 'ass', metall: 'metall' },
+        watch: (...args) => {
+          stops.push(watch(...args));
+        },
+        loadEquipmentForFilter: async typeId => {
+          assert.equal(typeId, 71);
+          await equipmentLoaded;
+          equipmentState.optionsByTypeOperationId[71] = noResources
+            ? []
+            : [
+                { key: '9', value: 'Assigned' },
+                { key: '8', value: 'Unavailable', disabled: true },
+                { key: '10', value: 'First' },
+                { key: '11', value: 'Second' }
+              ];
+        }
+      },
+      ['userOptions', 'equipmentOptions']
+    );
+
+    try {
+      const opening = form.selectOperation(42);
+      await nextTick();
+      assert.equal(userId.value, workingType === 'ass' ? 2 : 1);
+      assert.equal(equipmentId.value, null);
+      assert.equal(form.canSave.value, false);
+      finishEquipment();
+      await opening;
+      await nextTick();
+      assert.equal(equipmentId.value, workingType === 'metall' ? 10 : null);
+
+      // Loading more resources does not override the user's chosen resource.
+      userId.value = 3;
+      if (workingType === 'metall') {
+        equipmentId.value = 11;
+        equipmentState.optionsByTypeOperationId[71].push({
+          key: '12',
+          value: 'Third'
+        });
+      }
+      await nextTick();
+      assert.equal(userId.value, 3);
+      assert.equal(equipmentId.value, workingType === 'metall' ? 11 : null);
+
+      quantity.value = 2;
+      assert.equal(form.canSubmit.value, true);
+      form.addDraft();
+      await nextTick();
+      assert.equal(userId.value, workingType === 'ass' ? 2 : 1);
+      assert.equal(equipmentId.value, workingType === 'metall' ? 10 : null);
+      assert.equal(quantity.value, 0);
+      assert.equal(form.canSave.value, true);
+      assert.deepEqual(form.getSplitPayload(), {
+        userId: 3,
+        equipmentId: workingType === 'metall' ? 11 : null,
+        quantity: 2
+      });
+
+      // An invalid entered quantity still blocks saving existing drafts.
+      quantity.value = 99;
+      assert.equal(form.canSave.value, false);
+      quantity.value = 0;
+      drafts.value = [];
+      removedAssignmentIds.value = [20];
+      assert.equal(form.canSave.value, true);
+      assert.deepEqual(form.getSplitPayload(), {
+        assignments: [],
+        removeAssignmentIds: [20]
+      });
+
+      // No available resource leaves the default selection empty.
+      noResources = true;
+      props.task.production_operation_pos[0].operation_positions[0].operation.typeOperation.users =
+        [];
+      equipmentState.optionsByTypeOperationId[71] = [];
+      await form.selectOperation(42);
+      await nextTick();
+      assert.equal(userId.value, null);
+      assert.equal(equipmentId.value, null);
+    } finally {
+      stops.forEach(stop => stop());
+    }
+  });
+}
+
+test('inline assignment form keeps manual resource selection', async () => {
+  const userId = ref(null);
+  const equipmentId = ref(null);
+  const userOptions = ref([]);
+  const equipmentOptions = ref([]);
+  const stops = [];
+  loadHandlers(
+    'components/Production/ProductionTaskOperationAssignments.vue',
+    [],
+    {
+      props: { modalForm: false },
+      userId,
+      equipmentId,
+      userOptions,
+      equipmentOptions,
+      selectedRow: ref({}),
+      watch: (...args) => {
+        stops.push(watch(...args));
+      }
+    },
+    ['userOptions', 'equipmentOptions']
+  );
+
+  try {
+    userOptions.value = [{ key: '2', disabled: false }];
+    equipmentOptions.value = [{ key: '10', disabled: false }];
+    await nextTick();
+    assert.equal(userId.value, null);
+    assert.equal(equipmentId.value, null);
+  } finally {
+    stops.forEach(stop => stop());
+  }
 });
 
 test('completed complectation keeps its technical process order in the split selector', () => {

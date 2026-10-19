@@ -22,7 +22,6 @@ export type TComplectMetalloworkingTableOperationSortField = Extract<
   | ProductionPlanSortField.calculateNeedsTime
   | ProductionPlanSortField.calculatedCreateTime
   | ProductionPlanSortField.orderedByProduction
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay
   | ProductionPlanSortField.productionDelay
 >;

@@ -18,7 +18,8 @@ defineOptions({
   name: 'WorkloadHoursBadge'
 });
 
-const WORKDAY_MINUTES = 8 * 60 + 30;
+// Норма загрузки составляет 8 часов независимо от границы смены в 16:30.
+const WORKDAY_MINUTES = 8 * 60;
 
 const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
   minutes: 0

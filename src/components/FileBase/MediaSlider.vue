@@ -117,17 +117,26 @@ const processFile = async (file: any): Promise<IMediaSliderPreparedFile> => {
           return;
         }
 
-        // Проверяем наличие файла; для img/pdf дополнительно валидируем content-type.
-        const loadFile = await getLoadFile(file.path, getExpectedFileType(res));
+        try {
+          // Проверяем наличие файла; для img/pdf дополнительно валидируем content-type.
+          const loadFile = await getLoadFile(
+            file.path,
+            getExpectedFileType(res)
+          );
 
-        // Если CDN вернул ошибку, HTML или неверный строгий тип, показываем ошибку файла.
-        if (!loadFile) {
+          // Если CDN вернул ошибку, HTML или неверный строгий тип, показываем ошибку файла.
+          if (!loadFile) {
+            resolve(currentErrorFile);
+            return;
+          }
+
+          // Передаем в слайдер любой доступный формат, а не только медиа whitelist.
+          resolve(getSliderFile(file, loadFile, res.type));
+        } catch {
+          // Недоступный файл не блокирует остальные вложения и краткую информацию.
+          // Callback не передаёт отклонение во внешний Promise, поэтому завершаем его явно.
           resolve(currentErrorFile);
-          return;
         }
-
-        // Передаем в слайдер любой доступный формат, а не только медиа whitelist.
-        resolve(getSliderFile(file, loadFile, res.type));
       },
       true
     );

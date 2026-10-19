@@ -90,6 +90,16 @@ export const taskByEquipmentTour: TourStep[] = [
         'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
     }
   },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
   ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
   {
     attachTo: {
@@ -128,6 +138,16 @@ export const taskByEquipmentTour: TourStep[] = [
       title: 'Диапазон автоматического расчета',
       description:
         'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
     }
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-AutomaticTable'),
@@ -169,6 +189,16 @@ export const taskByEquipmentTour: TourStep[] = [
         'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
     }
   },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
@@ -192,7 +222,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
   [
     {
       calendarSelectors: [
-        '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
+        '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]',
+        '[data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]',
@@ -201,7 +232,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
     {
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
@@ -210,7 +242,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
     {
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
@@ -254,8 +287,6 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
@@ -493,16 +524,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Просрочка готовности начала работ, ч',
         description:
           'Начало работ - Расчётная дата изготовления предыдущей операции'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-      },
-      content: {
-        title: 'Просрочка начала работ, ч',
-        description:
-          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
       }
     },
     {

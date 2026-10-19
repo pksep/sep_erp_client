@@ -1,6 +1,7 @@
 import PATH_TO_SERVER from '@/utils/path';
 import { decompressJson } from '@pksep/zod-shared';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { useAuthStore } from '@/stores/auth';
 import {
   getApiErrorMessage,
   getSafeApiErrorMessage
@@ -95,6 +96,21 @@ export const installApiErrorInterceptor = (): void => {
     // Оставляем независимые сервисы и загрузку ресурсов в прежнем сценарии.
     if (!isErpApiRequest(input)) return originalFetch(input, options);
 
+    const authStore = useAuthStore();
+    const sessionRevision = authStore.getAuth
+      ? authStore._sessionRevision
+      : null;
+
+    /** Поздний ответ завершённой сессии является отменой, а не сетевым сбоем. */
+    const assertCurrentSession = (): void => {
+      if (
+        sessionRevision !== null &&
+        sessionRevision !== authStore._sessionRevision
+      ) {
+        throw new DOMException('Сеанс запроса завершён', 'AbortError');
+      }
+    };
+
     const method = (
       options?.method || (input instanceof Request ? input.method : 'GET')
     ).toUpperCase();
@@ -103,13 +119,23 @@ export const installApiErrorInterceptor = (): void => {
     try {
       response = await originalFetch(input, options);
     } catch (error) {
+      // Старый запрос не оставляет уведомление после добровольного выхода.
+      assertCurrentSession();
       // Пользовательская отмена не превращается в ошибку или повторную отправку.
       if (isAbortError(error)) throw error;
 
       throw new ApiFetchError(getApiErrorMessage(0, method), error);
     }
 
-    return normalizeApiErrorResponse(response, method);
+    assertCurrentSession();
+    const normalizedResponse = await normalizeApiErrorResponse(
+      response,
+      method
+    );
+    // Разбор тела ошибки также может закончиться уже после выхода.
+    assertCurrentSession();
+
+    return normalizedResponse;
   };
 
   isInstalled = true;

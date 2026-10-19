@@ -18,6 +18,7 @@ import {
   StockOrderType,
   IgetTaskByOperations,
   CreateProductionOperationPosZodType,
+  ICreateProductionOperationPos,
   IzdType,
   WorkloadByEntityDtoZodType,
   IWorkloadByEntityResponse,
@@ -128,7 +129,13 @@ const useProductionTask = () => {
 
     const res = await serverApi.post(
       `/production-task/by-operation`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }
@@ -152,7 +159,13 @@ const useProductionTask = () => {
 
     const response = serverApi.post(
       `/production-task/by-equipment`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }
@@ -177,7 +190,13 @@ const useProductionTask = () => {
 
     const response = serverApi.post(
       `/production-task/by-user`,
-      { ...data, range },
+      {
+        ...data,
+        range,
+        requiredReadyRange: getOptionalTimeForRequest(
+          data.requiredReadyRange as IRangeForDatePicker
+        )
+      },
       {
         parsed: true
       }
@@ -540,8 +559,10 @@ const useProductionTask = () => {
     return result;
   };
 
+  /** Добавляет позицию с исходным снимком операций для проверки актуальности. */
   const fetchAddingProductionTaskPosition = async (
-    data: CreateProductionOperationPosZodType
+    data: CreateProductionOperationPosZodType &
+      Pick<ICreateProductionOperationPos, 'expectedOperations'>
   ): Promise<void> => {
     const response = await serverApi.post(
       `/production-task/create/operation/pos`,

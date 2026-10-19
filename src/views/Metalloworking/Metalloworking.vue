@@ -52,11 +52,13 @@
               class="metalloworking__filters"
               data-testid="Metalloworking-Content-WithFilters-Filters"
             >
+              <!-- Восстанавливаем выбранные объекты из сохранённых в URL id. -->
               <ParentFilter
                 class="metalloworking__objects"
                 data-testid="Metalloworking-Content-WithFilters-Filters-ParentFilter"
                 data-tour-id="Metalloworking-ParentFilter"
                 multiple
+                :initial-ids="initialParentIds"
                 @unmount-select="unmountChangePrantData"
               />
 
@@ -358,6 +360,7 @@ const {
   fetchOrderPagination,
   handleExcelExport,
   handlePrint,
+  initialParentIds,
   unmountCloseSelectTableVisible,
   isOpenSelectTableVisible,
   unmountOpenSelectTableVisible,
@@ -605,11 +608,9 @@ onBeforeUnmount(async () => {
 .metalloworking__order {
   --order-filter-table-height: calc(100vh - 378px);
   grid-area: order;
-  padding: 9px 0;
 }
 
 .metalloworking__objects {
-  --width: 400px;
   width: var(--width);
 }
 

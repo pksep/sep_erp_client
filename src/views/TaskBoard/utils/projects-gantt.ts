@@ -251,7 +251,7 @@ export function getGanttBar(
       (Math.min(last, range.end) - Math.max(first, range.start) + 1) *
       GANTT_DAY_WIDTH,
     label: `${entry.task.title}: ${dateLabel}`,
-    hint: `Дата начала работ: ${startLabel}\nДата исполнения: ${endLabel}`
+    hint: `Дата начала работ: ${startLabel}\nТребуемое время готовности: ${endLabel}`
   };
 }
 

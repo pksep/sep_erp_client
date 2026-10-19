@@ -189,7 +189,10 @@ watch(
 );
 
 const setDetals = async (detal: ModelDetal): Promise<void> => {
-  if (state.selected && state.selected?.id === detal.id) {
+  if (
+    state.selected?.type === EntityTypes.detal &&
+    state.selected.id === detal.id
+  ) {
     if (state.status.product === 'passive' && state.status.cbed !== 'passive') {
       state.status.product = 'active';
     }
@@ -223,7 +226,8 @@ const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
     }
 
     if (
-      (state.selected && state.selected?.id == cbed.id) ||
+      (state.selected?.type === EntityTypes.cbed &&
+        state.selected.id === cbed.id) ||
       state.status.cbed === 'active'
     ) {
       detalStore.clearFilterDetalByProduct();
@@ -274,7 +278,8 @@ const setProduct = async (product: ModelProduct): Promise<void | false> => {
       state.status.product = 'passive';
     }
     if (
-      state.selected?.id === product.id ||
+      (state.selected?.type === EntityTypes.product &&
+        state.selected.id === product.id) ||
       state.status.product === 'active'
     ) {
       cbedStore.clearFilterCbedByProduct();
