@@ -3,10 +3,14 @@ import { io, type Socket } from 'socket.io-client';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskActivityStore } from '@/stores/task-activity';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import type { ITaskActivityChange } from '../interface/task-activity';
 
 /** Один личный канал меню; его жизненный цикл строго ограничен текущим аккаунтом. */
 export function useTaskActivityConnection(): void {
+  // Не создаём личный канал меню, фоновые таймеры и обработчики focus в dev-offline.
+  if (!IS_BOARD_SERVICE_ENABLED) return;
+
   const auth = useAuthStore();
   const permissions = usePermissionsStore();
   const activity = useTaskActivityStore();

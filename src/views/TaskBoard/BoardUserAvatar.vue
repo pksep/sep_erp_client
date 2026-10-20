@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IBoardUserAvatarProps } from './interface/user-filter';
 
 defineOptions({ name: 'BoardUserAvatar' });
@@ -57,6 +58,11 @@ const initials = computed((): string => {
 const imageUrl = computed((): string => {
   // Не создаем сетевой запрос, если у пользователя нет изображения.
   if (!props.image) {
+    return '';
+  }
+
+  // Сохраняем локальные превью, а серверные аватары заменяем штатными инициалами.
+  if (!IS_FILE_SERVICE_ENABLED && !/^(?:data:|blob:)/i.test(props.image)) {
     return '';
   }
 
