@@ -190,7 +190,7 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
-import { isClientError } from '@pksep/reqi';
+import { isClientError, isTooManyRequestsError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -272,7 +272,12 @@ const login = async (data: {
   } catch (error) {
     if (isClientError(error)) {
       state.loginData.password = '';
-      showMessage('', error.message, 'e');
+      // Reqi replaces a 429 response message with its default English text.
+      const message = isTooManyRequestsError(error)
+        ? 'Слишком много попыток входа, повторите через 1 минуту'
+        : error.message;
+
+      showMessage('', message, 'e');
       return;
     }
 
