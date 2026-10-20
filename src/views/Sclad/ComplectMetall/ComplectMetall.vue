@@ -3,7 +3,7 @@
     class="complect-metall"
     data-testid="CuttingMetall"
     data-tour-id="ComplectMetall-Main"
-    @unmount-support="startThisTour"
+    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
   >
     <template #title> Комплектация Металлообработки </template>
 
@@ -157,6 +157,11 @@
 <script setup lang="ts">
 import { complectMetallTour } from './complect-metall.tour';
 import { useTour } from '@/extensions/use-tour';
+import { calculatedStartDelayTour } from './calculated-start-delay.tour';
+const { startThisTour: startCalculatedStartDelayTour } = useTour(
+  'ComplectMetall-calculated-start-delay',
+  calculatedStartDelayTour
+);
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
