@@ -1,10 +1,14 @@
 import type { ICalendarEvent, ICreateMeetingPayload } from '@/api/calendar';
-import type { ICalendarOption } from '@/views/Calendar/interfaces/calendar';
+import type {
+  ICalendarCreateContext,
+  ICalendarOption
+} from '@/views/Calendar/interfaces/calendar';
 
 export interface ICalendarMeetingModalProps {
   open: boolean;
   event: ICalendarEvent | null;
   userOptions: ICalendarOption[];
+  initialContext: ICalendarCreateContext | null;
 }
 
 export type ICalendarMeetingSubmitPayload = ICreateMeetingPayload;

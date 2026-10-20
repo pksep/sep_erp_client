@@ -40,6 +40,11 @@
               :key="state.keyModal"
               class="metalloworking-sclad__order"
               data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
+              :selected-ids="
+                stateMetalloworkinTable.typeEntity === OrderTypeEnum.buyer
+                  ? stateMetalloworkinTable.shipmentsIds || []
+                  : stateMetalloworkinTable.stockIds
+              "
               :subtype-entity="[IzdType.detal]"
               :type-entity="
                 stateMetalloworkinTable.typeEntity || OrderTypeEnum.buyer
@@ -57,6 +62,7 @@
                 class="metalloworking-sclad__objects"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
                 multiple
+                :initial-ids="state.keyModal ? [] : initialParentIds"
                 @unmount-select="unmountChangePrantData"
               />
 
@@ -292,7 +298,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -300,6 +306,7 @@ import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
 import { getQueryString } from '@/extensions/filters/query-filter-utils';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
@@ -390,6 +397,9 @@ const props = defineProps<{
   warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
 
+// Восстанавливаем подписи выбранных объектов из тех же id, что питают запрос.
+const initialParentIds = parseInitialParentIds(getQueryString(props.parentIds));
+
 const { fetchGetUserById } = useUsers();
 
 const {
@@ -470,21 +480,13 @@ const closePrintColumns = (): void => {
 /**
  * Печатает прежнее представление заказа склада на металлообработку.
  */
-const handlePrint = (id: string): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+const handlePrint = async (id: string): Promise<void> => {
+  await printTableSafely({
     printable: id || 'metalloworking-sclad-table',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Заказ склада на металлобработку',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;
@@ -837,7 +839,6 @@ const { startThisTour } = useTour(
 }
 
 .metalloworking-sclad__objects {
-  --width: 400px;
   width: var(--width);
   max-width: 100%;
 }

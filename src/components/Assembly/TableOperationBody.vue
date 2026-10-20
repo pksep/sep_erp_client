@@ -13,6 +13,9 @@
         <OrderFilter
           class="order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
+          "
           :selected-ids="selectedOrderIds"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           :type-entity="state.filteringType"
@@ -28,6 +31,9 @@
             is-one
             multiple
             :data-testid="`${props.dataTestid}-ParentFilter`"
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-ParentFilter` : undefined
+            "
             :initial-ids="state.initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
@@ -36,6 +42,9 @@
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
             title="Статус: "
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
+            "
             :multiply="false"
             :options="state.statusOperation"
             :selected-values="[state.selectStatusOperation]"
@@ -203,7 +212,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import useFilters from '@/extensions/filters/use-filter';
 
 import {
@@ -368,20 +377,13 @@ const handlePrint = (): void => {
 /**
  * Печатает прежнее представление сборочных операций.
  */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printHtmlSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
     printable: 'assemble-operation',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

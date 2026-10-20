@@ -13,6 +13,14 @@ export const projectPageTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ProjectPage-ColumnMovePermission"]' },
+    content: {
+      title: 'Разрешение колонки',
+      description:
+        'Разрешите выводить задачи из колонки всем участникам или только контроллерам задач. Перемещение внутри колонки и в неё не ограничивается этой настройкой.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ProjectPage-Filter-Filtr1-1"]' },
     content: {
       title: 'Фильтр 1',

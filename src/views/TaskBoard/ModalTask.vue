@@ -65,7 +65,11 @@
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
           <div v-if="hasPersistedTask" class="task-modal__header-actions">
             <YTooltip
-              v-if="canDetachSubtask && !isArchived"
+              v-if="
+                canDetachSubtask &&
+                !isArchived &&
+                fieldPermissions.canEditFields
+              "
               hint="Открепить"
               position="bottom-center"
               size="small"
@@ -164,6 +168,7 @@
                 maxlength="255"
                 placeholder="Наименование задачи"
                 :data-testid="`${props.dataTestid}-TitleInput`"
+                :readonly="!fieldPermissions.canEditFields"
               />
 
               <!-- Атрибуты -->
@@ -197,7 +202,306 @@
                   />
                 </div>
 
-                <div class="task-modal__attr-row">
+                <div
+                  class="task-modal__attr-row"
+                  data-tour-id="ModalTask-Entity"
+                >
+                  <div class="task-modal__attr-label">
+                    <YIcon
+                      color="var(--text-secondary)"
+                      name="baseProduct"
+                      :height="16"
+                      :width="16"
+                    />
+                    <span>Сущность</span>
+                  </div>
+                  <div class="task-modal__entity">
+                    <YButton
+                      class="task-modal__entity-select"
+                      size="small"
+                      type="ghost"
+                      :data-testid="`${props.dataTestid}-EntitySelect`"
+                      :disabled="
+                        !state.form.linkedEntity &&
+                        !fieldPermissions.canEditFields
+                      "
+                      :title="taskEntityLabel(state.form.linkedEntity)"
+                      @click="handleEntityClick"
+                    >
+                      <YBadges
+                        disabled
+                        :choosed="
+                          Boolean(state.form.linkedEntity) &&
+                          fieldPermissions.canEditFields &&
+                          !isArchived
+                        "
+                        :text="
+                          state.form.linkedEntity
+                            ? state.form.linkedEntity.name
+                            : 'Не выбрана'
+                        "
+                        :type="state.form.linkedEntity ? 'blue' : 'default'"
+                        @remove="openEntityPicker"
+                      />
+                    </YButton>
+                  </div>
+                </div>
+
+                <div
+                  class="task-modal__creator-fields"
+                  data-tour-id="ModalTask-CreatorFields"
+                  :inert="!fieldPermissions.canEditFields || undefined"
+                >
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-due-date"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Требуемое время готовности</span>
+                    </div>
+                    <div
+                      class="task-modal__due-date"
+                      @click="handleCalendarOpen"
+                    >
+                      <YCalendar
+                        data-tour-id="ModalTask-ExecutionDate"
+                        :data-testid="`${props.dataTestid}-DueDate`"
+                        :set-date="state.form.dueDate"
+                        @change="val => (state.form.dueDate = val)"
+                      />
+                    </div>
+                  </div>
+
+                  <div v-if="canChangeParent" class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="parent"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Родительская задача</span>
+                    </div>
+                    <YBaseFilter
+                      v-model="parentTaskFilterValue"
+                      class="task-modal__compact-filter task-modal__parent-filter"
+                      data-tour-id="ModalTask-Filter-Filtr1-1"
+                      default-option="Не выбрана"
+                      title=""
+                      is-posible-to-clear
+                      is-search
+                      is-use-anchor
+                      :data-testid="`${props.dataTestid}-ParentFilter`"
+                      :options="parentTaskFilterOptions"
+                      @change="handleParentTaskFilterChange"
+                      @unmount-open="handleParentTaskFilterOpenChange"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-status"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Утверждено в работу</span>
+                    </div>
+                    <YFilterTag
+                      class="task-modal__approval-tag"
+                      data-tour-id="ModalTask-Filter-NeVybran-2"
+                      title="Не выбран"
+                      show-clear-button
+                      :data-testid="`${props.dataTestid}-ApprovalFilter`"
+                      :icon-name="''"
+                      :multiply="false"
+                      :options="approvalOptions"
+                      :selected-values="
+                        state.form.approvalStatus
+                          ? [state.form.approvalStatus]
+                          : []
+                      "
+                      @change="
+                        vals => (state.form.approvalStatus = vals[0] || '')
+                      "
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-priority"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Приоритет</span>
+                    </div>
+                    <TaskPrioritySelect
+                      v-model="state.form.priority"
+                      :data-testid="`${props.dataTestid}-PrioritySelect`"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-assignees"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Контроллер</span>
+                    </div>
+                    <BoardUserFilter
+                      class="task-modal__compact-filter"
+                      data-tour-id="ModalTask-Controllers"
+                      default-option="Выберите контроллера"
+                      fixed-options
+                      :data-testid="`${props.dataTestid}-ControllersFilter`"
+                      :is-posible-to-clear="false"
+                      :model-value="state.form.controllerIds"
+                      :options="usersOptions"
+                      @update:model-value="handleControllersChange"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-assignees"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Исполнители</span>
+                    </div>
+                    <BoardUserFilter
+                      v-model="state.form.assigneeIds"
+                      class="task-modal__compact-filter"
+                      data-tour-id="ModalTask-Filter-Filtr3-3"
+                      default-option="Не выбран"
+                      fixed-options
+                      :data-testid="`${props.dataTestid}-AssigneesFilter`"
+                      :options="usersOptions"
+                    />
+                  </div>
+
+                  <div class="task-modal__attr-row">
+                    <div class="task-modal__attr-label">
+                      <YIcon
+                        color="var(--text-secondary)"
+                        name="task-tags"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>Теги</span>
+                    </div>
+                    <TaskTagsSelect
+                      v-model="state.form.tags"
+                      :data-testid="`${props.dataTestid}-TagsSelect`"
+                      :options="tagOptions"
+                    />
+                  </div>
+
+                  <div
+                    v-for="definition in props.taskAttributeDefinitions"
+                    :key="definition.id"
+                    class="task-modal__attr-row"
+                  >
+                    <div class="task-modal__attr-label">
+                      <span
+                        v-if="
+                          definition.type === 'text' ||
+                          definition.type === 'number'
+                        "
+                        aria-hidden="true"
+                        class="task-modal__attr-type-icon"
+                        :class="`task-modal__attr-type-icon--${definition.type}`"
+                      ></span>
+                      <YIcon
+                        v-else
+                        color="var(--text-secondary)"
+                        name="task-status"
+                        :height="16"
+                        :width="16"
+                      />
+                      <span>{{ definition.name }}</span>
+                    </div>
+
+                    <YFilterTag
+                      v-if="definition.type === 'boolean'"
+                      class="task-modal__approval-tag"
+                      title="Не выбран"
+                      show-clear-button
+                      :icon-name="''"
+                      :multiply="false"
+                      :options="approvalOptions"
+                      :selected-values="
+                        getBooleanAttributeSelection(definition.id)
+                      "
+                      @change="
+                        values =>
+                          setBooleanAttributeValue(definition.id, values)
+                      "
+                    />
+                    <BoardUserFilter
+                      v-else-if="definition.type === 'participants'"
+                      class="task-modal__compact-filter"
+                      default-option="Не выбран"
+                      fixed-options
+                      :model-value="getParticipantAttributeValue(definition.id)"
+                      :options="usersOptions"
+                      @update:model-value="
+                        value => setCustomAttributeValue(definition.id, value)
+                      "
+                    />
+                    <div
+                      v-else-if="definition.type === 'date'"
+                      class="task-modal__due-date"
+                      @click="handleCalendarOpen"
+                    >
+                      <YCalendar
+                        :set-date="getDateAttributeValue(definition.id)"
+                        @change="
+                          value => setCustomAttributeValue(definition.id, value)
+                        "
+                      />
+                    </div>
+                    <YInput
+                      v-else-if="definition.type === 'text'"
+                      class="minor task-modal__custom-input"
+                      maxlength="5000"
+                      placeholder="Введите значение"
+                      hide-clear-button
+                      :model-value="getTextAttributeValue(definition.id)"
+                      @update:model-value="
+                        value => setCustomAttributeValue(definition.id, value)
+                      "
+                    />
+                    <YInputNumber
+                      v-else
+                      class="minor task-modal__custom-number"
+                      :min="Number.NEGATIVE_INFINITY"
+                      :model-value="getNumberAttributeValue(definition.id)"
+                      @update:model-value="
+                        value => setNumberAttributeValue(definition.id, value)
+                      "
+                    />
+                  </div>
+                </div>
+                <hr
+                  class="task-modal__divider task-modal__attributes-divider"
+                />
+                <div class="task-modal__executor-heading">Для исполнителя</div>
+                <div
+                  class="task-modal__attr-row"
+                  :inert="!fieldPermissions.canEditStartDate || undefined"
+                >
                   <div class="task-modal__attr-label">
                     <YIcon
                       color="var(--text-secondary)"
@@ -209,223 +513,12 @@
                   </div>
                   <div class="task-modal__due-date" @click="handleCalendarOpen">
                     <YCalendar
+                      data-tour-id="ModalTask-StartDate"
                       :data-testid="`${props.dataTestid}-StartDate`"
                       :set-date="state.form.startDate"
                       @change="val => (state.form.startDate = val)"
                     />
                   </div>
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-due-date"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Дата исполнения</span>
-                  </div>
-                  <div class="task-modal__due-date" @click="handleCalendarOpen">
-                    <YCalendar
-                      :data-testid="`${props.dataTestid}-DueDate`"
-                      :set-date="state.form.dueDate"
-                      @change="val => (state.form.dueDate = val)"
-                    />
-                  </div>
-                </div>
-
-                <div v-if="canChangeParent" class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="parent"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Родительская задача</span>
-                  </div>
-                  <YBaseFilter
-                    v-model="parentTaskFilterValue"
-                    class="task-modal__compact-filter task-modal__parent-filter"
-                    data-tour-id="ModalTask-Filter-Filtr1-1"
-                    default-option="Не выбрана"
-                    title=""
-                    is-posible-to-clear
-                    is-search
-                    is-use-anchor
-                    :data-testid="`${props.dataTestid}-ParentFilter`"
-                    :options="parentTaskFilterOptions"
-                    @change="handleParentTaskFilterChange"
-                    @unmount-open="handleParentTaskFilterOpenChange"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-status"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Утверждено в работу</span>
-                  </div>
-                  <YFilterTag
-                    class="task-modal__approval-tag"
-                    data-tour-id="ModalTask-Filter-NeVybran-2"
-                    title="Не выбран"
-                    show-clear-button
-                    :data-testid="`${props.dataTestid}-ApprovalFilter`"
-                    :icon-name="''"
-                    :multiply="false"
-                    :options="approvalOptions"
-                    :selected-values="
-                      state.form.approvalStatus
-                        ? [state.form.approvalStatus]
-                        : []
-                    "
-                    @change="
-                      vals => (state.form.approvalStatus = vals[0] || '')
-                    "
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-priority"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Приоритет</span>
-                  </div>
-                  <TaskPrioritySelect
-                    v-model="state.form.priority"
-                    :data-testid="`${props.dataTestid}-PrioritySelect`"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-assignees"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Исполнители</span>
-                  </div>
-                  <BoardUserFilter
-                    v-model="state.form.assigneeIds"
-                    class="task-modal__compact-filter"
-                    data-tour-id="ModalTask-Filter-Filtr3-3"
-                    default-option="Не выбран"
-                    :data-testid="`${props.dataTestid}-AssigneesFilter`"
-                    :options="usersOptions"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-tags"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Теги</span>
-                  </div>
-                  <TaskTagsSelect
-                    v-model="state.form.tags"
-                    :data-testid="`${props.dataTestid}-TagsSelect`"
-                    :options="tagOptions"
-                  />
-                </div>
-
-                <div
-                  v-for="definition in props.taskAttributeDefinitions"
-                  :key="definition.id"
-                  class="task-modal__attr-row"
-                >
-                  <div class="task-modal__attr-label">
-                    <span
-                      v-if="
-                        definition.type === 'text' ||
-                        definition.type === 'number'
-                      "
-                      aria-hidden="true"
-                      class="task-modal__attr-type-icon"
-                      :class="`task-modal__attr-type-icon--${definition.type}`"
-                    ></span>
-                    <YIcon
-                      v-else
-                      color="var(--text-secondary)"
-                      name="task-status"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>{{ definition.name }}</span>
-                  </div>
-
-                  <YFilterTag
-                    v-if="definition.type === 'boolean'"
-                    class="task-modal__approval-tag"
-                    title="Не выбран"
-                    show-clear-button
-                    :icon-name="''"
-                    :multiply="false"
-                    :options="approvalOptions"
-                    :selected-values="
-                      getBooleanAttributeSelection(definition.id)
-                    "
-                    @change="
-                      values => setBooleanAttributeValue(definition.id, values)
-                    "
-                  />
-                  <BoardUserFilter
-                    v-else-if="definition.type === 'participants'"
-                    class="task-modal__compact-filter"
-                    default-option="Не выбран"
-                    :model-value="getParticipantAttributeValue(definition.id)"
-                    :options="usersOptions"
-                    @update:model-value="
-                      value => setCustomAttributeValue(definition.id, value)
-                    "
-                  />
-                  <div
-                    v-else-if="definition.type === 'date'"
-                    class="task-modal__due-date"
-                    @click="handleCalendarOpen"
-                  >
-                    <YCalendar
-                      :set-date="getDateAttributeValue(definition.id)"
-                      @change="
-                        value => setCustomAttributeValue(definition.id, value)
-                      "
-                    />
-                  </div>
-                  <YInput
-                    v-else-if="definition.type === 'text'"
-                    class="minor task-modal__custom-input"
-                    maxlength="5000"
-                    placeholder="Введите значение"
-                    hide-clear-button
-                    :model-value="getTextAttributeValue(definition.id)"
-                    @update:model-value="
-                      value => setCustomAttributeValue(definition.id, value)
-                    "
-                  />
-                  <YInputNumber
-                    v-else
-                    class="minor task-modal__custom-number"
-                    :min="Number.NEGATIVE_INFINITY"
-                    :model-value="getNumberAttributeValue(definition.id)"
-                    @update:model-value="
-                      value => setNumberAttributeValue(definition.id, value)
-                    "
-                  />
                 </div>
               </div>
             </section>
@@ -433,11 +526,12 @@
             <!-- === Секция 2: Описание (tiptap) === -->
             <section class="task-modal__section task-modal__description">
               <TiptapEditor
+                data-tour-id="ModalTask-Description"
                 placeholder="Описание задачи"
                 media-slider
                 mentions-enabled
                 :data-testid="`${props.dataTestid}-Description`"
-                :editable="!isArchived"
+                :editable="!isArchived && fieldPermissions.canEditDescription"
                 :emit-model-sync="false"
                 :mention-participants="mentionParticipants"
                 :model-value="state.form.description"
@@ -522,7 +616,15 @@
                         @click.stop
                       >
                         <!-- Приоритет -->
-                        <div class="task-modal__subtask-ctrl">
+                        <div
+                          class="task-modal__subtask-ctrl"
+                          :inert="
+                            !getTaskFieldPermissions(
+                              sub,
+                              projectsStore.currentBoardUserId
+                            ).canEditFields || undefined
+                          "
+                        >
                           <TaskPrioritySelect
                             v-permission-disabled="PROJECTS_PERMISSIONS.update"
                             :model-value="sub.priority"
@@ -538,6 +640,12 @@
                         <div
                           v-if="sub.tags.length"
                           class="task-modal__subtask-ctrl"
+                          :inert="
+                            !getTaskFieldPermissions(
+                              sub,
+                              projectsStore.currentBoardUserId
+                            ).canEditFields || undefined
+                          "
                         >
                           <TaskTagsSelect
                             v-permission-disabled="PROJECTS_PERMISSIONS.update"
@@ -554,6 +662,12 @@
                         <div
                           v-if="sub.dueDate"
                           class="task-modal__subtask-ctrl"
+                          :inert="
+                            !getTaskFieldPermissions(
+                              sub,
+                              projectsStore.currentBoardUserId
+                            ).canEditDueDate || undefined
+                          "
                           @click="handleCalendarOpen"
                         >
                           <YCalendar
@@ -652,12 +766,51 @@
       </div>
     </template>
   </ModalRight>
+  <ModalBaseProductNew
+    v-if="entityPickerOpen"
+    open
+    :data-testid="`${props.dataTestid}-EntityPicker`"
+    :is-show-detal="true"
+    :list="[]"
+    :select-is-many="false"
+    @close="entityPickerOpen = false"
+    @unmount="selectEntity"
+  />
+  <!-- Изделие и сборка загружают данные при переходе open из false в true после монтирования. -->
+  <ModalProduct
+    v-if="entityInfo?.type === 'product'"
+    :id="entityInfo.id"
+    :open="entityInfoOpen"
+    @unmount-close="entityInfo = null"
+    @vue:mounted="entityInfoOpen = true"
+  />
+  <ModalCbed
+    v-if="entityInfo?.type === 'cbed'"
+    :id="entityInfo.id"
+    :open="entityInfoOpen"
+    @unmount-close="entityInfo = null"
+    @vue:mounted="entityInfoOpen = true"
+  />
+  <ModalDetal
+    v-if="entityInfo?.type === 'detal'"
+    :id="entityInfo.id"
+    open
+    @unmount-close="entityInfo = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalTaskTour } from './modal-task.tour';
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  watch
+} from 'vue';
 import { useRoute } from 'vue-router';
 import ModalRight from '@/UI/ModalRight.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
@@ -672,6 +825,7 @@ import { handleTaskCalendarOpen as handleCalendarOpen } from './utils/task-calen
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
 import { useTaskBoardStore, type ITaskBoardColumn } from '@/stores/task-board';
 import type {
+  ITaskAutosaveOperation,
   ITaskFormPatch,
   TTaskSaveStatus
 } from './interface/task-autosave';
@@ -698,11 +852,31 @@ import {
   saveTaskDraft
 } from '@/views/TaskBoard/composables/useTaskDrafts';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { getTaskFieldPermissions } from './utils/task-field-permissions';
 import type {
   ITaskAttributeDefinition,
   TTaskAttributeValue,
   TTaskAttributeValues
 } from '@/views/TaskBoard/interface/task-attribute';
+import type { ITaskEntity } from './interface/task-entity';
+import { normalizeTaskEntity, taskEntityLabel } from './utils/task-entity';
+
+// Таблицы продукции загружаются только при открытии существующего окна выбора.
+const ModalBaseProductNew = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalBaseProductNew.vue')
+);
+
+const ModalProduct = defineAsyncComponent(
+  () => import('@/components/BaseProduct/ModalProduct.vue')
+);
+
+const ModalCbed = defineAsyncComponent(
+  () => import('@/components/CbEd/ModalCbed.vue')
+);
+
+const ModalDetal = defineAsyncComponent(
+  () => import('@/components/BaseDetal/ModalDetal.vue')
+);
 
 defineOptions({ name: 'ModalTask' });
 
@@ -752,6 +926,9 @@ export interface IModalTaskProps {
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
+    linkedEntity?: ITaskEntity | null;
+    createdById?: number;
+    controllerIds?: string[];
     isArchived?: boolean;
     id: number;
     taskNumber: number;
@@ -788,11 +965,13 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
 });
 
 export interface ITaskSavePayload {
+  linkedEntity: ITaskEntity | null;
   title: string;
   description: string;
   descriptionChanged: boolean;
   columnId: number | null;
   parentTaskId?: number | null;
+  controllerIds?: string[];
   assigneeIds: string[];
   priority: string;
   tags: string[];
@@ -822,6 +1001,19 @@ const generateTaskNumber = () => Math.floor(1000 + Math.random() * 9000);
 
 const usersOptions = computed(() => props.users);
 const boardApi = useBoardApi();
+const projectsStore = useTaskBoardProjectsStore();
+/** Не допускает пустой список и использует штатное сохранение атрибутов. */
+const handleControllersChange = (ids: string[]): void => {
+  if (!ids.length) {
+    showWarning('У задачи должен быть хотя бы один контроллер');
+    return;
+  }
+  state.form.controllerIds = [...ids];
+};
+
+const fieldPermissions = computed(() =>
+  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
+);
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
 const isArchived = computed(
   (): boolean => props.boardArchived || Boolean(props.task?.isArchived)
@@ -1017,15 +1209,17 @@ const saveError = ref('');
 const isClosing = ref(false);
 const isTextComposing = ref(false);
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
-let autosaveInFlight: Promise<boolean> | null = null;
+let autosaveInFlight: ITaskAutosaveOperation | null = null;
 
 const state = reactive({
   isExpanded: readExpandedPreference(),
   isParentTasksLoading: false,
   taskNumber: generateTaskNumber(),
   form: {
+    linkedEntity: null as ITaskEntity | null,
     title: '',
     description: '',
+    controllerIds: [] as string[],
     assigneeIds: [] as string[],
     dueDate: createDefaultTaskDate() as Date | null,
     startDate: createDefaultTaskDate() as Date | null,
@@ -1035,6 +1229,52 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+const entityPickerOpen = ref(false);
+const entityInfo = ref<ITaskEntity | null>(null);
+const entityInfoOpen = ref(false);
+
+/** Открывает штатную базу продукции только для создателя активной задачи. */
+const openEntityPicker = (): void => {
+  if (!fieldPermissions.value.canEditFields || isArchived.value || !props.open)
+    return;
+
+  // Текущая связь сохраняется, пока пользователь не подтвердит замену.
+  entityInfo.value = null;
+  entityInfoOpen.value = false;
+  entityPickerOpen.value = true;
+};
+
+/** Показывает краткую информацию выбранной сущности либо выбор для пустого поля. */
+const handleEntityClick = (event?: MouseEvent): void => {
+  // Клик по штатному крестику уже открыл замену через событие remove.
+  if (
+    event &&
+    event.target instanceof Element &&
+    event.target.closest('.close-icon')
+  )
+    return;
+  if (!props.open) return;
+  if (!state.form.linkedEntity) {
+    openEntityPicker();
+    return;
+  }
+
+  entityPickerOpen.value = false;
+  entityInfoOpen.value = false;
+  entityInfo.value = { ...state.form.linkedEntity };
+};
+
+/** Сохраняет одну выбранную ссылку, не затрагивая состав изделия или сборки. */
+const selectEntity = (items: unknown[]): void => {
+  if (!fieldPermissions.value.canEditFields || isArchived.value || !props.open)
+    return;
+  if (!Array.isArray(items) || items.length !== 1) return;
+  const selected = normalizeTaskEntity(items[0]);
+  if (!selected) return;
+
+  state.form.linkedEntity = selected;
+  entityPickerOpen.value = false;
+};
 const titleInputRef = ref<HTMLInputElement | null>(null);
 const compactCommentsTarget = ref<HTMLElement | null>(null);
 const expandedCommentsTarget = ref<HTMLElement | null>(null);
@@ -1079,9 +1319,11 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
   if (!task) return null;
   return {
     id: task.id,
+    linkedEntity: normalizeTaskEntity(task.linkedEntity),
     taskNumber: task.taskNumber,
     title: task.title,
     description: task.description,
+    controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
     assigneeIds: [...task.assigneeIds],
     dueDate: normalizeTaskSyncDate(task.dueDate),
     startDate: normalizeTaskSyncDate(task.startDate),
@@ -1108,6 +1350,14 @@ const areTaskSyncArraysEqual = (left: string[], right: string[]): boolean => {
 };
 
 let lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
+
+watch(
+  () => projectsStore.currentBoardUserId,
+  userId => {
+    if (props.open && !props.task && userId && !state.form.controllerIds.length)
+      state.form.controllerIds = [userId];
+  }
+);
 
 /** Возвращает контейнер комментариев для текущего режима без пересоздания раздела. */
 const activeCommentsTarget = computed(() =>
@@ -1557,8 +1807,12 @@ const getDraftContext = (): ITaskDraftContext => ({
 
 const applyBaseFormState = () => {
   if (props.task) {
+    state.form.linkedEntity = normalizeTaskEntity(props.task.linkedEntity);
     state.form.title = props.task.title;
     state.form.description = props.task.description;
+    state.form.controllerIds = [
+      ...(props.task.controllerIds ?? [String(props.task.createdById)])
+    ];
     state.form.assigneeIds = [...props.task.assigneeIds];
     state.form.dueDate = props.task.dueDate
       ? new Date(props.task.dueDate)
@@ -1575,7 +1829,11 @@ const applyBaseFormState = () => {
   }
 
   state.form.title = '';
+  state.form.linkedEntity = null;
   state.form.description = '';
+  state.form.controllerIds = projectsStore.currentBoardUserId
+    ? [projectsStore.currentBoardUserId]
+    : [];
   state.form.assigneeIds = [];
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
@@ -1612,6 +1870,44 @@ const mergeRemoteTaskIntoForm = async (
 
   isHydratingDraft = true;
   try {
+    const nextPermissions = getTaskFieldPermissions(
+      {
+        id: nextSnapshot.id,
+        createdById: props.task?.createdById,
+        controllerIds: nextSnapshot.controllerIds,
+        assigneeIds: nextSnapshot.assigneeIds
+      },
+      projectsStore.currentBoardUserId
+    );
+    if (
+      JSON.stringify(state.form.linkedEntity) ===
+      JSON.stringify(previousSnapshot.linkedEntity)
+    ) {
+      state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
+    }
+    if (
+      !nextPermissions.canEditFields ||
+      areTaskSyncArraysEqual(
+        state.form.controllerIds ?? [],
+        previousSnapshot.controllerIds ?? []
+      )
+    ) {
+      state.form.controllerIds = [...nextSnapshot.controllerIds];
+    }
+
+    // Отзыв полномочий не оставляет в закрытых полях неподтверждённые правки.
+    if (!nextPermissions.canEditFields) {
+      state.form.title = nextSnapshot.title;
+      state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+      state.form.priority = nextSnapshot.priority;
+      state.form.tags = [...nextSnapshot.tags];
+      state.form.approvalStatus = nextSnapshot.approvalStatus;
+      state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
+        nextSnapshot.customAttributeValues
+      );
+    }
+
     // Равенство прежнему снимку означает, что пользователь поле не менял.
     if (state.form.title === previousSnapshot.title) {
       state.form.title = nextSnapshot.title;
@@ -1628,8 +1924,10 @@ const mergeRemoteTaskIntoForm = async (
       state.form.assigneeIds = [...nextSnapshot.assigneeIds];
     }
     if (
+      !nextPermissions.canEditDueDate ||
       normalizeTaskSyncDate(state.form.dueDate) === previousSnapshot.dueDate
     ) {
+      // Без права менять срок несохранённое значение не перекрывает данные сервера.
       state.form.dueDate = nextSnapshot.dueDate
         ? new Date(nextSnapshot.dueDate)
         : nextSnapshot.startDate
@@ -1637,8 +1935,10 @@ const mergeRemoteTaskIntoForm = async (
           : createDefaultTaskDate();
     }
     if (
+      !nextPermissions.canEditStartDate ||
       normalizeTaskSyncDate(state.form.startDate) === previousSnapshot.startDate
     ) {
+      // После снятия назначения начало работ снова берём с сервера.
       state.form.startDate = nextSnapshot.startDate
         ? new Date(nextSnapshot.startDate)
         : createDefaultTaskDate();
@@ -1710,6 +2010,12 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   const patch: ITaskFormPatch = {};
   for (const field of Object.keys(state.form) as (keyof typeof state.form)[]) {
     if (
+      !fieldPermissions.value.canEditFields &&
+      !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
+      !(field === 'description' && fieldPermissions.value.canEditDescription)
+    )
+      continue;
+    if (
       serializeTaskField(field, state.form[field]) !==
       serializeTaskField(field, baseline[field])
     ) {
@@ -1719,13 +2025,36 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
   return patch;
 };
 
+/** Сравнивает выбранные даты без изменения ввода; одинаковые сроки разрешены. */
+const isTaskDateOrderInvalid = (): boolean => {
+  return Boolean(
+    state.form.startDate &&
+      state.form.dueDate &&
+      state.form.dueDate.getTime() < state.form.startDate.getTime()
+  );
+};
+
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
-const flushChanges = async (): Promise<boolean> => {
+const flushChanges = async (includeDescription = true): Promise<boolean> => {
   if (isArchived.value) return true;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
   if (!props.task?.id) return true;
-  if (autosaveInFlight) return autosaveInFlight;
+  if (autosaveInFlight) {
+    const pendingSave = autosaveInFlight;
+    const saved = await pendingSave.promise;
+    const pendingPatch = getPendingTaskPatch();
+    if (!includeDescription) delete pendingPatch.description;
+
+    // Старый отказ не должен поглотить исправление, введённое во время запроса.
+    if (
+      props.task?.id === pendingSave.taskId &&
+      (saved || JSON.stringify(pendingPatch) !== pendingSave.patchKey)
+    )
+      return flushChanges(includeDescription);
+
+    return saved;
+  }
   if (isHydratingDraft || isTextComposing.value || isTaskContentUploading.value)
     return false;
   const taskId = props.task.id;
@@ -1736,6 +2065,10 @@ const flushChanges = async (): Promise<boolean> => {
     try {
       while (props.task?.id === taskId) {
         const patch = getPendingTaskPatch();
+        // Фоновые записи атрибутов не дробят редактирование описания на события истории.
+        if (!includeDescription) delete patch.description;
+
+        saveOperation.patchKey = JSON.stringify(patch);
         const fields = Object.keys(patch) as (keyof typeof state.form)[];
         const { location, isIncompleteChange } = resolveLocation();
         const shouldMove =
@@ -1744,9 +2077,13 @@ const flushChanges = async (): Promise<boolean> => {
           location.columnId !== lastSyncedTaskSnapshot?.columnId;
         // Промежуточный выбор расположения не перемещает задачу и не мешает записи других полей.
         if (!fields.length && !shouldMove) {
-          saveStatus.value = 'saved';
+          const hasPendingText = Object.keys(getPendingTaskPatch()).length > 0;
+          saveStatus.value = hasPendingText ? 'pending' : 'saved';
           saveError.value = '';
-          if (didSave) await deleteTaskDraft(getDraftContext());
+          // Подтверждённая сервером запись не ждёт вспомогательного хранилища браузера.
+          if (didSave && !hasPendingText)
+            void deleteTaskDraft(getDraftContext()).catch(() => {});
+          if (hasPendingText) void persistDraftNow();
           return true;
         }
         if (isTextComposing.value || isTaskContentUploading.value) return false;
@@ -1760,8 +2097,18 @@ const flushChanges = async (): Promise<boolean> => {
           );
         if (patch.dueDate === null)
           throw new Error(
-            'Укажите дату исполнения — изменения пока не сохранены'
+            'Укажите требуемое время готовности. Изменения пока не сохранены'
           );
+
+        if (
+          (patch.startDate !== undefined || patch.dueDate !== undefined) &&
+          isTaskDateOrderInvalid()
+        ) {
+          throw new Error(
+            'Требуемое время готовности не может быть раньше даты начала работ'
+          );
+        }
+
         saveStatus.value = 'saving';
         if (fields.length) {
           const result = await autosaveStore.updateTask(taskId, patch);
@@ -1822,18 +2169,28 @@ const flushChanges = async (): Promise<boolean> => {
       // Реальный отказ записи использует штатное уведомление без дополнительных элементов формы.
       if (saveError.value !== message) showError(message);
       saveError.value = message;
-      await persistDraftNow();
+      // Резервный черновик не удерживает очередь исправлений после ошибки.
+      void persistDraftNow();
       return false;
     }
   };
-  autosaveInFlight = savePendingChanges();
-  const result = await autosaveInFlight;
-  autosaveInFlight = null;
-  if (result && closeAfterMove) emit('unmount-close');
-  return result;
+  const saveOperation: ITaskAutosaveOperation = {
+    taskId,
+    patchKey: '',
+    promise: Promise.resolve().then(savePendingChanges)
+  };
+  autosaveInFlight = saveOperation;
+  try {
+    const result = await saveOperation.promise;
+    if (result && closeAfterMove) emit('unmount-close');
+
+    return result;
+  } finally {
+    if (autosaveInFlight === saveOperation) autosaveInFlight = null;
+  }
 };
 
-/** Объединяет набор текста в короткие порции, а дискретный выбор отправляет сразу. */
+/** Сохраняет атрибуты сразу, а описание оставляет в черновике до завершения редактирования. */
 const scheduleTaskAutosave = (): void => {
   if (isArchived.value) return;
   if (
@@ -1845,6 +2202,8 @@ const scheduleTaskAutosave = (): void => {
   )
     return;
   const patch = getPendingTaskPatch();
+  delete patch.description;
+
   const { location, isIncompleteChange } = resolveLocation();
   const shouldMove =
     canChangeLocation.value &&
@@ -1859,7 +2218,7 @@ const scheduleTaskAutosave = (): void => {
     ) && !shouldMove;
   autosaveTimer = setTimeout(
     () => {
-      void flushChanges();
+      void flushChanges(false);
     },
     textOnly ? 600 : 0
   );
@@ -1871,7 +2230,7 @@ const handleCompositionEnd = (): void => {
   scheduleTaskAutosave();
 };
 
-/** Уход из текстового поля сохраняет последние символы, не ожидая таймера. */
+/** Уход из поля сохраняет атрибуты; описание подтверждается при сохранении или закрытии карточки. */
 const handleAutosaveBlur = (event: FocusEvent): void => {
   const target = event.target;
   // Выбор доски/колонки и редактор комментария не являются текстовыми полями задачи.
@@ -1885,7 +2244,7 @@ const handleAutosaveBlur = (event: FocusEvent): void => {
   )
     return;
   if (props.task && !isHydratingDraft && !isTextComposing.value)
-    void flushChanges();
+    void flushChanges(false);
 };
 
 /** Ссылка на вложение сохраняется только после завершения штатной загрузки файла. */
@@ -1904,8 +2263,10 @@ const persistDraftNow = async () => {
 
   try {
     await saveTaskDraft(getDraftContext(), {
+      linkedEntity: normalizeTaskEntity(state.form.linkedEntity),
       title: state.form.title,
       description: state.form.description,
+      controllerIds: [...state.form.controllerIds],
       assigneeIds: [...state.form.assigneeIds],
       dueDate: state.form.dueDate,
       startDate: state.form.startDate,
@@ -1939,8 +2300,10 @@ const scheduleDraftSave = () => {
 
 watch(
   () => ({
+    linkedEntity: state.form.linkedEntity,
     title: state.form.title,
     description: state.form.description,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     dueDate: state.form.dueDate,
     startDate: state.form.startDate,
@@ -1971,7 +2334,10 @@ watch(
     onCleanup(() => {
       cancelled = true;
     });
+    entityInfo.value = null;
+    entityInfoOpen.value = false;
     if (!isOpen) {
+      entityPickerOpen.value = false;
       // Закрытая форма при следующем открытии начинает с последнего серверного снимка.
       lastSyncedTaskSnapshot = createTaskSyncSnapshot(props.task);
       return;
@@ -1994,8 +2360,12 @@ watch(
       const draft = props.task ? null : await loadTaskDraft(getDraftContext());
       if (cancelled) return;
       if (draft) {
+        state.form.linkedEntity = normalizeTaskEntity(draft.linkedEntity);
         state.form.title = draft.title;
         state.form.description = draft.description;
+        state.form.controllerIds = [
+          ...(draft.controllerIds ?? state.form.controllerIds)
+        ];
         state.form.assigneeIds = [...draft.assigneeIds];
         state.form.dueDate = draft.dueDate
           ? new Date(draft.dueDate)
@@ -2042,12 +2412,47 @@ const handleTaskEscape = (event: KeyboardEvent): void => {
   void handleCancel();
 };
 
-const handleCancel = async () => {
+/** Проверяет наличие и порядок дат перед созданием или явным закрытием карточки. */
+const validateRequiredTaskDates = (): boolean => {
+  if (state.form.startDate && state.form.dueDate) {
+    if (isTaskDateOrderInvalid()) {
+      showError(
+        'Требуемое время готовности не может быть раньше даты начала работ'
+      );
+
+      return false;
+    }
+
+    return true;
+  }
+
+  // Явное действие пользователя повторяет уведомление независимо от ошибки автосохранения.
+  const message = !state.form.startDate
+    ? !state.form.dueDate
+      ? 'Укажите дату начала работ и требуемое время готовности'
+      : 'Укажите дату начала работ'
+    : 'Укажите требуемое время готовности';
+
+  showError(message);
+
+  return false;
+};
+
+/** Закрывает сохранённую задачу только после проверки дат и подтверждения правок. */
+const handleCancel = async (): Promise<void> => {
   if (!props.open || props.isSaving || isClosing.value) {
     return;
   }
 
   if (props.task) {
+    // Архив доступен только для просмотра; его закрытие не требует редактирования дат.
+    if (
+      !isArchived.value &&
+      fieldPermissions.value.canEditFields &&
+      !validateRequiredTaskDates()
+    )
+      return;
+
     isClosing.value = true;
     try {
       if (await flushChanges()) emit('unmount-close');
@@ -2110,14 +2515,7 @@ const handleSave = (): void => {
   }
 
   if (props.isSaving || !state.form.title.trim()) return;
-  if (!state.form.startDate) {
-    showError('Укажите дату начала работ');
-    return;
-  }
-  if (!state.form.dueDate) {
-    showError('Укажите дату исполнения');
-    return;
-  }
+  if (!validateRequiredTaskDates()) return;
 
   if (draftSaveTimer) {
     clearTimeout(draftSaveTimer);
@@ -2127,11 +2525,13 @@ const handleSave = (): void => {
   const { location, isIncompleteChange } = resolveLocation(true);
 
   emit('unmount-save', {
+    linkedEntity: normalizeTaskEntity(state.form.linkedEntity),
     title: state.form.title,
     description: state.form.description,
     descriptionChanged: isDescriptionChangedByUser,
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
+    controllerIds: state.form.controllerIds,
     assigneeIds: state.form.assigneeIds,
     priority: state.form.priority,
     tags: state.form.tags,
@@ -2459,12 +2859,67 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   gap: 10px;
 }
 
+.task-modal__creator-fields {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.task-modal__attributes-divider {
+  width: 100%;
+}
+
+.task-modal__executor-heading {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .task-modal__attr-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 32px;
+}
+
+.task-modal__entity {
+  display: flex;
+  align-items: center;
+  max-width: 60%;
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  background: var(--surface-overlay);
+}
+
+.task-modal__entity-select.button-yui-kit {
+  height: 32px;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+
+.task-modal__entity-select.button-yui-kit:hover {
+  background: var(--table-surface-hover, #f2f7ff);
+}
+
+.task-modal__entity-select.button-yui-kit:active {
+  background: transparent;
+}
+
+.task-modal__entity-select :deep(.base-yui-kit),
+.task-modal__entity-select :deep(.badges-text) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .task-modal__attr-label {
@@ -2562,6 +3017,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   border-color: transparent;
 }
 
+.task-modal__entity-select :deep(.default-yui-kit span.badges-text),
 .task-modal__compact-filter
   :deep(.filter__options-badge.default-yui-kit span.badges-text) {
   color: var(--text-secondary);
@@ -2657,6 +3113,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   width: 100%;
   padding-left: 10px;
   height: 34px;
+  border-radius: 10px;
   box-sizing: border-box;
   white-space: nowrap;
 }
@@ -3058,6 +3515,16 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   position: fixed !important;
   max-inline-size: calc(100dvw - 20px);
   z-index: 9999 !important;
+}
+
+/* YTooltip тоже переносится в dialog: его стандартный слой ниже полей дат. */
+.task-modal > .tooltip-yui-kit__hint {
+  z-index: 1001;
+}
+
+/* Список вне прокручиваемой колонки не растягивает её и не уходит под нижнюю панель. */
+.task-modal > .board-user-filter__options--fixed {
+  box-sizing: border-box;
 }
 
 /* Подзадача с открытым дропдауном — поднять z-index */

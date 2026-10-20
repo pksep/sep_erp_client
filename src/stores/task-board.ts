@@ -1,11 +1,14 @@
 import { acceptHMRUpdate, defineStore } from 'pinia';
 import type {
   IColumnUpdatePayload,
+  TColumnMovePermission,
   TColumnStatus
 } from '@/views/TaskBoard/interface/column-status';
 import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
+import { normalizeColumnMovePermission } from '@/views/TaskBoard/utils/column-permissions';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type { IPendingTaskField } from '@/views/TaskBoard/interface/task-autosave';
+import type { IBoardForm } from '@/views/TaskBoard/interface/board-modal';
 import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
 import useBoardApi, {
   ensureBoardPayloadWithinLimit,
@@ -26,8 +29,11 @@ import type {
   ITaskAttributeDefinition,
   TTaskAttributeValues
 } from '@/views/TaskBoard/interface/task-attribute';
+import type { ITaskEntity } from '@/views/TaskBoard/interface/task-entity';
+import { normalizeTaskEntity } from '@/views/TaskBoard/utils/task-entity';
 
 export interface ITaskBoardBoard {
+  membersIds?: string[] | null;
   isArchived?: boolean;
   id: number;
   title: string;
@@ -38,6 +44,7 @@ export interface ITaskBoardBoard {
 }
 
 export interface ITaskBoardColumn {
+  movePermission?: TColumnMovePermission;
   id: number;
   title: string;
   color: string;
@@ -47,10 +54,12 @@ export interface ITaskBoardColumn {
 }
 
 export interface ITaskBoardTask {
+  linkedEntity?: ITaskEntity | null;
   isArchived?: boolean;
   id: number;
   taskNumber: number;
   createdById: number;
+  controllerIds?: string[];
   title: string;
   description: string;
   assigneeIds: string[];
@@ -67,6 +76,8 @@ export interface ITaskBoardTask {
 }
 
 export interface ITaskFormPayload {
+  controllerIds?: string[];
+  linkedEntity?: ITaskEntity | null;
   title: string;
   description?: string;
   priority?: string;
@@ -129,6 +140,10 @@ function getTaskQuerySignature(filters: ITaskBoardQueryFilters): string {
 
 function mapBoard(board: any): ITaskBoardBoard {
   return {
+    // Старые доски наследуют участников проекта; [] — явно очищенный отдельный состав.
+    membersIds: Array.isArray(board.membersIds)
+      ? board.membersIds.map(String)
+      : null,
     isArchived: Boolean(board.deletedAt),
     id: board.id,
     title: board.title,
@@ -146,6 +161,7 @@ function toColumnOrder(value: unknown, fallback: number): number {
 
 function mapColumn(column: any, fallbackOrder = 0): ITaskBoardColumn {
   return {
+    movePermission: normalizeColumnMovePermission(column.movePermission),
     id: column.id,
     title: column.title,
     color: column.color || '',
@@ -157,10 +173,12 @@ function mapColumn(column: any, fallbackOrder = 0): ITaskBoardColumn {
 
 function mapTask(task: any): ITaskBoardTask {
   return {
+    linkedEntity: normalizeTaskEntity(task.linkedEntity),
     isArchived: Boolean(task.deletedAt),
     id: task.id,
     taskNumber: task.taskNumber,
     createdById: Number(task.createdById),
+    controllerIds: (task.controllerIds ?? [task.createdById]).map(String),
     title: task.title,
     description: task.description || '',
     assigneeIds: (task.assignees || task.taskAssignees || []).map(
@@ -187,6 +205,8 @@ export { mapTask as mapTaskBoardTask };
 function cloneTask(task: ITaskBoardTask): ITaskBoardTask {
   return {
     ...task,
+    linkedEntity: normalizeTaskEntity(task.linkedEntity),
+    controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
     assigneeIds: [...task.assigneeIds],
     tags: [...task.tags],
     dueDate: task.dueDate ? new Date(task.dueDate) : null,
@@ -283,6 +303,9 @@ function mapBoardUser(user: any): IBoardUserOption {
 function buildTaskPayload(payload: Partial<ITaskFormPayload>) {
   return {
     title: payload.title,
+    ...(payload.linkedEntity !== undefined
+      ? { linkedEntity: normalizeTaskEntity(payload.linkedEntity) }
+      : {}),
     // Не добавляем отсутствующие поля обратно: update API использует PATCH-семантику.
     ...(payload.description !== undefined
       ? { description: payload.description }
@@ -308,6 +331,9 @@ function buildTaskPayload(payload: Partial<ITaskFormPayload>) {
             ])
           )
         }
+      : {}),
+    ...(payload.controllerIds !== undefined
+      ? { controllerIds: payload.controllerIds.map(Number) }
       : {}),
     ...(payload.assigneeIds !== undefined
       ? { assigneeIds: payload.assigneeIds.map(Number) }
@@ -1149,11 +1175,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
     },
 
-    async createBoard(payload: {
-      name: string;
-      startDate: Date | null;
-      endDate: Date | null;
-    }): Promise<IBoardActionResult> {
+    async createBoard(payload: IBoardForm): Promise<IBoardActionResult> {
       if (!this.currentProjectId) {
         return { ok: false, message: 'Проект не выбран' };
       }
@@ -1164,6 +1186,9 @@ export const useTaskBoardStore = defineStore('task_board', {
           title: payload.name,
           startDate: payload.startDate,
           endDate: payload.endDate,
+          ...(payload.membersIds !== undefined
+            ? { membersIds: payload.membersIds.map(Number) }
+            : {}),
           ...(sourceBoardId ? { sourceBoardId } : {})
         });
 
@@ -1186,7 +1211,7 @@ export const useTaskBoardStore = defineStore('task_board', {
 
     async updateBoard(
       boardId: number,
-      payload: { name: string; startDate: Date | null; endDate: Date | null }
+      payload: IBoardForm
     ): Promise<IBoardActionResult> {
       if (!this.currentProjectId) {
         return { ok: false, message: 'Проект не выбран' };
@@ -1196,7 +1221,10 @@ export const useTaskBoardStore = defineStore('task_board', {
         const result = await boardApi.updateBoard(boardId, {
           title: payload.name,
           startDate: payload.startDate,
-          endDate: payload.endDate
+          endDate: payload.endDate,
+          ...(payload.membersIds !== undefined
+            ? { membersIds: payload.membersIds.map(Number) }
+            : {})
         });
 
         if (!result.ok) {
@@ -1343,7 +1371,7 @@ export const useTaskBoardStore = defineStore('task_board', {
         const column = this.columns.find(item => item.id === columnId);
         // Выбор статуса не перезаписывает название или цвет из устаревшего снимка.
         const requestPayload =
-          payload.status !== undefined
+          payload.status !== undefined || payload.movePermission !== undefined
             ? { ...payload }
             : {
                 title: payload.title ?? column?.title ?? '',
@@ -1354,11 +1382,13 @@ export const useTaskBoardStore = defineStore('task_board', {
           return {
             ok: false,
             message:
-              payload.status !== undefined
-                ? 'Не удалось обновить статус колонки'
-                : payload.color !== undefined
-                  ? 'Не удалось обновить цвет колонки'
-                  : 'Не удалось обновить название колонки'
+              payload.movePermission !== undefined
+                ? 'Не удалось обновить разрешение колонки'
+                : payload.status !== undefined
+                  ? 'Не удалось обновить статус колонки'
+                  : payload.color !== undefined
+                    ? 'Не удалось обновить цвет колонки'
+                    : 'Не удалось обновить название колонки'
           };
         }
 
@@ -1366,6 +1396,8 @@ export const useTaskBoardStore = defineStore('task_board', {
           if (payload.title !== undefined) column.title = payload.title;
           if (payload.color !== undefined) column.color = payload.color;
           if (payload.status !== undefined) column.status = payload.status;
+          if (payload.movePermission !== undefined)
+            column.movePermission = payload.movePermission;
         }
 
         return { ok: true, message: '' };
@@ -1373,11 +1405,13 @@ export const useTaskBoardStore = defineStore('task_board', {
         return {
           ok: false,
           message:
-            payload.status !== undefined
-              ? 'Не удалось обновить статус колонки'
-              : payload.color !== undefined
-                ? 'Не удалось обновить цвет колонки'
-                : 'Не удалось обновить название колонки'
+            payload.movePermission !== undefined
+              ? 'Не удалось обновить разрешение колонки'
+              : payload.status !== undefined
+                ? 'Не удалось обновить статус колонки'
+                : payload.color !== undefined
+                  ? 'Не удалось обновить цвет колонки'
+                  : 'Не удалось обновить название колонки'
         };
       }
     },
@@ -2029,6 +2063,11 @@ export const useTaskBoardStore = defineStore('task_board', {
         existing.color = column.color || '';
         if (column.status !== undefined) {
           existing.status = normalizeColumnStatus(column.status);
+        }
+        if (column.movePermission !== undefined) {
+          existing.movePermission = normalizeColumnMovePermission(
+            column.movePermission
+          );
         }
       }
     },

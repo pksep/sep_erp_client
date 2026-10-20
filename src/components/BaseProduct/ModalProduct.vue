@@ -376,6 +376,7 @@
             </h4>
             <YTextarea
               v-model="state.selectedProduct.description"
+              class="short-information__textarea"
               data-tour-id="ModalProduct-Field-Otsutstvuet-1"
               maxlength="250"
               placeholder="Отсутствует"

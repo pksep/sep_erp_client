@@ -31,6 +31,24 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
+        <SectionBlock
+          class="task-by-operation__accordion"
+          data-testid="TaskByOperation-Content-Accordion"
+          data-tour-id="TaskByTOperation-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-operation__workload-table"
+              data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div
           class="task-by-operation__row"
           data-testid="TaskByOperation-Content-Row"
@@ -49,6 +67,18 @@
                 is-range
                 :range
                 @change="handleChange"
+              />
+            </YTooltip>
+            <YTooltip
+              hint="Дата требуемой готовности на текущую операцию"
+              position="top-center"
+            >
+              <YCalendar
+                data-testid="TaskByTOperation-ReadyRange"
+                data-tour-id="TaskByTOperation-ReadyDateRange"
+                is-range
+                :range="requiredReadyRange"
+                @change="handleRequiredReadyRange"
               />
             </YTooltip>
 
@@ -71,23 +101,6 @@
               data-tour-id="TaskByTOperation-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-operation__accordion"
-            data-testid="TaskByOperation-Content-Accordion"
-            data-tour-id="TaskByTOperation-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-operation__workload-table"
-                data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
-                :executers="stateWorkload.items"
-                :type="StockOrderType.ass"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <div class="task-by-operation__excel-layout">
@@ -143,25 +156,18 @@
           </div>
 
           <div class="task-by-operation__export-actions no-print">
-            <YButton
+            <HtmlTablePrintControl
               id="task-by-operation-print"
+              button-size="small"
               class="task-by-operation__button"
               data-testid="TaskByOperation-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
-              size="small"
-              @click="handlePrint"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="task-by-operation__icon"
-                  height="16"
-                  name="printer"
-                  width="16"
-                />
-              </template>
-
-              <template #default>Печать</template>
-            </YButton>
+              print-target="#task-by-operation-content"
+              side-panel-target=".task-by-operation__list"
+              :column-definitions="table?.excelColumnDefinitions ?? {}"
+              :disabled="isOpen || state.isLoading || state.loader"
+              :print-action="handlePrint"
+            />
 
             <TableExcelExportControl
               ref="excelExport"
@@ -187,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
   CreateProductionTaskAssemblyOperationExcelExportSchema,
@@ -197,7 +204,7 @@ import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportCo
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
   IExecutiveBodyTotalProps,
@@ -220,6 +227,7 @@ import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import { ProductTypeEnum } from '@/utils/enums';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import useProductionTask from '@/api/production-task';
+import type { IGetProductionTaskByOperationPayload } from '@/api/interface/interface';
 import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
@@ -269,8 +277,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает производственные задания по технологической операции. */
-const handlePrint = (): void => {
-  printHtmlSafely({
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
+    columnSelection,
     printable: 'task-by-operation-content',
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
@@ -309,6 +321,8 @@ const props = defineProps<{
   equipmentIdsFilter?: string | string;
   startDate?: string | null;
   endDate?: string | null;
+  readyStartDate?: string | null;
+  readyEndDate?: string | null;
 }>();
 const { setQueries } = useFilters();
 
@@ -319,6 +333,15 @@ const defaultRange: IRangeForDatePicker = {
 const { range, handleChange } = useCalendar({
   defaultRange
 });
+
+// Независимый календарь готовности располагается после календаря начала работ.
+const { range: requiredReadyRange, handleChange: handleRequiredReadyRange } =
+  useCalendar({
+    defaultRange: {
+      start: props.readyStartDate ? new Date(props.readyStartDate) : null,
+      end: props.readyEndDate ? new Date(props.readyEndDate) : null
+    }
+  });
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -344,33 +367,28 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
   { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 10
-  },
-  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 11
+    position: 10
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 12
-  },
-  {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 13
+    position: 11
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 14
+    position: 13
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
+    position: 14
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 15
   },
   {
@@ -662,10 +680,13 @@ const unmountChangePosition = async (): Promise<void> => {
 const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
-  executerLabel: string
+  executerLabel: string,
+  assignmentId?: number | null
 ): Promise<void> => {
   const task = state.positions.find(
-    item => item.operationPosId === operationPosId
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   // Если строка не найдена, сохранять нечего.
@@ -674,13 +695,8 @@ const unmountChangeExecuter = async (
   // Повторный выбор текущего исполнителя не отправляем на сервер.
   if (task?.executerEntity?.id === executerId) return;
 
-  // Сразу обновляем локальную строку, чтобы интерфейс отреагировал без перезагрузки.
-  task.executerEntity = {
-    id: executerId,
-    label: executerLabel
-  };
-
   await saveExecuterInPosition(task, executerId);
+  await reloadOperation();
 };
 
 const unmountSearch = (value: string): void => {
@@ -759,16 +775,20 @@ const saveExecuterInPosition = async (
       // Для оборудования используем  API назначения оборудования.
       await fetchSetEquipmentToProductionTaskItem(
         task.operationPosId,
-        executerId
+        executerId,
+        task.assignmentId
       );
       return;
     }
 
     // Для пользователя используем API назначения ответственного.
-    await fetchSetResponsibleToProductionTaskItem({
-      productionPosId: task.operationPosId,
-      userId: executerId
-    });
+    await fetchSetResponsibleToProductionTaskItem(
+      {
+        productionPosId: task.operationPosId,
+        userId: executerId
+      },
+      task.assignmentId
+    );
   } catch (error) {
     if (isClientError(error)) {
       // Ошибки API показываем пользователю.
@@ -789,12 +809,19 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entity: item.entity,
+    // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
+    workpieceCharacteristics:
+      type === IzdType.detal
+        ? item.entity.workpiece_characterization ?? null
+        : undefined,
     entityId: item.entity.id,
     remaining: item.remainingByProductionTask,
     // При отсутствии новых полей API разделение остаётся недоступным.
     parentProductionTaskId: item.parentProductionTaskId ?? null,
     transferableQuantity: item.transferableQuantity ?? 0,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
+    // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
+    startTimeValue: item.startTime,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,
@@ -809,6 +836,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    assignmentId: item.assignmentId ?? null,
     dateExecution: item.productionTaskDueData
       ? getLocalDate(item.productionTaskDueData)
       : '-',
@@ -946,12 +974,16 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
 };
 
 /** Общие фильтры отображения и экспорта по выбранной операции. */
-const getTableFilters = () => ({
+const getTableFilters = (): Omit<
+  IGetProductionTaskByOperationPayload,
+  'page'
+> => ({
   operationTypeId: Number(props.tOperationId),
   taskId: Number(props.productionTaskIds) || null,
   productionOperationType: props.productionOperationType ?? StockOrderType.ass,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
+  requiredReadyRange: requiredReadyRange.value,
   sort: state.sort.length ? state.sort : undefined,
   searchString: state.searchString
 });
@@ -965,7 +997,8 @@ const createExcelExportRequest = (
     columns,
     filters: {
       ...getTableFilters(),
-      range: getOptionalTimeForRequest(range.value)
+      range: getOptionalTimeForRequest(range.value),
+      requiredReadyRange: getOptionalTimeForRequest(requiredReadyRange.value)
     }
   });
 
@@ -1071,16 +1104,26 @@ const callPagination = (event: Event): void => {
  */
 const setPath = (): void => {
   setQueries({
+    readyStartDate: requiredReadyRange.value?.start?.toString() || null,
+    readyEndDate: requiredReadyRange.value?.end?.toString() || null,
     startDate: range.value?.start ? range.value?.start.toString() : null,
 
     endDate: range.value?.end ? range.value?.end.toString() : null
   });
 };
 
-watch([() => range.value.start, () => range.value.end], () => {
-  reloadOperation();
-  setPath();
-});
+watch(
+  [
+    () => range.value.start,
+    () => range.value.end,
+    () => requiredReadyRange.value.start,
+    () => requiredReadyRange.value.end
+  ],
+  () => {
+    reloadOperation();
+    setPath();
+  }
+);
 
 watch(isOpen, () => {
   if (isOpen.value) {
@@ -1149,10 +1192,13 @@ onMounted(async () => {
   background-color: var(--surface-overlay);
   padding: 15px;
   border-radius: 10px;
-  height: calc(100vh - 310px);
+  max-height: calc(100vh - 310px);
 }
 
 .task-by-operation__label {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1182,13 +1228,14 @@ onMounted(async () => {
 }
 
 .task-by-operation__equipment-filter {
+  width: auto;
   --filter-padding: 11px 10px;
 }
 
 .task-by-operation__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-operation__row-table,

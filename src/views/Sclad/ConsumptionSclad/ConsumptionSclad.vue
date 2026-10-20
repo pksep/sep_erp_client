@@ -59,25 +59,19 @@
         </div>
 
         <div class="consumption-sclad__buttons">
-          <YButton
+          <HtmlTablePrintControl
+            button-size="small"
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-Content-Print"
             data-tour-id="ConsumptionSclad-Button-Pechat-1"
-            size="small"
-            @click="printPage"
-          >
-            <template #left-icon>
-              <YIcon
-                class="consumption-sclad__icon"
-                data-testid="ConsumptionSclad-Content-Print-Icon"
-                height="16"
-                name="printer"
-                width="16"
-              />
-            </template>
-
-            <template #default> Печать </template>
-          </YButton>
+            print-target="#consumption-sclad"
+            side-panel-target=".consumption-sclad__table-wrapper"
+            :column-definitions="
+              WarehouseConsumptionExcelExportColumnDefinitions
+            "
+            :disabled="stateTable.loader || stateTable.isErrorFetch"
+            :print-action="printPage"
+          />
 
           <TableExcelExportControl
             class="consumption-sclad__button"
@@ -98,6 +92,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { consumptionScladTour } from './consumption-sclad.tour';
 import { ref, onMounted, onUnmounted } from 'vue';
@@ -106,7 +101,7 @@ import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import {
   ExpenditureTypeEnum,
   ExcelExportReportType,
@@ -120,8 +115,11 @@ const selectedExcelColumns = ref<Set<string>>(new Set());
 /**
  * Печатает прежнее представление журнала расходов.
  */
-const printPage = (): void => {
-  printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'consumption-sclad',
     type: 'html',
     targetStyles: ['*'],

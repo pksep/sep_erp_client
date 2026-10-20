@@ -5,6 +5,9 @@ import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useTaskBoardStore } from '@/stores/task-board';
+import { useTaskActivityStore } from '@/stores/task-activity';
+import { useNotificationsStore } from '@/stores/notifications';
+import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
 
 interface ILoginAuthData {
@@ -123,6 +126,10 @@ export const useAuthStore = defineStore('auth', {
       this._auth = null;
       localStorage.removeItem('auth');
       this.clearAccountState();
+
+      // Сообщения завершённой сессии не должны появляться на форме входа.
+      useNotificationsStore().removeAllUserActionNotified();
+      clearPersistedShowMessage();
     },
     /** Сбрасывает только загруженные права и данные доски, не удаляя записи сервера. */
     clearAccountState(): void {
@@ -133,6 +140,7 @@ export const useAuthStore = defineStore('auth', {
       const permissionsStore = usePermissionsStore();
       permissionsStore.clearPermissions();
       useTaskBoardProjectsStore().resetSessionState();
+      useTaskActivityStore().resetSessionState();
       const taskBoardStore = useTaskBoardStore();
       taskBoardStore.resetProjectState();
       taskBoardStore.currentProjectId = null;

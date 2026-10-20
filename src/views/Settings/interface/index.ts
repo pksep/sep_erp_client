@@ -6,6 +6,8 @@ import {
 import { IUser } from '@/stores/interfaces/users';
 import { ModelTypeOperation, WorkStartCalcType } from '@pksep/zod-shared';
 import { IFlatPermissionResource } from '@/components/RoliUser/interface/interface';
+import { IEquipmentSortItem } from '@/utils/types/types';
+import { IListType } from '@/layouts/interfaces/interfaces';
 export type TRoleCategoryKey =
   | 'base'
   | 'settings'
@@ -45,6 +47,8 @@ export interface IOperationTehTableItem extends ModelTypeOperation {
   assembly: boolean;
   sclad: boolean;
   equipmentIds?: number[];
+  equipmentSort?: IEquipmentSortItem[];
+  equipments?: IListType[];
   preTimeMinute: number;
   helperTimeMinute: number;
 }
@@ -68,6 +72,7 @@ export type TSettingsMaterialTableKey = TSettingsPaginationTableKey;
 export interface IPermissionCatalogGroup {
   id: number;
   title: string;
+  resourceHeading?: string;
   resources: IFlatPermissionResource[];
 }
 

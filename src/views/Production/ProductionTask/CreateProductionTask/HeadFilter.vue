@@ -38,6 +38,36 @@
           @change="unmountChangeReadniess"
         />
 
+        <OrderFilter
+          class="board-filters__order-filter"
+          data-testid="BoardFilters-OrderFilter"
+          :selected-ids="
+            Array.isArray(state.filterObject.byOrder?.orderId)
+              ? state.filterObject.byOrder.orderId
+              : state.filterObject.byOrder?.orderId != null
+                ? [state.filterObject.byOrder.orderId]
+                : []
+          "
+          :type-entity="state.filterObject.byOrder?.customer || undefined"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="typeOrderFiltering"
+        />
+
+        <ParentFilter
+          class="board-filters__parent-filter"
+          data-tour-id="CreateProductionTask-ParentFilter"
+          multiple
+          :initial-ids="initialParentIds"
+          @unmount-select="unmountParentFilter"
+        />
+
+        <ProductionFilter
+          class="board-filters__production-filter"
+          data-testid="BoardFilters-ProductionFilter"
+          :selected-ids="initialProductionTaskIds"
+          @unmount-select="selectProductionTask"
+        />
+
         <Chip
           v-if="type === StockOrderType.ass"
           v-model="state.filterObject.shouldReadinessToComplectation"
@@ -47,25 +77,6 @@
         >
           Готовность к комплектации ({{ countReadinessToComplectation }})
         </Chip>
-        <OrderFilter
-          class="board-filters__order-filter"
-          data-testid="BoardFilters-OrderFilter"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="typeOrderFiltering"
-        />
-        <ParentFilter
-          class="board-filters__parent-filter"
-          data-tour-id="CreateProductionTask-ParentFilter"
-          multiple
-          :initial-ids="initialParentIds"
-          @unmount-select="unmountParentFilter"
-        />
-        <ProductionFilter
-          class="board-filters__production-filter"
-          data-testid="BoardFilters-ProductionFilter"
-          :selected-ids="initialProductionTaskIds"
-          @unmount-select="selectProductionTask"
-        />
       </div>
     </div>
   </div>

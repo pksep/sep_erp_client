@@ -147,16 +147,6 @@ export const issueShipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="IssueShipment-Table-StartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-CalculatedStartTimeDelay"]'
     },
     content: {
@@ -267,7 +257,8 @@ export const issueShipmentTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="IssueShipment-Buttons-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Вывод списка задач на печать.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {

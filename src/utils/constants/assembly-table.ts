@@ -8,7 +8,6 @@ export const assemblyTableHeaderItems = [
   { label: 'designation' },
   { label: 'name' },
   { label: 'startTime' },
-  { label: 'startTimeDelay' },
   { label: 'calculatedStartTimeDelay' },
   { label: 'calculateNeedsTime' },
   { label: 'calculatedCreateTime' },

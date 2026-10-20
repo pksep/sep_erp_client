@@ -868,9 +868,12 @@
                       ]"
                       :rowspan="row.plannedIncomingRowspan"
                     >
+                      <!-- Серым ячейкам показываем 0, сохраняя исходный баланс в строке. -->
                       {{
                         getOrdersSummaryDisplayValue(
-                          Math.max(0, row.totalPlannedIncomingFinal),
+                          row.isDeficitZeroDeficitGroup
+                            ? 0
+                            : Math.max(0, row.totalPlannedIncomingFinal),
                           {
                             zeroAsDash: false
                           }
@@ -1567,7 +1570,7 @@
                     @mousedown.stop
                   >
                     <ActionPopover
-                      tooltip="Заказы"
+                      tooltip="Список заказов"
                       :data-testid="`ModalShipmentsToIzed-ParentProductionTask-${task.id}-${task.parentEntityType}-${task.parentEntityId}-Popover`"
                       :is-show="
                         parentProductionTaskPopoverState.popoverOpen[
@@ -4818,7 +4821,7 @@ const getParentProductionTaskPopoverOptions = (
   task: IProductionTaskByEntity
 ) => [
   {
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => openParentOrdersModal(task)
   }

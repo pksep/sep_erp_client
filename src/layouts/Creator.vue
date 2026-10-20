@@ -600,7 +600,32 @@ const checkedDetalValues = (check: boolean): void => {
   state.checkedDetal = check;
 };
 
+/** Сохраняет карточку только после проверки всех норм спецификации. */
 const save = async (): Promise<void> => {
+  // Проверяем также старые позиции, которые не открывались в окне выбора.
+  const specificationLists =
+    props.is === ActionEntityTypes.detal
+      ? [state.entity.list.material]
+      : [
+          state.entity.list.cbed,
+          state.entity.list.detal,
+          state.entity.list.pokDet,
+          state.entity.list.material
+        ];
+  const invalidItem = specificationLists
+    .flat()
+    .find(item => !Number.isFinite(item.quantity) || item.quantity <= 0);
+
+  if (invalidItem) {
+    showMessage(
+      '',
+      `«${invalidItem.name}»: количество в спецификации должно быть больше 0. Исправьте количество или удалите позицию.`,
+      'w'
+    );
+
+    return;
+  }
+
   if (state.entity.name.length < 3)
     return showMessage(
       '',

@@ -8,18 +8,23 @@
     <template #title>{{ $tt('views.profile') }}</template>
 
     <template #default>
-      <UsersBlock
-        class="profile-page__user-block"
-        data-testid="ProfilePage-UserBlock"
-        data-tour-id="ProfilePage-UserBlock"
-        type="edit"
-        :is-fetch-error="state.isFetchError"
-        :is-loading="state.loader"
-        :save-permission="ACCOUNT_PROFILE_UPDATE_PERMISSION"
-        :user="state.userData"
-        @unmount-refresh="loadProfileData"
-        @unmount-save="unmountsSaveUser"
-      />
+      <div class="profile-page__sections">
+        <UsersBlock
+          class="profile-page__user-block"
+          data-testid="ProfilePage-UserBlock"
+          data-tour-id="ProfilePage-UserBlock"
+          type="edit"
+          :is-fetch-error="state.isFetchError"
+          :is-loading="state.loader"
+          :save-permission="ACCOUNT_PROFILE_UPDATE_PERMISSION"
+          :user="state.userData"
+          @unmount-refresh="loadProfileData"
+          @unmount-save="unmountsSaveUser"
+        />
+        <DeviceSessions
+          v-if="Number(route.params.id) === authStore.getAuth?.id"
+        />
+      </div>
     </template>
   </BasePage>
 </template>
@@ -31,6 +36,7 @@ import {
   IUsersBlockFiles
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
+import DeviceSessions from './DeviceSessions.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { IUserData } from '@/stores/interfaces/users';
@@ -254,7 +260,26 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.profile-page__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+}
+
 .profile-page__user-block {
-  max-width: 64.4%;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Таблица прокручивается внутри карточки, не расширяя страницу профиля. */
+.profile-page__user-block :deep(.users-work-table) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 </style>

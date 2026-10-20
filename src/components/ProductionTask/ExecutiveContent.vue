@@ -186,7 +186,7 @@
                             openModalPTByParents(position);
                           }
                         },
-                        ...getOperationSplitOptions(position),
+                        ...getDecompositionOptions(position),
                         ...getManualStartTimeOptions(position)
                       ]"
                       @click.stop="
@@ -285,6 +285,7 @@
       :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
       :metaloworking-id="state.selectedId"
       :open="state.isShowMetalloworkingOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
 
@@ -292,6 +293,7 @@
       :assemble-id="state.selectedId"
       :data-testid="`${dataTestid}-ModalOperationPathAssemble`"
       :open="state.isShowAssembleOperationModal"
+      :production-task-id="state.selectProductionTaskId"
       @unmount-close="unmountCloseModal"
     />
 
@@ -393,7 +395,9 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
+import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -407,10 +411,7 @@ import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParen
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -518,15 +519,22 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
 };
 
 /**
- * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
  * @param position - Строка производственного задания.
- * @returns Кнопка редактирования либо null для недоступной строки.
+ * @returns Кнопка, информационная иконка либо null для других страниц.
  */
-const renderManualStartTimeButton = (
+const renderStartTimeControl = (
   position: IExecutiveContentItem
 ): VNodeChild => {
-  // Кнопка присутствует только на целевой странице и automatic-операциях.
-  if (!canManageManualStartTime(position)) return null;
+  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
+  if (!props.manageManualStartTime) return null;
+
+  if (!canManageManualStartTime(position)) {
+    return h(WorkStartCalcTypeIcon, {
+      dataTestid: `${props.dataTestid}-Row${position.id}-StartTimeCalcType`,
+      workStartCalcType: position.workStartCalcType
+    });
+  }
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -597,28 +605,72 @@ const getManualStartTimeOptions = (
   ];
 };
 
-/** Добавляет разделение операции только на страницах, поддерживающих этот сценарий. */
-const getOperationSplitOptions = (
+/** Возвращает разделение ПЗ в меню страниц пользователя и оборудования. */
+const getDecompositionOptions = (
   position: IExecutiveContentItem
 ): ITableItemPopoverOption[] => {
-  if (!props.allowOperationSplit || !PARALLEL_ASSIGNMENTS_ENABLED) return [];
+  // Остальные страницы сохраняют прежнюю точку входа через плюс.
+  if (!props.allowOperationSplit) return [];
 
   return [
     {
-      value: 'Разделить операцию',
+      value: 'Разделить ПЗ',
       permission: PRODUCTION_TASKS_VIEW_PERMISSION,
+      disabled: position.transferableQuantity <= 0,
+      disabledReason: 'Нет доступного количества для разделения',
       function: (): void => {
-        // Полные назначения будут загружены существующей карточкой выбранного ПЗ.
+        // Сохраняем проверку остатка при программном вызове пункта меню.
+        if (position.transferableQuantity <= 0) return;
+
         closePopover(position.operationPositionId);
-        emit('unmount-split-operation', position.productionTaskId, position.id);
+        emit('unmount-decompose', position.productionTaskId, position.id);
       }
     }
   ];
 };
 
+/** Настраивает плюс для штатной формы разделения на текущей странице. */
+const getExecuterSplitBindings = (
+  position: IExecutiveContentItem
+): IProductionTaskExecuterCellBindings => {
+  // Деление операции не зависит от количества, переносимого в другое ПЗ.
+  const splitDisabledReason = props.allowOperationSplit
+    ? !PARALLEL_ASSIGNMENTS_ENABLED
+      ? 'Разделение операции ещё не доступно'
+      : !permissionsStore.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)
+        ? PRODUCTION_TASKS_VIEW_PERMISSION.reason
+        : ''
+    : position.transferableQuantity <= 0
+      ? 'Нет доступного количества для разделения'
+      : '';
+
+  return {
+    splitLabel: props.allowOperationSplit
+      ? 'Разделить операцию'
+      : 'Разделить ПЗ',
+    splitDisabledReason,
+    /** Открывает существующую форму с идентификаторами выбранной строки. */
+    onSplit: (): void => {
+      // Недоступное действие не запускается даже без обработчика кнопки.
+      if (splitDisabledReason) return;
+
+      if (props.allowOperationSplit) {
+        // Передаём позицию текущей операции, чтобы форма сразу выбрала её.
+        emit(
+          'unmount-split-operation',
+          position.productionTaskId,
+          position.id,
+          position.operationPositionId
+        );
+      } else {
+        emit('unmount-decompose', position.productionTaskId, position.id);
+      }
+    }
+  };
+};
+
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay;
 
 const state = reactive({
@@ -646,11 +698,6 @@ const state = reactive({
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -801,6 +848,7 @@ const renderExecutiveContentHeader = (
   return h(
     TableTh,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       'data-testid': isMarkHeader
         ? `${props.dataTestid}-${getMarkHeaderTestId(data.key)}`
@@ -835,6 +883,7 @@ const renderSortableExecutiveContentHeader = (
   return h(
     TableThSort,
     {
+      'data-excel-column': data.key,
       class: ['executive-table__th', { 'selected-th': data.selected }],
       disabled: false,
       modelValue: state.sortThColumns[sortType].sortDesc,
@@ -957,7 +1006,6 @@ function renderDelayCell(
   position: IExecutiveContentItem,
   field:
     | 'workStartReadinessDelay'
-    | 'startTimeDelay'
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ) {
@@ -1136,24 +1184,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             render: (data: { position: IExecutiveContentItem }) =>
               h(
                 ProductionTaskExecuterCell,
-                {
-                  splitDisabledReason:
-                    data.position.transferableQuantity <= 0
-                      ? 'Нет доступного количества для разделения'
-                      : '',
-                  /** Открывает прежний мастер для выбранной производственной сущности. */
-                  onSplit: () => {
-                    // Сохраняем запрет и при программном вызове обработчика.
-                    if (data.position.transferableQuantity <= 0) return;
-
-                    // Id позиции ass/metall совпадает с аргументом прежнего пункта меню.
-                    emit(
-                      'unmount-decompose',
-                      data.position.productionTaskId,
-                      data.position.id
-                    );
-                  }
-                },
+                getExecuterSplitBindings(data.position),
                 {
                   default: () =>
                     h(
@@ -1171,7 +1202,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                         onChange: (id: string) =>
                           unmountChangeUser(
                             id,
-                            data.position.operationPositionId
+                            data.position.operationPositionId,
+                            data.position.assignmentId
                           ),
                         onUnmountOpenOnce: () =>
                           handleLoadOptionsUsers(
@@ -1363,46 +1395,28 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             ),
           width: 100,
           dataTestId: 'ExecutiveTable-Th-StartTime',
-          render: (data: { position: IExecutiveContentItem }) =>
-            h(
+          render: (data: { position: IExecutiveContentItem }): VNodeChild => {
+            // Проверяем исходную дату и окончание предыдущей операции этого ПЗ.
+            const alert = getOperationStartAlert(
+              data.position.startTimeValue,
+              data.position.prevOperation?.dateExecute
+            );
+
+            return h(
               TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  getStartTimeClass(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  )
-                ]
-              },
-              {
-                default: () => [
-                  data.position.startTime,
-                  getCheckOverlayStartTime(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  ) || getCheckLateStartTime(data.position.startTime)
-                    ? h(TableTimeAttentionIcon, {
-                        class: 'executive-table__icon_time',
-                        tooltip: getDateTooltip([
-                          [
-                            getCheckOverlayStartTime(
-                              data.position.startTime,
-                              data.position.firstPlanReadyDate
-                            ),
-                            DateAlertMessage.earlyStartTimeOperation
-                          ],
-                          [
-                            getCheckLateStartTime(data.position.startTime),
-                            DateAlertMessage.earlyStartTime
-                          ]
-                        ])
-                      })
-                    : '',
-                  renderManualStartTimeButton(data.position)
-                ]
-              }
-            )
+              { class: ['executive-table__td center', alert.className] },
+              () => [
+                data.position.startTime,
+                alert.tooltip
+                  ? h(TableTimeAttentionIcon, {
+                      class: 'executive-table__icon_time',
+                      tooltip: alert.tooltip
+                    })
+                  : '',
+                renderStartTimeControl(data.position)
+              ]
+            );
+          }
         });
         break;
 
@@ -1504,24 +1518,6 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveContentItem }) =>
             renderDelayCell(data.position, 'workStartReadinessDelay')
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        visibleItems.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableExecutiveContentHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: { position: IExecutiveContentItem }) =>
-            renderDelayCell(data.position, 'startTimeDelay')
         });
         break;
 
@@ -1866,6 +1862,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.prevOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
                 dateExecute: data.position.prevOperation?.dateExecute,
+                startTime: data.position.prevOperation?.startTime,
+                nextStartTime: data.position.currentOperation?.startTime,
                 executionTime: data?.position?.prevOperation?.executionTime,
                 finishedCount: data.position.prevOperation?.complited,
                 isCorrectDate: data?.position?.prevOperation?.isCorrectDate,
@@ -1905,6 +1903,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.currentOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
                 dateExecute: data.position.currentOperation?.dateExecute,
+                startTime: data.position.currentOperation?.startTime,
+                prevDateExecute: data.position.prevOperation?.dateExecute,
+                nextStartTime: data.position.nextOperation?.startTime,
                 executionTime: data?.position?.currentOperation?.executionTime,
                 finishedCount: data.position.currentOperation?.complited,
                 isCorrectDate: data?.position?.currentOperation?.isCorrectDate,
@@ -1944,6 +1945,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                 count: data.position.nextOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,
                 dateExecute: data.position.nextOperation?.dateExecute,
+                startTime: data.position.nextOperation?.startTime,
+                prevDateExecute: data.position.currentOperation?.dateExecute,
                 executionTime: data?.position?.nextOperation?.executionTime,
                 finishedCount: data.position.nextOperation?.complited,
                 isCorrectDate: data?.position?.nextOperation?.isCorrectDate,
@@ -2397,9 +2400,11 @@ const handleChangeOrder = (val: {
   );
 };
 
+/** Передаёт выбранную долю вместе с новым сотрудником. */
 const unmountChangeUser = (
   userId: string,
-  operationPositionId: number
+  operationPositionId: number,
+  assignmentId?: number | null
 ): void => {
   const user = getUserById(userId);
 
@@ -2408,7 +2413,13 @@ const unmountChangeUser = (
     return;
   }
 
-  emit('unmount-change-executer', operationPositionId, +user.id, user.login);
+  emit(
+    'unmount-change-executer',
+    operationPositionId,
+    +user.id,
+    user.login,
+    assignmentId
+  );
 };
 
 const unmountCloseModal = () => {
@@ -2460,6 +2471,8 @@ const handleClickName = (item: IExecutiveContentItem) => {
 
 const handleClickOperation = (item: IExecutiveContentItem) => {
   state.selectedId = item.id;
+  // Сохраняем контекст задания при открытии из таблицы пользователя.
+  state.selectProductionTaskId = item.productionTaskId;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
   }

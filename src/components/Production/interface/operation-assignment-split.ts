@@ -75,6 +75,7 @@ export interface IOperationAssignmentsEmit {
 export interface IModalSplitOperationProps {
   task: ProductionTaskWithSubtasksZodType;
   productionOperationPosId: number;
+  initialOperationPositionId?: number | null;
   disabled?: boolean;
 }
 

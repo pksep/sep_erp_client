@@ -11,6 +11,7 @@
       <div class="order-filter-controls">
         <OrderFilter
           class="table-operation-body__order-filter"
+          data-tour-id="TableOperationBody-Filter-Filtr1-1"
           :data-testid="`${props.dataTestid}-OrderFilter`"
           :selected-ids="staticOrderIds"
           :subtype-entity="[IzdType.detal]"
@@ -25,6 +26,7 @@
         >
           <ParentFilter
             class="table-operation-body__parent-filter"
+            data-tour-id="TableOperationBody-Filter-Filtr2-2"
             multiple
             :data-testid="`${props.dataTestid}-ParentFilter`"
             :initial-ids="stateOperations.initialParentIds"
@@ -34,6 +36,7 @@
           <FilterType
             v-model="stateOperations.status"
             class="table-operation-body__filter-type"
+            data-tour-id="TableOperationBody-Filter-Status-3"
             title="Статус:"
             show-clear-button
             :data-testid="`${props.dataTestid}-FilterType`"
@@ -77,6 +80,7 @@
           >
             <YButton
               class="table-operation-body__button"
+              data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
               size="small"
               :data-testid="`${props.dataTestid}-Button-Columns`"
               :disabled="isPrintColumnSelectionOpen"
@@ -98,6 +102,7 @@
 
           <TableExcelExportControl
             class="table-operation-body__button"
+            data-tour-id="TableOperationBody-Button-EksportVExcel-2"
             disabled-reason="Дождитесь загрузки выбранной операции"
             side-panel-target=".table-operation-body__table-wrapper"
             side-panel
@@ -112,7 +117,7 @@
 
           <YButton
             class="table-operation-body__button"
-            data-tour-id="TableOperationBody-Button-StolbcyDlyaPechati-1"
+            data-tour-id="TableOperationBody-Button-SformirovatZayavku-3"
             size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-Request`"
@@ -159,7 +164,7 @@ import {
   MetalloworkingOperationExcelExportColumn,
   MetalloworkingOperationExcelExportColumnDefinitions
 } from '@pksep/zod-shared';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { computed, onMounted, ref, watch } from 'vue';
 
 defineOptions({
@@ -280,21 +285,13 @@ const unmountSelectColumns = (
 };
 
 /** Печатает таблицу операций металлообработки в прежнем формате. */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
     printable: 'metalloworking-operation',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

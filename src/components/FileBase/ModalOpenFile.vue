@@ -154,28 +154,90 @@
             v-else
             :data-testid="`${props.dataTestid}-FileModalInfo-Empty`"
           ></div>
+
           <div
-            class="file-modal__info__block__parameters first"
-            :data-testid="`${props.dataTestid}-FileModalInfo-Note`"
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
           >
             <label
-              class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
-              for="description"
-              :data-testid="`${props.dataTestid}-Note-Label`"
-              >Примечание:
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-File`"
+            >
+              Файл:
             </label>
-            <YTextarea
-              id="description"
-              v-model="state.description"
-              class="initial"
-              cols="30"
-              data-tour-id="ModalOpenFile-Field-Pole1-1"
-              maxlength="250"
-              rows="10"
-              :data-testid="`${props.dataTestid}-Note-Textarea`"
-              :disabled="!state.isEdit"
-              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
-              :readonly="!state.isEdit"
+
+            <span
+              v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-ParametersFile-Name`"
+            >
+              {{ state.name + '.' + state.typeFile?.name || '' }}
+            </span>
+            <YInput
+              v-else
+              id="file"
+              v-model="state.name"
+              class="minor"
+              data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
+              placeholder="Введите наименование"
+              type="text"
+              required
+              :class="state.noUnique ? 'warning pressed' : 'initial'"
+              :data-testid="`${props.dataTestid}-ParametersFile-Input`"
+              :input-message="
+                state.noUnique
+                  ? 'Такое наименование уже существует '
+                  : 'Введите наименование'
+              "
+              @update:model-value="checkUniqueName"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-ParametersBlock-Type`"
+              >Тип:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-ParametersBlock-TypeDocument`"
+              >{{ state.typeDocument || '-' }}</span
+            >
+            <YDropdown
+              v-else
+              id="type"
+              class="file-modal__info__block__select-type"
+              :data-testid="`${props.dataTestid}-ParametersBlock-Dropdown`"
+              :default-option="state.typeDocument"
+              :options="Object.values(state.fileTypeMap)"
+              @change="item => (state.typeDocument = item)"
+            />
+          </div>
+
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-Version`"
+              >Версия:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-Edit-Version`"
+              >{{ state.version || '-' }}</span
+            >
+            <YInputNumber
+              v-else
+              id="version"
+              v-model="state.version"
+              class="minor basefile__modal-inputs__number"
+              :data-testid="`${props.dataTestid}-InputNumber`"
+              :min="props.parametrs.version"
             />
           </div>
 
@@ -203,29 +265,7 @@
               :data-testid="`${props.dataTestid}-Parameters-CheckboxAva`"
             />
           </div>
-          <div
-            class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters-Block`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label"
-              :data-testid="`${props.dataTestid}-Parameters-Version`"
-              >Версия:
-            </label>
-            <span
-              v-if="!state.isEdit"
-              :data-testid="`${props.dataTestid}-Edit-Version`"
-              >{{ state.version || '-' }}</span
-            >
-            <YInputNumber
-              v-else
-              id="version"
-              v-model="state.version"
-              class="initial basefile__modal-inputs__number"
-              :data-testid="`${props.dataTestid}-InputNumber`"
-              :min="props.parametrs.version"
-            />
-          </div>
+
           <div
             class="file-modal__info__block__parameters"
             :data-testid="`${props.dataTestid}-Parameters-Responsible`"
@@ -254,64 +294,29 @@
               @change="selectUser"
             />
           </div>
-          <div
-            class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters-Block`"
-          >
-            <label
-              class="file-modal__info__block__parameters__label"
-              :data-testid="`${props.dataTestid}-Parameters-File`"
-            >
-              Файл:
-            </label>
 
-            <span
-              v-if="!state.isEdit"
-              :data-testid="`${props.dataTestid}-ParametersFile-Name`"
-            >
-              {{ state.name + '.' + state.typeFile?.name || '' }}
-            </span>
-            <YInput
-              v-else
-              id="file"
-              v-model="state.name"
-              class="initial"
-              data-tour-id="ModalOpenFile-Field-VvediteNaimenovanie-2"
-              placeholder="Введите наименование"
-              type="text"
-              required
-              :class="state.noUnique ? 'warning pressed' : 'initial'"
-              :data-testid="`${props.dataTestid}-ParametersFile-Input`"
-              :input-message="
-                state.noUnique
-                  ? 'Такое наименование уже существует '
-                  : 'Введите наименование'
-              "
-              @update:model-value="checkUniqueName"
-            />
-          </div>
           <div
-            class="file-modal__info__block__parameters"
-            :data-testid="`${props.dataTestid}-Parameters-Block`"
+            class="file-modal__info__block__parameters first"
+            :data-testid="`${props.dataTestid}-FileModalInfo-Note`"
           >
             <label
-              class="file-modal__info__block__parameters__label"
-              :data-testid="`${props.dataTestid}-ParametersBlock-Type`"
-              >Тип:
+              class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
+              for="description"
+              :data-testid="`${props.dataTestid}-Note-Label`"
+              >Примечание:
             </label>
-            <span
-              v-if="!state.isEdit"
-              :data-testid="`${props.dataTestid}-ParametersBlock-TypeDocument`"
-              >{{ state.typeDocument || '-' }}</span
-            >
-            <YDropdown
-              v-else
-              id="type"
-              class="file-modal__info__block__select-type"
-              :data-testid="`${props.dataTestid}-ParametersBlock-Dropdown`"
-              :default-option="state.typeDocument"
-              :options="Object.values(state.fileTypeMap)"
-              @change="item => (state.typeDocument = item)"
+            <YTextarea
+              id="description"
+              v-model="state.description"
+              class="minor file-modal__textarea"
+              cols="30"
+              data-tour-id="ModalOpenFile-Field-Pole1-1"
+              maxlength="250"
+              rows="10"
+              :data-testid="`${props.dataTestid}-Note-Textarea`"
+              :disabled="!state.isEdit"
+              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
+              :readonly="!state.isEdit"
             />
           </div>
 
@@ -380,7 +385,7 @@ import { modalOpenFileTour } from './modal-open-file.tour';
  */
 
 import print from 'print-js';
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
 import {
@@ -544,7 +549,11 @@ const handleCancelEdit = () => {
 };
 
 const closeModal = (): void => {
-  emit('unmount-close');
+  state.isShowSliderModal = false;
+
+  nextTick(() => {
+    emit('unmount-close');
+  });
 };
 
 const update = async (): Promise<void> => {
@@ -893,6 +902,8 @@ section.file-modal__content {
 }
 
 .file-modal__content__picture {
+  display: flex;
+  justify-content: center;
   margin: 0;
 }
 
@@ -928,5 +939,9 @@ section.file-modal__content {
 
 .modal-open-file__node-table {
   height: Max(160px, 60dvh);
+}
+
+fieldset.input-yui-kit.file-modal__textarea {
+  height: auto;
 }
 </style>

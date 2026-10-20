@@ -30,7 +30,7 @@ import type { SplitProductionTaskDtoZodType } from '@pksep/zod-shared';
 const props = defineProps<IModalPTSortProps>();
 const emits = defineEmits<{
   (e: 'unmount-close'): void;
-  (e: 'unmount-add-position'): void;
+  (e: 'unmount-add-position', positionIds: number[]): void;
   (e: 'unmount-decomposition', result: SplitProductionTaskDtoZodType): void;
 }>();
 
@@ -40,9 +40,9 @@ const closeModal = (): void => {
 };
 
 /** Завершает существующий сценарий добавления позиции в ПЗ. */
-const unmountAddPosition = (): void => {
+const unmountAddPosition = (positionIds: number[]): void => {
   closeModal();
-  emits('unmount-add-position');
+  emits('unmount-add-position', positionIds);
 };
 
 /**

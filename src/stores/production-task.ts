@@ -27,6 +27,7 @@ import {
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
+  QueueResponseType,
   ResultWorksData,
   SetStartTimeDtoZodType,
   StockOrderType,
@@ -170,13 +171,20 @@ export const useProductionTaskStore = defineStore('production_task', {
       // Возвращаем ответ для вычисления готовности к комплектации.
       return result;
     },
-    /** Создаёт ПЗ и возвращает данные ответа очереди. */
+    /** Создаёт ПЗ и передаёт причину отказа сервера вызывающей форме. */
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
     ): Promise<ModelProductionTask> {
-      // Ответ очереди сохраняет прежнее извлечение созданного ПЗ из data.
-      const result = await productionTaskApi.fetchCreateProductionTask(data);
+      // Общий API-клиент сохраняет сообщение проверки принадлежности операций.
+      const result = await serverApi.post<
+        QueueResponseType<ModelProductionTask>
+      >('/production-task/', data, { parsed: true });
       if (!result) return null;
+
+      // Контракт очереди должен содержать созданное задание в поле data.
+      if (typeof result !== 'object' || !('data' in result)) {
+        throw new Error('Некорректный ответ при создании ПЗ');
+      }
 
       return result.data;
     },

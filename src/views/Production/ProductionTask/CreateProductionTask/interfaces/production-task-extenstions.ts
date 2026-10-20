@@ -4,6 +4,7 @@ import {
   OrdersSummaryByEntityRowZodType,
   ModelDetal,
   ModelProduct,
+  ModelOperation,
   StockOrderType
 } from '@pksep/zod-shared';
 import {
@@ -40,6 +41,8 @@ export type IProductionTaskItem = Partial<
   > &
     Partial<Pick<ModelProduct, 'articl'>> & {
       techProcesses?: {
+        id?: number | null;
+        ban?: boolean;
         operations?: any[];
       };
     };
@@ -50,6 +53,8 @@ export type IProductionTaskItem = Partial<
     number,
     ProductionTaskDecompositionAssignmentZodType
   >;
+  /** Независимый снимок операций на момент формирования шага назначения. */
+  expectedOperations?: ModelOperation[];
 };
 
 export interface IUniqueOperation {
@@ -93,13 +98,13 @@ export interface ICreateProductionTaskStateOptions {
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
   props: ICreateProductionTask;
-  emits: (event: 'unmount-add-position') => void;
+  emits: (event: 'unmount-add-position', positionIds: number[]) => void;
 }
 
 export interface IMainCreateProductionTaskOptions {
   props: ICreateProductionTask;
   productionOperationType?: StockOrderType;
-  emits: (event: 'unmount-add-position') => void;
+  emits: (event: 'unmount-add-position', positionIds: number[]) => void;
 }
 
 export interface IMainCreateProductionTaskReturn {
@@ -116,6 +121,7 @@ export interface IMainCreateProductionTaskReturn {
   createProductionTask: (operations) => Promise<boolean>;
   addingProductionTask: (operations) => Promise<boolean>;
   updateOperationList: () => void;
+  refreshSelectedOperations: (onlyIfChanged?: boolean) => Promise<boolean>;
   clearAllState: () => void;
   handleSwitch: ({ index }: { index: number }) => Promise<void>;
   arrayByWorkType: (typeWork: StockOrderType) => IUniqueOperation[];

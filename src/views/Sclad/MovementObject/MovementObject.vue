@@ -376,23 +376,23 @@
           </section>
 
           <div class="movement-object__buttons">
-            <YButton
+            <HtmlTablePrintControl
+              button-size="small"
               class="editor-buttons__button"
-              size="small"
+              data-tour-id="MovementObject-Button-Pechat-1"
+              print-target="#movement-object"
+              side-panel-target=".movement-object__section"
               type="primary"
+              :column-definitions="MovementObjectExcelExportColumnDefinitions"
               :data-testid="`MovementObject-ButtonsRight-Print`"
-              @click="printPage"
-            >
-              <template #left-icon>
-                <YIcon height="16" name="printer" width="16" />
-              </template>
-              Печать
-            </YButton>
+              :disabled="state.loader || !state.isCanFetch"
+              :print-action="printPage"
+            />
 
             <TableExcelExportControl
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
-              data-tour-id="MovementObject-Button-Pechat-1"
+              data-tour-id="MovementObject-ExcelExport"
               side-panel-target=".movement-object__section"
               type="primary"
               side-panel
@@ -451,6 +451,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { movementObjectTour } from './movement-object.tour';
 import { showMessage } from '@/utils';
@@ -786,8 +787,10 @@ const createExcelExportRequest = (
 /**
  * Печатает прежнее представление журнала движения объектов.
  */
-const printPage = (): void => {
-  printFromHtml('#movement-object');
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printFromHtml('#movement-object', { columnSelection });
 };
 
 const openComing = (waybillId: number): void => {

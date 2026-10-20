@@ -34,6 +34,7 @@
           />
           <OperationTable
             ref="excelTable"
+            class="online-board__table"
             data-testid="OnlineBoard-operationTable"
             data-tour-id="OnlineBoard-Table"
             :is-error-fetch="state.isErrorFetch"
@@ -78,18 +79,16 @@
       </div>
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
-        <YButton
+        <HtmlTablePrintControl
+          button-size="small"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoard-PrintButton"
-          size="small"
-          @click="printPage"
-        >
-          <template #left-icon>
-            <YIcon height="16" name="printer" width="16" />
-          </template>
-
-          Печать
-        </YButton>
+          print-target="#online-tablo"
+          side-panel-target=".content-block"
+          :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
+          :disabled="isOpen || state.isLoading || state.isErrorFetch"
+          :print-action="printPage"
+        />
 
         <TableExcelExportControl
           ref="excelExport"
@@ -111,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -126,7 +126,7 @@ import {
   watch,
   onUnmounted
 } from 'vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import {
   ModelOperation,
@@ -284,14 +284,14 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Просрочка начала работ, ч',
-      field: tablesEnumConfig.startTimeDelay,
-      position: 13
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 14
     },
     {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
-      position: 14
+      position: 15
     },
 
     {
@@ -331,12 +331,6 @@ const createDefaultExportColumns = (
       position: 6
     });
 
-    items.splice(5, 0, {
-      label: 'Начало работ',
-      field: tablesEnumConfig.startTime,
-      position: 7
-    });
-
     items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
@@ -344,7 +338,8 @@ const createDefaultExportColumns = (
     });
   }
 
-  return items;
+  // Позиции соответствуют порядку как для сборки, так и для металлообработки.
+  return items.map((column, index) => ({ ...column, position: index }));
 };
 
 /**
@@ -398,10 +393,6 @@ const createDefaultSortThColumns =
       },
       {
         sortField: ProductionPlanSortField.warehouseReadinessDate,
-        sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.startTimeDelay,
         sortDesc: undefined
       },
       {
@@ -551,8 +542,23 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
+  // Переносим дату перед просрочкой также для ранее сохранённых конфигов.
+  const orderedColumns = [...configColumns, ...missedColumns];
+  const startTimeIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.startTime
+  );
+  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+  const delayIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+  );
+  orderedColumns.splice(
+    delayIndex < 0 ? orderedColumns.length : delayIndex,
+    0,
+    startTimeColumn
+  );
+
   // Реальный индекс синхронизируется с position после сборки списка.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderedColumns.map((column, index) => ({
     ...column,
     position: index
   }));
@@ -662,7 +668,6 @@ const getSortableColumnPairs = (): [
       tablesEnumConfig.warehouseReadinessDate,
       ProductionPlanSortField.warehouseReadinessDate
     ],
-    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
     [
       tablesEnumConfig.calculatedStartTimeDelay,
       ProductionPlanSortField.calculatedStartTimeDelay
@@ -813,9 +818,12 @@ watch(isOpen, opened => {
 });
 
 /** Печатает текущее онлайн-табло с прежним масштабом и без служебных элементов. */
-const printPage = (): void => {
-  nextTick(() => {
-    printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await nextTick(async (): Promise<void> => {
+    await printTableSafely({
+      columnSelection,
       printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],
@@ -1311,7 +1319,11 @@ onUnmounted(() => {
   padding: 15px;
   border-radius: 5px;
   overflow: auto;
-  height: calc(100vh - 340px);
+  height: calc(100vh - 285px);
+}
+
+.online-board__table {
+  height: calc(100vh - 365px);
 }
 
 .switch {

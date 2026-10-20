@@ -20,6 +20,14 @@ export const modalBoardTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ModalBoard-MembersFilter"]' },
+    content: {
+      title: 'Участники доски',
+      description:
+        'Выберите участников из состава проекта. Для новой доски по умолчанию выбраны все участники проекта.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalBoard-Button-Otmenit-1"]' },
     content: {
       title: 'Отменить',

@@ -479,7 +479,7 @@
             >
               <ActionPopover
                 class="metalloworking-sclad-table__popover"
-                tooltip="Заказы и др."
+                tooltip="Список заказов и др."
                 :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
                 :is-show="statePopovers.popoverOpen[item.id]"
                 :options="item.popovers"
@@ -1169,7 +1169,7 @@ const getItemsWithActions = (
       isSelected: false,
       popovers: [
         {
-          value: 'Заказы',
+          value: 'Список заказов',
           permission: ORDERS_LIST_VIEW_POLICY,
           function: () => {
             state.selectedDetalId = item.entityId;

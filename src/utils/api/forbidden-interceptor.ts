@@ -1,13 +1,13 @@
 import { showMessage } from '@/utils/helpers/show-message';
 import type { TForbiddenAccessListener } from '@/utils/api/interface/forbidden-interceptor.interface';
+import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
 import { isTelemetryExportRequest } from '@/telemetry/otel-logs';
 
 const FORBIDDEN_STATUS_CODE = 403;
 const FORBIDDEN_NOTIFICATION_DEBOUNCE_MS = 1000;
 const FORBIDDEN_NOTIFICATION_ID = 'global-forbidden-access';
 const FORBIDDEN_NOTIFICATION_TITLE = 'Ограничение доступа';
-const FORBIDDEN_NOTIFICATION_MESSAGE =
-  'Доступ запрещён. У текущей роли недостаточно разрешений для выполнения этого действия.';
+const FORBIDDEN_NOTIFICATION_MESSAGE = API_ERROR_MESSAGES.PERMISSION_DENIED;
 
 let isInstalled = false;
 let lastNotificationAt = 0;

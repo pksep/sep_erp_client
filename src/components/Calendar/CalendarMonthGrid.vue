@@ -22,7 +22,14 @@
             outside: isOutsideSelectedMonth(day),
             'calendar-month__day--interactive': !props.isLoading
           }"
-          @click="!props.isLoading && emit('create')"
+          @click="
+            !props.isLoading &&
+              emit('create', {
+                date: new Date(day),
+                startAt: null,
+                endAt: null
+              })
+          "
         >
           <div class="calendar-month__date" :class="{ today: isToday(day) }">
             {{ day.getDate() }}

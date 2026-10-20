@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalOperationPathTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Selection"]' },
+    content: {
+      title: 'Количество для производственного пути',
+      description:
+        'Выберите ПЗ, чтобы увидеть его количество, готовность и отметки. Пункт «ЗАКАЗАНО НА СКЛАД» всегда доступен и возвращает стандартный производственный путь. При открытии из ПЗ задание выбирается автоматически.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalOperationPath-Main"]' },
     content: {
       title: 'Маршрут операции сборки',

@@ -75,6 +75,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-ReadyDateRange"]' },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByTOperation-EquipmentFilter"]' },
     content: {
       title: 'Фильтр по оборудованию',
@@ -102,7 +110,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Меню действий',
       description:
-        'При клике по троеточию доступно открытие связанных модальных окон.'
+        'В меню по троеточию доступны список заказов, ПЗ по родителям и разделение ПЗ. После сохранения разделения таблица и загрузка ресурсов обновляются.'
     }
   },
   {
@@ -124,7 +132,7 @@ export const taskByTOperationTour: TourStep[] = [
     content: {
       title: 'Исполнитель',
       description:
-        'Исполнитель или оборудование, назначенное на операцию. Плюсик в правом верхнем углу ячейки открывает «Выбранные позиции» для разделения ПЗ.'
+        'Исполнитель или оборудование, назначенное на операцию. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между исполнителями.'
     }
   },
   {
@@ -215,16 +223,6 @@ export const taskByTOperationTour: TourStep[] = [
       title: 'Просрочка готовности начала работ, ч',
       description:
         'Начало работ - Расчётная дата изготовления предыдущей операции'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ, ч',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
     }
   },
   {
@@ -322,7 +320,8 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="TaskByTOperation-Print"]' },
     content: {
       title: 'Печать',
-      description: 'Кнопка для печати списка заданий.'
+      description:
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {
@@ -362,8 +361,6 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',

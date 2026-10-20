@@ -1,11 +1,5 @@
 <template>
-  <YTable
-    class="workload-executer-table"
-    :class="{
-      'workload-executer-table_start-workload': showStartWorkload
-    }"
-    :data-testid
-  >
+  <YTableSimple class="workload-executer-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="workload-executer-table__head-row"
@@ -79,8 +73,10 @@
 
         <!-- Задолжность -->
         <YTableTd
-          class="workload-executer-table__td center workload-executer-table__td_red"
+          class="workload-executer-table__td center"
           :class="{
+            'workload-executer-table__td_green': !executer.isDebt,
+            'workload-executer-table__td_red': executer.isDebt,
             color_red: executer.isDebt
           }"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
@@ -94,7 +90,8 @@
         <YTableTd
           v-for="date in datesArray"
           :key="date"
-          class="workload-executer-table__td center"
+          v-permission-disabled="executerPermission"
+          class="workload-executer-table__td workload-executer-table__td_date center"
           :class="[
             {
               'workload-executer-table__td_green':
@@ -106,13 +103,17 @@
             }
           ]"
           :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
+          :title="`Открыть задания на ${getLocalDate(date)}`"
         >
           <span
             :class="{
               'workload-executer-table__day-values': showStartWorkload
             }"
           >
-            <span class="workload-executer-table__timing">
+            <span
+              class="workload-executer-table__timing"
+              @click="handleClickOnExecuter(executer.executer.id, date)"
+            >
               <template
                 v-if="
                   executer.daysMap[date]?.deltaTime !== 0 ||
@@ -138,12 +139,13 @@
             <WorkloadHoursBadge
               v-if="showStartWorkload"
               :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+              @click="handleClickOnExecuter(executer.executer.id, date, true)"
             />
           </span>
         </YTableTd>
       </YTableRow>
     </template>
-  </YTable>
+  </YTableSimple>
 </template>
 
 <script setup lang="ts">
@@ -206,16 +208,44 @@ const itemsPrepared = computed(() => {
 const today = computed(() => getLocalDate(new Date()));
 
 /**
- * Открывает задания выбранного сотрудника или оборудования.
+ * Открывает задания выбранного сотрудника или оборудования с фильтром выбранного дня.
  * @param id Идентификатор исполнителя либо оборудования.
+ * @param date Календарный день загрузки в формате YYYY-MM-DD.
+ * @param isStartWorkload Применить фильтры разделов начала работ для бейджа.
  */
-const handleClickOnExecuter = (id: number): void => {
+const handleClickOnExecuter = (
+  id: number,
+  date?: string,
+  isStartWorkload = false
+): void => {
   // Переход к сотруднику запрещён без права просмотра его данных.
   if (
     props.type === StockOrderType.ass &&
     !permissionsStore.canRequirement(EMPLOYEES_VIEW_PERMISSION)
   )
     return;
+
+  // Локальная полночь сохраняет выбранный день; API расширяет конец диапазона.
+  const selectedDay = date ? `${date}T00:00:00` : undefined;
+
+  // Бейдж фильтрует только начало работ, обычные часы — срок готовности.
+  const query = date
+    ? isStartWorkload
+      ? {
+          automaticStartDate: selectedDay,
+          automaticEndDate: selectedDay,
+          operationsStartDate: selectedDay,
+          operationsEndDate: selectedDay,
+          // Сборочные единицы и изделия доступны только для оборудования.
+          ...(props.type === StockOrderType.metall
+            ? {
+                cbedStartDate: selectedDay,
+                cbedEndDate: selectedDay
+              }
+            : {})
+        }
+      : { readyStartDate: selectedDay, readyEndDate: selectedDay }
+    : undefined;
 
   let route: RouteLocationResolved;
 
@@ -225,7 +255,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         equipmentId: id
-      }
+      },
+      query
     });
   } else {
     route = router.resolve({
@@ -233,7 +264,8 @@ const handleClickOnExecuter = (id: number): void => {
       params: {
         taskId: 'null',
         userId: id
-      }
+      },
+      query
     });
   }
 
@@ -242,39 +274,51 @@ const handleClickOnExecuter = (id: number): void => {
 </script>
 
 <style scoped>
-.workload-executer-table {
-  --td-vertical-padding: 5.5px;
+/* Таблица целиком вписывается в блок и растёт по числу строк без прокрутки. */
+table.workload-executer-table {
+  --td-vertical-padding: 3px;
+  --td-horizontal-padding: clamp(2px, 0.6vw, 5px);
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 th.workload-executer-table__th {
-  height: 66px;
+  height: 50px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+
+.workload-executer-table__th:first-child {
+  border-top-left-radius: 14px;
+}
+
+.workload-executer-table__th:last-child {
+  border-top-right-radius: 14px;
+}
+
+.workload-executer-table__row:last-child
+  > .workload-executer-table__td:first-child {
+  border-bottom-left-radius: 14px;
+}
+
+.workload-executer-table__row:last-child
+  > .workload-executer-table__td:last-child {
+  border-bottom-right-radius: 14px;
+}
+
 .workload-executer-table__th_number {
-  position: sticky;
-  left: 0;
-  width: 50px;
+  width: max(24px, 4.21%);
 }
 
 .workload-executer-table__th_executer {
-  position: sticky;
-  left: 50px;
-  width: 160px;
+  width: 16.84%;
   border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
-  width: 100px;
-}
-
-.workload-executer-table__th_date {
-  width: 130px;
-}
-
-.workload-executer-table_start-workload .workload-executer-table__th_date {
-  width: 170px;
-  min-width: 170px;
+  width: 10.53%;
 }
 
 .workload-executer-table__th_past {
@@ -282,19 +326,20 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__td {
-  height: 40px;
+  height: 30px;
+  overflow-wrap: anywhere;
   transition: all 0.2s ease;
 }
 
+.workload-executer-table__td_date {
+  cursor: pointer;
+}
+
 .workload-executer-table__td:first-child {
-  position: sticky;
-  left: 0;
   background-color: var(--surface-overlay);
 }
 
 .workload-executer-table__td:nth-child(2) {
-  position: sticky;
-  left: 50px;
   border-right: 0.5px solid var(--border-table);
   background-color: var(--surface-overlay);
 }
@@ -321,7 +366,14 @@ th.workload-executer-table__th {
 .workload-executer-table__day-values {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  white-space: nowrap;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.workload-executer-table__timing {
+  text-decoration: underline;
 }
 </style>

@@ -30,7 +30,10 @@
             class="modal-add-operation__options"
             :data-testid="`${dataTestid}-OperationHeader`"
           >
-            <div :data-testid="`${dataTestid}-Operation`">
+            <div
+              data-print-field="operation"
+              :data-testid="`${dataTestid}-Operation`"
+            >
               <div :data-testid="`${dataTestid}-OperationSelector`">
                 <div
                   class="modal-add-operation__filter-wrapper"
@@ -60,6 +63,7 @@
 
             <RowLabel
               class="modal-add-operation__type-start-time"
+              data-print-field="workStartCalcType"
               :data-testid="`${dataTestid}-Operation-TypeStartTime`"
             >
               <template #title>
@@ -83,7 +87,10 @@
               class="modal-add-operation__time-fields"
               :data-testid="`${dataTestid}-TimeFieldsSection`"
             >
-              <div :data-testid="`${dataTestid}-PreTime`">
+              <div
+                data-print-field="preTime"
+                :data-testid="`${dataTestid}-PreTime`"
+              >
                 <span :data-testid="`${dataTestid}-PreTimeLabel`"
                   >Подготовительное время, н.м.:</span
                 >
@@ -91,7 +98,10 @@
                   state.preTime
                 }}</span>
               </div>
-              <div :data-testid="`${dataTestid}-HelperTime`">
+              <div
+                data-print-field="helperTime"
+                :data-testid="`${dataTestid}-HelperTime`"
+              >
                 <span :data-testid="`${dataTestid}-HelperTimeLabel`"
                   >Вспомогательное время, н.м.:</span
                 >
@@ -99,18 +109,24 @@
                   state.helperTime
                 }}</span>
               </div>
-              <div :data-testid="`${dataTestid}-MainTime-Wrapper`">
+              <div
+                data-print-field="mainTime"
+                :data-testid="`${dataTestid}-MainTime-Wrapper`"
+              >
                 <span :data-testid="`${dataTestid}-MainTimeLabel`"
                   >Основное время, н.м.:</span
                 >
                 <YInputNumber
                   v-model="state.mainTime"
-                  class="initial"
+                  class="initial modal-add-operation__main-time-input"
                   min="0"
                   :data-testid="`${dataTestid}-MainTimeInput`"
                 />
               </div>
-              <div :data-testid="`${dataTestid}-TotalTime-Wrapper`">
+              <div
+                data-print-field="totalTime"
+                :data-testid="`${dataTestid}-TotalTime-Wrapper`"
+              >
                 <span :data-testid="`${dataTestid}-TotalTimeLabel`"
                   >Общее число время, м.:</span
                 >
@@ -132,6 +148,7 @@
         >
           <div
             class="modal-add-operation__recource-block"
+            data-print-field="equipment"
             :data-testid="`${dataTestid}-EquipmentSection`"
           >
             <div
@@ -156,6 +173,7 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      data-excel-column="equipment"
                       :class="{
                         'selected-th': selectedExcelColumns.has('equipment')
                       }"
@@ -214,6 +232,7 @@
 
           <div
             class="modal-add-operation__recource-block"
+            data-print-field="instrument"
             :data-testid="`${dataTestid}-ToolsSection`"
           >
             <div
@@ -238,6 +257,7 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      data-excel-column="instrument"
                       :class="{
                         'selected-th': selectedExcelColumns.has('instrument')
                       }"
@@ -297,6 +317,7 @@
 
           <div
             class="modal-add-operation__recource-block"
+            data-print-field="tooling"
             :data-testid="`${dataTestid}-EquipmentSection`"
           >
             <div
@@ -321,6 +342,7 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      data-excel-column="tooling"
                       :class="{
                         'selected-th': selectedExcelColumns.has('tooling')
                       }"
@@ -380,6 +402,7 @@
 
           <div
             class="modal-add-operation__recource-block"
+            data-print-field="measuringInstrument"
             :data-testid="`${dataTestid}-ResourcesSection`"
           >
             <div
@@ -404,6 +427,7 @@
                   >
                     <YTableTh
                       class="modal-add-operation__th"
+                      data-excel-column="measuringInstrument"
                       :class="{
                         'selected-th': selectedExcelColumns.has(
                           'measuringInstrument'
@@ -466,6 +490,7 @@
 
         <div
           class="modal-add-operation__decription-block"
+          data-print-field="description"
           :data-testid="`${dataTestid}-DescriptionSection`"
         >
           <div
@@ -526,18 +551,17 @@
         </div>
 
         <div class="base-modal__section-button">
-          <YButton
+          <HtmlTablePrintControl
+            button-size="medium"
             class="base-modal__button base-modal__button_print"
+            print-target="#modal-operation-content"
             type="outline"
+            right-modal
+            :column-definitions="OperationCardExcelColumnDefinitions"
             :data-testid="`${dataTestid}-PrintButton`"
-            @click="handlePrint"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default>Печать</template>
-          </YButton>
+            :disabled="Boolean(excelDisabledReason)"
+            :print-action="handlePrint"
+          />
 
           <TableExcelExportControl
             v-if="props.open"
@@ -556,6 +580,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 /**
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
@@ -587,7 +612,7 @@ import {
   OperationWorkStartCalcLabels
 } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
@@ -705,21 +730,18 @@ const createExcelRequest = (columns: string[]) =>
   });
 
 /** Печатает карточку операции в прежнем формате. */
-const handlePrint = (): void => {
+const handlePrint = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
   if (!contentRef.value) return;
 
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printSafely({
+  await printTableSafely({
+    columnSelection,
     printable: contentRef.value,
     type: 'html',
     targetStyles: ['*'],
     font_size: '14pt',
-    style: styles,
+    style: '',
     documentTitle: 'Типы операций'
   });
 };
@@ -1012,6 +1034,42 @@ onUnmounted(() => {
       }
     }
   }
+}
+
+/* Четыре колонки делят доступную ширину вместе с промежутками между ними. */
+.modal-add-operation__options > .modal-add-operation__time-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.modal-add-operation__options > .modal-add-operation__time-fields > div {
+  width: auto;
+  min-width: 0;
+}
+
+/* Поле и кнопки остаются внутри фиксированной высоты библиотечного fieldset. */
+.modal-add-operation__main-time-input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.modal-add-operation__main-time-input :deep(.input-yui-kit__input) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - 42px);
+  min-width: 0;
+  height: 100%;
+  padding-right: 8px;
+}
+
+.modal-add-operation__main-time-input :deep(.input-yui-kit__buttons) {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  margin-right: 0;
+  transform: translateY(-50%);
 }
 
 h3 {

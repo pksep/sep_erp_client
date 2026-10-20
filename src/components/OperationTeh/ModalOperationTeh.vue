@@ -291,12 +291,80 @@
             Оборудование
           </div>
 
-          <TableList
-            v-if="listEquipments.length > 0"
+          <YTable
+            v-if="state.equipments.length > 0"
             class="modal-operation-teh__table-list"
-            :items="listEquipments"
-            @unmount-delete="unmountDeleteEquipment"
-          />
+          >
+            <template #head>
+              <YHeadTableRow class="modal-operation-teh__equipment-head-row">
+                <YTableTh
+                  aria-label="Порядок оборудования"
+                  class="modal-operation-teh__equipment-th modal-operation-teh__equipment-th_drag"
+                />
+                <YTableTh class="modal-operation-teh__equipment-th">
+                  Наименование
+                </YTableTh>
+                <YTableTh
+                  class="modal-operation-teh__equipment-th modal-operation-teh__equipment-th_delete"
+                />
+              </YHeadTableRow>
+            </template>
+
+            <template #body-group>
+              <draggableComponent
+                v-model="state.equipments"
+                class="table-yui-kit__body"
+                handle=".modal-operation-teh__drag-handle"
+                item-key="id"
+                tag="tbody"
+                :disabled="state.equipments.length < 2"
+                @change="handleEquipmentOrderChange"
+              >
+                <template #item="{ element: equipment }">
+                  <YTableRow
+                    class="modal-operation-teh__equipment-row"
+                    :data-testid="`ModalOperationTeh-Equipment-Row${equipment.id}`"
+                  >
+                    <YTableTd
+                      class="modal-operation-teh__equipment-td modal-operation-teh__equipment-td_drag"
+                    >
+                      <button
+                        class="modal-operation-teh__drag-handle"
+                        type="button"
+                        :aria-label="`Изменить порядок: ${equipment.name}`"
+                        :data-testid="`ModalOperationTeh-Equipment-Drag${equipment.id}`"
+                        :disabled="state.equipments.length < 2"
+                        @keydown.down.prevent="moveEquipment(equipment.id, 1)"
+                        @keydown.up.prevent="moveEquipment(equipment.id, -1)"
+                      >
+                        <YIcon height="20" name="move" width="20" />
+                      </button>
+                    </YTableTd>
+
+                    <YTableTd class="modal-operation-teh__equipment-td">
+                      {{ equipment.name }}
+                    </YTableTd>
+
+                    <YTableTd
+                      class="modal-operation-teh__equipment-td modal-operation-teh__equipment-td_delete"
+                    >
+                      <div
+                        class="modal-operation-teh__equipment-delete-wrapper"
+                      >
+                        <YIcon
+                          class="modal-operation-teh__equipment-delete"
+                          height="24"
+                          name="delete-small"
+                          width="24"
+                          @click="unmountDeleteEquipment(equipment.id)"
+                        />
+                      </div>
+                    </YTableTd>
+                  </YTableRow>
+                </template>
+              </draggableComponent>
+            </template>
+          </YTable>
 
           <YButton
             class="modal-operation-teh__equipment-button"
@@ -366,8 +434,6 @@ import useOperation from '@/api/operation';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { usePermissionsStore } from '@/stores/permissions';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ITableListItem } from '@/UI/Table/interface';
-import TableList from '@/UI/Table/TableList.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { SETTINGS_OPERATIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
@@ -378,6 +444,7 @@ import {
 import { isClientError } from '@pksep/reqi';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
+import draggableComponent from 'vuedraggable';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -445,15 +512,12 @@ const state = reactive<{
     preTimeMinute: 0,
     helperTimeMinute: 0,
     equipmentIds: undefined,
+    equipmentSort: [],
     workStartCalcType: WorkStartCalcType.automatic
   },
   isShowEquipmentChooseModal: false,
   equipments: []
 });
-
-const listEquipments = computed<ITableListItem[]>(() =>
-  state.equipments.map(eq => ({ id: eq.id, name: eq.name }))
-);
 
 const isDisabledTypeStartTime = computed<boolean>(
   () =>
@@ -468,31 +532,72 @@ watch(
     else {
       state.hashObjet = {};
       state.form.name = '';
+      state.form.equipmentIds = [];
+      state.form.equipmentSort = [];
       state.equipments = [];
     }
   }
 );
 
-watch(
-  () => state.equipments,
-  () => {
-    state.form.equipmentIds = state.equipments.map(eq => eq.id);
-  },
-  {
-    deep: true
-  }
-);
+/** Синхронизирует идентификаторы и позиции оборудования с порядком строк. */
+const syncEquipmentOrder = (): void => {
+  // Позиция равна индексу строки, поэтому список всегда покрывает все выбранные ID.
+  state.form.equipmentIds = state.equipments.map(equipment => equipment.id);
+  state.form.equipmentSort = state.equipments.map((equipment, position) => ({
+    id: equipment.id,
+    position
+  }));
+};
 
+/** Сохраняет новый порядок после перетаскивания строк. */
+const handleEquipmentOrderChange = (): void => {
+  // draggableComponent уже переставил строки в state.equipments.
+  syncEquipmentOrder();
+};
+
+/** Перемещает строку стрелками с клавиатуры, когда в фокусе ручка. */
+const moveEquipment = (id: number, offset: number): void => {
+  const currentIndex = state.equipments.findIndex(
+    equipment => equipment.id === id
+  );
+  const nextIndex = currentIndex + offset;
+
+  if (currentIndex < 0 || nextIndex < 0 || nextIndex >= state.equipments.length)
+    return;
+
+  // Меняем только локальный порядок до нажатия «Сохранить».
+  const [equipment] = state.equipments.splice(currentIndex, 1);
+  state.equipments.splice(nextIndex, 0, equipment);
+  syncEquipmentOrder();
+};
+
+/** Закрывает выбор оборудования без изменения порядка строк. */
 const unmountCloseModal = (): void => {
   state.isShowEquipmentChooseModal = false;
 };
 
+/** Применяет выбор оборудования, сохраняя текущий порядок оставшихся строк. */
 const unmountSelectEquipment = (equipments: IListType[]): void => {
-  state.equipments = equipments;
+  // Оставляем порядок уже выбранных строк и добавляем новые в конец.
+  const selectedById = new Map(
+    equipments.map(equipment => [equipment.id, equipment])
+  );
+  const existing = state.equipments
+    .map(equipment => selectedById.get(equipment.id))
+    .filter((equipment): equipment is IListType => equipment !== undefined);
+  const existingIds = new Set(existing.map(equipment => equipment.id));
+
+  state.equipments = [
+    ...existing,
+    ...equipments.filter(equipment => !existingIds.has(equipment.id))
+  ];
+  syncEquipmentOrder();
 };
 
+/** Удаляет строку оборудования и обновляет позиции остальных. */
 const unmountDeleteEquipment = (id: number): void => {
   state.equipments = state.equipments.filter(eq => eq.id !== id);
+  syncEquipmentOrder();
 };
 
 /**
@@ -523,6 +628,7 @@ const handleClickOnAddEquipment = (): void => {
   state.isShowEquipmentChooseModal = true;
 };
 
+/** Передаёт локальный порядок оборудования вместе с остальными полями формы. */
 const handleSave = async (): Promise<void> => {
   // Программная проверка исключает событие сохранения и последующий API-запрос.
   if (!canSave.value) return;
@@ -535,6 +641,8 @@ const handleSave = async (): Promise<void> => {
   try {
     const result = await checkNameExistingHandle();
     if (result) {
+      // Фиксируем актуальный порядок непосредственно перед отправкой формы.
+      syncEquipmentOrder();
       emit('unmount-save', state.form);
     }
   } catch (error) {
@@ -551,7 +659,22 @@ const handleClickRadio = (value: OperationTehCutType): void => {
   if (state.form.cut === value) state.form.cut = null;
 };
 
+/** Заполняет форму и строки оборудования в порядке, сохранённом на сервере. */
 const setForm = (): void => {
+  const savedPositions = new Map(
+    (props.typeOperation?.equipmentSort ?? []).map(item => [
+      item.id,
+      item.position
+    ])
+  );
+
+  // Отображаем сохранённый порядок; новые связи без позиции остаются в конце.
+  state.equipments = [...(props.typeOperation?.equipments ?? [])].sort(
+    (left, right) =>
+      (savedPositions.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+      (savedPositions.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+  );
+
   state.form = {
     auxiliary: Boolean(props.typeOperation?.helperTime),
     CNC: Boolean(props.typeOperation?.cpu),
@@ -569,12 +692,14 @@ const setForm = (): void => {
     sclad: Boolean(props.typeOperation?.sclad),
     preTimeMinute: Number(props.typeOperation?.preTimeMinute || 0),
     helperTimeMinute: Number(props.typeOperation?.helperTimeMinute || 0),
-    equipmentIds: props.typeOperation?.equipments?.map(eq => eq.id),
+    equipmentIds: state.equipments.map(equipment => equipment.id),
+    equipmentSort: state.equipments.map((equipment, position) => ({
+      id: equipment.id,
+      position
+    })),
     workStartCalcType:
       props.typeOperation?.workStartCalcType || WorkStartCalcType.automatic
   };
-
-  state.equipments = props.typeOperation?.equipments || [];
 };
 
 const { startThisTour } = useTour(
@@ -649,6 +774,61 @@ const { startThisTour } = useTour(
 
 .modal-operation-teh__equipment-button {
   align-self: flex-start;
+}
+
+.modal-operation-teh__equipment-th {
+  height: 40px;
+}
+
+.modal-operation-teh__equipment-th_drag {
+  width: 50px;
+}
+
+.modal-operation-teh__equipment-th_delete {
+  width: 50px;
+}
+
+.modal-operation-teh__equipment-td {
+  --td-vertical-padding: 7px;
+}
+
+.modal-operation-teh__equipment-td_drag {
+  text-align: center;
+}
+
+.modal-operation-teh__drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+}
+
+.modal-operation-teh__drag-handle:active {
+  cursor: grabbing;
+}
+
+.modal-operation-teh__drag-handle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.modal-operation-teh__drag-handle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.modal-operation-teh__equipment-delete-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-operation-teh__equipment-delete {
+  color: var(--status-error);
 }
 
 .modal-operation-teh__input {

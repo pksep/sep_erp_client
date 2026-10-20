@@ -286,6 +286,10 @@ function resetForm(): void {
       endDate: inclusiveEnd,
       description: props.event.description || ''
     });
+  } else if (props.initialContext) {
+    // Для новой отметки клик всегда задаёт один выбранный календарный день.
+    next.startDate = new Date(props.initialContext.date);
+    next.endDate = new Date(props.initialContext.date);
   }
   Object.assign(form, next);
   datePickerResetKey.value += 1;
@@ -756,7 +760,7 @@ const { startThisTour } = useTour(
 }
 
 .calendar-mark-modal :deep(.popover-content:has(.date-picker-yui-kit)) {
-  z-index: 9999;
+  z-index: 20;
   max-width: calc(100vw - 60px);
   max-height: calc(100vh - 20px);
   overflow: auto;

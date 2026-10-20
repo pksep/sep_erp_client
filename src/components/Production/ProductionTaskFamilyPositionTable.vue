@@ -178,7 +178,7 @@
           <div class="production-task-family-position-table__actions-wrapper">
             <ActionPopover
               v-if="item.popover.length"
-              tooltip="Заказы и др."
+              tooltip="Список заказов и др."
               :is-show="statePopover.popoverOpen[item.id]"
               :options="item.popover"
               @click.stop="togglePopover(item.id, $event)"
@@ -308,11 +308,13 @@
         <ModalOperationPathMetaloworking
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkinOperationModal"
+          :production-task-id="state.selectedProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
         <ModalOperationPath
           :assemble-id="state.selectedId"
           :open="state.isShowAssembleOperationModal"
+          :production-task-id="state.selectedProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
         <ModalShipmentsToIzed
@@ -396,6 +398,7 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
+  selectedProductionTaskId: number | null;
   isShowDetalModal: boolean;
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
@@ -409,6 +412,7 @@ const state = reactive<{
   selectedEntityId: null,
   selectedEntityType: null,
   selectedId: null,
+  selectedProductionTaskId: null,
   isShowDetalModal: false,
   isShowProductModal: false,
   isShowCbedModal: false,
@@ -532,6 +536,8 @@ const handleClickName = (item: IProductionTaskFamilyPositionRow): void => {
 /** Открывает маршрут операций выбранной сущности. */
 const handleOpenOperation = (item: IProductionTaskFamilyPositionRow): void => {
   state.selectedId = item.entityPositionId;
+  // Строка семейства может относиться к дочернему ПЗ со своим количеством.
+  state.selectedProductionTaskId = item.productionTaskId;
 
   if (item.stockOrderType === StockOrderType.ass) {
     state.isShowAssembleOperationModal = true;
@@ -599,7 +605,7 @@ const getItemWithAction = (
           ]
         : []),
       {
-        value: 'Заказы',
+        value: 'Список заказов',
         permission: ORDERS_LIST_VIEW_POLICY,
         function: () => handleClickOnOrders(item)
       },

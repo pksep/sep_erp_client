@@ -6,10 +6,14 @@
   >
     <div
       v-if="state.isLoading"
-      class="task-history__state"
+      class="task-history__skeletons"
       :data-testid="`${props.dataTestid}-Loading`"
     >
-      <MiniLoader />
+      <YSkeleton
+        v-for="index in 3"
+        :key="index"
+        class="task-history__skeleton"
+      />
     </div>
 
     <div
@@ -28,7 +32,7 @@
     </div>
 
     <div
-      v-else-if="!state.events.length"
+      v-else-if="!displayEvents.length && !props.events"
       class="task-history__state"
       :data-testid="`${props.dataTestid}-Empty`"
     >
@@ -38,11 +42,17 @@
     <template v-else>
       <ol class="task-history__list">
         <li
-          v-for="event in state.events"
+          v-for="event in displayEvents"
           :key="event.id"
           class="task-history__item"
+          :class="{ 'task-history__item--interactive': props.interactive }"
           :data-testid="`${props.dataTestid}-Item-${event.id}`"
+          :role="props.interactive ? 'button' : undefined"
+          :tabindex="props.interactive ? 0 : undefined"
+          @click="openEvent(event)"
+          @keydown="handleEventKeydown(event, $event)"
         >
+          <slot name="event-heading" :event="event" />
           <div class="task-history__header">
             <BoardUserAvatar
               :image="getActorImage(event)"
@@ -106,10 +116,10 @@
 
 <script setup lang="ts">
 import { BadgesTypeEnum } from '@pksep/yui';
-import { reactive, watch } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import useBoardApi from '@/api/board';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
+import { normalizeTaskEntity, taskEntityLabel } from './utils/task-entity';
 import type {
   ITaskHistoryChange,
   ITaskHistoryCollectionDelta,
@@ -130,7 +140,30 @@ const props = withDefaults(defineProps<ITaskHistoryProps>(), {
   users: () => []
 });
 
+const emit = defineEmits<{
+  openEvent: [event: ITaskHistoryEvent];
+  rendered: [];
+}>();
+
+/** Обычная история остаётся статичной; личная лента открывает задачу по всей записи. */
+function openEvent(event: ITaskHistoryEvent): void {
+  if (props.interactive) emit('openEvent', event);
+}
+
+/** Обработка клавиш относится только к кликабельной ленте, не к обычной истории задачи. */
+function handleEventKeydown(
+  event: ITaskHistoryEvent,
+  keyboard: KeyboardEvent
+): void {
+  if (!props.interactive || !['Enter', ' '].includes(keyboard.key)) return;
+  keyboard.preventDefault();
+  openEvent(event);
+}
+
 const boardApi = useBoardApi();
+const displayEvents = computed<ITaskHistoryEvent[]>(
+  () => props.events ?? state.events
+);
 const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'short',
   timeStyle: 'short'
@@ -186,6 +219,8 @@ const state = reactive({
 });
 
 let historyRequestId = 0;
+let externalReferencesLoaded = false;
+const resolvedExternalEvents = new Set<number>();
 
 /**
  * Создаёт обычный текстовый фрагмент строки.
@@ -420,7 +455,7 @@ const resolveTagReference = (value: unknown): ITaskHistoryTagReference => {
 };
 
 /**
- * Формирует строку изменения исполнителей.
+ * Формирует строку изменения назначений исполнителей или контроллеров.
  */
 const buildAssigneesLine = (
   change: ITaskHistoryChange,
@@ -429,13 +464,18 @@ const buildAssigneesLine = (
   // Показываем только фактически добавленных и удалённых исполнителей.
   const { addedIds, removedIds } = getCollectionDelta(change);
   const parts: ITaskHistoryPart[] = [];
+  const controller = change.field === 'controllerIds';
 
   if (addedIds.length) {
     parts.push(
       textPart(
         addedIds.length === 1
-          ? 'Исполнитель добавлен: '
-          : 'Исполнители добавлены: '
+          ? controller
+            ? 'Контроллер добавлен: '
+            : 'Исполнитель добавлен: '
+          : controller
+            ? 'Контроллеры добавлены: '
+            : 'Исполнители добавлены: '
       ),
       ...buildBadgeParts(addedIds, resolveUserName)
     );
@@ -448,8 +488,12 @@ const buildAssigneesLine = (
     parts.push(
       textPart(
         removedIds.length === 1
-          ? 'Исполнитель удалён: '
-          : 'Исполнители удалены: '
+          ? controller
+            ? 'Контроллер удалён: '
+            : 'Исполнитель удалён: '
+          : controller
+            ? 'Контроллеры удалены: '
+            : 'Исполнители удалены: '
       ),
       ...buildBadgeParts(removedIds, resolveUserName)
     );
@@ -565,6 +609,7 @@ const buildChangeLine = (
       };
     }
     case 'assigneeIds':
+    case 'controllerIds':
       return buildAssigneesLine(change, id);
     case 'tagIds':
       return buildTagsLine(change, id);
@@ -573,10 +618,10 @@ const buildChangeLine = (
         id,
         parts: change.after
           ? [
-              textPart('Дата исполнения установлена на '),
+              textPart('Требуемое время готовности установлено на '),
               strongPart(formatDueDate(change.after))
             ]
-          : [textPart('Дата исполнения сброшена')]
+          : [textPart('Требуемое время готовности сброшено')]
       };
     case 'startDate':
       return {
@@ -587,6 +632,16 @@ const buildChangeLine = (
               strongPart(formatDueDate(change.after))
             ]
           : [textPart('Дата начала работ сброшена')]
+      };
+    case 'linkedEntity':
+      return {
+        id,
+        parts: change.after
+          ? [
+              textPart('Сущность выбрана: '),
+              badgePart(taskEntityLabel(normalizeTaskEntity(change.after)))
+            ]
+          : [textPart('Связь с сущностью убрана')]
       };
     case 'customAttributeValues':
       return {
@@ -687,9 +742,11 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           'priority',
           'approvalStatus',
           'assigneeIds',
+          'controllerIds',
           'tagIds',
           'dueDate',
           'startDate',
+          'linkedEntity',
           'customAttributeValues'
         ].includes(change.field)
       )
@@ -699,7 +756,7 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           lines.push(line);
         } else if (
           line &&
-          !['assigneeIds', 'tagIds'].includes(change.field) &&
+          !['assigneeIds', 'controllerIds', 'tagIds'].includes(change.field) &&
           change.after
         ) {
           lines.push(line);
@@ -796,12 +853,15 @@ const loadReferences = async (
   }
   collectChangedIds(events, 'projectId').forEach(id => projectIds.add(id));
 
-  const projectsResult = await boardApi.fetchProjects();
+  const projectsResult =
+    props.events && [...projectIds].every(id => state.projectNames[String(id)])
+      ? null
+      : await boardApi.fetchProjects();
   if (requestId !== historyRequestId) {
     return;
   }
 
-  if (projectsResult.ok && Array.isArray(projectsResult.data)) {
+  if (projectsResult?.ok && Array.isArray(projectsResult.data)) {
     projectsResult.data.forEach((project: any) => {
       // Сохраняем только необходимые для истории поля.
       state.projectNames[String(project.id)] = String(
@@ -813,6 +873,15 @@ const loadReferences = async (
   // Теги разных проектов загружаются параллельно и не блокируют друг друга.
   await Promise.all(
     [...projectIds].map(async projectId => {
+      if (
+        props.events &&
+        !events.some(
+          event =>
+            event.projectId === projectId &&
+            event.changes.some(change => change.field === 'tagIds')
+        )
+      )
+        return;
       const result = await boardApi.fetchProjectTags(projectId);
       if (
         requestId !== historyRequestId ||
@@ -834,12 +903,24 @@ const loadReferences = async (
 
   // Доски и колонки получаем только для реально упомянутых перемещений.
   const boardIds = new Set<number>(collectChangedIds(events, 'boardId'));
+  events.forEach(event => {
+    const id = Number(event.metadata.activityBoardId);
+    if (Number.isSafeInteger(id) && id > 0) boardIds.add(id);
+  });
   if (props.boardId) {
     boardIds.add(props.boardId);
   }
 
   await Promise.all(
     [...boardIds].map(async boardId => {
+      if (
+        props.events &&
+        state.boardNames[String(boardId)] &&
+        collectChangedIds(events, 'columnId').every(
+          id => state.columnNames[String(id)]
+        )
+      )
+        return;
       const result = await boardApi.fetchBoard(boardId);
       if (requestId !== historyRequestId || !result.ok || !result.data) {
         return;
@@ -907,12 +988,63 @@ const loadHistory = async (reset: boolean): Promise<void> => {
 };
 
 watch(
-  () => props.taskId,
+  [() => props.taskId, () => props.events],
   () => {
+    if (props.events) {
+      const requestId = ++historyRequestId;
+      // Незавершённые справочники остаются в следующем запросе при конкурентном событии.
+      const newEvents = props.events.filter(
+        event => !resolvedExternalEvents.has(event.id)
+      );
+      const needsReferences = newEvents.some(event =>
+        event.changes.some(change =>
+          ['projectId', 'boardId', 'columnId', 'tagIds'].includes(change.field)
+        )
+      );
+      // Уже показанную ленту не скрываем ради фоновых подписей новых действий.
+      state.isLoading = needsReferences && !externalReferencesLoaded;
+      state.events = [];
+      state.nextCursor = null;
+      state.error = '';
+      if (!props.events.length) {
+        resolvedExternalEvents.clear();
+        externalReferencesLoaded = false;
+        state.projectNames = {};
+        state.boardNames = {};
+        state.columnNames = {};
+        state.tagReferences = {};
+        return;
+      }
+      // Даты, приоритеты и участники уже имеют подписи; не запрашиваем справочники ради них.
+      if (!needsReferences) {
+        newEvents.forEach(event => resolvedExternalEvents.add(event.id));
+        externalReferencesLoaded = true;
+        return;
+      }
+      void loadReferences(newEvents, requestId).finally(() => {
+        if (requestId === historyRequestId) {
+          newEvents.forEach(event => resolvedExternalEvents.add(event.id));
+          externalReferencesLoaded = true;
+          state.isLoading = false;
+        }
+      });
+      return;
+    }
     // При смене открытой задачи история полностью перезагружается.
     void loadHistory(true);
   },
   { immediate: true }
+);
+
+watch(
+  [() => state.isLoading, displayEvents],
+  async (): Promise<void> => {
+    if (state.isLoading) return;
+    // Наблюдать просмотр можно лишь после вывода записей, включая загрузку справочников.
+    await nextTick();
+    emit('rendered');
+  },
+  { immediate: true, flush: 'post' }
 );
 </script>
 
@@ -945,6 +1077,16 @@ watch(
   list-style: none;
 }
 
+.task-history__skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+.task-history__skeleton {
+  height: 110px;
+  border-radius: 5px;
+}
+
 .task-history__item {
   box-sizing: border-box;
   min-height: 67px;
@@ -954,6 +1096,19 @@ watch(
 
 .task-history__item:first-child {
   border-top: 1px solid var(--border-color, #e7e7e7);
+}
+
+.task-history__item--interactive {
+  cursor: pointer;
+}
+
+.task-history__item--interactive:hover {
+  background: var(--surface-input-secondary);
+}
+
+.task-history__item--interactive:focus-visible {
+  outline: 1px solid var(--border-hover);
+  outline-offset: -1px;
 }
 
 .task-history__header {

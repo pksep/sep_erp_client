@@ -199,15 +199,6 @@
                   }"
                 />
 
-                <!-- Просрочка начала работ,ч -->
-                <col
-                  class="assembly__table-calculatedCreateTime"
-                  style="width: 100px"
-                  :class="{
-                    'no-print': !state.checkColumns.has('startTimeDelay')
-                  }"
-                />
-
                 <!-- Просрочка расчётного начала работ, ч -->
                 <col
                   class="assembly__table-calculatedCreateTime"
@@ -435,32 +426,6 @@
                   >
                     {{ $tt(`assembleTable.startTime`) }}
                   </YTableTh>
-
-                  <TableThSort
-                    id="assembly-table-startTimeDelay"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.startTimeDelay
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-startTimeDelay"
-                    :class="[
-                      'assembly__table-startTimeDelay',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('startTimeDelay'),
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }
-                    ]"
-                    :data-testid="`${'AssemblySclad'}-TableHead-startTimeDelay`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
-                    "
-                  >
-                    Просрочка начала работ,ч
-                  </TableThSort>
 
                   <TableThSort
                     id="assembly-table-calculatedStartTimeDelay"
@@ -939,18 +904,6 @@
                       />
                     </YTableTd>
 
-                    <!-- Просрочка начала работ,ч -->
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      data-testid="OperationTable-tdStartTimeDelay"
-                      :class="{
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }"
-                    >
-                      {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
-                    </YTableTd>
-
                     <!-- Просрочка расчётного начала работ, ч -->
                     <YTableTd
                       v-number-colored.isPositive
@@ -1399,7 +1352,7 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { type AssembleTableBodyItem } from '@/views/Assembly/interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import { printHtmlSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getStartTimeClass, {
   getCheckLateStartTime,
@@ -1450,11 +1403,11 @@ import type {
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 
 /**
- * Возвращает исходное состояние сортировки таблицы складской сборки.
+ * Возвращает исходное состояние с выключенной сортировкой по дате готовности склада.
  * @returns Новый объект с настройками сортировки по умолчанию.
  */
 const getDefaultSortedThColumns = (): Record<
-  ProductionPlanSortField,
+  Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
   ITableSortThItemWithNumber<ProductionPlanSortField>
 > => {
   // Каждый вызов создаёт независимый объект для безопасного реактивного обновления.
@@ -1462,16 +1415,12 @@ const getDefaultSortedThColumns = (): Record<
     [ProductionPlanSortField.calculatedCreateTime]: {
       sortDesc: false,
       sortField: ProductionPlanSortField.calculatedCreateTime,
-      number: 0
+      // Как на странице сборки: активный исходный критерий имеет приоритет.
+      number: 1
     },
     [ProductionPlanSortField.orderedByProduction]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.orderedByProduction,
-      number: 0
-    },
-    [ProductionPlanSortField.warehouseReadinessDate]: {
-      sortDesc: false,
-      sortField: ProductionPlanSortField.warehouseReadinessDate,
       number: 0
     },
     [ProductionPlanSortField.productionDelay]: {
@@ -1484,14 +1433,15 @@ const getDefaultSortedThColumns = (): Record<
       sortField: ProductionPlanSortField.calculateNeedsTime,
       number: 0
     },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
-      number: 0
-    },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
+      number: 0
+    },
+    // Сортировка по дате склада включается только по выбору пользователя.
+    [ProductionPlanSortField.warehouseReadinessDate]: {
+      sortDesc: undefined,
+      sortField: ProductionPlanSortField.warehouseReadinessDate,
       number: 0
     }
   };
@@ -1561,7 +1511,6 @@ const assemblyScladColumnOrder = [
   'designation',
   'name',
   'startTime',
-  'startTimeDelay',
   'calculatedStartTimeDelay',
   'calculatedCreateTime',
   'warehouseReadyDate',
@@ -1768,7 +1717,7 @@ const excelButtonDisabledReason = computed(() => {
   return exportDisabledReason.value;
 });
 
-const countColumn = computed(() => 19);
+const countColumn = computed(() => 18);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -2033,7 +1982,7 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 
 const getOptionsPopover = computed(() => {
   const orders = (assembly: AssembleTableBodyItem) => ({
-    value: 'Заказы',
+    value: 'Список заказов',
     permission: ORDERS_LIST_VIEW_POLICY,
     function: () => returnShipmentsDateModal(assembly)
   });
@@ -2135,20 +2084,13 @@ const exportToExcel = async (): Promise<void> => {
 /**
  * Печатает прежнее представление заказов склада на сборку.
  */
-const unmountPrint = (): void => {
-  const styles = Array.from(
-    document.querySelectorAll('link[rel="stylesheet"], style')
-  )
-    .map(node => node.outerHTML)
-    .join('\n');
-
-  printHtmlSafely({
+const unmountPrint = async (): Promise<void> => {
+  await printTableSafely({
+    type: 'html',
     printable: 'assembly-template',
     targetStyles: ['*'],
     documentTitle: 'Сборка',
     style: `
-      ${styles}
-
       @page {
         size: A4 landscape !important;
         margin: 10mm;

@@ -39,6 +39,7 @@
             />
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="number"
               data-tour-id="ModalTechProcess-Column-Element-2"
               width="40"
               :class="{ 'selected-th': selectedExcelColumns.has('number') }"
@@ -48,6 +49,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="operation"
               data-tour-id="ModalTechProcess-Column-NaimenovanieOperacii-3"
               width="180"
               :class="{ 'selected-th': selectedExcelColumns.has('operation') }"
@@ -57,6 +59,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="preTime"
               data-tour-id="ModalTechProcess-Column-PodgotovitelnoeVremyaNM-4"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('preTime') }"
@@ -66,6 +69,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="helperTime"
               data-tour-id="ModalTechProcess-Column-VspomogatelnoeVremyaNM-5"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('helperTime') }"
@@ -75,6 +79,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored modal-tech-process__th_time"
+              data-excel-column="mainTime"
               data-tour-id="ModalTechProcess-Column-OsnovnoeVremyaNM-6"
               width="80"
               :class="{ 'selected-th': selectedExcelColumns.has('mainTime') }"
@@ -84,6 +89,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="equipment"
               data-tour-id="ModalTechProcess-Column-TrebuemoeOborudovanie-7"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('equipment') }"
@@ -93,6 +99,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="instrument"
               data-tour-id="ModalTechProcess-Column-TrebuemyiInstrument-8"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('instrument') }"
@@ -102,6 +109,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="tooling"
               data-tour-id="ModalTechProcess-Column-Osnastka-9"
               width="100"
               :class="{ 'selected-th': selectedExcelColumns.has('tooling') }"
@@ -111,6 +119,7 @@
             </YTableTh>
             <YTableTh
               class="table-yui-kit__th colored"
+              data-excel-column="measuringInstrument"
               data-tour-id="ModalTechProcess-Column-MeritelnyiInstrument-10"
               width="100"
               :class="{
@@ -431,19 +440,18 @@
         </div>
 
         <div class="modal-tech-process__btns-section">
-          <YButton
+          <HtmlTablePrintControl
+            button-size="medium"
             class="print-button"
             data-tour-id="ModalTechProcess-Button-Pechat-7"
+            print-target="#operation-table"
             type="outline"
+            right-modal
+            :column-definitions="TechProcessExcelExportColumnDefinitions"
             :data-testid="`${props.dataTestid}-Button-Print`"
-            @click="printPage"
-          >
-            <template #left-icon>
-              <YIcon height="16" name="printer" width="16" />
-            </template>
-
-            <template #default>Печать</template>
-          </YButton>
+            :disabled="Boolean(excelDisabledReason)"
+            :print-action="printPage"
+          />
 
           <TableExcelExportControl
             v-if="props.open"
@@ -519,6 +527,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalTechProcessTour } from './modal-tech-process.tour';
 /**
@@ -546,7 +555,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { printSafely } from '@/utils/print/print-html-safely';
+import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateTechProcessExcelExportSchema,
@@ -827,8 +836,11 @@ const createExcelRequest = (columns: string[]) =>
   });
 
 /** Печатает таблицу технологического процесса в прежнем формате. */
-const printPage = (): void => {
-  printSafely({
+const printPage = async (
+  columnSelection: ReadonlySet<string>
+): Promise<void> => {
+  await printTableSafely({
+    columnSelection,
     printable: 'operation-table',
     type: 'html',
     targetStyles: ['*'],

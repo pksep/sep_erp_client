@@ -1,6 +1,22 @@
 import boardApi from '@/utils/api/board-api';
+import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
+import type {
+  IPersonalTaskPage,
+  TPersonalTaskScope
+} from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
+import type {
+  IGanttProjectQuery,
+  IGanttProjectSnapshot
+} from '@/views/TaskBoard/interface/projects-gantt';
 import type { ITaskHistoryPage } from '@/views/TaskBoard/interface/task-history';
+import type {
+  ITaskActivityCounts,
+  ITaskActivityPage,
+  ITaskActivityQuery,
+  ITaskActivityReadTarget,
+  ITaskActivityReadResult
+} from '@/views/TaskBoard/interface/task-activity';
 import type {
   ICreateTaskTimeEntryPayload,
   ITaskTimeEntry,
@@ -61,6 +77,27 @@ export function ensureBoardPayloadWithinLimit(
 }
 
 const useBoardApi = () => {
+  /** Читает персональную ленту из канонической истории задач. */
+  const fetchTaskActivity = (
+    query: ITaskActivityQuery = {}
+  ): ReturnType<typeof boardApi.get<ITaskActivityPage>> =>
+    boardApi.get<ITaskActivityPage>(
+      `/activity/task-feed?limit=20&scope=${query.scope ?? 'mine'}${query.beforeId ? `&beforeId=${query.beforeId}` : ''}${query.afterId !== undefined ? `&afterId=${query.afterId}` : ''}`
+    );
+
+  /** Получает счётчики всех доступных проектов одним запросом. */
+  const fetchTaskActivityCounts = (): ReturnType<
+    typeof boardApi.get<ITaskActivityCounts>
+  > => boardApi.get<ITaskActivityCounts>('/activity/task-feed/counts');
+
+  /** Прочтение ограничено событиями, существовавшими при выборе задачи. */
+  const readTaskActivity = (
+    target: ITaskActivityReadTarget
+  ): ReturnType<typeof boardApi.patch<ITaskActivityReadResult>> =>
+    boardApi.patch<ITaskActivityReadResult>('/activity/task-feed/read', {
+      ...target
+    });
+
   const fetchProjects = () => boardApi.get<any[]>('/projects');
   const fetchUsers = () => boardApi.get<any[]>('/users/list');
   const toggleFavorite = (projectId: number) =>
@@ -93,6 +130,24 @@ const useBoardApi = () => {
     boardApi.get<any>(`/projects/${projectId}`);
   const fetchProjectBoards = (projectId: number) =>
     boardApi.get<any[]>(`/projects/${projectId}/boards`);
+
+  /** Отбирает исполнителей на сервере, не скачивая полные карточки всех досок. */
+  const fetchProjectGantt = (
+    projectId: number,
+    options: IGanttProjectQuery
+  ): ReturnType<typeof boardApi.get<IGanttProjectSnapshot>> => {
+    const query = new URLSearchParams();
+    if (options.assigneeIds.length) {
+      query.set('assigneeIds', options.assigneeIds.join(','));
+    }
+    if (options.summaryOnly) query.set('summaryOnly', 'true');
+
+    const suffix = query.size ? `?${query.toString()}` : '';
+
+    return boardApi.get<IGanttProjectSnapshot>(
+      `/projects/${projectId}/gantt${suffix}`
+    );
+  };
 
   /** Загружает ограниченную часть списка досок проекта. */
   const fetchProjectBoardsPage = (
@@ -187,6 +242,23 @@ const useBoardApi = () => {
   /** Загружает задачу по прямой ссылке независимо от текущей страницы списка. */
   const fetchTask = (taskId: number) => boardApi.get<any>(`/tasks/${taskId}`);
 
+  /** Сортировка и персональный отбор применяются сервером до пагинации. */
+  const fetchPersonalTasks = (
+    scope: TPersonalTaskScope,
+    offset: number,
+    limit = 50
+  ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
+    const query = new URLSearchParams({
+      scope,
+      offset: String(offset),
+      limit: String(limit)
+    });
+
+    return boardApi.get<IPersonalTaskPage>(
+      `/tasks/personal?${query.toString()}`
+    );
+  };
+
   const createColumn = (boardId: number, body: Record<string, unknown>) =>
     boardApi.post<any>(`/boards/${boardId}/columns`, body);
   const updateColumn = (columnId: number, body: Record<string, unknown>) =>
@@ -261,6 +333,32 @@ const useBoardApi = () => {
     boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
 
   return {
+    fetchTaskActivity,
+    /** Метаданные всего списка без загрузки комментариев каждой задачи. */
+    fetchPersonalCommentCounters: (
+      scope: TPersonalTaskScope
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      data: IPersonalCommentCounters;
+    }> =>
+      boardApi.get<IPersonalCommentCounters>(
+        `/tasks/personal/comment-counters?scope=${scope}`
+      ),
+    /** Читатель определяется сессией сервера, не передаваем пользовательский ID. */
+    readTaskComments: (
+      taskId: number
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      data: IPersonalCommentCounters;
+    }> =>
+      boardApi.post<IPersonalCommentCounters>(
+        `/tasks/${taskId}/comments/read`,
+        {}
+      ),
+    fetchTaskActivityCounts,
+    readTaskActivity,
     fetchProjects,
     fetchUsers,
     toggleFavorite,
@@ -275,6 +373,7 @@ const useBoardApi = () => {
     deleteTag,
     fetchProjectInfo,
     fetchProjectBoards,
+    fetchProjectGantt,
     fetchProjectBoardsPage,
     reorderBoards,
     createBoard,
@@ -285,6 +384,7 @@ const useBoardApi = () => {
     fetchBoardTasks,
     fetchColumnTasksPage,
     fetchTask,
+    fetchPersonalTasks,
     createColumn,
     updateColumn,
     deleteColumn,

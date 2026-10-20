@@ -411,12 +411,22 @@ export const modalOperationByPtTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="OperationByPTTable-Column-User"]'
+    },
+    content: {
+      title: 'Исполнитель',
+      description:
+        'Исполнитель операции или её доли. Можно выбрать любого сотрудника; привязанные к типу операции отмечены зелёным кружком.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="OperationByPTTable-Column-Stolbec3-3"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Оборудование',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Оборудование операции или её доли. Столбец расположен рядом с исполнителем у МО и сборок. Можно выбрать любое оборудование; привязанное к типу операции отмечено зелёным кружком.'
     }
   },
   {
@@ -473,8 +483,9 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Filter-Vybrat-1"]'
     },
     content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      title: 'Выбор оборудования',
+      description:
+        'Выберите оборудование для этой операции или доли. Занятое в другой операции МО оборудование недоступно.'
     }
   },
   {
@@ -482,8 +493,9 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Button-Deistvie1-1"]'
     },
     content: {
-      title: 'Действие 1',
-      description: 'Выполняет действие «Действие 1».'
+      title: 'Сменить оборудование',
+      description:
+        'Открывает список оборудования для замены текущего назначения.'
     }
   },
   {
@@ -491,8 +503,8 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Button-Vybrat-2"]'
     },
     content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      title: 'Назначить оборудование',
+      description: 'Открывает список оборудования для операции без назначения.'
     }
   },
   {
@@ -500,8 +512,9 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Filter-Vybrat-2"]'
     },
     content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      title: 'Выбор исполнителя',
+      description:
+        'Выберите сотрудника для этой операции или доли. Повторный сотрудник в долях одной сборочной операции недоступен.'
     }
   },
   {
@@ -509,8 +522,9 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Button-Deistvie3-3"]'
     },
     content: {
-      title: 'Действие 3',
-      description: 'Выполняет действие «Действие 3».'
+      title: 'Сменить исполнителя',
+      description:
+        'Открывает список сотрудников для замены текущего назначения.'
     }
   },
   {
@@ -518,8 +532,8 @@ export const modalOperationByPtTour: TourStep[] = [
       element: '[data-tour-id="OperationByPTTable-Button-Vybrat-4"]'
     },
     content: {
-      title: 'Выбрать',
-      description: 'Выбор записи для дальнейшего действия.'
+      title: 'Назначить исполнителя',
+      description: 'Открывает список сотрудников для операции без назначения.'
     }
   }
 ];
