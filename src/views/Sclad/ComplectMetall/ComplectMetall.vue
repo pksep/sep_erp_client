@@ -3,7 +3,7 @@
     class="complect-metall"
     data-testid="CuttingMetall"
     data-tour-id="ComplectMetall-Main"
-    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
+    @unmount-support="startThisTour"
   >
     <template #title> Комплектация Металлообработки </template>
 
@@ -20,6 +20,7 @@
           <div class="order-filter-controls">
             <OrderFilter
               class="complect-metalloworking__order-filter"
+              data-tour-id="ComplectMetall-Filter-Filtr1-1"
               :data-testid="`${props.dataTestid}-OrderFilter`"
               :selected-ids="staticOrderIds"
               :subtype-entity="[IzdType.detal]"
@@ -34,6 +35,7 @@
             >
               <ParentFilter
                 class="complect-metalloworking__parent-filter"
+                data-tour-id="ComplectMetall-Filter-Filtr2-2"
                 multiple
                 :data-testid="`${props.dataTestid}-ParentFilter`"
                 :initial-ids="stateOperations.initialParentIds"
@@ -43,6 +45,7 @@
               <FilterType
                 v-model="stateOperations.status"
                 class="complect-metalloworking__filter-type"
+                data-tour-id="ComplectMetall-Filter-Status-3"
                 title="Статус:"
                 show-clear-button
                 :data-testid="`${props.dataTestid}-FilterType`"
@@ -86,6 +89,7 @@
               >
                 <YButton
                   class="complect-metalloworking__button"
+                  data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                   size="small"
                   :data-testid="`${props.dataTestid}-Button-Columns`"
                   :disabled="state.isShowColumnsSelect"
@@ -107,6 +111,7 @@
 
               <TableExcelExportControl
                 class="complect-metalloworking__button"
+                data-tour-id="ComplectMetall-Button-EksportVExcel-2"
                 disabled-reason="Дождитесь загрузки операции комплектации"
                 side-panel-target=".complect-metalloworking__table-wrapper"
                 side-panel
@@ -121,7 +126,7 @@
 
               <YButton
                 class="complect-metalloworking__button"
-                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
+                data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
                 size="small"
                 disabled
                 :data-testid="`${props.dataTestid}-Button-Request`"
@@ -152,11 +157,6 @@
 <script setup lang="ts">
 import { complectMetallTour } from './complect-metall.tour';
 import { useTour } from '@/extensions/use-tour';
-import { calculatedStartDelayTour } from './calculated-start-delay.tour';
-const { startThisTour: startCalculatedStartDelayTour } = useTour(
-  'ComplectMetall-calculated-start-delay',
-  calculatedStartDelayTour
-);
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';

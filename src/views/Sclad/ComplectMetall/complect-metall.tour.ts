@@ -219,7 +219,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Сделано, шт',
-      description: 'Количество выполненных отметок по текущей операции.'
+      description: 'Количество единиц, выполненных по текущей операции.'
     }
   },
   {
@@ -229,7 +229,8 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Осталось, шт',
-      description: 'Осталось сделать отметок по текущей операции.'
+      description:
+        'Количество единиц, которое осталось выполнить по текущей операции.'
     }
   },
   {
@@ -286,35 +287,6 @@ export const complectMetallTour: TourStep[] = [
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"]'
-    },
-    content: {
-      title: 'Полная информация',
-      description: 'Выполняет действие «Полная информация».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalMaterialInformation-Field-Otsutstvuet-1"]'
-    },
-    content: {
-      title: 'Отсутствует',
-      description: 'Поле «Отсутствует».'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="ModalMaterialInformation-Button-IstoriyaIzmenenii-2"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"]'
     },
     content: {
@@ -330,7 +302,7 @@ export const complectMetallTour: TourStep[] = [
     content: {
       title: 'Экспорт в EXCEL',
       description:
-        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
+        'Открывает выбор столбцов для Excel. После подтверждения формируется файл по текущим фильтрам для всей выборки, включая строки, которые ещё не загружены в таблицу.'
     }
   },
   {
@@ -339,8 +311,7 @@ export const complectMetallTour: TourStep[] = [
     },
     content: {
       title: 'Сформировать заявку',
-      description:
-        'Кнопка предназначена для формирования заявки по выбранным операциям, когда действие доступно.'
+      description: 'Формирование заявки пока недоступно: кнопка отключена.'
     }
   }
 ];
