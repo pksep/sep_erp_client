@@ -40,7 +40,7 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
@@ -559,12 +559,15 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    */
   const changeResponsible = async (
     operationPosId: number,
-    userId: number
+    userId: number,
+    assignmentId?: number | null
   ): Promise<void> => {
     try {
       // Находим текущую строку в этой таблице.
       const task = state.positions.find(
-        item => item.operationPositionId === operationPosId
+        item =>
+          item.operationPositionId === operationPosId &&
+          (item.assignmentId ?? null) === (assignmentId ?? null)
       );
 
       // Если строка не принадлежит таблице, ничего не меняем.
@@ -574,10 +577,13 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       if (task.responsibleUser?.id === userId) return;
 
       // Сохраняем нового исполнителя на сервере.
-      await fetchSetResponsibleToProductionTaskItem({
-        productionPosId: operationPosId,
-        userId
-      });
+      await fetchSetResponsibleToProductionTaskItem(
+        {
+          productionPosId: operationPosId,
+          userId
+        },
+        assignmentId
+      );
 
       // Обновляем текущую таблицу после успешной смены.
       await reload(Number(route.params.userId));
@@ -610,33 +616,19 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     state.totalInfo = createEmptyTotalInfo();
   };
 
-  /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
-  const handleRequiredReadyRange = (
+  /** Сохраняет отдельный фильтр готовности и обновляет таблицу. */
+  const handleRequiredReadyRange = async (
     newRange: IRangeForDatePicker | null
-  ): void => {
+  ): Promise<void> => {
     // Начало работ и фильтры соседних разделов остаются независимыми.
     handleChangeRequiredReadyRange(newRange || { start: null, end: null });
-    setPath();
-  };
 
-  watch(
-    [
-      () =>
-        route.query[options.filters.queryReadyStartDateKey] ??
-        route.query.readyStartDate,
-      () =>
-        route.query[options.filters.queryReadyEndDateKey] ??
-        route.query.readyEndDate
-    ],
-    async ([start, end]): Promise<void> => {
-      // Синхронизируем календарь также при переходе назад/вперёд по истории.
-      handleChangeRequiredReadyRange({
-        start: start ? new Date(String(start)) : null,
-        end: end ? new Date(String(end)) : null
-      });
-      await reload(Number(route.params.userId));
-    }
-  );
+    // Сохраняем выбранный диапазон в адресной строке.
+    setPath();
+
+    // Перезагружаем строки сразу после изменения фильтра.
+    await reload(Number(route.params.userId));
+  };
 
   return {
     requiredReadyRange,

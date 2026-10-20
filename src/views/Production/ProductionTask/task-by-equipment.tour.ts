@@ -12,7 +12,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Производственные задания по оборудованию',
       description:
-        'Страница отображает список производственных заданий, назначенных на выбранное оборудование.'
+        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Сборочные единицы и изделия показаны отдельно.'
     }
   },
   {
@@ -82,47 +82,6 @@ export const taskByEquipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
-    },
-    content: {
-      title: 'Диапазон остальных типов',
-      description:
-        'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"]'
-    },
-    content: {
-      title: 'Требуемая готовность текущей операции',
-      description:
-        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
-    }
-  },
-  ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
-    },
-    content: {
-      title: 'Печать остальных типов',
-      description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор не меняет настройки таблицы.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]'
-    },
-    content: {
-      title: 'Экспорт в Excel',
-      description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]'
     },
     content: {
@@ -135,9 +94,9 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
     },
     content: {
-      title: 'Диапазон автоматического расчета',
+      title: 'Диапазон начала работ',
       description:
-        'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
+        'Общий фильтр всех типов расчёта по диапазону дат начала работ.'
     }
   },
   {
@@ -154,7 +113,7 @@ export const taskByEquipmentTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
     content: {
-      title: 'Печать автоматического расчета',
+      title: 'Печать производственных заданий',
       description:
         'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
     }
@@ -220,15 +179,6 @@ export const taskByEquipmentTour: TourStep[] = [
 
 export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] =
   [
-    {
-      calendarSelectors: [
-        '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Operations-ReadyRange"]'
-      ],
-      printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
-      exportSelector: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]',
-      tourIdPrefix: 'TaskByEquipment-OperationsTable'
-    },
     {
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
@@ -495,7 +445,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Начало работ',
         description:
-          'Начало работ по операции текущего оборудования. Календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо.'
+          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо. Для остальных типов синяя иконка руки в правом верхнем углу ячейки показывает способ расчёта начала работ; наведите на неё, чтобы увидеть название типа.'
       }
     },
     {

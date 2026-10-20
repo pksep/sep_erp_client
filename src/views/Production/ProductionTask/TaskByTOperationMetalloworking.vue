@@ -702,25 +702,28 @@ const handleSort = async (
  * Заменяет значение исполнителя (оборудование) в задаче
  * @param idTask
  */
-const unmountChangeExecuter = (
+const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
-  executerLabel: string
-): void => {
+  executerLabel: string,
+  assignmentId?: number | null
+): Promise<void> => {
   const task = state.positions.find(
-    item => item.operationPosId === operationPosId
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   if (!task) return;
 
   if (task?.executerEntity?.id === executerId) return;
 
-  task.executerEntity = {
-    id: executerId,
-    label: executerLabel
-  };
-
-  changeEquipmentInPosition(task.operationPosId, executerId);
+  await changeEquipmentInPosition(
+    task.operationPosId,
+    executerId,
+    assignmentId
+  );
+  await reloadOperation();
 };
 
 const unmountSelectColumn = (cols: Set<tablesEnumConfig>): void => {
@@ -771,11 +774,16 @@ const handleOpenSelectedVisible = (): void => {
  */
 const changeEquipmentInPosition = async (
   operationPosId: number,
-  equipmentId: number | null
+  equipmentId: number | null,
+  assignmentId?: number | null
 ): Promise<void> => {
   try {
     state.loader = true;
-    await fetchSetEquipmentToProductionTaskItem(operationPosId, equipmentId);
+    await fetchSetEquipmentToProductionTaskItem(
+      operationPosId,
+      equipmentId,
+      assignmentId
+    );
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -800,6 +808,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     parentProductionTaskId: item.parentProductionTaskId ?? null,
     transferableQuantity: item.transferableQuantity ?? 0,
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
+    // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
+    startTimeValue: item.startTime,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,
@@ -814,6 +824,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     id: item.productionTaskId,
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
+    assignmentId: item.assignmentId ?? null,
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'

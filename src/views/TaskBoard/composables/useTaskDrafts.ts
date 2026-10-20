@@ -17,6 +17,7 @@ export interface ITaskDraftPayload {
   linkedEntity?: ITaskEntity | null;
   title: string;
   description: string;
+  controllerIds?: string[];
   assigneeIds: string[];
   dueDate: Date | null;
   startDate: Date | null;
@@ -74,6 +75,7 @@ function mapStoredTaskDraft(stored: IStoredTaskDraft): ITaskDraftPayload {
     linkedEntity: normalizeTaskEntity(stored.linkedEntity),
     title: stored.title,
     description: stored.description,
+    controllerIds: stored.controllerIds,
     assigneeIds: stored.assigneeIds || [],
     dueDate: stored.dueDate ? new Date(stored.dueDate) : null,
     startDate: stored.startDate ? new Date(stored.startDate) : null,

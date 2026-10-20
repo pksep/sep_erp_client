@@ -153,6 +153,7 @@
                     </button>
 
                     <button
+                      v-if="canEditProject(project)"
                       v-permission-disabled="{
                         resource: 'general.projects',
                         action: 'update'
@@ -255,6 +256,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { useTour } from '@/extensions/use-tour';
 import { projectsPageTour } from './projects-page.tour';
 import { storeToRefs } from 'pinia';
@@ -411,6 +414,7 @@ const state = reactive({
   projectDropTargetId: null as number | null,
   editingProject: null as null | {
     id: number;
+    createdById: number;
     title: string;
     prefix: string;
     description: string;
@@ -621,10 +625,23 @@ const openCreateModal = () => {
   state.isModalOpen = true;
 };
 
+/** Редактирование доступно администратору проекта с разрешением его роли. */
+const canEditProject = (project: IBoardProjectItem): boolean => {
+  return (
+    !!taskBoardProjectsStore.currentBoardUserId &&
+    Number(taskBoardProjectsStore.currentBoardUserId) ===
+      Number(project.createdById) &&
+    usePermissionsStore().canRequirement(PROJECTS_PERMISSIONS.update)
+  );
+};
+
 /** Открывает редактирование проекта с независимой копией его атрибутов. */
 const openEditModal = (project: IBoardProjectItem): void => {
+  if (!canEditProject(project)) return;
+
   state.editingProject = {
     id: project.id,
+    createdById: project.createdById,
     title: project.title,
     prefix: project.prefix,
     description: project.description || '',

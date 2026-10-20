@@ -24,12 +24,16 @@ export function getTaskFieldPermissions(
     Number.isSafeInteger(creatorId) &&
     creatorId > 0 &&
     String(creatorId) === userId;
+  const controller =
+    task.controllerIds === undefined
+      ? creator
+      : !!userId && task.controllerIds.includes(userId);
   const assignee = !!userId && task.assigneeIds.includes(userId);
 
   return {
-    canEditFields: creator,
+    canEditFields: controller,
     canEditDescription: true,
-    canEditDueDate: creator,
-    canEditStartDate: creator || assignee
+    canEditDueDate: controller,
+    canEditStartDate: controller || assignee
   };
 }

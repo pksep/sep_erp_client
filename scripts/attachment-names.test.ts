@@ -46,7 +46,17 @@ async function renderTemplate(
   });
 
   return renderToString(
-    Vue.createSSRApp({ render: (): Vue.VNode => render(context, []) })
+    Vue.createSSRApp({
+      render: (): Vue.VNode =>
+        render(
+          {
+            isDownloading: false,
+            downloadAttachment: (): void => {},
+            ...context
+          },
+          []
+        )
+    })
   );
 }
 
@@ -62,7 +72,9 @@ function commentContext(
     mediaSliderItems: [],
     isMediaSliderEnabled: false,
     getDocumentKey: (document: ICommentDocument): string => String(document.id),
-    openDocument: (): void => {}
+    openDocument: (): void => {},
+    downloadDocument: (): void => {},
+    downloadingFiles: new Set<string>()
   };
 }
 
@@ -111,8 +123,8 @@ describe('full attachment names', () => {
       });
 
       expect(html).toContain(escapeHtml(fileName));
-      expect(html).toContain('href="https://example.invalid/document"');
-      expect(html).toContain('rel="noopener noreferrer"');
+      expect(html).toContain('file-attachment__download');
+      expect(html).not.toContain('target="_blank"');
       expect(html).not.toContain('file-attachment__remove');
     }
   );
