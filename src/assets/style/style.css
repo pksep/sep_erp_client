@@ -645,6 +645,10 @@ textarea {
   width: 99%;
 }
 
+fieldset.input-yui-kit:has(> textarea.input-yui-kit__input) {
+  flex-shrink: 0;
+}
+
 /* Button 3 */
 .button-3 .knobs:before {
   content: '';
