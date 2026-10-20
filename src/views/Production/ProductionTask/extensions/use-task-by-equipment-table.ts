@@ -34,7 +34,7 @@ import {
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   ITaskByEquipmentResponse,

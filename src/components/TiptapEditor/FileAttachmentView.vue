@@ -2,16 +2,16 @@
   <NodeViewWrapper class="file-attachment" contenteditable="false">
     <div
       class="file-attachment__card"
-      @mousedown.prevent
       @click="downloadAttachment"
+      @mousedown.prevent
     >
       <button
         class="file-attachment__download"
         type="button"
-        :disabled="isDownloading"
         :aria-busy="isDownloading"
-        @mousedown.prevent
+        :disabled="isDownloading"
         @click.stop="downloadAttachment"
+        @mousedown.prevent
       >
         <div class="file-attachment__icon">
           <svg fill="none" height="20" viewBox="0 0 24 24" width="20">
