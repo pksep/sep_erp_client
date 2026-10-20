@@ -651,12 +651,15 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
-  const handleRequiredReadyRange = (
+  const handleRequiredReadyRange = async (
     newRange: IRangeForDatePicker | null
-  ): void => {
+  ): Promise<void> => {
     // Начало работ и фильтры соседних разделов остаются независимыми.
     handleChangeRequiredReadyRange(newRange || { start: null, end: null });
     setPath();
+
+    // Перезагружаем строки сразу после изменения фильтра.
+    await reload(Number(route.params.userId));
   };
 
   return {

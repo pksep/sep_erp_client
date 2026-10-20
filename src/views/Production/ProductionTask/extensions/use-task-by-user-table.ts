@@ -40,7 +40,7 @@ import {
   worksHors
 } from '@pksep/zod-shared';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
@@ -616,13 +616,18 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
     state.totalInfo = createEmptyTotalInfo();
   };
 
-  /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
-  const handleRequiredReadyRange = (
+  /** Сохраняет отдельный фильтр готовности и обновляет таблицу. */
+  const handleRequiredReadyRange = async (
     newRange: IRangeForDatePicker | null
-  ): void => {
+  ): Promise<void> => {
     // Начало работ и фильтры соседних разделов остаются независимыми.
     handleChangeRequiredReadyRange(newRange || { start: null, end: null });
+
+    // Сохраняем выбранный диапазон в адресной строке.
     setPath();
+
+    // Перезагружаем строки сразу после изменения фильтра.
+    await reload(Number(route.params.userId));
   };
 
   return {
