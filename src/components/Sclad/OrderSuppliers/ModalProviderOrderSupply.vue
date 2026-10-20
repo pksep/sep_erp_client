@@ -236,6 +236,8 @@ watch([() => props.open, () => props.deliveryId], loadDelivery, {
   flex-direction: column;
   gap: 10px;
   margin: 0;
+  font-size: 18px;
+  line-height: 20px;
 }
 
 .modal-provider-order-supply__details > div {
@@ -261,9 +263,25 @@ watch([() => props.open, () => props.deliveryId], loadDelivery, {
   font-weight: 400;
 }
 
-.modal-provider-order-supply__description :deep(textarea) {
+.modal-provider-order-supply__description {
+  box-sizing: border-box;
+  flex: 0 0 120px;
   height: 120px;
   min-height: 120px;
+  max-height: 120px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.modal-provider-order-supply__description :deep(textarea.input-yui-kit__input) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 120px;
+  min-height: 0;
+  max-height: 120px;
+  margin: 0;
+  overflow-y: auto;
   resize: none;
 }
 
