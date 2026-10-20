@@ -658,7 +658,7 @@ const { startThisTour } = useTour(
   gap: 15px;
 }
 
-:deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
+:deep(.step-3 fieldset.input-yui-kit input.input-yui-kit__input) {
   height: 111px !important;
 }
 

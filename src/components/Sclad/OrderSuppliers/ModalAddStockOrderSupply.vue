@@ -411,11 +411,4 @@ const { startThisTour } = useTour(
 .modal-add-stock-order-supply__textarea {
   max-width: 698px;
 }
-
-:deep(
-    fieldset.input-yui-kit.modal-add-stock-order-supply__textarea
-      .input-yui-kit__input
-  ) {
-  height: 140px;
-}
 </style>
