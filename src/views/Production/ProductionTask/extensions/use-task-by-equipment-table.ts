@@ -659,25 +659,6 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     setPath();
   };
 
-  watch(
-    [
-      () =>
-        route.query[options.filters.queryReadyStartDateKey] ??
-        route.query.readyStartDate,
-      () =>
-        route.query[options.filters.queryReadyEndDateKey] ??
-        route.query.readyEndDate
-    ],
-    async ([start, end]): Promise<void> => {
-      // Синхронизируем календарь также при переходе назад/вперёд по истории.
-      handleChangeRequiredReadyRange({
-        start: start ? new Date(String(start)) : null,
-        end: end ? new Date(String(end)) : null
-      });
-      await reload(Number(route.params.equipmentId));
-    }
-  );
-
   return {
     requiredReadyRange,
     handleRequiredReadyRange,
