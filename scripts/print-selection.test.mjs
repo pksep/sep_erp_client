@@ -385,7 +385,7 @@ test('прежний Excel ставится в ту же очередь с вы�
   assert.equal(control.isColumnSelectionOpen.value, false);
 });
 
-test('все три блока ПЗ оборудования используют ту же панель, что и Excel', () => {
+test('оба блока ПЗ оборудования используют ту же панель, что и Excel', () => {
   for (const file of [
     'src/views/Production/ProductionTask/TaskByEquipment.vue',
     'src/components/ProductionTask/ExecutiveEquipment.vue',
@@ -414,8 +414,8 @@ test('все три блока ПЗ оборудования использую�
     'src/views/Production/ProductionTask/TaskByEquipment.vue'
   );
 
-  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 3);
-  assert.equal((source.match(/:submit-selection=/g) || []).length, 3);
+  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 2);
+  assert.equal((source.match(/:submit-selection=/g) || []).length, 2);
   assert.ok(source.includes('columnSelection: new Set(columns)'));
 });
 

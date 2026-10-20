@@ -38,7 +38,6 @@
     :open="!!state.selectOperation"
     :operation="state.selectOperation"
     :operations="state.operations"
-    :qualified-users-only="props.qualifiedUsersOnly"
     :refresh-operations="
       props.refreshOperations ? refreshSelectedOperation : undefined
     "

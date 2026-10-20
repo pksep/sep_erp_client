@@ -97,7 +97,6 @@
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                   :in-modal="state.inModal"
                   :operations="operations"
-                  :qualified-users-only="isDecomposition"
                   :refresh-operations="
                     props.productionTaskId && !isDecomposition
                       ? refreshOperationAssignments

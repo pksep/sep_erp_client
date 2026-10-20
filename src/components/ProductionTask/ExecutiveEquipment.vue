@@ -700,7 +700,7 @@ const {
   paginate,
   state: stateEquipment,
   getEquipmentById
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
@@ -1015,7 +1015,9 @@ const renderSimpleCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки оборудования.
  */
-const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
+const renderEquipmentCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     ProductionTaskExecuterCell,
     {
@@ -1032,7 +1034,11 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
           isUseAnchor: true,
           options: getEquipmentFilterOptions(data.item),
           onChange: (id: string) =>
-            handleChangeExecuter(data.item.operationPosId, id),
+            handleChangeExecuter(
+              data.item.operationPosId,
+              id,
+              data.item.assignmentId
+            ),
           onUnmountOpenOnce: () =>
             handleLoadOptionsEquipment(
               data.item.currentOperation.typeOperationId
@@ -2623,13 +2629,17 @@ const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.isShowMarkModal = true;
 };
 
+/** Передаёт выбранную долю вместе с новым оборудованием. */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number | null
 ): void => {
   // Находим строку, чтобы проверить ограничения выбора оборудования.
   const item = state.positions.find(
-    position => position.operationPosId === operationPosId
+    position =>
+      position.operationPosId === operationPosId &&
+      (position.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   if (item && isEquipmentOptionDisabled(item, +executerId)) {
@@ -2646,7 +2656,13 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executer.name,
+    assignmentId
+  );
 };
 
 const handleClickOnOperation = (

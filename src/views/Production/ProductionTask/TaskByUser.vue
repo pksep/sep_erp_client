@@ -136,11 +136,12 @@
                       :total-info="automaticTable.state.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @unmount-change-executer="
-                        (operationPosId, userId) =>
+                        (operationPosId, userId, _label, assignmentId) =>
                           handleChangeResponsible(
                             automaticTable,
                             operationPosId,
-                            userId
+                            userId,
+                            assignmentId
                           )
                       "
                       @unmount-changed-idx="unmountChangeIndex"
@@ -738,10 +739,11 @@ const unmountChangeIndex = async (): Promise<void> => {
 const handleChangeResponsible = async (
   table: TaskByUserTable,
   operationPosId: number,
-  userId: number
+  userId: number,
+  assignmentId?: number | null
 ): Promise<void> => {
   // Сохраняем исполнителя через таблицу-источник.
-  await table.changeResponsible(operationPosId, userId);
+  await table.changeResponsible(operationPosId, userId, assignmentId);
 
   // После смены исполнителя обновляем общую таблицу страницы.
   await reloadTables(Number(route.params.userId));

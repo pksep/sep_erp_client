@@ -146,11 +146,12 @@
                       :total-info="stateAutomatic.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @unmount-change-executer="
-                        (operationPosId, equipmentId) =>
+                        (operationPosId, equipmentId, _label, assignmentId) =>
                           handleChangeEquipment(
                             changeEquipmentAutomatic,
                             operationPosId,
-                            equipmentId
+                            equipmentId,
+                            assignmentId
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
@@ -291,11 +292,12 @@
                       :total-info="stateCbed.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @unmount-change-executer="
-                        (operationPosId, equipmentId) =>
+                        (operationPosId, equipmentId, _label, assignmentId) =>
                           handleChangeEquipment(
                             changeEquipmentCbed,
                             operationPosId,
-                            equipmentId
+                            equipmentId,
+                            assignmentId
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
@@ -1082,13 +1084,15 @@ const unmountChangeIndex = async (): Promise<void> => {
 const handleChangeEquipment = async (
   changeCallback: (
     operationPosId: number,
-    equipmentId: number
+    equipmentId: number,
+    assignmentId?: number | null
   ) => Promise<void>,
   operationPosId: number,
-  equipmentId: number
+  equipmentId: number,
+  assignmentId?: number | null
 ): Promise<void> => {
   // Сохраняем оборудование через таблицу-источник.
-  await changeCallback(operationPosId, equipmentId);
+  await changeCallback(operationPosId, equipmentId, assignmentId);
 
   // После смены оборудования обновляем все таблицы страницы.
   await reloadTables(Number(route.params.equipmentId));

@@ -69,7 +69,7 @@
           "
           class="production-task-operation-assignments__hint"
         >
-          Нет другого исполнителя, закреплённого за этим типом операции.
+          Нет другого доступного исполнителя.
         </p>
         <YButton
           class="operation-split-add"
@@ -299,7 +299,7 @@
             v-if="!userOptions.some(option => !option.disabled)"
             class="production-task-operation-assignments__hint"
           >
-            Нет другого исполнителя, закреплённого за этим типом операции.
+            Нет другого доступного исполнителя.
           </span>
           <label
             v-if="task.working_type === StockOrderType.metall"
@@ -343,6 +343,8 @@ import type {
   IOperationAssignmentsEmit
 } from '@/components/Production/interface/operation-assignment-split';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
+import type { IOption } from '@/components/interface';
 import { useEquipmentStore } from '@/stores/equipment';
 import { showMessage } from '@/utils';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
@@ -353,12 +355,13 @@ import { computed, onMounted, ref, watch } from 'vue';
 const props = defineProps<IOperationAssignmentsProps>();
 const emit = defineEmits<IOperationAssignmentsEmit>();
 const { fetchSplitOperationPosition } = useProductionTask();
+const { loadUsersForFilter, state: usersState, getUserById } = useUsersFilter();
 const equipmentStore = useEquipmentStore();
 const {
   loadEquipmentForFilter,
   paginate: paginateEquipment,
   state: equipmentState
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const selectedOperationId = ref<number | null>(null);
 const sourceAssignmentId = ref<number | null>(null);
@@ -513,10 +516,9 @@ const sourceResourceAssigned = computed<boolean>(() => {
   );
 });
 
-/** Показывает разрешённых для типа операции сотрудников без повтора в одной операции. */
-const userOptions = computed(() => {
+/** Показывает всех сотрудников с отметкой привязки и прежней блокировкой повторов. */
+const userOptions = computed<IOption<string>[]>(() => {
   const row = selectedRow.value;
-  const qualifiedUsers = row?.operation.operation?.typeOperation?.users || [];
   const assignedIds = new Set(
     props.task.working_type === StockOrderType.ass
       ? row?.operation.assignments?.length
@@ -525,14 +527,16 @@ const userOptions = computed(() => {
       : []
   );
 
-  return qualifiedUsers.map(user => ({
-    key: String(user.id),
-    value: user.login,
-    disabled:
-      assignedIds.has(user.id) ||
-      (props.task.working_type === StockOrderType.ass &&
-        drafts.value.some(draft => draft.userId === user.id))
-  }));
+  // Штатный фильтр поднимает прикреплённых сотрудников и помечает их через used.
+  return (usersState.optionsByTypeOperationId[typeOperationId.value] || []).map(
+    option => ({
+      ...option,
+      disabled:
+        assignedIds.has(Number(option.key)) ||
+        (props.task.working_type === StockOrderType.ass &&
+          drafts.value.some(draft => draft.userId === Number(option.key)))
+    })
+  );
 });
 
 /** Блокирует оборудование, уже занятое этой позицией ПЗ. */
@@ -775,15 +779,18 @@ function getSplitPayload(): OperationAssignmentsPayload {
   };
 }
 
-/** Возвращает имя назначенного сотрудника из связи типа операции. */
+/** Возвращает имя любого сотрудника, сохраняя резервное имя из связи операции. */
 function getUserName(id: number, row?: IOperationAssignmentRow): string {
+  // Неприкреплённые сотрудники присутствуют в общем справочнике фильтра.
   return (
+    getUserById(id)?.login ||
     row?.operation.operation?.typeOperation?.users?.find(user => user.id === id)
-      ?.login || `Исполнитель №${id}`
+      ?.login ||
+    `Исполнитель №${id}`
   );
 }
 
-/** Открывает форму и загружает штатный список оборудования. */
+/** Открывает форму и загружает штатные списки исполнителей и оборудования. */
 async function selectOperation(operationPositionId: number): Promise<void> {
   if (saving.value) return;
   selectedOperationId.value = operationPositionId;
@@ -804,10 +811,16 @@ async function selectOperation(operationPositionId: number): Promise<void> {
 
   const selectedTypeOperationId = typeOperationId.value;
 
+  // Тип операции влияет на зелёную отметку, а не на доступность сотрудника.
+  await loadUsersForFilter(typeOperationId.value);
+
   if (
     props.task.working_type === StockOrderType.metall &&
     selectedTypeOperationId
   ) {
+    // Полный справочник сохраняет доступ к неприкреплённым станкам и отметки used.
+    await loadEquipmentForFilter(selectedTypeOperationId);
+
     if (!equipmentPositionsByTypeOperationId.value[selectedTypeOperationId]) {
       try {
         // Канонический запрос возвращает оборудование в порядке типа операции.
@@ -815,24 +828,6 @@ async function selectOperation(operationPositionId: number): Promise<void> {
           await equipmentStore.getEquipmentsByTypeOperation(
             selectedTypeOperationId
           );
-
-        // Сохраняем прежнее правило: архивное оборудование нельзя назначить.
-        const availableEquipments = sortedEquipments.filter(
-          equipment => !equipment.ban
-        );
-
-        // Загружаем весь порядок сразу, чтобы ранние позиции не терялись за пагинацией.
-        if (sortedEquipments.length) {
-          equipmentState.optionsByTypeOperationId[selectedTypeOperationId] =
-            availableEquipments.map(equipment => ({
-              key: String(equipment.id),
-              value: equipment.name
-            }));
-          equipmentState.totalCountByTypeOperationId[selectedTypeOperationId] =
-            availableEquipments.length;
-        } else {
-          await loadEquipmentForFilter(selectedTypeOperationId);
-        }
 
         equipmentPositionsByTypeOperationId.value[selectedTypeOperationId] =
           new Map(
@@ -842,7 +837,6 @@ async function selectOperation(operationPositionId: number): Promise<void> {
         // Если порядок недоступен, сохраняем исходный порядок списка.
         equipmentPositionsByTypeOperationId.value[selectedTypeOperationId] =
           new Map();
-        await loadEquipmentForFilter(selectedTypeOperationId);
       }
     }
   }
@@ -896,7 +890,7 @@ function cancelSplit(): void {
 defineExpose({ save: submitSplit });
 
 watch(
-  userOptions,
+  [userOptions, equipmentOptions],
   /** Выбирает исполнителя по умолчанию, сохраняя выбор оборудования пользователя. */
   (): void => {
     if (!props.modalForm || !selectedRow.value) return;

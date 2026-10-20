@@ -146,7 +146,7 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
     };
   };
 
-  /** Сохраняет даты операции и границу предыдущей операции того же ПЗ. */
+  /** Сохраняет оба ресурса, даты операции и границу предыдущей операции того же ПЗ. */
   const getOperation = (
     item: ITaskByOperationsWithDelays,
     operations: ITaskByOperationsWithDelays[]
@@ -196,7 +196,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
       calculatedStartTimeDelay: item.calculatedStartTimeDelay,
       productionDelay: item.productionDelay,
       equipmentId: item.equipmentId,
+      equipmentName: item.equipmentName,
       userId: item.userId,
+      userLogin: item.userLogin,
       mainTime: item.mainTime,
       executerEntity,
       executerType

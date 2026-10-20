@@ -680,10 +680,18 @@ const initialize = async (
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
+ * @param productionTaskId ПЗ из события изменения назначения.
  */
-const handleHeaderExecuterRefresh = async (): Promise<void> => {
-  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
-  await initialize();
+const handleHeaderExecuterRefresh = async (
+  productionTaskId?: number | null
+): Promise<void> => {
+  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
+  await loadAssemble(
+    productionTaskId ??
+      (props.productionTaskId
+        ? state.selectedProductionTaskId
+        : state.activeProductionTaskId || props.productionTaskId)
+  );
 
   // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
   await additionalProcess.value?.refreshIfOpen();
@@ -691,10 +699,16 @@ const handleHeaderExecuterRefresh = async (): Promise<void> => {
 
 /**
  * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ * @param productionTaskId ПЗ, таблица которого уже обновлена.
  */
-const handleAdditionalProcessExecuterRefresh = async (): Promise<void> => {
-  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
-  await initialize();
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
+  await loadAssemble(
+    productionTaskId ??
+      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
+  );
 };
 
 /**
