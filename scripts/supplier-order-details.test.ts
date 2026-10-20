@@ -31,6 +31,15 @@ const loadDetails = (
           if (name === '@/api/delivery')
             return { default: () => ({ getOneDelivery }) };
           if (name === '@/utils') return { isAbortError: () => false };
+          if (name === '@/extensions/use-tour')
+            return { useTour: () => ({ startThisTour: (): void => {} }) };
+          if (name === '@/components/Sclad/Order/extension/use-order-tooltip')
+            return {
+              default: () => ({
+                getTooltipItemsByDelivery: () => [],
+                getTooltipTotalSumByDelivery: () => 0
+              })
+            };
 
           return {};
         },
