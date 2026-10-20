@@ -198,7 +198,6 @@
               is-use-anchor
               :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter`"
               :options="getUserFilterOptions(pt, operation)"
-              @disabled-click="handleDisabledUserOptionClick"
               @change="
                 (id: string) =>
                   handleChangeUser(
@@ -207,6 +206,7 @@
                     operation.assignment?.id
                   )
               "
+              @disabled-click="handleDisabledUserOptionClick"
               @unmount-open.once="
                 handleLoadOptionsUsers(operation.typeOperationId)
               "

@@ -60,10 +60,10 @@
         :key="getDocumentKey(document)"
         class="comment-attachments__file"
         type="button"
-        :disabled="downloadingFiles.has(document.path || '')"
         :aria-busy="downloadingFiles.has(document.path || '')"
-        @mousedown.prevent
+        :disabled="downloadingFiles.has(document.path || '')"
         @click.stop="downloadDocument(document)"
+        @mousedown.prevent
       >
         <div class="comment-attachments__file-icon">
           <YIcon name="file-item" :width="12" />

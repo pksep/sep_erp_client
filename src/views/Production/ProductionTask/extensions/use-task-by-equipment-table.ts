@@ -34,7 +34,7 @@ import {
   StockOrderType,
   worksHors
 } from '@pksep/zod-shared';
-import { reactive, watch } from 'vue';
+import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   ITaskByEquipmentResponse,
@@ -651,32 +651,16 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   };
 
   /** Сохраняет отдельный фильтр готовности; изменение query запускает загрузку. */
-  const handleRequiredReadyRange = (
+  const handleRequiredReadyRange = async (
     newRange: IRangeForDatePicker | null
-  ): void => {
+  ): Promise<void> => {
     // Начало работ и фильтры соседних разделов остаются независимыми.
     handleChangeRequiredReadyRange(newRange || { start: null, end: null });
     setPath();
-  };
 
-  watch(
-    [
-      () =>
-        route.query[options.filters.queryReadyStartDateKey] ??
-        route.query.readyStartDate,
-      () =>
-        route.query[options.filters.queryReadyEndDateKey] ??
-        route.query.readyEndDate
-    ],
-    async ([start, end]): Promise<void> => {
-      // Синхронизируем календарь также при переходе назад/вперёд по истории.
-      handleChangeRequiredReadyRange({
-        start: start ? new Date(String(start)) : null,
-        end: end ? new Date(String(end)) : null
-      });
-      await reload(Number(route.params.equipmentId));
-    }
-  );
+    // Перезагружаем строки сразу после изменения фильтра.
+    await reload(Number(route.params.userId));
+  };
 
   return {
     requiredReadyRange,
