@@ -28,5 +28,8 @@ export interface IClientTelemetryEvent {
   online?: boolean;
   connectionType?: 'slow-2g' | '2g' | '3g' | '4g';
   timeZone?: string;
+  geoTimeZone?: string;
+  geoStatus?: 'granted' | 'denied' | 'unavailable' | 'timeout' | 'error';
+  vpnUsed?: boolean;
   jsHeapUsageRatio?: number;
 }

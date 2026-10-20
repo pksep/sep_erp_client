@@ -18,7 +18,8 @@ const allowedMessages = new Set([
   'WebSocket reconnect failed',
   'Application bootstrap failed',
   'HTTP response received',
-  'HTTP request failure rate'
+  'HTTP request failure rate',
+  'VPN assessment'
 ]);
 const allowedEventNames = new Set([
   'app.started',
@@ -30,7 +31,8 @@ const allowedEventNames = new Set([
   'http.client.response',
   'http.client.failure_rate',
   'websocket.connect_error',
-  'websocket.reconnect_failed'
+  'websocket.reconnect_failed',
+  'client.vpn_assessment'
 ]);
 const allowedMethods = new Set([
   'GET',
@@ -102,6 +104,9 @@ export const toClientTelemetryEvent = (
   const failureRate = attributes['http.failure_rate'];
   const windowMs = attributes['http.window_ms'];
   const requestId = attributes['http.request_id'];
+  const geoTimeZone = attributes['geo.time_zone'];
+  const geoStatus = attributes['geo.status'];
+  const vpnUsed = attributes['vpn.used'];
   const traceId = record.spanContext?.traceId;
 
   // Тексты ошибок, URL, персональные данные, stack и неизвестные атрибуты исключены.
@@ -168,6 +173,25 @@ export const toClientTelemetryEvent = (
   }
   if (typeof traceId === 'string' && /^[a-fA-F0-9]{32}$/.test(traceId)) {
     event.traceId = traceId;
+  }
+  if (name === 'client.vpn_assessment') {
+    if (
+      typeof geoTimeZone === 'string' &&
+      geoTimeZone.length <= 64 &&
+      /^[A-Za-z_+-]+(?:\/[A-Za-z0-9_+-]+){0,2}$/.test(geoTimeZone)
+    ) {
+      event.geoTimeZone = geoTimeZone;
+    }
+    if (
+      geoStatus === 'granted' ||
+      geoStatus === 'denied' ||
+      geoStatus === 'unavailable' ||
+      geoStatus === 'timeout' ||
+      geoStatus === 'error'
+    ) {
+      event.geoStatus = geoStatus;
+    }
+    if (typeof vpnUsed === 'boolean') event.vpnUsed = vpnUsed;
   }
 
   return event;
