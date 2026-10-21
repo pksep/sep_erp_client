@@ -108,6 +108,15 @@
                 </YTableTh>
 
                 <YTableTh
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_unit"
+                  data-testid="ModalNeedShipmentsToSclad-Column-Unit"
+                  data-tour-id="ModalNeedShipmentsToSclad-Column-Unit"
+                  rowspan="2"
+                >
+                  ЕИ
+                </YTableTh>
+
+                <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_count"
                   colspan="2"
                   data-tour-id="ModalNeedShipmentsToSclad-Column-KolVo-6"
@@ -199,6 +208,14 @@
                 <!-- Наименование -->
                 <YTableTd class="modal-need-shipments-to-sclad__td">
                   {{ item.name }}
+                </YTableTd>
+
+                <!-- Родительские изделия, сборки и детали учитываются в штуках. -->
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td modal-need-shipments-to-sclad__td_unit center"
+                  :data-testid="`ModalNeedShipmentsToSclad-Unit-${inx}`"
+                >
+                  {{ $tt('unitDefignation', 'pcs') }}
                 </YTableTd>
 
                 <!-- Заказ производства -->
@@ -674,6 +691,14 @@ th.modal-need-shipments-to-sclad__th {
 
 .modal-need-shipments-to-sclad__th_name {
   width: 300px;
+}
+
+.modal-need-shipments-to-sclad__th_unit {
+  width: 50px;
+}
+
+.modal-need-shipments-to-sclad__td_unit {
+  white-space: nowrap;
 }
 
 .modal-need-shipments-to-sclad__th_demand {
