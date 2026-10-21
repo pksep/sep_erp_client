@@ -62,7 +62,7 @@ describe('attachment download transport', () => {
     expect(requests).toBe(3);
   });
 
-  it('downloads public files with original names, reports HTTP errors and releases the actual blob URL after browser handoff', async (): Promise<void> => {
+  it('uses the shared file transport, preserves names and releases the blob after browser handoff', async (): Promise<void> => {
     const source = readFileSync('src/extensions/file/use-file.ts', 'utf8');
     const code = source.slice(
       source.indexOf('const useFile ='),
@@ -79,21 +79,16 @@ describe('attachment download transport', () => {
         compilerOptions: { target: ts.ScriptTarget.ES2022 }
       }).outputText,
       {
-        fetch: async (
-          url: string,
-          options: { credentials: string }
-        ): Promise<object> => {
-          expect(url).toBe('http://127.0.0.1:9006/comments-prod/file.txt');
-          expect(options.credentials).toBe('omit');
-          return {
-            ok: status === 200,
-            status,
-            blob: async (): Promise<object> => ({})
-          };
-        },
+        IS_FILE_SERVICE_ENABLED: true,
         imageApi: {
-          get: (): never => {
-            throw new Error('Public file must not pass through the ERP CDN');
+          get: async (url: string): Promise<object> => {
+            expect(url).toBe('http://127.0.0.1:9006/comments-prod/file.txt');
+
+            return {
+              ok: status === 200,
+              status,
+              blob: async (): Promise<object> => ({})
+            };
           }
         },
         document: {
