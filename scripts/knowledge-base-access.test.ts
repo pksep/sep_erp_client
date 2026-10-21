@@ -187,10 +187,44 @@ describe('Knowledge Base access settings', () => {
     expect(state.saving).toBe(false);
   });
 
+  it('saves a child name without overriding inherited access', async () => {
+    const writes: unknown[] = [];
+    const save = componentFunction(settingsPath, 'save', {
+      state: {
+        saving: false,
+        error: '',
+        title: ' Дочерний документ ',
+        inheritedFromId: 1,
+        mode: 'selected',
+        members: ['001']
+      },
+      props: { documentId: 5 },
+      canSave: { value: true },
+      emit: (): void => {},
+      knowledgeBaseApi: {
+        updateDocument: async (
+          ...args: unknown[]
+        ): Promise<{ ok: boolean }> => {
+          writes.push(args);
+          return { ok: true };
+        }
+      }
+    });
+    await save();
+    expect(writes).toEqual([[5, { title: 'Дочерний документ' }]]);
+  });
+
   it.each(['all', 'selected'])(
     'saves %s through the canonical document update',
     async mode => {
-      const state = { saving: false, error: '', mode, members: ['001', '002'] };
+      const state = {
+        saving: false,
+        error: '',
+        title: 'Название',
+        inheritedFromId: null,
+        mode,
+        members: ['001', '002']
+      };
       const writes: unknown[] = [];
       const events: unknown[] = [];
       const save = componentFunction(settingsPath, 'save', {
@@ -211,7 +245,13 @@ describe('Knowledge Base access settings', () => {
       });
       await save();
       expect(writes).toEqual([
-        [5, { allowedServiceNumbers: mode === 'all' ? null : ['001', '002'] }]
+        [
+          5,
+          {
+            title: 'Название',
+            allowedServiceNumbers: mode === 'all' ? null : ['001', '002']
+          }
+        ]
       ]);
       expect(events).toEqual(['saved', 'close']);
     }

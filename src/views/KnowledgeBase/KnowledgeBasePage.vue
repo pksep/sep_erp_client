@@ -898,6 +898,7 @@
     :load-users="loadAccessUsers"
     @close="state.isAccessSettingsOpened = false"
     @saved="refreshNavigationFromRealtime"
+    @archive="archiveFromAccessSettings"
   />
 
   <ModalConfirm
@@ -1065,6 +1066,14 @@ async function openAccessSettings(
   state.accessSettingsDocumentId = persisted.serverId;
   state.accessSettingsTitle = persisted.title;
   state.isAccessSettingsOpened = true;
+}
+
+/** Использует существующее подтверждение архивации выбранного в настройках элемента. */
+async function archiveFromAccessSettings(): Promise<void> {
+  const item = state.navigationItems.find(
+    item => item.serverId === state.accessSettingsDocumentId
+  );
+  if (item) await openNavigationItemArchiveConfirmation(item);
 }
 
 /** Возвращает избранные элементы, подходящие под текущий поиск. */
