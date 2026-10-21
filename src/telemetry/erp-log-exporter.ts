@@ -7,6 +7,7 @@ import type {
 } from '@opentelemetry/sdk-logs';
 import type { IClientTelemetryEvent } from '@/telemetry/interface/erp-log-exporter.interface';
 import { getClientTelemetryContext } from '@/telemetry/client-context';
+import { showUnstableConnectionWarningOnce } from '@/telemetry/unstable-connection-warning';
 
 const MAX_EVENTS = 50;
 const MAX_BYTES = 64 * 1024;
@@ -43,6 +44,22 @@ const allowedMethods = new Set([
   'HEAD',
   'OPTIONS'
 ]);
+
+/** Проверяет буквальное notRussia=true в ответе сервера. */
+const hasNotRussia = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null || !('events' in value))
+    return false;
+
+  if (!Array.isArray(value.events)) return false;
+
+  return value.events.some(
+    (event: unknown): boolean =>
+      typeof event === 'object' &&
+      event !== null &&
+      'notRussia' in event &&
+      event.notRussia === true
+  );
+};
 
 /** Строит endpoint на том же ERP backend, что обслуживает обычные API-запросы. */
 export const resolveErpTelemetryEndpoint = (
@@ -317,7 +334,25 @@ export class ErpLogExporter implements LogRecordExporter {
           Date.now() + retryDelay(response.headers.get('Retry-After'));
       }
 
-      return response.status === 200;
+      if (response.status !== 200) return false;
+
+      // Ответ старого запроса после нового входа не меняет состояние баннера.
+      if (sessionGeneration === this.sessionGeneration) {
+        try {
+          const result: unknown = await response.json();
+
+          if (
+            sessionGeneration === this.sessionGeneration &&
+            hasNotRussia(result)
+          ) {
+            showUnstableConnectionWarningOnce();
+          }
+        } catch {
+          // Ошибка чтения ответа не отменяет успешную отправку телеметрии.
+        }
+      }
+
+      return true;
     } catch {
       // Логирование best effort; сетевые исключения не попадают в UI и телеметрию.
       return false;

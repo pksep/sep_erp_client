@@ -14,7 +14,10 @@
           'main-layout__content--projects': route.name === 'projects'
         }"
       >
-        <div v-show="state.isShowError" class="main-layout__error">
+        <div
+          v-show="isUnstableConnectionWarningVisible"
+          class="main-layout__error"
+        >
           <div class="main-layout__error-content">
             <YIcon class="main-layout__error-icon" name="alert-triangle" />
 
@@ -64,6 +67,10 @@ import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
 import { useNavigationStore } from '@/stores/navigation';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
+import {
+  hideUnstableConnectionWarning,
+  isUnstableConnectionWarningVisible
+} from '@/telemetry/unstable-connection-warning';
 
 import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
@@ -95,8 +102,7 @@ const { isLoaded, isLoading } = usePageLoader();
 
 const state = reactive({
   renderApplication: computed(() => authStore.getAuth),
-  isCollapsed: computed(() => globalStore.getCollapsedMenu),
-  isShowError: true
+  isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
 
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
@@ -141,8 +147,9 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   return result;
 };
 
+/** Скрывает баннер до следующей загрузки страницы. */
 const handleCloseError = (): void => {
-  state.isShowError = false;
+  hideUnstableConnectionWarning();
 };
 
 const routesSelect = item => {

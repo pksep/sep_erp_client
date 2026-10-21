@@ -8,6 +8,10 @@ import {
   resolveErpTelemetryEndpoint,
   toClientTelemetryEvent
 } from '../src/telemetry/erp-log-exporter';
+import {
+  hideUnstableConnectionWarning,
+  isUnstableConnectionWarningVisible
+} from '../src/telemetry/unstable-connection-warning';
 
 const originalFetch = globalThis.fetch;
 
@@ -417,4 +421,32 @@ test('honors Retry-After and resumes after a new session', async (): Promise<voi
   nextExporter.resumeAfterLogin();
   await exportRecords(nextExporter, records);
   expect(calls).toBe(3);
+});
+
+test('shows the warning once when telemetry returns notRussia=true', async (): Promise<void> => {
+  const exporter = new ErpLogExporter('/api/telemetry/events');
+  const records = [record({ 'event.name': 'http.client.error' })];
+  let result: unknown = { events: [{ notRussia: false }] };
+
+  globalThis.fetch = async (): Promise<Response> =>
+    new Response(JSON.stringify(result), { status: 200 });
+
+  await exportRecords(exporter, records);
+  expect(isUnstableConnectionWarningVisible.value).toBe(false);
+
+  result = { events: [{ notRussia: null }] };
+  await exportRecords(exporter, records);
+  expect(isUnstableConnectionWarningVisible.value).toBe(false);
+
+  result = { events: [{ notRussia: 'true' }] };
+  await exportRecords(exporter, records);
+  expect(isUnstableConnectionWarningVisible.value).toBe(false);
+
+  result = { events: [{ notRussia: true }] };
+  await exportRecords(exporter, records);
+  expect(isUnstableConnectionWarningVisible.value).toBe(true);
+
+  hideUnstableConnectionWarning();
+  await exportRecords(exporter, records);
+  expect(isUnstableConnectionWarningVisible.value).toBe(false);
 });
