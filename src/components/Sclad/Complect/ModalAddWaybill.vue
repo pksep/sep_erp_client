@@ -4261,10 +4261,6 @@ h3 {
   overflow-wrap: break-word;
 }
 
-:deep(textarea.input-yui-kit__input) {
-  min-height: 105px;
-}
-
 .modal-add-waybill__table td {
   height: 40px;
 }

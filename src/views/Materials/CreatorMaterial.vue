@@ -1693,12 +1693,10 @@ defineExpose({
 
     .editor__description {
       .editor__description-textarea {
-        height: 137px;
         margin-top: 10px;
         & :deep(.input-yui-kit__input) {
           border: inherit;
           border-radius: 0;
-          height: 100%;
         }
       }
     }

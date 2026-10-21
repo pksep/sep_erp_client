@@ -785,10 +785,6 @@ fieldset.modal-start-production__input.minor {
   min-height: fit-content;
 }
 
-.modal-start-production__textarea textarea {
-  height: 140px;
-}
-
 .modal-shipments-to-ized__copy {
   cursor: pointer;
 }
