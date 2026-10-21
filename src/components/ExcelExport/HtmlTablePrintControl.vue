@@ -36,7 +36,7 @@ const props = withDefaults(defineProps<HtmlTablePrintControlProps>(), {
   disabled: false,
   rightModal: false,
   selectionMode: 'html',
-  buttonLabel: 'Печатать'
+  buttonLabel: 'Печать'
 });
 
 const fallbackColumns = ref<HtmlPrintColumns>({});
