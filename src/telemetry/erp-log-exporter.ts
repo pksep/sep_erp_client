@@ -338,6 +338,13 @@ export class ErpLogExporter implements LogRecordExporter {
 
       // Ответ старого запроса после нового входа не меняет состояние баннера.
       if (sessionGeneration === this.sessionGeneration) {
+        const hasVpn = events.some(
+          event =>
+            event.name === 'client.vpn_assessment' && event.vpnUsed === true
+        );
+
+        if (hasVpn) showUnstableConnectionWarningOnce();
+
         try {
           const result: unknown = await response.json();
 

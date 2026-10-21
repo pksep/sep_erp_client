@@ -10,7 +10,8 @@ import {
 } from '../src/telemetry/erp-log-exporter';
 import {
   hideUnstableConnectionWarning,
-  isUnstableConnectionWarningVisible
+  isUnstableConnectionWarningVisible,
+  resetUnstableConnectionWarningForTests
 } from '../src/telemetry/unstable-connection-warning';
 
 const originalFetch = globalThis.fetch;
@@ -40,6 +41,7 @@ const exportRecords = (
 
 afterEach((): void => {
   globalThis.fetch = originalFetch;
+  resetUnstableConnectionWarningForTests();
 });
 
 test('uses the configured ERP backend instead of the frontend origin', (): void => {
