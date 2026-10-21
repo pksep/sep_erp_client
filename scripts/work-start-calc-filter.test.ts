@@ -3,10 +3,14 @@ import { reactive } from 'vue';
 import {
   CreateProductionTaskUserExcelExportSchema,
   ExcelExportReportType,
+  WorkStartCalcType,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import type { LocationQueryRaw } from 'vue-router';
-import { includesBoardTasksByCalcType } from '../src/utils/work-start-calc-filter';
+import {
+  hasNonAutomaticWorkStart,
+  includesBoardTasksByCalcType
+} from '../src/utils/work-start-calc-filter';
 
 const route = reactive({
   name: 'task-by-equipment',
@@ -34,6 +38,25 @@ const { useWorkStartCalcFilter } = await import(
 );
 
 describe('calculation filters in production tables', () => {
+  it('highlights every nonautomatic type and manual assignment without guessing missing types', (): void => {
+    for (const calcType of Object.values(WorkStartCalcType)) {
+      expect(hasNonAutomaticWorkStart(calcType)).toBe(
+        calcType !== WorkStartCalcType.automatic
+      );
+    }
+
+    // Доли одной автоматической операции подсвечиваются по собственной ручной дате.
+    expect(hasNonAutomaticWorkStart(WorkStartCalcType.automatic, true)).toBe(
+      true
+    );
+    expect(hasNonAutomaticWorkStart(WorkStartCalcType.automatic, false)).toBe(
+      false
+    );
+    expect(hasNonAutomaticWorkStart(undefined)).toBe(false);
+    expect(hasNonAutomaticWorkStart(null)).toBe(false);
+    expect(hasNonAutomaticWorkStart('')).toBe(false);
+  });
+
   it('keeps independent sections and date filters across selection, clearing and browser history', async (): Promise<void> => {
     const main = useWorkStartCalcFilter('workStartCalcType');
     const assemblies = useWorkStartCalcFilter('cbedWorkStartCalcType');

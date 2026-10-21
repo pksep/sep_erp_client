@@ -126,6 +126,12 @@
           <YTableRow
             class="executive-table__row"
             is-observed
+            :class="{
+              'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                item.workStartCalcType,
+                item.isManualStartTime
+              )
+            }"
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
@@ -387,7 +393,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
-import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -545,20 +551,13 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
 };
 
 /**
- * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
+ * Рендерит календарь редактирования начала; неавтоматические строки обозначены фоном.
  * @param item - Строка производственного задания.
- * @returns Кнопка, информационная иконка либо null для других страниц.
+ * @returns Кнопка либо null для строк без редактирования ручного начала.
  */
 const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
-  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
-  if (!props.manageManualStartTime) return null;
-
-  if (!canManageManualStartTime(item)) {
-    return h(WorkStartCalcTypeIcon, {
-      dataTestid: `${props.dataTestid}-Row${item.id}-StartTimeCalcType`,
-      workStartCalcType: item.workStartCalcType
-    });
-  }
+  // Сохраняем прежние права и доступность календаря; иконку руки заменяет фон строки.
+  if (!canManageManualStartTime(item)) return null;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY

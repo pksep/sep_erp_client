@@ -122,6 +122,12 @@
             <YTableRow
               class="executive-table__row"
               is-observed
+              :class="{
+                'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                  position.workStartCalcType,
+                  position.isManualStartTime
+                )
+              }"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
@@ -403,7 +409,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
-import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -525,22 +531,15 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
 };
 
 /**
- * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
+ * Рендерит календарь редактирования начала; неавтоматические строки обозначены фоном.
  * @param position - Строка производственного задания.
- * @returns Кнопка, информационная иконка либо null для других страниц.
+ * @returns Кнопка либо null для строк без редактирования ручного начала.
  */
 const renderStartTimeControl = (
   position: IExecutiveContentItem
 ): VNodeChild => {
-  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
-  if (!props.manageManualStartTime) return null;
-
-  if (!canManageManualStartTime(position)) {
-    return h(WorkStartCalcTypeIcon, {
-      dataTestid: `${props.dataTestid}-Row${position.id}-StartTimeCalcType`,
-      workStartCalcType: position.workStartCalcType
-    });
-  }
+  // Сохраняем прежние права и доступность календаря; иконку руки заменяет фон строки.
+  if (!canManageManualStartTime(position)) return null;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY

@@ -1,5 +1,19 @@
-import { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
+import { WorkStartCalcType, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import type { WorkStartCalcTypeSelection } from '@/UI/Filters/interface';
+
+/** Отличает неавтоматический расчёт и ручное начало конкретной доли операции. */
+export const hasNonAutomaticWorkStart = (
+  workStartCalcType?: string | null,
+  isManualStartTime = false
+): boolean => {
+  // Отсутствующий тип не считаем неавтоматическим; ручная дата имеет свой признак.
+  return (
+    isManualStartTime ||
+    Boolean(
+      workStartCalcType && workStartCalcType !== WorkStartCalcType.automatic
+    )
+  );
+};
 
 /** Восстанавливает поддерживаемое значение фильтра из URL, иначе показывает все строки. */
 export const parseWorkStartCalcTypeSelection = (

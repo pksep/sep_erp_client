@@ -3,7 +3,7 @@
     <YTableRow
       v-for="(row, index) in rows"
       :key="row.id"
-      class="executive-table__row executor-board-task"
+      class="executive-table__row executive-table__row_nonautomatic executor-board-task"
       :data-testid="`TaskByUser-BoardTask-${row.id}`"
     >
       <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->
@@ -128,12 +128,6 @@ const centeredColumns = new Set<tablesEnumConfig>([
 .executor-board-task {
   /* В макете строка задачи имеет ту же высоту, что и производственные строки. */
   height: 136px;
-}
-
-tr.executor-board-task,
-tr.executor-board-task:hover {
-  /* У всех задач Board неавтоматическое начало: фон сохраняется и без наведения. */
-  background-color: var(--table-surface-card-blue);
 }
 
 .executor-board-task__executor {
