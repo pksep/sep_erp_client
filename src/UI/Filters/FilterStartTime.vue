@@ -21,6 +21,7 @@ import type {
 } from '@/UI/Filters/interface';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'FilterStartTime'
@@ -33,7 +34,7 @@ const props = withDefaults(defineProps<IFilterStartTimeProps>(), {
 
 const model = defineModel<WorkStartCalcTypeSelection>();
 
-const optionsStartTime: IOption<WorkStartCalcTypeSelection>[] = [
+const optionsStartTime = computed<IOption<WorkStartCalcTypeSelection>[]>(() => [
   {
     key: WorkStartCalcTypeFilter.all,
     value: 'Все'
@@ -50,11 +51,11 @@ const optionsStartTime: IOption<WorkStartCalcTypeSelection>[] = [
     key: WorkStartCalcTypeFilter.byNextOperation,
     value: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
   },
-  {
-    key: 'other',
-    value: 'Остальной тип расчёта'
-  }
-];
+  // У задач досок есть исполнитель, но нет привязки к оборудованию.
+  ...(props.includeBoardTasks
+    ? [{ key: 'board' as const, value: 'Доска задач' }]
+    : [])
+]);
 </script>
 
 <style scoped>

@@ -9,7 +9,8 @@ import {
 import type { LocationQueryRaw } from 'vue-router';
 import {
   hasNonAutomaticWorkStart,
-  includesBoardTasksByCalcType
+  includesBoardTasksByCalcType,
+  parseWorkStartCalcTypeSelection
 } from '../src/utils/work-start-calc-filter';
 
 const route = reactive({
@@ -58,20 +59,19 @@ describe('calculation filters in production tables', () => {
   });
 
   it('keeps independent sections and date filters across selection, clearing and browser history', async (): Promise<void> => {
-    const main = useWorkStartCalcFilter('workStartCalcType');
+    const main = useWorkStartCalcFilter('workStartCalcType', true);
     const assemblies = useWorkStartCalcFilter('cbedWorkStartCalcType');
 
     expect(main.selection.value).toBe(WorkStartCalcTypeFilter.automatic);
     expect(assemblies.selection.value).toBe(WorkStartCalcTypeFilter.all);
 
-    assemblies.selection.value = 'other';
+    assemblies.selection.value = WorkStartCalcTypeFilter.byPrevOperation;
     await Promise.resolve();
 
     expect(route.query.automaticStartDate).toBe('2026-10-21');
     expect(main.filters.value).toEqual([WorkStartCalcTypeFilter.automatic]);
     expect(assemblies.filters.value).toEqual([
-      WorkStartCalcTypeFilter.byPrevOperation,
-      WorkStartCalcTypeFilter.byNextOperation
+      WorkStartCalcTypeFilter.byPrevOperation
     ]);
 
     // Тот же контракт принимает серверный экспорт без обхода фильтрации на клиенте.
@@ -87,7 +87,19 @@ describe('calculation filters in production tables', () => {
     main.selection.value = WorkStartCalcTypeFilter.all;
     await Promise.resolve();
     expect(route.query.workStartCalcType).toBeUndefined();
-    expect(assemblies.selection.value).toBe('other');
+    expect(assemblies.selection.value).toBe(
+      WorkStartCalcTypeFilter.byPrevOperation
+    );
+
+    // Доски сохраняются в URL отдельно; в производственный API не уходит UI-значение.
+    main.selection.value = 'board';
+    await Promise.resolve();
+    expect(route.query.workStartCalcType).toBe('board');
+    expect(main.selection.value).toBe('board');
+    expect(main.filters.value).toEqual([WorkStartCalcTypeFilter.all]);
+    expect(assemblies.filters.value).toEqual([
+      WorkStartCalcTypeFilter.byPrevOperation
+    ]);
 
     // Возврат браузера и неподдерживаемая ссылка не оставляют устаревший фильтр.
     route.query = {
@@ -98,11 +110,21 @@ describe('calculation filters in production tables', () => {
     expect(assemblies.selection.value).toBe(WorkStartCalcTypeFilter.all);
   });
 
-  it('includes Board tasks only in all and other calculation types', (): void => {
+  it('accepts Board selection only where supported and drops the removed grouping', (): void => {
+    expect(parseWorkStartCalcTypeSelection('board', true)).toBe('board');
+    expect(parseWorkStartCalcTypeSelection('board')).toBe(
+      WorkStartCalcTypeFilter.all
+    );
+    expect(parseWorkStartCalcTypeSelection('other', true)).toBe(
+      WorkStartCalcTypeFilter.all
+    );
+  });
+
+  it('includes Board tasks only in all and board calculation types', (): void => {
     expect(includesBoardTasksByCalcType(WorkStartCalcTypeFilter.all)).toBe(
       true
     );
-    expect(includesBoardTasksByCalcType('other')).toBe(true);
+    expect(includesBoardTasksByCalcType('board')).toBe(true);
     expect(
       includesBoardTasksByCalcType(WorkStartCalcTypeFilter.automatic)
     ).toBe(false);

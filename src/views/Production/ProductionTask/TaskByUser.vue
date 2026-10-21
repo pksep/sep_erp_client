@@ -102,15 +102,21 @@
                   class="task-by-user__print-content"
                 >
                   <div class="task-by-user__table-filter">
-                    <YCalendar
-                      class="task-by-user__date"
-                      data-testid="TaskByUser-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByUser-Filter-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByUser-Content-Automatic-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-user__date"
+                        data-testid="TaskByUser-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByUser-Filter-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"
@@ -141,6 +147,7 @@
                       v-model="calcTypeSelection"
                       data-testid="TaskByUser-CalcTypeFilter"
                       data-tour-id="TaskByUser-Filter-CalcType"
+                      include-board-tasks
                       :disabled="automaticTable.state.loader"
                     />
                   </div>
@@ -221,7 +228,6 @@
                         ref="automaticExcelExport"
                         data-testid="TaskByUser-automatic-ExcelExport"
                         data-tour-id="TaskByUser-automatic-ExcelExport"
-                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
                         side-panel-container=".task-by-user__excel-layout"
                         side-panel
                         :column-definitions="
@@ -231,7 +237,16 @@
                         :create-request="
                           automaticTable.createExcelExportRequest
                         "
-                        :disabled="automaticTable.state.loader || isOpen"
+                        :disabled="
+                          automaticTable.state.loader ||
+                          isOpen ||
+                          calcTypeSelection === 'board'
+                        "
+                        :disabled-reason="
+                          calcTypeSelection === 'board'
+                            ? 'Экспорт Excel доступен только для производственных заданий'
+                            : 'Дождитесь загрузки таблицы и закройте настройки видимости'
+                        "
                         @selection-change="
                           excelSelection.automatic =
                             $event as Set<tablesEnumConfig>
@@ -472,10 +487,14 @@ const props = withDefaults(
 );
 
 const { selection: calcTypeSelection, filters: calcTypeFilters } =
-  useWorkStartCalcFilter('workStartCalcType');
+  useWorkStartCalcFilter('workStartCalcType', true);
 
 const automaticTable = useTaskByUserTable({
   filters: {
+    /** Исключает ПЗ из строк, итогов, пагинации и экспорта при выборе задач досок. */
+    get boardTasksOnly(): boolean {
+      return calcTypeSelection.value === 'board';
+    },
     /** Возвращает текущий фильтр для всех запросов таблицы. */
     get workStartCalcTypeFilter(): WorkStartCalcTypeFilter[] {
       // Таблица, пагинация и Excel всегда используют текущий выбор из URL.
@@ -505,7 +524,7 @@ const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
 
 const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
-  // Задачи досок входят в «Все» и «Остальной тип расчёта».
+  // Задачи досок входят в «Все» и отдельный пункт «Доска задач».
   if (!includesBoardTasksByCalcType(calcTypeSelection.value)) return [];
 
   // Поиск и оба диапазона общей таблицы применяются также к задачам Board.
@@ -518,6 +537,11 @@ const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
 });
 
 watch(calcTypeSelection, async (): Promise<void> => {
+  // Закрываем ранее открытый выбор колонок экспорта при переходе к задачам досок.
+  if (calcTypeSelection.value === 'board') {
+    automaticExcelExport.value?.closeColumnSelection();
+  }
+
   // Новая группа загружается с первой страницы с пересчитанными сервером итогами.
   await automaticTable.reload(Number(route.params.userId));
 });

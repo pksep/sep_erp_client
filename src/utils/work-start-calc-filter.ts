@@ -17,10 +17,11 @@ export const hasNonAutomaticWorkStart = (
 
 /** Восстанавливает поддерживаемое значение фильтра из URL, иначе показывает все строки. */
 export const parseWorkStartCalcTypeSelection = (
-  value: unknown
+  value: unknown,
+  includeBoardTasks = false
 ): WorkStartCalcTypeSelection => {
   // Неизвестные и множественные query-значения не должны скрывать задания.
-  return value === 'other' ||
+  return (includeBoardTasks && value === 'board') ||
     Object.values(WorkStartCalcTypeFilter).some(option => option === value)
     ? (value as WorkStartCalcTypeSelection)
     : WorkStartCalcTypeFilter.all;
@@ -30,21 +31,18 @@ export const parseWorkStartCalcTypeSelection = (
 export const getWorkStartCalcTypeFilters = (
   value: WorkStartCalcTypeSelection
 ): WorkStartCalcTypeFilter[] => {
-  // Сохраняем серверное разделение рассчитанных и ручных начал, включая доли операций.
-  if (value === 'other') {
-    return [
-      WorkStartCalcTypeFilter.byPrevOperation,
-      WorkStartCalcTypeFilter.byNextOperation
-    ];
+  // Для задач читаем метаданные исполнителя прежним API; строки ПЗ исключает модель таблицы.
+  if (value === 'board') {
+    return [WorkStartCalcTypeFilter.all];
   }
 
   return [value];
 };
 
-/** Задачи Board относятся к остальному типу и не имеют производственного способа расчёта. */
+/** Задачи досок отображаются отдельно от производственных способов расчёта. */
 export const includesBoardTasksByCalcType = (
   value: WorkStartCalcTypeSelection
 ): boolean => {
   // Частные типы производственных операций не применяются к задачам досок.
-  return value === WorkStartCalcTypeFilter.all || value === 'other';
+  return value === WorkStartCalcTypeFilter.all || value === 'board';
 };

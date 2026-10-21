@@ -11,7 +11,8 @@ import type { IWorkStartCalcFilterModel } from '../interface/work-start-calc-fil
 
 /** Хранит независимый фильтр раздела в URL для возврата назад и обновления страницы. */
 export const useWorkStartCalcFilter = (
-  queryKey: string
+  queryKey: string,
+  includeBoardTasks = false
 ): IWorkStartCalcFilterModel => {
   const route = useRoute();
   const { setQueries } = useFilters();
@@ -19,7 +20,7 @@ export const useWorkStartCalcFilter = (
   const selection = computed<WorkStartCalcTypeSelection>({
     // Читаем URL после завершения перехода, до перезагрузки данных таблицы.
     get: (): WorkStartCalcTypeSelection =>
-      parseWorkStartCalcTypeSelection(route.query[queryKey]),
+      parseWorkStartCalcTypeSelection(route.query[queryKey], includeBoardTasks),
     set: (value: WorkStartCalcTypeSelection): void => {
       // «Все» сохраняет прежний URL без лишнего параметра.
       setQueries({

@@ -88,15 +88,21 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByEquipment-Content-Automatic-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"
@@ -241,15 +247,21 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Cbed-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Cbed-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByEquipment-Content-Cbed-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"

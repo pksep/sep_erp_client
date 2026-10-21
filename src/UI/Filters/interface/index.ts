@@ -53,7 +53,8 @@ export interface IFilterSubdivisionProps extends IDataTestidProp {
 export interface IFilterStartTimeProps extends IDataTestidProp {
   isPosibleToClear?: boolean;
   disabled?: boolean;
+  includeBoardTasks?: boolean;
 }
 
-/** «Остальной» объединяет существующие серверные фильтры ручных и соседних операций. */
-export type WorkStartCalcTypeSelection = WorkStartCalcTypeFilter | 'other';
+/** Задачи досок — отдельный выбор интерфейса вне производственного API. */
+export type WorkStartCalcTypeSelection = WorkStartCalcTypeFilter | 'board';
