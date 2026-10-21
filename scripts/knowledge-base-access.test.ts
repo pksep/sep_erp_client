@@ -2,6 +2,10 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
+import { JSDOM } from 'jsdom';
+import { Editor } from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import Image from '@tiptap/extension-image';
 
 /** Извлекает настоящую функцию компонента для исполнения с управляемым окружением. */
 function componentFunction(
@@ -21,7 +25,11 @@ function componentFunction(
   );
   const declaration = source.statements.find(
     statement =>
-      ts.isFunctionDeclaration(statement) && statement.name?.text === name
+      (ts.isFunctionDeclaration(statement) && statement.name?.text === name) ||
+      (ts.isVariableStatement(statement) &&
+        statement.declarationList.declarations.some(
+          declaration => declaration.name.getText(source) === name
+        ))
   );
   if (!declaration) throw new Error(`Missing component function: ${name}`);
   const code = ts.transpileModule(declaration.getText(source), {
@@ -92,7 +100,6 @@ describe('Knowledge Base access settings', () => {
       loading: false,
       loaded: false,
       error: '',
-      mode: 'all',
       members: [] as string[],
       inheritedFromId: null as number | null
     };
@@ -117,7 +124,6 @@ describe('Knowledge Base access settings', () => {
     expect(state.loaded).toBe(true);
     expect(state.members).toEqual(['001']);
     expect(state.inheritedFromId).toBe(1);
-    expect(state.mode).toBe('selected');
     expect(state.loading).toBe(false);
   });
 
@@ -146,7 +152,7 @@ describe('Knowledge Base access settings', () => {
     expect(state.loading).toBe(false);
   });
 
-  it('does not send an update when inherited settings are disabled', async () => {
+  it('does not send an update when saving is unavailable', async () => {
     let writes = 0;
     const save = componentFunction(settingsPath, 'save', {
       props: { documentId: 5 },
@@ -165,7 +171,8 @@ describe('Knowledge Base access settings', () => {
     const state = {
       saving: false,
       error: '',
-      mode: 'selected',
+      title: 'Название',
+      inheritedFromId: null,
       members: ['001']
     };
     const events: unknown[] = [];
@@ -195,7 +202,6 @@ describe('Knowledge Base access settings', () => {
         error: '',
         title: ' Дочерний документ ',
         inheritedFromId: 1,
-        mode: 'selected',
         members: ['001']
       },
       props: { documentId: 5 },
@@ -222,8 +228,7 @@ describe('Knowledge Base access settings', () => {
         error: '',
         title: 'Название',
         inheritedFromId: null,
-        mode,
-        members: ['001', '002']
+        members: mode === 'all' ? [] : ['001', '002']
       };
       const writes: unknown[] = [];
       const events: unknown[] = [];
@@ -256,4 +261,186 @@ describe('Knowledge Base access settings', () => {
       expect(events).toEqual(['saved', 'close']);
     }
   );
+});
+
+const editorPath = '../src/components/TiptapEditor/TiptapEditor.vue';
+
+describe('Knowledge Base editor file drops', () => {
+  it('uploads every dropped file from the editor wrapper', () => {
+    const batches: unknown[] = [];
+    let prevented = false;
+    const onDrop = componentFunction(editorPath, 'onDrop', {
+      props: { editable: true },
+      isDragOver: { value: true },
+      handleFiles: (files: File[]): void => {
+        batches.push(files);
+      }
+    });
+    const files = [
+      new File(['one'], 'one.png'),
+      new File(['two'], 'two.png'),
+      new File(['file'], 'note.txt')
+    ];
+    onDrop({
+      dataTransfer: { files },
+      defaultPrevented: false,
+      preventDefault: (): void => {
+        prevented = true;
+      }
+    });
+    expect(batches).toEqual([files]);
+    expect(prevented).toBe(true);
+  });
+
+  it('does not upload a drop twice when the text editor already handled it', () => {
+    const batches: unknown[] = [];
+    const onDrop = componentFunction(editorPath, 'onDrop', {
+      props: { editable: true },
+      isDragOver: { value: true },
+      handleFiles: (files: File[]): void => {
+        batches.push(files);
+      }
+    });
+    onDrop({
+      dataTransfer: { files: [new File(['one'], 'one.png')] },
+      defaultPrevented: true
+    });
+    expect(batches).toEqual([]);
+  });
+
+  it('prevents browser navigation when files are dropped on a read-only editor', () => {
+    let prevented = false;
+    const onDrop = componentFunction(editorPath, 'onDrop', {
+      props: { editable: false },
+      isDragOver: { value: true },
+      handleFiles: (): never => {
+        throw new Error('Read-only upload');
+      }
+    });
+    onDrop({
+      dataTransfer: { files: [new File(['one'], 'one.png')] },
+      defaultPrevented: false,
+      preventDefault: (): void => {
+        prevented = true;
+      }
+    });
+    expect(prevented).toBe(true);
+  });
+
+  it('does not upload files in a read-only editor', async () => {
+    const handleFiles = componentFunction(editorPath, 'handleFiles', {
+      props: { editable: false }
+    });
+    await handleFiles([new File(['one'], 'one.png')]);
+  });
+
+  it('preserves both images in the real editor document', async () => {
+    const dom = new JSDOM('<!doctype html><body></body>');
+    const replacements: Record<string, unknown> = {
+      window: dom.window,
+      document: dom.window.document,
+      navigator: dom.window.navigator,
+      Node: dom.window.Node,
+      HTMLElement: dom.window.HTMLElement,
+      Element: dom.window.Element,
+      getComputedStyle: dom.window.getComputedStyle,
+      requestAnimationFrame: (): number => 0,
+      cancelAnimationFrame: (): void => {}
+    };
+    const previous = new Map(
+      Object.keys(replacements).map(key => [
+        key,
+        Object.getOwnPropertyDescriptor(globalThis, key)
+      ])
+    );
+    for (const [key, value] of Object.entries(replacements))
+      Object.defineProperty(globalThis, key, {
+        configurable: true,
+        writable: true,
+        value
+      });
+    const editor = new Editor({
+      extensions: [StarterKit, Image],
+      content: '<p></p>'
+    });
+    try {
+      const handleFiles = componentFunction(editorPath, 'handleFiles', {
+        props: { editable: true },
+        editor: { value: editor },
+        activeUploadBatches: 0,
+        emit: (): void => {},
+        isImageType: (type: string): boolean => type.startsWith('image/'),
+        getFileUrl: async (file: File): Promise<string> => '/files/' + file.name
+      });
+      await handleFiles([
+        new File(['a'], 'one.png', { type: 'image/png' }),
+        new File(['b'], 'two.png', { type: 'image/png' })
+      ]);
+      expect(
+        editor
+          .getJSON()
+          .content?.filter(node => node.type === 'image')
+          .map(node => node.attrs?.alt)
+      ).toEqual(['one.png', 'two.png']);
+    } finally {
+      editor.destroy();
+      dom.window.close();
+      for (const [key, descriptor] of previous) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else Reflect.deleteProperty(globalThis, key);
+      }
+    }
+  });
+
+  it('inserts multiple images and an attachment, continuing after one failed upload', async () => {
+    const inserted: unknown[] = [];
+    const activity: boolean[] = [];
+    const chain = {
+      focus: (): typeof chain => chain,
+      setImage: (attrs: object): typeof chain => {
+        inserted.push(['image', attrs]);
+        return chain;
+      },
+      setFileAttachment: (attrs: object): typeof chain => {
+        inserted.push(['attachment', attrs]);
+        return chain;
+      },
+      createParagraphNear: (): typeof chain => chain,
+      run: (): boolean => true
+    };
+    const handleFiles = componentFunction(editorPath, 'handleFiles', {
+      props: { editable: true },
+      editor: { value: { chain: (): typeof chain => chain } },
+      activeUploadBatches: 0,
+      emit: (_event: string, value: boolean): void => {
+        activity.push(value);
+      },
+      isImageType: (type: string): boolean => type.startsWith('image/'),
+      getFileUrl: async (file: File): Promise<string> => {
+        if (file.name === 'failed.png') throw new Error('Upload failed');
+        return '/files/' + file.name;
+      }
+    });
+    const attachment = new File(['c'], 'note.txt', { type: 'text/plain' });
+    await handleFiles([
+      new File(['a'], 'one.png', { type: 'image/png' }),
+      new File(['x'], 'failed.png', { type: 'image/png' }),
+      new File(['b'], 'two.png', { type: 'image/png' }),
+      attachment
+    ]);
+    expect(inserted).toEqual([
+      ['image', { src: '/files/one.png', alt: 'one.png' }],
+      ['image', { src: '/files/two.png', alt: 'two.png' }],
+      [
+        'attachment',
+        {
+          src: '/files/note.txt',
+          fileName: 'note.txt',
+          fileSize: 1,
+          mimeType: attachment.type
+        }
+      ]
+    ]);
+    expect(activity).toEqual([true, false]);
+  });
 });

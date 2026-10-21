@@ -46,40 +46,14 @@
           :inert="isDisabled || undefined"
           class="knowledge-base-access__fields short-information__category"
         >
-          <legend class="short-information__category-title">Участники:</legend>
-          <label
-            ><input
-              v-model="state.mode"
-              type="radio"
-              value="all"
-              name="knowledge-access"
-            />
-            Все пользователи</label
-          >
-          <label
-            ><input
-              v-model="state.mode"
-              type="radio"
-              value="selected"
-              name="knowledge-access"
-            />
-            Выбранные пользователи</label
-          >
           <BoardUserFilter
-            v-if="state.mode === 'selected'"
             v-model="state.members"
             title="Участники:"
-            default-option="Не выбраны"
+            default-option="Все"
             :options="usersOptions"
             data-testid="KnowledgeBaseAccess-Members"
           />
         </fieldset>
-        <p
-          v-if="state.mode === 'selected' && !state.members.length"
-          class="knowledge-base-access__hint"
-        >
-          Выберите хотя бы одного пользователя.
-        </p>
       </template>
     </section>
     <template #bottom>
@@ -124,7 +98,6 @@ const state = reactive({
   loaded: false,
   saving: false,
   error: '',
-  mode: 'all',
   members: [] as string[],
   inheritedFromId: null as number | null
 });
@@ -140,13 +113,7 @@ const isDisabled = computed<boolean>(
   () => state.loading || state.saving || state.inheritedFromId !== null
 );
 const canSave = computed<boolean>(
-  () =>
-    state.loaded &&
-    !state.saving &&
-    Boolean(state.title.trim()) &&
-    (state.inheritedFromId !== null ||
-      state.mode === 'all' ||
-      state.members.length > 0)
+  () => state.loaded && !state.saving && Boolean(state.title.trim())
 );
 
 const createdDate = computed<string>(() =>
@@ -190,8 +157,6 @@ async function load(): Promise<void> {
     state.kind = response.data.kind;
     state.createdAt = response.data.createdAt;
     state.members = [...(response.data.access.allowedServiceNumbers ?? [])];
-    state.mode =
-      response.data.access.allowedServiceNumbers === null ? 'all' : 'selected';
     state.inheritedFromId = response.data.access.inheritedFromId;
     state.loaded = true;
   } catch (error) {
@@ -217,8 +182,9 @@ async function save(): Promise<void> {
       ...(state.inheritedFromId !== null
         ? {}
         : {
-            allowedServiceNumbers:
-              state.mode === 'all' ? null : [...state.members]
+            allowedServiceNumbers: state.members.length
+              ? [...state.members]
+              : null
           })
     });
     if (!response.ok)
@@ -273,22 +239,8 @@ watch(() => [props.open, props.documentId], load, { immediate: true });
   --options-max-height: 280px;
 }
 
-.knowledge-base-access__fields legend {
-  margin-bottom: 15px;
-}
-
-.knowledge-base-access__fields label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .knowledge-base-access__fields:disabled {
   opacity: 0.6;
-}
-
-.knowledge-base-access__hint {
-  color: var(--text-secondary);
 }
 
 .knowledge-base-access__actions {
