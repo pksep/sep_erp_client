@@ -8,6 +8,24 @@ import type { ITaskByEquipmentTableTourConfig } from './interfaces/task-by-equip
  */
 export const taskByEquipmentTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-CalcType"]' },
+    content: {
+      title: 'Тип расчёта начала работ',
+      description:
+        'Фильтр меняет строки основной таблицы, итоги и экспорт Excel. «Остальной тип расчёта» объединяет ручное начало и расчёт по соседним операциям. Выбор сохраняется в адресе страницы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-CbedCalcType"]'
+    },
+    content: {
+      title: 'Тип расчёта сборок и изделий',
+      description:
+        'Независимый фильтр типа расчёта для таблицы сборок и изделий, её итогов и экспорта Excel.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',

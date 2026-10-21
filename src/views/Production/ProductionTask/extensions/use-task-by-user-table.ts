@@ -183,7 +183,8 @@ const getProductionTaskProps = (
   // Возвращаем полную строку для ExecutiveContent.
   return {
     id: position.productionItemId,
-    numberTask: `от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
+    // В колонке «№ ПЗ» этой страницы выводим только пользовательский номер.
+    numberTask: '',
     dateExecution: getLocalDate(position.productionTaskDueData, '-'),
     fabricationTime: String(
       position.metalloworkingTime + position.assembleTime

@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 
 export interface IFilterTypeOption<T> {
   value: T;
@@ -52,4 +52,8 @@ export interface IFilterSubdivisionProps extends IDataTestidProp {
 
 export interface IFilterStartTimeProps extends IDataTestidProp {
   isPosibleToClear?: boolean;
+  disabled?: boolean;
 }
+
+/** «Остальной» объединяет существующие серверные фильтры ручных и соседних операций. */
+export type WorkStartCalcTypeSelection = WorkStartCalcTypeFilter | 'other';

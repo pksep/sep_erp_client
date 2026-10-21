@@ -1,0 +1,5 @@
+simulation: executor-tasks
+routing: path
+mocks:
+  - routeKey: board
+    path: ../mocks/executor-tasks/default.js

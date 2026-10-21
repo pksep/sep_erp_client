@@ -7,6 +7,7 @@
     is-search
     is-use-anchor
     :data-testid="props.dataTestid"
+    :disabled="props.disabled"
     :is-posible-to-clear="props.isPosibleToClear"
     :options="optionsStartTime"
   />
@@ -14,7 +15,10 @@
 
 <script setup lang="ts">
 import { IOption } from '@/components/interface';
-import { IFilterStartTimeProps } from '@/UI/Filters/interface';
+import type {
+  IFilterStartTimeProps,
+  WorkStartCalcTypeSelection
+} from '@/UI/Filters/interface';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 
@@ -27,9 +31,13 @@ const props = withDefaults(defineProps<IFilterStartTimeProps>(), {
   isPosibleToClear: false
 });
 
-const model = defineModel<WorkStartCalcTypeFilter>();
+const model = defineModel<WorkStartCalcTypeSelection>();
 
-const optionsStartTime: IOption<WorkStartCalcTypeFilter>[] = [
+const optionsStartTime: IOption<WorkStartCalcTypeSelection>[] = [
+  {
+    key: WorkStartCalcTypeFilter.all,
+    value: 'Все'
+  },
   {
     key: WorkStartCalcTypeFilter.automatic,
     value: WorkStartCalcTypeLabelEnum.automatic
@@ -41,6 +49,10 @@ const optionsStartTime: IOption<WorkStartCalcTypeFilter>[] = [
   {
     key: WorkStartCalcTypeFilter.byNextOperation,
     value: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
+  },
+  {
+    key: 'other',
+    value: 'Остальной тип расчёта'
   }
 ];
 </script>

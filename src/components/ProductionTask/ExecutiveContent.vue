@@ -238,6 +238,12 @@
           </template>
         </Draggable>
 
+        <!-- Дополнительные строки используют фактический порядок колонок общей таблицы. -->
+        <slot
+          name="additional-rows"
+          :columns="sortedColgroupItems.map(column => column.key)"
+        />
+
         <tbody>
           <YTableRow
             v-if="positions.length"
@@ -1735,7 +1741,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
-              default: () => data.position.productionTaskDescription
+              default: () =>
+                h(
+                  'div',
+                  {
+                    class: 'executive-table__description',
+                    title: data.position.productionTaskDescription
+                  },
+                  data.position.productionTaskDescription
+                )
             })
         });
         break;
