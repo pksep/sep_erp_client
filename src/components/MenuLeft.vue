@@ -156,11 +156,8 @@
                   />
                   <YBadges
                     v-if="
-                      [
-                        'calendar',
-                        'knowledge-base',
-                        'production-model'
-                      ].includes(item.name) && !state.isCollapsed
+                      ['calendar', 'production-model'].includes(item.name) &&
+                      !state.isCollapsed
                     "
                     class="menu__beta-badge"
                     text="BETA"
