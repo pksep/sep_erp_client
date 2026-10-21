@@ -4,6 +4,7 @@
     v-else
     class="header-waybill"
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
+    :class="{ 'header-waybill_with-tasks': $slots['production-tasks'] }"
   >
     <div
       class="information__operation"
@@ -175,7 +176,7 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
             >
-              {{ state.allKolvoLeftToDo || '-' }}
+              {{ ordered || '-' }}
             </YTableTd>
             <!-- Необходимое кол-во -->
             <YTableTd
@@ -194,6 +195,10 @@
           </YTableRow>
         </template>
       </YTable>
+    </div>
+
+    <div v-if="$slots['production-tasks']" class="information__tasks">
+      <slot name="production-tasks" :warehouse-quantity="ordered" />
     </div>
 
     <div
@@ -308,7 +313,7 @@ const {
   getEquipmentById,
   loadEquipmentForFilter,
   paginate: paginateEquipment
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -363,8 +368,14 @@ const ordered = computed(() => {
  * Возвращает количество по ПЗ из основного ответа производственной позиции.
  */
 const orderedByProductionTask = computed<number | null>(() => {
+  // Не подменяем неизвестное количество выбранного ПЗ общим заказом.
+  if (props.productionTaskId) return props.productionTaskQuantity ?? null;
   // Отсутствующее поле старого ответа не подменяем складским количеством.
-  return productionSource.value?.orderedByProductionTask ?? null;
+  return (
+    props.productionTaskQuantity ??
+    productionSource.value?.orderedByProductionTask ??
+    null
+  );
 });
 
 /**
@@ -707,6 +718,46 @@ h3 {
 
 .information__entity {
   min-width: 0;
+}
+
+.header-waybill_with-tasks .information__operation {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.header-waybill_with-tasks {
+  grid-template-columns: 550px 610px 400px;
+  grid-template-rows: 1fr auto;
+  min-height: 296px;
+}
+
+.header-waybill_with-tasks .information__entity :deep(table col:nth-child(1)) {
+  width: 130px !important;
+}
+
+.header-waybill_with-tasks .information__entity :deep(table col:nth-child(2)) {
+  width: auto !important;
+}
+
+.header-waybill_with-tasks .information__entity :deep(table col:nth-child(3)),
+.header-waybill_with-tasks .information__entity :deep(table col:nth-child(4)) {
+  width: 90px !important;
+}
+
+.header-waybill_with-tasks .information__entity {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.information__tasks {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+}
+
+.header-waybill_with-tasks .information__slider {
+  grid-column: 3;
+  grid-row: 1 / 3;
 }
 
 h3 {

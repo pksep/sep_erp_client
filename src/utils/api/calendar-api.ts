@@ -1,6 +1,7 @@
 import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
+import { IS_CALENDAR_SERVICE_ENABLED } from '@/utils/development-services';
 
 const CALENDAR_BASE = '/calendar-api';
 
@@ -29,10 +30,16 @@ const getCalendarRequestPermission = (
   return CALENDAR_PERMISSIONS.view;
 };
 
+/** Выполняет запрос календаря, если сервис включён в текущем окружении. */
 async function calendarApiFetch<T = unknown>(
   path: string,
   options: CalendarApiOptions = {}
 ): Promise<{ ok: boolean; status: number; data: T }> {
+  // Отказ не имитирует успешную запись и не затрагивает ERP-сессию.
+  if (!IS_CALENDAR_SERVICE_ENABLED) {
+    return { ok: false, status: 503, data: null };
+  }
+
   const { body, headers, ...rest } = options;
 
   // Ролевой отказ завершается до сетевого вызова и возвращает обычный API-ответ.

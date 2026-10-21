@@ -302,7 +302,8 @@ const useProductionTask = () => {
    * @returns Список производственных заданий выбранной сущности.
    */
   const fetchProductionTasksByEntity = async (
-    data: ProductionTaskByEntityDtoZodType
+    data: ProductionTaskByEntityDtoZodType,
+    signal?: AbortSignal
   ): Promise<IProductionTaskByEntity[]> => {
     // Преобразуем параметры сущности в строку запроса для GET endpoint.
     const query = new URLSearchParams({
@@ -314,7 +315,8 @@ const useProductionTask = () => {
     const response = await serverApi.get(
       `/production-task/by-entity?${query.toString()}`,
       {
-        parsed: true
+        parsed: true,
+        request: { signal }
       }
     );
 
@@ -352,14 +354,16 @@ const useProductionTask = () => {
    * Меняет оборудование в задаче у позиции
    * @param opertionPosId
    * @param equipmentId
+   * @param assignmentId Доля операции; без неё меняется основной ресурс.
    * @returns
    */
   const fetchSetEquipmentToProductionTaskItem = async (
     opertionPosId: number,
-    equipmentId: number
+    equipmentId: number,
+    assignmentId?: number | null
   ): Promise<boolean> => {
     const res = await serverApi.put(
-      `/production-task/set/equipment/${opertionPosId}/${equipmentId}`,
+      `/production-task/set/equipment/${opertionPosId}/${equipmentId}${assignmentId != null ? `?assignmentId=${assignmentId}` : ''}`,
       undefined,
       {
         parsed: true
@@ -372,13 +376,15 @@ const useProductionTask = () => {
   /**
    * Меняет исполнителя в задаче
    * @param data
+   * @param assignmentId Доля операции; без неё меняется основной ресурс.
    * @returns
    */
   const fetchSetResponsibleToProductionTaskItem = async (
-    data: UpdateProductionTaskREsponsibleDtoZodType
+    data: UpdateProductionTaskREsponsibleDtoZodType,
+    assignmentId?: number | null
   ): Promise<boolean> => {
     const res = await serverApi.put(
-      `/production-task/set/responsible/${data.productionPosId}/${data.userId}`,
+      `/production-task/set/responsible/${data.productionPosId}/${data.userId}${assignmentId != null ? `?assignmentId=${assignmentId}` : ''}`,
       undefined,
       {
         parsed: true

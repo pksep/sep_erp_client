@@ -343,10 +343,10 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import {
+  getOperationDateNeighbours,
+  getOperationSequenceStartAlert
+} from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -444,6 +444,7 @@ const timeColumns = new Set<tablesEnumConfig>([
 type OperationListItem = Partial<ModelOperation> & {
   actualCount?: number;
   calculateNeedsTime?: string;
+  startTime?: Date | string | null;
   full_name?: string;
   isCorrectDate?: boolean;
   markCreated?: number;
@@ -793,40 +794,32 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
 /**
  * Рендерит ячейку начала работ с проверкой раннего старта.
  */
-const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
+const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild => {
+  // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
+  const alert = getOperationSequenceStartAlert(
+    data.item.startTime,
+    data.item.detalTechProcess?.operations || []
+  );
+
+  return h(
     TableTd,
     {
-      class: [
-        'center operation-table-production-mo__td',
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-      ],
+      class: ['center operation-table-production-mo__td', alert.className],
       'data-testid': 'OperationTable-tdStartDate'
     },
-    {
-      default: () => [
-        getLocalDateAndTime(data.item.startTime, true),
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-          ? h(TableTimeAttentionIcon, {
-              class: 'operation-table-production-mo__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckLateStartTime(data.item.startTime),
-                  DateAlertMessage.earlyStartTime
-                ],
-                [
-                  getCheckOverlayStartTime(
-                    data.item.startTime,
-                    data.item.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.item.startTime
+        ? getLocalDateAndTime(data.item.startTime, true)
+        : '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'operation-table-production-mo__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
+};
 
 /**
  * Рендерит ячейку требуемого времени готовности.
@@ -958,9 +951,6 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
     drawOperations(data.item).map((operation, operInx) => {
       // В пустые позиции приходит 0, поэтому свойства операции читаются безопасно.
       const operationItem = operation as OperationListItem;
-      const prevOperation = drawOperations(data.item)?.[operInx - 1] as
-        | OperationListItem
-        | undefined;
 
       return h(
         TableTdOperationExtension,
@@ -977,8 +967,15 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
           isHasMaterial: data.item.isHasMaterial,
           isShowMaterialInfo: operInx === 0,
           mainTime: operationItem.mainTime,
-          prevDateExecute: prevOperation?.calculateNeedsTime,
-          startTime: data.item.startTime,
+          startTime: operationItem.startTime,
+          prevDateExecute: getOperationDateNeighbours(
+            operationItem,
+            data.item.detalTechProcess?.operations || []
+          ).previous?.calculateNeedsTime,
+          nextStartTime: getOperationDateNeighbours(
+            operationItem,
+            data.item.detalTechProcess?.operations || []
+          ).next?.startTime,
           onUnmountClick: (operationId: number) =>
             handleClickOnOperation(
               operationId,

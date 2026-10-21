@@ -1,6 +1,7 @@
 import { onUnmounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
+import { IS_CALENDAR_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   ICalendarCommentCreatedSocketPayload,
   ICalendarEvent
@@ -31,7 +32,11 @@ export function useCalendarSocket() {
     }
   );
 
-  function connect() {
+  /** Подключает realtime только для включённого сервиса календаря. */
+  function connect(): void {
+    // Не создаём сокет и его автоматические попытки восстановления в dev-offline.
+    if (!IS_CALENDAR_SERVICE_ENABLED) return;
+
     if (socket.value?.connected) return;
 
     socket.value = io(CALENDAR_WS_URL, {

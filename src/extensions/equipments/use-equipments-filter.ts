@@ -1,32 +1,27 @@
 import useEquipment from '@/api/equipment';
 import { IOption } from '@/components/interface';
 import useFilters from '@/extensions/filters/use-filter';
+import type {
+  IEquipmentFilter,
+  IEquipmentFilterOptions,
+  IEquipmentFilterState
+} from './interface/equipment-filter';
+import { useEquipmentStore } from '@/stores/equipment';
 import { showMessage } from '@/utils';
 import { ModelEquipment } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
 
+/** Загружает оборудование для фильтра просмотра или назначения ресурса операции. */
 const useEquipemntesFilter = (
   typeOperationId?: number | number[],
-  options?: {
-    equipmentIds?: string[];
-  }
-) => {
+  options?: IEquipmentFilterOptions
+): IEquipmentFilter => {
   const { fetchAllEquipment, fetchEquipmentPaginate } = useEquipment();
+  const equipmentStore = useEquipmentStore();
   const { setQueries } = useFilters();
+  let allEquipmentRequest: Promise<ModelEquipment[]> | undefined;
 
-  const state = reactive<{
-    options: IOption<string>[];
-    optionsByTypeOperationId: Record<number, IOption<string>[]>;
-    equipments: ModelEquipment[];
-    equipmentsByTypeOperationId: Record<number, ModelEquipment[]>;
-    equipmentIds: string[];
-    searchString: string;
-    page: number;
-    pageByTypeOperationId: Record<number, number>;
-    totalCount: number;
-    totalCountByTypeOperationId: Record<number, number>;
-    isCanFetch: boolean;
-  }>({
+  const state = reactive<IEquipmentFilterState>({
     equipmentIds: options?.equipmentIds || [],
     options: [],
     optionsByTypeOperationId: {},
@@ -64,11 +59,54 @@ const useEquipemntesFilter = (
     typeOperationIdFunc?: number | number[]
   ): Promise<void> => {
     try {
-      if (!state.isCanFetch) return;
+      // Назначения разных типов могут открываться одновременно и заполняют отдельные кеши.
+      if (!state.isCanFetch && !options?.includeAllEquipment) return;
       state.isCanFetch = false;
       let res;
 
       const typeOperationIdBlock = typeOperationIdFunc || typeOperationId;
+
+      if (options?.includeAllEquipment && typeOperationIdBlock) {
+        // Назначения используют весь справочник; связи задают только зелёную отметку.
+        const equipments = await (allEquipmentRequest ||=
+          fetchAllEquipment(true));
+        const typeIds = Array.isArray(typeOperationIdBlock)
+          ? typeOperationIdBlock
+          : [typeOperationIdBlock];
+        const linkedEquipment: ModelEquipment[][] = await Promise.all(
+          typeIds.map(id => equipmentStore.getEquipmentsByTypeOperation(id))
+        );
+
+        state.equipments = equipments;
+
+        typeIds.forEach((id, index) => {
+          const linkedIds = new Set(
+            linkedEquipment[index].map(item => item.id)
+          );
+          const visibleEquipment = equipments.filter(item =>
+            item.name
+              .toLocaleLowerCase()
+              .includes(state.searchString.toLocaleLowerCase())
+          );
+          const equipmentOptions = getOptions(visibleEquipment)
+            .map(item => ({ ...item, used: linkedIds.has(Number(item.key)) }))
+            .sort(
+              (left, right) =>
+                Number(right.used) - Number(left.used) ||
+                left.value.localeCompare(right.value)
+            );
+
+          // Полный список заменяет кеш, поэтому прокрутка не добавляет дубликаты.
+          state.optionsByTypeOperationId[id] = equipmentOptions;
+          state.equipmentsByTypeOperationId[id] = equipments;
+          state.totalCountByTypeOperationId[id] = equipmentOptions.length;
+          state.pageByTypeOperationId[id] = 0;
+          state.options = equipmentOptions;
+          state.totalCount = equipmentOptions.length;
+        });
+
+        return;
+      }
 
       // Если ищем по определенному типу операции
       if (typeOperationIdBlock && typeof typeOperationIdBlock === 'number') {
@@ -115,12 +153,16 @@ const useEquipemntesFilter = (
           };
         }
       } else {
-        res = await fetchAllEquipment();
+        res = options?.includeAllEquipment
+          ? await (allEquipmentRequest ||= fetchAllEquipment(true))
+          : await fetchAllEquipment();
         state.options = getOptions(res);
 
         state.equipments = state.equipments = res;
       }
     } catch (error) {
+      // Не кешируем неудачный запрос: следующее открытие списка сможет повторить загрузку.
+      allEquipmentRequest = undefined;
       showMessage('', error.message, 'e');
     } finally {
       state.isCanFetch = true;
@@ -170,6 +212,7 @@ const useEquipemntesFilter = (
    * Сбросывает параметров
    */
   const resetParams = (): void => {
+    allEquipmentRequest = undefined;
     state.searchString = '';
     state.page = 0;
     state.options = [];

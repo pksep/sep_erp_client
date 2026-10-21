@@ -97,7 +97,6 @@
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                   :in-modal="state.inModal"
                   :operations="operations"
-                  :qualified-users-only="isDecomposition"
                   :refresh-operations="
                     props.productionTaskId && !isDecomposition
                       ? refreshOperationAssignments
@@ -656,10 +655,6 @@ const { startThisTour } = useTour(
 
 :deep(.create-production-task .filter) {
   gap: 15px;
-}
-
-:deep(.step-3 fieldset.input-yui-kit input.input-yui-kit__input) {
-  height: 111px !important;
 }
 
 :deep(.order-filter-settings__table) {

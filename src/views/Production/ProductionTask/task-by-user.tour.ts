@@ -15,19 +15,11 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByUser-operations-ExcelExport"]' },
-    content: {
-      title: 'Экспорт остальных типов расчёта',
-      description:
-        'Откройте выбор столбцов справа от этой таблицы. Excel сохранит её фильтры и порядок колонок; файл появится в загрузках.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по исполнителю',
       description:
-        'Страница отображает список производственных заданий, назначенных на выбранного исполнителя.'
+        'Страница объединяет все типы расчёта заданий выбранного исполнителя. По умолчанию строки идут по началу работ, от ранних к поздним.'
     }
   },
   {
@@ -214,7 +206,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения операции. Календарь позволяет задать или сбросить ручное начало для текущего исполнителя. У разделённой операции время каждой доли задаётся независимо.'
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения операции. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало для текущего исполнителя. У разделённой операции время каждой доли задаётся независимо. Для остальных типов синяя иконка руки в правом верхнем углу ячейки показывает способ расчёта начала работ; наведите на неё, чтобы увидеть название типа.'
     }
   },
   {
@@ -351,16 +343,6 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: {
       element: '[data-tour-id="TaskByUser-Filter-Automatic-ReadyRange"]'
-    },
-    content: {
-      title: 'Требуемая готовность текущей операции',
-      description:
-        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByUser-Filter-Operations-ReadyRange"]'
     },
     content: {
       title: 'Требуемая готовность текущей операции',

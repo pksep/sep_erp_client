@@ -18,7 +18,7 @@ export interface ITaskByUserTableOptions {
     querySearchKey: string;
     queryStartDateKey: string;
     startDate?: string | null;
-    workStartCalcTypeFilter: WorkStartCalcTypeFilter[];
+    workStartCalcTypeFilter?: WorkStartCalcTypeFilter[];
   };
 }
 

@@ -61,10 +61,7 @@
           class="table-td-operation__date"
           :class="{
             'table-td-operation__date_red':
-              isDateAtteintion ||
-              isPrevDateLate ||
-              isNotExistTime ||
-              isTimeAttention
+              dateAlert.className || isNotExistTime
           }"
         >
           {{ getLocalDateAndTime(dateExecute, true) }}
@@ -74,9 +71,10 @@
           <template v-if="id">
             <div class="table-td-operation__icon-wrapper">
               <TableTimeAttentionIcon
-                v-if="isTimeAttention"
+                v-if="dateAlert.tooltip"
                 class="table-td-operation__tooltip"
                 :position-tooltip="positionTooltip"
+                :tooltip="dateAlert.tooltip"
               />
             </div>
 
@@ -134,7 +132,7 @@ import {
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import { getOperationEndAlert } from '@/utils/date/get-operation-date-alert';
 import { getTimeFromMinute } from '@/utils/time';
 import { computed } from 'vue';
 
@@ -169,24 +167,20 @@ const isEmpty = computed(
   () => props.count === undefined || props.count === null
 );
 
-const isTimeAttention = computed(() => {
-  if (props.dateExecute) {
-    return !props.isCorrectDate;
-  }
-
-  return false;
+/** Объединяет причины подкраски и текст предупреждения окончания операции. */
+const dateAlert = computed(() => {
+  // Начало и окончание относятся к этой операции, границы — к её соседям.
+  return getOperationEndAlert(
+    props.dateExecute,
+    props.isCorrectDate,
+    props.startTime,
+    props.prevDateExecute,
+    props.nextStartTime
+  );
 });
 
+/** Основное время сохраняет отдельное существующее предупреждение. */
 const isNotExistTime = computed(() => !props.mainTime || props.mainTime <= 0);
-const isPrevDateLate = computed<boolean>(() => {
-  if (!props.prevDateExecute) return false;
-
-  return new Date(props.dateExecute) < new Date(props.prevDateExecute);
-});
-
-const isDateAtteintion = computed<boolean>(() => {
-  return Boolean(getAlertDateClass(props.dateExecute, props.startTime));
-});
 
 const tootlipCount = computed(
   () => `Сделано ${props.finishedCount || 0} из ${props.count || 0}`

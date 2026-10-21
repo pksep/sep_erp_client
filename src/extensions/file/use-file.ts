@@ -1,12 +1,13 @@
 import imageApi from '@/utils/api/image-api';
-import { isClientError, isNotFoundError } from '@pksep/reqi';
+import { isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
+import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 
-type TExpectedFileType = 'img' | 'pdf' | 'movi' | 'doc';
+import type { IUseFile, TExpectedFileType } from './interface/use-file';
 
 const fileLoadCache = createFileLoadCache();
 
-const useFile = () => {
+const useFile = (): IUseFile => {
   /**
    * Возвращает путь до файла по наменованию файла
    * @param filePath
@@ -22,27 +23,31 @@ const useFile = () => {
     filePath: string,
     name?: string
   ): Promise<void> => {
-    try {
-      if (filePath === '') {
-        return;
-      }
+    // Не обращаемся к отключённому хранилищу даже при ручном скачивании.
+    if (!IS_FILE_SERVICE_ENABLED) return;
 
-      const response = await imageApi.get(filePath);
-
-      const blob = await response.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name || filePath || 'downloaded-file';
-      a.click();
-
-      URL.revokeObjectURL(filePath); // Освобождаем память
-    } catch (error) {
-      if (isClientError(error)) {
-        return;
-      }
-
-      throw error;
+    if (filePath === '') {
+      return;
     }
+
+    // Публичный URL вложения уже содержит адрес хранилища и не требует ERP-cookie.
+    const response = /^https?:\/\//i.test(filePath)
+      ? await fetch(filePath, { credentials: 'omit' })
+      : await imageApi.get(filePath);
+
+    if (!response.ok)
+      throw new Error(`Не удалось скачать файл (${response.status})`);
+
+    const blob = await response.blob();
+    const a = document.createElement('a');
+    const objectUrl = URL.createObjectURL(blob);
+    a.href = objectUrl;
+    a.download = name || filePath || 'downloaded-file';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Браузеру нужно успеть принять blob до освобождения памяти.
+    setTimeout((): void => URL.revokeObjectURL(objectUrl), 60_000);
   };
 
   /**
@@ -108,8 +113,15 @@ const useFile = () => {
   const getLoadFile = (
     url: string,
     expectedType?: TExpectedFileType
-  ): Promise<string | null> =>
-    fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
+  ): Promise<string | null> => {
+    // В dev-offline сохраняем локальные превью без HEAD-запроса в хранилище.
+    if (!IS_FILE_SERVICE_ENABLED) {
+      const isLocalPreview = url.startsWith('blob:') || url.startsWith('data:');
+
+      return Promise.resolve(isLocalPreview ? url : null);
+    }
+
+    return fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
       try {
         const isExist = await imageApi.head(url);
         if (!isExist.ok) {
@@ -135,6 +147,7 @@ const useFile = () => {
         throw error;
       }
     });
+  };
 
   return { downloadFile, getCachedFileUrl, getLoadFile };
 };

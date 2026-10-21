@@ -255,8 +255,21 @@
         <YTableTd
           v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__td center"
+          :class="
+            getAlertDateClass(item.calculatedTimePreapare, item.requiredTime)
+          "
         >
           {{ getLocalDateAndTime(item.calculatedTimePreapare, true) }}
+
+          <!-- Общая проверка дат сохраняет правила просрочки сборок и деталей. -->
+          <TableTimeAttentionIcon
+            v-if="
+              getAlertDateClass(item.calculatedTimePreapare, item.requiredTime)
+            "
+            class="complectation-table__icon_time"
+            position-tooltip="bottom-right"
+            :tooltip="DateAlertMessage.latePrepare"
+          />
         </YTableTd>
 
         <!-- Просрочка изготовления -->
@@ -375,9 +388,12 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import { DateAlertMessage } from '@/utils/enums';
 import { isClientError } from '@pksep/reqi';
 import { IzdType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
@@ -624,6 +640,13 @@ td.complectation-table__td_name {
   display: flex;
   justify-content: center;
 }
+
+.complectation-table__icon_time {
+  position: absolute;
+  left: 5px;
+  bottom: 2px;
+}
+
 .complectation-table__image {
   --width: 86px;
   --height: 75px;

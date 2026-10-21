@@ -13,6 +13,9 @@
         <OrderFilter
           class="order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          :data-tour-id="
+            props.dataTourId ? `${props.dataTourId}-OrderFilter` : undefined
+          "
           :selected-ids="selectedOrderIds"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
           :type-entity="state.filteringType"
@@ -28,6 +31,9 @@
             is-one
             multiple
             :data-testid="`${props.dataTestid}-ParentFilter`"
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-ParentFilter` : undefined
+            "
             :initial-ids="state.initialParentIds"
             :is-show-detal="false"
             @unmount-select="unmountParentFilter"
@@ -36,6 +42,9 @@
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
             title="Статус: "
+            :data-tour-id="
+              props.dataTourId ? `${props.dataTourId}-StatusFilter` : undefined
+            "
             :multiply="false"
             :options="state.statusOperation"
             :selected-values="[state.selectStatusOperation]"

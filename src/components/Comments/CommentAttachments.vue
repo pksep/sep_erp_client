@@ -60,7 +60,10 @@
         :key="getDocumentKey(document)"
         class="comment-attachments__file"
         type="button"
-        @click="openDocument(document)"
+        :aria-busy="downloadingFiles.has(document.path || '')"
+        :disabled="downloadingFiles.has(document.path || '')"
+        @click.stop="downloadDocument(document)"
+        @mousedown.prevent
       >
         <div class="comment-attachments__file-icon">
           <YIcon name="file-item" :width="12" />
@@ -69,6 +72,9 @@
           <p class="comment-attachments__file-name">
             {{ document.original_name || document.name }}
           </p>
+          <span v-if="downloadingFiles.has(document.path || '')" role="status"
+            >Скачивание…</span
+          >
         </div>
       </button>
     </div>
@@ -88,6 +94,8 @@
 
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
+import useFile from '@/extensions/file/use-file';
+import { showMessage } from '@/utils';
 import type {
   ICommentAttachmentsProps,
   ICommentDocument,
@@ -100,6 +108,23 @@ const props = withDefaults(defineProps<ICommentAttachmentsProps>(), {
   documents: null,
   dataTestid: 'CommentAttachments'
 });
+
+const { downloadFile } = useFile();
+const downloadingFiles = ref(new Set<string>());
+
+/** Загружает вложение с исходным именем и показывает состояние медленного скачивания. */
+const downloadDocument = async (document: ICommentDocument): Promise<void> => {
+  if (!document.path || downloadingFiles.value.has(document.path)) return;
+
+  downloadingFiles.value.add(document.path);
+  try {
+    await downloadFile(document.path, document.original_name || document.name);
+  } catch {
+    showMessage('', 'Не удалось скачать файл. Повторите попытку.', 'e');
+  } finally {
+    downloadingFiles.value.delete(document.path);
+  }
+};
 
 const isMediaSliderEnabled = inject(COMMENT_MEDIA_SLIDER_ENABLED_KEY, false);
 const isMediaSliderOpen = ref(false);
@@ -315,6 +340,8 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
 }
 
 .comment-attachments__file {
+  user-select: none;
+  -webkit-user-select: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -327,6 +354,10 @@ const getMediaStyle = (document: ICommentDocument): Record<string, string> => {
   background: var(--blue1);
   cursor: pointer;
   text-align: left;
+}
+
+.comment-attachments__file:disabled {
+  cursor: progress;
 }
 
 .comment-attachments__file-icon {

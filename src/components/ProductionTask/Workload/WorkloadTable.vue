@@ -202,11 +202,14 @@
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
               :title="`Открыть задания на ${getLocalDate(date)}`"
-              @click="handleClickOnExecuter(executer.executer.id, date)"
             >
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
               <span class="workload-table__day-values">
-                <span class="workload-table__timing" title="Время / дельта, ч">
+                <span
+                  class="workload-table__timing"
+                  title="Время / дельта, ч"
+                  @click="handleClickOnExecuter(executer.executer.id, date)"
+                >
                   <template
                     v-if="
                       executer.daysMap[date]?.deltaTime !== 0 ||
@@ -235,6 +238,9 @@
                 </span>
                 <WorkloadHoursBadge
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                  @click="
+                    handleClickOnExecuter(executer.executer.id, date, true)
+                  "
                 />
               </span>
             </YTableTd>
@@ -337,11 +343,16 @@ const handleClickOnOperation = (id: number): void => {
 };
 
 /**
- * Открывает задания выбранного сотрудника или оборудования, при необходимости за день.
+ * Открывает задания выбранного сотрудника или оборудования с фильтром выбранного дня.
  * @param id Идентификатор исполнителя либо оборудования.
  * @param date Календарный день загрузки в формате YYYY-MM-DD.
+ * @param isStartWorkload Применить фильтры разделов начала работ для бейджа.
  */
-const handleClickOnExecuter = (id: number, date?: string): void => {
+const handleClickOnExecuter = (
+  id: number,
+  date?: string,
+  isStartWorkload = false
+): void => {
   // Переход к сотруднику запрещён без права просмотра его данных.
   if (
     props.type === StockOrderType.ass &&
@@ -349,10 +360,26 @@ const handleClickOnExecuter = (id: number, date?: string): void => {
   )
     return;
 
-  // Локальная полночь сохраняет выбранный день независимо от часового пояса.
-  // Существующий API расширяет диапазон до конца дня, как при выборе в календаре.
+  // Локальная полночь сохраняет выбранный день; API расширяет конец диапазона.
+  const selectedDay = date ? `${date}T00:00:00` : undefined;
+
+  // Бейдж фильтрует только начало работ, обычные часы — срок готовности.
   const query = date
-    ? { readyStartDate: `${date}T00:00:00`, readyEndDate: `${date}T00:00:00` }
+    ? isStartWorkload
+      ? {
+          automaticStartDate: selectedDay,
+          automaticEndDate: selectedDay,
+          operationsStartDate: selectedDay,
+          operationsEndDate: selectedDay,
+          // Сборочные единицы и изделия доступны только для оборудования.
+          ...(props.type === StockOrderType.metall
+            ? {
+                cbedStartDate: selectedDay,
+                cbedEndDate: selectedDay
+              }
+            : {})
+        }
+      : { readyStartDate: selectedDay, readyEndDate: selectedDay }
     : undefined;
 
   let route: RouteLocationResolved;
@@ -548,5 +575,9 @@ td.workload-table__td_cells {
 
 .workload-table__skeleton {
   min-height: 1lh;
+}
+
+.workload-table__timing {
+  text-decoration: underline;
 }
 </style>

@@ -1,0 +1,5 @@
+simulation: development-services
+routing: path
+mocks:
+  - routeKey: board
+    path: ../mocks/dev-board/default.js
