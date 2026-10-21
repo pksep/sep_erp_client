@@ -95,15 +95,22 @@ const logAssessment = (
   isActiveSession: IsActiveTelemetrySession,
   status: GeoVpnStatus,
   geoTimeZone?: string,
-  vpnUsed?: boolean
+  vpnUsed?: boolean,
+  coordinates?: GeolocationCoordinates
 ): void => {
   if (!isActiveSession()) return;
 
-  // Экспортёр пропускает только перечисленные поля; координаты остаются локально.
+  // Координаты отправляются только после разрешения браузера.
   telemetryLog(SeverityNumber.INFO, 'client.vpn_assessment', 'VPN assessment', {
     'geo.status': status,
     ...(geoTimeZone ? { 'geo.time_zone': geoTimeZone } : {}),
-    ...(vpnUsed !== undefined ? { 'vpn.used': vpnUsed } : {})
+    ...(vpnUsed !== undefined ? { 'vpn.used': vpnUsed } : {}),
+    ...(status === 'granted' && coordinates
+      ? {
+          'geo.latitude': coordinates.latitude,
+          'geo.longitude': coordinates.longitude
+        }
+      : {})
   });
 };
 
@@ -131,7 +138,7 @@ export const assessGeoVpnForUser = async (
   try {
     const position = await getPosition();
 
-    // Координаты используются только в памяти браузера для выбора IANA-пояса.
+    // По координатам выбираем IANA-пояс и передаём их в событии разрешённой геопозиции.
     const geoTimeZone = lookupTimeZone(
       position.coords.latitude,
       position.coords.longitude
@@ -145,7 +152,8 @@ export const assessGeoVpnForUser = async (
       isActiveSession,
       'granted',
       geoTimeZone,
-      matches === undefined ? undefined : !matches
+      matches === undefined ? undefined : !matches,
+      position.coords
     );
   } catch (error) {
     const status = getGeoErrorStatus(error);

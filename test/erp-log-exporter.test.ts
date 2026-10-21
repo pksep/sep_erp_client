@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import type { ExportResult } from '@opentelemetry/core';
+import { ExportResultCode, type ExportResult } from '@opentelemetry/core';
 import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
 import {
   ErpLogExporter,
@@ -56,14 +56,14 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
     requests.push(new Request(input, init));
     credentials = init?.credentials;
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter(
     'https://erp.example/api/telemetry/events'
   );
 
-  await exportRecords(exporter, [
+  const result = await exportRecords(exporter, [
     record({
       'event.name': 'http.client.error',
       'http.route': '/api/orders/:segment',
@@ -76,6 +76,7 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
     })
   ]);
 
+  expect(result.code).toBe(ExportResultCode.SUCCESS);
   expect(requests).toHaveLength(1);
   expect(requests[0].url).toBe('https://erp.example/api/telemetry/events');
   expect(requests[0].method).toBe('POST');
@@ -120,7 +121,7 @@ test('adds browser context to an exported event', async (): Promise<void> => {
     globalThis.fetch = async (_input, init): Promise<Response> => {
       payload = JSON.parse(String(init?.body));
 
-      return new Response(null, { status: 204 });
+      return new Response(null, { status: 200 });
     };
 
     await exportRecords(new ErpLogExporter('/api/telemetry/events'), [
@@ -156,7 +157,7 @@ test('exports bootstrap failure as fatal without exception details', async (): P
   globalThis.fetch = async (_input, init): Promise<Response> => {
     payload = JSON.parse(String(init?.body));
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
@@ -192,7 +193,7 @@ test('exports HTTP response duration in milliseconds', async (): Promise<void> =
   globalThis.fetch = async (_input, init): Promise<Response> => {
     payload = JSON.parse(String(init?.body));
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
@@ -234,7 +235,7 @@ test('exports exact 4xx and 5xx statuses in error events', async (): Promise<voi
   globalThis.fetch = async (_input, init): Promise<Response> => {
     payload = JSON.parse(String(init?.body));
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
@@ -272,7 +273,7 @@ test('exports structured failure rate without private attributes', async (): Pro
   globalThis.fetch = async (_input, init): Promise<Response> => {
     payload = JSON.parse(String(init?.body));
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
@@ -307,6 +308,28 @@ test('exports structured failure rate without private attributes', async (): Pro
   });
 });
 
+test('exports coordinates only for a granted geolocation assessment', (): void => {
+  const assessment = {
+    'event.name': 'client.vpn_assessment',
+    'geo.latitude': 55.75,
+    'geo.longitude': 37.62
+  };
+
+  expect(
+    toClientTelemetryEvent(record({ ...assessment, 'geo.status': 'granted' }))
+  ).toMatchObject({
+    geoStatus: 'granted',
+    latitude: 55.75,
+    longitude: 37.62
+  });
+  expect(
+    toClientTelemetryEvent(record({ ...assessment, 'geo.status': 'denied' }))
+  ).not.toHaveProperty('latitude');
+  expect(
+    toClientTelemetryEvent(record({ ...assessment, 'geo.status': 'denied' }))
+  ).not.toHaveProperty('longitude');
+});
+
 test('rejects unrelated loggers, event names and URL values', (): void => {
   expect(
     toClientTelemetryEvent({
@@ -333,11 +356,11 @@ test('splits batches by count and UTF-8 size', async (): Promise<void> => {
   globalThis.fetch = async (_input, init): Promise<Response> => {
     bodies.push(String(init?.body));
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');
-  const longRoute = `/${'a'.repeat(2047)}`;
+  const longRoute = `/${'a'.repeat(2007)}`;
 
   await exportRecords(
     exporter,
@@ -374,7 +397,7 @@ test('honors Retry-After and resumes after a new session', async (): Promise<voi
 
     if (calls === 2) return new Response(null, { status: 401 });
 
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 200 });
   };
 
   const exporter = new ErpLogExporter('/api/telemetry/events');

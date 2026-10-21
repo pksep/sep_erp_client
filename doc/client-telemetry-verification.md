@@ -9,16 +9,16 @@
 ## Автоматическая отправка клиентом
 
 1. Откройте DevTools → Network, включите Preserve log и фильтр `telemetry/events`.
-2. Перезагрузите страницу с действующей ERP-сессией. Через примерно 3 секунды появится `POST` на адрес ERP backend с путём `/api/telemetry/events` и статусом `204`. Сверьте Request URL с origin обычных ERP API-запросов.
+2. Перезагрузите страницу с действующей ERP-сессией. Через примерно 3 секунды появится `POST` на адрес ERP backend с путём `/api/telemetry/events` и статусом `200`. Сверьте Request URL с origin обычных ERP API-запросов.
 3. В Request Payload проверьте `events` с `name: "app.started"`, `level: "info"`, `message: "Application started"`. В запросе нет `user_id`, Authorization, headers API-запросов, тел запросов/ответов, токенов, Loki URL или credentials. ERP-сессионные cookies браузер прикладывает сам.
 
-`204` подтверждает приём batch backend, но не доставку в Loki. Если вместо `204` пришёл `401`, проверьте вход в ERP; при `429` exporter прекращает отправку на время из `Retry-After`. Если запрос не появился, проверьте `VITE_OTEL_LOGS_ENABLED` и адрес ERP API в Network.
+`200` с JSON `{ "events": [{ "notRussia": null }] }` подтверждает приём batch backend, но не доставку в Loki. В каждом объекте ответа есть только серверное поле `notRussia`: `true` для IP вне России, `false` для российского IP, `null` при неизвестной стране. Полные очищенные события с `notRussia` остаются в серверных логах. Если вместо `200` пришёл `401`, проверьте вход в ERP; при `429` exporter прекращает отправку на время из `Retry-After`. Если запрос не появился, проверьте `VITE_OTEL_LOGS_ENABLED` и адрес ERP API в Network.
 
 ## Данные окружения в событиях
 
 Каждое автоматическое событие дополняется доступными полями `screenWidth`, `screenHeight` (CSS-пиксели экрана), `browser` и `browserVersion` (основная версия), `os`, `online`, `connectionType`, `timeZone` и `jsHeapUsageRatio`. `online` — только сигнал браузера о сетевом подключении, он не доказывает доступность ERP или интернета. `connectionType` — приблизительный класс скорости сети и доступен не во всех браузерах. `jsHeapUsageRatio` — доля использованного лимита памяти JavaScript, доступна преимущественно в Chromium; это не загрузка CPU или всей памяти устройства. Отсутствующие показатели не отправляются.
 
-`timeZone` — приблизительный регион по часовому поясу. Координаты и точная геолокация не запрашиваются. Полный User-Agent, точная версия ОС, IP-адрес и другие идентификаторы устройства не отправляются. Дата и время записи уже добавляются сервером в поле `time` JSON-строки stdout.
+`timeZone` — приблизительный регион по часовому поясу. После входа клиент запрашивает геопозицию. При разрешении событие `client.vpn_assessment` содержит `geoStatus: "granted"`, координаты `latitude`/`longitude`, определённый по ним `geoTimeZone` и результат сравнения часовых поясов `vpnUsed`. При отказе координаты не отправляются, а статус и `vpnUsed: false` записываются в лог. Сервер сам добавляет к записи IP соединения в `ip_address` и результат GeoIP в `notRussia`; клиент не отправляет IP в теле запроса. Полный User-Agent, точная версия ОС и другие идентификаторы устройства не отправляются. Дата и время записи добавляются сервером в поле `time` JSON-строки stdout.
 
 Откройте DevTools → Network → `telemetry/events` → Request Payload и найдите, например, `screenWidth`, `browser`, `os`, `online`, `timeZone`. Затем проверьте ту же запись в stdout ERP по её `requestId` или имени события. Для Docker замените `kubectl logs` на `docker logs`:
 
@@ -86,10 +86,10 @@ const response = await fetch(telemetryUrl, {
     }]
   })
 });
-console.log({ status: response.status, telemetryCheckId });
+console.log({ status: response.status, body: await response.json(), telemetryCheckId });
 ```
 
-Ожидается `status: 204`. Скопируйте `telemetryCheckId` и прочитайте JSON-строку из stdout ERP, например:
+Ожидается `status: 200`. Скопируйте `telemetryCheckId` и прочитайте JSON-строку из stdout ERP, например:
 
 ```sh
 kubectl logs <ERP-pod> --since=10m | jq -R --arg id '<telemetryCheckId>' 'fromjson? | select(.log_type == "client_telemetry" and .requestId == $id)'
@@ -103,4 +103,4 @@ kubectl logs <ERP-pod> --since=10m | jq -R --arg id '<telemetryCheckId>' 'fromjs
 {<labels ERP backend>} | json | log_type="client_telemetry" | client_service="sep-erp-client" | requestId="<telemetryCheckId>"
 ```
 
-Запись в stdout при отсутствии результата в Loki означает, что отправка клиентом и приём backend работают; затем следует проверить конфигурацию Alloy и задержку доставки. При `CLIENT_TELEMETRY_ENABLED=false` корректный запрос всё равно получает `204`, но записей `client_telemetry` в stdout и Loki не будет.
+Запись в stdout при отсутствии результата в Loki означает, что отправка клиентом и приём backend работают; затем следует проверить конфигурацию Alloy и задержку доставки. При `CLIENT_TELEMETRY_ENABLED=false` корректный запрос всё равно получает `200`, но записей `client_telemetry` в stdout и Loki не будет.

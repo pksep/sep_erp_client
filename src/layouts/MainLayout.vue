@@ -14,6 +14,30 @@
           'main-layout__content--projects': route.name === 'projects'
         }"
       >
+        <div v-show="state.isShowError" class="main-layout__error">
+          <div class="main-layout__error-content">
+            <YIcon class="main-layout__error-icon" name="alert-triangle" />
+
+            <div class="main-layout__info">
+              <div class="main-layout__title">Нестабильное соединение</div>
+
+              <div class="main-layout__description">
+                Сайт может работать с перебоями. Проверьте подключение к
+                интернету.
+              </div>
+            </div>
+          </div>
+
+          <div class="main-layout__button" @click="handleCloseError">
+            <YIcon
+              class="main-layout__error-icon"
+              height="16"
+              name="cross-large"
+              width="16"
+            />
+          </div>
+        </div>
+
         <YBreadCrumbs
           v-if="breadcrumbs"
           :key="route.path"
@@ -71,7 +95,8 @@ const { isLoaded, isLoading } = usePageLoader();
 
 const state = reactive({
   renderApplication: computed(() => authStore.getAuth),
-  isCollapsed: computed(() => globalStore.getCollapsedMenu)
+  isCollapsed: computed(() => globalStore.getCollapsedMenu),
+  isShowError: true
 });
 
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
@@ -116,6 +141,10 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   return result;
 };
 
+const handleCloseError = (): void => {
+  state.isShowError = false;
+};
+
 const routesSelect = item => {
   router.push(item);
 };
@@ -125,6 +154,7 @@ const unAuth = () => authStore.logout();
 
 <style scoped>
 .main-layout__content {
+  position: relative;
   margin-left: 230px;
   min-width: 0;
   transition: margin-left 0.3s;
@@ -180,6 +210,54 @@ const unAuth = () => authStore.logout();
   opacity: 1;
   width: 100%;
   transition: width 0.5s ease-in-out;
+}
+
+.main-layout__error {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: calc(100% + 15px);
+  height: 67px;
+  z-index: 20;
+
+  padding: 15px;
+
+  display: flex;
+  justify-content: space-between;
+
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background-color: var(--table-surface-ban);
+  border-bottom: 2px solid var(--status-error);
+}
+
+.main-layout__error-content {
+  display: flex;
+
+  align-items: center;
+  gap: 6.5px;
+}
+
+.main-layout__error-icon {
+}
+
+.main-layout__info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-primary);
+}
+
+.main-layout__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.main-layout__description {
+  font-size: 12px;
+}
+
+.main-layout__button {
 }
 
 @keyframes loading {

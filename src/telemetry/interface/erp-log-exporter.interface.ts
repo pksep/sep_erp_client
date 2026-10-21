@@ -31,5 +31,7 @@ export interface IClientTelemetryEvent {
   geoTimeZone?: string;
   geoStatus?: 'granted' | 'denied' | 'unavailable' | 'timeout' | 'error';
   vpnUsed?: boolean;
+  latitude?: number;
+  longitude?: number;
   jsHeapUsageRatio?: number;
 }

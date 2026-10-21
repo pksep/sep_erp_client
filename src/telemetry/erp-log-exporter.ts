@@ -107,9 +107,11 @@ export const toClientTelemetryEvent = (
   const geoTimeZone = attributes['geo.time_zone'];
   const geoStatus = attributes['geo.status'];
   const vpnUsed = attributes['vpn.used'];
+  const latitude = attributes['geo.latitude'];
+  const longitude = attributes['geo.longitude'];
   const traceId = record.spanContext?.traceId;
 
-  // Тексты ошибок, URL, персональные данные, stack и неизвестные атрибуты исключены.
+  // Исключаем произвольные тексты, URL, stack и неизвестные атрибуты.
   if (typeof message === 'string' && allowedMessages.has(message))
     event.message = message;
   if (
@@ -192,6 +194,20 @@ export const toClientTelemetryEvent = (
       event.geoStatus = geoStatus;
     }
     if (typeof vpnUsed === 'boolean') event.vpnUsed = vpnUsed;
+    if (
+      geoStatus === 'granted' &&
+      typeof latitude === 'number' &&
+      Number.isFinite(latitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      typeof longitude === 'number' &&
+      Number.isFinite(longitude) &&
+      longitude >= -180 &&
+      longitude <= 180
+    ) {
+      event.latitude = latitude;
+      event.longitude = longitude;
+    }
   }
 
   return event;
@@ -301,7 +317,7 @@ export class ErpLogExporter implements LogRecordExporter {
           Date.now() + retryDelay(response.headers.get('Retry-After'));
       }
 
-      return response.status === 204;
+      return response.status === 200;
     } catch {
       // Логирование best effort; сетевые исключения не попадают в UI и телеметрию.
       return false;
