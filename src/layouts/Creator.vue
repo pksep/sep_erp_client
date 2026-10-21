@@ -343,7 +343,7 @@
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getFileReadUrl } from '@/utils/file-source';
 import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 import {
   useCalcParametersCbedProduct,
@@ -491,9 +491,7 @@ const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
-      path: file.path.includes(PATH_TO_FILE_CDN)
-        ? file.path
-        : PATH_TO_FILE_CDN + file.path
+      path: getFileReadUrl(file.path)
     }));
 };
 
