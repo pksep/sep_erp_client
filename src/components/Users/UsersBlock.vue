@@ -86,7 +86,7 @@
             <YInput
               v-if="(isCreated || isEdit) && hasAccess"
               v-model="user.initial"
-              class="users-block__input minor"
+              class="users-block__input"
               data-testid="UsersBlock-Block-1-Header-Head-input"
               placeholder="Введите ФИО"
               required
@@ -227,7 +227,6 @@
             data-testid="UsersBlock-Block-3-Info-Textarea"
             data-tour-id="UsersBlock-Field-VveditePrimechanie-2"
             placeholder="Введите примечание"
-            type="minor"
             :class="errorClass.primetch"
             :readonly="isShow || !hasAccess"
           />
@@ -253,7 +252,6 @@
             data-testid="UsersBlock-Block-3-Info-2-textarea"
             data-tour-id="UsersBlock-Field-VvediteHarakteristiki-3"
             placeholder="Введите характеристики"
-            type="minor"
             :class="errorClass.haracteristic"
             :readonly="isShow || !hasAccess"
           />
@@ -1087,10 +1085,6 @@ onMounted(async () => {
 
 .users-block__info-title {
   font-size: 18px;
-}
-
-:deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
-  height: 127px;
 }
 
 :deep(

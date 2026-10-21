@@ -23,7 +23,7 @@
         <template v-else>
           <YInput
             v-model="user.requisites[0].value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
             data-tour-id="RequisitsContactInfo-Field-VvediteNomer-1"
             placeholder="Введите номер"
@@ -51,7 +51,7 @@
         <template v-else>
           <YInput
             v-model="user.requisites[4].value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
             data-tour-id="RequisitsContactInfo-Field-VvediteAdres-2"
             placeholder="Введите адрес"
@@ -79,7 +79,7 @@
         <template v-else>
           <YInput
             v-model="user.requisites[3].value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
             data-tour-id="RequisitsContactInfo-Field-VvediteAdres-3"
             placeholder="Введите адрес"
@@ -105,7 +105,7 @@
         <template v-else>
           <YInput
             v-model="user.requisites[1].value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
             data-tour-id="RequisitsContactInfo-Field-VveditePochtu-4"
             placeholder="Введите почту"
@@ -134,7 +134,7 @@
         <template v-else>
           <YInput
             v-model="user.requisites[2].value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
             data-tour-id="RequisitsContactInfo-Field-VvediteNik-5"
             placeholder="Введите ник"
@@ -179,7 +179,7 @@
         <template v-else>
           <YInput
             v-model="info.value"
-            class="requisits-contact-info__row-input minor"
+            class="requisits-contact-info__row-input"
             data-tour-id="RequisitsContactInfo-Field-Pole6-6"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
             :placeholder="getPlaceholderType(info.title.type)"
