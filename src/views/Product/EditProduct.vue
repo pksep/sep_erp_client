@@ -32,7 +32,7 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { editProductTour } from './edit-product.tour';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getFileReadUrl } from '@/utils/file-source';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useProductStore } from '@/stores/product';
@@ -136,7 +136,7 @@ const updateForEdit = async (): Promise<void> => {
     state.documentsData = state.getOneSelectProduct.documents;
 
     state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      state.dataMedia.push({ ...file, path: getFileReadUrl(file.path) })
     );
     state.id = state.getOneSelectProduct.id;
 

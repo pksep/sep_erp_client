@@ -1242,10 +1242,6 @@ table {
   overflow: hidden;
 }
 
-:deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
-  height: 150px;
-}
-
 :deep(.tooltip-yui-kit__hint) {
   --hint-width: 273px;
 }

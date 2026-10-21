@@ -1129,10 +1129,6 @@ h5 {
   font-weight: 400 !important;
 }
 
-:deep(.description-textarea .input-yui-kit__input) {
-  height: 140px !important;
-}
-
 .modal-mark__calendar :deep(button button) {
   padding: 0;
 }
