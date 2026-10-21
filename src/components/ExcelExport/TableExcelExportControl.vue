@@ -15,6 +15,7 @@
     >
       <YButton
         class="table-excel-export-control__button"
+        type="outline"
         :data-testid="`${props.dataTestid}-Button`"
         :disabled="isTriggerDisabled"
         :size="props.buttonSize"
