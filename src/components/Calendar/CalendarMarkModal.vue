@@ -780,11 +780,6 @@ const { startThisTour } = useTour(
   margin-top: 8px;
 }
 
-.calendar-mark-form__description :deep(textarea.input-yui-kit__input) {
-  height: 362px;
-  min-height: 362px;
-}
-
 .calendar-mark-form__footer {
   display: flex;
   align-items: center;

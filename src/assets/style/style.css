@@ -10,7 +10,7 @@
   min-width: 0;
 }
 
-.order-filter-controls > div[class$='__filters'] {
+.order-filter-controls>div[class$='__filters'] {
   flex: 1 1 auto;
   flex-direction: row;
   flex-wrap: wrap;
@@ -19,23 +19,17 @@
 }
 
 /* Видимые заголовки фильтров на страницах имеют одну высоту; chip не затрагиваем. */
-main.base-page
-  .base-page__content
-  :is(
-    .order-filter__header,
-    .parent-filter__header,
-    .production-filter__header,
-    .filter__header,
-    .filter-yui-kit__wrapper,
-    .date-picker-yui-kit__header
-  ) {
+main.base-page .base-page__content :is(.order-filter__header,
+  .parent-filter__header,
+  .production-filter__header,
+  .filter__header,
+  .filter-yui-kit__wrapper,
+  .date-picker-yui-kit__header) {
   box-sizing: border-box;
   height: 44px;
 }
 
-main.base-page
-  .base-page__content
-  :is(.order-filter__header, .production-filter__header) {
+main.base-page .base-page__content :is(.order-filter__header, .production-filter__header) {
   padding-block: 9px;
 }
 
@@ -43,33 +37,23 @@ main.base-page .base-page__content .parent-filter__header {
   padding-block: 6px;
 }
 
-main.base-page
-  .base-page__content
-  :is(.filter__header, .filter-yui-kit__wrapper, .date-picker-yui-kit__header) {
+main.base-page .base-page__content :is(.filter__header, .filter-yui-kit__wrapper, .date-picker-yui-kit__header) {
   padding-block: 0;
 }
 
-main.base-page
-  .base-page__content
-  .file-window__filters
-  :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
+main.base-page .base-page__content .file-window__filters :is(.switch-yui-kit-list, .select-list-yui-kit__current) {
   box-sizing: border-box;
   height: 44px;
 }
 
 /* Кнопки действий в строках фильтров выравниваем по высоте заголовков фильтров. */
-main.base-page
-  .base-page__content
-  :is(
-    .order-filter-controls > div[class$='__filters'],
-    .order-filter-wrapper__filters,
-    .result-work__responsible-block,
-    .actions__filters,
-    .order-suppliers__filters,
-    .shipments_filter,
-    .roli-user-page__header
-  )
-  > .button-yui-kit {
+main.base-page .base-page__content :is(.order-filter-controls > div[class$='__filters'],
+  .order-filter-wrapper__filters,
+  .result-work__responsible-block,
+  .actions__filters,
+  .order-suppliers__filters,
+  .shipments_filter,
+  .roli-user-page__header)>.button-yui-kit {
   box-sizing: border-box;
   height: 44px;
   min-height: 44px;
@@ -89,9 +73,7 @@ main.base-page
   --accordion-button-background-color: var(--surface-overlay);
   --accordion-button-color: var(--text-primary);
   --accordion-button-hover-background-color: var(--action-secondary-pressed-bg);
-  --accordion-button-active-background-color: var(
-    --action-secondary-pressed-bg
-  );
+  --accordion-button-active-background-color: var(--action-secondary-pressed-bg);
   --accordion-button-active-color: var(--text-brand);
   --size-accordion-button: 60px;
 
@@ -136,7 +118,7 @@ label {
   cursor: pointer;
 }
 
-.menu_span > span {
+.menu_span>span {
   border-right: 1px solid #d3d3d3;
   padding: 4px;
 }
@@ -244,14 +226,14 @@ input[type='range'] {
   box-shadow: 3px 1px 3px 1px #bfbfbf;
 }
 
-.type-operation > span:first-child,
-.card > span:first-child {
+.type-operation>span:first-child,
+.card>span:first-child {
   width: 10%;
   text-align: center;
 }
 
-.type-operation > span:last-child,
-.card > span:first-child {
+.type-operation>span:last-child,
+.card>span:first-child {
   width: 85%;
   margin-left: 5px;
   text-align: center;
@@ -481,21 +463,15 @@ table th {
 }
 
 .link_gradient {
-  background: linear-gradient(
-      217deg,
+  background: linear-gradient(217deg,
       rgba(255, 255, 255, 0.67),
-      rgba(255, 0, 0, 0) 70.71%
-    ),
-    linear-gradient(
-      127deg,
+      rgba(255, 0, 0, 0) 70.71%),
+    linear-gradient(127deg,
       rgba(255, 255, 255, 0.74),
-      rgba(0, 255, 0, 0) 70.71%
-    ),
-    linear-gradient(
-      336deg,
+      rgba(0, 255, 0, 0) 70.71%),
+    linear-gradient(336deg,
       rgb(255, 255, 255),
-      rgba(253, 253, 253, 0.66) 70.71%
-    );
+      rgba(253, 253, 253, 0.66) 70.71%);
 
   border-bottom: 2px solid #141414;
 }
@@ -563,7 +539,7 @@ table th {
   margin-bottom: 5px;
 }
 
-.main-dive > div {
+.main-dive>div {
   display: flex;
   flex-direction: column;
 }
@@ -666,12 +642,11 @@ input {
 
 textarea {
   border-radius: 4px;
-  height: 130px;
   width: 99%;
 }
 
-textarea.input-yui-kit__input {
-  height: initial;
+fieldset.input-yui-kit:has(> textarea.input-yui-kit__input) {
+  flex-shrink: 0;
 }
 
 /* Button 3 */
@@ -695,16 +670,16 @@ textarea.input-yui-kit__input {
     left 0.3s cubic-bezier(0.18, 0.89, 0.35, 1.15);
 }
 
-.button-3 .checkbox:checked + .knobs:before {
+.button-3 .checkbox:checked+.knobs:before {
   left: 25px;
   background-color: #ffffff;
 }
 
-.button-3 .checkbox:checked ~ .layer {
+.button-3 .checkbox:checked~.layer {
   background-color: #46c7ff;
 }
 
-.btn-control > * {
+.btn-control>* {
   z-index: 4;
   margin: 5px;
   padding-left: 5px;
@@ -981,7 +956,7 @@ div.content-modal-right-menu {
   top: 0;
 }
 
-.content-modal-right-menu > div {
+.content-modal-right-menu>div {
   animation: hidden-content 1s 1 ease;
 }
 
@@ -997,7 +972,7 @@ div.content-modal-right-menu {
   animation: width-replace 1s 1 ease;
 }
 
-.content-modal-right-menu-hidden > div {
+.content-modal-right-menu-hidden>div {
   animation: hidden-content-replace 1s 1 ease;
 }
 
@@ -1130,7 +1105,7 @@ div.content-modal-right-menu {
   }
 }
 
-.pointer-files-to-add > label {
+.pointer-files-to-add>label {
   border: 1px dotted black;
   font-weight: bold;
   color: #9d9d9d;
@@ -1148,8 +1123,7 @@ div.content-modal-right-menu {
   font-family: 'CasperRegular';
   src: url('../fonts/CasperRegular/CasperRegular.eot');
   src:
-    url('../fonts/CasperRegular/CasperRegular.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperRegular/CasperRegular.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperRegular/CasperRegular.woff') format('woff'),
     url('../fonts/CasperRegular/CasperRegular.ttf') format('truetype');
   font-style: normal;
@@ -1171,8 +1145,7 @@ div.content-modal-right-menu {
   font-family: 'CasperItalic';
   src: url('../fonts/CasperItalic/CasperItalic.eot');
   src:
-    url('../fonts/CasperItalic/CasperItalic.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperItalic/CasperItalic.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperItalic/CasperItalic.woff') format('woff'),
     url('../fonts/CasperItalic/CasperItalic.ttf') format('truetype');
   font-style: normal;
@@ -1183,8 +1156,7 @@ div.content-modal-right-menu {
   font-family: 'CasperBoldItalic';
   src: url('../fonts/CasperBoldItalic/CasperBoldItalic.eot');
   src:
-    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.woff') format('woff'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.ttf') format('truetype');
   font-style: normal;
@@ -1195,8 +1167,7 @@ div.content-modal-right-menu {
   font-family: 'UniversLTCYR-45Light';
   src: url('../fonts/UniversCYR/UniversLTCYR-45Light.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.ttf') format('truetype');
   font-style: normal;
@@ -1207,8 +1178,7 @@ div.content-modal-right-menu {
   font-family: 'UniversLTCYR-55Roman';
   src: url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.ttf') format('truetype');
   font-style: normal;
@@ -1219,8 +1189,7 @@ div.content-modal-right-menu {
   font-family: 'UniversLTCYR-65Bold';
   src: url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.ttf') format('truetype');
   font-style: normal;
@@ -1477,8 +1446,7 @@ td.table-yui-kit__td-search {
   border-bottom: 0.5px solid var(--border-table);
 }
 
-table.table-yui-kit
-  tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
   --background: var(--surface-overlay);
   background: var(--background) !important;
 }
@@ -1491,7 +1459,7 @@ table.table-yui-kit
   height: initial;
 }
 
-.icon-yui-kit > .active {
+.icon-yui-kit>.active {
   color: inherit;
 }
 
@@ -1580,7 +1548,7 @@ table.table-yui-kit td {
   border: initial;
 }
 
-.old-modals > .modal-yui-kit__modal-content {
+.old-modals>.modal-yui-kit__modal-content {
   padding: 15px;
 }
 

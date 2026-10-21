@@ -518,9 +518,6 @@ table {
   align-items: center;
   font-size: 13px;
 }
-textarea {
-  height: 130px;
-}
 .table_block {
   margin-top: 50px;
   display: flex;

@@ -1,6 +1,7 @@
 import imageApi from '@/utils/api/image-api';
 import { isNotFoundError } from '@pksep/reqi';
 import createFileLoadCache from './file-load-cache';
+import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 
 import type { IUseFile, TExpectedFileType } from './interface/use-file';
 
@@ -22,14 +23,15 @@ const useFile = (): IUseFile => {
     filePath: string,
     name?: string
   ): Promise<void> => {
+    // Не обращаемся к отключённому хранилищу даже при ручном скачивании.
+    if (!IS_FILE_SERVICE_ENABLED) return;
+
     if (filePath === '') {
       return;
     }
 
-    // Публичный URL вложения уже содержит адрес хранилища и не требует ERP-cookie.
-    const response = /^https?:\/\//i.test(filePath)
-      ? await fetch(filePath, { credentials: 'omit' })
-      : await imageApi.get(filePath);
+    // Предпросмотр и скачивание используют один защищённый маршрут с ERP-cookie.
+    const response = await imageApi.get(filePath);
 
     if (!response.ok)
       throw new Error(`Не удалось скачать файл (${response.status})`);
@@ -109,8 +111,15 @@ const useFile = (): IUseFile => {
   const getLoadFile = (
     url: string,
     expectedType?: TExpectedFileType
-  ): Promise<string | null> =>
-    fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
+  ): Promise<string | null> => {
+    // В dev-offline сохраняем локальные превью без HEAD-запроса в хранилище.
+    if (!IS_FILE_SERVICE_ENABLED) {
+      const isLocalPreview = url.startsWith('blob:') || url.startsWith('data:');
+
+      return Promise.resolve(isLocalPreview ? url : null);
+    }
+
+    return fileLoadCache.load(getFileCacheKey(url, expectedType), async () => {
       try {
         const isExist = await imageApi.head(url);
         if (!isExist.ok) {
@@ -136,6 +145,7 @@ const useFile = (): IUseFile => {
         throw error;
       }
     });
+  };
 
   return { downloadFile, getCachedFileUrl, getLoadFile };
 };

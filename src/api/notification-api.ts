@@ -1,5 +1,6 @@
 import notificationApi from '@/utils/api/notification-api';
 import serverApi from '@/utils/api/server-api';
+import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import type {
   INotification,
   INotificationSettings,
@@ -15,6 +16,9 @@ const useNotificationApi = () => {
     offset: number = 0,
     limit?: number
   ): Promise<INotification[]> => {
+    // Отключённый сервис не запрашивается из модалок и фоновых обновлений.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) return [];
+
     const query = new URLSearchParams({
       offset: String(offset)
     });
@@ -36,6 +40,9 @@ const useNotificationApi = () => {
    * Получить количество непрочитанных уведомлений.
    */
   const fetchUnreadCount = async (): Promise<{ count: number }> => {
+    // Бейдж остаётся пустым без обращения к сервису.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) return { count: 0 };
+
     const response = await notificationApi.get('/notifications/unread-count', {
       parsed: true
     });
@@ -46,6 +53,9 @@ const useNotificationApi = () => {
    * Отметить уведомление как прочитанное.
    */
   const markAsRead = async (uuid: string): Promise<{ success: boolean }> => {
+    // Не выдаём пропущенную запись за успешное сохранение на сервере.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) return { success: false };
+
     const response = await notificationApi.post(
       `/notifications/${uuid}/read`,
       {},
@@ -63,6 +73,11 @@ const useNotificationApi = () => {
     success: boolean;
     affectedCount: number;
   }> => {
+    // Отключение не меняет серверные отметки прочтения.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      return { success: false, affectedCount: 0 };
+    }
+
     const response = await notificationApi.post(
       '/notifications/read-all',
       {},
@@ -79,6 +94,9 @@ const useNotificationApi = () => {
   const fetchUserSettings = async (
     userId: number
   ): Promise<INotificationSettings | null> => {
+    // Экран настроек использует существующее пустое состояние.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) return null;
+
     const response = await notificationApi.get(
       `/notifications/settings/${userId}`,
       {
@@ -94,6 +112,11 @@ const useNotificationApi = () => {
   const createUserSettings = async (
     data: ICreateUserNotificationSettingsPayload
   ): Promise<INotificationSettings> => {
+    // Явный отказ не позволяет интерфейсу сообщить о несуществующем сохранении.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      throw new Error('Сервис уведомлений отключён');
+    }
+
     const response = await notificationApi.post(
       '/notifications/settings',
       data,
@@ -111,6 +134,11 @@ const useNotificationApi = () => {
     userId: number,
     data: IUpdateUserNotificationSettingsPayload
   ): Promise<INotificationSettings> => {
+    // Сохраняем контракт ошибки записи без вызова внешнего сервиса.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      throw new Error('Сервис уведомлений отключён');
+    }
+
     const response = await notificationApi.patch(
       `/notifications/settings/${userId}`,
       data,
@@ -132,6 +160,9 @@ const useNotificationApi = () => {
       event?: string;
     }>
   ): Promise<INotification[]> => {
+    // При выключенном сервисе ERP также не обогащает отсутствующие уведомления.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) return [];
+
     const response = await serverApi.post(
       `/external/notifications/enrich/batch`,
       payload,

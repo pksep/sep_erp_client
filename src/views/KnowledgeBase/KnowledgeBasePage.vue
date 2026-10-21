@@ -303,6 +303,14 @@
 
                       <template #options>
                         <div class="knowledge-base-page__document-menu-options">
+                          <button
+                            class="knowledge-base-page__document-menu-option"
+                            type="button"
+                            @click.stop="openAccessSettings(item)"
+                          >
+                            <YIcon height="16" name="settings" width="16" />
+                            <span>Настройки доступа</span>
+                          </button>
                           <template v-if="item.type === 'section'">
                             <button
                               class="knowledge-base-page__document-menu-option"
@@ -417,7 +425,7 @@
                   !isSectionEditing(item, false)
                 "
                 :style="{
-                  paddingLeft: `${5 + item.depth * 16}px`
+                  paddingLeft: `${state.isNavigationCollapsed ? 5 : 5 + item.depth * 16}px`
                 }"
                 @click="selectNavigationItem(item)"
                 @dragend="resetNavigationDragState"
@@ -526,6 +534,14 @@
 
                     <template #options>
                       <div class="knowledge-base-page__document-menu-options">
+                        <button
+                          class="knowledge-base-page__document-menu-option"
+                          type="button"
+                          @click.stop="openAccessSettings(item)"
+                        >
+                          <YIcon height="16" name="settings" width="16" />
+                          <span>Настройки доступа</span>
+                        </button>
                         <template v-if="item.type === 'section'">
                           <button
                             class="knowledge-base-page__document-menu-option"
@@ -721,6 +737,14 @@
                         <div class="knowledge-base-page__document-menu-options">
                           <button
                             class="knowledge-base-page__document-menu-option"
+                            type="button"
+                            @click.stop="openAccessSettings(selectedDocument)"
+                          >
+                            <YIcon height="16" name="settings" width="16" />
+                            <span>Настройки доступа</span>
+                          </button>
+                          <button
+                            class="knowledge-base-page__document-menu-option"
                             data-testid="KnowledgeBasePage-MenuCopyLink"
                             type="button"
                             @click.stop="copySelectedDocumentLink"
@@ -866,6 +890,17 @@
     </template>
   </BasePage>
 
+  <KnowledgeBaseAccessSettings
+    :open="state.isAccessSettingsOpened"
+    :document-id="state.accessSettingsDocumentId"
+    :title="state.accessSettingsTitle"
+    :users-options="accessUsersStore.usersOptions"
+    :load-users="loadAccessUsers"
+    @close="state.isAccessSettingsOpened = false"
+    @saved="refreshNavigationFromRealtime"
+    @archive="archiveFromAccessSettings"
+  />
+
   <ModalConfirm
     v-if="state.isArchiveConfirmOpened"
     data-testid="KnowledgeBasePage-ArchiveConfirm"
@@ -895,6 +930,8 @@ import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { ITiptapCollaborationOptions } from '@/components/TiptapEditor/interface/tiptap-editor.interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import KnowledgeBaseAccessSettings from './KnowledgeBaseAccessSettings.vue';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { useTour } from '@/extensions/use-tour';
 import { showMessage } from '@/utils';
 import knowledgeBaseApi from '@/utils/api/knowledge-base-api';
@@ -915,6 +952,7 @@ import type {
 import { knowledgeBaseTour } from './knowledge-base.tour';
 
 const AUTOSAVE_DELAY_MS = 600;
+const accessUsersStore = useTaskBoardProjectsStore();
 const SERVICE_RETRY_DELAY_MS = 2000;
 const NAVIGATION_PAGE_SIZE = 40;
 const NAVIGATION_LOAD_THRESHOLD_PX = 120;
@@ -951,6 +989,9 @@ const state = reactive({
   isNavigationCollapsed: false,
   isCreateMenuOpened: false,
   isDocumentMenuOpened: false,
+  isAccessSettingsOpened: false,
+  accessSettingsDocumentId: null as number | null,
+  accessSettingsTitle: '',
   isArchiveConfirmOpened: false,
   isDocumentOpened: false,
   isDocumentLoading: false,
@@ -1002,6 +1043,37 @@ function doesNavigationContainDocuments(): boolean {
 function normalizeNavigationSearch(value: string): string {
   // Повторяющиеся пробелы не должны менять результат поиска по одному названию.
   return value.toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
+}
+
+/** Получает тот же справочник пользователей, что использует редактор проекта. */
+async function loadAccessUsers(): Promise<boolean> {
+  const result = await accessUsersStore.loadUsers();
+
+  return result.ok;
+}
+
+/** Открывает настройки только после сохранения элемента и последних изменений. */
+async function openAccessSettings(
+  item: KnowledgeBaseNavigationItem | null
+): Promise<void> {
+  closeActionMenus();
+  if (!item) return;
+
+  // Новый элемент сначала получает постоянный серверный идентификатор.
+  const persisted = await getPersistedActionItem(item);
+  if (!persisted?.serverId) return;
+
+  state.accessSettingsDocumentId = persisted.serverId;
+  state.accessSettingsTitle = persisted.title;
+  state.isAccessSettingsOpened = true;
+}
+
+/** Использует существующее подтверждение архивации выбранного в настройках элемента. */
+async function archiveFromAccessSettings(): Promise<void> {
+  const item = state.navigationItems.find(
+    item => item.serverId === state.accessSettingsDocumentId
+  );
+  if (item) await openNavigationItemArchiveConfirmation(item);
 }
 
 /** Возвращает избранные элементы, подходящие под текущий поиск. */
@@ -1057,7 +1129,7 @@ function getSearchFilteredNavigationItems(): KnowledgeBaseNavigationItem[] {
 /** Возвращает дерево без потомков разделов, которые пользователь свернул. */
 function getVisibleNavigationItems(): KnowledgeBaseNavigationItem[] {
   const searchFilteredItems = getSearchFilteredNavigationItems();
-  if (normalizeNavigationSearch(state.search)) {
+  if (state.isNavigationCollapsed || normalizeNavigationSearch(state.search)) {
     // Во время поиска совпадение показывается даже внутри ранее свёрнутой ветки.
     return searchFilteredItems;
   }
