@@ -3,7 +3,7 @@
     ref="control"
     button-icon="printer"
     class="no-print"
-    submit-label="Печатать"
+    submit-label="Печать"
     :button-label="props.buttonLabel"
     :button-size="props.buttonSize"
     :column-definitions="columns"
