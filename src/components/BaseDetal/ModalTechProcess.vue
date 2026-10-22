@@ -1091,7 +1091,6 @@ th.modal-tech-process__th_time {
 :deep(textarea) {
   border: 0;
   border-radius: 0;
-  height: 118px !important;
 }
 
 .modal-tech-process__documents-media {

@@ -2,7 +2,7 @@ name: Build with published dependencies
 
 on:
   pull_request:
-    branches: [canary, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

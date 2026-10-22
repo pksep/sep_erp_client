@@ -1,3 +1,4 @@
+import { IS_KNOWLEDGE_BASE_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   ICreateKnowledgeBaseContentUploadPayload,
   ICreateKnowledgeBaseDocumentPayload,
@@ -27,6 +28,11 @@ async function knowledgeBaseRequest<T>(
   path: string,
   options: KnowledgeBaseRequestOptions = {}
 ): Promise<IKnowledgeBaseApiResponse<T>> {
+  // Страница использует штатное состояние недоступного сервиса без сетевой ошибки.
+  if (!IS_KNOWLEDGE_BASE_SERVICE_ENABLED) {
+    return { ok: false, status: 503, data: null };
+  }
+
   // Тело запроса сериализуется централизованно, чтобы создание и обновление документов использовали единый контракт.
   const { body, headers, ...requestOptions } = options;
 

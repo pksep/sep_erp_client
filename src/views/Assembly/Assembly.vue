@@ -268,32 +268,6 @@
                   </YTableTh>
 
                   <TableThSort
-                    id="assembly-table-startTimeDelay"
-                    v-model="
-                      state.sortedThColumns[
-                        ProductionPlanSortField.startTimeDelay
-                      ].sortDesc
-                    "
-                    class="assembly__table-th"
-                    data-tour-id="AssemblyTable-HeadRow-startTimeDelay"
-                    :class="[
-                      'assembly__table-startTimeDelay',
-                      {
-                        'assembly__table-checked':
-                          state.checkColumns.has('startTimeDelay'),
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }
-                    ]"
-                    :data-testid="`Assembly-TableHead-startTimeDelay`"
-                    :disabled="state.loader"
-                    @unmount-change="
-                      handleChangeSortTh(ProductionPlanSortField.startTimeDelay)
-                    "
-                  >
-                    Просрочка начала работ, ч
-                  </TableThSort>
-
-                  <TableThSort
                     id="assembly-table-calculatedStartTimeDelay"
                     v-model="
                       state.sortedThColumns[
@@ -709,18 +683,6 @@
                           ])
                         "
                       />
-                    </YTableTd>
-
-                    <!-- Просрочка начала работ, ч -->
-                    <YTableTd
-                      v-number-colored.isPositive
-                      class="center"
-                      :class="{
-                        'no-print': !state.checkColumns.has('startTimeDelay')
-                      }"
-                      :data-testid="`Assembly-TableBody-TdStartTimeDelay`"
-                    >
-                      {{ getTimeHoursFromMinutes(assemble.startTimeDelay) }}
                     </YTableTd>
 
                     <!-- Просрочка расчётного начала работ, ч -->
@@ -1417,11 +1379,6 @@ const state = reactive({
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -2504,7 +2461,6 @@ th.assembly__table-calculatedCreateTime {
   width: 110px;
 }
 
-th.assembly__table-startTimeDelay,
 th.assembly__table-calculatedStartTimeDelay,
 th.assembly__table-productionDelay {
   width: 100px;

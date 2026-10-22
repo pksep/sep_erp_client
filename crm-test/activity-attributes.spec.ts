@@ -11,14 +11,28 @@ import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
+import { useCommentEntityStore } from '@/stores/comment-entity';
 
-const { refresh, historyRequest } = vi.hoisted(() => ({
-  refresh: vi.fn(),
-  historyRequest: vi.fn()
-}));
+const { refresh, historyRequest, markTaskRead, commentState } = vi.hoisted(
+  () => ({
+    refresh: vi.fn(),
+    historyRequest: vi.fn(),
+    markTaskRead: vi.fn(),
+    commentState: {
+      getCommentEntities: [{ id: 'existing', replies_count: 0, replies: [] }],
+      _commentEntityContextKey: 'tasks:64'
+    }
+  })
+);
 
-vi.mock('@/stores/comment-entity', () => ({
-  useCommentEntityStore: () => ({ refreshCommentEntities: refresh })
+vi.mock('@/stores/comment-entity', async () => {
+  const { reactive } = await import('vue');
+  const store = reactive({ refreshCommentEntities: refresh, ...commentState });
+
+  return { useCommentEntityStore: () => store };
+});
+vi.mock('@/stores/task-comment-counters', () => ({
+  useTaskCommentCountersStore: () => ({ markTaskRead })
 }));
 vi.mock('@/api/board', () => ({
   default: () => ({ getTaskHistory: historyRequest })
@@ -91,6 +105,9 @@ async function activity(): Promise<ReturnType<typeof mount>> {
 describe('CRM project attributes and activity', () => {
   it('uses project tabs, preserves the comment draft through history, and keeps CRM entity isolation', async (): Promise<void> => {
     const wrapper = await activity();
+    useCommentEntityStore().getCommentEntities[0].replies_count++;
+    await flushPromises();
+    expect(markTaskRead).not.toHaveBeenCalled();
     const comments = wrapper.getComponent(TaskComments);
     expect(comments.props('showTime')).toBe(false);
     expect(wrapper.text()).not.toContain('Время');

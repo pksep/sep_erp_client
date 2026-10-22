@@ -1006,10 +1006,4 @@ watch(
 .description-section__textearea {
   color: #09101d;
 }
-
-:deep(
-    fieldset.input-yui-kit.description-section__textearea .input-yui-kit__input
-  ) {
-  height: 137px;
-}
 </style>

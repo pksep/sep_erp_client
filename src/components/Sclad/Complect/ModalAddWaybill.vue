@@ -482,14 +482,16 @@
               :data="state.documents"
             />
 
-            <div v-if="assemblyId">
+            <div v-if="commentEntity && (state.ass || state.product)">
               <h3 data-testid="ModalAddWaybill-Comment-label">Комментарии:</h3>
 
               <CommentItemView
-                v-if="state.ass"
-                :comment="state.ass.comment"
-                :entity-id="state.ass.id"
-                :entity-type="ActionEntityTypes.ass"
+                :key="`${commentEntity.type}:${commentEntity.id}`"
+                :comment="
+                  props.assemblyId ? state.ass?.comment : state.catalogComment
+                "
+                :entity-id="commentEntity.id"
+                :entity-type="commentEntity.type"
                 @update-comment="handleUpdateComment"
               />
             </div>
@@ -2706,6 +2708,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isClientError, isForbiddenError } from '@pksep/reqi';
 import useProduct from '@/api/product';
 import useCbed from '@/api/cbed';
+import { fetchFirstCommentByEntity } from '@/api/comments';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalAddWaybillTour } from './modal-add-waybill.tour';
@@ -2736,9 +2739,32 @@ const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
 });
 const emits = defineEmits<IModalAddNewWaybillEmits>();
 
+/** Определяет владельца комментариев по способу открытия модального окна. */
+const commentEntity = computed<{ id: number; type: ActionEntityTypes } | null>(
+  () => {
+    // Комплектация имеет собственные комментарии, даже когда связана с изделием.
+    if (props.assemblyId) {
+      return { id: props.assemblyId, type: ActionEntityTypes.ass };
+    }
+
+    // Открытие из карточки изделия относится к самому изделию.
+    if (props.productId) {
+      return { id: props.productId, type: ActionEntityTypes.product };
+    }
+
+    // Открытие из карточки СБ относится к сборочной единице.
+    if (props.cbedId) {
+      return { id: props.cbedId, type: ActionEntityTypes.cbed };
+    }
+
+    return null;
+  }
+);
+
 const state = reactive({
   ass: null,
   product: null,
+  catalogComment: null as ModelComment | null,
   stockOrders: [],
 
   allKolvo: 0,
@@ -2932,6 +2958,7 @@ watch(
       // Очищаем базовые сущности и связанные заказы после полного закрытия.
       state.ass = null;
       state.product = null;
+      state.catalogComment = null;
       state.stockOrders = [];
       state.shipmentsList = [];
       state.documents = [];
@@ -3021,7 +3048,17 @@ const handleOpenComplectByEntity = (
   openInNewTab(route.fullPath);
 };
 
-const handleUpdateComment = (comment: ModelComment) => {
+/** Синхронизирует превью комментария после изменения обсуждения. */
+const handleUpdateComment = (comment: ModelComment): void => {
+  // Превью комплектации берётся из загруженной накладной.
+  if (props.assemblyId && state.ass) {
+    state.ass.comment = comment;
+  } else {
+    // Для каталожных сущностей превью загружается отдельно.
+    state.catalogComment = comment;
+  }
+
+  // Таблица комплектации обновляет свой комментарий через существующее событие.
   emits('unmount-update-comment', comment);
 };
 
@@ -4012,6 +4049,36 @@ const refreshStockOrders = async (): Promise<void> => {
   }
 };
 
+/** Загружает превью комментария изделия или СБ через общий API обсуждений. */
+const loadCatalogComment = async (): Promise<void> => {
+  // Для комплектации комментарий уже входит в ответ накладной.
+  const entity = commentEntity.value;
+  if (!entity || entity.type === ActionEntityTypes.ass) return;
+
+  // Сбрасываем превью до запроса, чтобы не показать комментарий другой сущности.
+  state.catalogComment = null;
+
+  try {
+    // API возвращает готовый первый комментарий без изменения общего хранилища.
+    const comment = await fetchFirstCommentByEntity({
+      entityId: entity.id,
+      entityType: entity.type
+    });
+
+    // Ответ не должен менять превью после закрытия или переключения сущности.
+    if (
+      props.open &&
+      commentEntity.value?.id === entity.id &&
+      commentEntity.value?.type === entity.type
+    ) {
+      state.catalogComment = comment;
+    }
+  } catch (error) {
+    // Ошибка превью не блокирует работу с основной таблицей и обсуждением.
+    handleFetchError(error);
+  }
+};
+
 /**
  * Инициализирует все данные модального окна.
  * @param isUpdate Нужно ли закрыть окно при отсутствии доступного количества.
@@ -4034,8 +4101,12 @@ const initFetch = async (isUpdate = false): Promise<void> => {
     // Загружаем основную спецификацию и прекращаем цепочку при ее ошибке.
     if (!(await loadMainData())) return;
 
-    // Независимо загружаем складские заказы для их таблицы.
-    if (!(await loadStockOrders())) return;
+    // Превью обсуждения и складские заказы не зависят друг от друга.
+    const [stockOrdersLoaded] = await Promise.all([
+      loadStockOrders(),
+      loadCatalogComment()
+    ]);
+    if (!stockOrdersLoaded) return;
 
     // Пересчитываем итоговые значения только после успешной загрузки.
     updateCalculatedState(isUpdate);
@@ -4127,6 +4198,7 @@ h3 {
 
   & > div:last-child {
     flex: 1 1 4%;
+    justify-content: flex-end;
   }
 }
 
@@ -4188,10 +4260,6 @@ h3 {
 .table-td {
   hyphens: auto;
   overflow-wrap: break-word;
-}
-
-:deep(textarea.input-yui-kit__input) {
-  min-height: 105px;
 }
 
 .modal-add-waybill__table td {

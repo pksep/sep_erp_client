@@ -1,8 +1,13 @@
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import type { TTaskBoardView } from './task-board-view';
 import type { TTaskAttributeValues } from './task-attribute';
+import type { ITaskEntity } from './task-entity';
+import type { ICommentCounter } from '@/components/Comments/interfaces/comment-counter';
 
 export interface ITask {
+  linkedEntity?: ITaskEntity | null;
+  createdById?: number;
+  controllerIds?: string[];
   isArchived?: boolean;
   id: number;
   taskNumber: number;
@@ -28,6 +33,7 @@ export interface TagOption {
 }
 
 export interface ITaskCardProps {
+  commentCounter?: ICommentCounter;
   hideBottom?: boolean;
   tags?: string[];
   singleTag?: boolean;

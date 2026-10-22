@@ -1307,11 +1307,6 @@ const { startThisTour } = useTour('add-order-tour', addOrderTour);
 :deep(.attachments-buttons__button svg) {
   display: flex;
 }
-:deep(
-    fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
-  ) {
-  height: 137px;
-}
 .add-order__table-wrapper {
   margin-bottom: 0;
   border-radius: 10px;

@@ -9,7 +9,10 @@
       <UserActionNotificationsVue />
       <div
         class="main-layout__content container"
-        :class="{ container__large: state.isCollapsed }"
+        :class="{
+          container__large: state.isCollapsed,
+          'main-layout__content--projects': route.name === 'projects'
+        }"
       >
         <YBreadCrumbs
           v-if="breadcrumbs"
@@ -41,12 +44,28 @@ import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { computed, reactive } from 'vue';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import usePageLoader from '@/extensions/loader/use-page-loader';
+import { useCentralSessionHeartbeat } from '@/extensions/use-central-session-heartbeat';
+import { useProductionRecalculationNotification } from '@/extensions/use-production-recalculation-notification';
 
 const authStore = useAuthStore();
+
+useCentralSessionHeartbeat();
+
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
+
+// Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
+const isRecalculationNotificationEnabled = computed(
+  () =>
+    Boolean(authStore.getAuth) &&
+    route.matched.some(record =>
+      ['/production', '/sclad'].includes(record.path)
+    )
+);
+
+useProductionRecalculationNotification(isRecalculationNotificationEnabled);
 
 const { isLoaded, isLoading } = usePageLoader();
 
@@ -113,6 +132,20 @@ const unAuth = () => authStore.logout();
 
 .main-layout__content.container__large {
   margin-left: 60px;
+}
+
+/* Только список проектов: свободную высоту делят панели с внутренней прокруткой. */
+.main-layout__content--projects {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100dvh - 40px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-layout__content--projects > :deep(.bread-crumbs-yui-kit) {
+  flex-shrink: 0;
 }
 
 .main-layout__page-loader {

@@ -114,7 +114,7 @@
       <template v-else>
         <YTableRow
           v-for="(position, pIdx) in state.positons"
-          :key="`${position.id}-${position.entityId}`"
+          :key="`${position.id}-${position.entityId}-${position.operationPosId}-${position.assignmentId ?? 'operation'}`"
           class="executive-table__row"
           is-observed
           :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
@@ -242,6 +242,9 @@
           :id="decompositionModal.productionTaskId"
           :decomposition-only="!decompositionModal.operationSplitOnly"
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -276,12 +279,14 @@
         <ModalOperationPath
           :assemble-id="state.selectedId"
           :open="state.isShowOperationPathModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
           :metaloworking-id="state.selectedId"
           :open="state.isShowOperationMetalloworkingModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
@@ -394,10 +399,7 @@ import { useRoute } from 'vue-router';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import usePopover from '@/extensions/popover/use-popover';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
@@ -503,6 +505,7 @@ const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
 const emit = defineEmits<IExecutiveTableEmit>();
 
 const decompositionModal = reactive({
+  operationPositionId: null as number | null,
   productionTaskId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
@@ -520,6 +523,8 @@ const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
 
   // Сохраняем выбранное ПЗ и сущность до асинхронной загрузки мастера.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -527,6 +532,8 @@ const openDecompositionModal = (position: IExecutiveTableItemNew): void => {
 
 /** Очищает выбранную сущность после отмены или завершения разделения. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Закрываем сценарий перед сбросом идентификаторов.
   decompositionModal.isOpen = false;
   decompositionModal.productionTaskId = null;
@@ -548,6 +555,8 @@ const openOperationSplitModal = (position: IExecutiveTableItemNew): void => {
   if (!entityId) return;
 
   decompositionModal.operationSplitOnly = true;
+  // Выбираем операцию строки, а не первую операцию техпроцесса.
+  decompositionModal.operationPositionId = position.operationPosId;
   decompositionModal.productionTaskId = position.id;
   decompositionModal.entityId = entityId;
   decompositionModal.isOpen = true;
@@ -627,13 +636,12 @@ const {
   paginate,
   state: stateEquipment,
   getEquipmentById
-} = useEquipemntesFilter(+typeOperationId);
+} = useEquipemntesFilter(+typeOperationId, { includeAllEquipment: true });
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.startTimeDelay
   | ProductionPlanSortField.calculatedStartTimeDelay;
 
 const state = reactive<{
@@ -687,11 +695,6 @@ const state = reactive<{
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -789,10 +792,6 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   );
 });
 
-const isParentFilterOptionsExist = computed(
-  () => props.executerOptions !== undefined && props.executerOptions !== null
-);
-
 const handleClickOnMaterial = (item: IExecutiveTableItemNew): void => {
   if (item.material && item.material.id) {
     state.selectedId = item.material.id;
@@ -810,7 +809,6 @@ const renderDelayCell = (
   position: IExecutiveTableItemNew,
   field:
     | 'workStartReadinessDelay'
-    | 'startTimeDelay'
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
 ) => {
@@ -1083,6 +1081,18 @@ const handleLoadOptionsUsers = (position: IExecutiveTableItemNew): void => {
   }
 };
 
+/** Загружает полный список станков с отметками для типа операции строки. */
+const handleLoadOptionsEquipment = (position: IExecutiveTableItemNew): void => {
+  const currentTypeOperationId = getPositionTypeOperationId(position);
+
+  // Фильтр страницы может содержать только прикреплённые станки и не ограничивает назначение.
+  if (
+    !stateEquipment.optionsByTypeOperationId[currentTypeOperationId]?.length
+  ) {
+    void loadEquipmentForFilter(currentTypeOperationId);
+  }
+};
+
 /**
  * Возвращает список опций для фильтра исполнителя строки.
  * @param position - Строка производственного задания.
@@ -1135,8 +1145,11 @@ const isEquipmentOptionDisabled = (
 const getEquipmentFilterOptions = (
   position: IExecutiveTableItemNew
 ): IOption<string>[] => {
-  // Берем родительские options или локально загруженный список оборудования.
-  const equipmentOptions = props.executerOptions || stateEquipment.options;
+  // Список фильтра страницы не ограничивает назначение станка текущей операции.
+  const equipmentOptions =
+    stateEquipment.optionsByTypeOperationId[
+      getPositionTypeOperationId(position)
+    ] || (getPositionTypeOperationId(position) ? [] : stateEquipment.options);
 
   // Создаем новый массив, чтобы disabled пересчитывался отдельно для каждой строки.
   return equipmentOptions.map(option => ({
@@ -1171,7 +1184,9 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки исполнителя.
  */
-const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
+const renderExecuterCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
   return h(
     ProductionTaskExecuterCell,
     getExecuterSplitBindings(data.position),
@@ -1187,10 +1202,14 @@ const renderExecuterCell = (data: { position: IExecutiveTableItemNew }) => {
             title: '',
             options: getExecuterFilterOptions(data.position),
             onChange: (id: string) =>
-              handleChangeExecuter(data.position.operationPosId, id),
+              handleChangeExecuter(
+                data.position.operationPosId,
+                id,
+                data.position.assignmentId
+              ),
             onUnmountOpenOnce: isUserExecuterType()
               ? () => handleLoadOptionsUsers(data.position)
-              : undefined,
+              : () => handleLoadOptionsEquipment(data.position),
             onUnmountPagination: isUserExecuterType() ? undefined : paginate,
             onDisabledClick: isUserExecuterType()
               ? undefined
@@ -1301,40 +1320,29 @@ const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: { position: IExecutiveTableItemNew }) => {
-  const alertClass = getStartTimeClass(
-    data.position.startTime,
-    data.position.firstPlanReadyDate
+const renderStartTimeCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
+  // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
+  const alert = getOperationStartAlert(
+    data.position.startTimeValue,
+    data.position.prevOperation?.dateExecute
   );
 
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alertClass]
+      class: ['executive-table__td center', alert.className]
     },
-    {
-      default: () => [
-        data.position.startTime,
-        alertClass
-          ? h(TableTimeAttentionIcon, {
-              class: 'executive-table__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckOverlayStartTime(
-                    data.position.startTime,
-                    data.position.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ],
-                [
-                  getCheckLateStartTime(data.position.startTime),
-                  DateAlertMessage.earlyStartTime
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.position.startTime || '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'executive-table__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
 };
 
@@ -1437,6 +1445,19 @@ const renderOperationCell = (
       class: 'executive-table__td',
       count: operation?.total,
       dateExecute: operation?.dateExecute,
+      startTime: operation?.startTime,
+      prevDateExecute:
+        key === tablesEnumConfig.currentOperation
+          ? data.position.prevOperation?.dateExecute
+          : key === tablesEnumConfig.nextOperation
+            ? data.position.currentOperation?.dateExecute
+            : undefined,
+      nextStartTime:
+        key === tablesEnumConfig.prevOperation
+          ? data.position.currentOperation?.startTime
+          : key === tablesEnumConfig.currentOperation
+            ? data.position.nextOperation?.startTime
+            : undefined,
       executionTime: operation?.executionTime,
       finishedCount: operation?.complited,
       isCorrectDate: operation?.isCorrectDate,
@@ -1883,24 +1904,6 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           dataTestId: 'ExecutiveTable-Th-WorkStartReadinessDelay',
           render: (data: { position: IExecutiveTableItemNew }) =>
             renderDelayCell(data.position, 'workStartReadinessDelay')
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableExecutiveHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: { position: IExecutiveTableItemNew }) =>
-            renderDelayCell(data.position, 'startTimeDelay')
         });
         break;
 
@@ -2512,6 +2515,8 @@ const handleClickOnName = (position: IExecutiveTableItemNew): void => {
  * @param position
  */
 const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
+  // В адаптере этой таблицы id — идентификатор ПЗ, а не производственной позиции.
+  state.selectProductionTaskId = position.id;
   if (position.type === IzdType.detal) {
     state.selectedId = position.metalloworkinId;
     state.isShowOperationMetalloworkingModal = true;
@@ -2553,11 +2558,14 @@ const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
  */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number | null
 ): void => {
   // Находим строку, чтобы проверить ограничения выбора оборудования.
   const position = state.positons.find(
-    item => item.operationPosId === operationPosId
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   if (position && isEquipmentOptionDisabled(position, +executerId)) {
@@ -2575,7 +2583,13 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executerLabel);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executerLabel,
+    assignmentId
+  );
 };
 
 /**
@@ -2655,7 +2669,7 @@ const openShipmentsModal = (item: IExecutiveTableItemNew): void => {
 
 onMounted(() => {
   // Подгружаем данные по фильтру оборудованию
-  if (!isUserExecuterType() && !isParentFilterOptionsExist.value) {
+  if (!isUserExecuterType()) {
     loadEquipmentForFilter();
   }
 });

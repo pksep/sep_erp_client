@@ -4,7 +4,7 @@
     data-testid="TaskByUser"
     @unmount-support="startTour"
   >
-    <template #title> Производственные задания для исполнителя </template>
+    <template #title> Производственные задания по исполнителю </template>
 
     <template #default>
       <div
@@ -32,6 +32,25 @@
           </div>
         </div>
 
+        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <SectionBlock
+          class="task-by-user__accordion"
+          data-testid="TaskByUser-Content-Accordion"
+          data-tour-id="TaskByUser-Accordion-Workload"
+        >
+          <template #title>Загрузка оборудования</template>
+
+          <template #default>
+            <WorkloadExecuterTable
+              class="task-by-user__workload-table"
+              data-testid="TaskByUser-Content-Accordion-WorkloadTable"
+              show-start-workload
+              :executers="stateWorkload.items"
+              :type="StockOrderType.ass"
+            />
+          </template>
+        </SectionBlock>
+
         <div class="task-by-user__row">
           <div
             class="task-by-user__filter"
@@ -43,24 +62,6 @@
               data-tour-id="TaskByUser-Filter-Settings"
             />
           </div>
-
-          <SectionBlock
-            class="task-by-user__accordion"
-            data-testid="TaskByUser-Content-Accordion"
-            data-tour-id="TaskByUser-Accordion-Workload"
-          >
-            <template #title>Загрузка оборудования</template>
-
-            <template #default>
-              <WorkloadExecuterTable
-                class="task-by-user__workload-table"
-                data-testid="TaskByUser-Content-Accordion-WorkloadTable"
-                show-start-workload
-                :executers="stateWorkload.items"
-                :type="StockOrderType.ass"
-              />
-            </template>
-          </SectionBlock>
         </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
@@ -70,119 +71,7 @@
             <div class="task-by-user__excel-layout">
               <Accordion
                 class="task-by-user__accordion task-by-user__accordion_main"
-                title="Остальные типы расчета"
-                :open="accordionOpenState.operations"
-                :type="AccordionTypeEnum.white"
-                @unmount-toggle="handleOperationsAccordionToggle"
-              >
-                <div
-                  id="task-by-user-operations-print-content"
-                  class="task-by-user__print-content"
-                >
-                  <div class="task-by-user__table-filter">
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      :data-testid="`TaskByUser-Content-Operations-RangeTooltip`"
-                    >
-                      <YCalendar
-                        data-testid="TaskByUser-Content-Operations-Range"
-                        is-range
-                        :range="operationsRange"
-                        @change="operationTable.handleRange"
-                      />
-                    </YTooltip>
-                  </div>
-
-                  <div class="task-by-user__table-layout">
-                    <ExecutiveContent
-                      ref="operationExecutiveContent"
-                      class="task-by-user__executive-content"
-                      data-testid="TaskByUser-Content-List-OperationsExecutiveContent"
-                      allow-operation-split
-                      manage-manual-start-time
-                      :is-tour-enabled="false"
-                      :positions="operationTable.state.positions"
-                      :search-value="operationTable.state.searchString"
-                      :selected-columns="
-                        isOpen
-                          ? settingsState.selectedColumns
-                          : excelSelection.operations
-                      "
-                      :sort-arr="visibleColumns"
-                      :total-info="operationTable.state.totalInfo"
-                      @reorder-production-tasks="handleReorderProductionTasks"
-                      @unmount-change-executer="
-                        (operationPosId, userId) =>
-                          handleChangeResponsible(
-                            operationTable,
-                            operationPosId,
-                            userId
-                          )
-                      "
-                      @unmount-changed-idx="unmountChangeIndex"
-                      @unmount-decompose="openDecompositionModal"
-                      @unmount-edit-start-time="openManualStartTimeModal"
-                      @unmount-scroll="operationTable.callPagination"
-                      @unmount-search="operationTable.handleSearch"
-                      @unmount-sort="operationTable.handleSort"
-                      @unmount-split-operation="openOperationSplitModal"
-                    />
-                    <div class="task-by-user__export-actions no-print">
-                      <HtmlTablePrintControl
-                        selection-key="views/Production/ProductionTask/TaskByUser:print"
-                        id="task-by-user-print-operations"
-                        button-size="small"
-                        class="task-by-user__button"
-                        data-testid="TaskByUser-Content-List-OperationsExecutiveContent-PrintButton"
-                        data-tour-id="TaskByUser-PrintButton"
-                        print-target="#task-by-user-operations-print-content"
-                        side-panel-container=".task-by-user__excel-layout"
-                        :column-definitions="
-                          operationExecutiveContent?.excelColumnDefinitions ??
-                          {}
-                        "
-                        :disabled="operationTable.state.loader || isOpen"
-                        :print-action="
-                          columns =>
-                            handlePrint(
-                              columns,
-                              'task-by-user-operations-print-content'
-                            )
-                        "
-                      />
-
-                      <TableExcelExportControl
-                        selection-key="views/Production/ProductionTask/TaskByUser:excel"
-                        ref="operationExcelExport"
-                        data-testid="TaskByUser-operations-ExcelExport"
-                        data-tour-id="TaskByUser-operations-ExcelExport"
-                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                        side-panel-container=".task-by-user__excel-layout"
-                        side-panel
-                        :column-definitions="
-                          operationExecutiveContent?.excelColumnDefinitions ??
-                          {}
-                        "
-                        :create-request="
-                          operationTable.createExcelExportRequest
-                        "
-                        :disabled="operationTable.state.loader || isOpen"
-                        @selection-change="
-                          excelSelection.operations =
-                            $event as Set<tablesEnumConfig>
-                        "
-                      />
-                    </div>
-                  </div>
-                </div>
-              </Accordion>
-            </div>
-
-            <div class="task-by-user__excel-layout">
-              <Accordion
-                class="task-by-user__accordion task-by-user__accordion_main"
-                title="Типа расчета “Автоматически”"
+                title="Производственные задания"
                 :open="accordionOpenState.automatic"
                 :type="AccordionTypeEnum.white"
                 @unmount-toggle="handleAutomaticAccordionToggle"
@@ -215,6 +104,18 @@
                         @change="automaticTable.handleRange"
                       />
                     </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByUser-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="automaticTable.requiredReadyRange.value"
+                        @change="automaticTable.handleRequiredReadyRange"
+                      />
+                    </YTooltip>
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -235,11 +136,12 @@
                       :total-info="automaticTable.state.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @unmount-change-executer="
-                        (operationPosId, userId) =>
+                        (operationPosId, userId, _label, assignmentId) =>
                           handleChangeResponsible(
                             automaticTable,
                             operationPosId,
-                            userId
+                            userId,
+                            assignmentId
                           )
                       "
                       @unmount-changed-idx="unmountChangeIndex"
@@ -324,6 +226,9 @@
           :id="decompositionModal.productionTaskId"
           decomposition-only
           :initial-split-entity-id="decompositionModal.entityId"
+          :initial-split-operation-position-id="
+            decompositionModal.operationPositionId
+          "
           :open="decompositionModal.isOpen"
           :operation-split-only="decompositionModal.operationSplitOnly"
           @unmount-close="closeDecompositionModal"
@@ -365,8 +270,7 @@ import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeMod
 import {
   ReorderProductionTasksDtoZodType,
   StockOrderType,
-  tablesEnumConfig,
-  WorkStartCalcTypeFilter
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
@@ -410,19 +314,14 @@ const {
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 
 const excelSelection = reactive({
-  operations: new Set<tablesEnumConfig>(),
   automatic: new Set<tablesEnumConfig>()
 });
-const operationExcelExport = useTemplateRef<
-  InstanceType<typeof TableExcelExportControl>
->('operationExcelExport');
 const automaticExcelExport = useTemplateRef<
   InstanceType<typeof TableExcelExportControl>
 >('automaticExcelExport');
 /** Настройка видимости и выбор Excel не должны занимать две боковые панели одновременно. */
 watch(isOpen, opened => {
   if (opened) {
-    operationExcelExport.value?.closeColumnSelection();
     automaticExcelExport.value?.closeColumnSelection();
   }
 });
@@ -439,7 +338,6 @@ const handlePrint = async (
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [
-      'task-by-user-print-operations',
       'task-by-user-print-automatic',
       'executive-table__th_mark',
       'executive-table__td_mark'
@@ -469,11 +367,11 @@ const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
-  automatic: true,
-  operations: true
+  automatic: true
 });
 const decompositionModal = reactive({
   operationSplitOnly: false,
+  operationPositionId: null as number | null,
   entityId: null as number | null,
   isOpen: false,
   productionTaskId: null as number | null
@@ -495,6 +393,12 @@ const props = withDefaults(
     automaticEndDate?: string | null;
     automaticStartDate?: string | null;
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    automaticReadyStartDate?: string | null;
+    automaticReadyEndDate?: string | null;
+    operationsReadyStartDate?: string | null;
+    operationsReadyEndDate?: string | null;
     operationsEndDate?: string | null;
     operationsStartDate?: string | null;
     q?: string;
@@ -521,33 +425,27 @@ const props = withDefaults(
 
 const automaticTable = useTaskByUserTable({
   filters: {
-    endDate: props.automaticEndDate ?? props.endDate,
-    q: props.qAutomatic || props.q,
+    endDate: props.automaticEndDate ?? props.operationsEndDate ?? props.endDate,
+    q: props.qAutomatic || props.qOperations || props.q,
     queryEndDateKey: 'automaticEndDate',
     querySearchKey: 'qAutomatic',
     queryStartDateKey: 'automaticStartDate',
-    startDate: props.automaticStartDate ?? props.startDate,
-    workStartCalcTypeFilter: [WorkStartCalcTypeFilter.automatic]
-  }
-});
-
-const operationTable = useTaskByUserTable({
-  filters: {
-    endDate: props.operationsEndDate ?? props.endDate,
-    q: props.qOperations,
-    queryEndDateKey: 'operationsEndDate',
-    querySearchKey: 'qOperations',
-    queryStartDateKey: 'operationsStartDate',
-    startDate: props.operationsStartDate ?? props.startDate,
-    workStartCalcTypeFilter: [
-      WorkStartCalcTypeFilter.byNextOperation,
-      WorkStartCalcTypeFilter.byPrevOperation
-    ]
+    queryReadyStartDateKey: 'automaticReadyStartDate',
+    queryReadyEndDateKey: 'automaticReadyEndDate',
+    readyStartDate:
+      props.automaticReadyStartDate ??
+      props.operationsReadyStartDate ??
+      props.readyStartDate,
+    readyEndDate:
+      props.automaticReadyEndDate ??
+      props.operationsReadyEndDate ??
+      props.readyEndDate,
+    startDate:
+      props.automaticStartDate ?? props.operationsStartDate ?? props.startDate
   }
 });
 
 const automaticRange = automaticTable.range;
-const operationsRange = operationTable.range;
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -578,33 +476,28 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 10
   },
   {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 11
-  },
-  {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 12
+    position: 11
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 13
-  },
-  {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 14
+    position: 12
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 15
+    position: 14
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
+    position: 15
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
     position: 16
   },
   {
@@ -667,7 +560,6 @@ const settingsState = reactive<{
 });
 
 const automaticExecutiveContent = useTemplateRef('automaticExecutiveContent');
-const operationExecutiveContent = useTemplateRef('operationExecutiveContent');
 
 const orderedTaskByUserTour = computed(() =>
   createOrderedTour({
@@ -685,16 +577,12 @@ const { startThisTour: startTour } = useTour(
 
 const isPageLoading = computed<boolean>(() => {
   // Общий loader виден, если грузится хотя бы одна таблица.
-  return automaticTable.state.loader || operationTable.state.loader;
+  return automaticTable.state.loader;
 });
 
 const userLogin = computed<string>(() => {
-  // Логин одинаковый для обеих таблиц, но первая может загрузиться раньше.
-  return (
-    automaticTable.state.data.user?.login ||
-    operationTable.state.data.user?.login ||
-    ''
-  );
+  // Все типы расчёта приходят одним ответом.
+  return automaticTable.state.data.user?.login || '';
 });
 
 /**
@@ -845,7 +733,7 @@ const unmountChangeIndex = async (): Promise<void> => {
 };
 
 /**
- * Меняет ответственного и обновляет обе таблицы.
+ * Меняет ответственного и обновляет общую таблицу.
  * @param table - Таблица, из которой пришло событие.
  * @param operationPosId - Id позиции операции.
  * @param userId - Id нового исполнителя.
@@ -853,12 +741,13 @@ const unmountChangeIndex = async (): Promise<void> => {
 const handleChangeResponsible = async (
   table: TaskByUserTable,
   operationPosId: number,
-  userId: number
+  userId: number,
+  assignmentId?: number | null
 ): Promise<void> => {
   // Сохраняем исполнителя через таблицу-источник.
-  await table.changeResponsible(operationPosId, userId);
+  await table.changeResponsible(operationPosId, userId, assignmentId);
 
-  // После смены исполнителя обновляем обе таблицы страницы.
+  // После смены исполнителя обновляем общую таблицу страницы.
   await reloadTables(Number(route.params.userId));
 
   // Загрузка оборудования зависит от состава задач пользователя.
@@ -1000,18 +889,15 @@ const reloadWorkload = async (userId: number): Promise<void> => {
 };
 
 /**
- * Перезагружает обе таблицы страницы.
+ * Перезагружает общую таблицу страницы.
  * @param userId - Id пользователя из маршрута.
  */
 const reloadTables = async (userId: number): Promise<void> => {
   // Без пользователя таблицы не перезагружаем.
   if (!userId) return;
 
-  // Обе таблицы загружаются сразу при входе на страницу, независимо от accordion.
-  await Promise.all([
-    automaticTable.reload(userId),
-    operationTable.reload(userId)
-  ]);
+  // Один запрос возвращает все типы расчёта с общими итогами.
+  await automaticTable.reload(userId);
 };
 
 /**
@@ -1046,7 +932,7 @@ const closeManualStartTimeModal = (): void => {
 };
 
 /**
- * Сохраняет ручное начало либо сбрасывает его и перечитывает обе секции.
+ * Сохраняет ручное начало либо сбрасывает его и перечитывает общую таблицу.
  * @param time - Новая дата или null для возврата в automatic-очередь.
  */
 const submitManualStartTime = async (time: Date | null): Promise<void> => {
@@ -1063,7 +949,7 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
       time
     });
 
-    // После успеха строка может сменить секцию, поэтому перечитываем обе.
+    // После сохранения перечитываем общий список с актуальным началом работ.
     closeManualStartTimeModal();
     await reloadTables(Number(route.params.userId));
   } catch (error) {
@@ -1089,6 +975,8 @@ const openDecompositionModal = (
 ): void => {
   // Сохраняем прежний сценарий разделения количества между ПЗ.
   decompositionModal.operationSplitOnly = false;
+  // Разделение ПЗ не использует контекст отдельной операции.
+  decompositionModal.operationPositionId = null;
 
   // Передаем модалке выбранное родительское ПЗ.
   decompositionModal.productionTaskId = productionTaskId;
@@ -1103,10 +991,13 @@ const openDecompositionModal = (
 /** Открывает существующую форму разделения операции без основной модалки ПЗ. */
 const openOperationSplitModal = (
   productionTaskId: number,
-  entityPositionId: number
+  entityPositionId: number,
+  operationPositionId: number
 ): void => {
   // Общее состояние хранит контекст только одного открытого сценария.
   decompositionModal.operationSplitOnly = true;
+  // Сохраняем точную операцию строки до асинхронной загрузки ПЗ.
+  decompositionModal.operationPositionId = operationPositionId;
   decompositionModal.productionTaskId = productionTaskId;
   decompositionModal.entityId = entityPositionId;
   decompositionModal.isOpen = true;
@@ -1114,6 +1005,8 @@ const openOperationSplitModal = (
 
 /** Закрывает модалку ПЗ и очищает выбранную строку. */
 const closeDecompositionModal = (): void => {
+  // Убираем предвыбор операции перед следующим открытием.
+  decompositionModal.operationPositionId = null;
   // Сначала закрываем модалку, чтобы она больше не реагировала на выбранные id.
   decompositionModal.isOpen = false;
 
@@ -1129,14 +1022,14 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуального пользователя из маршрута на момент завершения запроса.
   const userId = Number(route.params.userId);
 
-  // Повторно загружаем обе таблицы, поскольку операции могли перераспределиться.
+  // Повторно загружаем общую таблицу, поскольку операции могли перераспределиться.
   await reloadTables(userId);
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   await reloadWorkload(userId);
 };
 
-/** Сохраняет глобальную перестановку и перечитывает обе очереди пользователя. */
+/** Сохраняет глобальную перестановку и перечитывает общую очередь пользователя. */
 const handleReorderProductionTasks = async (
   change: ReorderProductionTasksDtoZodType
 ): Promise<void> => {
@@ -1248,12 +1141,12 @@ const isPageEntityChanged = (
   toParams: Record<string, unknown>,
   fromParams: Record<string, unknown>
 ): boolean => {
-  // Смена ПЗ меняет данные обеих таблиц.
+  // Смена ПЗ меняет данные общей таблицы.
   const taskChanged =
     normalizeRouteParam(toParams.taskId) !==
     normalizeRouteParam(fromParams.taskId);
 
-  // Смена пользователя меняет заголовок, workload и обе таблицы.
+  // Смена пользователя меняет заголовок, workload и общую таблицу.
   const userChanged =
     normalizeRouteParam(toParams.userId) !==
     normalizeRouteParam(fromParams.userId);
@@ -1275,7 +1168,7 @@ const reloadTablesByChangedDates = async (
 ): Promise<void> => {
   const reloadPromises: Promise<void>[] = [];
 
-  // Автоматическую таблицу обновляем только при изменении ее дат.
+  // Общую таблицу обновляем при изменении её диапазона дат.
   if (
     isTableDateRangeChanged(
       toQuery,
@@ -1287,24 +1180,12 @@ const reloadTablesByChangedDates = async (
     reloadPromises.push(automaticTable.reload(userId));
   }
 
-  // Таблицу остальных типов обновляем только при изменении ее дат.
-  if (
-    isTableDateRangeChanged(
-      toQuery,
-      fromQuery,
-      'operationsStartDate',
-      'operationsEndDate'
-    )
-  ) {
-    reloadPromises.push(operationTable.reload(userId));
-  }
-
   // Если даты не менялись, запросы таблиц не нужны.
   await Promise.all(reloadPromises);
 };
 
 /**
- * Обрабатывает переключение accordion автоматического расчета.
+ * Обрабатывает сворачивание общей таблицы всех типов расчёта.
  * @param isOpen - Текущее состояние accordion.
  */
 const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
@@ -1314,33 +1195,17 @@ const handleAutomaticAccordionToggle = (isOpen: boolean): void => {
 };
 
 /**
- * Обрабатывает переключение accordion расчета по операциям.
- * @param isOpen - Текущее состояние accordion.
- */
-const handleOperationsAccordionToggle = (isOpen: boolean): void => {
-  if (!isOpen) operationExcelExport.value?.closeColumnSelection();
-  // Синхронизируем локальное состояние открытия.
-  accordionOpenState.operations = isOpen;
-};
-
-/**
  * Сбрасывает состояние страницы.
  */
 const reset = (): void => {
   // Закрываем мастер разделения и очищаем выбранные идентификаторы.
   closeDecompositionModal();
 
-  // Закрываем модалки первой таблицы.
+  // Закрываем модалки общей таблицы.
   automaticExecutiveContent.value?.unmountCloseModal();
 
-  // Закрываем модалки второй таблицы.
-  operationExecutiveContent.value?.unmountCloseModal();
-
-  // Сбрасываем данные первой таблицы.
+  // Сбрасываем данные общей таблицы.
   automaticTable.reset();
-
-  // Сбрасываем данные второй таблицы.
-  operationTable.reset();
 };
 
 watch(
@@ -1378,7 +1243,7 @@ watch(
     // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
     reloadWorkload(Number(route.params.userId));
 
-    // Изменение времени влияет на обе загруженные таблицы.
+    // Изменение времени влияет на общую таблицу.
     await reloadTables(Number(route.params.userId));
   }
 );
@@ -1421,7 +1286,7 @@ onMounted(async () => {
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
   reloadWorkload(userId);
 
-  // Сразу загружаем обе таблицы страницы.
+  // Сразу загружаем общую таблицу страницы.
   await reloadTables(userId);
 
   // После первичной загрузки пользовательские изменения времени можно сохранять.
@@ -1491,8 +1356,8 @@ onUnmounted(() => {
 
 .task-by-user__accordion {
   width: 100%;
-  min-width: 755px;
-  max-width: 1020px;
+  min-width: 0;
+  max-width: 980px;
 }
 
 .task-by-user__accordion_main {

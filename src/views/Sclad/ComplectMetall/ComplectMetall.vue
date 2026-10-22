@@ -20,6 +20,7 @@
           <div class="order-filter-controls">
             <OrderFilter
               class="complect-metalloworking__order-filter"
+              data-tour-id="ComplectMetall-Filter-Filtr1-1"
               :data-testid="`${props.dataTestid}-OrderFilter`"
               :selected-ids="staticOrderIds"
               :subtype-entity="[IzdType.detal]"
@@ -34,6 +35,7 @@
             >
               <ParentFilter
                 class="complect-metalloworking__parent-filter"
+                data-tour-id="ComplectMetall-Filter-Filtr2-2"
                 multiple
                 :data-testid="`${props.dataTestid}-ParentFilter`"
                 :initial-ids="stateOperations.initialParentIds"
@@ -43,6 +45,7 @@
               <FilterType
                 v-model="stateOperations.status"
                 class="complect-metalloworking__filter-type"
+                data-tour-id="ComplectMetall-Filter-Status-3"
                 title="Статус:"
                 show-clear-button
                 :data-testid="`${props.dataTestid}-FilterType`"
@@ -86,6 +89,7 @@
               >
                 <YButton
                   class="complect-metalloworking__button"
+                  data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
                   size="small"
                   :data-testid="`${props.dataTestid}-Button-Columns`"
                   :disabled="state.isShowColumnsSelect"
@@ -108,6 +112,7 @@
               <TableExcelExportControl
                 selection-key="views/Sclad/ComplectMetall/ComplectMetall:excel"
                 class="complect-metalloworking__button"
+                data-tour-id="ComplectMetall-Button-EksportVExcel-2"
                 disabled-reason="Дождитесь загрузки операции комплектации"
                 side-panel-target=".complect-metalloworking__table-wrapper"
                 side-panel
@@ -122,7 +127,7 @@
 
               <YButton
                 class="complect-metalloworking__button"
-                data-tour-id="ComplectMetall-Button-StolbcyDlyaPechati-1"
+                data-tour-id="ComplectMetall-Button-SformirovatZayavku-3"
                 size="small"
                 disabled
                 :data-testid="`${props.dataTestid}-Button-Request`"
@@ -412,7 +417,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
   padding: 9px 0;
   --order-filter-table-height: var(
     --operation-order-filter-table-height,
-    calc(100vh - 333px)
+    calc(100vh - 335px)
   );
   grid-area: order;
 }
@@ -425,7 +430,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 }
 
 .complect-metalloworking__table-wrapper {
-  height: calc(100vh - 280px);
+  height: calc(100vh - 285px);
   padding: 10px;
   border-radius: 5px;
   background-color: var(--surface-overlay);
@@ -438,7 +443,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 }
 
 .complect-metalloworking__table {
-  height: calc(100vh - 310px);
+  height: calc(100vh - 315px);
 }
 
 .complect-metalloworking__select-column {

@@ -1,0 +1,238 @@
+<template>
+  <YAccordion
+    class="projects-tasks-section"
+    :data-testid="`ProjectsPage-Tasks-${scope}`"
+    :data-tour-id="`ProjectsPage-Tasks-${scope}`"
+    :open="sectionPreferences.isOpen(scope)"
+    @toggle="handleToggle"
+  >
+    <template #summary>
+      <span class="projects-tasks-section__title">{{ title }}</span>
+      <CommentCounter
+        v-if="commentCounters.state.scopes[scope].loaded"
+        class="projects-tasks-section__comments"
+        :data-tour-id="`ProjectsPage-Comments-${scope}`"
+        :total="commentCounters.state.scopes[scope].total"
+        :unread="commentCounters.state.scopes[scope].unread"
+      />
+    </template>
+    <div class="projects-tasks-section__body">
+      <TaskCard
+        v-for="item in visibleItems"
+        :key="item.task.id"
+        view="list"
+        read-only
+        :comment-counter="commentCounters.taskCounter(item.task.id)"
+        :prefix="item.projectPrefix"
+        :tag-options="projectTags(item.projectId)"
+        :task="item.task"
+        :users="projectUsers(item.projectId)"
+        @click="emit('openTask', item)"
+      />
+      <YSkeleton
+        v-for="index in state.loading ? 3 : 0"
+        :key="`skeleton-${index}`"
+        class="projects-tasks-section__skeleton"
+      />
+      <div
+        v-if="state.hasMore && !state.failed"
+        ref="sentinel"
+        aria-hidden="true"
+        class="projects-tasks-section__sentinel"
+      />
+    </div>
+  </YAccordion>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { storeToRefs } from 'pinia';
+import {
+  useTaskBoardProjectsStore,
+  type IBoardUserOption
+} from '@/stores/task-board-projects';
+import { useTaskBoardStore } from '@/stores/task-board';
+import TaskCard, { type TagOption } from './TaskCard.vue';
+import type {
+  IPersonalTaskItem,
+  IPersonalTaskSectionProps
+} from './interface/personal-task';
+import { usePersonalTaskList } from './composables/usePersonalTaskList';
+import { useAuthStore } from '@/stores/auth';
+import { getGanttSelfUser } from './utils/projects-gantt';
+import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
+import CommentCounter from '@/components/Comments/CommentCounter.vue';
+import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
+
+const props = defineProps<IPersonalTaskSectionProps>();
+const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
+const { state, loadMore } = usePersonalTaskList(props.scope);
+const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
+const board = useTaskBoardStore();
+const auth = useAuthStore();
+const sectionPreferences = useProjectsSectionPreferences();
+const commentCounters = useTaskCommentCountersStore();
+let countersTimer: ReturnType<typeof setInterval> | null = null;
+const sentinel = ref<HTMLElement | null>(null);
+let observer: IntersectionObserver | null = null;
+
+// Уже открытая задача берётся из общего снимка, поэтому изменения модалки видны в строке.
+const visibleItems = computed<IPersonalTaskItem[]>(() => {
+  const accessible = new Set(projects.value.map(project => project.id));
+  const snapshots = new Map(board.tasks.map(task => [task.id, task]));
+  const self = getGanttSelfUser(usersOptions.value, auth.getAuth?.tabel);
+
+  return state.items
+    .filter(item => accessible.has(item.projectId))
+    .map(item => {
+      const snapshot = snapshots.get(item.task.id);
+      const snapshotTime = Date.parse(snapshot?.updatedAt ?? '') || 0;
+      const loadedTime = Date.parse(item.task.updatedAt ?? '') || 0;
+
+      // Кэш ранее посещённой доски не должен перекрывать свежую страницу списка.
+      return {
+        ...item,
+        task: snapshot && snapshotTime >= loadedTime ? snapshot : item.task
+      };
+    })
+    .filter(item => !item.task.isArchived)
+    .filter(
+      item =>
+        props.scope !== 'assigned' ||
+        !self ||
+        item.task.assigneeIds.includes(self.key)
+    )
+    .sort((left, right) => {
+      const leftDate = left.task.dueDate?.getTime() ?? Infinity;
+      const rightDate = right.task.dueDate?.getTime() ?? Infinity;
+
+      return (
+        (leftDate === rightDate ? 0 : leftDate - rightDate) ||
+        left.task.id - right.task.id
+      );
+    });
+});
+
+/** Сохраняет тот же справочник участников проекта, что строки на его доске. */
+function projectUsers(projectId: number): IBoardUserOption[] {
+  const memberIds = new Set(
+    projects.value.find(project => project.id === projectId)?.membersIds ?? []
+  );
+
+  return usersOptions.value.filter(user => memberIds.has(user.key));
+}
+
+/** Теги одной строки нельзя подменять тегами соседнего проекта. */
+function projectTags(projectId: number): TagOption[] {
+  return projects.value.find(project => project.id === projectId)?.tags ?? [];
+}
+
+/** Подгружает у нижнего края только раскрытого блока, без внешнего скролла страницы. */
+function handleToggle(event: Event): void {
+  sectionPreferences.remember(props.scope, event);
+  void loadVisiblePage();
+}
+
+/** Подгружает у нижнего края только раскрытого блока, без внешнего скролла страницы. */
+async function loadVisiblePage(): Promise<void> {
+  await nextTick();
+  const element = sentinel.value;
+  if (!element || !element.closest('details')?.open || state.loading) return;
+  const root = element.closest('.projects-page');
+  if (!root) return;
+  const edge = element.getBoundingClientRect();
+  const viewport = root.getBoundingClientRect();
+  if (edge.top <= viewport.bottom + 150 && edge.bottom >= viewport.top)
+    await loadMore();
+}
+
+/** После добавления страницы наблюдатель продолжает догрузку, пока не заполнен экран. */
+function observeSentinel(): void {
+  observer?.disconnect();
+  if (sentinel.value) observer?.observe(sentinel.value);
+  void loadVisiblePage();
+}
+
+onMounted(() => {
+  countersTimer = setInterval(() => {
+    if (!document.hidden) void commentCounters.refresh(props.scope);
+  }, 20000);
+  observer = new IntersectionObserver(
+    () => {
+      void loadVisiblePage();
+    },
+    {
+      root: sentinel.value?.closest('.projects-page') ?? null,
+      rootMargin: '150px'
+    }
+  );
+  observeSentinel();
+});
+
+watch(
+  () => auth._sessionRevision,
+  () => {
+    // Новый аккаунт сразу получает свои счётчики, без ожидания фонового интервала.
+    void commentCounters.refresh(props.scope);
+  },
+  { immediate: true, flush: 'post' }
+);
+
+watch([sentinel, () => state.loading, () => state.offset], observeSentinel, {
+  flush: 'post'
+});
+onUnmounted(() => {
+  if (countersTimer) clearInterval(countersTimer);
+  observer?.disconnect();
+});
+</script>
+
+<style scoped>
+.projects-tasks-section.accordion-yui-kit,
+.projects-tasks-section.accordion-yui-kit[open] {
+  --background: var(--surface-overlay);
+  --padding: 15px;
+  --padding-bottom: 15px;
+  flex-shrink: 0;
+  min-width: 0;
+  background: var(--surface-overlay);
+  border-radius: 10px;
+}
+
+.projects-tasks-section__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+/* Счётчик и штатная стрелка занимают отдельные ячейки одной строки. */
+.projects-tasks-section :deep(.accordion-yui-kit__summary) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.projects-tasks-section__comments {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-up),
+.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-down) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.projects-tasks-section__body {
+  min-width: 0;
+  padding: 0 15px;
+}
+.projects-tasks-section__skeleton {
+  height: 50px;
+  margin-bottom: 1px;
+}
+.projects-tasks-section__sentinel {
+  height: 1px;
+}
+</style>

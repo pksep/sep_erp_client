@@ -196,10 +196,4 @@ const { startThisTour } = useTour(
   font-size: 18px;
   color: var(--text-primary);
 }
-
-:deep(
-    fieldset.waybill-template-modal__description textarea.input-yui-kit__input
-  ) {
-  height: 112px;
-}
 </style>

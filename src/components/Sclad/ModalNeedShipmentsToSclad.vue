@@ -47,7 +47,7 @@
           </div>
 
           <div class="modal-need-shipments-to-sclad__label-value">
-            {{ state.izd?.designation || '-' }}
+            {{ designation || '-' }}
           </div>
 
           <YTooltip
@@ -60,7 +60,7 @@
               height="24"
               name="copy"
               width="24"
-              @click="copyToClipboard(state.izd?.designation)"
+              @click="copyToClipboard(designation)"
             />
           </YTooltip>
         </div>
@@ -211,21 +211,44 @@
                   {{ item.productionOrdered }}
                 </YTableTd>
 
-                <!-- Потредность на 1 шт -->
-                <YTableTd class="modal-need-shipments-to-sclad__td center">
-                  {{ item.needsForIzd }}
+                <!-- Потребность материала на одну штуку родителя -->
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td center"
+                  :data-testid="`ModalNeedShipmentsToSclad-Row${inx}-Demand`"
+                >
+                  <MaterialDemandValue
+                    v-if="props.type === IzdType.material"
+                    :units="materialUnits"
+                    :value="item.needsForIzd"
+                  />
+                  <template v-else>{{ item.needsForIzd }}</template>
                 </YTableTd>
 
                 <!-- Итого по заказам склада -->
-                <YTableTd class="modal-need-shipments-to-sclad__td center">
-                  {{ item.needsForIzdSclad }}
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td center"
+                  :data-testid="`ModalNeedShipmentsToSclad-Row${inx}-StorageDemand`"
+                >
+                  <MaterialDemandValue
+                    v-if="props.type === IzdType.material"
+                    :pieces="
+                      roundMaterialDemandPieces(item.needsForIzd) *
+                      item.productionOrdered
+                    "
+                    :units="materialUnits"
+                    :value="item.needsForIzdSclad"
+                  />
+                  <template v-else>{{ item.needsForIzdSclad }}</template>
                 </YTableTd>
               </YTableRow>
             </template>
           </YTable>
 
-          <div class="modal-need-shipments-to-sclad__info">
-            Всего: {{ state.allNeedsCount }}
+          <div
+            class="modal-need-shipments-to-sclad__info"
+            data-testid="ModalNeedShipmentsToSclad-Total"
+          >
+            Всего: {{ totalNeeds }}
           </div>
 
           <div class="modal-need-shipment-to-sclad__hint-storage"></div>
@@ -288,7 +311,9 @@ import {
   ModelCbed,
   ModelProduct,
   EntityTypes,
-  ModelDetal
+  ModelDetal,
+  ModelMaterial,
+  IUnitsMeasurement
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
@@ -300,8 +325,12 @@ import useSclad from '@/api/sclad';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import MaterialDemandValue from './MaterialDemandValue.vue';
+import { useEdizmStore } from '@/stores/edizm';
+import { roundMaterialDemandPieces } from '@/utils/material-demand';
 
 const productStore = useProductStore();
+const edizmStore = useEdizmStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const { fetchNeedsByParents } = useSclad();
 
@@ -328,7 +357,7 @@ const state = reactive<{
   loader: boolean;
   isFetchError: boolean;
   parents: IBelonginItem[];
-  izd: ModelCbed | ModelProduct | null;
+  izd: ModelCbed | ModelProduct | ModelDetal | ModelMaterial | null;
   allNeedsCount: number;
   isShowOrders: boolean;
   isShowDetalModal: boolean;
@@ -350,6 +379,37 @@ const state = reactive<{
   keyModal: 0,
   selectedEntityId: null,
   selectedEntityType: EntityTypes.detal
+});
+
+/** Возвращает обозначение для сущностей, в карточке которых оно предусмотрено. */
+const designation = computed((): string | undefined => {
+  const entity = state.izd;
+
+  // У материала обозначение отсутствует; сохраняем прежнюю заглушку.
+  return entity && 'designation' in entity ? entity.designation : undefined;
+});
+
+/** Использует коэффициенты выбранного материала для обеих колонок потребности. */
+const materialUnits = computed((): IUnitsMeasurement[] => {
+  const entity = state.izd;
+
+  // Количества родительских деталей и сборок не переводим в ЕИ материала.
+  return entity && 'units_measurement' in entity
+    ? entity.units_measurement
+    : [];
+});
+
+/** Суммирует отображаемые штуки по заказам, сохраняя итог без подписи ЕИ. */
+const totalNeeds = computed((): number => {
+  // Штучную норму округляем до умножения, как в колонке потребности на 1 шт.
+  return props.type === IzdType.material
+    ? state.parents.reduce(
+        (sum, item) =>
+          sum +
+          roundMaterialDemandPieces(item.needsForIzd) * item.productionOrdered,
+        0
+      )
+    : Number(state.allNeedsCount.toPrecision(15));
 });
 
 const unmountClose = (): void => {
@@ -406,6 +466,11 @@ const init = async (): Promise<void> => {
       return;
     }
 
+    // Модалка открывается с разных экранов, где справочник мог ещё не загрузиться.
+    if (props.type === IzdType.material && !edizmStore.allEdizm.length) {
+      await edizmStore.getAllEdizm();
+    }
+
     if (IzdType.product === props.type) {
       state.izd = await productStore.getAllProductByIdLight(props.id);
     } else {
@@ -417,7 +482,8 @@ const init = async (): Promise<void> => {
     state.allNeedsCount = 0;
 
     for (const item of data.products) {
-      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+      // API возвращает количества заказов в camelCase; скрываем неактивных родителей.
+      if (item.shipmentsKolvo <= 0 && item.productionOrdered <= 0) continue;
 
       const belonginItem = getItem(item, IzdType.product);
       state.parents.push(belonginItem);
@@ -426,7 +492,7 @@ const init = async (): Promise<void> => {
     }
 
     for (const item of data.cbeds) {
-      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+      if (item.shipmentsKolvo <= 0 && item.productionOrdered <= 0) continue;
 
       const belonginItem = getItem(item, IzdType.cbed);
       state.parents.push(belonginItem);
@@ -435,7 +501,7 @@ const init = async (): Promise<void> => {
     }
 
     for (const item of data.detals) {
-      if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+      if (item.shipmentsKolvo <= 0 && item.productionOrdered <= 0) continue;
 
       const belonginItem = getItem(item, IzdType.detal);
       state.parents.push(belonginItem);

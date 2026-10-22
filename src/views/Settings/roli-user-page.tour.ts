@@ -1,15 +1,15 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Роли
+ * @title Роли пользователей
  * @type Страница
  */
 export const roliUserPageTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="RoliUserPage-Main"]' },
     content: {
-      title: 'Роли',
-      description: 'Основные элементы страницы «Роли».'
+      title: 'Роли пользователей',
+      description: 'Основные элементы страницы «Роли пользователей».'
     }
   },
   {

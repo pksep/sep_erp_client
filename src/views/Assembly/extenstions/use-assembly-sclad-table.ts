@@ -43,7 +43,6 @@ export const useAssembleScladTable = (): {
       label: 'calculatedCreateTime',
       selectionTranslationKey: 'calculateNeedsTime'
     },
-    { label: 'startTimeDelay' },
     { label: 'calculatedStartTimeDelay' },
     { label: 'productionDelay' },
     {

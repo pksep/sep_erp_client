@@ -1,5 +1,7 @@
-import { onUnmounted, ref } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
+import { IS_CALENDAR_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   ICalendarCommentCreatedSocketPayload,
   ICalendarEvent
@@ -12,8 +14,29 @@ const CALENDAR_SOCKET_PATH =
 
 export function useCalendarSocket() {
   const socket = ref<Socket | null>(null);
+  const authStore = useAuthStore();
 
-  function connect() {
+  // A rotated cookie must replace the access token captured by the old channel.
+  watch(
+    () => authStore.getAuth?.token,
+    token => {
+      if (!token) {
+        disconnect();
+        return;
+      }
+
+      if (socket.value) {
+        socket.value.disconnect();
+        socket.value.connect();
+      }
+    }
+  );
+
+  /** Подключает realtime только для включённого сервиса календаря. */
+  function connect(): void {
+    // Не создаём сокет и его автоматические попытки восстановления в dev-offline.
+    if (!IS_CALENDAR_SERVICE_ENABLED) return;
+
     if (socket.value?.connected) return;
 
     socket.value = io(CALENDAR_WS_URL, {

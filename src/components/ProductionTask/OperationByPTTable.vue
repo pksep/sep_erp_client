@@ -37,10 +37,18 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_executer"
-          data-tour-id="OperationByPTTable-Column-Stolbec3-3"
-          :data-testid="`${dataTestid}-HeadRow-ThName`"
+          data-tour-id="OperationByPTTable-Column-User"
+          :data-testid="`${dataTestid}-HeadRow-ThUser`"
         >
-          {{ labelExecutiveType }}
+          Исполнитель
+        </YTableTh>
+
+        <YTableTh
+          class="operation-by-pt-table__th operation-by-pt-table__th_executer"
+          data-tour-id="OperationByPTTable-Column-Stolbec3-3"
+          :data-testid="`${dataTestid}-HeadRow-ThEquipment`"
+        >
+          Оборудование
         </YTableTh>
 
         <YTableTh
@@ -80,13 +88,6 @@
           :data-testid="`${dataTestid}-HeadRow-ThReadinessDelay`"
         >
           Просрочка готовности начала работ, ч
-        </YTableTh>
-
-        <YTableTh
-          class="operation-by-pt-table__th operation-by-pt-table__th_delay"
-          :data-testid="`${dataTestid}-HeadRow-ThStartTimeDelay`"
-        >
-          Просрочка начала работ, ч
         </YTableTh>
 
         <YTableTh
@@ -185,46 +186,121 @@
             {{ operation.name }}
           </YTableTd>
 
-          <!-- Оборудование / исполнитель -->
+          <!-- Исполнитель и оборудование редактируются независимо в соседних ячейках. -->
           <YTableTd
-            v-if="operation.assignment"
-            class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-Assignment-${operation.assignment.id}-Execution`"
+            class="operation-by-pt-table__td"
+            :data-testid="`${dataTestid}-${operation.rowKey}-User`"
           >
-            <button
-              v-permission-disabled="
-                operation.executerType === ExecutiveTypeEnum.user
-                  ? EMPLOYEES_VIEW_PERMISSION
-                  : undefined
+            <YBaseFilter
+              class="operation-by-pt-table__equipment-filter"
+              data-tour-id="OperationByPTTable-Filter-Vybrat-2"
+              is-search
+              is-use-anchor
+              :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter`"
+              :options="getUserFilterOptions(pt, operation)"
+              @change="
+                (id: string) =>
+                  handleChangeUser(
+                    operation.operationPosId,
+                    id,
+                    operation.assignment?.id
+                  )
               "
-              class="operation-by-pt-table__task-button operation-by-pt-table__assignment-button link"
-              type="button"
-              @click="handleClickOnExecuter(operation)"
+              @disabled-click="handleDisabledUserOptionClick"
+              @unmount-open.once="
+                handleLoadOptionsUsers(operation.typeOperationId)
+              "
             >
-              {{ operation.executerEntity?.label }}
-              ({{ operation.assignment.quantity }}/{{
-                operation.assignment.countCreated
-              }})
-            </button>
+              <template #body="slotBodyProps">
+                <div
+                  v-if="getOperationResource(operation, ExecutiveTypeEnum.user)"
+                  class="operation-by-pt-table__executer-wrapper"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Wrapper`"
+                >
+                  <div
+                    v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
+                    class="operation-by-pt-table__executer link"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Executer`"
+                    @click="
+                      handleClickOnExecuter(operation, ExecutiveTypeEnum.user)
+                    "
+                  >
+                    {{
+                      getOperationResource(operation, ExecutiveTypeEnum.user)
+                        ?.label
+                    }}
+                    <span v-if="operation.assignment">
+                      ({{ operation.assignment.quantity }}/{{
+                        operation.assignment.countCreated
+                      }})
+                    </span>
+                  </div>
+
+                  <YButton
+                    class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Deistvie3-3"
+                    size="little"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Reset`"
+                    @click="
+                      () => {
+                        slotBodyProps.closeOpenList();
+                      }
+                    "
+                  >
+                    <YIcon
+                      class="operation-by-pt-table__executer-icon"
+                      height="16"
+                      name="reset"
+                      width="16"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Reset-Icon`"
+                    />
+                  </YButton>
+                </div>
+
+                <div
+                  v-else
+                  class="operation-by-pt-table__executer-empty"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Empty`"
+                >
+                  <YButton
+                    class="operation-by-pt-table__executer-button"
+                    data-tour-id="OperationByPTTable-Button-Vybrat-4"
+                    size="little"
+                    type="secondary"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-User-Filter-Empty-Button`"
+                    @click="slotBodyProps.closeOpenList"
+                  >
+                    Выбрать
+                  </YButton>
+                </div>
+              </template>
+            </YBaseFilter>
           </YTableTd>
           <ProductionTaskExecuterCell
-            v-else
             class="operation-by-pt-table__td"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution`"
+            :data-testid="
+              operation.assignment
+                ? `${dataTestid}-Assignment-${operation.assignment.id}-Execution`
+                : `${dataTestid}-RowOperation-${pt.id}-Execution`
+            "
             :split-disabled-reason="getSplitDisabledReason(pt)"
             @split="handleOpenSplit(pt)"
           >
             <YBaseFilter
-              v-if="operation.executerType === ExecutiveTypeEnum.equipment"
               class="operation-by-pt-table__equipment-filter"
               data-tour-id="OperationByPTTable-Filter-Vybrat-1"
               is-search
               is-use-anchor
-              :data-tesid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
+              :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter`"
               :options="getEquipmentFilterOptions(pt, operation)"
               @change="
                 (id: string) =>
-                  handleChangeExecuter(operation.operationPosId, id)
+                  handleChangeExecuter(
+                    operation.operationPosId,
+                    id,
+                    operation.assignment?.id
+                  )
               "
               @disabled-click="handleDisabledEquipmentOptionClick"
               @unmount-open.once="
@@ -234,16 +310,33 @@
             >
               <template #body="slotBodyProps">
                 <div
-                  v-if="operation.executerEntity"
+                  v-if="
+                    getOperationResource(operation, ExecutiveTypeEnum.equipment)
+                  "
                   class="operation-by-pt-table__executer-wrapper"
-                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Wrapper`"
                 >
                   <div
                     class="operation-by-pt-table__executer link"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
-                    @click="handleClickOnExecuter(operation)"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Executer`"
+                    @click="
+                      handleClickOnExecuter(
+                        operation,
+                        ExecutiveTypeEnum.equipment
+                      )
+                    "
                   >
-                    {{ operation?.executerEntity?.label }}
+                    {{
+                      getOperationResource(
+                        operation,
+                        ExecutiveTypeEnum.equipment
+                      )?.label
+                    }}
+                    <span v-if="operation.assignment">
+                      ({{ operation.assignment.quantity }}/{{
+                        operation.assignment.countCreated
+                      }})
+                    </span>
                   </div>
 
                   <YButton
@@ -251,10 +344,9 @@
                     data-tour-id="OperationByPTTable-Button-Deistvie1-1"
                     size="little"
                     type="secondary"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Reset`"
                     @click="
                       () => {
-                        handleResetExecuter(operation.operationPosId);
                         slotBodyProps.closeOpenList();
                       }
                     "
@@ -264,7 +356,7 @@
                       height="16"
                       name="reset"
                       width="16"
-                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
+                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Reset-Icon`"
                     />
                   </YButton>
                 </div>
@@ -272,89 +364,14 @@
                 <div
                   v-else
                   class="operation-by-pt-table__executer-empty"
-                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
+                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Empty`"
                 >
                   <YButton
                     class="operation-by-pt-table__executer-button"
                     data-tour-id="OperationByPTTable-Button-Vybrat-2"
                     size="little"
                     type="secondary"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
-                    @click="slotBodyProps.closeOpenList"
-                  >
-                    Выбрать
-                  </YButton>
-                </div>
-              </template>
-            </YBaseFilter>
-
-            <YBaseFilter
-              v-else
-              class="operation-by-pt-table__equipment-filter"
-              data-tour-id="OperationByPTTable-Filter-Vybrat-2"
-              is-search
-              is-use-anchor
-              :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter`"
-              :options="
-                stateUsers.optionsByTypeOperationId[
-                  operation.typeOperationId
-                ] || []
-              "
-              @change="
-                (id: string) => handleChangeUser(operation.operationPosId, id)
-              "
-              @unmount-open.once="
-                handleLoadOptionsUsers(operation.typeOperationId)
-              "
-            >
-              <template #body="slotBodyProps">
-                <div
-                  v-if="operation.executerEntity"
-                  class="operation-by-pt-table__executer-wrapper"
-                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Wrapper`"
-                >
-                  <div
-                    v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
-                    class="operation-by-pt-table__executer link"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Executer`"
-                    @click="handleClickOnExecuter(operation)"
-                  >
-                    {{ operation?.executerEntity?.label }}
-                  </div>
-
-                  <YButton
-                    class="operation-by-pt-table__executer-button"
-                    data-tour-id="OperationByPTTable-Button-Deistvie3-3"
-                    size="little"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset`"
-                    @click="
-                      () => {
-                        slotBodyProps.closeOpenList();
-                      }
-                    "
-                  >
-                    <YIcon
-                      class="operation-by-pt-table__executer-icon"
-                      height="16"
-                      name="reset"
-                      width="16"
-                      :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Reset-Icon`"
-                    />
-                  </YButton>
-                </div>
-
-                <div
-                  v-else
-                  class="operation-by-pt-table__executer-empty"
-                  :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty`"
-                >
-                  <YButton
-                    class="operation-by-pt-table__executer-button"
-                    data-tour-id="OperationByPTTable-Button-Vybrat-4"
-                    size="little"
-                    type="secondary"
-                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Execution-Filter-Empty-Button`"
+                    :data-testid="`${dataTestid}-RowOperation-${pt.id}-Equipment-Filter-Empty-Button`"
                     @click="slotBodyProps.closeOpenList"
                   >
                     Выбрать
@@ -392,10 +409,10 @@
           <YTableTd
             class="operation-by-pt-table__td center"
             :class="
-              getStartTimeClass(
+              getOperationStartAlert(
                 operation.startTime,
-                operation.firstPlanReadyDate
-              )
+                operation.previousOperationEndTime
+              ).className
             "
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
@@ -407,26 +424,17 @@
 
             <TableTimeAttentionIcon
               v-if="
-                getStartTimeClass(
+                getOperationStartAlert(
                   operation.startTime,
-                  operation.firstPlanReadyDate
-                )
+                  operation.previousOperationEndTime
+                ).tooltip
               "
               class="operation-by-pt-table__icon_time"
               :tooltip="
-                getDateTooltip([
-                  [
-                    getCheckOverlayStartTime(
-                      operation.startTime,
-                      operation.firstPlanReadyDate
-                    ),
-                    DateAlertMessage.earlyStartTimeOperation
-                  ],
-                  [
-                    getCheckLateStartTime(operation.startTime),
-                    DateAlertMessage.earlyStartTime
-                  ]
-                ])
+                getOperationStartAlert(
+                  operation.startTime,
+                  operation.previousOperationEndTime
+                ).tooltip
               "
             />
           </YTableTd>
@@ -438,15 +446,6 @@
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-ReadinessDelay`"
           >
             {{ formatDelay(operation.workStartReadinessDelay) }}
-          </YTableTd>
-
-          <!-- Просрочка начала работ, ч -->
-          <YTableTd
-            v-number-colored.isPositive
-            class="operation-by-pt-table__td center"
-            :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTimeDelay`"
-          >
-            {{ formatDelay(operation.startTimeDelay) }}
           </YTableTd>
 
           <!-- Просрочка расчётного начала работ, ч -->
@@ -556,10 +555,12 @@
 <script setup lang="ts">
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ProductionTaskExecuterCell from '@/components/ProductionTask/ProductionTaskExecuterCell.vue';
+import type { IOption } from '@/components/interface';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
+  IExecutiveTableItemAbstact,
   IOperationByPtTableEmit,
   IOperationByPtTableItem,
   IOperationByPtDisplayItem,
@@ -580,10 +581,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { DateAlertMessage } from '@/utils/enums';
 import { getTimeFromMinute } from '@/utils/time';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
@@ -631,7 +629,7 @@ const {
   state: stateEquipment,
   getEquipmentById,
   resetParams
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const {
   loadUsersForFilter,
@@ -668,17 +666,6 @@ const state = reactive<{
   sortDescOrdered: undefined,
   sortDescRequiredTime: undefined,
   sortFieldsOrder: []
-});
-
-const labelExecutiveType = computed<string>(() => {
-  switch (props.type) {
-    case StockOrderType.ass:
-      return 'Исполнитель';
-    case StockOrderType.metall:
-      return 'Оборудование';
-    default:
-      return '';
-  }
 });
 
 /** Возвращает причину, по которой выбранное ПЗ нельзя разделить. */
@@ -788,6 +775,10 @@ const getAssignmentRow = (
   return {
     ...operation,
     assignment,
+    userId: assignment.userId,
+    userLogin: assignment.userLogin,
+    equipmentId: assignment.equipmentId,
+    equipmentName: assignment.equipmentName,
     rowKey: `assignment-${assignment.id}`,
     operationRowspan: rowspan,
     isFirstOperationRow: index === 0,
@@ -1011,48 +1002,50 @@ const handleClickOnName = (item: IOperationTableByPtOperation): void => {
   openInNewTab(route.fullPath);
 };
 
-/**
- * Открывает страницу ПЗ по исполнителю выбранной операции.
- *
- * @param position - Операция с данными пользователя или оборудования.
- */
+/** Возвращает ресурс именно текущей доли для независимого столбца. */
+const getOperationResource = (
+  operation: IOperationTableByPtOperation,
+  resourceType: ExecutiveTypeEnum
+): IExecutiveTableItemAbstact | null => {
+  const isEquipment = resourceType === ExecutiveTypeEnum.equipment;
+  const id = isEquipment ? operation.equipmentId : operation.userId;
+
+  if (!id) return null;
+
+  return {
+    id,
+    label: isEquipment
+      ? operation.equipmentName || `Оборудование №${id}`
+      : operation.userLogin || `Исполнитель №${id}`
+  };
+};
+
+/** Открывает ПЗ по ресурсу из выбранного столбца. */
 const handleClickOnExecuter = (
-  position: IOperationTableByPtOperation
+  position: IOperationTableByPtOperation,
+  resourceType: ExecutiveTypeEnum
 ): void => {
-  // Ссылка отображается только для назначенного исполнителя.
-  if (!position.executerEntity) return;
+  const resource = getOperationResource(position, resourceType);
 
-  // Оборудование ведет на профильную страницу ПЗ по оборудованию.
-  if (position.executerType === ExecutiveTypeEnum.equipment) {
-    const route = router.resolve({
-      name: 'task-by-equipment',
-      params: {
-        taskId: 'null',
-        equipmentId: position.executerEntity.id
-      }
-    });
+  if (!resource) return;
 
-    // Открываем связанную страницу в новой вкладке.
-    openInNewTab(route.fullPath);
-    return;
-  }
-
-  // Пользователь ведет на страницу его производственных заданий.
+  const isEquipment = resourceType === ExecutiveTypeEnum.equipment;
   const route = router.resolve({
-    name: 'task-by-user',
+    name: isEquipment ? 'task-by-equipment' : 'task-by-user',
     params: {
       taskId: 'null',
-      userId: position.executerEntity.id
+      [isEquipment ? 'equipmentId' : 'userId']: resource.id
     }
   });
 
-  // Открываем связанную страницу в новой вкладке.
   openInNewTab(route.fullPath);
 };
 
+/** Сохраняет оборудование конкретной доли операции. */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number
 ): void => {
   const executer = getEquipmentById(executerId);
 
@@ -1061,17 +1054,36 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executer.name,
+    assignmentId,
+    ExecutiveTypeEnum.equipment
+  );
 };
 
-const handleChangeUser = (operationPosId: number, userId: string): void => {
+/** Сохраняет пользователя конкретной доли операции. */
+const handleChangeUser = (
+  operationPosId: number,
+  userId: string,
+  assignmentId?: number
+): void => {
   const user = getUserById(userId);
 
   if (!user) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
     return;
   }
-  emit('unmount-change-executer', operationPosId, +userId, user.login);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +userId,
+    user.login,
+    assignmentId,
+    ExecutiveTypeEnum.user
+  );
 };
 
 const handleLoadOptionsEquipment = (typeOperationId: number): void => {
@@ -1102,7 +1114,7 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
  */
 const isEquipmentOptionDisabled = (
   pt: IOperationByPtTableItem,
-  operation: IOperationTableByPtOperation,
+  operation: IOperationByPtDisplayRow,
   equipmentId: number
 ): boolean => {
   // Для не metall-режима правило блокировки оборудования не применяется.
@@ -1112,10 +1124,49 @@ const isEquipmentOptionDisabled = (
   if (operation.equipmentId === equipmentId) return false;
 
   // Блокируем станок, если он уже выбран в другой операции этой же позиции.
-  return pt.operations.some(
-    item =>
-      item.operationPosId !== operation.operationPosId &&
-      item.equipmentId === equipmentId
+  return pt.operations.some(item =>
+    item.assignments?.length
+      ? item.assignments.some(
+          assignment =>
+            assignment.id !== operation.assignment?.id &&
+            assignment.equipmentId === equipmentId
+        )
+      : item.operationPosId !== operation.operationPosId &&
+        item.equipmentId === equipmentId
+  );
+};
+
+/** Блокирует повторного сотрудника только среди долей одной сборочной операции. */
+const getUserFilterOptions = (
+  pt: IOperationByPtTableItem,
+  operation: IOperationByPtDisplayRow
+): IOption<string>[] => {
+  const options =
+    stateUsers.optionsByTypeOperationId[operation.typeOperationId] || [];
+
+  return options.map(option => ({
+    ...option,
+    disabled:
+      option.disabled ||
+      (props.type === StockOrderType.ass &&
+        pt.operations.some(
+          item =>
+            item.operationPosId === operation.operationPosId &&
+            item.assignments?.some(
+              assignment =>
+                assignment.id !== operation.assignment?.id &&
+                assignment.userId === +option.key
+            )
+        ))
+  }));
+};
+
+/** Объясняет сохранённый запрет повторного сотрудника в разделённой сборочной операции. */
+const handleDisabledUserOptionClick = (): void => {
+  showMessage(
+    '',
+    'Этот исполнитель уже назначен на другую часть операции',
+    'w'
   );
 };
 
@@ -1128,8 +1179,8 @@ const isEquipmentOptionDisabled = (
  */
 const getEquipmentFilterOptions = (
   pt: IOperationByPtTableItem,
-  operation: IOperationTableByPtOperation
-) => {
+  operation: IOperationByPtDisplayRow
+): IOption<string>[] => {
   // Берем options по типу текущей операции.
   const equipmentOptions =
     stateEquipment.optionsByTypeOperationId[operation.typeOperationId] || [];
@@ -1158,16 +1209,6 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
     `Нельзя выбрать ${equipmentLabel}, т.к. используется в другой операции`,
     'w'
   );
-};
-
-/**
- * Обрабатывает особый клик на кнопку "Сбросить"
- *
- * Отправляет событие родителю на сброс исполнителя
- * @param idTask
- */
-const handleResetExecuter = (operationPosId: number): void => {
-  emit('unmount-reset-executer', operationPosId);
 };
 
 onUnmounted(() => {
@@ -1254,10 +1295,6 @@ th.operation-by-pt-table__th {
   font: inherit;
   background: transparent;
   cursor: pointer;
-}
-
-.operation-by-pt-table__assignment-button {
-  color: var(--text-link);
 }
 
 .operation-by-pt-table__executer-wrapper {

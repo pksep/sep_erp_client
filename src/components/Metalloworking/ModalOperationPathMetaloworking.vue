@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="operation-path-modal"
-    width="1681px"
     display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
-    :loader="state.loader"
+    :loader="state.loader && !state.fetchedMetaloworking"
     :on-unmount-support="showProductionPathHelp"
     :open
+    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
   >
@@ -25,24 +25,58 @@
         :entity-type="ActionEntityTypes.detal"
         :metalloworkin="state.fetchedMetaloworking"
         :operation="displayedOperation"
+        :production-task-id="state.selectedProductionTaskId"
+        :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
-      />
+      >
+        <template
+          v-if="isProductionTaskView"
+          #production-tasks="{ warehouseQuantity }"
+        >
+          <OperationPathTasks
+            ref="productionTasks"
+            :entity-id="state.fetchedMetaloworking.detal.id"
+            :entity-type="EntityTypes.detal"
+            :production-task-id="state.selectedProductionTaskId"
+            :warehouse-quantity="warehouseQuantity"
+            @unmount-refresh="handleHeaderExecuterRefresh"
+            @unmount-select="handleSelectProductionTask"
+          />
+        </template>
+      </Information>
 
       <div
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
+        <MiniLoader v-if="state.loader" />
+        <p
+          v-else-if="
+            state.selectedProductionTaskId &&
+            state.selectedProductionTaskQuantity === null
+          "
+          role="status"
+        >
+          Для отображения данных выбранного ПЗ необходимо загрузить список ПЗ.
+          При ошибке нажмите «Повторить загрузку ПЗ» или выберите «ЗАКАЗАНО НА
+          СКЛАД».
+        </p>
         <OperationPathInfo
-          v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
+          v-else-if="
+            state.fetchedMetaloworkingProcess && state.fetchedMetaloworking
+          "
           ref="operationTable"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="metaloworkingId"
+          :production-task-id="state.selectedProductionTaskId"
+          :production-task-quantity="state.selectedProductionTaskQuantity"
           :tp="state.fetchedMetaloworkingProcess"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
+          @unmount-refresh="initialize()"
         />
         <h3
           v-else
@@ -60,7 +94,7 @@
         :entity-type="StockOrderType.metall"
         :modal-open="props.open"
         :operation-id="displayedOperation?.id"
-        :production-task-id="props.productionTaskId"
+        :production-task-id="state.selectedProductionTaskId"
         @unmount-active-operation-position="handleActiveOperationPosition"
         @unmount-refresh="handleAdditionalProcessExecuterRefresh"
       />
@@ -194,6 +228,9 @@ import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import useOperationPathExcelExport from '@/extensions/excel-export/use-operation-path-excel-export';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import OperationPathAdditionalProcess from '@/components/ProductionTask/OperationPathAdditionalProcess.vue';
+import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
@@ -208,13 +245,27 @@ const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
   {}
 );
+
+/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
+const isProductionTaskView = computed<boolean>(() => {
+  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
+  return Boolean(props.productionTaskId);
+});
+
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.metalworking,
     () => props.metaloworkingId
   );
 
+const taskContext: IOperationPathTaskContext = {
+  selectedProductionTaskId: props.productionTaskId || null,
+  selectedProductionTaskQuantity: null,
+  entityRequestVersion: 0
+};
+
 const state = reactive({
+  ...taskContext,
   fetchedMetaloworkingProcess: null,
   fetchedMetaloworking: null,
 
@@ -245,9 +296,29 @@ const state = reactive({
 
 const operationTable = ref();
 const information = ref<InstanceType<typeof Information> | null>(null);
+const productionTasks = ref<InstanceType<typeof OperationPathTasks> | null>(
+  null
+);
 const additionalProcess = ref<InstanceType<
   typeof OperationPathAdditionalProcess
 > | null>(null);
+
+/** Переключает производственный путь между складским количеством и выбранным ПЗ. */
+const handleSelectProductionTask = async (
+  task: IProductionTaskByEntity | null
+): Promise<void> => {
+  const productionTaskId = task?.id || null;
+  const changed = state.selectedProductionTaskId !== productionTaskId;
+  // Количество приходит из той же позиции, что и в списке заказов.
+  state.selectedProductionTaskId = productionTaskId;
+  state.selectedProductionTaskQuantity = task?.quantity ?? null;
+  if (!changed) return;
+  state.selectedOperation = null;
+  state.markSelected = null;
+  state.activeOperationPositionId = null;
+  state.activeProductionTaskId = null;
+  await initialize();
+};
 
 /**
  * Возвращает операцию для информационного блока и связанного процесса ПЗ.
@@ -323,8 +394,14 @@ const unmountBanMark = (mark: ModelMarks): void => {
   emit('unmount-mark-ban', mark);
 };
 
-const unmountChangeOperations = (opreations: ModelOperation[]): void => {
+/** Обновляет операции и данные выбранного ПЗ после изменения отметок. */
+const unmountChangeOperations = async (
+  opreations: ModelOperation[]
+): Promise<void> => {
   emit('unmount-change-operations', opreations);
+  // Общий запрос техпроцесса не содержит обогащения выбранного ПЗ.
+  await initialize();
+  await productionTasks.value?.refresh();
 };
 
 const addMarkChild = () => {
@@ -394,8 +471,9 @@ const printPage = async (
  * @param productionTaskId ПЗ, относительно которого обогащаются операции.
  */
 const loadMetalworking = async (
-  productionTaskId: number | null | undefined = props.productionTaskId
+  productionTaskId: number | null | undefined = state.selectedProductionTaskId
 ): Promise<boolean> => {
+  const requestVersion = ++state.entityRequestVersion;
   // Сохраняем основные данные до повторного запроса.
   const snapshot = {
     fetchedMetaloworkingProcess: state.fetchedMetaloworkingProcess,
@@ -419,6 +497,9 @@ const loadMetalworking = async (
       productionTaskId
     );
 
+    // Быстрое переключение ПЗ не позволяет позднему ответу заменить текущий путь.
+    if (requestVersion !== state.entityRequestVersion) return false;
+
     if (!work) {
       // Пустой ответ основного запроса отображаем на все модальное окно.
       state.isEntityFetchError = true;
@@ -435,6 +516,7 @@ const loadMetalworking = async (
     state.fetchedMetaloworking = work;
     return true;
   } catch (error) {
+    if (requestVersion !== state.entityRequestVersion) return false;
     // Восстанавливаем основные данные после ошибки запроса.
     state.fetchedMetaloworkingProcess = snapshot.fetchedMetaloworkingProcess;
     state.fetchedMetaloworking = snapshot.fetchedMetaloworking;
@@ -517,8 +599,9 @@ const loadComplectation = async (): Promise<boolean> => {
  * Загружает основную сущность без преждевременной загрузки аккордеонов.
  */
 const initialize = async (
-  productionTaskId: number | null | undefined = props.productionTaskId
+  productionTaskId: number | null | undefined = state.selectedProductionTaskId
 ): Promise<void> => {
+  const requestVersion = state.entityRequestVersion + 1;
   // Показываем loader на время полной инициализации модального окна.
   state.loader = true;
 
@@ -551,21 +634,23 @@ const initialize = async (
     }
   } finally {
     // Гарантированно скрываем loader после завершения загрузки.
-    state.loader = false;
+    if (requestVersion === state.entityRequestVersion) state.loader = false;
   }
 };
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
- *
- * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ * @param productionTaskId ПЗ из события изменения назначения.
  */
 const handleHeaderExecuterRefresh = async (
   productionTaskId?: number | null
 ): Promise<void> => {
-  // Основной запрос возвращает актуальное назначение и рассчитанные даты.
-  await initialize(
-    productionTaskId || state.activeProductionTaskId || props.productionTaskId
+  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
+  await loadMetalworking(
+    productionTaskId ??
+      (props.productionTaskId
+        ? state.selectedProductionTaskId
+        : state.activeProductionTaskId || props.productionTaskId)
   );
 
   // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
@@ -574,20 +659,23 @@ const handleHeaderExecuterRefresh = async (
 
 /**
  * Перечитывает шапку после того, как таблица уже обновила свои данные.
- *
- * @param productionTaskId Подсвеченное ПЗ, определяющее данные шапки.
+ * @param productionTaskId ПЗ, таблица которого уже обновлена.
  */
 const handleAdditionalProcessExecuterRefresh = async (
   productionTaskId: number | null
 ): Promise<void> => {
-  // Не повторяем запрос таблицы, выполненный дочерним компонентом после записи.
-  await initialize(productionTaskId || props.productionTaskId);
+  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
+  await loadMetalworking(
+    productionTaskId ??
+      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
+  );
 };
 
 /**
  * Повторяет основную загрузку и уже раскрытую таблицу материалов.
  */
 const handleClickRefresh = async (): Promise<void> => {
+  await productionTasks.value?.refresh();
   // Обновляем основную сущность прежним запросом модального окна.
   await initialize();
 
@@ -613,6 +701,8 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
+      state.selectedProductionTaskId = props.productionTaskId || null;
+      state.selectedProductionTaskQuantity = null;
       if (!props.metaloworkingId) return closeModal();
       await initialize();
     } else {
@@ -625,6 +715,9 @@ watch(
       state.openedTables.detals = false;
       state.openedTables.materials = false;
       state.fetchedMetaloworking = null;
+      state.entityRequestVersion += 1;
+      state.selectedProductionTaskId = null;
+      state.selectedProductionTaskQuantity = null;
       state.fetchedMetaloworkingProcess = null;
       state.activeOperationPositionId = null;
       state.activeProductionTaskId = null;
@@ -689,7 +782,6 @@ watch(
   flex-direction: column;
 }
 textarea {
-  height: 90px;
   width: 90%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;
@@ -746,6 +838,15 @@ table th {
 
 .operation-path-modal :deep(.modal-right__title .base-title__title) {
   line-height: 120%;
+  font-weight: 700;
+}
+
+.operation-path-modal :deep(.modal-right__button) {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
 }
 
 .operation-path-modal :deep(.base-title__icon) {

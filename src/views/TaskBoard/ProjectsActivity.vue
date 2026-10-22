@@ -1,56 +1,84 @@
 <template>
   <aside class="projects-activity" data-testid="ProjectsPage-Activity">
     <h3 class="projects-activity__title">История изменений</h3>
-    <MiniLoader v-if="activity.loading" />
-    <div v-else-if="activity.error" class="projects-activity__error">
-      <span>{{ activity.error }}</span>
-      <YButton size="small" type="outline" @click="activity.refresh"
-        >Повторить</YButton
+    <YSwitch
+      class="projects-activity__switch"
+      data-testid="ProjectsActivity-Scope"
+      theme="contrast"
+      :default-value="activity.scope === 'all' ? 'Общие' : 'Мои'"
+      :items="['Мои', 'Общие']"
+      @change="handleScopeChange"
+    />
+    <div
+      ref="content"
+      class="projects-activity__content"
+      @scroll.passive="loadVisiblePage"
+    >
+      <div
+        v-if="activity.loading"
+        aria-hidden="true"
+        class="projects-activity__skeletons"
+      >
+        <YSkeleton
+          v-for="index in 5"
+          :key="index"
+          class="projects-activity__skeleton"
+        />
+      </div>
+      <TaskHistory
+        v-else
+        data-testid="ProjectsActivity-History"
+        interactive
+        :events="activity.events"
+        :task-id="0"
+        :users="usersOptions"
+        @open-event="openEvent($event.id)"
+        @rendered="loadVisiblePage"
+      >
+        <template #event-heading="{ event }">
+          <TableNameCell
+            class="projects-activity__task"
+            :is-show-readness="false"
+          >
+            <RouterLink
+              :to="taskLocation(event.id)"
+              @click.stop.prevent="openEvent(event.id)"
+              @keydown.stop
+              >{{ taskLabel(event.id) }}</RouterLink
+            >
+          </TableNameCell>
+        </template>
+      </TaskHistory>
+      <YButton
+        v-if="activity.nextCursor && !activity.error"
+        class="projects-activity__more"
+        size="small"
+        type="outline"
+        :disabled="activity.loadingMore"
+        @click="activity.loadMore"
+        >Показать ещё</YButton
       >
     </div>
-    <TaskHistory
-      v-else
-      interactive
-      :events="activity.events"
-      :task-id="0"
-      :users="usersOptions"
-      @open-event="openEvent($event.id)"
-    >
-      <template #event-heading="{ event }">
-        <span
-          class="projects-activity__task"
-          :class="{
-            'projects-activity__task--unread': !findEvent(event.id)?.readAt
-          }"
-        >
-          {{ taskLabel(event.id) }}
-        </span>
-      </template>
-    </TaskHistory>
-    <YButton
-      v-if="activity.nextCursor && !activity.error"
-      class="projects-activity__more"
-      size="small"
-      type="outline"
-      :disabled="activity.loadingMore"
-      @click="activity.loadMore"
-      >Показать ещё</YButton
-    >
   </aside>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, type RouteLocationRaw } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import type { ITaskActivityEvent } from './interface/task-activity';
-import MiniLoader from '@/UI/MiniLoader.vue';
+import { useBoardNotifications } from './composables/useBoardNotifications';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TaskHistory from './TaskHistory.vue';
 
 const emit = defineEmits<{ openTask: [event: ITaskActivityEvent] }>();
 const activity = useTaskActivityStore();
+const { showError } = useBoardNotifications();
 const { usersOptions } = storeToRefs(useTaskBoardProjectsStore());
+const route = useRoute();
+const content = ref<HTMLElement | null>(null);
 
 /** Разрешает запись по ID, не подменяя контракт существующего TaskHistory. */
 function findEvent(id: number): ITaskActivityEvent | undefined {
@@ -66,10 +94,42 @@ function taskLabel(id: number): string {
     : '';
 }
 
+/** Штатная ссылка также сохраняет адрес задачи для копирования и отдельной вкладки. */
+function taskLocation(id: number): RouteLocationRaw {
+  const event = findEvent(id);
+
+  return {
+    path: '/projects',
+    query: {
+      ...route.query,
+      view: 'main',
+      taskProject: event ? String(event.taskProjectId) : undefined,
+      task: event ? String(event.taskId) : undefined
+    }
+  };
+}
+
 /** Родитель открывает штатное окно задачи поверх списка проектов. */
 function openEvent(id: number): void {
   const event = findEvent(id);
   if (event) emit('openTask', event);
+}
+
+/** Переключает стандартный компонент без изменения персонального прочтения. */
+async function handleScopeChange(label: string): Promise<void> {
+  await activity.setScope(label === 'Общие' ? 'all' : 'mine');
+  if (content.value) content.value.scrollTop = 0;
+}
+
+/** Догружает одну небольшую страницу у нижнего края, не отмечая её прочитанной. */
+async function loadVisiblePage(): Promise<void> {
+  await nextTick();
+  const element = content.value;
+  if (!element || activity.loading || activity.error || !activity.nextCursor)
+    return;
+  if (element.scrollHeight - element.scrollTop - element.clientHeight <= 200) {
+    await activity.loadMore();
+  }
 }
 
 onMounted(() => {
@@ -80,6 +140,15 @@ onMounted(() => {
 onUnmounted(() => {
   activity.feedActive = false;
 });
+
+/** Ошибка не заменяет историю: используем только штатное уведомление и не дублируем повторы. */
+watch(
+  () => activity.error,
+  (message): void => {
+    if (message) showError(message);
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
@@ -88,9 +157,32 @@ onUnmounted(() => {
   padding: 15px;
   background: var(--surface-overlay);
   border-radius: 10px;
-  align-self: start;
-  max-height: calc(100vh - 200px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.projects-activity__content {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+}
+
+.projects-activity__switch {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  align-self: flex-start;
+}
+
+/* Выравниваем только личную ленту; история внутри задачи сохраняет свои отступы. */
+.projects-activity__content :deep(.task-history__item) {
+  padding-left: 0;
+}
+
+.projects-activity__content :deep(.task-history__item:last-child) {
+  border-bottom: 0;
 }
 
 .projects-activity__title {
@@ -98,40 +190,33 @@ onUnmounted(() => {
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 400;
+  flex-shrink: 0;
 }
 
 .projects-activity__task {
   display: block;
   padding: 0;
   margin: 0 0 8px;
-  border: none;
-  background: none;
-  color: var(--text-link);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
+  height: auto;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 
-.projects-activity__task--unread::before {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--text-link);
-  content: '';
+.projects-activity__task :deep(a) {
+  color: inherit;
+  font: inherit;
+}
+
+.projects-activity__skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+.projects-activity__skeleton {
+  height: 110px;
+  border-radius: 5px;
 }
 
 .projects-activity__more {
   margin-top: 12px;
-}
-
-.projects-activity__error {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: var(--text-secondary);
 }
 </style>

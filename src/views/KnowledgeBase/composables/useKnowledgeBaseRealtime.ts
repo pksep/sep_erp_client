@@ -2,6 +2,7 @@ import { HocuspocusProvider } from '@hocuspocus/provider';
 import { io, Socket } from 'socket.io-client';
 import { shallowRef } from 'vue';
 import knowledgeBaseApi from '@/utils/api/knowledge-base-api';
+import { IS_KNOWLEDGE_BASE_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IKnowledgeBaseRealtimeSession } from '@/utils/api/interface/knowledge-base-api.interface';
 import type {
   IKnowledgeBaseCollaborationConnection,
@@ -70,6 +71,11 @@ function getUserColor(userId: number): string {
 export async function createKnowledgeBaseCollaboration(
   documentId: number
 ): Promise<IKnowledgeBaseCollaborationConnection> {
+  // Явный отказ оставляет штатный fallback редактора без создания provider.
+  if (!IS_KNOWLEDGE_BASE_SERVICE_ENABLED) {
+    throw new Error('Сервис базы знаний отключён для локальной разработки');
+  }
+
   // Сначала получаем имя пользователя для awareness и первичный токен авторизации.
   const session = await getRealtimeSession();
   let provider: HocuspocusProvider | null = null;
@@ -123,6 +129,9 @@ export function useKnowledgeBaseRealtime() {
 
   /** Подключает страницу к событиям дерева после установки сервисной auth-cookie. */
   function connect(): void {
+    // Отключённый сервис не должен создавать фоновый realtime-канал.
+    if (!IS_KNOWLEDGE_BASE_SERVICE_ENABLED) return;
+
     // Повторная проверка health не создаёт второй socket для той же страницы.
     if (socket.value) return;
     socket.value = io(KNOWLEDGE_BASE_NAMESPACE, {

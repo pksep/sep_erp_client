@@ -1,17 +1,25 @@
+import { getFileReadBaseUrl } from './file-url';
+
 const PATH_TO_SERVER =
   import.meta.env.PROD && import.meta.env.VITE_IS_SERVER === 'true'
     ? `${window.location.protocol}//${window.location.hostname}/`
     : `${import.meta.env.VITE_PATH_TO_SERVER}/`;
 
-let pathTOFileCDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
+// В env адрес может уже оканчиваться на слеш; добавляем ровно один разделитель.
+let pathTOFileCDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN?.replace(/\/+$/, '')}/`;
 
 // Если не задан жесткий путь к изображениям, то берем hostname и имя пакета
 if (!import.meta.env.VITE_PATH_TO_FILE_CDN) {
-  pathTOFileCDN = `${window.location.protocol}//${window.location.hostname}/${import.meta.env.VITE_MINIO_PACKET_NAME}/`;
+  pathTOFileCDN = `${window.location.protocol}//${window.location.hostname}/${import.meta.env.VITE_MINIO_PACKET_NAME?.replace(/\/+$/, '')}/`;
 }
 
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
-const PATH_TO_FILE_CDN = pathTOFileCDN;
+const PATH_TO_FILE_STORAGE = pathTOFileCDN;
+// Чтение приватных файлов требует ERP-cookie, а не публичного доступа к MinIO.
+const PATH_TO_FILE_CDN = getFileReadBaseUrl(
+  PATH_TO_FILE_STORAGE,
+  PATH_TO_SERVER
+);
 const TYPESENSE_API_KEY = import.meta.env.VITE_TYPESENSE_API_KEY;
 const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
   .VITE_TYPESENSE_TIMEOUT_SECONDS;
@@ -31,6 +39,7 @@ console.log('import.meta.env.VITE_IS_SERVER', import.meta.env.VITE_IS_SERVER);
 export {
   PATH_TO_SOCKET,
   PATH_TO_FILE_CDN,
+  PATH_TO_FILE_STORAGE,
   TYPESENSE_API_KEY,
   TYPESENSE_TIMEOUT_SECONDS,
   TYPESENSE_URL,

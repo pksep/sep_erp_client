@@ -159,7 +159,4 @@ table {
   align-items: center;
   font-size: 13px;
 }
-textarea {
-  height: 130px;
-}
 </style>

@@ -601,8 +601,4 @@ button.modal-worker__button {
 :deep(.modal-worker__copy:hover path) {
   fill: var(--text-brand);
 }
-
-.modal-worker :deep(textarea.input-yui-kit__input) {
-  height: 140px !important;
-}
 </style>

@@ -61,7 +61,7 @@
 
       <template #body>
         <YTableRow
-          v-for="(doc, inx) in props.documents.filter(d => !d.ban)"
+          v-for="(doc, inx) in activeDocuments"
           :key="doc.id"
           class="table-document__row"
           :class="{
@@ -157,7 +157,7 @@ import { ModelDocuments, photoPreloadUrl } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 import useFile from '@/extensions/file/use-file';
@@ -166,6 +166,11 @@ import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/inter
 const { getLoadFile } = useFile();
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
+
+// Отображение и действия используют один список, включая старые архивные связи.
+const activeDocuments = computed(() =>
+  (props.documents || []).filter(document => !document.ban)
+);
 
 const permissionFor = (
   action: 'view' | 'detach'
@@ -250,7 +255,7 @@ const printDocuments = async (): Promise<void> => {
   const imagesArray: string[] = [];
   const docsArray: string[] = [];
 
-  const preloadPromises = props.documents.map(async file => {
+  const preloadPromises = activeDocuments.value.map(async file => {
     if (!state.checked?.[file.id]) return;
 
     // Сначала убеждаемся, что CDN возвращает сам файл, а не страницу ошибки.
@@ -316,34 +321,30 @@ const printDocuments = async (): Promise<void> => {
   }
 };
 
+/** Открепляет только выбранные видимые файлы, сохраняя остальные связи. */
 const deleteDoc = (): void => {
-  const deletedDocumentIds = props.documents
+  const deletedDocumentIds = activeDocuments.value
     .filter(doc => state.checked[doc.id])
     .map(doc => doc.id);
-  const filteredFiles = props.documents.filter(doc => !state.checked[doc.id]);
+  const filteredFiles = props.documents.filter(
+    doc => !deletedDocumentIds.includes(doc.id)
+  );
+
   emit('unmount', [...filteredFiles], deletedDocumentIds);
 };
 
-onMounted(async () => {
-  if (!props.documents) return false;
-
-  for (const doc of props.documents) {
-    if (!checkExtenstion(doc.name) || props.enableChange) {
-      state.checked[doc.id] = false;
-    }
-  }
-});
-
 watch(
-  () => props.documents,
+  activeDocuments,
   () => {
+    // Скрытые файлы не получают checkbox и не попадают в «Выбрать все».
     state.checked = {};
-    for (const doc of props.documents) {
+    for (const doc of activeDocuments.value) {
       if (!checkExtenstion(doc.name) || props.enableChange) {
         state.checked[doc.id] = false;
       }
     }
-  }
+  },
+  { immediate: true }
 );
 </script>
 

@@ -3,9 +3,14 @@ import { io, type Socket } from 'socket.io-client';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskActivityStore } from '@/stores/task-activity';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
+import type { ITaskActivityChange } from '../interface/task-activity';
 
 /** Один личный канал меню; его жизненный цикл строго ограничен текущим аккаунтом. */
 export function useTaskActivityConnection(): void {
+  // Не создаём личный канал меню, фоновые таймеры и обработчики focus в dev-offline.
+  if (!IS_BOARD_SERVICE_ENABLED) return;
+
   const auth = useAuthStore();
   const permissions = usePermissionsStore();
   const activity = useTaskActivityStore();
@@ -13,13 +18,28 @@ export function useTaskActivityConnection(): void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let retry: ReturnType<typeof setTimeout> | null = null;
   let generation = 0;
+  let includeFeed = false;
 
   /** Сводит серию сообщений о правках к одному обновлению. */
-  function scheduleRefresh(): void {
-    if (timer) clearTimeout(timer);
+  function scheduleRefresh(withFeed = true): void {
+    // Настоящее изменение задачи имеет приоритет над соседней отметкой прочтения.
+    includeFeed ||= withFeed;
+    // Постоянный поток правок не откладывает обновление до бесконечности.
+    if (timer) return;
     timer = setTimeout(() => {
       timer = null;
-      void activity.refresh();
+      const refreshFeed = includeFeed;
+      const currentGeneration = generation;
+      includeFeed = false;
+      void activity.refresh(refreshFeed).then(() => {
+        // Пропущенная серия действий догружается такими же небольшими порциями.
+        if (
+          currentGeneration === generation &&
+          activity.feedActive &&
+          activity.hasMoreNew
+        )
+          scheduleRefresh();
+      });
     }, 250);
   }
 
@@ -30,6 +50,7 @@ export function useTaskActivityConnection(): void {
     if (retry) clearTimeout(retry);
     timer = null;
     retry = null;
+    includeFeed = false;
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
@@ -51,9 +72,18 @@ export function useTaskActivityConnection(): void {
       reconnectionAttempts: Infinity,
       reconnectionDelay: 2000
     });
-    socket.on('activity:ready', scheduleRefresh);
-    socket.on('activity:changed', scheduleRefresh);
-    socket.on('board:resync', scheduleRefresh);
+    socket.on('activity:ready', () => scheduleRefresh());
+    socket.on('activity:changed', (change?: ITaskActivityChange) => {
+      if (change?.readOnly !== true) activity.invalidateEvent(change?.eventId);
+      scheduleRefresh(change?.readOnly !== true);
+    });
+    socket.on('activity:general-changed', (change?: ITaskActivityChange) => {
+      if (activity.scope === 'all') {
+        activity.invalidateEvent(change?.eventId);
+        if (activity.feedActive) scheduleRefresh();
+      }
+    });
+    socket.on('board:resync', () => scheduleRefresh());
     socket.on('disconnect', reason => {
       if (reason !== 'io server disconnect') return;
       if (retry) clearTimeout(retry);

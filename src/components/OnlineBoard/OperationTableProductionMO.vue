@@ -343,10 +343,10 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import {
+  getOperationDateNeighbours,
+  getOperationSequenceStartAlert
+} from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
@@ -444,6 +444,7 @@ const timeColumns = new Set<tablesEnumConfig>([
 type OperationListItem = Partial<ModelOperation> & {
   actualCount?: number;
   calculateNeedsTime?: string;
+  startTime?: Date | string | null;
   full_name?: string;
   isCorrectDate?: boolean;
   markCreated?: number;
@@ -793,40 +794,32 @@ const renderNameCell = (data: OperationTableRenderData): VNodeChild =>
 /**
  * Рендерит ячейку начала работ с проверкой раннего старта.
  */
-const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild =>
-  h(
+const renderStartTimeCell = (data: OperationTableRenderData): VNodeChild => {
+  // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
+  const alert = getOperationSequenceStartAlert(
+    data.item.startTime,
+    data.item.detalTechProcess?.operations || []
+  );
+
+  return h(
     TableTd,
     {
-      class: [
-        'center operation-table-production-mo__td',
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-      ],
+      class: ['center operation-table-production-mo__td', alert.className],
       'data-testid': 'OperationTable-tdStartDate'
     },
-    {
-      default: () => [
-        getLocalDateAndTime(data.item.startTime, true),
-        getStartTimeClass(data.item.startTime, data.item.firstPlanReadyDate)
-          ? h(TableTimeAttentionIcon, {
-              class: 'operation-table-production-mo__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckLateStartTime(data.item.startTime),
-                  DateAlertMessage.earlyStartTime
-                ],
-                [
-                  getCheckOverlayStartTime(
-                    data.item.startTime,
-                    data.item.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.item.startTime
+        ? getLocalDateAndTime(data.item.startTime, true)
+        : '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'operation-table-production-mo__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
+};
 
 /**
  * Рендерит ячейку требуемого времени готовности.
@@ -930,25 +923,20 @@ const renderChildrenCalculateNeedsTimeCell = (
 
 /**
  * Рендерит фактическую или расчётную просрочку начала работ.
- * @param isCalculated - Выбирает просрочку расчётного начала.
  * @param data - Данные строки таблицы.
- * @returns VNode ячейки просрочки начала работ.
+ * @returns VNode ячейки просрочки расчётного начала работ.
  */
-const renderStartTimeDelayCell = (
-  data: OperationTableRenderData,
-  isCalculated = false
+const renderCalculatedStartTimeDelayCell = (
+  data: OperationTableRenderData
 ): VNodeChild => {
-  const startTimeDelay =
-    data.item[isCalculated ? 'calculatedStartTimeDelay' : 'startTimeDelay'];
-  const isNumberDelay = typeof startTimeDelay === 'number';
+  const calculatedStartTimeDelay = data.item.calculatedStartTimeDelay;
+  const isNumberDelay = typeof calculatedStartTimeDelay === 'number';
 
   // Цвет применяем только для фактически полученного числового значения.
   return renderSimpleCellWithNumberDirective(
     ['center'],
-    isCalculated
-      ? 'OperationTable-tdCalculatedStartTimeDelay'
-      : 'OperationTable-tdStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    'OperationTable-tdCalculatedStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(calculatedStartTimeDelay) : '-',
     true
   );
 };
@@ -963,9 +951,6 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
     drawOperations(data.item).map((operation, operInx) => {
       // В пустые позиции приходит 0, поэтому свойства операции читаются безопасно.
       const operationItem = operation as OperationListItem;
-      const prevOperation = drawOperations(data.item)?.[operInx - 1] as
-        | OperationListItem
-        | undefined;
 
       return h(
         TableTdOperationExtension,
@@ -982,8 +967,15 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
           isHasMaterial: data.item.isHasMaterial,
           isShowMaterialInfo: operInx === 0,
           mainTime: operationItem.mainTime,
-          prevDateExecute: prevOperation?.calculateNeedsTime,
-          startTime: data.item.startTime,
+          startTime: operationItem.startTime,
+          prevDateExecute: getOperationDateNeighbours(
+            operationItem,
+            data.item.detalTechProcess?.operations || []
+          ).previous?.calculateNeedsTime,
+          nextStartTime: getOperationDateNeighbours(
+            operationItem,
+            data.item.detalTechProcess?.operations || []
+          ).next?.startTime,
           onUnmountClick: (operationId: number) =>
             handleClickOnOperation(
               operationId,
@@ -1143,12 +1135,12 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Начало работ по ПЗ сборки',
+              'Начало работ',
               'OperationTable-thStartDate',
               'OperationTableProductionMO-thStartDate',
               false
             ),
-          width: 100,
+          width: 90,
           dataTestId: 'OperationTable-thStartDate',
           dataTourId: 'OperationTableProductionMO-thStartDate',
           render: renderStartTimeCell
@@ -1193,26 +1185,6 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionMoSortHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'OperationTable-thStartTimeDelay',
-              'OperationTableProductionMO-thStartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false,
-              ['operation-table__th_delay-start']
-            ),
-          width: 100,
-          dataTestId: 'OperationTable-thStartTimeDelay',
-          dataTourId: 'OperationTableProductionMO-thStartTimeDelay',
-          render: renderStartTimeDelayCell
-        });
-        break;
-
       case tablesEnumConfig.calculatedStartTimeDelay:
         items.push({
           key: item,
@@ -1229,7 +1201,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           width: 100,
           dataTestId: 'OperationTable-thCalculatedStartTimeDelay',
           dataTourId: 'OperationTableProductionMO-thCalculatedStartTimeDelay',
-          render: data => renderStartTimeDelayCell(data, true)
+          render: data => renderCalculatedStartTimeDelayCell(data)
         });
         break;
 
@@ -1736,11 +1708,6 @@ const state = reactive({
       sortDesc: undefined,
       number: 0
     },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortField: ProductionPlanSortField.startTimeDelay,
-      sortDesc: undefined,
-      number: 0
-    },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
@@ -1782,7 +1749,6 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
       [
         tablesEnumConfig.calculatedStartTimeDelay,
         ProductionPlanSortField.calculatedStartTimeDelay

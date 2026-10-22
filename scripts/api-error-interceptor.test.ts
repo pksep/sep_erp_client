@@ -6,6 +6,11 @@ import { API_ERROR_MESSAGES } from '../src/utils/constants/api-error-messages';
 mock.module('../src/utils/path', () => ({ default: 'http://erp.test/' }));
 const showMessage = mock((): void => {});
 mock.module('../src/utils/index.ts', () => ({ showMessage }));
+const authStore = {
+  getAuth: { id: 42 } as { id: number } | null,
+  _sessionRevision: 1
+};
+mock.module('../src/stores/auth', () => ({ useAuthStore: () => authStore }));
 
 let transport: typeof fetch = async (): Promise<Response> => Response.json({});
 let callCount = 0;
@@ -58,6 +63,8 @@ const catchRequest = async (method = 'POST'): Promise<Error> => {
 beforeEach(() => {
   callCount = 0;
   showMessage.mockClear();
+  authStore.getAuth = { id: 42 };
+  authStore._sessionRevision = 1;
 });
 
 describe('ERP error interceptor', () => {
@@ -224,6 +231,71 @@ describe('ERP error interceptor', () => {
 
     expect(await catchRequest()).toBe(cancellation);
     expect(callCount).toBe(1);
+  });
+
+  it('cancels a late network failure after logout without a legacy notification', async (): Promise<void> => {
+    transport = async (): Promise<Response> => {
+      authStore.getAuth = null;
+      authStore._sessionRevision += 1;
+      throw new TypeError('Failed to fetch');
+    };
+
+    await expect(Req('api/users/42')).rejects.toMatchObject({
+      name: 'AbortError'
+    });
+    expect(showMessage).not.toHaveBeenCalled();
+    expect(callCount).toBe(1);
+  });
+
+  it.each([200, 401, 500])(
+    'discards a late %s response from a completed session',
+    async (status): Promise<void> => {
+      transport = async (): Promise<Response> => {
+        authStore.getAuth = null;
+        authStore._sessionRevision += 1;
+        return Response.json({ id: 42 }, { status });
+      };
+
+      expect(await catchRequest('GET')).toMatchObject({ name: 'AbortError' });
+      expect(showMessage).not.toHaveBeenCalled();
+    }
+  );
+
+  it('discards an old account failure after a new login', async (): Promise<void> => {
+    transport = async (): Promise<Response> => {
+      authStore.getAuth = { id: 99 };
+      authStore._sessionRevision += 1;
+      throw new TypeError('Failed to fetch');
+    };
+
+    expect(await catchRequest('GET')).toMatchObject({ name: 'AbortError' });
+    expect(showMessage).not.toHaveBeenCalled();
+  });
+
+  it('keeps network errors on the login form visible', async (): Promise<void> => {
+    authStore.getAuth = null;
+    transport = async (): Promise<Response> => {
+      throw new TypeError('Failed to fetch');
+    };
+
+    const error = await catchRequest();
+    expect(error).toBeInstanceOf(ApiFetchError);
+    expect(error.message).toBe(API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN);
+  });
+
+  it('cancels an error if logout happens while reading its body', async (): Promise<void> => {
+    const response = Response.json({ message: 'Failure' }, { status: 500 });
+    response.clone = (): Response => {
+      const clone = Response.json({ message: 'Failure' }, { status: 500 });
+      clone.text = async (): Promise<string> => {
+        authStore._sessionRevision += 1;
+        return JSON.stringify({ message: 'Failure' });
+      };
+      return clone;
+    };
+    transport = async (): Promise<Response> => response;
+
+    expect(await catchRequest('GET')).toMatchObject({ name: 'AbortError' });
   });
 
   it('preserves successful Response identity and body', async (): Promise<void> => {

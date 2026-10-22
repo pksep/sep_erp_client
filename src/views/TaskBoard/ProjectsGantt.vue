@@ -235,6 +235,7 @@
     :key="`${projectsStore.sessionRevision}:${taskContext.projectId}`"
     modal-only
     :modal-project-id="taskContext.projectId"
+    @task-opened="activityStore.markTaskRead($event)"
   />
 </template>
 
@@ -252,6 +253,7 @@ import type { ITaskBoardSelectOption } from './interface/task-filters';
 import TaskCard from './TaskCard.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import ProjectPage from './ProjectPage.vue';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import { useGanttPan } from './composables/useGanttPan';
 import { useProjectsGanttData } from './composables/useProjectsGanttData';
 import type {
@@ -284,6 +286,7 @@ import {
 } from './utils/projects-gantt';
 
 const props = defineProps<IProjectsGanttProps>();
+const activityStore = useTaskActivityStore();
 const api = useBoardApi();
 const router = useRouter();
 const route = useRoute();
@@ -567,11 +570,11 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.projects-gantt__toolbar :deep(.button-yui-kit) {
+.projects-gantt__toolbar > :deep(.button-yui-kit) {
   min-width: 0;
-  min-height: 40px;
-  height: 40px;
-  max-height: 40px;
+  min-height: 44px;
+  height: 44px;
+  max-height: 44px;
   padding: 0 12px;
   font-size: 14px;
 }
@@ -594,12 +597,12 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* Размер тот же, что у стандартного фильтра проекта в панели списка задач. */
+/* Заголовки фильтров и кнопка «Сегодня» занимают одинаковую высоту. */
 .projects-gantt__filter :deep(.select-list-yui-kit__current.filter__header) {
   width: 100%;
   max-width: 100%;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   box-sizing: border-box;
   border-radius: 10px;
 }

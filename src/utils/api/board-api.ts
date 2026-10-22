@@ -2,12 +2,15 @@ import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
 import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
 import { useAuthStore } from '@/stores/auth';
+import PATH_TO_SERVER from '@/utils/path';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 
 /**
  * Обёртка над fetch для Board API.
  * - credentials: 'include' — отправляет httpOnly cookie access_token
  * - Базовый URL задаётся через VITE_BOARD_SERVICE_URL
  * - В local dev после 401 может авторизоваться в dev ERP и повторить запрос
+ *   только при подключении клиента к удалённому ERP
  * - Ошибки авторизации доски возвращаются вызывающему коду и не сбрасывают
  *   независимую ERP-сессию пользователя
  */
@@ -35,6 +38,17 @@ async function loginToDevErp(): Promise<boolean> {
     return false;
   }
 
+  // Cookie не разделяются по портам: dev login заменил бы локальную ERP-сессию.
+  const erpHostname = new URL(PATH_TO_SERVER, window.location.href).hostname;
+  if (
+    erpHostname === 'localhost' ||
+    erpHostname.endsWith('.localhost') ||
+    erpHostname === '[::1]' ||
+    /^127\./.test(erpHostname)
+  ) {
+    return false;
+  }
+
   if (!devLoginPromise) {
     devLoginPromise = fetch(DEV_AUTH_URL, {
       method: 'POST',
@@ -56,6 +70,11 @@ async function boardApiFetch<T = unknown>(
   options: BoardApiOptions = {},
   retryAfterDevLogin = true
 ): Promise<{ ok: boolean; status: number; data: T }> {
+  // Отключённый dev-сервис не запускает fetch, авторизацию и повторы запросов.
+  if (!IS_BOARD_SERVICE_ENABLED) {
+    return { ok: false, status: 503, data: null };
+  }
+
   const { body, headers, ...rest } = options;
   const authStore = useAuthStore();
   const sessionRevision = authStore._sessionRevision;

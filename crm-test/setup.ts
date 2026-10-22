@@ -1,4 +1,5 @@
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 import 'fake-indexeddb/auto';
 import { config } from '@vue/test-utils';
 import type { Component } from 'vue';
@@ -65,6 +66,15 @@ const storage: Storage = {
 };
 
 vi.stubGlobal('localStorage', storage);
+// YUI измеряет текст после загрузки шрифтов; jsdom не реализует FontFaceSet.
+Object.defineProperty(document, 'fonts', {
+  configurable: true,
+  value: { ready: Promise.resolve() }
+});
+
+beforeEach((): void => {
+  setActivePinia(createPinia());
+});
 vi.stubGlobal('CSS', {
   supports: (): boolean => false,
   escape: (value: string): string =>

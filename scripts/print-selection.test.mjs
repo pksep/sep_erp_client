@@ -79,7 +79,10 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
       if (name === '@/utils/image-source') {
         return loadModule('src/utils/image-source.ts', window, {
           '@pksep/zod-shared': { isImage },
-          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+          './development-services': { IS_FILE_SERVICE_ENABLED: true },
+          './file-source': {
+            getFileReadUrl: source => 'https://files.example.test/' + source
+          }
         });
       }
 
@@ -396,7 +399,7 @@ test('прежний Excel ставится в ту же очередь с вы�
   assert.equal(control.isColumnSelectionOpen.value, false);
 });
 
-test('все три блока ПЗ оборудования используют ту же панель, что и Excel', () => {
+test('оба блока ПЗ оборудования используют ту же панель, что и Excel', () => {
   for (const file of [
     'src/views/Production/ProductionTask/TaskByEquipment.vue',
     'src/components/ProductionTask/ExecutiveEquipment.vue',
@@ -425,8 +428,8 @@ test('все три блока ПЗ оборудования использую�
     'src/views/Production/ProductionTask/TaskByEquipment.vue'
   );
 
-  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 3);
-  assert.equal((source.match(/:submit-selection=/g) || []).length, 3);
+  assert.equal((source.match(/submit-label="Печать"/g) || []).length, 2);
+  assert.equal((source.match(/:submit-selection=/g) || []).length, 2);
   assert.ok(source.includes('columnSelection: new Set(columns)'));
 });
 
@@ -1096,7 +1099,10 @@ test('BaseImage и печать одинаково обрабатывают CDN,
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
     '@pksep/zod-shared': { isImage },
-    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+    './development-services': { IS_FILE_SERVICE_ENABLED: true },
+    './file-source': {
+      getFileReadUrl: source => 'https://files.example.test/' + source
+    }
   });
 
   assert.equal(
@@ -2150,7 +2156,8 @@ test('во всех парах печать использует тот же с�
     visit(baseParse(descriptor.template.content));
   }
 
-  assert.equal(pairs, 29);
+  // Основная ветка убрала отдельную таблицу старых операций из ПЗ сотрудников.
+  assert.equal(pairs, 28);
   const source = sourceOf(
     'src/components/ExcelExport/HtmlTablePrintControl.vue'
   );

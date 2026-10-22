@@ -9,12 +9,16 @@ import {
 export interface ITaskByUserTableOptions {
   filters: {
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    queryReadyStartDateKey: string;
+    queryReadyEndDateKey: string;
     q?: string;
     queryEndDateKey: string;
     querySearchKey: string;
     queryStartDateKey: string;
     startDate?: string | null;
-    workStartCalcTypeFilter: WorkStartCalcTypeFilter[];
+    workStartCalcTypeFilter?: WorkStartCalcTypeFilter[];
   };
 }
 

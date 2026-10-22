@@ -24,6 +24,7 @@
         <div class="content-block">
           <OperationTableProductionMO
             ref="excelTable"
+            class="online-board__table"
             data-testid="OnlineBoard-operationTable"
             :is-error-fetch="state.isErrorFetch"
             :is-loading="state.loader"
@@ -205,14 +206,14 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 5
   },
   {
-    label: 'Просрочка начала работ, ч',
-    field: tablesEnumConfig.startTimeDelay,
-    position: 6
+    label: 'Начало работ',
+    field: tablesEnumConfig.startTime,
+    position: 7
   },
   {
     label: 'Просрочка расчётного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 7
+    position: 8
   },
   {
     label: 'Требуемое время готовности',
@@ -268,7 +269,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 17,
     disabled: true
   }
-];
+].map((column, index) => ({ ...column, position: index }));
 
 /**
  * Создает независимую копию дефолтных колонок настроек.
@@ -340,10 +341,6 @@ const state = reactive<{
     },
     {
       sortField: ProductionPlanSortField.productionDelay,
-      sortDesc: undefined
-    },
-    {
-      sortField: ProductionPlanSortField.startTimeDelay,
       sortDesc: undefined
     },
     {
@@ -447,8 +444,23 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
+  // Новая дата занимает место перед просрочкой и в ранее сохранённом порядке.
+  const orderedColumns = [...configColumns, ...missedColumns];
+  const startTimeIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.startTime
+  );
+  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+  const delayIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+  );
+  orderedColumns.splice(
+    delayIndex < 0 ? orderedColumns.length : delayIndex,
+    0,
+    startTimeColumn
+  );
+
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderedColumns.map((column, index) => ({
     ...column,
     position: index
   }));
@@ -559,7 +571,6 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
       [
         tablesEnumConfig.calculatedStartTimeDelay,
         ProductionPlanSortField.calculatedStartTimeDelay
@@ -996,7 +1007,11 @@ onUnmounted(() => {
   border-radius: 5px;
   overflow: auto;
 
-  /*height: calc(100vh - 340px);*/
+  height: calc(100vh - 285px);
+}
+
+.online-board__table {
+  height: calc(100vh - 320px);
 }
 
 .action-buttons {

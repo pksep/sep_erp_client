@@ -31,134 +31,121 @@
         class="company-modal-content"
         :data-testid="`${props.dataTestid}-ModalContent`"
       >
-        <div
-          class="company-modal-content__info"
-          :data-testid="`${props.dataTestid}-ModalCompany-Info`"
-        >
+        <div class="company-modal-content__header">
           <div
-            class="company-modal-content__info__left"
-            :data-testid="`${props.dataTestid}-ModalCompany-InfoLeft`"
+            class="company-modal-content__header-cell"
+            :data-testid="`${props.dataTestid}-ModalCompany-Heading`"
           >
-            <div
-              class="company-modal-content__info__left__heading"
-              :data-testid="`${props.dataTestid}-ModalCompany-Heading`"
+            <YButton
+              class="company-modal-content__info__left__history-button no-print"
+              size="small"
+              type="outline"
+              :data-testid="`${props.dataTestid}-ModalCompany-Button`"
+              @click="state.historyModal = true"
             >
-              <YButton
-                class="company-modal-content__info__left__history-button no-print"
-                size="small"
-                type="outline"
-                :data-testid="`${props.dataTestid}-ModalCompany-Button`"
-                @click="state.historyModal = true"
-                >История изменений</YButton
-              >
+              История изменений
+            </YButton>
 
+            <div
+              v-if="state.isEdit"
+              class="company-modal-content__inputs__attention"
+              :data-testid="`${props.dataTestid}-ModalCompany-Attention`"
+            >
               <div
-                v-if="state.isEdit"
-                class="company-modal-content__inputs__attention"
-                :data-testid="`${props.dataTestid}-ModalCompany-Attention`"
+                class="company-modal-content__checkbox-wrapper company-modal-content__checkbox-wrapper_gap"
               >
                 <label
                   class="company-modal-content__inputs__attention__label"
                   for="attention"
                   :data-testid="`${props.dataTestid}-Attention-Label`"
-                  >Выделить в поиске
+                >
+                  Выделить в поиске
                 </label>
+
                 <YCheckbox
                   id="attention"
                   v-model="state.entity.attention"
-                  size="big"
                   :data-testid="`${props.dataTestid}-Attention-Checkbox`"
                 />
               </div>
             </div>
-
-            <h4
-              class="textarea-label"
-              :data-testid="`${props.dataTestid}-Textarea-Title`"
-            >
-              Примечание
-            </h4>
-            <YTextarea
-              v-model="state.entity.description"
-              class="company-modal-content__info__left__textarea initial"
-              placeholder="Введите примечание"
-              :data-testid="`${props.dataTestid}-Textarea`"
-              :readonly="!state.isEdit"
-            />
-
-            <section :data-testid="`${props.dataTestid}-MediaSlider`">
-              <h4 :data-testid="`${props.dataTestid}-MediaSlider-Title`">
-                Медиа файлы
-              </h4>
-              <AttachFileComponent
-                v-model="state.entity.documents"
-                permission-resource="files.attachments.company"
-                :data-testid="`${props.dataTestid}-AttachFileComponent`"
-                :editable="state.isEdit"
-              />
-            </section>
           </div>
+
+          <div
+            class="company-modal-content__header-cell"
+            :data-testid="`${props.dataTestid}-ModalContentRight-Heading`"
+          >
+            <div
+              class="company-modal-content__checkbox-wrapper"
+              :data-testid="`${props.dataTestid}-Heading-Buyers`"
+            >
+              <label
+                for="provider"
+                :data-testid="`${props.dataTestid}-Provider-Paragraph`"
+              >
+                Поставщик
+              </label>
+              <YCheckbox
+                id="provider"
+                :data-testid="`${props.dataTestid}-Provider-Checkbox`"
+                :disabled="!state.isEdit"
+                :model-value="
+                  state.entity.type.includes(EnumCompanyType.provider)
+                "
+                @update:model-value="toggleType(EnumCompanyType.provider)"
+              />
+            </div>
+
+            <div
+              class="company-modal-content__checkbox-wrapper"
+              :data-testid="`${props.dataTestid}-Buyer`"
+            >
+              <label
+                for="buyer"
+                :data-testid="`${props.dataTestid}-Buyer-Title`"
+              >
+                Покупатель
+              </label>
+              <YCheckbox
+                id="buyer"
+                :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
+                :disabled="!state.isEdit"
+                :model-value="state.entity.type.includes(EnumCompanyType.buyer)"
+                @update:model-value="toggleType(EnumCompanyType.buyer)"
+              />
+            </div>
+
+            <div
+              class="company-modal-content__checkbox-wrapper"
+              :data-testid="`${props.dataTestid}-Diler`"
+            >
+              <label
+                for="dealer"
+                :data-testid="`${props.dataTestid}-Diler-Paragraph`"
+              >
+                Дилер
+              </label>
+              <YCheckbox
+                id="dealer"
+                :data-testid="`${props.dataTestid}-Diler-Checkbox`"
+                :disabled="!state.isEdit"
+                :model-value="
+                  state.entity.type.includes(EnumCompanyType.dealer)
+                "
+                @update:model-value="toggleType(EnumCompanyType.dealer)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="company-modal-content__info"
+          :data-testid="`${props.dataTestid}-ModalCompany-Info`"
+        >
           <div
             class="company-modal-content__info__right"
             :data-testid="`${props.dataTestid}-ModalContent-Right`"
           >
-            <div
-              class="company-modal-content__info__right__heading"
-              :data-testid="`${props.dataTestid}-ModalContentRight-Heading`"
-            >
-              <div :data-testid="`${props.dataTestid}-Heading-Buyers`">
-                <label
-                  for="provider"
-                  :data-testid="`${props.dataTestid}-Provider-Paragraph`"
-                >
-                  Поставщик
-                </label>
-                <YCheckbox
-                  id="provider"
-                  :data-testid="`${props.dataTestid}-Provider-Checkbox`"
-                  :disabled="!state.isEdit"
-                  :model-value="
-                    state.entity.type.includes(EnumCompanyType.provider)
-                  "
-                  @update:model-value="toggleType(EnumCompanyType.provider)"
-                />
-              </div>
-              <div :data-testid="`${props.dataTestid}-Buyer`">
-                <label
-                  for="buyer"
-                  :data-testid="`${props.dataTestid}-Buyer-Title`"
-                >
-                  Покупатель
-                </label>
-                <YCheckbox
-                  id="buyer"
-                  :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
-                  :disabled="!state.isEdit"
-                  :model-value="
-                    state.entity.type.includes(EnumCompanyType.buyer)
-                  "
-                  @update:model-value="toggleType(EnumCompanyType.buyer)"
-                />
-              </div>
-              <div :data-testid="`${props.dataTestid}-Diler`">
-                <label
-                  for="dealer"
-                  :data-testid="`${props.dataTestid}-Diler-Paragraph`"
-                >
-                  Дилер
-                </label>
-                <YCheckbox
-                  id="dealer"
-                  :data-testid="`${props.dataTestid}-Diler-Checkbox`"
-                  :disabled="!state.isEdit"
-                  :model-value="
-                    state.entity.type.includes(EnumCompanyType.dealer)
-                  "
-                  @update:model-value="toggleType(EnumCompanyType.dealer)"
-                />
-              </div>
-            </div>
-
             <div
               class="short-information__informations"
               :data-testid="`${props.dataTestid}-ShortInformation-Inofrmation`"
@@ -260,6 +247,33 @@
                 :selected-excel-columns="selectedExcelColumns"
               />
             </div>
+          </div>
+
+          <div
+            class="company-modal-content__info__left"
+            :data-testid="`${props.dataTestid}-ModalCompany-InfoLeft`"
+          >
+            <h4>Примечание</h4>
+
+            <YTextarea
+              v-model="state.entity.description"
+              class="company-modal-content__info__left__textarea initial"
+              placeholder="Введите примечание"
+              :data-testid="`${props.dataTestid}-Textarea`"
+              :readonly="!state.isEdit"
+            />
+
+            <section :data-testid="`${props.dataTestid}-MediaSlider`">
+              <h4 :data-testid="`${props.dataTestid}-MediaSlider-Title`">
+                Медиа файлы
+              </h4>
+              <AttachFileComponent
+                v-model="state.entity.documents"
+                permission-resource="files.attachments.company"
+                :data-testid="`${props.dataTestid}-AttachFileComponent`"
+                :editable="state.isEdit"
+              />
+            </section>
           </div>
         </div>
 
@@ -1000,36 +1014,6 @@ h4 {
         grid-template-columns: 1fr 1fr;
         gap: 20px;
 
-        & .company-modal-content__info__left {
-          & .company-modal-content__info__left__heading {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            & .company-modal-content__inputs__attention {
-              display: flex;
-              align-items: center;
-              gap: 5px;
-
-              & .company-modal-content__inputs__attention__label {
-                font-size: 16px;
-                color: var(--text-primary);
-                margin: 0;
-                font-weight: normal;
-              }
-            }
-
-            & .company-modal-content__info__left__history-button {
-              height: 40px;
-            }
-          }
-
-          & .company-modal-content__info__left__textarea {
-            margin-top: 7px;
-            margin-bottom: 20px;
-            height: 136px;
-          }
-        }
-
         & .company-modal-content__info__right {
           h4 {
             margin-top: 20px;
@@ -1042,24 +1026,6 @@ h4 {
 
           & .short-information__information-text span {
             font-size: 16px;
-          }
-
-          & .company-modal-content__info__right__heading {
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: end;
-            gap: 20px;
-
-            & > div {
-              display: flex;
-              align-items: center;
-              gap: 5px;
-            }
-
-            & :deep(.checkbox-yui-kit) {
-              --size: 20px;
-            }
           }
         }
       }
@@ -1077,6 +1043,11 @@ h4 {
   }
 }
 
+.company-modal-content__info__left__textarea {
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
 .company-modal__buttons {
   display: flex;
   justify-content: center;
@@ -1090,7 +1061,7 @@ h4 {
 }
 
 .company-modal-content__inputs {
-  margin-top: 44px;
+  margin-top: 34px;
   grid-auto-flow: row;
   justify-content: normal;
   background-color: var(--surface-input-secondary);
@@ -1142,15 +1113,36 @@ h4 {
   padding-block: 0;
 }
 
-:deep(.company-modal-content__info__left__textarea .input-yui-kit__input) {
-  height: 118px !important;
-}
-
 .company-modal-content__attachment {
   margin-top: 20px;
 }
 
 .short-information__information-input {
   background-color: var(--table-surface);
+}
+
+.company-modal-content__header,
+.company-modal-content__header-cell {
+  display: flex;
+  gap: 20px;
+}
+
+.company-modal-content__header-cell {
+  align-items: center;
+}
+
+.company-modal-content__header {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.company-modal-content__checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.company-modal-content__checkbox-wrapper_gap {
+  gap: 10px;
 }
 </style>

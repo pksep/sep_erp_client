@@ -38,7 +38,9 @@
     :open="!!state.selectOperation"
     :operation="state.selectOperation"
     :operations="state.operations"
-    :qualified-users-only="props.qualifiedUsersOnly"
+    :refresh-operations="
+      props.refreshOperations ? refreshSelectedOperation : undefined
+    "
     :work-type="props.workType"
     @unmount-close="state.selectOperation = null"
   />
@@ -48,11 +50,12 @@
 import { reactive, computed } from 'vue';
 import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
+import type { IUniqueOperation } from './CreateProductionTask/interfaces/production-task-extenstions';
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
 
 const state = reactive({
-  selectOperation: null,
+  selectOperation: null as IUniqueOperation | null,
   operations: computed(() => props.operations)
 });
 
@@ -61,9 +64,25 @@ const state = reactive({
  *
  * @param operation - Операция, по которой нужно показать позиции.
  */
-const openModalOperation = async operation => {
+const openModalOperation = (operation: IUniqueOperation): void => {
   // Сохраняем выбранную операцию, чтобы ModalOperation получила ее через props.
   state.selectOperation = operation;
+};
+
+/** Обновляет операции и закрывает назначение, если его исходный снимок заменён. */
+const refreshSelectedOperation = async (): Promise<boolean> => {
+  // Не подтверждаем старую ссылку после пересборки списка родительским мастером.
+  const selectedOperation = state.selectOperation;
+
+  await props.refreshOperations?.();
+
+  if (!state.operations.includes(selectedOperation)) {
+    state.selectOperation = null;
+
+    return false;
+  }
+
+  return true;
 };
 
 /**

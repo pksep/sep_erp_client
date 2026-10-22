@@ -28,10 +28,10 @@
         <!-- Просрочка готовности начала работ, ч -->
         <col style="width: 90px" />
 
-        <!-- Просрочка начала работ, ч -->
+        <!-- Просрочка расчётного начала работ, ч -->
         <col style="width: 90px" />
 
-        <!-- Просрочка расчётного начала работ, ч -->
+        <!-- Расчётная дата начала работ -->
         <col style="width: 90px" />
 
         <!-- Дата требуемой готовности на операцию -->
@@ -117,17 +117,6 @@
             </YTooltip>
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-StartTimeDelay">
-            <YTooltip
-              class="operation-path-info__tooltip"
-              data-testid="OperationPathInfo-Thead-StartTimeDelay-Tooltip"
-              hint="Просрочка начала работ, ч"
-              position="top-right"
-            >
-              Просрочка начала работ, ч
-            </YTooltip>
-          </YTableTh>
-
           <YTableTh
             data-testid="OperationPathInfo-Thead-CalculatedStartTimeDelay"
           >
@@ -138,6 +127,17 @@
               position="top-right"
             >
               Просрочка расчётного начала работ, ч
+            </YTooltip>
+          </YTableTh>
+
+          <YTableTh data-testid="OperationPathInfo-Thead-CalculatedStartTime">
+            <YTooltip
+              class="operation-path-info__tooltip"
+              data-testid="OperationPathInfo-Thead-CalculatedStartTime-Tooltip"
+              hint="Расчётная дата начала работ"
+              position="top-right"
+            >
+              Расчётная дата начала работ
             </YTooltip>
           </YTableTh>
 
@@ -235,6 +235,7 @@
               <YTableTd
                 class="center"
                 data-testid="OperationPathInfo-Tbody-FullName"
+                :class="getPathOperationStartAlert(obj.operation).className"
                 :rowspan="obj.operation.rowSpan"
               >
                 <template v-if="obj.operation.startTime">
@@ -242,11 +243,17 @@
                     v-if="props?.izdeles?.detal"
                     class="link"
                     target="_blank"
+                    :class="getPathOperationStartAlert(obj.operation).className"
                     :to="{
                       name: 'task-by-equipment',
                       params: {
                         equipmentId: obj.operation?.equipmentId || 'null',
                         taskId: 'null'
+                      },
+                      query: {
+                        q: props?.izdeles?.detal.name,
+                        qAutomatic: props?.izdeles?.detal.name,
+                        qOperations: props?.izdeles?.detal.name
                       }
                     }"
                   >
@@ -257,11 +264,23 @@
                     v-else
                     class="link"
                     target="_blank"
+                    :class="getPathOperationStartAlert(obj.operation).className"
                     :to="{
                       name: 'task-by-user',
                       params: {
                         userId: obj.operation?.userId || 'null',
                         taskId: 'null'
+                      },
+                      query: {
+                        q:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name,
+                        qAutomatic:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name,
+                        qOperations:
+                          props?.izdeles?.cbed?.name ||
+                          props?.izdeles?.product?.name
                       }
                     }"
                   >
@@ -272,6 +291,10 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+                <TableTimeAttentionIcon
+                  v-if="getPathOperationStartAlert(obj.operation).tooltip"
+                  :tooltip="getPathOperationStartAlert(obj.operation).tooltip"
+                />
               </YTableTd>
 
               <!-- Просрочка готовности начала работ, ч -->
@@ -289,16 +312,6 @@
                 }}
               </YTableTd>
 
-              <!-- Просрочка начала работ, ч -->
-              <YTableTd
-                v-number-colored.isPositive
-                class="center"
-                data-testid="OperationPathInfo-Tbody-StartTimeDelay"
-                :rowspan="obj.operation.rowSpan"
-              >
-                {{ getOperationDelayTime(obj.operation, 'startTimeDelay') }}
-              </YTableTd>
-
               <!-- Просрочка расчётного начала работ, ч -->
               <YTableTd
                 v-number-colored.isPositive
@@ -311,6 +324,17 @@
                     obj.operation,
                     'calculatedStartTimeDelay'
                   )
+                }}
+              </YTableTd>
+
+              <!-- Расчётная дата начала работ -->
+              <YTableTd
+                class="center"
+                data-testid="OperationPathInfo-Tbody-CalculatedStartTime"
+                :rowspan="obj.operation.rowSpan"
+              >
+                {{
+                  getLocalDateAndTime(obj.operation.calculatedStartTime, true)
                 }}
               </YTableTd>
 
@@ -359,7 +383,9 @@
                   getTimeFromMinute(
                     worksHorsHandle(
                       obj.operation,
-                      props.izdeles.kolvo_shipments - props.izdeles.kolvo_create
+                      props.productionTaskQuantity ??
+                        props.izdeles.kolvo_shipments -
+                          props.izdeles.kolvo_create
                     )
                   )
                 }}
@@ -533,11 +559,15 @@ import {
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useMarkStore } from '@/stores/marks';
 import {
   IOperationPathInfoEmit,
-  IOperationPathInfoProps
+  IOperationPathInfoProps,
+  IOperationPathTaskOperation,
+  OperationPathQuantitySource,
+  OperationPathDelayField,
+  OperationWithDelay
 } from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -545,15 +575,17 @@ import { getTimeFromMinute } from '@/utils/time';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
+import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
+import {
+  getOperationDateNeighbours,
+  getOperationStartAlert
+} from '@/utils/date/get-operation-date-alert';
+import type {
+  IOperationDateAlert,
+  IOperationDateSequenceItem
+} from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
 
-type OperationPathDelayField =
-  | 'workStartReadinessDelay'
-  | 'startTimeDelay'
-  | 'calculatedStartTimeDelay';
-
-type OperationWithDelay = ModelOperation &
-  Partial<Record<OperationPathDelayField, number | null>>;
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
 
@@ -600,6 +632,22 @@ const state = reactive({
 const isTableFetchError = computed(
   () => props.isFetchError || state.isTechProcessFetchError
 );
+
+/** Возвращает единое предупреждение начала для цвета ссылки и тултипа пути. */
+const getPathOperationStartAlert = (
+  operation: IOperationDateSequenceItem
+): IOperationDateAlert => {
+  // Граница берётся из загруженного производственного пути выбранного ПЗ.
+  const { previous } = getOperationDateNeighbours(
+    operation,
+    state.operation_list
+  );
+
+  return getOperationStartAlert(
+    operation.startTime,
+    previous?.calculateNeedsTime
+  );
+};
 
 /**
  * Возвращает отформатированную просрочку операции.
@@ -714,13 +762,34 @@ const deleteMarkChild = async (): Promise<void> => {
   emit('unmount-change-operations', state.operation_list);
 };
 
-const returnKolvoCreateMark = (oper, brak = true) => {
+/** Возвращает изготовленное количество выбранного ПЗ или прежнюю сумму отметок. */
+const returnKolvoCreateMark = (
+  oper: IOperationPathTaskOperation | null | undefined,
+  brak = true
+): number => {
   if (!oper) return 0;
+
+  // Сервер обогащает операции countCreated именно для переданного ПЗ.
+  if (props.productionTaskId) return Number(oper.countCreated ?? 0);
 
   return returnKolvoCreateWorking(oper.marks, brak);
 };
 
-const returnLeftToDoByMarks = (oper, izdeles) => {
+/** Вычисляет остаток относительно выбранного количества без изменения складского расчёта. */
+const returnLeftToDoByMarks = (
+  oper: IOperationPathTaskOperation,
+  izdeles: OperationPathQuantitySource
+): number => {
+  if (
+    props.productionTaskQuantity !== null &&
+    props.productionTaskQuantity !== undefined
+  ) {
+    // Изготовленное в других ПЗ не уменьшает остаток текущего задания.
+    return Math.max(
+      props.productionTaskQuantity - returnKolvoCreateMark(oper, false),
+      0
+    );
+  }
   if (props.isAssembly) {
     return leftToDoByMarks(oper, izdeles);
   } else {
@@ -731,7 +800,24 @@ const returnLeftToDoByMarks = (oper, izdeles) => {
   }
 };
 
-const returnStatus = oper => {
+/** Вычисляет готовность выбранного ПЗ либо прежнюю складскую готовность. */
+const returnStatus = (oper: IOperationPathTaskOperation): number => {
+  if (
+    props.productionTaskQuantity !== null &&
+    props.productionTaskQuantity !== undefined
+  ) {
+    // Нулевое количество не создаёт NaN/Infinity в индикаторе.
+    return props.productionTaskQuantity > 0
+      ? Math.min(
+          Math.round(
+            (returnKolvoCreateMark(oper, false) /
+              props.productionTaskQuantity) *
+              100
+          ),
+          100
+        )
+      : 0;
+  }
   if (props.isAssembly) {
     const { kolvo_shipments, kolvo_create } = props.izdeles;
     const created = returnKolvoCreateMark(oper, false);
@@ -788,22 +874,30 @@ const applyTechProcess = (techprocess: ModelTechProcess): boolean => {
   if (!techprocess) return false;
 
   // Подготавливаем операции и строки отдельно от текущего состояния.
-  const operations = [...((techprocess as any)?.operations || [])];
+  const operations = [...(techprocess.operations || [])];
   const tableData = [];
 
   // Формируем строки операций и связанных отметок.
   operations.forEach((operation, index) => {
-    const object = operation;
-    object.number = index + 1;
-    object.rowSpan = operation.marks.length + 1;
+    // В выбранном ПЗ показываем его отметки; исходный набор сохраняем для записи.
+    const marks = props.productionTaskId
+      ? (operation.marks || []).filter(
+          mark => mark.production_task_id === props.productionTaskId
+        )
+      : operation.marks || [];
+    const object = {
+      ...operation,
+      number: index + 1,
+      rowSpan: marks.length + 1
+    };
     const item = {
       operation: object,
       marks: []
     };
 
-    operation.marks.forEach(mark => {
-      const object = mark;
-      object.idx = operation.idx;
+    marks.forEach(mark => {
+      // Строка таблицы не должна изменять исходную отметку общего ответа API.
+      const object = { ...mark, idx: operation.idx };
       item.marks.push(object);
     });
     tableData.push(item);
@@ -885,6 +979,14 @@ onMounted(() => {
   if (!applyTechProcess(props.tp)) return;
 });
 
+watch(
+  () => [props.tp, props.productionTaskId],
+  () => {
+    // Смена ПЗ перечитывает строки из обогащённого ответа родительского окна.
+    applyTechProcess(props.tp);
+  }
+);
+
 defineExpose({
   setOperation,
   deleteMarkChild,
@@ -893,6 +995,11 @@ defineExpose({
 </script>
 
 <style scoped>
+/* Предупреждение даты сохраняет цвет ошибки поверх общего оформления ссылки. */
+.link.color_red {
+  color: var(--status-errorDark);
+}
+
 .table-th {
   hyphens: auto;
   overflow-wrap: anywhere;

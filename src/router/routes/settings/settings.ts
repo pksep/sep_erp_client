@@ -72,7 +72,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'rolesuser',
     component: () => import('@/views/Settings/RoliUserPage'),
     meta: {
-      title: 'Роли',
+      title: 'Роли пользователей',
       permission: { resource: 'settings.roles', action: 'view' }
     }
   },

@@ -124,6 +124,7 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  assignmentId?: number | null;
   id: number;
   idx: number;
   entity?: Pick<ModelDetal, 'actual_shipment_id'>;
@@ -142,6 +143,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   nameEntity: string;
   timeToPrepareDeficit: string;
   startTime: string;
+  startTimeValue?: Date | string | null;
   quantityByPt: number;
   remaining: number;
   parentProductionTaskId: number | null;
@@ -207,7 +209,8 @@ export interface IExecuterEmit {
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
@@ -312,7 +315,8 @@ export interface IExecutiveContentEmit
   (
     e: 'unmount-split-operation',
     productionTaskId: number,
-    entityPositionId: number
+    entityPositionId: number,
+    operationPositionId: number
   ): void;
   (e: 'unmount-changed-idx', id: number, idx: number): void;
   (
@@ -332,7 +336,8 @@ export interface IExecutiveContentEmit
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
 }
 
@@ -379,7 +384,8 @@ export interface IExecutiveEquipmentEmit
   (
     e: 'unmount-split-operation',
     productionTaskId: number,
-    entityPositionId: number
+    entityPositionId: number,
+    operationPositionId: number
   ): void;
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (
@@ -399,7 +405,8 @@ export interface IExecutiveEquipmentEmit
     e: 'unmount-change-executer',
     operationPosId: number,
     executerId: number,
-    executerLabel: string
+    executerLabel: string,
+    assignmentId?: number | null
   ): void;
   (e: 'unmount-reset-executer', operationPosId: number): void;
 }
@@ -418,7 +425,9 @@ export interface IOperationTableByPtOperation {
   productionOperationId: number;
   name: string;
   userId: number | null;
+  userLogin?: string | null;
   equipmentId: number | null;
+  equipmentName?: string | null;
   timeToPrepare: number;
   complited: number;
   startTime: string;
@@ -426,6 +435,7 @@ export interface IOperationTableByPtOperation {
   requiredTime: string | undefined;
   plannedTime: string | null;
   calculateStartTime: string | null;
+  previousOperationEndTime?: Date | string | null;
   workStartReadinessDelay?: number | null;
   startTimeDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
@@ -502,9 +512,16 @@ export interface IOperationByPtTableProps extends IDataTestidProp {
   productionTaskId?: number;
 }
 
-export interface IOperationByPtTableEmit
-  extends IExecuterEmit,
-    ITableRefreshEmit {}
+export interface IOperationByPtTableEmit extends ITableRefreshEmit {
+  (
+    e: 'unmount-change-executer',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string,
+    assignmentId: number | null | undefined,
+    resourceType: ExecutiveTypeEnum
+  ): void;
+}
 
 export interface IOperationPathAdditionalProcessProps extends IDataTestidProp {
   catalogEntityId?: number | null;

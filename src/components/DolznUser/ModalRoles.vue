@@ -179,9 +179,6 @@ const { startThisTour } = useTour('modal-roles-tour', modalRolesTour);
 .modal-roles__sub-title {
   font-size: 18px;
 }
-.modal-roles__textarea :deep(textarea.input-yui-kit__input) {
-  height: 127px;
-}
 
 .modal-roles__buttons {
   display: flex;

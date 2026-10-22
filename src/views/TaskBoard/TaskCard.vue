@@ -22,7 +22,12 @@
         data-testid="TaskCard-Assignees"
         data-tour-id="TaskCard-Filter-Filtr1-1"
         variant="task-card"
-        :inert="props.readOnly || props.assigneesReadOnly || undefined"
+        :inert="
+          props.readOnly ||
+          props.assigneesReadOnly ||
+          !fieldPermissions.canEditFields ||
+          undefined
+        "
         :options="users"
       />
     </div>
@@ -34,6 +39,11 @@
       <slot name="details" />
     </div>
 
+    <CommentCounter
+      v-if="commentCounter"
+      v-bind="commentCounter"
+      class="task-card__comments"
+    />
     <!-- Нижняя строка: приоритет + теги + дата -->
     <div
       v-if="!hideBottom"
@@ -43,7 +53,12 @@
       <div class="task-card__bottom-left">
         <slot name="bottom-left">
           <!-- Приоритет -->
-          <div v-if="task" class="task-card__priority" @click.stop>
+          <div
+            v-if="task"
+            class="task-card__priority"
+            :inert="!fieldPermissions.canEditFields || undefined"
+            @click.stop
+          >
             <TaskPrioritySelect
               v-permission-disabled="PROJECTS_PERMISSIONS.update"
               fixed-dropdown
@@ -57,6 +72,7 @@
           <div
             v-if="!summaryOnly && (task?.tags ?? tags)?.length"
             class="task-card__tags"
+            :inert="!fieldPermissions.canEditFields || undefined"
             @click.stop
           >
             <TaskTagsSelect
@@ -80,6 +96,7 @@
         <div
           v-if="!summaryOnly && task?.dueDate"
           class="task-card__date"
+          :inert="!fieldPermissions.canEditDueDate || undefined"
           @click.stop="handleTaskCalendarOpen"
         >
           <YCalendar
@@ -101,7 +118,12 @@ import { computed } from 'vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import {
+  useTaskBoardProjectsStore,
+  type IBoardUserOption
+} from '@/stores/task-board-projects';
+import { getTaskFieldPermissions } from './utils/task-field-permissions';
+import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
@@ -132,6 +154,11 @@ const emit = defineEmits<{
   (e: 'update:dueDate', value: Date | null): void;
   (e: 'update:assigneeIds', value: string[]): void;
 }>();
+
+const projectsStore = useTaskBoardProjectsStore();
+const fieldPermissions = computed(() =>
+  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
+);
 
 const assigneeIdsModel = computed({
   get: (): string[] => props.task?.assigneeIds ?? props.assigneeIds ?? [],
@@ -355,6 +382,11 @@ const assignees = computed(() =>
 
 .task-card--list .task-card__assignees {
   order: 5;
+  margin-left: 12px;
+}
+
+.task-card--list .task-card__comments {
+  order: 6;
   margin-left: 12px;
 }
 </style>

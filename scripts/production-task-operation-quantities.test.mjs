@@ -144,6 +144,16 @@ function fixture(quantity, includeTotal = true) {
 for (const [name, path, mapperName] of adapters) {
   const map = loadAdapter(path, mapperName);
 
+  test(`${name}: retains API start date for alerts before formatting`, () => {
+    const input = fixture(1);
+    input.startTime = '2026-11-02T11:12:00.000Z';
+    const row = map(input, { id: 1, name: 'Станок' });
+
+    // Formatter stub returns a display placeholder, which must not be used for comparisons.
+    assert.equal(row.startTime, '-');
+    assert.equal(row.startTimeValue, input.startTime);
+  });
+
   for (const quantity of [5, 1]) {
     test(`${name}: six-piece neighbours and capped ${quantity}-piece current share`, () => {
       const input = fixture(quantity);

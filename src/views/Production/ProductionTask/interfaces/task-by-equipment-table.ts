@@ -1,29 +1,23 @@
 import {
   DetalWorkpieceCharacteristics,
+  GetProductionTaskByEquipmentDtoZodType,
   IGetByEquipment,
   IOperationReadiness,
   ITotalTimeData,
   ModelEquipment,
   ModelOperation,
-  ProductionPlanSortField,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
-import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 
-export type TaskByEquipmentRequest = {
-  equipmentId: number;
-  isShowCbed: boolean;
-  page: number;
-  range?: { end?: Date | null; start?: Date | null } | null;
-  searchString: string;
-  sort?: ITableSortThItem<ProductionPlanSortField>[];
-  taskId: number | null;
-  workStartCalcTypeFilter?: WorkStartCalcTypeFilter[];
-};
+export type TaskByEquipmentRequest = GetProductionTaskByEquipmentDtoZodType;
 
 export interface ITaskByEquipmentTableOptions {
   filters: {
     endDate?: string | null;
+    readyStartDate?: string | null;
+    readyEndDate?: string | null;
+    queryReadyStartDateKey: string;
+    queryReadyEndDateKey: string;
     isShowCbed: boolean;
     q?: string;
     queryEndDateKey: string;

@@ -28,6 +28,8 @@ export interface IComplectationTableProps extends IDataTestidProp {
   assemble?: ModelAssemble & IProductionTaskOrdered;
   entityType?: ActionEntityTypes;
   operation?: IOperationPathHeaderOperation | null;
+  productionTaskQuantity?: number | null;
+  productionTaskId?: number | null;
 }
 
 export interface IProductionTaskOrdered {

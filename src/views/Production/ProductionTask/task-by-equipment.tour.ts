@@ -12,7 +12,7 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Производственные задания по оборудованию',
       description:
-        'Страница отображает список производственных заданий, назначенных на выбранное оборудование.'
+        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Сборочные единицы и изделия показаны отдельно.'
     }
   },
   {
@@ -82,37 +82,6 @@ export const taskByEquipmentTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
-    },
-    content: {
-      title: 'Диапазон остальных типов',
-      description:
-        'Фильтр остальных типов расчета по выбранному диапазону дат начала работ.'
-    }
-  },
-  ...createExecutiveTableTourSteps('TaskByEquipment-OperationsTable'),
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Operations-Print"]'
-    },
-    content: {
-      title: 'Печать остальных типов',
-      description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор не меняет настройки таблицы.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]'
-    },
-    content: {
-      title: 'Экспорт в Excel',
-      description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]'
     },
     content: {
@@ -125,16 +94,26 @@ export const taskByEquipmentTour: TourStep[] = [
       element: '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
     },
     content: {
-      title: 'Диапазон автоматического расчета',
+      title: 'Диапазон начала работ',
       description:
-        'Фильтр автоматического расчета по выбранному диапазону дат начала работ.'
+        'Общий фильтр всех типов расчёта по диапазону дат начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
     }
   },
   ...createExecutiveTableTourSteps('TaskByEquipment-AutomaticTable'),
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Automatic-Print"]' },
     content: {
-      title: 'Печать автоматического расчета',
+      title: 'Печать производственных заданий',
       description:
         'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
     }
@@ -169,6 +148,16 @@ export const taskByEquipmentTour: TourStep[] = [
         'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
     }
   },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
+    },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
@@ -192,16 +181,9 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
   [
     {
       calendarSelectors: [
-        '[data-tour-id="TaskByEquipment-Filter-Operations-Range"]'
-      ],
-      printSelector: '[data-tour-id="TaskByEquipment-Operations-Print"]',
-      exportSelector: '[data-tour-id="TaskByEquipment-operations-ExcelExport"]',
-      tourIdPrefix: 'TaskByEquipment-OperationsTable'
-    },
-    {
-      calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]'
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
@@ -210,7 +192,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
     {
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
@@ -254,8 +237,6 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',
@@ -464,7 +445,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Начало работ',
         description:
-          'Начало работ по операции текущего оборудования. Календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо.'
+          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо. Для остальных типов синяя иконка руки в правом верхнем углу ячейки показывает способ расчёта начала работ; наведите на неё, чтобы увидеть название типа.'
       }
     },
     {
@@ -493,16 +474,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Просрочка готовности начала работ, ч',
         description:
           'Начало работ - Расчётная дата изготовления предыдущей операции'
-      }
-    },
-    {
-      attachTo: {
-        element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-      },
-      content: {
-        title: 'Просрочка начала работ, ч',
-        description:
-          '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
       }
     },
     {

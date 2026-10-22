@@ -72,6 +72,7 @@ import TaskHistory from '@/views/TaskBoard/TaskHistory.vue';
 import TaskTime from '@/views/TaskBoard/TaskTime.vue';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { useCommentEntityStore } from '@/stores/comment-entity';
+import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
 import type {
   ITaskCommentsProps,
   TTaskCommentsView
@@ -109,6 +110,7 @@ const viewLabels = computed((): string[] =>
 );
 const route = useRoute();
 const commentEntityStore = useCommentEntityStore();
+const commentCounters = useTaskCommentCountersStore();
 const isCommentsReady = ref(false);
 let commentsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -137,6 +139,29 @@ const isCurrentTaskComments = computed((): boolean => {
   // Query-параметр содержит id верхней задачи или подзадачи в текущем стеке.
   return props.active ?? Number(route?.query.task) === props.taskId;
 });
+
+// Ответы входят в счётчик даже при неизменном числе корневых комментариев.
+watch(
+  () =>
+    JSON.stringify(
+      commentEntityStore.getCommentEntities.map(comment => [
+        comment.id,
+        comment.replies_count,
+        comment.replies?.map(reply => reply.id)
+      ])
+    ),
+  () => {
+    if (
+      props.entityType === ActionEntityTypes.tasks &&
+      props.taskId &&
+      isCurrentTaskComments.value &&
+      !document.hidden &&
+      commentEntityStore._commentEntityContextKey === `tasks:${props.taskId}`
+    ) {
+      void commentCounters.markTaskRead(props.taskId);
+    }
+  }
+);
 
 // Данные начинают загружаться вместе с задачей, поэтому при прокрутке список уже готов к показу.
 watch(

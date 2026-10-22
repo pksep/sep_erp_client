@@ -1,273 +1,270 @@
 <template>
-  <div data-testid="OperationTableProduction-root">
-    <YTable
-      class="operation-table"
-      data-testid="OperationTableProduction-table"
-      :column-count="dynamicCountColumn"
-      :is-error="props.isErrorFetch"
-      @error-handler="unmountRefreshTable"
-      @unmount-scroll="handlePaginate"
-    >
-      <template #colspan>
-        <col
-          v-for="column in sortedColgroupItems"
-          :key="column.key"
-          :class="{ 'no-print': column.type === 'service' }"
-          :style="{ width: `${column.width}px` }"
-        />
-      </template>
-      <template #head>
-        <YHeadTableRow data-testid="OperationTableProduction-theadRow">
-          <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
-            <YTableTh
-              v-if="headItem.type === 'service'"
-              class="no-print"
-              rowspan="2"
-              style="height: 30px"
-              :data-testid="headItem.dataTestId"
-              :data-tour-id="headItem.dataTourId"
-            />
+  <YTable
+    class="operation-table"
+    data-testid="OperationTableProduction-table"
+    :column-count="dynamicCountColumn"
+    :is-error="props.isErrorFetch"
+    @error-handler="unmountRefreshTable"
+    @unmount-scroll="handlePaginate"
+  >
+    <template #colspan>
+      <col
+        v-for="column in sortedColgroupItems"
+        :key="column.key"
+        :class="{ 'no-print': column.type === 'service' }"
+        :style="{ width: `${column.width}px` }"
+      />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="OperationTableProduction-theadRow">
+        <template v-for="headItem in sortedHeaderItems" :key="headItem.key">
+          <YTableTh
+            v-if="headItem.type === 'service'"
+            class="no-print"
+            rowspan="2"
+            style="height: 30px"
+            :data-testid="headItem.dataTestId"
+            :data-tour-id="headItem.dataTourId"
+          />
 
-            <component
-              :is="
-                renderHeaderLabel(
-                  headItem.column,
-                  selectedColumns?.has(headItem.column.key) ?? false,
-                  headItem.colspan
-                )
-              "
-              v-else-if="headItem.type === 'column'"
-            />
-
-            <YTableTh
-              v-else
-              class="operation-table__th operation-table__th_time"
-              data-testid="OperationTableProduction-thExecutionTime"
-              data-tour-id="OperationTableProduction-thExecutionTime"
-              style="height: 30px"
-              :class="{
-                'selected-th': timeColumnItems.some(column =>
-                  selectedColumns?.has(column.key)
-                )
-              }"
-              :colspan="timeColumnItems.length"
-            >
-              Время выполнения ч/мин.
-            </YTableTh>
-          </template>
-        </YHeadTableRow>
-
-        <YHeadTableRow
-          class="operation-table__head-row operation-table__head-row_time"
-          data-testid="OperationTableProduction-theadRow-2"
-        >
           <component
             :is="
               renderHeaderLabel(
-                column,
-                selectedColumns?.has(column.key) ?? false
+                headItem.column,
+                selectedColumns?.has(headItem.column.key) ?? false,
+                headItem.colspan
               )
             "
-            v-for="column in timeColumnItems"
-            :key="column.key"
+            v-else-if="headItem.type === 'column'"
           />
-        </YHeadTableRow>
-      </template>
 
-      <template #search>
-        <YSearch
-          v-model="state.searchString"
-          data-testid="OperationTable-SearchInput"
-          data-tour-id="OperationTable-SearchInput"
-          placeholder="Поиск по обозначению и наименованию"
-          style="width: 590px"
-          show-history
-          @choosed="handleSearch"
-          @enter="handleSearch"
+          <YTableTh
+            v-else
+            class="operation-table__th operation-table__th_time"
+            data-testid="OperationTableProduction-thExecutionTime"
+            data-tour-id="OperationTableProduction-thExecutionTime"
+            style="height: 30px"
+            :class="{
+              'selected-th': timeColumnItems.some(column =>
+                selectedColumns?.has(column.key)
+              )
+            }"
+            :colspan="timeColumnItems.length"
+          >
+            Время выполнения ч/мин.
+          </YTableTh>
+        </template>
+      </YHeadTableRow>
+
+      <YHeadTableRow
+        class="operation-table__head-row operation-table__head-row_time"
+        data-testid="OperationTableProduction-theadRow-2"
+      >
+        <component
+          :is="
+            renderHeaderLabel(column, selectedColumns?.has(column.key) ?? false)
+          "
+          v-for="column in timeColumnItems"
+          :key="column.key"
         />
-      </template>
+      </YHeadTableRow>
+    </template>
 
-      <template #body>
-        <template v-if="isLoading">
-          <YTableRow v-for="l in 15" :key="l" class="operation-table__row">
-            <YTableTd
-              v-for="column in sortedColgroupItems"
-              :key="column.key"
-              class="operation-table__td"
+    <template #search>
+      <YSearch
+        v-model="state.searchString"
+        data-testid="OperationTable-SearchInput"
+        data-tour-id="OperationTable-SearchInput"
+        placeholder="Поиск по обозначению и наименованию"
+        style="width: 590px"
+        show-history
+        @choosed="handleSearch"
+        @enter="handleSearch"
+      />
+    </template>
+
+    <template #body>
+      <template v-if="isLoading">
+        <YTableRow v-for="l in 15" :key="l" class="operation-table__row">
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="operation-table__td"
+            :class="
+              column.type === 'column'
+                ? getSkeletonCellClass(column.columnKey)
+                : []
+            "
+          >
+            <YSkeleton
+              class="operation-table__skeleton"
               :class="
                 column.type === 'column'
-                  ? getSkeletonCellClass(column.columnKey)
+                  ? getSkeletonClass(column.columnKey)
                   : []
               "
-            >
-              <YSkeleton
-                class="operation-table__skeleton"
-                :class="
-                  column.type === 'column'
-                    ? getSkeletonClass(column.columnKey)
-                    : []
-                "
-              />
-            </YTableTd>
-          </YTableRow>
-        </template>
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
-        <template v-else>
-          <YTableRow
-            v-for="(productionItem, inx) of props.items"
-            :key="`${productionItem.productionTaskId}_${productionItem.id}_${inx}`"
-            class="td-row operation-table__row"
-            data-testid="OperationTableProduction-tbodyRow"
+      <template v-else>
+        <YTableRow
+          v-for="(productionItem, inx) of props.items"
+          :key="`${productionItem.productionTaskId}_${productionItem.id}_${inx}`"
+          class="td-row operation-table__row"
+          data-testid="OperationTableProduction-tbodyRow"
+        >
+          <!-- Общее меню действий для производственного задания и изделия. -->
+          <YTableTd
+            class="center no-print"
+            data-testid="OperationTable-Popover"
+            @click="togglePopover(getPopoverId(productionItem, inx), $event)"
+            @click.stop
           >
-            <!-- Общее меню действий для производственного задания и изделия. -->
-            <YTableTd
-              class="center no-print"
-              data-testid="OperationTable-Popover"
-              @click="togglePopover(getPopoverId(productionItem, inx), $event)"
-              @click.stop
-            >
-              <div class="center_block">
-                <ActionPopover
-                  tooltip="Список заказов и производственные задания"
-                  :is-show="
-                    statePopover.popoverOpen[getPopoverId(productionItem, inx)]
-                  "
-                  :options="[
-                    {
-                      value: 'Производственные задания',
-                      disabled: !permissionsStore.canRequirement(
-                        PRODUCTION_TASKS_VIEW_PERMISSION
-                      ),
-                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
-                      function: () => dbClick(productionItem)
-                    },
-                    {
-                      value: 'Список заказов',
-                      permission: ORDERS_LIST_VIEW_POLICY,
-                      function: () => openShipments(productionItem)
-                    }
-                  ]"
-                  @close="closePopover(getPopoverId(productionItem, inx))"
-                />
-              </div>
-            </YTableTd>
-
-            <template v-for="column in sortedColumnItemsBody" :key="column.key">
-              <component
-                :is="
-                  column.render({
-                    production: productionItem,
-                    productionItem,
-                    inx,
-                    rowspan: 1
-                  })
+            <div class="center_block">
+              <ActionPopover
+                tooltip="Список заказов и производственные задания"
+                :is-show="
+                  statePopover.popoverOpen[getPopoverId(productionItem, inx)]
                 "
+                :options="[
+                  {
+                    value: 'Производственные задания',
+                    disabled: !permissionsStore.canRequirement(
+                      PRODUCTION_TASKS_VIEW_PERMISSION
+                    ),
+                    disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                    function: () => dbClick(productionItem)
+                  },
+                  {
+                    value: 'Список заказов',
+                    permission: ORDERS_LIST_VIEW_POLICY,
+                    function: () => openShipments(productionItem)
+                  }
+                ]"
+                @close="closePopover(getPopoverId(productionItem, inx))"
               />
-            </template>
-          </YTableRow>
+            </div>
+          </YTableTd>
 
-          <YTableRow v-if="isPaginating" class="operation-table__row">
-            <YTableTd
-              v-for="column in sortedColgroupItems"
-              :key="column.key"
-              class="operation-table__td"
+          <template v-for="column in sortedColumnItemsBody" :key="column.key">
+            <component
+              :is="
+                column.render({
+                  production: productionItem,
+                  productionItem,
+                  inx,
+                  rowspan: 1
+                })
+              "
+            />
+          </template>
+        </YTableRow>
+
+        <YTableRow v-if="isPaginating" class="operation-table__row">
+          <YTableTd
+            v-for="column in sortedColgroupItems"
+            :key="column.key"
+            class="operation-table__td"
+            :class="
+              column.type === 'column'
+                ? getSkeletonCellClass(column.columnKey)
+                : []
+            "
+          >
+            <YSkeleton
+              class="operation-table__skeleton"
               :class="
                 column.type === 'column'
-                  ? getSkeletonCellClass(column.columnKey)
+                  ? getSkeletonClass(column.columnKey)
                   : []
               "
-            >
-              <YSkeleton
-                class="operation-table__skeleton"
-                :class="
-                  column.type === 'column'
-                    ? getSkeletonClass(column.columnKey)
-                    : []
-                "
-              />
-            </YTableTd>
-          </YTableRow>
+            />
+          </YTableTd>
+        </YTableRow>
 
-          <YTableRow
-            v-if="props.items.length"
-            id="result-row"
-            class="td-row operation-table__row operation-table__row_result result-row"
-            data-testid="OperationTable-tbodyRow"
+        <YTableRow
+          v-if="props.items.length"
+          id="result-row"
+          class="td-row operation-table__row operation-table__row_result result-row"
+          data-testid="OperationTable-tbodyRow"
+        >
+          <YTableTd
+            v-for="cell in resultRowCells"
+            :key="cell.key"
+            class="operation-table__td"
+            :class="cell.classes"
+            :colspan="cell.colspan"
           >
-            <YTableTd
-              v-for="cell in resultRowCells"
-              :key="cell.key"
-              class="operation-table__td"
-              :class="cell.classes"
-              :colspan="cell.colspan"
-            >
-              {{ cell.value }}
-            </YTableTd>
-          </YTableRow>
-        </template>
+            {{ cell.value }}
+          </YTableTd>
+        </YTableRow>
+
+        <Teleport to="body">
+          <ModalCbed
+            :id="state.selectCbed?.id"
+            :data-testid="`OperationTableProduction-ModalCbed${state.selectCbed?.id}`"
+            :open="state.openCbed"
+            @unmount-close="unmountCloseModal"
+          />
+          <ModalProduct
+            :id="state.selectProduct?.id"
+            :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
+            :open="state.openProduct"
+            @unmount-close="unmountCloseModal"
+          />
+          <ModalDetal
+            :id="state.selectDetal?.id"
+            :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
+            :open="state.openDetal"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalShipmentsToIzed
+            v-if="state.shipmentKey"
+            :id="state.entityIdForShipment"
+            :key="state.shipmentKey"
+            :type="state.entityTypeForShipment"
+          />
+
+          <ModalOperationPathMetaloworking
+            :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+            :metaloworking-id="state.metaloworkingId"
+            :open="state.showOperationPathModal"
+            :production-task-id="state.selectProductionTaskId"
+            @unmount-change-operations="unmountChangeOperations"
+            @unmount-close="closeOperationModal"
+            @unmount-mark-ban="unmountBanMark"
+          />
+
+          <ModalOperationPath
+            :assembleId="state.assembleId"
+            :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+            :open="state.isShowAssembleOperationModal"
+            :production-task-id="state.selectProductionTaskId"
+            @unmount-change-options="unmountChangeOperations"
+            @unmount-close="closeOperationModal"
+          />
+
+          <ModalOperationByPt
+            :entity-id="state.selectedEntityId"
+            :entity-type="state.selecteEntityType"
+            :open="state.isShowOperationByPtModal"
+            :operation-id="state.selectedId"
+            :production-task-id="state.selectProductionTaskId"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalOneProductionTaskNew
+            :id="state.selectProductionTaskId"
+            :open="state.isShowProductionTaskModal"
+            @unmount-close="unmountCloseModal"
+          />
+        </Teleport>
       </template>
-    </YTable>
-
-    <ModalCbed
-      :id="state.selectCbed?.id"
-      :data-testid="`OperationTableProduction-ModalCbed${state.selectCbed?.id}`"
-      :open="state.openCbed"
-      @unmount-close="unmountCloseModal"
-    />
-    <ModalProduct
-      :id="state.selectProduct?.id"
-      :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
-      :open="state.openProduct"
-      @unmount-close="unmountCloseModal"
-    />
-    <ModalDetal
-      :id="state.selectDetal?.id"
-      :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
-      :open="state.openDetal"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :id="state.entityIdForShipment"
-      :key="state.shipmentKey"
-      :type="state.entityTypeForShipment"
-    />
-
-    <ModalOperationPathMetaloworking
-      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
-      :metaloworking-id="state.metaloworkingId"
-      :open="state.showOperationPathModal"
-      :production-task-id="state.selectProductionTaskId"
-      @unmount-change-operations="unmountChangeOperations"
-      @unmount-close="closeOperationModal"
-      @unmount-mark-ban="unmountBanMark"
-    />
-
-    <ModalOperationPath
-      :assembleId="state.assembleId"
-      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
-      :open="state.isShowAssembleOperationModal"
-      :production-task-id="state.selectProductionTaskId"
-      @unmount-change-options="unmountChangeOperations"
-      @unmount-close="closeOperationModal"
-    />
-
-    <ModalOperationByPt
-      :entity-id="state.selectedEntityId"
-      :entity-type="state.selecteEntityType"
-      :open="state.isShowOperationByPtModal"
-      :operation-id="state.selectedId"
-      :production-task-id="state.selectProductionTaskId"
-      @unmount-close="unmountCloseModal"
-    />
-
-    <ModalOneProductionTaskNew
-      :id="state.selectProductionTaskId"
-      :open="state.isShowProductionTaskModal"
-      @unmount-close="unmountCloseModal"
-    />
-  </div>
+    </template>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -313,10 +310,10 @@ import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue'
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import {
+  getOperationDateNeighbours,
+  getOperationSequenceStartAlert
+} from '@/utils/date/get-operation-date-alert';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { DateAlertMessage } from '@/utils/enums';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
@@ -446,11 +443,6 @@ const state = reactive({
       sortDesc: undefined,
       number: 0
     },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortField: ProductionPlanSortField.startTimeDelay,
-      sortDesc: undefined,
-      number: 0
-    },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
       sortField: ProductionPlanSortField.calculatedStartTimeDelay,
       sortDesc: undefined,
@@ -521,7 +513,6 @@ watch(
         tablesEnumConfig.productionDelay,
         ProductionPlanSortField.productionDelay
       ],
-      [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
       [
         tablesEnumConfig.calculatedStartTimeDelay,
         ProductionPlanSortField.calculatedStartTimeDelay
@@ -963,49 +954,35 @@ const renderEntityTypeCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: OperationProductionRenderData): VNodeChild =>
-  h(
+const renderStartTimeCell = (
+  data: OperationProductionRenderData
+): VNodeChild => {
+  // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
+  const alert = getOperationSequenceStartAlert(
+    data.productionItem.startTime,
+    data.productionItem.operations || []
+  );
+
+  return h(
     TableTd,
     {
-      class: [
-        'center operation-table-production__td',
-        getStartTimeClass(
-          data.productionItem.startTime,
-          data.productionItem.firstPlanReadyDate
-        )
-      ],
+      class: ['center operation-table-production__td', alert.className],
       'data-testid': 'OperationTableProduction-tdUrgencyDate',
       rowspan: data.rowspan
     },
-    {
-      default: () => [
-        data.productionItem.startTime
-          ? getLocalDateAndTime(data.productionItem.startTime, true)
-          : '-',
-        getStartTimeClass(
-          data.productionItem.startTime,
-          data.productionItem.firstPlanReadyDate
-        )
-          ? h(TableTimeAttentionIcon, {
-              class: 'operation-table-production__icon_time',
-              tooltip: getDateTooltip([
-                [
-                  getCheckOverlayStartTime(
-                    data.productionItem.startTime,
-                    data.productionItem.firstPlanReadyDate
-                  ),
-                  DateAlertMessage.earlyStartTimeOperation
-                ],
-                [
-                  getCheckLateStartTime(data.productionItem.startTime),
-                  DateAlertMessage.earlyStartTime
-                ]
-              ])
-            })
-          : ''
-      ]
-    }
+    () => [
+      data.productionItem.startTime
+        ? getLocalDateAndTime(data.productionItem.startTime, true)
+        : '-',
+      alert.tooltip
+        ? h(TableTimeAttentionIcon, {
+            class: 'operation-table-production__icon_time',
+            tooltip: alert.tooltip
+          })
+        : ''
+    ]
   );
+};
 
 /**
  * Рендерит требуемое время готовности и открывает связанный объект по клику.
@@ -1123,27 +1100,20 @@ const renderChildrenCalculateNeedsTimeCell = (
 
 /**
  * Рендерит фактическую или расчётную просрочку начала работ.
- * @param isCalculated - Выбирает просрочку расчётного начала.
  * @param data - Данные строки таблицы.
- * @returns VNode ячейки просрочки начала работ.
+ * @returns VNode ячейки просрочки расчётного начала работ.
  */
-const renderStartTimeDelayCell = (
-  data: OperationProductionRenderData,
-  isCalculated = false
+const renderCalculatedStartTimeDelayCell = (
+  data: OperationProductionRenderData
 ): VNodeChild => {
-  const startTimeDelay =
-    data.productionItem[
-      isCalculated ? 'calculatedStartTimeDelay' : 'startTimeDelay'
-    ];
-  const isNumberDelay = typeof startTimeDelay === 'number';
+  const calculatedStartTimeDelay = data.productionItem.calculatedStartTimeDelay;
+  const isNumberDelay = typeof calculatedStartTimeDelay === 'number';
 
   // Директиву применяем только для фактически полученного числового значения.
   return renderTextCellWithNumberDirective(
     'center',
-    isCalculated
-      ? 'OperationTableProduction-tdCalculatedStartTimeDelay'
-      : 'OperationTableProduction-tdStartTimeDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(startTimeDelay) : '-',
+    'OperationTableProduction-tdCalculatedStartTimeDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(calculatedStartTimeDelay) : '-',
     data.rowspan,
     isNumberDelay
   );
@@ -1180,7 +1150,15 @@ const renderOperationListCell = (
             operInx === 0 &&
             data.productionItem.workingType === StockOrderType.metall,
           mainTime: data.productionItem.operations?.[operInx]?.mainTime,
-          startTime: data.productionItem?.startTime,
+          startTime: data.productionItem.operations?.[operInx]?.startTime,
+          prevDateExecute: getOperationDateNeighbours(
+            data.productionItem.operations?.[operInx] || {},
+            data.productionItem.operations || []
+          ).previous?.calculateNeedsTime,
+          nextStartTime: getOperationDateNeighbours(
+            data.productionItem.operations?.[operInx] || {},
+            data.productionItem.operations || []
+          ).next?.startTime,
           onUnmountClick: (operationId: number) =>
             handleClickOnOperation(
               operationId,
@@ -1362,7 +1340,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         break;
 
       case tablesEnumConfig.startTime:
-        if (props.workingType !== StockOrderType.ass) break;
         items.push({
           key: item,
           headerLabel: data =>
@@ -1545,26 +1522,6 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
         });
         break;
 
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderProductionSortHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'OperationTableProduction-thStartTimeDelay',
-              'OperationTableProduction-thStartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false,
-              ['operation-table__th_delay-start']
-            ),
-          width: 100,
-          dataTestId: 'OperationTableProduction-thStartTimeDelay',
-          dataTourId: 'OperationTableProduction-thStartTimeDelay',
-          render: renderStartTimeDelayCell
-        });
-        break;
-
       case tablesEnumConfig.calculatedStartTimeDelay:
         items.push({
           key: item,
@@ -1581,7 +1538,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
           width: 100,
           dataTestId: 'OperationTableProduction-thCalculatedStartTimeDelay',
           dataTourId: 'OperationTableProduction-thCalculatedStartTimeDelay',
-          render: data => renderStartTimeDelayCell(data, true)
+          render: data => renderCalculatedStartTimeDelayCell(data)
         });
         break;
 
@@ -2356,7 +2313,6 @@ defineExpose({ excelColumnDefinitions });
 
 <style scoped>
 .operation-table {
-  height: calc(100vh - 415px);
   color: var(--text-primary);
 }
 

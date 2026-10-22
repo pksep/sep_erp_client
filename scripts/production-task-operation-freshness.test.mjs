@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { Reqi, isClientError } from '@pksep/reqi';
 import ts from 'typescript';
+import { computed, ref } from 'vue';
 
 const require = createRequire(import.meta.url);
 const {
@@ -94,6 +95,7 @@ function fixture(type = 'metall') {
   const notifications = [];
   const timers = [];
   const reloads = [];
+  const events = [];
   const serverApi = new Reqi('http://localhost/api');
   const productionTaskStore = loadHandlers(
     'stores/production-task.ts',
@@ -103,6 +105,11 @@ function fixture(type = 'metall') {
   const { fetchGetTechProcess } = loadHandlers(
     'api/tech-process.ts',
     ['fetchGetTechProcess'],
+    { serverApi }
+  );
+  const { fetchAddingProductionTaskPosition } = loadHandlers(
+    'api/production-task.ts',
+    ['fetchAddingProductionTaskPosition'],
     { serverApi }
   );
   const { useFormatPosition } = loadHandlers(
@@ -121,9 +128,10 @@ function fixture(type = 'metall') {
     ],
     {
       state,
-      props: {},
+      props: { productionTaskId: 589 },
       productionTaskStore,
       fetchGetTechProcess,
+      fetchAddingProductionTaskPosition,
       OperationSchema,
       StockOrderType: { ass: 'ass', metall: 'metall' },
       CreateProductionTaskMode: { decomposition: 'decomposition' },
@@ -132,7 +140,8 @@ function fixture(type = 'metall') {
       showMessage: (...args) => notifications.push(args),
       isClientError,
       window: { location: { reload: () => reloads.push(true) } },
-      setTimeout: (...args) => timers.push(args)
+      setTimeout: (...args) => timers.push(args),
+      emits: (...args) => events.push(args)
     }
   );
   handlers.updateOperationList();
@@ -156,7 +165,8 @@ function fixture(type = 'metall') {
     originalOperations,
     notifications,
     timers,
-    reloads
+    reloads,
+    events
   };
 }
 
@@ -881,5 +891,473 @@ test('live edits cannot cause a changed operation to retain its old assignment',
   );
   assert.deepEqual(page.operations[1].productionOperatioins[0].selectedUsers, [
     7
+  ]);
+});
+
+/** Связывает настоящие обработчики мастера, таблицы и окна назначения. */
+function assignmentDialog(page, enabled = true) {
+  const tableState = {
+    operations: page.operations,
+    selectOperation: page.operations[0]
+  };
+  const { refreshOperationAssignments } = loadHandlers(
+    'views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue',
+    ['refreshOperationAssignments'],
+    {
+      refreshSelectedOperations: page.refreshSelectedOperations,
+      showMessage: (...args) => page.notifications.push(args)
+    }
+  );
+  const { refreshSelectedOperation } = loadHandlers(
+    'views/Production/ProductionTask/OperationTable.vue',
+    ['refreshSelectedOperation'],
+    {
+      state: tableState,
+      props: { refreshOperations: refreshOperationAssignments }
+    }
+  );
+  const closed = [];
+  const isRefreshingOperations = ref(false);
+  const props = {
+    operation: tableState.selectOperation,
+    workType: page.state.productionOperationType,
+    refreshOperations: enabled ? refreshSelectedOperation : undefined
+  };
+  const handlers = loadHandlers(
+    'views/Production/ProductionTask/ModalOperation.vue',
+    ['isDisableSave', 'refreshOperations', 'unmountClose', 'unmountCancel'],
+    {
+      props,
+      computed,
+      isRefreshingOperations,
+      usedEquipmentsByEntityId: ref({}),
+      StockOrderType: { metall: 'metall', ass: 'ass' },
+      prevProductionOperatioins: ref(
+        props.operation.productionOperatioins.map(item => ({
+          selectedUsers: [...item.selectedUsers],
+          selectedEquipments: [...item.selectedEquipments]
+        }))
+      ),
+      emits: (...args) => closed.push(args),
+      showMessage: (...args) => page.notifications.push(args)
+    }
+  );
+
+  return { ...handlers, tableState, isRefreshingOperations, closed };
+}
+
+test('returning from an unchanged entity preserves the open operation and draft assignments', async t => {
+  const page = fixture('ass');
+  const dialog = assignmentDialog(page);
+  const selected = dialog.tableState.selectOperation;
+  const snapshot = page.state.selectedPositionPO[0].expectedOperations;
+  selected.productionOperatioins[0].selectedUsers = [123];
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response(
+        JSON.stringify({ id: 50, operations: page.originalOperations }),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+  );
+
+  assert.equal(await dialog.refreshOperations(), true);
+  assert.equal(dialog.tableState.selectOperation, selected);
+  assert.equal(page.state.selectedPositionPO[0].expectedOperations, snapshot);
+  assert.deepEqual(selected.productionOperatioins[0].selectedUsers, [123]);
+  assert.equal(page.notifications.length, 0);
+
+  // Отмена после успешной проверки по-прежнему возвращает исходный выбор.
+  dialog.unmountCancel();
+  assert.deepEqual(selected.productionOperatioins[0].selectedUsers, [7]);
+});
+
+for (const trigger of ['refreshOperations', 'unmountClose']) {
+  test(`${trigger}: same operation ID with a new type closes stale assignment and updates step three`, async t => {
+    const page = fixture('ass');
+    const dialog = assignmentDialog(page);
+    const freshOperations = structuredClone(page.originalOperations);
+    freshOperations[0] = {
+      ...freshOperations[0],
+      tOperationId: 13,
+      full_name: 'Упаковка'
+    };
+    const requests = [];
+    t.mock.method(globalThis, 'fetch', async request => {
+      requests.push(request.method);
+
+      return new Response(
+        JSON.stringify({ id: 50, operations: freshOperations }),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    });
+
+    await dialog[trigger]();
+
+    assert.equal(dialog.tableState.selectOperation, null);
+    assert.deepEqual(dialog.closed, [], 'stale assignment is never confirmed');
+    assert.deepEqual(
+      requests,
+      ['GET'],
+      'checking assignments does not save the task'
+    );
+    assert.deepEqual(
+      page.operations.map(operation => operation.tOperationId),
+      [13, 2]
+    );
+    assert.equal(page.operations[0].full_name, 'Упаковка');
+    assert.equal(page.operations[0].productionOperatioins[0].operationId, 11);
+    assert.deepEqual(
+      page.operations[0].productionOperatioins[0].selectedUsers,
+      []
+    );
+    assert.deepEqual(
+      page.operations[1].productionOperatioins[0].selectedUsers,
+      [7]
+    );
+    assert.equal(page.isOperationsWithUsers(page.operations), false);
+  });
+}
+
+test('a changed row leaves its old type while other rows keep their individual assignments', async t => {
+  const page = fixture('ass');
+  const other = structuredClone(page.state.selectedPositionPO[0]);
+  other.id = 26;
+  other.entity.techProcesses.id = 51;
+  other.entity.techProcesses.operations = [{ id: 21, tOperationId: 1, idx: 0 }];
+  page.state.selectedPositionPO.push(other);
+  page.updateOperationList();
+  for (const operation of page.operations) {
+    for (const position of operation.productionOperatioins) {
+      position.selectedUsers = [100 + position.operationId];
+    }
+  }
+  const dialog = assignmentDialog(page);
+  const freshOperations = structuredClone(page.originalOperations);
+  freshOperations[0].tOperationId = 13;
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async request =>
+      new Response(
+        JSON.stringify(
+          request.url.endsWith('/50')
+            ? { id: 50, operations: freshOperations }
+            : other.entity.techProcesses
+        ),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+  );
+
+  await dialog.refreshOperations();
+
+  const previousType = page.operations.find(
+    operation => operation.tOperationId === 1
+  );
+  assert.equal(previousType.counts, 1);
+  assert.deepEqual(
+    previousType.productionOperatioins.map(item => item.id),
+    [26]
+  );
+  assert.deepEqual(previousType.productionOperatioins[0].selectedUsers, [121]);
+  const packaging = page.operations.find(
+    operation => operation.tOperationId === 13
+  );
+  assert.equal(packaging.counts, 1);
+  assert.deepEqual(
+    packaging.productionOperatioins.map(item => item.id),
+    [25]
+  );
+  assert.deepEqual(packaging.productionOperatioins[0].selectedUsers, []);
+});
+
+for (const change of ['removed', 'archived']) {
+  test(`${change} operation closes stale assignment even when no new assignments are needed`, async t => {
+    const page = fixture('ass');
+    const dialog = assignmentDialog(page);
+    const freshOperations =
+      change === 'removed'
+        ? page.originalOperations.slice(1)
+        : page.originalOperations.map((operation, index) => ({
+            ...operation,
+            ban: index === 0
+          }));
+    t.mock.method(
+      globalThis,
+      'fetch',
+      async () =>
+        new Response(JSON.stringify({ id: 50, operations: freshOperations }), {
+          headers: { 'Content-Type': 'application/json' }
+        })
+    );
+
+    await dialog.refreshOperations();
+
+    assert.equal(dialog.tableState.selectOperation, null);
+    assert.deepEqual(
+      page.operations.map(operation => operation.tOperationId),
+      [2]
+    );
+    assert.deepEqual(
+      page.operations[0].productionOperatioins[0].selectedUsers,
+      [7]
+    );
+  });
+}
+
+test('confirmation is locked during refresh and concurrent clicks cannot confirm stale assignments', async t => {
+  const page = fixture('ass');
+  const dialog = assignmentDialog(page);
+  let finishRead;
+  const pendingRead = new Promise(resolve => {
+    finishRead = resolve;
+  });
+  t.mock.method(globalThis, 'fetch', async () => {
+    await pendingRead;
+
+    return new Response(
+      JSON.stringify({
+        id: 50,
+        operations: [
+          { ...page.originalOperations[0], tOperationId: 13 },
+          page.originalOperations[1]
+        ]
+      }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+  });
+
+  const confirming = dialog.unmountClose();
+  assert.equal(dialog.isDisableSave.value, true);
+  await dialog.unmountClose();
+  dialog.unmountCancel();
+  assert.deepEqual(dialog.closed, []);
+  finishRead();
+  await confirming;
+  assert.deepEqual(dialog.closed, []);
+  assert.equal(dialog.isRefreshingOperations.value, false);
+});
+
+test('failed modal refresh preserves drafts, prevents confirmation, and permits a successful retry', async t => {
+  const page = fixture('ass');
+  const dialog = assignmentDialog(page);
+  const before = structuredClone(page.operations);
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('Failed to fetch');
+  });
+
+  await dialog.unmountClose();
+  assert.deepEqual(dialog.closed, []);
+  assert.deepEqual(page.operations, before);
+  assert.equal(dialog.isRefreshingOperations.value, false);
+  assert.equal(page.notifications.at(-1)[2], 'e');
+
+  fetchMock.mock.mockImplementation(
+    async () =>
+      new Response(
+        JSON.stringify({ id: 50, operations: page.originalOperations }),
+        {
+          headers: { 'Content-Type': 'application/json' }
+        }
+      )
+  );
+  await dialog.unmountClose();
+  assert.deepEqual(dialog.closed, [['unmount-close']]);
+});
+
+test('consumers without the refresh callback retain confirmation without HTTP reads', async t => {
+  const page = fixture('ass');
+  const dialog = assignmentDialog(page, false);
+  const fetchMock = t.mock.method(globalThis, 'fetch');
+
+  await dialog.unmountClose();
+
+  assert.equal(fetchMock.mock.callCount(), 0);
+  assert.deepEqual(dialog.closed, [['unmount-close']]);
+});
+
+for (const type of ['ass', 'metall']) {
+  test(`append ${type}: final save after another-tab edit refreshes operations and requires an explicit reassigned retry`, async t => {
+    const page = fixture(type);
+    const initialSnapshot = structuredClone(
+      page.state.selectedPositionPO[0].expectedOperations
+    );
+    const freshOperations = [
+      {
+        ...page.originalOperations[0],
+        tOperationId: 13,
+        full_name: 'Упаковка'
+      },
+      page.originalOperations[1]
+    ];
+    const posts = [];
+    const reads = [];
+    let conflict = true;
+
+    t.mock.method(globalThis, 'fetch', async request => {
+      if (request.method === 'GET') {
+        reads.push(request.url);
+
+        return new Response(
+          JSON.stringify({ id: 50, operations: freshOperations }),
+          {
+            headers: { 'Content-Type': 'application/json' }
+          }
+        );
+      }
+
+      assert.equal(
+        request.url,
+        'http://localhost/api/production-task/create/operation/pos'
+      );
+      posts.push(await request.json());
+
+      return new Response(
+        JSON.stringify(conflict ? { message: conflictMessage } : true),
+        {
+          status: conflict ? 409 : 200,
+          headers: { 'Content-Type': 'application/json' }
+        }
+      );
+    });
+
+    await page.saveProductionTask(false, page.operations);
+
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0].production_task_id, 589);
+    assert.deepEqual(posts[0].expectedOperations, initialSnapshot);
+    assert.deepEqual(reads, ['http://localhost/api/tech-process/50']);
+    assert.deepEqual(page.events, [], 'conflict keeps the append modal open');
+    assert.deepEqual(page.notifications.at(-1), ['', refreshedMessage, 'w']);
+    assert.deepEqual(
+      page.operations.map(operation => operation.tOperationId),
+      [13, 2]
+    );
+    assert.deepEqual(
+      page.operations[0].productionOperatioins[0].selectedUsers,
+      []
+    );
+    assert.deepEqual(
+      page.operations[0].productionOperatioins[0].selectedEquipments,
+      []
+    );
+    assert.deepEqual(
+      page.operations[1].productionOperatioins[0].selectedUsers,
+      [7]
+    );
+    assert.deepEqual(
+      page.operations[1].productionOperatioins[0].selectedEquipments,
+      [10]
+    );
+    assert.equal(page.isOperationsWithUsers(page.operations), false);
+
+    // Повторное сохранение до назначения новой операции не отправляет запрос.
+    await page.saveProductionTask(false, page.operations);
+    assert.equal(posts.length, 1);
+
+    page.operations[0].productionOperatioins[0].selectedUsers = [8];
+    page.operations[0].productionOperatioins[0].selectedEquipments = [20];
+    conflict = false;
+    await page.saveProductionTask(false, page.operations);
+
+    assert.equal(posts.length, 2);
+    assert.deepEqual(posts[1].expectedOperations, freshOperations);
+    assert.deepEqual(posts[1].operation_positions, [
+      { operationId: 11, employeeId: 8, equipmentId: 20 },
+      { operationId: 12, employeeId: 7, equipmentId: 10 }
+    ]);
+    assert.deepEqual(page.events, [['unmount-add-position', [25]]]);
+    assert.deepEqual(page.reloads, []);
+  });
+}
+
+test('append: failed conflict refresh keeps the original snapshot and draft for retry', async t => {
+  const page = fixture('ass');
+  const before = structuredClone(page.operations);
+  const snapshot = structuredClone(
+    page.state.selectedPositionPO[0].expectedOperations
+  );
+
+  t.mock.method(globalThis, 'fetch', async request => {
+    if (request.method === 'GET') throw new TypeError('Failed to fetch');
+
+    return new Response(JSON.stringify({ message: conflictMessage }), {
+      status: 409,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  });
+
+  await page.saveProductionTask(false, page.operations);
+
+  assert.deepEqual(page.operations, before);
+  assert.deepEqual(
+    page.state.selectedPositionPO[0].expectedOperations,
+    snapshot
+  );
+  assert.deepEqual(page.events, []);
+  assert.equal(page.notifications.at(-1)[2], 'e');
+  assert.equal(page.state.isFectching, false);
+  for (const [callback] of page.timers) callback();
+  assert.equal(page.state.loader, false);
+});
+
+test('append: removal of all operations prevents another submission without an active operation', async t => {
+  const page = fixture('ass');
+  let posts = 0;
+  t.mock.method(globalThis, 'fetch', async request => {
+    if (request.method === 'GET') {
+      return new Response(JSON.stringify({ id: 50, operations: [] }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    posts += 1;
+
+    return new Response(JSON.stringify({ message: conflictMessage }), {
+      status: 409,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  });
+
+  await page.saveProductionTask(false, page.operations);
+  assert.equal(page.operations.length, 0);
+  assert.equal(page.isOperationsWithUsers(page.operations), false);
+  await page.saveProductionTask(false, page.operations);
+  assert.equal(posts, 1);
+  assert.deepEqual(page.events, []);
+});
+
+test('append: unrelated conflicts retain assignments and do not refresh the technical process', async t => {
+  const page = fixture('ass');
+  const before = structuredClone(page.operations);
+  const methods = [];
+  t.mock.method(globalThis, 'fetch', async request => {
+    methods.push(request.method);
+
+    return new Response(
+      JSON.stringify({ message: 'Невозможно добавить позицию в архивную ПЗ' }),
+      {
+        status: 409,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    );
+  });
+
+  await page.saveProductionTask(false, page.operations);
+
+  assert.deepEqual(methods, ['POST']);
+  assert.deepEqual(page.operations, before);
+  assert.deepEqual(page.events, []);
+  assert.deepEqual(page.notifications.at(-1), [
+    '',
+    'Невозможно добавить позицию в архивную ПЗ',
+    'e'
   ]);
 });

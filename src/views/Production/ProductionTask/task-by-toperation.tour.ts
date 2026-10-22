@@ -75,6 +75,14 @@ export const taskByTOperationTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByTOperation-ReadyDateRange"]' },
+    content: {
+      title: 'Требуемая готовность текущей операции',
+      description:
+        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByTOperation-EquipmentFilter"]' },
     content: {
       title: 'Фильтр по оборудованию',
@@ -219,16 +227,6 @@ export const taskByTOperationTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]'
-    },
-    content: {
-      title: 'Просрочка начала работ, ч',
-      description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно планового начала работ.'
-    }
-  },
-  {
-    attachTo: {
       element: '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]'
     },
     content: {
@@ -363,8 +361,6 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-CalculatedDate"]',
   [tablesEnumConfig.workStartReadinessDelay]:
     '[data-tour-id="ExecutiveTable-Th-WorkStartReadinessDelay"]',
-  [tablesEnumConfig.startTimeDelay]:
-    '[data-tour-id="ExecutiveTable-Th-StartTimeDelay"]',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     '[data-tour-id="ExecutiveTable-Th-CalculatedStartTimeDelay"]',
   [tablesEnumConfig.deltaTime]: '[data-tour-id="ExecutiveTable-Th-DeltaTime"]',

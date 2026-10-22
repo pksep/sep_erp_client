@@ -5,7 +5,6 @@ export interface IPOTableByTypeOperationProps {
   items: IProductionTaskItem[];
   typeOperationId: number;
   usedEquipmentsByEntityId?: Record<number, number[]>;
-  qualifiedUsersOnly?: boolean;
 }
 
 export interface IOperationUserOption extends Pick<ModelUser, 'id' | 'login'> {

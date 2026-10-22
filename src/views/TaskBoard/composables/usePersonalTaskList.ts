@@ -1,0 +1,87 @@
+import { onUnmounted, reactive, watch } from 'vue';
+import useBoardApi, { extractBoardApiError } from '@/api/board';
+import { useAuthStore } from '@/stores/auth';
+import { mapTaskBoardTask } from '@/stores/task-board';
+import { useBoardNotifications } from './useBoardNotifications';
+import type {
+  IPersonalTaskList,
+  IPersonalTaskListState,
+  TPersonalTaskScope
+} from '../interface/personal-task';
+
+/** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
+export function usePersonalTaskList(
+  scope: TPersonalTaskScope
+): IPersonalTaskList {
+  const api = useBoardApi();
+  const auth = useAuthStore();
+  const { showError } = useBoardNotifications();
+  const state = reactive<IPersonalTaskListState>({
+    items: [],
+    offset: 0,
+    hasMore: true,
+    loading: false,
+    failed: false,
+    initialized: false
+  });
+  let generation = 0;
+
+  /** Только одна порция одновременно; ответ прежней сессии никогда не попадает в новый список. */
+  async function loadMore(): Promise<void> {
+    if (state.loading || state.failed || !state.hasMore) return;
+    const currentGeneration = generation;
+    state.loading = true;
+
+    try {
+      const result = await api.fetchPersonalTasks(scope, state.offset);
+      if (currentGeneration !== generation) return;
+      if (!result.ok)
+        throw new Error(
+          extractBoardApiError(result.data, 'Не удалось получить задачи')
+        );
+
+      const existing = new Set(state.items.map(item => item.task.id));
+      state.items.push(
+        ...result.data.items
+          .filter(item => !existing.has(item.task.id))
+          .map(item => ({ ...item, task: mapTaskBoardTask(item.task) }))
+      );
+      state.offset = result.data.offset;
+      state.hasMore = result.data.hasMore;
+    } catch (error) {
+      if (currentGeneration !== generation) return;
+      state.failed = true;
+      showError(
+        error instanceof Error ? error.message : 'Не удалось получить задачи'
+      );
+    } finally {
+      if (currentGeneration === generation) {
+        state.loading = false;
+        state.initialized = true;
+      }
+    }
+  }
+
+  watch(
+    () => auth._sessionRevision,
+    () => {
+      generation += 1;
+      Object.assign(state, {
+        items: [],
+        offset: 0,
+        hasMore: true,
+        loading: false,
+        failed: false,
+        initialized: false
+      });
+      void loadMore();
+    },
+    { immediate: true, flush: 'sync' }
+  );
+
+  onUnmounted(() => {
+    generation += 1;
+  });
+
+  return { state, loadMore };
+}

@@ -120,6 +120,16 @@ export const metalloworkingColumnTourByField: Partial<
       description: 'Наименование детали.'
     }
   },
+  [tablesEnumConfig.startTime]: {
+    attachTo: {
+      element: '[data-tour-id="MetalloworkingTable-HeadRow-StartTime"]'
+    },
+    content: {
+      title: 'Начало работ',
+      description:
+        'Дата начала работ по первой операции производственного задания.'
+    }
+  },
   [tablesEnumConfig.calculatedStartTimeDelay]: {
     attachTo: {
       element:

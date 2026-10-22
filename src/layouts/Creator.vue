@@ -343,7 +343,7 @@
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getFileReadUrl } from '@/utils/file-source';
 import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 import {
   useCalcParametersCbedProduct,
@@ -491,9 +491,7 @@ const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
-      path: file.path.includes(PATH_TO_FILE_CDN)
-        ? file.path
-        : PATH_TO_FILE_CDN + file.path
+      path: getFileReadUrl(file.path)
     }));
 };
 
@@ -600,7 +598,32 @@ const checkedDetalValues = (check: boolean): void => {
   state.checkedDetal = check;
 };
 
+/** Сохраняет карточку только после проверки всех норм спецификации. */
 const save = async (): Promise<void> => {
+  // Проверяем также старые позиции, которые не открывались в окне выбора.
+  const specificationLists =
+    props.is === ActionEntityTypes.detal
+      ? [state.entity.list.material]
+      : [
+          state.entity.list.cbed,
+          state.entity.list.detal,
+          state.entity.list.pokDet,
+          state.entity.list.material
+        ];
+  const invalidItem = specificationLists
+    .flat()
+    .find(item => !Number.isFinite(item.quantity) || item.quantity <= 0);
+
+  if (invalidItem) {
+    showMessage(
+      '',
+      `«${invalidItem.name}»: количество в спецификации должно быть больше 0. Исправьте количество или удалите позицию.`,
+      'w'
+    );
+
+    return;
+  }
+
   if (state.entity.name.length < 3)
     return showMessage(
       '',
@@ -1041,12 +1064,10 @@ onBeforeRouteUpdate(async () => {
   & .editor__right {
     .editor__description {
       .editor__specification-textarea {
-        height: 137px;
         margin-top: 10px;
         & :deep(.input-yui-kit__input) {
           border: inherit;
           border-radius: 0;
-          height: 100%;
         }
       }
     }

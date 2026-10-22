@@ -309,7 +309,6 @@ watchEffect(async () => {
 
 <style scoped>
 textarea {
-  height: 130px;
   width: 99%;
 }
 

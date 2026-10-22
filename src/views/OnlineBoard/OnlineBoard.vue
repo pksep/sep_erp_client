@@ -34,6 +34,7 @@
           />
           <OperationTable
             ref="excelTable"
+            class="online-board__table"
             data-testid="OnlineBoard-operationTable"
             data-tour-id="OnlineBoard-Table"
             :is-error-fetch="state.isErrorFetch"
@@ -285,14 +286,14 @@ const createDefaultExportColumns = (
     },
 
     {
-      label: 'Просрочка начала работ, ч',
-      field: tablesEnumConfig.startTimeDelay,
-      position: 13
+      label: 'Начало работ',
+      field: tablesEnumConfig.startTime,
+      position: 14
     },
     {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
-      position: 14
+      position: 15
     },
 
     {
@@ -332,12 +333,6 @@ const createDefaultExportColumns = (
       position: 6
     });
 
-    items.splice(5, 0, {
-      label: 'Начало работ',
-      field: tablesEnumConfig.startTime,
-      position: 7
-    });
-
     items.splice(11, 0, {
       label: 'Готово к комплектации',
       field: tablesEnumConfig.readyToComplect,
@@ -345,7 +340,8 @@ const createDefaultExportColumns = (
     });
   }
 
-  return items;
+  // Позиции соответствуют порядку как для сборки, так и для металлообработки.
+  return items.map((column, index) => ({ ...column, position: index }));
 };
 
 /**
@@ -399,10 +395,6 @@ const createDefaultSortThColumns =
       },
       {
         sortField: ProductionPlanSortField.warehouseReadinessDate,
-        sortDesc: undefined
-      },
-      {
-        sortField: ProductionPlanSortField.startTimeDelay,
         sortDesc: undefined
       },
       {
@@ -552,8 +544,23 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
+  // Переносим дату перед просрочкой также для ранее сохранённых конфигов.
+  const orderedColumns = [...configColumns, ...missedColumns];
+  const startTimeIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.startTime
+  );
+  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+  const delayIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+  );
+  orderedColumns.splice(
+    delayIndex < 0 ? orderedColumns.length : delayIndex,
+    0,
+    startTimeColumn
+  );
+
   // Реальный индекс синхронизируется с position после сборки списка.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderedColumns.map((column, index) => ({
     ...column,
     position: index
   }));
@@ -663,7 +670,6 @@ const getSortableColumnPairs = (): [
       tablesEnumConfig.warehouseReadinessDate,
       ProductionPlanSortField.warehouseReadinessDate
     ],
-    [tablesEnumConfig.startTimeDelay, ProductionPlanSortField.startTimeDelay],
     [
       tablesEnumConfig.calculatedStartTimeDelay,
       ProductionPlanSortField.calculatedStartTimeDelay
@@ -1315,7 +1321,11 @@ onUnmounted(() => {
   padding: 15px;
   border-radius: 5px;
   overflow: auto;
-  height: calc(100vh - 340px);
+  height: calc(100vh - 285px);
+}
+
+.online-board__table {
+  height: calc(100vh - 365px);
 }
 
 .switch {

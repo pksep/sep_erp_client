@@ -308,6 +308,7 @@
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           :metaloworking-id="state.selectedId"
           :open="state.isShowMetalloworkingOperationModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
@@ -315,6 +316,7 @@
           :assemble-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPath`"
           :open="state.isShowAssembleOperationModal"
+          :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
         />
 
@@ -385,16 +387,14 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import getAlertIsNotExistMainTime from '@/utils/operation/getAlertIsNotExistMainTime';
-import getStartTimeClass, {
-  getCheckLateStartTime,
-  getCheckOverlayStartTime
-} from '@/utils/date/get-start-time-class';
+import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   IzdType,
@@ -545,13 +545,20 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
 };
 
 /**
- * Рендерит видимую кнопку календаря в ячейке начала работ.
+ * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
  * @param item - Строка производственного задания.
- * @returns Кнопка редактирования либо null для недоступной строки.
+ * @returns Кнопка, информационная иконка либо null для других страниц.
  */
-const renderManualStartTimeButton = (item: IExecutiveTableItem): VNodeChild => {
-  // Кнопка присутствует только на целевой странице и automatic-операциях.
-  if (!canManageManualStartTime(item)) return null;
+const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
+  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
+  if (!props.manageManualStartTime) return null;
+
+  if (!canManageManualStartTime(item)) {
+    return h(WorkStartCalcTypeIcon, {
+      dataTestid: `${props.dataTestid}-Row${item.id}-StartTimeCalcType`,
+      workStartCalcType: item.workStartCalcType
+    });
+  }
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -671,7 +678,13 @@ const getExecuterSplitBindings = (
       if (splitDisabledReason) return;
 
       if (props.allowOperationSplit) {
-        emit('unmount-split-operation', item.productionTaskId, item.id);
+        // Передаём позицию текущей операции, чтобы форма сразу выбрала её.
+        emit(
+          'unmount-split-operation',
+          item.productionTaskId,
+          item.id,
+          item.operationPosId
+        );
       } else {
         emit('unmount-decompose', item.productionTaskId, item.id);
       }
@@ -687,7 +700,7 @@ const {
   paginate,
   state: stateEquipment,
   getEquipmentById
-} = useEquipemntesFilter();
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
@@ -719,7 +732,7 @@ const state = reactive<{
   selectProductionTaskId: number | null;
   searchString: string;
   sortThColumns: Record<
-    ProductionPlanSortField,
+    Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
     ITableSortThItemWithNumber<ProductionPlanSortField>
   >;
 }>({
@@ -748,11 +761,6 @@ const state = reactive<{
     [ProductionPlanSortField.productionDelay]: {
       sortDesc: undefined,
       sortField: ProductionPlanSortField.productionDelay,
-      number: 0
-    },
-    [ProductionPlanSortField.startTimeDelay]: {
-      sortDesc: undefined,
-      sortField: ProductionPlanSortField.startTimeDelay,
       number: 0
     },
     [ProductionPlanSortField.calculatedStartTimeDelay]: {
@@ -787,7 +795,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.calculatedCreateTime]: 'executive-table__th_required-time',
   [tablesEnumConfig.calculateNeedsTime]: 'executive-table__th_calculated-date',
   [tablesEnumConfig.workStartReadinessDelay]: 'executive-table__th_delay-start',
-  [tablesEnumConfig.startTimeDelay]: 'executive-table__th_delay-start',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     'executive-table__th_delay-start',
   [tablesEnumConfig.productionDelay]: 'executive-table__th_production-delay',
@@ -1008,7 +1015,9 @@ const renderSimpleCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки оборудования.
  */
-const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
+const renderEquipmentCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     ProductionTaskExecuterCell,
     {
@@ -1025,7 +1034,11 @@ const renderEquipmentCell = (data: ExecutiveEquipmentRenderData) => {
           isUseAnchor: true,
           options: getEquipmentFilterOptions(data.item),
           onChange: (id: string) =>
-            handleChangeExecuter(data.item.operationPosId, id),
+            handleChangeExecuter(
+              data.item.operationPosId,
+              id,
+              data.item.assignmentId
+            ),
           onUnmountOpenOnce: () =>
             handleLoadOptionsEquipment(
               data.item.currentOperation.typeOperationId
@@ -1319,39 +1332,30 @@ const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки начала работ.
  */
-const renderStartTimeCell = (data: ExecutiveEquipmentRenderData) => {
-  const startTimeClass = getStartTimeClass(
-    data.item.startTime,
-    data.item.firstPlanReadyDate
+const renderStartTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
+  // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
+  const alert = getOperationStartAlert(
+    data.item.startTimeValue,
+    data.item.prevOperation?.dateExecute
   );
 
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', startTimeClass],
+      class: ['executive-table__td center', alert.className],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
-      data.item?.startTime || '-',
-      startTimeClass
+      data.item.startTime || '-',
+      alert.tooltip
         ? h(TableTimeAttentionIcon, {
             class: 'executive-table__icon_time',
-            tooltip: getDateTooltip([
-              [
-                getCheckLateStartTime(data.item.startTime),
-                DateAlertMessage.earlyStartTime
-              ],
-              [
-                getCheckOverlayStartTime(
-                  data.item.startTime,
-                  data.item.firstPlanReadyDate
-                ),
-                DateAlertMessage.earlyStartTimeOperation
-              ]
-            ])
+            tooltip: alert.tooltip
           })
         : '',
-      renderManualStartTimeButton(data.item)
+      renderStartTimeControl(data.item)
     ]
   );
 };
@@ -1430,7 +1434,6 @@ const renderDelayCell = (
   data: ExecutiveEquipmentRenderData,
   key:
     | tablesEnumConfig.workStartReadinessDelay
-    | tablesEnumConfig.startTimeDelay
     | tablesEnumConfig.calculatedStartTimeDelay
     | tablesEnumConfig.productionDelay,
   testIdSuffix: string
@@ -1481,6 +1484,19 @@ const renderOperationCell = (
       count: operation?.total,
       dataTestid: `${props.dataTestid}-Row${data.item.id}-${testId}`,
       dateExecute: operation?.dateExecute,
+      startTime: operation?.startTime,
+      prevDateExecute:
+        key === tablesEnumConfig.currentOperation
+          ? data.item.prevOperation?.dateExecute
+          : key === tablesEnumConfig.nextOperation
+            ? data.item.currentOperation?.dateExecute
+            : undefined,
+      nextStartTime:
+        key === tablesEnumConfig.prevOperation
+          ? data.item.currentOperation?.startTime
+          : key === tablesEnumConfig.currentOperation
+            ? data.item.nextOperation?.startTime
+            : undefined,
       executionTime: operation?.executionTime,
       finishedCount: operation?.complited,
       isCorrectDate: operation?.isCorrectDate,
@@ -1893,28 +1909,6 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               data,
               tablesEnumConfig.workStartReadinessDelay,
               'WorkStartReadinessDelay'
-            )
-        });
-        break;
-
-      case tablesEnumConfig.startTimeDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderSortableEquipmentHeader(
-              data,
-              'Просрочка начала работ, ч',
-              'ExecutiveTable-Th-StartTimeDelay',
-              ProductionPlanSortField.startTimeDelay,
-              false
-            ),
-          width: 100,
-          dataTestId: 'ExecutiveTable-Th-StartTimeDelay',
-          render: (data: ExecutiveEquipmentRenderData) =>
-            renderDelayCell(
-              data,
-              tablesEnumConfig.startTimeDelay,
-              'StartTimeDelay'
             )
         });
         break;
@@ -2619,6 +2613,8 @@ watch(
 
 const handleClickOperation = (item: IExecutiveTableItem): void => {
   state.selectedId = item.id;
+  // Сохраняем контекст задания при открытии из таблицы оборудования.
+  state.selectProductionTaskId = item.productionTaskId;
   if (item.productionOperationType === ProductionOperationType.metalworking) {
     state.isShowMetalloworkingOperationModal = true;
   }
@@ -2633,13 +2629,17 @@ const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.isShowMarkModal = true;
 };
 
+/** Передаёт выбранную долю вместе с новым оборудованием. */
 const handleChangeExecuter = (
   operationPosId: number,
-  executerId: string
+  executerId: string,
+  assignmentId?: number | null
 ): void => {
   // Находим строку, чтобы проверить ограничения выбора оборудования.
   const item = state.positions.find(
-    position => position.operationPosId === operationPosId
+    position =>
+      position.operationPosId === operationPosId &&
+      (position.assignmentId ?? null) === (assignmentId ?? null)
   );
 
   if (item && isEquipmentOptionDisabled(item, +executerId)) {
@@ -2656,7 +2656,13 @@ const handleChangeExecuter = (
     return;
   }
 
-  emit('unmount-change-executer', operationPosId, +executerId, executer.name);
+  emit(
+    'unmount-change-executer',
+    operationPosId,
+    +executerId,
+    executer.name,
+    assignmentId
+  );
 };
 
 const handleClickOnOperation = (

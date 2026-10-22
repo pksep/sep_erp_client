@@ -62,6 +62,7 @@
                 class="metalloworking-sclad__objects"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
                 multiple
+                :initial-ids="state.keyModal ? [] : initialParentIds"
                 @unmount-select="unmountChangePrantData"
               />
 
@@ -307,6 +308,7 @@ import { showMessage } from '@/utils';
 import Chip from '@/UI/Chips/Chip.vue';
 import type { LocationQueryValue } from 'vue-router';
 import { getQueryString } from '@/extensions/filters/query-filter-utils';
+import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import {
   getWarehouseReadinessDateFilterByActiveState,
   WarehouseReadinessDateFilterEnum
@@ -396,6 +398,9 @@ const props = defineProps<{
   isDiscontinued?: LocationQueryValue;
   warehouseReadinessDateFilter?: LocationQueryValue;
 }>();
+
+// Восстанавливаем подписи выбранных объектов из тех же id, что питают запрос.
+const initialParentIds = parseInitialParentIds(getQueryString(props.parentIds));
 
 const { fetchGetUserById } = useUsers();
 
@@ -836,7 +841,6 @@ const { startThisTour } = useTour(
 }
 
 .metalloworking-sclad__objects {
-  --width: 400px;
   width: var(--width);
   max-width: 100%;
 }

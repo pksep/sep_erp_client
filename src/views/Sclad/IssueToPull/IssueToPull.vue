@@ -59,7 +59,7 @@
           :disabled="!state.selectShipments?.id"
           @click="openShipment"
         >
-          Отгрузить data-tour-id="IssueToPull-Button-Pechat-3"
+          Отгрузить
         </YButton>
 
         <YButton
