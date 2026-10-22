@@ -283,7 +283,6 @@ describe('development service switches', () => {
       {
         './development-services': { IS_FILE_SERVICE_ENABLED: false },
         './path': { PATH_TO_FILE_CDN: 'http://localhost:9000/sep-local/' },
-        './file-source': { getFileReadUrl: unexpectedCall },
         '@pksep/zod-shared': { isImage: unexpectedCall }
       }
     );

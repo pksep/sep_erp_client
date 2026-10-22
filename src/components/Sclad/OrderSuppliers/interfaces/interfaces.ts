@@ -57,7 +57,6 @@ export interface IOrderSuppliersItem {
   id: number;
   companyId?: number;
   numberOrder: string;
-  description?: string;
   dateCreation: string;
   name: string;
   nameBadgesStatus?: TOrderSuppliersNameBadges;
@@ -75,12 +74,6 @@ export interface IOrderSuppliersItem {
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
   (e: 'unmount-create-stock-order', stockOrder: ModelStockOrder): void;
   (e: 'unmount-create-delivery', stockOrder: ModelDeliveries): void;
-}
-
-export interface IModalProviderOrderSupplyProps
-  extends IYModal,
-    IDataTestidProp {
-  deliveryId: number | null;
 }
 
 export interface ITemplateModalOrderSuppliersProps

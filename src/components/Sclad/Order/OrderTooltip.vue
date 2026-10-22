@@ -169,13 +169,6 @@
               :colspan="countColumns"
               :data-testid="`${props.dataTestid}-TooltipTotalRow-Td`"
             >
-              <div
-                v-if="props.description"
-                class="order-suppliers-tooltip__description"
-                :data-testid="`${props.dataTestid}-Description`"
-              >
-                Описание/Примечание: {{ props.description }}
-              </div>
               Общая сумма:
               {{ totalSum }}
             </td>
@@ -187,8 +180,12 @@
 </template>
 
 <script setup lang="ts">
-import type { IOrderTooltipProps } from '@/components/Sclad/Order/interface';
+import {
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
 import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 
@@ -196,12 +193,20 @@ defineOptions({
   name: 'OrderSuppliersTooltip'
 });
 
-const props = withDefaults(defineProps<IOrderTooltipProps>(), {
-  dataTestid: 'OrderTooltip'
-});
+const props = withDefaults(
+  defineProps<
+    {
+      items: IOrderTooltip[];
+      type: TOrderTypeTooltip;
+    } & IDataTestidProp
+  >(),
+  {
+    dataTestid: 'OrderTooltip'
+  }
+);
 
 const isHideTooltip = computed(() =>
-  Boolean(props.items?.length || props.description)
+  Boolean(props.items && props.items.length)
 );
 
 const countColumns = computed(() => {
@@ -240,10 +245,6 @@ const totalSum = computed(() =>
   width: 100%;
   display: flex;
   justify-content: center;
-}
-
-.order-suppliers-tooltip__description {
-  white-space: pre-wrap;
 }
 
 .order-suppliers-tooltip__th_type {

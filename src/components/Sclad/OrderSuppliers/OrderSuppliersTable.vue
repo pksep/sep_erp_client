@@ -96,7 +96,6 @@
           v-for="item in items"
           :key="item.id"
           :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
-          :description="item.description"
           :items="item.tooltips"
           :type="item.tooltipType"
         >
@@ -203,13 +202,6 @@
       </YTableRow>
 
       <Teleport to="body">
-        <ModalProviderOrderSupply
-          :data-testid="`${props.dataTestid}-Modal-Provider`"
-          :delivery-id="state.selectedId"
-          :open="state.isShowProviderModal"
-          @unmount-close="unmountCloseModal"
-        />
-
         <ModalWorker
           :archive-permission="WAREHOUSE_SUPPLIER_ORDERS_PERMISSIONS.archive"
           :data-testid="`${props.dataTestid}-Modal-Worker`"
@@ -255,9 +247,6 @@ const ModalWorker = defineAsyncComponent(
 const ModalCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalCompany.vue')
 );
-const ModalProviderOrderSupply = defineAsyncComponent(
-  () => import('@/components/Sclad/OrderSuppliers/ModalProviderOrderSupply.vue')
-);
 
 const { isWarehouseReadinessDateNeedsAttention } =
   useWarehouseReadinessDateAttention();
@@ -301,13 +290,11 @@ const state = reactive<{
   selectedId: number | null;
   isShowOrdersModal: boolean;
   isShowCompanyModal: boolean;
-  isShowProviderModal: boolean;
   searchValue: string;
 }>({
   selectedId: null,
   isShowOrdersModal: false,
   isShowCompanyModal: false,
-  isShowProviderModal: false,
   searchValue: props.searchValue
 });
 
@@ -327,7 +314,6 @@ const labelDate = computed(() => {
 const unmountCloseModal = (): void => {
   state.isShowOrdersModal = false;
   state.isShowCompanyModal = false;
-  state.isShowProviderModal = false;
 };
 
 /**
@@ -355,16 +341,11 @@ const unmountSearch = (value: string): void => {
 
 /**
  * Обрабатывает двойной клик.
- * Открывает карточку поставщика либо существующую карточку заказа склада.
- * @param item Строка выбранного заказа.
+ * Открывает модальное окно заказа склада по id
+ * @param id
  */
 const handleDoubleClick = (item: IOrderSuppliersItem): void => {
-  // Закрываем карточку компании, если первый клик пришёлся на её название.
-  unmountCloseModal();
   state.selectedId = item.id;
-
-  // Для поставки используем её id, а не идентификатор компании.
-  state.isShowProviderModal = item.type === EnumOrderSuppliers.provider;
   if (item.type === EnumOrderSuppliers.stock) {
     state.isShowOrdersModal = true;
   }

@@ -30,8 +30,10 @@ const useFile = (): IUseFile => {
       return;
     }
 
-    // Предпросмотр и скачивание используют один защищённый маршрут с ERP-cookie.
-    const response = await imageApi.get(filePath);
+    // Публичный URL вложения уже содержит адрес хранилища и не требует ERP-cookie.
+    const response = /^https?:\/\//i.test(filePath)
+      ? await fetch(filePath, { credentials: 'omit' })
+      : await imageApi.get(filePath);
 
     if (!response.ok)
       throw new Error(`Не удалось скачать файл (${response.status})`);

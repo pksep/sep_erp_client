@@ -79,10 +79,7 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
       if (name === '@/utils/image-source') {
         return loadModule('src/utils/image-source.ts', window, {
           '@pksep/zod-shared': { isImage },
-          './development-services': { IS_FILE_SERVICE_ENABLED: true },
-          './file-source': {
-            getFileReadUrl: source => 'https://files.example.test/' + source
-          }
+          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
         });
       }
 
@@ -1099,10 +1096,7 @@ test('BaseImage и печать одинаково обрабатывают CDN,
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
     '@pksep/zod-shared': { isImage },
-    './development-services': { IS_FILE_SERVICE_ENABLED: true },
-    './file-source': {
-      getFileReadUrl: source => 'https://files.example.test/' + source
-    }
+    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
   });
 
   assert.equal(

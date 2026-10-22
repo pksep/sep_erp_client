@@ -645,7 +645,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
-import { getFileReadUrl } from '@/utils/file-source';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
 import useMaterials from '@/api/materials';
@@ -919,7 +919,9 @@ const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
-      path: getFileReadUrl(file.path)
+      path: file.path.includes(PATH_TO_FILE_CDN)
+        ? file.path
+        : PATH_TO_FILE_CDN + file.path
     }));
 
   unmountCloseModal();
