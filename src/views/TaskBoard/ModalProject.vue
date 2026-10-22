@@ -124,8 +124,8 @@
           </h4>
           <YBaseFilter
             default-option="Да"
-            is-use-anchor
             title=""
+            is-use-anchor
             :data-testid="`${props.dataTestid}-AttributesOwnerOnly`"
             :is-posible-to-clear="false"
             :model-value="state.form.attributesOwnerOnly ? 'yes' : 'no'"

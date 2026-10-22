@@ -8,11 +8,15 @@
   >
     <template #summary>
       <span class="projects-tasks-section__title">{{ title }}</span>
-      <div class="projects-tasks-section__filter" @click.stop.prevent @keydown.stop>
+      <div
+        class="projects-tasks-section__filter"
+        @click.stop.prevent
+        @keydown.stop
+      >
         <YBaseFilter
           default-option="Все статусы"
-          is-use-anchor
           title=""
+          is-use-anchor
           :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
           :is-posible-to-clear="false"
           :model-value="selectedStatus || 'all'"
