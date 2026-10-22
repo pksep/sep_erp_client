@@ -71,7 +71,7 @@
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.29.7",
-    "@napi-rs/canvas": "^1.0.13",
+    "@napi-rs/canvas": "0.1.100",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/github": "^12.0.9",
@@ -93,7 +93,7 @@
     "fake-indexeddb": "6.2.4",
     "jsdom": "26.1.0",
     "lefthook": "^1.13.6",
-    "postcss": "^8.5.31",
+    "postcss": "8.5.28",
     "prettier": "3.2.4",
     "process": "^0.11.10",
     "semantic-release": "^25.0.8",
