@@ -25,10 +25,10 @@
 </template>
 
 <script setup lang="ts">
-import { markRaw, onUnmounted, shallowRef } from 'vue';
-import { CrmWorkspace, type CrmWorkspaceHost } from '@pksep/crm-client';
+import { onUnmounted, shallowRef } from 'vue';
+import CrmWorkspace from './components/CrmWorkspace.vue';
+import type { CrmWorkspaceHost } from './interface/crm-workspace';
 import '@pksep/erp-widgets/styles';
-import '@pksep/crm-client/styles';
 import type { CrmReference } from '@pksep/crm-contracts';
 import type {
   ModelCompany,
@@ -39,22 +39,6 @@ import { useAuthStore } from '@/stores/auth';
 import ModalListContact from '@/components/Contact/ModalListContact.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
-import CrmComments from './CrmComments.vue';
-import CrmAttributeControl from './CrmAttributeControl.vue';
-import CrmHistoryFeed from './CrmHistoryFeed.vue';
-import CrmDescription from './CrmDescription.vue';
-import CrmExcelExport from './CrmExcelExport.vue';
-import CrmContactLink from './CrmContactLink.vue';
-import BasePage from '@/components/BasePage/BasePage.vue';
-import BaseTitle from '@/UI/Labels/BaseTitle.vue';
-import TableThSort from '@/UI/Table/TableThSort.vue';
-import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
-import TaskCard from '@/views/TaskBoard/TaskCard.vue';
-import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
-import TaskDetailLayout from '@/views/TaskBoard/TaskDetailLayout.vue';
-import TaskDetailHeader from '@/views/TaskBoard/TaskDetailHeader.vue';
-import TaskAttributeRow from '@/views/TaskBoard/TaskAttributeRow.vue';
-import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import type { CrmPickerState } from './interface/crm-host';
 import { useTour } from '@/extensions/use-tour';
@@ -104,22 +88,6 @@ const host: CrmWorkspaceHost = {
   selectContact: (): Promise<CrmReference | null> => choose('contact'),
   selectCompany: (): Promise<CrmReference | null> => choose('company'),
   selectProduct: (): Promise<CrmReference | null> => choose('product'),
-  commentsComponent: markRaw(CrmComments),
-  pageComponent: markRaw(BasePage),
-  titleComponent: markRaw(BaseTitle),
-  tableSortComponent: markRaw(TableThSort),
-  viewSwitchComponent: markRaw(TaskBoardViewSwitch),
-  exportComponent: markRaw(CrmExcelExport),
-  contactComponent: markRaw(CrmContactLink),
-  taskCardComponent: markRaw(TaskCard),
-  boardFiltersComponent: markRaw(TaskBoardFilters),
-  recordLayoutComponent: markRaw(TaskDetailLayout),
-  recordHeaderComponent: markRaw(TaskDetailHeader),
-  attributeRowComponent: markRaw(TaskAttributeRow),
-  attributeControlComponent: markRaw(CrmAttributeControl),
-  tagsSelectComponent: markRaw(TaskTagsSelect),
-  descriptionComponent: markRaw(CrmDescription),
-  historyComponent: markRaw(CrmHistoryFeed),
   copyText: (value: string): Promise<void> =>
     copyToClipboard(value, 'Ссылка', 'скопирована'),
   onHelp: startThisTour,

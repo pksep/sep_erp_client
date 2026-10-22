@@ -12,7 +12,7 @@ export default defineConfig({
   test: {
     server: {
       deps: {
-        inline: ['@pksep/crm-client', '@pksep/erp-widgets', 'grid-layout-plus']
+        inline: ['@pksep/erp-widgets', 'grid-layout-plus']
       }
     },
     environment: 'jsdom',

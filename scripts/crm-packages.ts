@@ -16,12 +16,13 @@ import type {
 } from './interface/crm-artifact';
 
 const erpClient = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [crmServer, crmClient, erpServer] = process.argv
+const [crmServer, erpServer] = process.argv
   .slice(2)
+  .filter(value => value !== '--verify-only')
   .map(value => resolve(value));
-if (!crmServer || !crmClient || !erpServer) {
+if (!crmServer || !erpServer) {
   throw new Error(
-    'Usage: bun scripts/crm-packages.ts <crm-server> <crm-client> <erp-server>'
+    'Usage: bun scripts/crm-packages.ts <crm-server> <erp-server> [--verify-only]'
   );
 }
 
@@ -159,13 +160,7 @@ pack(
   resolve(crmServer, 'packages/crm-contracts'),
   'pksep/crm-server',
   'crm-contracts',
-  [crmClient, erpClient, erpServer]
-);
-pack(
-  resolve(erpClient, 'packages/erp-widgets'),
-  'pksep/sep_erp_client',
-  'erp-widgets',
-  [crmClient]
+  [erpClient, erpServer]
 );
 pack(
   resolve(erpServer, 'packages/zod-shared'),
@@ -173,22 +168,6 @@ pack(
   'zod-shared-crm',
   [erpClient]
 );
-// The content hash changes the dependency path, avoiding stale same-version caches.
-run('bun', ['install', '--ignore-scripts'], crmClient);
-verifyInstalled(
-  resolve(crmServer, 'packages/crm-contracts/dist/domain.js'),
-  crmClient,
-  '@pksep/crm-contracts',
-  'dist/domain.js'
-);
-verifyInstalled(
-  resolve(erpClient, 'packages/erp-widgets/dist/erp-widgets.js'),
-  crmClient,
-  '@pksep/erp-widgets',
-  'dist/erp-widgets.js'
-);
-run('bun', ['run', 'build'], crmClient);
-pack(crmClient, 'pksep/crm-client', 'crm-client', [erpClient]);
 for (const [consumer, artifacts] of manifests) {
   writeFileSync(
     resolve(consumer, 'vendor/manifest.json'),
@@ -200,7 +179,7 @@ run('bun', ['install', '--ignore-scripts'], erpServer);
 
 /** Verifies canonical outputs without reinstalling or rebuilding packages. */
 function verifyArtifacts(): void {
-  for (const consumer of [crmClient, erpClient, erpServer]) {
+  for (const consumer of [erpClient, erpServer]) {
     verifyInstalled(
       resolve(crmServer, 'packages/crm-contracts/dist/domain.js'),
       consumer,
@@ -208,18 +187,6 @@ function verifyArtifacts(): void {
       'dist/domain.js'
     );
   }
-  verifyInstalled(
-    resolve(erpClient, 'packages/erp-widgets/dist/erp-widgets.js'),
-    crmClient,
-    '@pksep/erp-widgets',
-    'dist/erp-widgets.js'
-  );
-  verifyInstalled(
-    resolve(crmClient, 'dist/crm-client.js'),
-    erpClient,
-    '@pksep/crm-client',
-    'dist/crm-client.js'
-  );
   verifyInstalled(
     resolve(erpServer, 'packages/zod-shared/dist/crm-comment/index.js'),
     erpClient,
