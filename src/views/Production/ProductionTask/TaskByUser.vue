@@ -42,14 +42,14 @@
           <div class="task-by-user__operations">
             <RouterLink
               v-for="operation in resourceOperations"
-              :key="operation.id"
+              :key="`${operation.typeOperationId}-${operation.operationName}`"
               class="task-by-user__operation"
               :to="{
                 name: 'production-task-by-toperation',
-                query: { tOperationId: operation.id }
+                query: { tOperationId: operation.typeOperationId }
               }"
             >
-              {{ operation.name }}
+              {{ operation.operationName }}
             </RouterLink>
             <span v-if="!resourceOperations.length">—</span>
           </div>
@@ -286,7 +286,7 @@ import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
   ReorderProductionTasksDtoZodType,
-  type ModelTypeOperation,
+  type IWorkloadByOperationData,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -603,11 +603,18 @@ const userLogin = computed<string>(() => {
   return automaticTable.state.data.user?.login || '';
 });
 
-/** Возвращает все связанные операции независимо от фильтров и страницы ПЗ. */
-const resourceOperations = computed<ModelTypeOperation[]>(() => {
-  // Ссылки строятся по типам операций, а не по идентификаторам техпроцесса.
-  return (automaticTable.state.data.user?.typeOperations ?? []).filter(
-    operation => Number.isInteger(operation.id) && operation.id > 0
+/** Возвращает операции исполнителя из общего источника таблицы загруженности. */
+const resourceOperations = computed<IWorkloadByOperationData[]>(() => {
+  // Загруженность включает и закреплённые типы, и операции фактических заданий.
+  const workload = stateWorkload.data.find(
+    item => Number(item.responsibleInfo.id) === Number(route.params.userId)
+  );
+
+  // Сохраняем названия и порядок API, исключая только некорректные ссылки.
+  return (workload?.operationWorkload ?? []).filter(
+    operation =>
+      Number.isInteger(Number(operation.typeOperationId)) &&
+      Number(operation.typeOperationId) > 0
   );
 });
 

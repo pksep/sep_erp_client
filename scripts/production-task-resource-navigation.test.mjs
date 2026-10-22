@@ -102,26 +102,37 @@ async function renderLabel(fixture) {
 }
 
 for (const page of ['TaskByUser', 'TaskByEquipment']) {
-  test(`${page}: links use resource operations, stay independent of tasks and update with the resource`, async () => {
-    const resource = Vue.reactive({ typeOperations: [] });
-    const dependencies =
-      page === 'TaskByUser'
-        ? { automaticTable: { state: { data: { user: resource } } } }
-        : {
-            stateAutomatic: { data: { equipment: resource } },
-            stateCbed: { data: {} }
-          };
+  test(`${page}: links match workload operations including an operation absent from the resource card`, async () => {
+    const resource = Vue.reactive({ operationWorkload: [] });
+    const params = Vue.reactive({ userId: '19', equipmentId: '19' });
+    const dependencies = {
+      stateWorkload: {
+        data: [
+          { responsibleInfo: { id: 18 }, operationWorkload: [] },
+          { responsibleInfo: { id: 19 }, ...Vue.toRefs(resource) }
+        ]
+      },
+      route: { params }
+    };
+    // Reactive state unwraps the response refs just as the production composable does.
+    dependencies.stateWorkload = Vue.reactive(dependencies.stateWorkload);
     const fixture = loadOperationLabel(page, dependencies);
 
     // Empty relations render an explicit placeholder with no broken link.
     assert.doesNotMatch(await renderLabel(fixture), /href=/);
     assert.match(await renderLabel(fixture), /—/);
 
-    resource.typeOperations = [
-      { id: 71, name: 'Операция А' },
-      { id: 72, name: 'Операция Б' },
-      { name: 'Без идентификатора' },
-      { id: 0, name: 'Некорректная операция' }
+    resource.operationWorkload = [
+      { typeOperationId: 71, operationName: 'ИСПЫТАНИЕ' },
+      {
+        typeOperationId: '72',
+        operationName: 'Сборка гидравлики и пневматики (ПРОФИ)'
+      },
+      { typeOperationId: 73, operationName: 'СБОРКА гидравлич.подъемников' },
+      { typeOperationId: 74, operationName: 'Сборка гидравлических насосов' },
+      { typeOperationId: 75, operationName: 'Сборка конструкции (ПРОФИ)' },
+      { operationName: 'Без идентификатора' },
+      { typeOperationId: 0, operationName: 'Некорректная операция' }
     ];
     const html = await renderLabel(fixture);
     const path =
@@ -136,23 +147,37 @@ for (const page of ['TaskByUser', 'TaskByEquipment']) {
       html,
       new RegExp(`href="/production-task/${path}\\?tOperationId=72"`)
     );
-    assert.match(html, /Операция А/);
+    assert.equal((html.match(/href=/g) ?? []).length, 5);
+    assert.match(html, /Сборка гидравлики и пневматики \(ПРОФИ\)/);
+    assert.deepEqual(
+      fixture.resourceOperations.value.map(
+        operation => operation.operationName
+      ),
+      resource.operationWorkload
+        .slice(0, 5)
+        .map(operation => operation.operationName)
+    );
     assert.doesNotMatch(html, /Без идентификатора|Некорректная операция/);
 
     // A reused page must not retain the previous resource's operation links.
-    resource.typeOperations = [{ id: 73, name: 'Операция В' }];
+    params.userId = '20';
+    params.equipmentId = '20';
+    // Old response data must not display operations from the previous resource.
+    assert.doesNotMatch(await renderLabel(fixture), /href=/);
+    dependencies.stateWorkload.data.push({
+      responsibleInfo: { id: 20 },
+      operationWorkload: [{ typeOperationId: 81, operationName: 'Операция В' }]
+    });
     const updated = await renderLabel(fixture);
-    assert.match(updated, /tOperationId=73/);
+    assert.match(updated, /tOperationId=81/);
     assert.doesNotMatch(updated, /tOperationId=71|tOperationId=72/);
   });
 
   test(`${page}: every table settings button stays with calendars and uses the existing model`, () => {
-    const fixture = loadOperationLabel(
-      page,
-      page === 'TaskByUser'
-        ? { automaticTable: { state: { data: {} } } }
-        : { stateAutomatic: { data: {} }, stateCbed: { data: {} } }
-    );
+    const fixture = loadOperationLabel(page, {
+      stateWorkload: { data: [] },
+      route: { params: {} }
+    });
     const buttons = [];
 
     /** Checks actual template ancestry so moving the button outside filters fails. */
@@ -190,13 +215,93 @@ for (const page of ['TaskByUser', 'TaskByEquipment']) {
   });
 }
 
-test('equipment operation links can load from the assembly section first', async () => {
+test('equipment links load from workload even when production task tables are empty', async () => {
   const fixture = loadOperationLabel('TaskByEquipment', {
-    stateAutomatic: { data: { equipment: { name: '' } } },
-    stateCbed: {
-      data: { equipment: { typeOperations: [{ id: 91, name: 'Сверление' }] } }
-    }
+    stateWorkload: {
+      data: [
+        {
+          responsibleInfo: { id: 7 },
+          operationWorkload: [
+            { typeOperationId: 91, operationName: 'Сверление' }
+          ]
+        }
+      ]
+    },
+    route: { params: { equipmentId: '7' } }
   });
 
   assert.match(await renderLabel(fixture), /tOperationId=91/);
+});
+
+test('workload loader preserves all operation rows before aggregating day totals', async () => {
+  const source = readFileSync(
+    new URL(
+      '../src/components/ProductionTask/Workload/extension/use-workload-executer-table.ts',
+      import.meta.url
+    ),
+    'utf8'
+  );
+  const ast = ts.createSourceFile(
+    'loader.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const executable = ast.statements
+    .filter(
+      node => !ts.isImportDeclaration(node) && !ts.isExportAssignment(node)
+    )
+    .map(node => node.getText(ast).replace(/^export /, ''))
+    .join('\n');
+  const { outputText } = ts.transpileModule(executable, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 }
+  });
+  const operations = Array.from({ length: 5 }, (_, index) => ({
+    typeOperationId: index + 1,
+    operationName: `Операция ${index + 1}`,
+    positionsByDate: [
+      {
+        workDate: '2026-10-22',
+        positions: {
+          normHours: 60,
+          startWorkloadMinutes: index === 0 ? 120 : 0,
+          datesToCheck: []
+        }
+      }
+    ]
+  }));
+  const response = [
+    {
+      responsibleInfo: { id: 19, login: 'Щегалев А.И.' },
+      operationWorkload: operations,
+      deltaByDate: [{ workDate: '2026-10-22', delta: 0 }]
+    }
+  ];
+  const requests = [];
+  const createLoader = new Function(
+    'reactive',
+    'useProductionTask',
+    'getFormatedDate',
+    'getTimeForRequest',
+    `${outputText}\nreturn useWorkloadExecuterTable;`
+  )(
+    Vue.reactive,
+    () => ({
+      fetchWorkloadByEntity: async request => {
+        requests.push(request);
+        return response;
+      }
+    }),
+    date => date,
+    range => range
+  );
+  const loader = createLoader();
+  await loader.fetchWorkload('ass', { userId: 19 });
+
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].userId, 19);
+  assert.deepEqual(loader.state.data[0].operationWorkload, operations);
+  assert.equal(loader.state.items.length, 1);
+  assert.equal(loader.state.items[0].days[0].normHours, 300);
+  assert.equal(loader.state.items[0].days[0].startWorkloadMinutes, 120);
 });

@@ -42,14 +42,14 @@
           <div class="task-by-equipment__operations">
             <RouterLink
               v-for="operation in resourceOperations"
-              :key="operation.id"
+              :key="`${operation.typeOperationId}-${operation.operationName}`"
               class="task-by-equipment__operation"
               :to="{
                 name: 'task-by-toperation-metalloworking',
-                query: { tOperationId: operation.id }
+                query: { tOperationId: operation.typeOperationId }
               }"
             >
-              {{ operation.name }}
+              {{ operation.operationName }}
             </RouterLink>
             <span v-if="!resourceOperations.length">—</span>
           </div>
@@ -455,7 +455,7 @@ import {
   ProductionTaskEquipmentExcelExportColumnDefinitions,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
-  type ModelTypeOperation,
+  type IWorkloadByOperationData,
   tablesEnumConfig,
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
@@ -955,17 +955,18 @@ const equipmentName = computed<string>(() => {
   );
 });
 
-/** Возвращает все связанные операции независимо от фильтров и страницы ПЗ. */
-const resourceOperations = computed<ModelTypeOperation[]>(() => {
-  // Любой раздел может загрузиться первым; оба содержат одно оборудование.
-  const equipment =
-    stateAutomatic.data.equipment?.typeOperations ??
-    stateCbed.data.equipment?.typeOperations ??
-    [];
+/** Возвращает операции оборудования из общего источника таблицы загруженности. */
+const resourceOperations = computed<IWorkloadByOperationData[]>(() => {
+  // Выбираем текущий ресурс: ответ загруженности также содержит другое оборудование.
+  const workload = stateWorkload.data.find(
+    item => Number(item.responsibleInfo.id) === Number(route.params.equipmentId)
+  );
 
-  // Маршрут ожидает идентификатор типа операции, а не операции техпроцесса.
-  return equipment.filter(
-    operation => Number.isInteger(operation.id) && operation.id > 0
+  // Сохраняем названия и порядок API, исключая только некорректные ссылки.
+  return (workload?.operationWorkload ?? []).filter(
+    operation =>
+      Number.isInteger(Number(operation.typeOperationId)) &&
+      Number(operation.typeOperationId) > 0
   );
 });
 
