@@ -288,8 +288,8 @@
               >
                 <TaskCard
                   class="crm-records__card"
-                  assignees-read-only
                   draggable="false"
+                  assignees-read-only
                   hide-bottom
                   :assignee-ids="record.owner ? [String(record.owner.id)] : []"
                   :class="{

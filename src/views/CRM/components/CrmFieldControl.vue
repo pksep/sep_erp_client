@@ -59,13 +59,13 @@
         v-else
         v-native-label="nativeLabelValue"
         class="minor"
+        :aria-describedby="error ? errorId : undefined"
         :aria-label="field.label"
         :class="{
           error: Boolean(error),
           'task-modal__custom-input': attribute
         }"
         :disabled="disabled"
-        :aria-describedby="error ? errorId : undefined"
         :hide-clear-button="disabled"
         :model-value="String(modelValue)"
         :placeholder="field.type === 'date' ? 'дд-мм-гггг' : undefined"
