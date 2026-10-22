@@ -20,7 +20,7 @@ export const installServerApiResponseTiming = (
     return request;
   });
 
-  /** Пропускает чужие запросы без изменений и измеряет только запросы ServerApi. */
+  /** Пропускает чужие запросы без изменений и измеряет только запросы данного Reqi. */
   window.fetch = async (...args): Promise<Response> => {
     const request = args[0];
 
@@ -37,7 +37,11 @@ export const installServerApiResponseTiming = (
     } catch (error) {
       try {
         // Учитываем транспортный сбой один раз, даже если Reqi позже создаст ошибку.
-        onFetchFailure?.(error);
+        onFetchFailure?.(
+          error,
+          request,
+          Math.max(0, Math.round(performance.now() - startedAt))
+        );
       } catch {
         // Сбой телеметрии не меняет исходную сетевую ошибку.
       }

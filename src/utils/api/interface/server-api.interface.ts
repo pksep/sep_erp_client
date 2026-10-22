@@ -17,9 +17,13 @@ export type ServerApiResponseTimingListener = (
 ) => void;
 
 /** Сетевой сбой до получения HTTP-ответа. */
-export type ServerApiFetchFailureListener = (error: unknown) => void;
+export type ServerApiFetchFailureListener = (
+  error: unknown,
+  request: Request,
+  duration: number
+) => void;
 
-/** Итог запросов ServerApi за одно окно наблюдения. */
+/** Итог запросов HTTP-клиентов за одно окно наблюдения. */
 export interface IServerApiFailureRateSnapshot {
   totalRequests: number;
   failedRequests: number;

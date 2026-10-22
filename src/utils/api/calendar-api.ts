@@ -1,6 +1,7 @@
 import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interface';
 import { CALENDAR_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
+import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
 
 const CALENDAR_BASE = '/calendar-api';
 
@@ -43,15 +44,19 @@ async function calendarApiFetch<T = unknown>(
 
   let res: Response;
   try {
-    res = await fetch(`${CALENDAR_BASE}${path}`, {
-      credentials: 'include',
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...headers
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      ...rest
-    });
+    res = await trackedServiceFetch(
+      '/calendar-api',
+      `${CALENDAR_BASE}${path}`,
+      {
+        credentials: 'include',
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...headers
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...rest
+      }
+    );
   } catch {
     return {
       ok: false,

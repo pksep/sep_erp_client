@@ -3,6 +3,7 @@ import { guardPermissionRequest } from '@/utils/permissions/permission-request-g
 import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER from '@/utils/path';
+import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
 
 /**
  * Обёртка над fetch для Board API.
@@ -81,7 +82,7 @@ async function boardApiFetch<T = unknown>(
 
   let res: Response;
   try {
-    res = await fetch(`${BOARD_BASE}${path}`, {
+    res = await trackedServiceFetch('/board-api', `${BOARD_BASE}${path}`, {
       credentials: 'include',
       headers: {
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),

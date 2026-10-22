@@ -2,7 +2,7 @@ import type { IServerApiFailureRateSnapshot } from '@/utils/api/interface/server
 
 const WINDOW_MS = 60_000;
 
-/** Считает долю неуспешных завершённых запросов ServerApi за минуту. */
+/** Считает долю неуспешных завершённых HTTP-запросов за минуту. */
 export class ServerApiFailureRate {
   private totalRequests = 0;
   private failedRequests = 0;

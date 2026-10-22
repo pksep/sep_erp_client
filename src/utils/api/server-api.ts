@@ -1,5 +1,4 @@
 import PATH_TO_SERVER from '@/utils/path';
-import { SeverityNumber } from '@opentelemetry/api-logs';
 import {
   isClientError,
   isForbiddenError,
@@ -13,11 +12,13 @@ import { isAbortError } from '@/utils/helpers/is-abort-error';
 import {
   isTelemetryEnabled,
   telemetryError,
-  telemetryLog,
   toApiRouteTemplate
 } from '@/telemetry/otel-logs';
 import { installServerApiResponseTiming } from '@/utils/api/server-api-response-timing';
-import { ServerApiFailureRate } from '@/utils/api/server-api-failure-rate';
+import {
+  recordHttpFetchFailure,
+  recordHttpResponse
+} from '@/utils/api/http-request-telemetry';
 import type {
   ParsedServerApiRequestOptions,
   ParsedServerApiResponse,
@@ -104,60 +105,25 @@ const serverApi = new LoggedServerApi(PATH_TO_SERVER + 'api', {
 });
 
 if (isTelemetryEnabled) {
-  const failureRate = new ServerApiFailureRate(snapshot => {
-    telemetryLog(
-      SeverityNumber.INFO,
-      'http.client.failure_rate',
-      'HTTP request failure rate',
-      {
-        'http.total_requests': snapshot.totalRequests,
-        'http.failed_requests': snapshot.failedRequests,
-        'http.failure_rate': snapshot.failureRate,
-        'http.window_ms': snapshot.windowMs
-      }
-    );
-  });
-
   // Измеряем только запросы этого экземпляра Reqi, включая HTTP-ошибки.
   installServerApiResponseTiming(
     serverApi,
     (request, response, duration) => {
-      failureRate.record(response.status >= 400);
       const apiPath = new URL(request.url).pathname.replace(
         /^\/api(?=\/|$)/,
         ''
       );
-      const requestId = request.headers.get('x-request-id');
-      const attributes = {
-        'http.request.method': request.method,
-        'http.route': toApiRouteTemplate(apiPath),
-        'http.response.status_code': response.status,
-        ...(requestId && /^[a-zA-Z0-9_.:-]{1,128}$/.test(requestId)
-          ? { 'http.request_id': requestId }
-          : {}),
-        duration_ms: Math.min(duration, 86400000)
-      };
-
-      telemetryLog(
-        SeverityNumber.INFO,
-        'http.client.response',
-        'HTTP response received',
-        attributes
+      recordHttpResponse(
+        toApiRouteTemplate(apiPath),
+        request.method,
+        response,
+        duration,
+        request.headers.get('x-request-id')
       );
-
-      if (response.status >= 400 && response.status <= 599) {
-        // Код берём из Response: Reqi может выбросить 5xx без свойства status.
-        telemetryLog(
-          SeverityNumber.ERROR,
-          'http.client.error',
-          'Client error',
-          attributes
-        );
-      }
     },
     error => {
       // Отменённый запрос не входит ни в числитель, ни в знаменатель.
-      if (!isAbortError(error)) failureRate.record(true);
+      recordHttpFetchFailure(error);
     }
   );
 }
