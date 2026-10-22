@@ -106,6 +106,7 @@
               </YTooltip>
 
               <TableExcelExportControl
+                selection-key="views/Sclad/ComplectMetall/ComplectMetall:excel"
                 class="complect-metalloworking__button"
                 disabled-reason="Дождитесь загрузки операции комплектации"
                 side-panel-target=".complect-metalloworking__table-wrapper"
@@ -132,6 +133,7 @@
 
             <ShiftTransition>
               <ExportTable
+                selection-key="views/Sclad/ComplectMetall/ComplectMetall:print"
                 v-if="state.isShowColumnsSelect"
                 class="complect-metalloworking__select-column no-print"
                 :check-columns="stateOperations.selectedColumns"

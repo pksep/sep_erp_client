@@ -166,6 +166,10 @@ import {
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import {
+  readColumnSelection,
+  writeColumnSelection
+} from '@/utils/table/column-selection-storage';
+import {
   attachColumnHeaderSelection,
   findColumnSelectionTable,
   type ColumnHeaderSelection,
@@ -235,6 +239,15 @@ const unmountSelect = (): void => {
         )
       : state.checkColumns;
 
+  if (props.selectionKey) {
+    writeColumnSelection(
+      `table-column-selection:${props.selectionKey}`,
+      selectedColumns,
+      (props.columns ?? []).flatMap(column =>
+        column.field === undefined ? [] : [column.field]
+      )
+    );
+  }
   emits('unmount-select', selectedColumns);
 };
 
@@ -303,8 +316,6 @@ const initColumns = (cols: unknown[]): void => {
 };
 
 const handleSearch = (key: string): void => {
-  state.checkColumns.clear();
-  unmountSelect();
   if (key !== '') {
     state.columns = JSON.parse(
       JSON.stringify(
@@ -334,11 +345,13 @@ watch(
   }
 );
 
-/** Сбрасывает также родительский Excel-выбор и подсветку перед закрытием. */
+/** Закрывает панель; отмена действия не отменяет уже выбранные настройки. */
 const handleCancel = (): void => {
-  state.checkColumns.clear();
-  // Excel-потребители получают отдельный Set: очистки локальной копии недостаточно.
-  if (props.type === ExportTypesEnum.excel) unmountSelect();
+  if (props.selectionKey) {
+    // Снимаем временную подсветку страницы, не перезаписывая запомненные галочки.
+    state.checkColumns = new Set();
+    emits('unmount-select', new Set());
+  }
   emits('unmount-cancel');
 };
 
@@ -347,9 +360,31 @@ const handlePrint = (): void => {
 };
 
 watch(
-  () => props.columns,
-  newVal => {
-    initColumns(newVal);
+  [() => props.columns, () => props.selectionKey],
+  ([newVal, key], [, previousKey]) => {
+    initColumns(newVal ?? []);
+    if (props.selectionKey) {
+      const available = (newVal ?? []).flatMap(column =>
+        column.field === undefined ? [] : [column.field]
+      );
+      const stored = readColumnSelection(
+        `table-column-selection:${props.selectionKey}`,
+        available
+      );
+
+      if (previousKey !== undefined && key !== previousKey) {
+        state.checkColumns = new Set();
+      }
+      state.checkColumns =
+        stored ??
+        new Set(
+          [...state.checkColumns].filter(field =>
+            available.some(item => item === field)
+          )
+        );
+      // Родитель получает восстановленный выбор до запуска печати или экспорта.
+      emits('unmount-select', new Set(state.checkColumns));
+    }
     headerSelection?.refresh();
   },
   { immediate: true }

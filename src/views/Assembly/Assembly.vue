@@ -968,6 +968,7 @@
 
           <ShiftTransition>
             <ExportTable
+              selection-key="views/Assembly/Assembly:print"
               v-if="state.choosePrint"
               class="assembly__print-choose no-print"
               translation-prefix="assembleTable"
@@ -985,6 +986,7 @@
               class="assembly__excel-column-selection no-print"
             >
               <ExportTable
+                selection-key="views/Assembly/Assembly:excel"
                 translation-prefix="assembleTable"
                 :check-columns="state.checkColumns"
                 :columns="tableHeadersFiled"

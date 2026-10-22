@@ -53,6 +53,7 @@
                     {{ tag.label }}
                   </span>
                   <span
+                    v-if="props.allowRemove"
                     class="tags-select__mini-remove"
                     @click.stop="toggleTag(tag.value)"
                   >
@@ -69,7 +70,7 @@
           </Teleport>
         </span>
         <span
-          v-if="!props.disallowNull"
+          v-if="!props.disallowNull && props.allowRemove"
           class="tags-select__clear"
           :data-testid="`${props.dataTestid}-Clear`"
           @click.stop="clearAll"
@@ -128,11 +129,15 @@ const props = withDefaults(defineProps<ITaskTagsSelectProps>(), {
   dataTestid: 'TagsSelect',
   single: false,
   disallowNull: false,
-  disabled: false
+  disabled: false,
+  externalPicker: false,
+  allowPick: true,
+  allowRemove: true
 });
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void;
+  (e: 'pick'): void;
 }>();
 
 const wrapperRef = ref<HTMLElement | null>(null);
@@ -151,6 +156,11 @@ const selectedTags = computed(() =>
 
 /** Открывает штатное окно тегов, сохраняя ограничение редактирования. */
 const toggle = (): void => {
+  if (props.externalPicker) {
+    if (!props.disabled && props.allowPick) emit('pick');
+
+    return;
+  }
   if (props.disabled) return;
 
   closeFixedMiniOptions();
@@ -272,6 +282,7 @@ const scheduleFixedMiniOptionsClose = () => {
 /** Режим стадии заменяет единственное значение; обычные теги остаются множественными. */
 const toggleTag = (value: string): void => {
   if (props.disabled) return;
+  if (props.modelValue.includes(value) && !props.allowRemove) return;
 
   if (props.single) {
     // Обязательная стадия не очищается повторным выбором или крестиком.
@@ -297,7 +308,7 @@ const toggleTag = (value: string): void => {
 
 /** Очистка доступна только обычным тегам, допускающим пустой выбор. */
 const clearAll = (): void => {
-  if (props.disabled || props.disallowNull) return;
+  if (props.disabled || props.disallowNull || !props.allowRemove) return;
 
   closeFixedMiniOptions();
   emit('update:modelValue', []);

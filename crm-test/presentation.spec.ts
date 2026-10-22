@@ -134,9 +134,10 @@ describe('Native ERP presentation reused inside CRM', () => {
     expect(card.get('.board-user-avatar').attributes('aria-label')).toBe(
       'Пользователь: Анна'
     );
-    expect(card.get('.task-card__bottom').text()).toContain('Анна');
+    expect(card.find('.task-card__bottom').exists()).toBe(false);
+    expect(card.findComponent(TaskTagsSelect).exists()).toBe(false);
     expect(card.find('.task-card__number > button').exists()).toBe(false);
-    expect(card.element.children).toHaveLength(3);
+    expect(card.element.children).toHaveLength(2);
     expect(
       wrapper
         .get('[data-testid="CrmTotal-Prospecting"]')
@@ -145,29 +146,6 @@ describe('Native ERP presentation reused inside CRM', () => {
     ).toBe(true);
     expect(wrapper.findAll('.task-card__top')).toHaveLength(1);
     expect(wrapper.findAll('.task-card__title')).toHaveLength(1);
-    const stageTag = card.getComponent(TaskTagsSelect);
-    expect(stageTag.props('single')).toBe(true);
-    expect(stageTag.props('disallowNull')).toBe(true);
-    await stageTag.get('[data-testid="TagsSelect-Trigger"]').trigger('click');
-    expect(stageTag.find('[data-testid="TagsSelect-Clear"]').exists()).toBe(
-      false
-    );
-    const stageOption = document.querySelector<HTMLElement>(
-      '[data-testid="TagsSelect-Option-Closed Won"]'
-    );
-    expect(stageOption).not.toBeNull();
-    if (!stageOption) throw new Error('Native stage popup was not teleported');
-    await new DOMWrapper(stageOption).trigger('click');
-    await flushPromises();
-    const mutations = vi
-      .mocked(globalThis.fetch)
-      .mock.calls.filter(([, init]) => init?.method === 'PATCH');
-    expect(mutations).toHaveLength(1);
-    expect(String(mutations[0][0])).toContain('/deals/1/stage');
-    expect(JSON.parse(String(mutations[0][1]?.body))).toMatchObject({
-      version: 1,
-      stage: 'Closed Won'
-    });
     const stageFilter = wrapper
       .findAllComponents(BaseFilter)
       .find(filter => filter.props('title') === 'Стадия:');

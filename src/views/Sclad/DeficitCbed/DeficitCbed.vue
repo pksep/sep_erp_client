@@ -103,6 +103,7 @@
 
         <div class="deficit-cbed__footer">
           <TableExcelExportControl
+            selection-key="views/Sclad/DeficitCbed/DeficitCbed:excel"
             data-testid="DeficitCbed-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             side-panel-target=".deficit-cbed__section"

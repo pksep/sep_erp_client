@@ -100,6 +100,7 @@
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <TableExcelExportControl
+            selection-key="views/Sclad/DeficitIzd/DeficitIzd:excel"
             data-testid="DeficitIzd-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             side-panel-target=".deficit-izd__table-wrapper"

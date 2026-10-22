@@ -1,8 +1,8 @@
 <template>
-  <ModalRight
+  <TaskDetailLayout
     class="task-modal short-information__modal"
     data-tour-id="ModalTask-Main"
-    :class="{ 'task-modal--expanded': state.isExpanded }"
+    :expanded="state.isExpanded"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
     :open="props.open"
@@ -16,33 +16,15 @@
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
-    <template #default>
-      <div
-        class="task-modal__body"
-        :class="{ 'task-modal__body--expanded': state.isExpanded }"
+    <!-- === Шапка с номером задачи === -->
+    <template #header>
+      <TaskDetailHeader
+        :data-testid="props.dataTestid"
+        :can-share="hasPersistedTask"
+        @toggle-expanded="toggleExpanded"
+        @share="copyTaskLink"
       >
-        <!-- === Шапка с номером задачи === -->
-        <div class="task-modal__header">
-          <YTooltip
-            hint="Свернуть/развернуть"
-            position="bottom-center"
-            size="small"
-          >
-            <YButton
-              class="task-modal__expand-btn"
-              data-tour-id="ModalTask-Button-Deistvie1-1"
-              type="secondary"
-              :data-testid="`${props.dataTestid}-ExpandBtn`"
-              @click="toggleExpanded"
-            >
-              <YIcon
-                color="var(--text-disabled)"
-                name="sidebar"
-                :height="24"
-                :width="24"
-              />
-            </YButton>
-          </YTooltip>
+        <template #number>
           <YTooltip
             v-if="parentTask"
             hint="Родительская задача"
@@ -58,573 +40,523 @@
             </span>
           </YTooltip>
           <span v-if="parentTask" class="task-modal__number-separator">/</span>
-          <span v-if="hasPersistedTask" class="task-modal__number-text"
-            >{{ props.prefix ? props.prefix + '-' : '№'
-            }}{{ state.taskNumber }}</span
-          >
+          <span v-if="hasPersistedTask" class="task-modal__number-text">
+            {{ props.prefix ? props.prefix + '-' : '№' }}{{ state.taskNumber }}
+          </span>
           <span v-else class="task-modal__number-text">{{ draftTitle }}</span>
-          <div v-if="hasPersistedTask" class="task-modal__header-actions">
-            <YTooltip
-              v-if="canDetachSubtask && !isArchived"
-              hint="Открепить"
-              position="bottom-center"
-              size="small"
-            >
-              <YButton
-                v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                class="task-modal__header-action"
-                data-tour-id="ModalTask-Button-Deistvie2-2"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-DetachBtn`"
-                @click.stop="emit('detach-subtask', props.task!.id)"
-              >
-                <YIcon
-                  color="var(--text-disabled)"
-                  name="git-pull-request"
-                  :height="24"
-                  :width="24"
-                />
-              </YButton>
-            </YTooltip>
-            <YTooltip
-              hint="Поделиться задачей"
-              position="bottom-center"
-              size="small"
-            >
-              <YButton
-                class="task-modal__header-action"
-                data-tour-id="ModalTask-Button-Deistvie3-3"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-LinkBtn`"
-                @click.stop="copyTaskLink"
-              >
-                <YIcon
-                  color="var(--text-disabled)"
-                  name="link"
-                  :height="24"
-                  :width="24"
-                />
-              </YButton>
-            </YTooltip>
-            <YButton
-              v-if="isArchived"
-              v-permission-disabled="PROJECTS_PERMISSIONS.update"
-              size="small"
-              type="outline"
-              :data-testid="`${props.dataTestid}-RestoreBtn`"
-              :disabled="props.boardArchived || props.isSaving"
-              @click.stop="emit('unmount-restore', props.task!.id)"
-              >Вернуть из архива</YButton
-            >
-            <YTooltip
-              v-else
-              hint="В архив"
-              position="bottom-center"
-              size="small"
-            >
-              <YButton
-                v-permission-disabled="PROJECTS_PERMISSIONS.archive"
-                class="task-modal__header-action"
-                data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
-                type="secondary"
-                :data-testid="`${props.dataTestid}-DeleteBtn`"
-                @click.stop="emit('unmount-delete', state.taskNumber)"
-              >
-                <YIcon
-                  color="var(--text-disabled)"
-                  name="delete-small"
-                  :height="24"
-                  :width="24"
-                />
-              </YButton>
-            </YTooltip>
-          </div>
-        </div>
-
-        <hr class="task-modal__divider" />
-
-        <!-- Колонки -->
-        <div
-          class="task-modal__columns"
-          :class="{ 'task-modal__columns--expanded': state.isExpanded }"
-        >
-          <!-- Левая колонка -->
-          <div class="task-modal__left">
-            <!-- === Секция 1: Заголовок + атрибуты === -->
-            <section
-              class="task-modal__section task-modal__attributes"
-              :inert="isArchived || undefined"
-            >
-              <!-- Наименование задачи -->
-              <input
-                ref="titleInputRef"
-                v-model="state.form.title"
-                class="task-modal__title-input"
-                data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
-                maxlength="255"
-                placeholder="Наименование задачи"
-                :data-testid="`${props.dataTestid}-TitleInput`"
-              />
-
-              <!-- Атрибуты -->
-              <div class="task-modal__attr-list">
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="project"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Проект</span>
-                  </div>
-                  <TaskLocationPicker
-                    v-model:board-id="locationState.boardId"
-                    v-model:column-id="locationState.columnId"
-                    v-model:project-id="locationState.projectId"
-                    :board-disabled="shouldLockProjectAndBoard"
-                    :board-options="locationState.boards"
-                    :column-options="locationState.columns"
-                    :data-testid="`${props.dataTestid}-LocationPicker`"
-                    :disabled="!canChangeLocation"
-                    :is-boards-loading="locationState.isBoardsLoading"
-                    :is-columns-loading="locationState.isColumnsLoading"
-                    :is-projects-loading="locationState.isProjectsLoading"
-                    :project-disabled="shouldLockProjectAndBoard"
-                    :project-options="locationState.projects"
-                    @select-board="handleLocationBoardChange"
-                    @select-project="handleLocationProjectChange"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-due-date"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Дата начала работ</span>
-                  </div>
-                  <div class="task-modal__due-date" @click="handleCalendarOpen">
-                    <YCalendar
-                      :data-testid="`${props.dataTestid}-StartDate`"
-                      :set-date="state.form.startDate"
-                      @change="val => (state.form.startDate = val)"
-                    />
-                  </div>
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-due-date"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Дата исполнения</span>
-                  </div>
-                  <div class="task-modal__due-date" @click="handleCalendarOpen">
-                    <YCalendar
-                      :data-testid="`${props.dataTestid}-DueDate`"
-                      :set-date="state.form.dueDate"
-                      @change="val => (state.form.dueDate = val)"
-                    />
-                  </div>
-                </div>
-
-                <div v-if="canChangeParent" class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="parent"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Родительская задача</span>
-                  </div>
-                  <YBaseFilter
-                    v-model="parentTaskFilterValue"
-                    class="task-modal__compact-filter task-modal__parent-filter"
-                    data-tour-id="ModalTask-Filter-Filtr1-1"
-                    default-option="Не выбрана"
-                    title=""
-                    is-posible-to-clear
-                    is-search
-                    is-use-anchor
-                    :data-testid="`${props.dataTestid}-ParentFilter`"
-                    :options="parentTaskFilterOptions"
-                    @change="handleParentTaskFilterChange"
-                    @unmount-open="handleParentTaskFilterOpenChange"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-status"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Утверждено в работу</span>
-                  </div>
-                  <YFilterTag
-                    class="task-modal__approval-tag"
-                    data-tour-id="ModalTask-Filter-NeVybran-2"
-                    title="Не выбран"
-                    show-clear-button
-                    :data-testid="`${props.dataTestid}-ApprovalFilter`"
-                    :icon-name="''"
-                    :multiply="false"
-                    :options="approvalOptions"
-                    :selected-values="
-                      state.form.approvalStatus
-                        ? [state.form.approvalStatus]
-                        : []
-                    "
-                    @change="
-                      vals => (state.form.approvalStatus = vals[0] || '')
-                    "
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-priority"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Приоритет</span>
-                  </div>
-                  <TaskPrioritySelect
-                    v-model="state.form.priority"
-                    :data-testid="`${props.dataTestid}-PrioritySelect`"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-assignees"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Исполнители</span>
-                  </div>
-                  <BoardUserFilter
-                    v-model="state.form.assigneeIds"
-                    class="task-modal__compact-filter"
-                    data-tour-id="ModalTask-Filter-Filtr3-3"
-                    default-option="Не выбран"
-                    fixed-options
-                    :data-testid="`${props.dataTestid}-AssigneesFilter`"
-                    :options="usersOptions"
-                  />
-                </div>
-
-                <div class="task-modal__attr-row">
-                  <div class="task-modal__attr-label">
-                    <YIcon
-                      color="var(--text-secondary)"
-                      name="task-tags"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>Теги</span>
-                  </div>
-                  <TaskTagsSelect
-                    v-model="state.form.tags"
-                    :data-testid="`${props.dataTestid}-TagsSelect`"
-                    :options="tagOptions"
-                  />
-                </div>
-
-                <div
-                  v-for="definition in props.taskAttributeDefinitions"
-                  :key="definition.id"
-                  class="task-modal__attr-row"
-                >
-                  <div class="task-modal__attr-label">
-                    <span
-                      v-if="
-                        definition.type === 'text' ||
-                        definition.type === 'number'
-                      "
-                      aria-hidden="true"
-                      class="task-modal__attr-type-icon"
-                      :class="`task-modal__attr-type-icon--${definition.type}`"
-                    ></span>
-                    <YIcon
-                      v-else
-                      color="var(--text-secondary)"
-                      name="task-status"
-                      :height="16"
-                      :width="16"
-                    />
-                    <span>{{ definition.name }}</span>
-                  </div>
-
-                  <YFilterTag
-                    v-if="definition.type === 'boolean'"
-                    class="task-modal__approval-tag"
-                    title="Не выбран"
-                    show-clear-button
-                    :icon-name="''"
-                    :multiply="false"
-                    :options="approvalOptions"
-                    :selected-values="
-                      getBooleanAttributeSelection(definition.id)
-                    "
-                    @change="
-                      values => setBooleanAttributeValue(definition.id, values)
-                    "
-                  />
-                  <BoardUserFilter
-                    v-else-if="definition.type === 'participants'"
-                    class="task-modal__compact-filter"
-                    default-option="Не выбран"
-                    fixed-options
-                    :model-value="getParticipantAttributeValue(definition.id)"
-                    :options="usersOptions"
-                    @update:model-value="
-                      value => setCustomAttributeValue(definition.id, value)
-                    "
-                  />
-                  <div
-                    v-else-if="definition.type === 'date'"
-                    class="task-modal__due-date"
-                    @click="handleCalendarOpen"
-                  >
-                    <YCalendar
-                      :set-date="getDateAttributeValue(definition.id)"
-                      @change="
-                        value => setCustomAttributeValue(definition.id, value)
-                      "
-                    />
-                  </div>
-                  <YInput
-                    v-else-if="definition.type === 'text'"
-                    class="minor task-modal__custom-input"
-                    maxlength="5000"
-                    placeholder="Введите значение"
-                    hide-clear-button
-                    :model-value="getTextAttributeValue(definition.id)"
-                    @update:model-value="
-                      value => setCustomAttributeValue(definition.id, value)
-                    "
-                  />
-                  <YInputNumber
-                    v-else
-                    class="minor task-modal__custom-number"
-                    :min="Number.NEGATIVE_INFINITY"
-                    :model-value="getNumberAttributeValue(definition.id)"
-                    @update:model-value="
-                      value => setNumberAttributeValue(definition.id, value)
-                    "
-                  />
-                </div>
-              </div>
-            </section>
-
-            <!-- === Секция 2: Описание (tiptap) === -->
-            <section class="task-modal__section task-modal__description">
-              <TiptapEditor
-                placeholder="Описание задачи"
-                media-slider
-                mentions-enabled
-                :data-testid="`${props.dataTestid}-Description`"
-                :editable="!isArchived"
-                :emit-model-sync="false"
-                :mention-participants="mentionParticipants"
-                :model-value="state.form.description"
-                :upload-fn="uploadTaskContentFile"
-                @update:model-value="handleDescriptionUpdate"
-                @uploading-change="handleContentUploading"
-              />
-            </section>
-
-            <!-- === Секция 2.5: Подзадачи === -->
-            <section
-              v-if="props.task && !props.task.parentTaskId"
-              class="task-modal__section task-modal__subtasks"
-            >
-              <div class="task-modal__subtasks-header">
-                <div class="task-modal__subtasks-title-group">
-                  <span class="task-modal__subtasks-title">Подзадачи</span>
-                  <span
-                    v-if="subtasks.length"
-                    class="task-modal__subtasks-count"
-                    >({{ subtasks.length }})</span
-                  >
-                </div>
-                <YButton
-                  v-if="canCreateSubtasks && !isArchived"
-                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
-                  class="task-modal__add-subtask-btn"
-                  data-tour-id="ModalTask-Button-Otmenit-5"
-                  size="small"
-                  type="primary"
-                  :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
-                  @click="handleAddSubtask"
-                >
-                  <template v-slot:left-icon>
-                    <YIcon name="plus" :height="14" :width="14" />
-                  </template>
-                  Добавить подзадачу
-                </YButton>
-              </div>
-
-              <!-- Список подзадач -->
-              <div v-if="subtasks.length" class="task-modal__subtasks-list">
-                <div
-                  v-for="group in groupedSubtasks"
-                  :key="group.key"
-                  class="task-modal__subtasks-group"
-                  :data-testid="`${props.dataTestid}-Subtasks-${group.key}`"
-                >
-                  <div class="task-modal__subtasks-group-header">
-                    <span class="task-modal__subtasks-group-title">
-                      {{ group.title }}
-                    </span>
-                    <span class="task-modal__subtasks-group-count">
-                      ({{ group.tasks.length }})
-                    </span>
-                  </div>
-
-                  <div class="task-modal__subtasks-group-list">
-                    <div
-                      v-for="sub in group.tasks"
-                      :key="sub.id"
-                      class="task-modal__subtask-row"
-                    >
-                      <!-- Клик по номеру/названию → открыть подзадачу -->
-                      <div
-                        class="task-modal__subtask-info"
-                        @click="emit('open-subtask', sub.id)"
-                      >
-                        <span class="task-modal__subtask-number"
-                          >{{ props.prefix ? props.prefix + '-' : '#'
-                          }}{{ sub.taskNumber }}</span
-                        >
-                        <span class="task-modal__subtask-name">{{
-                          sub.title
-                        }}</span>
-                      </div>
-
-                      <!-- Inline-контролы -->
-                      <div
-                        class="task-modal__subtask-controls"
-                        :inert="isArchived || sub.isArchived || undefined"
-                        @click.stop
-                      >
-                        <!-- Приоритет -->
-                        <div class="task-modal__subtask-ctrl">
-                          <TaskPrioritySelect
-                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                            :model-value="sub.priority"
-                            :placeholder="sub.priority ? '' : '—'"
-                            @update:model-value="
-                              val =>
-                                emit('update-subtask', sub.id, 'priority', val)
-                            "
-                          />
-                        </div>
-
-                        <!-- Теги -->
-                        <div
-                          v-if="sub.tags.length"
-                          class="task-modal__subtask-ctrl"
-                        >
-                          <TaskTagsSelect
-                            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                            fixed-dropdown
-                            :model-value="sub.tags"
-                            :options="tagOptions"
-                            @update:model-value="
-                              val => emit('update-subtask', sub.id, 'tags', val)
-                            "
-                          />
-                        </div>
-
-                        <!-- Дата -->
-                        <div
-                          v-if="sub.dueDate"
-                          class="task-modal__subtask-ctrl"
-                          @click="handleCalendarOpen"
-                        >
-                          <YCalendar
-                            is-small
-                            :set-date="sub.dueDate"
-                            @change="
-                              val =>
-                                emit('update-subtask', sub.id, 'dueDate', val)
-                            "
-                          />
-                        </div>
-
-                        <YBadges
-                          class="task-modal__subtask-column-badge"
-                          type="blue"
-                          disabled
-                          :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
-                          :text="getSubtaskColumnTitle(sub.columnId)"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- === Секция 3: Комментарии (вертикальный режим) === -->
-            <section
-              v-show="!state.isExpanded"
-              class="task-modal__section task-modal__comments-section"
-            >
-              <div
-                ref="compactCommentsTarget"
-                class="task-modal__comments-target"
-              ></div>
-            </section>
-          </div>
-
-          <!-- Правая колонка (только в expanded) -->
-          <div v-show="state.isExpanded" class="task-modal__right">
-            <div
-              ref="expandedCommentsTarget"
-              class="task-modal__comments-target"
-            ></div>
-          </div>
-
-          <Teleport
-            v-if="props.open && activeCommentsTarget"
-            :to="activeCommentsTarget"
+        </template>
+        <template v-if="hasPersistedTask" #before-share>
+          <YTooltip
+            v-if="canDetachSubtask && !isArchived"
+            hint="Открепить"
+            position="bottom-center"
+            size="small"
           >
-            <TaskComments
-              :key="props.task?.id ?? 'draft'"
-              :board-id="props.boardId"
-              :data-testid="
-                state.isExpanded
-                  ? `${props.dataTestid}-CommentsExpanded`
-                  : `${props.dataTestid}-Comments`
-              "
-              :mention-participants="mentionParticipants"
-              :project-id="props.projectId"
-              :read-only="isArchived"
-              :tags="props.tagOptions"
-              :task-id="props.task?.id"
-              :users="props.users"
+            <YButton
+              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              class="task-modal__header-action"
+              data-tour-id="ModalTask-Button-Deistvie2-2"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-DetachBtn`"
+              @click.stop="emit('detach-subtask', props.task!.id)"
+            >
+              <YIcon
+                color="var(--text-disabled)"
+                name="git-pull-request"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
+          </YTooltip>
+        </template>
+        <template v-if="hasPersistedTask" #actions>
+          <YButton
+            v-if="isArchived"
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+            size="small"
+            type="outline"
+            :data-testid="`${props.dataTestid}-RestoreBtn`"
+            :disabled="props.boardArchived || props.isSaving"
+            @click.stop="emit('unmount-restore', props.task!.id)"
+          >
+            Вернуть из архива
+          </YButton>
+          <YTooltip v-else hint="В архив" position="bottom-center" size="small">
+            <YButton
+              v-permission-disabled="PROJECTS_PERMISSIONS.archive"
+              class="task-modal__header-action"
+              data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-DeleteBtn`"
+              @click.stop="emit('unmount-delete', state.taskNumber)"
+            >
+              <YIcon
+                color="var(--text-disabled)"
+                name="delete-small"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
+          </YTooltip>
+        </template>
+      </TaskDetailHeader>
+    </template>
+
+    <!-- Колонки -->
+
+    <!-- Левая колонка -->
+
+    <!-- === Секция 1: Заголовок + атрибуты === -->
+    <section
+      class="task-modal__section task-modal__attributes"
+      :inert="isArchived || undefined"
+    >
+      <!-- Наименование задачи -->
+      <input
+        ref="titleInputRef"
+        v-model="state.form.title"
+        class="task-modal__title-input"
+        data-tour-id="ModalTask-Field-NaimenovanieZadachi-1"
+        maxlength="255"
+        placeholder="Наименование задачи"
+        :data-testid="`${props.dataTestid}-TitleInput`"
+      />
+
+      <!-- Атрибуты -->
+      <div class="task-modal__attr-list">
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="project"
+              :height="16"
+              :width="16"
             />
-          </Teleport>
+            <span>Проект</span>
+          </template>
+          <TaskLocationPicker
+            v-model:board-id="locationState.boardId"
+            v-model:column-id="locationState.columnId"
+            v-model:project-id="locationState.projectId"
+            :board-disabled="shouldLockProjectAndBoard"
+            :board-options="locationState.boards"
+            :column-options="locationState.columns"
+            :data-testid="`${props.dataTestid}-LocationPicker`"
+            :disabled="!canChangeLocation"
+            :is-boards-loading="locationState.isBoardsLoading"
+            :is-columns-loading="locationState.isColumnsLoading"
+            :is-projects-loading="locationState.isProjectsLoading"
+            :project-disabled="shouldLockProjectAndBoard"
+            :project-options="locationState.projects"
+            @select-board="handleLocationBoardChange"
+            @select-project="handleLocationProjectChange"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-due-date"
+              :height="16"
+              :width="16"
+            />
+            <span>Дата начала работ</span>
+          </template>
+          <div class="task-modal__due-date" @click="handleCalendarOpen">
+            <YCalendar
+              :data-testid="`${props.dataTestid}-StartDate`"
+              :set-date="state.form.startDate"
+              @change="val => (state.form.startDate = val)"
+            />
+          </div>
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-due-date"
+              :height="16"
+              :width="16"
+            />
+            <span>Дата исполнения</span>
+          </template>
+          <div class="task-modal__due-date" @click="handleCalendarOpen">
+            <YCalendar
+              :data-testid="`${props.dataTestid}-DueDate`"
+              :set-date="state.form.dueDate"
+              @change="val => (state.form.dueDate = val)"
+            />
+          </div>
+        </TaskAttributeRow>
+
+        <TaskAttributeRow v-if="canChangeParent">
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="parent"
+              :height="16"
+              :width="16"
+            />
+            <span>Родительская задача</span>
+          </template>
+          <YBaseFilter
+            v-model="parentTaskFilterValue"
+            class="task-modal__compact-filter task-modal__parent-filter"
+            data-tour-id="ModalTask-Filter-Filtr1-1"
+            default-option="Не выбрана"
+            title=""
+            is-posible-to-clear
+            is-search
+            is-use-anchor
+            :data-testid="`${props.dataTestid}-ParentFilter`"
+            :options="parentTaskFilterOptions"
+            @change="handleParentTaskFilterChange"
+            @unmount-open="handleParentTaskFilterOpenChange"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-status"
+              :height="16"
+              :width="16"
+            />
+            <span>Утверждено в работу</span>
+          </template>
+          <YFilterTag
+            class="task-modal__approval-tag"
+            data-tour-id="ModalTask-Filter-NeVybran-2"
+            title="Не выбран"
+            show-clear-button
+            :data-testid="`${props.dataTestid}-ApprovalFilter`"
+            :icon-name="''"
+            :multiply="false"
+            :options="approvalOptions"
+            :selected-values="
+              state.form.approvalStatus ? [state.form.approvalStatus] : []
+            "
+            @change="vals => (state.form.approvalStatus = vals[0] || '')"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-priority"
+              :height="16"
+              :width="16"
+            />
+            <span>Приоритет</span>
+          </template>
+          <TaskPrioritySelect
+            v-model="state.form.priority"
+            :data-testid="`${props.dataTestid}-PrioritySelect`"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-assignees"
+              :height="16"
+              :width="16"
+            />
+            <span>Исполнители</span>
+          </template>
+          <BoardUserFilter
+            v-model="state.form.assigneeIds"
+            class="task-modal__compact-filter"
+            data-tour-id="ModalTask-Filter-Filtr3-3"
+            default-option="Не выбран"
+            fixed-options
+            :data-testid="`${props.dataTestid}-AssigneesFilter`"
+            :options="usersOptions"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow>
+          <template #label>
+            <YIcon
+              color="var(--text-secondary)"
+              name="task-tags"
+              :height="16"
+              :width="16"
+            />
+            <span>Теги</span>
+          </template>
+          <TaskTagsSelect
+            v-model="state.form.tags"
+            :data-testid="`${props.dataTestid}-TagsSelect`"
+            :options="tagOptions"
+          />
+        </TaskAttributeRow>
+
+        <TaskAttributeRow
+          v-for="definition in props.taskAttributeDefinitions"
+          :key="definition.id"
+        >
+          <template #label>
+            <span
+              v-if="definition.type === 'text' || definition.type === 'number'"
+              aria-hidden="true"
+              class="task-modal__attr-type-icon"
+              :class="`task-modal__attr-type-icon--${definition.type}`"
+            ></span>
+            <YIcon
+              v-else
+              color="var(--text-secondary)"
+              name="task-status"
+              :height="16"
+              :width="16"
+            />
+            <span>{{ definition.name }}</span>
+          </template>
+
+          <YFilterTag
+            v-if="definition.type === 'boolean'"
+            class="task-modal__approval-tag"
+            title="Не выбран"
+            show-clear-button
+            :icon-name="''"
+            :multiply="false"
+            :options="approvalOptions"
+            :selected-values="getBooleanAttributeSelection(definition.id)"
+            @change="values => setBooleanAttributeValue(definition.id, values)"
+          />
+          <BoardUserFilter
+            v-else-if="definition.type === 'participants'"
+            class="task-modal__compact-filter"
+            default-option="Не выбран"
+            fixed-options
+            :model-value="getParticipantAttributeValue(definition.id)"
+            :options="usersOptions"
+            @update:model-value="
+              value => setCustomAttributeValue(definition.id, value)
+            "
+          />
+          <div
+            v-else-if="definition.type === 'date'"
+            class="task-modal__due-date"
+            @click="handleCalendarOpen"
+          >
+            <YCalendar
+              :set-date="getDateAttributeValue(definition.id)"
+              @change="value => setCustomAttributeValue(definition.id, value)"
+            />
+          </div>
+          <YInput
+            v-else-if="definition.type === 'text'"
+            class="minor task-modal__custom-input"
+            maxlength="5000"
+            placeholder="Введите значение"
+            hide-clear-button
+            :model-value="getTextAttributeValue(definition.id)"
+            @update:model-value="
+              value => setCustomAttributeValue(definition.id, value)
+            "
+          />
+          <YInputNumber
+            v-else
+            class="minor task-modal__custom-number"
+            :min="Number.NEGATIVE_INFINITY"
+            :model-value="getNumberAttributeValue(definition.id)"
+            @update:model-value="
+              value => setNumberAttributeValue(definition.id, value)
+            "
+          />
+        </TaskAttributeRow>
+      </div>
+    </section>
+
+    <!-- === Секция 2: Описание (tiptap) === -->
+    <section class="task-modal__section task-modal__description">
+      <TiptapEditor
+        placeholder="Описание задачи"
+        media-slider
+        mentions-enabled
+        :data-testid="`${props.dataTestid}-Description`"
+        :editable="!isArchived"
+        :emit-model-sync="false"
+        :mention-participants="mentionParticipants"
+        :model-value="state.form.description"
+        :upload-fn="uploadTaskContentFile"
+        @update:model-value="handleDescriptionUpdate"
+        @uploading-change="handleContentUploading"
+      />
+    </section>
+
+    <!-- === Секция 2.5: Подзадачи === -->
+    <section
+      v-if="props.task && !props.task.parentTaskId"
+      class="task-modal__section task-modal__subtasks"
+    >
+      <div class="task-modal__subtasks-header">
+        <div class="task-modal__subtasks-title-group">
+          <span class="task-modal__subtasks-title">Подзадачи</span>
+          <span v-if="subtasks.length" class="task-modal__subtasks-count">
+            ({{ subtasks.length }})
+          </span>
+        </div>
+        <YButton
+          v-if="canCreateSubtasks && !isArchived"
+          v-permission-disabled="PROJECTS_PERMISSIONS.create"
+          class="task-modal__add-subtask-btn"
+          data-tour-id="ModalTask-Button-Otmenit-5"
+          size="small"
+          type="primary"
+          :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
+          @click="handleAddSubtask"
+        >
+          <template v-slot:left-icon>
+            <YIcon name="plus" :height="14" :width="14" />
+          </template>
+          Добавить подзадачу
+        </YButton>
+      </div>
+
+      <!-- Список подзадач -->
+      <div v-if="subtasks.length" class="task-modal__subtasks-list">
+        <div
+          v-for="group in groupedSubtasks"
+          :key="group.key"
+          class="task-modal__subtasks-group"
+          :data-testid="`${props.dataTestid}-Subtasks-${group.key}`"
+        >
+          <div class="task-modal__subtasks-group-header">
+            <span class="task-modal__subtasks-group-title">
+              {{ group.title }}
+            </span>
+            <span class="task-modal__subtasks-group-count">
+              ({{ group.tasks.length }})
+            </span>
+          </div>
+
+          <div class="task-modal__subtasks-group-list">
+            <div
+              v-for="sub in group.tasks"
+              :key="sub.id"
+              class="task-modal__subtask-row"
+            >
+              <!-- Клик по номеру/названию → открыть подзадачу -->
+              <div
+                class="task-modal__subtask-info"
+                @click="emit('open-subtask', sub.id)"
+              >
+                <span class="task-modal__subtask-number">
+                  {{ props.prefix ? props.prefix + '-' : '#'
+                  }}{{ sub.taskNumber }}
+                </span>
+                <span class="task-modal__subtask-name">{{ sub.title }}</span>
+              </div>
+
+              <!-- Inline-контролы -->
+              <div
+                class="task-modal__subtask-controls"
+                :inert="isArchived || sub.isArchived || undefined"
+                @click.stop
+              >
+                <!-- Приоритет -->
+                <div class="task-modal__subtask-ctrl">
+                  <TaskPrioritySelect
+                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                    :model-value="sub.priority"
+                    :placeholder="sub.priority ? '' : '—'"
+                    @update:model-value="
+                      val => emit('update-subtask', sub.id, 'priority', val)
+                    "
+                  />
+                </div>
+
+                <!-- Теги -->
+                <div v-if="sub.tags.length" class="task-modal__subtask-ctrl">
+                  <TaskTagsSelect
+                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                    fixed-dropdown
+                    :model-value="sub.tags"
+                    :options="tagOptions"
+                    @update:model-value="
+                      val => emit('update-subtask', sub.id, 'tags', val)
+                    "
+                  />
+                </div>
+
+                <!-- Дата -->
+                <div
+                  v-if="sub.dueDate"
+                  class="task-modal__subtask-ctrl"
+                  @click="handleCalendarOpen"
+                >
+                  <YCalendar
+                    is-small
+                    :set-date="sub.dueDate"
+                    @change="
+                      val => emit('update-subtask', sub.id, 'dueDate', val)
+                    "
+                  />
+                </div>
+
+                <YBadges
+                  class="task-modal__subtask-column-badge"
+                  type="blue"
+                  disabled
+                  :data-testid="`${props.dataTestid}-Subtask-${sub.id}-Column-Badge`"
+                  :text="getSubtaskColumnTitle(sub.columnId)"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
+
+    <!-- === Секция 3: Комментарии (вертикальный режим) === -->
+    <section
+      v-show="!state.isExpanded"
+      class="task-modal__section task-modal__comments-section"
+    >
+      <div
+        ref="compactCommentsTarget"
+        class="task-modal__comments-target"
+      ></div>
+    </section>
+
+    <!-- Правая колонка (только в expanded) -->
+    <template #right>
+      <div
+        ref="expandedCommentsTarget"
+        class="task-modal__comments-target"
+      ></div>
     </template>
+
+    <template #portals>
+      <Teleport
+        v-if="props.open && activeCommentsTarget"
+        :to="activeCommentsTarget"
+      >
+        <TaskComments
+          :key="props.task?.id ?? 'draft'"
+          :board-id="props.boardId"
+          :data-testid="
+            state.isExpanded
+              ? `${props.dataTestid}-CommentsExpanded`
+              : `${props.dataTestid}-Comments`
+          "
+          :mention-participants="mentionParticipants"
+          :project-id="props.projectId"
+          :read-only="isArchived"
+          :tags="props.tagOptions"
+          :task-id="props.task?.id"
+          :users="props.users"
+        />
+      </Teleport>
+    </template>
+
     <template v-if="!props.task" #bottom>
       <div class="task-modal__bottom-buttons">
         <YButton
@@ -653,7 +585,7 @@
         </YButton>
       </div>
     </template>
-  </ModalRight>
+  </TaskDetailLayout>
 </template>
 
 <script setup lang="ts">
@@ -661,7 +593,9 @@ import { useTour } from '@/extensions/use-tour';
 import { modalTaskTour } from './modal-task.tour';
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import ModalRight from '@/UI/ModalRight.vue';
+import TaskDetailLayout from './TaskDetailLayout.vue';
+import TaskDetailHeader from './TaskDetailHeader.vue';
+import TaskAttributeRow from './TaskAttributeRow.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
 import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
@@ -2274,140 +2208,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 </script>
 
 <style scoped>
-.task-modal {
-  --task-modal-main-content-width: 750px;
-  --task-modal-expanded-comments-width: clamp(420px, calc(35vw - 30px), 570px);
-  --task-modal-date-control-width: 140px;
-}
-
-/* === Ширина модала (как у доски) === */
-.task-modal :deep(.modal-yui-kit__modal-content) {
-  width: min(calc(var(--task-modal-main-content-width) + 30px + 30px), 100vw);
-}
-
-/* === Расширенный модал === */
-.task-modal.task-modal--expanded :deep(.modal-yui-kit__modal-content) {
-  width: min(
-    calc(
-      var(--task-modal-main-content-width) + 20px +
-        var(--task-modal-expanded-comments-width) + 30px + 30px
-    ),
-    100vw
-  );
-}
-
-/* === Body === */
-.task-modal__body {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-/* === Columns wrapper === */
-.task-modal__columns {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-}
-
-.task-modal__columns--expanded {
-  flex-direction: row;
-  margin-top: 20px;
-}
-
-.task-modal__left {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  min-width: 0;
-}
-
-.task-modal__columns--expanded .task-modal__left {
-  box-sizing: border-box;
-  flex: 0 1 calc(var(--task-modal-main-content-width) + 20px);
-  padding-right: 20px;
-}
-
-/* В expanded убираем нижний border у описания */
-.task-modal__columns--expanded .task-modal__description {
-  border-bottom: none;
-}
-
-.task-modal__right {
-  box-sizing: border-box;
-  width: auto;
-  flex: 0 1 var(--task-modal-expanded-comments-width);
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid var(--border-table);
-  padding-left: 20px;
-  padding-top: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  min-width: 0;
-}
-
 /* === Шапка === */
-.task-modal__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.task-modal__divider {
-  border: none;
-  border-top: 1px solid var(--border-table);
-  margin: 0;
-}
-
-.task-modal__number-text {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-.task-modal__header-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-left: auto;
-}
-
-.task-modal__header-action {
-  width: 42px;
-  min-height: 40px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-}
 
 .task-modal__parent-filter :deep(.filter__options) {
   box-sizing: border-box;
   width: min(360px, calc(100vw - 32px));
   max-width: calc(100vw - 32px);
-}
-
-.task-modal__expand-btn {
-  width: 42px;
-  min-height: 40px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
 }
 
 /* === Номер родительской задачи (inline) === */
@@ -2437,14 +2243,6 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .task-modal__attributes {
   padding-top: 20px;
   border-bottom: 1px solid var(--border-table);
-}
-
-.task-modal__description {
-  border-bottom: 1px solid var(--border-table);
-  flex: 1;
-  min-height: 180px;
-  position: relative;
-  z-index: 2;
 }
 
 .task-modal__comments-section {
@@ -2477,45 +2275,11 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 /* === Title input === */
-.task-modal__title-input {
-  width: 100%;
-  border: none;
-  outline: none;
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-primary);
-  padding: 0;
-  margin-bottom: 12px;
-  background: transparent;
-  box-sizing: border-box;
-}
-
-.task-modal__title-input::placeholder {
-  color: var(--text-disabled);
-}
-
 /* === Атрибуты === */
 .task-modal__attr-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.task-modal__attr-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 32px;
-}
-
-.task-modal__attr-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  color: var(--text-secondary);
 }
 
 .task-modal__attr-type-icon {
@@ -2573,220 +2337,6 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   font-size: 13px;
   color: var(--text-disabled);
   letter-spacing: 1px;
-}
-
-/* === Общий компактный фильтр для атрибутов === */
-.task-modal__compact-filter {
-  --filter-padding: 7px 10px;
-  --board-user-filter-options-left: auto;
-  --board-user-filter-options-right: 0;
-  margin-left: auto;
-  width: fit-content;
-}
-
-.task-modal__compact-filter :deep(.select-list-yui-kit) {
-  --width: fit-content;
-  position: relative;
-}
-
-.task-modal__compact-filter :deep(.filter__header) {
-  height: 34px;
-  border: 1px solid var(--border-table);
-  border-radius: 10px;
-}
-
-.task-modal__compact-filter :deep(.filter__header-title:empty) {
-  display: none;
-}
-
-.task-modal__compact-filter :deep(.filter__header:hover) {
-  background: var(--table-surface-hover, #f2f7ff);
-  border-color: transparent;
-}
-
-.task-modal__compact-filter
-  :deep(.filter__options-badge.default-yui-kit span.badges-text) {
-  color: var(--text-secondary);
-  background-color: var(--surface-input-secondary);
-}
-
-.task-modal__compact-filter :deep(.filter__values) {
-  right: 0;
-  left: auto;
-}
-
-/* === Фильтр утверждения (YFilterTag компактный) === */
-.task-modal__approval-tag {
-  margin-left: auto;
-  width: fit-content;
-}
-
-.task-modal__approval-tag :deep(.filter-yui-kit__wrapper) {
-  height: 34px;
-  padding: 7px 10px;
-  border: 1px solid var(--border-table);
-  border-radius: 10px;
-  gap: 5px;
-}
-
-.task-modal__approval-tag :deep(.filter-yui-kit__wrapper:hover) {
-  background: var(--table-surface-hover, #f2f7ff);
-}
-
-.task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
-  right: 0;
-  left: auto;
-  min-width: 120px;
-  width: auto;
-}
-
-/* Скрываем дивидер когда ничего не выбрано */
-.task-modal__approval-tag
-  :deep(
-    .filter-yui-kit__select-list.selected-yui-kit:not(
-        :has(.green-yui-kit, .red-yui-kit)
-      )
-      + .filter-yui-kit__select__divider
-  ) {
-  display: none;
-}
-
-/* Скрываем иконку фильтра */
-.task-modal__approval-tag :deep(.filter-yui-kit__wrapper > .icon-yui-kit) {
-  display: none;
-}
-
-/* Скрываем badge «Все» (класс default-yui-kit) */
-.task-modal__approval-tag :deep(.base-yui-kit.default-yui-kit) {
-  display: none;
-}
-
-/* Когда тег выбран — скрываем title «Не выбрано» */
-.task-modal__approval-tag
-  :deep(.filter-yui-kit__wrapper:has(.green-yui-kit, .red-yui-kit) > span) {
-  display: none;
-}
-
-/* Стиль span «Не выбрано» — точно как badge default-yui-kit */
-.task-modal__approval-tag :deep(.filter-yui-kit__wrapper > span) {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background-color: var(--surface-input-secondary);
-  padding: 2px 6px 3px 6px;
-  border-radius: 5px;
-  line-height: normal;
-}
-
-/* === Системные даты и атрибут даты (компактные) === */
-.task-modal__due-date {
-  flex: 0 0 var(--task-modal-date-control-width);
-  margin-left: auto;
-  width: var(--task-modal-date-control-width);
-}
-
-.task-modal__due-date :deep(.date-picker-yui-kit__wrapper),
-.task-modal__due-date :deep(.popover-wrapper),
-.task-modal__due-date :deep(.popover-trigger),
-.task-modal__due-date :deep(.data-picker-choose) {
-  width: 100%;
-}
-
-.task-modal__due-date :deep(.date-picker-yui-kit__header-btn) {
-  --header-padding: 7px 10px;
-  --border: var(--border-table);
-  flex-wrap: nowrap;
-  width: 100%;
-  padding-left: 10px;
-  height: 34px;
-  box-sizing: border-box;
-  white-space: nowrap;
-}
-
-.task-modal__due-date :deep(.date-picker-yui-kit__header-btn > span) {
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.task-modal__due-date
-  :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
-  display: none;
-}
-
-.task-modal__custom-input {
-  --radius: 10px;
-  flex: 0 0 var(--task-modal-date-control-width);
-  width: var(--task-modal-date-control-width);
-  height: 34px;
-  margin-left: auto;
-  box-sizing: border-box;
-}
-
-.task-modal__custom-input :deep(.input-yui-kit__input) {
-  height: 100%;
-  padding: 7px 10px;
-}
-
-.task-modal__custom-number {
-  --radius: 10px;
-  flex: 0 0 var(--task-modal-date-control-width);
-  width: var(--task-modal-date-control-width);
-  min-width: 0;
-  max-width: var(--task-modal-date-control-width);
-  height: 34px;
-  margin-left: auto;
-  box-sizing: border-box;
-}
-
-.task-modal__custom-number :deep(.input-yui-kit__input) {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 7px 10px;
-}
-
-.task-modal__custom-number :deep(.input-yui-kit__buttons) {
-  margin-right: 6px;
-}
-
-.task-modal__custom-number :deep(.input-yui-kit__buttons button) {
-  width: 20px !important;
-  height: 13px !important;
-}
-
-.task-modal__custom-number :deep(.input-yui-kit__buttons .icon-yui-kit) {
-  width: 11px;
-  height: 11px;
-}
-
-.task-modal__due-date :deep(.date-picker-yui-kit__header-btn:hover) {
-  background: var(--table-surface-hover, #f2f7ff);
-}
-
-.task-modal__due-date :deep(.date-picker-yui-kit__wrapper) {
-  position: relative;
-  z-index: 100;
-}
-
-.task-modal__due-date :deep(.date-picker-close-yui-kit) {
-  padding: 0;
-  min-height: auto;
-  min-width: auto;
-}
-
-/* === Нижние кнопки === */
-.task-modal__bottom-buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-.task-modal :deep(.modal-right__bottom) {
-  z-index: 1000;
-  flex: 0 0 auto;
-  isolation: isolate;
-  background-color: var(--surface-overlay, #fff);
 }
 
 /* === Подзадачи === */
@@ -3121,12 +2671,6 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .task-modal__subtask-row:has(.tags-select__dropdown),
 .task-modal__subtask-row:has(.popover-content.popover-show) {
   z-index: 200;
-}
-
-.task-modal__description:has(.content-editor-slash-menu),
-.task-modal__description:has(.formatting-toolbar),
-.task-modal__description:has(.tiptap-editor__table-toolbar) {
-  z-index: 300;
 }
 
 /* Снимаем overflow со ВСЕЙ цепочки контейнеров когда дропдаун открыт */

@@ -28,6 +28,7 @@ export interface TagOption {
 }
 
 export interface ITaskCardProps {
+  hideBottom?: boolean;
   tags?: string[];
   singleTag?: boolean;
   disallowNullTag?: boolean;

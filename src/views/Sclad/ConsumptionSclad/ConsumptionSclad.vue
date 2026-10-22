@@ -60,6 +60,7 @@
 
         <div class="consumption-sclad__buttons">
           <HtmlTablePrintControl
+            selection-key="views/Sclad/ConsumptionSclad/ConsumptionSclad:print"
             button-size="small"
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-Content-Print"
@@ -74,6 +75,7 @@
           />
 
           <TableExcelExportControl
+            selection-key="views/Sclad/ConsumptionSclad/ConsumptionSclad:excel"
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-ExcelExport"
             data-tour-id="ConsumptionSclad-Button-ExcelExport"

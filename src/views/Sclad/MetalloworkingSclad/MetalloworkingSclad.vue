@@ -143,6 +143,7 @@
 
             <ShiftTransition>
               <ExportTable
+                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:print"
                 v-if="isPrintColumnsOpen"
                 class="metalloworking-sclad__select-print no-print"
                 data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
@@ -186,6 +187,7 @@
               </YTooltip>
 
               <TableExcelExportControl
+                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:excel"
                 class="metalloworking-sclad__button"
                 data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
                 disabled-reason="Дождитесь загрузки заказов склада"

@@ -225,7 +225,7 @@
         <!-- Ареа колонок -->
         <div
           ref="columnsRef"
-          class="project-page__columns"
+          class="project-page__columns kanban-scroll"
           data-testid="ProjectPage-Columns"
           :aria-busy="state.isBoardLoading"
           :class="{ 'project-page__columns--list': taskView === 'list' }"
@@ -3434,53 +3434,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   padding-bottom: 4px;
   position: relative;
   z-index: 2;
-}
-
-.project-page__columns::-webkit-scrollbar {
-  width: 0;
-  height: 6px;
-}
-
-.project-page__columns::-webkit-scrollbar-button,
-.project-page__columns::-webkit-scrollbar-button:single-button,
-.project-page__columns::-webkit-scrollbar-button:horizontal:decrement,
-.project-page__columns::-webkit-scrollbar-button:horizontal:increment {
-  display: none !important;
-  width: 0;
-  height: 0;
-  border: 0;
-  background: transparent;
-  -webkit-appearance: none;
-}
-
-.project-page__columns::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.project-page__columns::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(117, 125, 138, 0.2);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 28%,
-    transparent
-  );
-}
-
-.project-page__columns::-webkit-scrollbar-thumb:hover {
-  background: rgba(117, 125, 138, 0.25);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 35%,
-    transparent
-  );
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .project-page__columns {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
-  }
 }
 
 .project-page__content-wrap {

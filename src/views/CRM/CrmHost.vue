@@ -38,7 +38,9 @@ import ModalListContact from '@/components/Contact/ModalListContact.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
 import CrmComments from './CrmComments.vue';
-import CrmDocuments from './CrmDocuments.vue';
+import CrmAttributeControl from './CrmAttributeControl.vue';
+import CrmHistoryFeed from './CrmHistoryFeed.vue';
+import CrmDescription from './CrmDescription.vue';
 import CrmExcelExport from './CrmExcelExport.vue';
 import CrmContactLink from './CrmContactLink.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -47,6 +49,11 @@ import TableThSort from '@/UI/Table/TableThSort.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
+import TaskDetailLayout from '@/views/TaskBoard/TaskDetailLayout.vue';
+import TaskDetailHeader from '@/views/TaskBoard/TaskDetailHeader.vue';
+import TaskAttributeRow from '@/views/TaskBoard/TaskAttributeRow.vue';
+import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import type { CrmPickerState } from './interface/crm-host';
 import { useTour } from '@/extensions/use-tour';
 import { crmHostTour } from './crm-host.tour';
@@ -96,7 +103,6 @@ const host: CrmWorkspaceHost = {
   selectCompany: (): Promise<CrmReference | null> => choose('company'),
   selectProduct: (): Promise<CrmReference | null> => choose('product'),
   commentsComponent: markRaw(CrmComments),
-  documentsComponent: markRaw(CrmDocuments),
   pageComponent: markRaw(BasePage),
   titleComponent: markRaw(BaseTitle),
   tableSortComponent: markRaw(TableThSort),
@@ -105,6 +111,15 @@ const host: CrmWorkspaceHost = {
   contactComponent: markRaw(CrmContactLink),
   taskCardComponent: markRaw(TaskCard),
   boardFiltersComponent: markRaw(TaskBoardFilters),
+  recordLayoutComponent: markRaw(TaskDetailLayout),
+  recordHeaderComponent: markRaw(TaskDetailHeader),
+  attributeRowComponent: markRaw(TaskAttributeRow),
+  attributeControlComponent: markRaw(CrmAttributeControl),
+  tagsSelectComponent: markRaw(TaskTagsSelect),
+  descriptionComponent: markRaw(CrmDescription),
+  historyComponent: markRaw(CrmHistoryFeed),
+  copyText: (value: string): Promise<void> =>
+    copyToClipboard(value, 'Ссылка', 'скопирована'),
   onHelp: startThisTour,
   onUnauthorized: (): void => auth.handleUnauthorized()
 };

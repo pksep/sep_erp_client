@@ -552,6 +552,7 @@
 
         <div class="base-modal__section-button">
           <HtmlTablePrintControl
+            selection-key="components/BaseDetal/ModalAddOperation:print"
             button-size="medium"
             class="base-modal__button base-modal__button_print"
             print-target="#modal-operation-content"
@@ -564,6 +565,7 @@
           />
 
           <TableExcelExportControl
+            selection-key="components/BaseDetal/ModalAddOperation:excel"
             v-if="props.open"
             button-size="medium"
             right-modal

@@ -44,6 +44,7 @@
     <template #bottom>
       <div class="shipment-short-information__buttons">
         <HtmlTablePrintControl
+          selection-key="components/IssueShipment/ModalShipmentComplect:print"
           button-size="small"
           class="print-btn"
           data-tour-id="ModalShipmentComplect-Button-Pechat-2"
@@ -58,6 +59,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="components/IssueShipment/ModalShipmentComplect:excel"
           button-size="medium"
           class="shipment-short-information__excel-button"
           disabled-reason="Сначала загрузите сохранённый заказ"

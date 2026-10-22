@@ -2486,6 +2486,7 @@
           </YButton>
 
           <TableExcelExportControl
+            selection-key="components/Sclad/Complect/ModalAddWaybill:excel"
             v-if="props.open"
             button-size="medium"
             data-testid="ModalAddWaybill-ExcelExport"

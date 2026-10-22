@@ -1,15 +1,23 @@
 <template>
-  <CommentsPanel
-    :entity-id="recordId"
-    :entity-type="ActionEntityTypes.crm_deal"
+  <TaskComments
+    :task-id="recordId"
+    :entity-type="
+      kind === 'lead' ? ActionEntityTypes.crm_lead : ActionEntityTypes.crm_deal
+    "
     :read-only="!editable"
-  />
+    :active="true"
+    :show-time="false"
+    :record-label="kind === 'lead' ? 'обращения' : 'сделки'"
+    data-testid="CrmActivity"
+  >
+    <template #history><slot name="history" /></template>
+  </TaskComments>
 </template>
 
 <script setup lang="ts">
 import { ActionEntityTypes } from '@pksep/zod-shared';
-import CommentsPanel from '@/components/Comments/CommentsPanel.vue';
+import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import type { CrmCommentsProps } from './interface/crm-host';
 
-defineProps<CrmCommentsProps>();
+withDefaults(defineProps<CrmCommentsProps>(), { kind: 'deal' });
 </script>

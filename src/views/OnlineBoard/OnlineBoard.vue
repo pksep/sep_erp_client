@@ -79,6 +79,7 @@
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
         <HtmlTablePrintControl
+          :selection-key="`views/OnlineBoard/OnlineBoard:print:${state.workingType}`"
           button-size="small"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoard-PrintButton"
@@ -90,6 +91,7 @@
         />
 
         <TableExcelExportControl
+          :selection-key="`views/OnlineBoard/OnlineBoard:excel:${state.workingType}`"
           ref="excelExport"
           data-testid="OnlineBoard-ExcelExport"
           data-tour-id="OnlineBoard-ExcelExport"

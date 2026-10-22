@@ -100,6 +100,7 @@
         </YButton>
 
         <HtmlTablePrintControl
+          selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
           button-size="medium"
           data-testid="ModalOperationPathMetaloworking-Button-Print"
           print-target="#spec_table"

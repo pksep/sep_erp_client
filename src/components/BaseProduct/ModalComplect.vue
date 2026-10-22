@@ -110,6 +110,7 @@
 
             <div class="modal-complect__actions no-print">
               <HtmlTablePrintControl
+                selection-key="components/BaseProduct/ModalComplect:print"
                 id="print-button"
                 button-size="small"
                 class="print-button"
@@ -124,6 +125,7 @@
               />
 
               <TableExcelExportControl
+                selection-key="components/BaseProduct/ModalComplect:excel"
                 disabled-reason="Сначала загрузите полную спецификацию"
                 right-modal
                 :column-definitions="FullSpecificationExcelColumnDefinitions"

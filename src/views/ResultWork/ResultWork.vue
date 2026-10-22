@@ -80,6 +80,7 @@
 
         <div class="result-work__actions">
           <HtmlTablePrintControl
+            selection-key="views/ResultWork/ResultWork:print"
             button-size="small"
             class="result-work__print-button no-print"
             data-testid="ResultWork-Button-Print"
@@ -92,6 +93,7 @@
           />
 
           <TableExcelExportControl
+            selection-key="views/ResultWork/ResultWork:excel"
             data-testid="ResultWork-ExcelExport"
             data-tour-id="ResultWork-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"

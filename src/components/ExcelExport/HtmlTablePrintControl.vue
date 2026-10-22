@@ -7,6 +7,7 @@
     submit-label="Печатать"
     :button-size="props.buttonSize"
     :column-definitions="columns"
+    :selection-key="props.selectionKey"
     :data-testid="props.dataTestid"
     :disabled="props.disabled"
     :right-modal="props.rightModal"

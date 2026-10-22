@@ -1194,6 +1194,7 @@
 
           <ShiftTransition>
             <ExportTable
+              selection-key="views/Sclad/AssemblySclad/AssemblySclad:print"
               v-if="state.choosePrintMode"
               class="assembly__print-choose no-print"
               translation-prefix="assembleTable"
@@ -1211,6 +1212,7 @@
               class="assembly-sclad__excel-column-selection no-print"
             >
               <ExportTable
+                selection-key="views/Sclad/AssemblySclad/AssemblySclad:excel"
                 translation-prefix="assembleTable"
                 :check-columns="state.checkColumns"
                 :columns="tableHeadersFiled"

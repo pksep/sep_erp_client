@@ -570,6 +570,7 @@
       </YTooltip>
 
       <HtmlTablePrintControl
+        selection-key="components/Sclad/IssueToPull/ModalShComlit:print"
         button-size="medium"
         class="print-button"
         print-target="#modal-shComplit"
@@ -582,6 +583,7 @@
       />
 
       <TableExcelExportControl
+        selection-key="components/Sclad/IssueToPull/ModalShComlit:excel"
         v-if="props.open"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"

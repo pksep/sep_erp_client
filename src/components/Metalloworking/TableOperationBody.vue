@@ -97,6 +97,7 @@
           </YTooltip>
 
           <TableExcelExportControl
+            selection-key="components/Metalloworking/TableOperationBody:excel"
             class="table-operation-body__button"
             disabled-reason="Дождитесь загрузки выбранной операции"
             side-panel-target=".table-operation-body__table-wrapper"
@@ -123,6 +124,7 @@
 
         <ShiftTransition>
           <ExportTable
+            selection-key="components/Metalloworking/TableOperationBody:print"
             v-if="isPrintColumnSelectionOpen"
             class="table-operation-body__select-сolumn no-print"
             translation-prefix="operation"

@@ -140,6 +140,7 @@
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print"
                         id="task-by-equipment-print-operations"
                         ref="operationPrintControl"
                         button-icon="printer"
@@ -171,6 +172,7 @@
                       />
 
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel"
                         ref="operationExcelExport"
                         data-testid="TaskByEquipment-operations-ExcelExport"
                         data-tour-id="TaskByEquipment-operations-ExcelExport"
@@ -274,6 +276,7 @@
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:2"
                         id="task-by-equipment-print-automatic"
                         ref="automaticPrintControl"
                         button-icon="printer"
@@ -305,6 +308,7 @@
                       />
 
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:2"
                         ref="automaticExcelExport"
                         data-testid="TaskByEquipment-automatic-ExcelExport"
                         data-tour-id="TaskByEquipment-automatic-ExcelExport"
@@ -406,6 +410,7 @@
                     />
                     <div class="task-by-equipment__export-actions no-print">
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:3"
                         id="task-by-equipment-print-cbed"
                         ref="cbedPrintControl"
                         button-icon="printer"
@@ -435,6 +440,7 @@
                       />
 
                       <TableExcelExportControl
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:3"
                         ref="cbedExcelExport"
                         data-testid="TaskByEquipment-cbed-ExcelExport"
                         data-tour-id="TaskByEquipment-cbed-ExcelExport"

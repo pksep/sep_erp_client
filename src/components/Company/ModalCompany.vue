@@ -342,6 +342,7 @@
         </YButton>
 
         <TableExcelExportControl
+          selection-key="components/Company/ModalCompany:excel"
           v-if="props.open"
           button-size="medium"
           right-modal

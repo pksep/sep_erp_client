@@ -78,6 +78,7 @@
         </YButton>
 
         <HtmlTablePrintControl
+          selection-key="views/IssueShipment/IssueShipment:print"
           button-size="small"
           data-testid="IssueShipment-ActionsButtons-Print"
           data-tour-id="IssueShipment-Buttons-Print"
@@ -90,6 +91,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="views/IssueShipment/IssueShipment:excel"
           data-testid="IssueShipment-ExcelExport"
           data-tour-id="IssueShipment-Buttons-ExcelExport"
           side-panel-target=".shipments-table-block__table-wrapper"

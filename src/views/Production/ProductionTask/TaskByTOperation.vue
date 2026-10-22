@@ -144,6 +144,7 @@
 
           <div class="task-by-operation__export-actions no-print">
             <HtmlTablePrintControl
+              selection-key="views/Production/ProductionTask/TaskByTOperation:print"
               id="task-by-operation-print"
               button-size="small"
               class="task-by-operation__button"
@@ -157,6 +158,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/Production/ProductionTask/TaskByTOperation:excel"
               ref="excelExport"
               data-testid="TaskByTOperation-ExcelExport"
               data-tour-id="TaskByTOperation-ExcelExport"

@@ -377,6 +377,7 @@
 
           <div class="movement-object__buttons">
             <HtmlTablePrintControl
+              selection-key="views/Sclad/MovementObject/MovementObject:print"
               button-size="small"
               class="editor-buttons__button"
               data-tour-id="MovementObject-Button-Pechat-1"
@@ -390,6 +391,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/Sclad/MovementObject/MovementObject:excel"
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
               data-tour-id="MovementObject-ExcelExport"

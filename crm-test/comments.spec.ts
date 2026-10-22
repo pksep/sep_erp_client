@@ -16,42 +16,48 @@ beforeEach((): void => {
 });
 
 describe('Native ERP comment panel in CRM', () => {
-  it('loads the actual deal context and shows its existing comments', async (): Promise<void> => {
-    const wrapper = mount(CrmComments, {
-      props: { recordId: 4, editable: true },
-      global: { plugins: [permissions()], stubs: { teleport: true } }
-    });
-    await flushPromises();
-    expect(wrapper.text()).toContain('Существующий комментарий');
-    expect(api.requests).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: '/api/comments/by-entity/crm_deal/4',
-          method: 'GET'
-        })
-      ])
-    );
-    wrapper.getComponent(ContentEditor).vm.$emit('unmount-send', {
-      content: '<p>Новый комментарий</p>',
-      files: [],
-      mediaFiles: []
-    });
-    await flushPromises();
-    expect(api.requests).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: '/api/comments/create',
-          method: 'POST',
-          body: expect.objectContaining({
-            entityId: 4,
-            entityType: ActionEntityTypes.crm_deal,
-            content: '<p>Новый комментарий</p>'
+  it.each(['deal', 'lead'] as const)(
+    'loads %s comments and writes only to that entity',
+    async (kind): Promise<void> => {
+      const wrapper = mount(CrmComments, {
+        props: { recordId: 4, editable: true, kind },
+        global: { plugins: [permissions()], stubs: { teleport: true } }
+      });
+      await flushPromises();
+      expect(wrapper.text()).toContain('Существующий комментарий');
+      expect(api.requests).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: '/api/comments/by-entity/crm_' + kind + '/4',
+            method: 'GET'
           })
-        })
-      ])
-    );
-    expect(wrapper.text()).toContain('Новый комментарий');
-  });
+        ])
+      );
+      wrapper.getComponent(ContentEditor).vm.$emit('unmount-send', {
+        content: '<p>Новый комментарий</p>',
+        files: [],
+        mediaFiles: []
+      });
+      await flushPromises();
+      expect(api.requests).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: '/api/comments/create',
+            method: 'POST',
+            body: expect.objectContaining({
+              entityId: 4,
+              entityType:
+                kind === 'lead'
+                  ? ActionEntityTypes.crm_lead
+                  : ActionEntityTypes.crm_deal,
+              content: '<p>Новый комментарий</p>'
+            })
+          })
+        ])
+      );
+      expect(wrapper.text()).toContain('Новый комментарий');
+    }
+  );
 
   it('keeps existing comments readable while hiding all mutations in read-only CRM', async (): Promise<void> => {
     const wrapper = mount(CrmComments, {

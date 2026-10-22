@@ -67,6 +67,7 @@
 
       <div class="action-buttons" data-testid="OnlineBoard-btnControl">
         <HtmlTablePrintControl
+          selection-key="views/OnlineBoard/OnlineBoardProductionMO:print"
           button-size="small"
           class="no-print"
           data-testid="OnlineBoard-PrintButton"
@@ -79,6 +80,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="views/OnlineBoard/OnlineBoardProductionMO:excel"
           ref="excelExport"
           data-testid="OnlineBoardProductionMO-ExcelExport"
           data-tour-id="OnlineBoardProductionMO-ExcelExport"

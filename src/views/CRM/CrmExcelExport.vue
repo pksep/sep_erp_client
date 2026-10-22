@@ -1,5 +1,9 @@
 <template>
   <TableExcelExportControl
+    :selection-key="`views/CRM/CrmExcelExport:excel:${props.kind}`"
+    side-panel
+    side-panel-container=".crm-records__content"
+    side-panel-target=".crm-records__table-wrapper, .crm-records__kanban"
     :column-definitions="columnDefinitions"
     :create-request="createRequest"
     :disabled="disabled || !filters"

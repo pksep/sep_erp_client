@@ -8,4 +8,7 @@ export interface ITaskTagsSelectProps {
   single?: boolean;
   disallowNull?: boolean;
   disabled?: boolean;
+  externalPicker?: boolean;
+  allowPick?: boolean;
+  allowRemove?: boolean;
 }

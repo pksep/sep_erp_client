@@ -1,5 +1,8 @@
 import type {
   CrmAccess,
+  CrmDraftValue,
+  CrmField,
+  CrmOption,
   CrmListQuery,
   CrmRecordKind,
   CrmReference
@@ -15,8 +18,36 @@ export interface CrmContactLinkProps {
 }
 
 export interface CrmCommentsProps {
-  recordId: number;
+  recordId: number | null;
+  kind?: CrmRecordKind;
   editable: boolean;
+}
+
+export interface CrmAttributeControlProps {
+  field: CrmField;
+  modelValue: CrmDraftValue;
+  options: CrmOption[];
+  disabled?: boolean;
+}
+
+export interface CrmDescriptionProps {
+  placeholder?: string;
+  modelValue: string;
+  editable: boolean;
+  canUpload: boolean;
+  users: CrmOption[];
+  dataTestid?: string;
+}
+
+export interface CrmHistoryFeedProps {
+  recordId: number;
+  kind?: CrmRecordKind;
+  entries: {
+    id: number;
+    createdAt: string;
+    actorLabel: string;
+    lines: string[];
+  }[];
 }
 
 export interface CrmDocumentsProps {

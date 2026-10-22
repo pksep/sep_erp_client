@@ -1,3 +1,5 @@
+import './kanban-scroll.css';
+
 export { default as KanbanColumn } from './KanbanColumn.vue';
 export { useKanbanPointerDrag } from './useKanbanPointerDrag';
 export { useKanbanDragScroll } from './useKanbanDragScroll';

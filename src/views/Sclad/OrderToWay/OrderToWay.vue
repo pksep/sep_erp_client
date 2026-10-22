@@ -62,6 +62,7 @@
 
           <div class="order-to-way__buttons">
             <HtmlTablePrintControl
+              selection-key="views/Sclad/OrderToWay/OrderToWay:print"
               class="order-to-way__button"
               data-testid="OrderToWay-Main-Content-Button"
               data-tour-id="OrderToWay-Button-Pechat-1"
@@ -74,6 +75,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/Sclad/OrderToWay/OrderToWay:excel"
               class="order-to-way__button"
               data-testid="OrderToWay-ExcelExport"
               data-tour-id="OrderToWay-ExcelExport"

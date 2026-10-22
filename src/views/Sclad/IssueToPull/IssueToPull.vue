@@ -79,6 +79,7 @@
         </YButton>
 
         <TableExcelExportControl
+          selection-key="views/Sclad/IssueToPull/IssueToPull:excel"
           ref="excelExportControlRef"
           data-testid="IssueToPull-ExcelExport"
           side-panel-target=".shipments-table-block__table-wrapper"
@@ -141,6 +142,10 @@ import {
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import {
+  readColumnSelection,
+  writeColumnSelection
+} from '@/utils/table/column-selection-storage';
 import type { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { printElementInPage } from '@/utils/print/print-element-in-page';
 import { createSelectedShipmentPrint } from '@/utils/print/create-selected-shipment-print';
@@ -287,51 +292,20 @@ const getAvailablePrintColumnFields = (): string[] =>
 
 /** Восстанавливает сохранённый выбор и отбрасывает исчезнувшие столбцы. */
 const readStoredPrintColumns = (availableColumns: string[]): Set<string> => {
-  const defaultSelection = new Set(availableColumns);
-
-  if (typeof window === 'undefined') return defaultSelection;
-
-  try {
-    const rawValue = window.localStorage.getItem(PRINT_COLUMNS_STORAGE_KEY);
-
-    if (rawValue === null) return defaultSelection;
-
-    const parsedValue: unknown = JSON.parse(rawValue);
-
-    if (!Array.isArray(parsedValue)) return defaultSelection;
-
-    const availableColumnSet = new Set(availableColumns);
-    const storedColumns = parsedValue.filter(
-      (column): column is string =>
-        typeof column === 'string' && availableColumnSet.has(column)
-    );
-
-    if (parsedValue.length > 0 && storedColumns.length === 0) {
-      return defaultSelection;
-    }
-
-    return new Set(storedColumns);
-  } catch {
-    return defaultSelection;
-  }
+  // Прежний ключ и исходный выбор всех столбцов сохраняются для этой страницы.
+  return (
+    readColumnSelection(PRINT_COLUMNS_STORAGE_KEY, availableColumns) ??
+    new Set(availableColumns)
+  );
 };
 
 /** Сохраняет выбранные столбцы в браузере в порядке текущей таблицы. */
 const savePrintColumns = (selectedColumns: ReadonlySet<string>): void => {
-  if (typeof window === 'undefined') return;
-
-  const storedColumns = getAvailablePrintColumnFields().filter(column =>
-    selectedColumns.has(column)
+  writeColumnSelection(
+    PRINT_COLUMNS_STORAGE_KEY,
+    selectedColumns,
+    getAvailablePrintColumnFields()
   );
-
-  try {
-    window.localStorage.setItem(
-      PRINT_COLUMNS_STORAGE_KEY,
-      JSON.stringify(storedColumns)
-    );
-  } catch {
-    // Ошибка localStorage не должна мешать открытию панели и печати.
-  }
 };
 
 /** Открывает видимые столбцы в том же порядке и с теми же названиями, что и Excel. */

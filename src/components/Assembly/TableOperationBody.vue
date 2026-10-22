@@ -129,6 +129,7 @@
 
         <ShiftTransition>
           <ExportTable
+            selection-key="components/Assembly/TableOperationBody:print"
             v-if="state.openPrintMode"
             class="assembly__print-choose no-print"
             translation-prefix="tableOperation"
@@ -144,6 +145,7 @@
             class="assembly-operation__excel-column-selection no-print"
           >
             <ExportTable
+              selection-key="components/Assembly/TableOperationBody:excel"
               translation-prefix="tableOperation"
               :check-columns="state.checkColumns"
               :columns="assemblyOperationHeader"

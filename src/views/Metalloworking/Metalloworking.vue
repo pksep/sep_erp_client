@@ -108,6 +108,7 @@
 
             <ShiftTransition>
               <ExportTable
+                selection-key="views/Metalloworking/Metalloworking:print"
                 v-if="isOpenSelectTablePrint"
                 class="metalloworking__select-print"
                 data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
@@ -118,6 +119,7 @@
               />
 
               <ExportTable
+                selection-key="views/Metalloworking/Metalloworking:excel"
                 v-if="isOpenSelectTableExcel"
                 class="metalloworking__select-print"
                 data-testid="Metalloworking-Content-WithFilters-Table-SelectTableExcel"

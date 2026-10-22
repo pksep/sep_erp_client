@@ -127,6 +127,7 @@
         </YButton>
 
         <HtmlTablePrintControl
+          selection-key="components/Assembly/ModalOperationPath:print"
           button-size="medium"
           data-testid="ModalOperationPath-btn-StatusPrint"
           print-target="#spec_table"

@@ -357,6 +357,7 @@
             class="add-order__card-actions"
           >
             <HtmlTablePrintControl
+              selection-key="views/IssueShipment/AddOrder:print"
               button-size="medium"
               class="editor-buttons__button"
               print-target="#addOrderComponents"
@@ -369,6 +370,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/IssueShipment/AddOrder:excel"
               button-size="medium"
               data-testid="AddOrder-Card-ExcelExport"
               data-tour-id="AddOrder-Card-ExcelExport"

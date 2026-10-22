@@ -94,6 +94,7 @@
         </YButton>
 
         <HtmlTablePrintControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print"
           button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
@@ -106,6 +107,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel"
           v-if="props.open"
           button-label="Экспорт выбранных в EXCEL"
           button-size="medium"
@@ -120,6 +122,7 @@
         />
 
         <HtmlTablePrintControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
           button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
@@ -132,6 +135,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
           v-if="props.open"
           button-label="Экспорт в EXCEL"
           button-size="medium"

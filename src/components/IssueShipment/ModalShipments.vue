@@ -208,6 +208,7 @@
           />
           <div class="shipment-full-info__export-actions no-print">
             <HtmlTablePrintControl
+              selection-key="components/IssueShipment/ModalShipments:print"
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
@@ -227,6 +228,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="components/IssueShipment/ModalShipments:excel"
               disabled-reason="Сначала загрузите позиции заказа"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -287,6 +289,7 @@
           />
           <div class="shipment-full-info__export-actions no-print">
             <HtmlTablePrintControl
+              selection-key="components/IssueShipment/ModalShipments:print:2"
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
@@ -300,6 +303,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="components/IssueShipment/ModalShipments:excel:2"
               disabled-reason="Сначала загрузите выбранные позиции"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"

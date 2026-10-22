@@ -2,6 +2,7 @@
   <div class="filter_type_component">
     <p v-if="props.label">{{ props.label }}</p>
     <YFilterTag
+      class="filter-type__options"
       :max-show-count="props.maxShowCount"
       :options="state.options"
       :selected-values="props.selectedValues"
@@ -96,6 +97,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.filter-type__options :deep(.filter-yui-kit__select-wrapper) {
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
 .filter_type_component {
   display: flex;
   gap: 10px;

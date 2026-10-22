@@ -36,6 +36,7 @@
 
           <div class="order-complect__buttons">
             <HtmlTablePrintControl
+              selection-key="views/Sclad/OrderComplit/OrderComplit:print"
               button-size="small"
               class="order-complect__button"
               data-tour-id="OrderComplit-Button-Pechat-1"
@@ -50,6 +51,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/Sclad/OrderComplit/OrderComplit:excel"
               class="order-complect__button"
               data-testid="OrderComplit-ExcelExport"
               data-tour-id="OrderComplit-ExcelExport"

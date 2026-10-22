@@ -87,6 +87,7 @@
         </YButton>
 
         <HtmlTablePrintControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:print"
           button-size="medium"
           class="modal-deficit-for-object__button"
           data-tour-id="ModalDeficitForObject-PrintButton"
@@ -100,6 +101,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:excel"
           v-if="props.open"
           button-size="medium"
           data-tour-id="ModalDeficitForObject-ExcelExport"

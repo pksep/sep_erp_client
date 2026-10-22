@@ -17,8 +17,8 @@
       >
         {{
           state.activeView === 'comments'
-            ? 'Комментарии станут доступны после сохранения задачи'
-            : 'История станет доступна после сохранения задачи'
+            ? `Комментарии станут доступны после сохранения ${props.recordLabel}`
+            : `История станет доступна после сохранения ${props.recordLabel}`
         }}
       </div>
 
@@ -30,20 +30,27 @@
           :active="isCurrentTaskComments"
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
-          :entity-type="ActionEntityTypes.tasks"
-          :inert="props.readOnly || undefined"
+          :entity-type="props.entityType"
+          :read-only="
+            props.entityType !== ActionEntityTypes.tasks && props.readOnly
+          "
+          :inert="
+            (props.entityType === ActionEntityTypes.tasks && props.readOnly) ||
+            undefined
+          "
           :mention-participants="props.mentionParticipants"
         />
 
-        <TaskHistory
-          v-else-if="state.activeView === 'history'"
-          :board-id="props.boardId"
-          :data-testid="`${props.dataTestid}-History`"
-          :project-id="props.projectId"
-          :tags="props.tags"
-          :task-id="props.taskId"
-          :users="props.users"
-        />
+        <slot v-else-if="state.activeView === 'history'" name="history">
+          <TaskHistory
+            :board-id="props.boardId"
+            :data-testid="`${props.dataTestid}-History`"
+            :project-id="props.projectId"
+            :tags="props.tags"
+            :task-id="props.taskId"
+            :users="props.users"
+          />
+        </slot>
 
         <TaskTime
           v-else-if="state.activeView === 'time'"
@@ -78,6 +85,10 @@ provide(COMMENT_MEDIA_SLIDER_ENABLED_KEY, true);
 
 const props = withDefaults(defineProps<ITaskCommentsProps>(), {
   readOnly: false,
+  entityType: ActionEntityTypes.tasks,
+  active: undefined,
+  showTime: true,
+  recordLabel: 'задачи',
   boardId: null,
   dataTestid: 'TaskComments',
   projectId: null,
@@ -91,7 +102,11 @@ const COMMENTS_REFRESH_INTERVAL_MS = 3000;
 const COMMENTS_LABEL = 'Комментарии';
 const HISTORY_LABEL = 'История';
 const TIME_LABEL = 'Время';
-const viewLabels = [COMMENTS_LABEL, HISTORY_LABEL, TIME_LABEL];
+const viewLabels = computed((): string[] =>
+  props.showTime
+    ? [COMMENTS_LABEL, HISTORY_LABEL, TIME_LABEL]
+    : [COMMENTS_LABEL, HISTORY_LABEL]
+);
 const route = useRoute();
 const commentEntityStore = useCommentEntityStore();
 const isCommentsReady = ref(false);
@@ -120,7 +135,7 @@ const stopCommentsRefresh = (): void => {
 /** Проверяет, относится ли панель к задаче, открытой поверх остальных модалок. */
 const isCurrentTaskComments = computed((): boolean => {
   // Query-параметр содержит id верхней задачи или подзадачи в текущем стеке.
-  return Number(route.query.task) === props.taskId;
+  return props.active ?? Number(route?.query.task) === props.taskId;
 });
 
 // Данные начинают загружаться вместе с задачей, поэтому при прокрутке список уже готов к показу.
@@ -149,7 +164,7 @@ const refreshComments = async (): Promise<void> => {
     if (!document.hidden) {
       await commentEntityStore.refreshCommentEntities({
         entityId: props.taskId,
-        entityType: ActionEntityTypes.tasks,
+        entityType: props.entityType,
         page: 0
       });
     }
@@ -197,7 +212,7 @@ watch(
   () => [
     props.taskId,
     state.activeView,
-    route.query.task,
+    route?.query.task,
     isCommentsReady.value
   ],
   () => {

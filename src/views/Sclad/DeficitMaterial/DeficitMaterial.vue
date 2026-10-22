@@ -133,6 +133,7 @@
 
         <div class="deficit-material__footer">
           <TableExcelExportControl
+            selection-key="views/Sclad/DeficitMaterial/DeficitMaterial:excel"
             data-testid="DeficitMaterial-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
             side-panel-target=".deficit-material__table-wrapper"

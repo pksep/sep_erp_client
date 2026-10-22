@@ -70,6 +70,7 @@
             data-testid="ComingToSclad-Main-Content-Buttons"
           >
             <HtmlTablePrintControl
+              selection-key="views/Sclad/ComingToSclad/ComingToSclad:print"
               button-size="small"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
@@ -82,6 +83,7 @@
             />
 
             <TableExcelExportControl
+              selection-key="views/Sclad/ComingToSclad/ComingToSclad:excel"
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
               data-tour-id="ComingToSclad-Button-ExcelExport"

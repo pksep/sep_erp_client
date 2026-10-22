@@ -71,7 +71,9 @@
 
           <div class="task-history__description">
             <p
-              v-for="line in buildEventLines(event)"
+              v-for="line in props.formatEvent
+                ? props.formatEvent(event)
+                : buildEventLines(event)"
               :key="line.id"
               class="task-history__line"
             >
@@ -941,11 +943,15 @@ watch(
   () => {
     if (props.events) {
       const requestId = ++historyRequestId;
-      state.isLoading = props.events.some(event =>
-        event.changes.some(change =>
-          ['projectId', 'boardId', 'columnId', 'tagIds'].includes(change.field)
-        )
-      );
+      state.isLoading =
+        !props.formatEvent &&
+        props.events.some(event =>
+          event.changes.some(change =>
+            ['projectId', 'boardId', 'columnId', 'tagIds'].includes(
+              change.field
+            )
+          )
+        );
       state.events = [];
       state.nextCursor = null;
       state.error = '';

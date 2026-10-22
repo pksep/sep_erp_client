@@ -41,6 +41,7 @@
 
       <div class="body-user-by-production-task__export-actions no-print">
         <HtmlTablePrintControl
+          selection-key="components/Production/BodyUserByProductionTask:print"
           button-size="small"
           class="body-user-by-production-task__button"
           data-tour-id="UserTask-Print"
@@ -55,6 +56,7 @@
         />
 
         <TableExcelExportControl
+          selection-key="components/Production/BodyUserByProductionTask:excel"
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
           right-modal

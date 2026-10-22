@@ -176,6 +176,7 @@
         </YButton>
 
         <TableExcelExportControl
+          selection-key="components/Production/ModalOneProductionTaskNew:excel"
           v-if="props.open"
           button-size="medium"
           right-modal

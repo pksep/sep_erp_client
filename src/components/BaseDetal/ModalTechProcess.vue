@@ -441,6 +441,7 @@
 
         <div class="modal-tech-process__btns-section">
           <HtmlTablePrintControl
+            selection-key="components/BaseDetal/ModalTechProcess:print"
             button-size="medium"
             class="print-button"
             data-tour-id="ModalTechProcess-Button-Pechat-7"
@@ -454,6 +455,7 @@
           />
 
           <TableExcelExportControl
+            selection-key="components/BaseDetal/ModalTechProcess:excel"
             v-if="props.open"
             button-size="medium"
             right-modal

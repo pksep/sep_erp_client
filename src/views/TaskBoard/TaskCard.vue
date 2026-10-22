@@ -1,7 +1,10 @@
 <template>
   <KanbanCard
     class="task-card"
-    :class="{ 'task-card--list': view === 'list' }"
+    :class="{
+      'task-card--list': view === 'list',
+      'task-card--compact': hideBottom
+    }"
     :data-testid="dataTestid"
     @click.capture="handleTaskFieldClickCapture"
     @keyup.capture="handleTaskFieldClickCapture"
@@ -32,7 +35,11 @@
     </div>
 
     <!-- Нижняя строка: приоритет + теги + дата -->
-    <div class="task-card__bottom" :inert="props.readOnly || undefined">
+    <div
+      v-if="!hideBottom"
+      class="task-card__bottom"
+      :inert="props.readOnly || undefined"
+    >
       <div class="task-card__bottom-left">
         <slot name="bottom-left">
           <!-- Приоритет -->
@@ -104,6 +111,7 @@ import type { ITaskCardProps } from './interface/task-card';
 export type { ITask, TagOption } from './interface/task-card';
 
 const props = withDefaults(defineProps<ITaskCardProps>(), {
+  hideBottom: false,
   summaryOnly: false,
   readOnly: false,
   assigneesReadOnly: false,
@@ -143,6 +151,10 @@ const assignees = computed(() =>
 </script>
 
 <style scoped>
+.task-card--compact {
+  min-height: 0;
+}
+
 /* === Top === */
 .task-card__avatars {
   display: flex;
