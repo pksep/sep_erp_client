@@ -1,4 +1,6 @@
-import { onUnmounted, reactive, watch } from 'vue';
+import { onUnmounted, reactive, ref, watch, type Ref } from 'vue';
+import type { TColumnStatus } from '../interface/column-status';
+import { normalizeColumnStatus } from '../utils/column-status';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useAuthStore } from '@/stores/auth';
 import { mapTaskBoardTask } from '@/stores/task-board';
@@ -11,7 +13,8 @@ import type {
 
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
-  scope: TPersonalTaskScope
+  scope: TPersonalTaskScope,
+  columnStatus: Ref<TColumnStatus | null> = ref(null)
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -33,7 +36,12 @@ export function usePersonalTaskList(
     state.loading = true;
 
     try {
-      const result = await api.fetchPersonalTasks(scope, state.offset);
+      const result = await api.fetchPersonalTasks(
+        scope,
+        state.offset,
+        50,
+        columnStatus.value
+      );
       if (currentGeneration !== generation) return;
       if (!result.ok)
         throw new Error(
@@ -44,7 +52,11 @@ export function usePersonalTaskList(
       state.items.push(
         ...result.data.items
           .filter(item => !existing.has(item.task.id))
-          .map(item => ({ ...item, task: mapTaskBoardTask(item.task) }))
+          .map(item => ({
+            ...item,
+            columnStatus: normalizeColumnStatus(item.columnStatus),
+            task: mapTaskBoardTask(item.task)
+          }))
       );
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
@@ -62,19 +74,24 @@ export function usePersonalTaskList(
     }
   }
 
+  /** Смена фильтра отменяет применение старой страницы и начинает отбор с начала. */
+  async function reload(): Promise<void> {
+    generation += 1;
+    Object.assign(state, {
+      items: [],
+      offset: 0,
+      hasMore: true,
+      loading: false,
+      failed: false,
+      initialized: false
+    });
+    await loadMore();
+  }
+
   watch(
-    () => auth._sessionRevision,
+    [() => auth._sessionRevision, () => columnStatus.value],
     () => {
-      generation += 1;
-      Object.assign(state, {
-        items: [],
-        offset: 0,
-        hasMore: true,
-        loading: false,
-        failed: false,
-        initialized: false
-      });
-      void loadMore();
+      void reload();
     },
     { immediate: true, flush: 'sync' }
   );
@@ -83,5 +100,5 @@ export function usePersonalTaskList(
     generation += 1;
   });
 
-  return { state, loadMore };
+  return { state, loadMore, reload };
 }

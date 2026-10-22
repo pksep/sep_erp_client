@@ -61,13 +61,15 @@ function task(startDate: Date, dueDate: Date | null, id = 1): IGanttTask {
 describe('column status colors in Gantt', () => {
   const today = new Date(2026, 9, 5);
 
-  it('offers only the three requested colored tags and leaves old columns unset', (): void => {
+  it('offers the five requested colored tags and leaves old columns unset', (): void => {
     expect(
       COLUMN_STATUS_OPTIONS.map(option => [option.label, option.type])
     ).toEqual([
-      ['В Очереди', 'orange'],
-      ['В Работе', 'blue'],
-      ['Завершено', 'green']
+      ['В очереди', 'orange'],
+      ['В работе', 'blue'],
+      ['Завершено', 'green'],
+      ['На проверке', 'violet'],
+      ['Архив', 'disabled']
     ]);
     for (const value of [undefined, null, '', 'red', 'В Работе']) {
       expect(normalizeColumnStatus(value)).toBeNull();
