@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, h, markRaw, onMounted, ref, type VNode } from 'vue';
+import { defineComponent, h, onMounted, ref, type VNode } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
-import { createCrmRoutes, type CrmWorkspaceHost } from '@pksep/crm-client';
+import { createCrmRoutes } from './support/create-crm-routes';
+import type { CrmWorkspaceHost } from '@/views/CRM/interface/crm-workspace';
 import type {
   CrmAccess,
   CrmReference,
@@ -106,14 +107,7 @@ async function workspace(
     selectContact: async (): Promise<null> => null,
     selectCompany: pickCompany,
     selectProduct: pickProduct,
-    pageComponent: markRaw(BasePage),
-    recordLayoutComponent: markRaw(TaskDetailLayout),
-    recordHeaderComponent: markRaw(TaskDetailHeader),
-    attributeRowComponent: markRaw(TaskAttributeRow),
-    attributeControlComponent: markRaw(CrmAttributeControl),
-    tagsSelectComponent: markRaw(TaskTagsSelect),
-    descriptionComponent: markRaw(CrmDescription),
-    commentsComponent: markRaw(Comments),
+
     copyText
   };
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -153,7 +147,7 @@ async function workspace(
   await router.isReady();
   const wrapper = mount(RouterView, {
     attachTo: document.body,
-    global: { plugins: [router] }
+    global: { plugins: [router], stubs: { CrmComments: Comments } }
   });
   await flushPromises();
 

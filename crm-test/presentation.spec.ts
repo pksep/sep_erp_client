@@ -5,9 +5,9 @@ import {
   flushPromises,
   mount
 } from '@vue/test-utils';
-import { markRaw } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
-import { createCrmRoutes, type CrmWorkspaceHost } from '@pksep/crm-client';
+import { createCrmRoutes } from './support/create-crm-routes';
+import type { CrmWorkspaceHost } from '@/views/CRM/interface/crm-workspace';
 import { crmListQuerySchema } from '@pksep/crm-contracts';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
@@ -32,13 +32,8 @@ const host: CrmWorkspaceHost = {
   selectContact: async (): Promise<null> => null,
   selectCompany: async (): Promise<null> => null,
   selectProduct: async (): Promise<null> => null,
-  pageComponent: markRaw(BasePage),
-  titleComponent: markRaw(BaseTitle),
-  tableSortComponent: markRaw(TableThSort),
-  viewSwitchComponent: markRaw(TaskBoardViewSwitch),
-  taskCardComponent: markRaw(TaskCard),
-  boardFiltersComponent: markRaw(TaskBoardFilters),
-  exportComponent: markRaw(CrmExcelExport)
+
+  exportComponent: CrmExcelExport
 };
 
 beforeEach((): void => {

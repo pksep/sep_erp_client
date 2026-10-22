@@ -15,14 +15,6 @@
       "sourceRepository": "pksep/sep_erp_server",
       "sourceRevision": "357b0db34d568f37231df24e404966adda759d00",
       "sourceDirty": false
-    },
-    {
-      "name": "crm-client",
-      "file": "crm-client-0fe98f5b6275a0c5.tgz",
-      "sha256": "0fe98f5b6275a0c570974ee5167ad63c89aa58126eb3a5c24c28883f6b716896",
-      "sourceRepository": "pksep/crm-client",
-      "sourceRevision": "0a3622229521ab9c64c85fa3f95f7b9320b2516b",
-      "sourceDirty": false
     }
   ]
 }

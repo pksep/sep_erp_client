@@ -19,7 +19,6 @@
     "@babel/eslint-parser": "^7.29.7",
     "@fontsource-variable/inter": "^5.3.0",
     "@hocuspocus/provider": "^3.4.4",
-    "@pksep/crm-client": "file:vendor/crm-client-0fe98f5b6275a0c5.tgz",
     "@pksep/crm-contracts": "file:vendor/crm-contracts-76a1f2a92ddff89a.tgz",
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
@@ -67,7 +66,8 @@
     "vuedraggable": "^4.1.0",
     "xlsx": "^0.18.5",
     "y-protocols": "^1.0.6",
-    "yjs": "^13.6.27"
+    "yjs": "^13.6.27",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@babel/plugin-transform-private-methods": "^7.29.7",
