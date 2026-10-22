@@ -8,6 +8,20 @@
   >
     <template #summary>
       <span class="projects-tasks-section__title">{{ title }}</span>
+      <div class="projects-tasks-section__filter" @click.stop.prevent @keydown.stop>
+        <YBaseFilter
+          default-option="Все статусы"
+          is-use-anchor
+          title=""
+          :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
+          :is-posible-to-clear="false"
+          :model-value="selectedStatus || 'all'"
+          :options="statusOptions"
+          @update:model-value="
+            value => (selectedStatus = normalizeColumnStatus(value))
+          "
+        />
+      </div>
       <CommentCounter
         v-if="commentCounters.state.scopes[scope].loaded"
         class="projects-tasks-section__comments"
@@ -22,6 +36,7 @@
         :key="item.task.id"
         view="list"
         read-only
+        :column-status="item.columnStatus ?? null"
         :comment-counter="commentCounters.taskCounter(item.task.id)"
         :prefix="item.projectPrefix"
         :tag-options="projectTags(item.projectId)"
@@ -63,10 +78,26 @@ import { getGanttSelfUser } from './utils/projects-gantt';
 import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
 import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
+import {
+  COLUMN_STATUS_OPTIONS,
+  normalizeColumnStatus
+} from './utils/column-status';
+import type { TColumnStatus } from './interface/column-status';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
-const { state, loadMore } = usePersonalTaskList(props.scope);
+const selectedStatus = ref<TColumnStatus | null>(null);
+const statusOptions = [
+  { key: 'all', value: 'Все статусы' },
+  ...COLUMN_STATUS_OPTIONS.map(option => ({
+    key: option.value,
+    value: option.label
+  }))
+];
+const { state, loadMore, reload } = usePersonalTaskList(
+  props.scope,
+  selectedStatus
+);
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
 const auth = useAuthStore();
@@ -80,6 +111,9 @@ let observer: IntersectionObserver | null = null;
 const visibleItems = computed<IPersonalTaskItem[]>(() => {
   const accessible = new Set(projects.value.map(project => project.id));
   const snapshots = new Map(board.tasks.map(task => [task.id, task]));
+  const columns = new Map(
+    board.columns.map(column => [column.id, column.status])
+  );
   const self = getGanttSelfUser(usersOptions.value, auth.getAuth?.tabel);
 
   return state.items
@@ -90,12 +124,23 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
       const loadedTime = Date.parse(item.task.updatedAt ?? '') || 0;
 
       // Кэш ранее посещённой доски не должен перекрывать свежую страницу списка.
+      const task =
+        snapshot && snapshotTime >= loadedTime ? snapshot : item.task;
+
       return {
         ...item,
-        task: snapshot && snapshotTime >= loadedTime ? snapshot : item.task
+        task,
+        columnStatus:
+          task.columnId !== null && columns.has(task.columnId)
+            ? columns.get(task.columnId) ?? null
+            : item.columnStatus ?? null
       };
     })
     .filter(item => !item.task.isArchived)
+    .filter(
+      item =>
+        !selectedStatus.value || item.columnStatus === selectedStatus.value
+    )
     .filter(
       item =>
         props.scope !== 'assigned' ||
@@ -181,6 +226,13 @@ watch(
 watch([sentinel, () => state.loading, () => state.offset], observeSentinel, {
   flush: 'post'
 });
+
+watch(
+  () => board.columns.map(column => `${column.id}:${column.status}`).join(','),
+  () => {
+    void reload();
+  }
+);
 onUnmounted(() => {
   if (countersTimer) clearInterval(countersTimer);
   observer?.disconnect();
@@ -208,25 +260,30 @@ onUnmounted(() => {
 
 /* Счётчик и штатная стрелка занимают отдельные ячейки одной строки. */
 .projects-tasks-section :deep(.accordion-yui-kit__summary) {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   column-gap: 10px;
 }
 
 .projects-tasks-section__comments {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
 }
 
 .projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-up),
 .projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-down) {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
 }
 
 .projects-tasks-section__body {
   min-width: 0;
   padding: 0 15px;
+}
+
+.projects-tasks-section__filter {
+  grid-column: 2;
+  grid-row: 1;
 }
 .projects-tasks-section__skeleton {
   height: 50px;

@@ -39,6 +39,18 @@
       <slot name="details" />
     </div>
 
+    <YBadges
+      v-if="view === 'list' && columnStatus !== undefined"
+      class="task-card__column-status"
+      :text="statusOption?.label || 'Без статуса'"
+      :type="
+        statusOption
+          ? BadgesTypeEnum[statusOption.type]
+          : BadgesTypeEnum.disabled
+      "
+    />
+
+    <!-- Нижняя строка: приоритет + теги + дата -->
     <CommentCounter
       v-if="commentCounter"
       v-bind="commentCounter"
@@ -115,6 +127,7 @@
 import { KanbanCard } from '@pksep/erp-widgets';
 import '@pksep/erp-widgets/styles';
 import { computed } from 'vue';
+import { BadgesTypeEnum } from '@pksep/yui';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
@@ -127,6 +140,7 @@ import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
+import { COLUMN_STATUS_OPTIONS } from './utils/column-status';
 import type { ITaskCardProps } from './interface/task-card';
 
 // Старые потребители типов сохраняют прежний путь импорта.
@@ -147,6 +161,10 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   tagOptions: () => [],
   dataTestid: 'TaskCard'
 });
+
+const statusOption = computed(() =>
+  COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
+);
 
 const emit = defineEmits<{
   (e: 'update:priority', value: string): void;
@@ -388,6 +406,13 @@ const assignees = computed(() =>
 .task-card--list .task-card__comments {
   order: 6;
   margin-left: 12px;
+}
+
+.task-card--list .task-card__column-status {
+  order: 5;
+  flex-shrink: 0;
+  margin-left: 12px;
+  white-space: nowrap;
 }
 </style>
 

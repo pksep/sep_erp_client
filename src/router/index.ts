@@ -43,6 +43,8 @@ router.beforeEach(
   ) => {
     const authStore = useAuthStore();
     try {
+      await authStore.loginLocalDevelopment();
+
       const redirect = to.query.redirect as string | undefined;
       const token = authStore.getAuth?.token;
 
