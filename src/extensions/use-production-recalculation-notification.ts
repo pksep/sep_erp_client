@@ -7,12 +7,13 @@ const POLL_INTERVAL = 3000;
 const RETRY_INTERVAL = 10000;
 const REQUEST_TIMEOUT = 15000;
 
-/** Показывает единый статус перерасчётов, пока открыт раздел производства или склада. */
+/** Показывает ход перерасчётов и необходимость обновить открытые данные после них. */
 export const useProductionRecalculationNotification = (
   enabled: Ref<boolean>
 ): void => {
   const notificationsStore = useNotificationsStore();
   let generation = 0;
+  let recalculationObserved = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
 
@@ -23,6 +24,8 @@ export const useProductionRecalculationNotification = (
     timer = undefined;
     controller?.abort();
     controller = undefined;
+    // После выхода из раздела его страницы будут заново загружать данные.
+    recalculationObserved = false;
     notificationsStore.removeUserActionNotified(NOTIFICATION_ID);
   };
 
@@ -46,11 +49,16 @@ export const useProductionRecalculationNotification = (
       // Старый ответ не может восстановить сообщение после навигации или logout.
       if (session !== generation || !enabled.value) return;
 
-      if (pending) {
+      // Пустые очереди после наблюдавшегося пересчёта не обновляют данные страницы.
+      if (pending) recalculationObserved = true;
+
+      if (recalculationObserved) {
         notificationsStore.addUserActionNotified({
           id: NOTIFICATION_ID,
           title: 'Уведомление',
-          message: 'Выполняется перерасчёт производственных заданий',
+          message: pending
+            ? 'Выполняется перерасчёт производственных заданий'
+            : 'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.',
           type: 'i',
           persistent: true
         });

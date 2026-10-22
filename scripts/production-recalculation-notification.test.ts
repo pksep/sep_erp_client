@@ -36,9 +36,9 @@ const { useProductionRecalculationNotification } = await import(
 );
 
 /** Создаёт независимую сессию страницы с настоящим хранилищем уведомлений. */
-const startPage = (): IRecalculationTestPage => {
+const startPage = (initialPending = true): IRecalculationTestPage => {
   setActivePinia(createPinia());
-  pending = true;
+  pending = initialPending;
   failRequest = false;
   deferRequest = false;
   requests = 0;
@@ -83,21 +83,80 @@ test('persistent status survives the default timeout and new action messages', a
   expect(notifications.getUserActionNotified).toHaveLength(0);
 }, 5000);
 
-test('polling shows one status and removes it on confirmed completion', async () => {
+test('completion keeps a persistent reload notice through idle polls and another recalculation', async () => {
   const { scope, notifications } = startPage();
 
   try {
     await Bun.sleep(1);
     expect(notifications.getUserActionNotified).toHaveLength(1);
     expect(notifications.getUserActionNotified[0].persistent).toBe(true);
+    expect(notifications.getUserActionNotified[0].message).toBe(
+      'Выполняется перерасчёт производственных заданий'
+    );
     pending = false;
     await Bun.sleep(3200);
     expect(requests).toBe(2);
+    expect(notifications.getUserActionNotified).toHaveLength(1);
+    const completedNotice = { ...notifications.getUserActionNotified[0] };
+
+    expect(completedNotice.message).toBe(
+      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+    );
+    expect(completedNotice.persistent).toBe(true);
+    await Bun.sleep(3200);
+    expect(notifications.getUserActionNotified).toEqual([completedNotice]);
+    pending = true;
+    await Bun.sleep(3200);
+    expect(notifications.getUserActionNotified).toHaveLength(1);
+    expect(notifications.getUserActionNotified[0].message).toBe(
+      'Выполняется перерасчёт производственных заданий'
+    );
+    pending = false;
+    await Bun.sleep(3200);
+    expect(notifications.getUserActionNotified).toEqual([completedNotice]);
+  } finally {
+    scope.stop();
+  }
+}, 15000);
+
+test('an idle page has no reload notice without an observed recalculation', async () => {
+  const { scope, notifications } = startPage(false);
+
+  try {
+    await Bun.sleep(1);
+    expect(requests).toBe(1);
     expect(notifications.getUserActionNotified).toHaveLength(0);
   } finally {
     scope.stop();
   }
-}, 5000);
+});
+
+test('a completed notice survives network failure and resets when the section is reopened', async () => {
+  const { scope, enabled, notifications } = startPage();
+
+  try {
+    await Bun.sleep(1);
+    pending = false;
+    await Bun.sleep(3200);
+    const completedNotice = { ...notifications.getUserActionNotified[0] };
+
+    failRequest = true;
+    await Bun.sleep(3200);
+    expect(requests).toBe(3);
+    expect(notifications.getUserActionNotified).toEqual([completedNotice]);
+    enabled.value = false;
+    await nextTick();
+    expect(notifications.getUserActionNotified).toHaveLength(0);
+    failRequest = false;
+    enabled.value = true;
+    await nextTick();
+    await Bun.sleep(1);
+    expect(requests).toBe(4);
+    expect(notifications.getUserActionNotified).toHaveLength(0);
+  } finally {
+    scope.stop();
+  }
+}, 8000);
 
 test('network failure keeps the status; leaving the section removes it', async () => {
   const { scope, enabled, notifications } = startPage();
