@@ -1,6 +1,6 @@
 import { readonly, ref } from 'vue';
 
-const visible = ref(true);
+const visible = ref(false);
 let shownOnce = false;
 
 export const isUnstableConnectionWarningVisible = readonly(visible);
