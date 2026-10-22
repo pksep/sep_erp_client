@@ -159,13 +159,13 @@
 
           <div class="task-by-operation__export-actions no-print">
             <HtmlTablePrintControl
-              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:print"
               id="task-by-operation-print"
               button-size="small"
               class="task-by-operation__button"
               data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
               print-target="#task-by-operation-content"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:print"
               side-panel-target=".task-by-operation__list"
               :column-definitions="table?.excelColumnDefinitions ?? {}"
               :disabled="isOpen || state.isLoading || state.loader"
@@ -173,11 +173,11 @@
             />
 
             <TableExcelExportControl
-              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:excel"
               ref="excelExport"
               data-testid="TaskByTOperationMetalloworking-ExcelExport"
               data-tour-id="TaskByTOperationMetalloworking-ExcelExport"
               disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:excel"
               side-panel-target=".task-by-operation__list"
               side-panel
               :column-definitions="table?.excelColumnDefinitions ?? {}"

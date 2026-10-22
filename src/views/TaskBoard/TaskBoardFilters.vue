@@ -1,7 +1,7 @@
 <template>
   <section
-    :aria-label="props.ariaLabel"
     class="task-board-filters"
+    :aria-label="props.ariaLabel"
     :class="{ 'task-board-filters--actions-right': props.actionsRight }"
     :data-testid="props.dataTestid"
     @focusin="positionFilterSummary"
@@ -15,10 +15,10 @@
       <YSearch
         v-model="searchModel"
         class="task-board-filters__search"
-        :data-tour-id="props.searchTourId"
         height="40px"
-        :placeholder="props.searchPlaceholder"
         :data-testid="`${props.dataTestid}-Search`"
+        :data-tour-id="props.searchTourId"
+        :placeholder="props.searchPlaceholder"
         :show-history="false"
       />
     </div>
@@ -119,9 +119,9 @@
           >
             <slot name="filter" :filter="activeFilter" />
             <button
-              :aria-label="`Убрать фильтр «${props.customFilters.find(item => item.key === activeFilter)?.label}»`"
               class="task-board-filters__remove-filter"
               type="button"
+              :aria-label="`Убрать фильтр «${props.customFilters.find(item => item.key === activeFilter)?.label}»`"
               @click="removeFilter(activeFilter)"
             >
               <YIcon height="16" name="cross-large" width="16" />

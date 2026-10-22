@@ -208,11 +208,11 @@
           />
           <div class="shipment-full-info__export-actions no-print">
             <HtmlTablePrintControl
-              selection-key="components/IssueShipment/ModalShipments:print"
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
               print-target="#print-content"
+              selection-key="components/IssueShipment/ModalShipments:print"
               type="outline"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -228,8 +228,8 @@
             />
 
             <TableExcelExportControl
-              selection-key="components/IssueShipment/ModalShipments:excel"
               disabled-reason="Сначала загрузите позиции заказа"
+              selection-key="components/IssueShipment/ModalShipments:excel"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
               :create-request="createOrderExcelRequest"
@@ -289,11 +289,11 @@
           />
           <div class="shipment-full-info__export-actions no-print">
             <HtmlTablePrintControl
-              selection-key="components/IssueShipment/ModalShipments:print:2"
               v-if="props.shipmentSclad"
               button-size="small"
               class="print-button"
               print-target="#selected-print-content"
+              selection-key="components/IssueShipment/ModalShipments:print:2"
               type="outline"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -303,8 +303,8 @@
             />
 
             <TableExcelExportControl
-              selection-key="components/IssueShipment/ModalShipments:excel:2"
               disabled-reason="Сначала загрузите выбранные позиции"
+              selection-key="components/IssueShipment/ModalShipments:excel:2"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
               :create-request="createSelectedExcelRequest"

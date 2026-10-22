@@ -2,8 +2,8 @@
   <ModalRight
     class="task-modal short-information__modal"
     :class="{ 'task-modal--expanded': expanded }"
-    :open="open"
     :data-testid="dataTestid"
+    :open="open"
     @unmount-close="emit('unmount-close')"
     @unmount-support="emit('unmount-support')"
   >

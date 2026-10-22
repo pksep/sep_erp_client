@@ -2488,11 +2488,11 @@
           </YButton>
 
           <TableExcelExportControl
-            selection-key="components/Sclad/Complect/ModalAddWaybill:excel"
             v-if="props.open"
             button-size="medium"
             data-testid="ModalAddWaybill-ExcelExport"
             data-tour-id="ModalAddWaybill-ExcelExport"
+            selection-key="components/Sclad/Complect/ModalAddWaybill:excel"
             right-modal
             :column-definitions="ComplectationWaybillExcelColumnDefinitions"
             :create-request="createExcelRequest"

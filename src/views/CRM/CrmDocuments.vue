@@ -4,11 +4,11 @@
     <p v-if="busy">Загрузка документов…</p>
     <TableDocument
       v-if="documents.length"
+      detach-label="Открепить"
+      permission-resource="general.crm"
+      show-all
       :documents="documents"
       :enable-change="editable && access.detach"
-      permission-resource="general.crm"
-      detach-label="Открепить"
-      show-all
       @unmount="selectDocuments"
     />
     <YButton
@@ -25,10 +25,10 @@
     >
     <ModalBaseFiles
       v-if="showPicker"
-      :file-arr-modal="documents"
       permission-resource="general.crm"
-      @unmount="selectDocuments"
+      :file-arr-modal="documents"
       @close="showPicker = false"
+      @unmount="selectDocuments"
     />
   </section>
 </template>

@@ -136,11 +136,11 @@
     <template v-if="state.komplect.length" #bottom>
       <div class="btn-control" data-testid="ModalKomplect-Button-Control">
         <HtmlTablePrintControl
-          selection-key="components/IssueShipment/ModalComplect:print"
           button-size="small"
           class="no-print"
           data-testid="ModalKomplect-Button-Print"
           print-target="#komplect"
+          selection-key="components/IssueShipment/ModalComplect:print"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :disabled="
@@ -151,9 +151,9 @@
         />
 
         <TableExcelExportControl
-          selection-key="components/IssueShipment/ModalComplect:excel"
           button-size="medium"
           disabled-reason="Экспорт доступен для сохранённой комплектации без редактирования"
+          selection-key="components/IssueShipment/ModalComplect:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"

@@ -1,9 +1,9 @@
 <template>
   <TaskHistory
-    :task-id="recordId"
+    data-testid="CrmHistory-Feed"
     :events="events"
     :format-event="formatEvent"
-    data-testid="CrmHistory-Feed"
+    :task-id="recordId"
   />
 </template>
 

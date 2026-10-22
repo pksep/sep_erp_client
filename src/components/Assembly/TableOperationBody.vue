@@ -138,9 +138,9 @@
 
         <ShiftTransition>
           <ExportTable
-            selection-key="components/Assembly/TableOperationBody:print"
             v-if="state.openPrintMode"
             class="assembly__print-choose no-print"
+            selection-key="components/Assembly/TableOperationBody:print"
             translation-prefix="tableOperation"
             :columns="assemblyOperationHeader"
             :data-testid="`${props.dataTestid}-Print`"

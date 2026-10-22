@@ -94,11 +94,11 @@
         </YButton>
 
         <HtmlTablePrintControl
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print"
           button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           print-target=".modal-deep-deficit-for-object__complectation-content"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print"
           type="outline"
           right-modal
           :column-definitions="selectedColumnDefinitions"
@@ -107,12 +107,12 @@
         />
 
         <TableExcelExportControl
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel"
           v-if="props.open"
           button-label="Экспорт выбранных в EXCEL"
           button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"
           disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel"
           right-modal
           :column-definitions="selectedColumnDefinitions"
           :create-request="createSelectedExcelRequest"
@@ -122,11 +122,11 @@
         />
 
         <HtmlTablePrintControl
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
           button-size="medium"
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
           print-target="#modal-deep-deficit-for-object-content"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
           type="outline"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -135,12 +135,12 @@
         />
 
         <TableExcelExportControl
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
           v-if="props.open"
           button-label="Экспорт в EXCEL"
           button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
           disabled-reason="Сначала загрузите таблицы дефицита"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"

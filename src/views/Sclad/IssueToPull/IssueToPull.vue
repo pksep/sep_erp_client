@@ -79,9 +79,9 @@
         </YButton>
 
         <TableExcelExportControl
-          selection-key="views/Sclad/IssueToPull/IssueToPull:excel"
           ref="excelExportControlRef"
           data-testid="IssueToPull-ExcelExport"
+          selection-key="views/Sclad/IssueToPull/IssueToPull:excel"
           side-panel-target=".shipments-table-block__table-wrapper"
           side-panel
           :column-definitions="WarehouseShipmentExcelExportColumnDefinitions"

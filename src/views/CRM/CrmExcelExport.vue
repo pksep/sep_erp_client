@@ -1,14 +1,14 @@
 <template>
   <TableExcelExportControl
-    :selection-key="`views/CRM/CrmExcelExport:excel:${props.kind}`"
-    side-panel
+    data-testid="CrmExcelExport"
+    disabled-reason="Дождитесь загрузки записей и проверьте фильтры"
     side-panel-container=".crm-records__content"
     side-panel-target=".crm-records__table-wrapper, .crm-records__kanban"
+    side-panel
     :column-definitions="columnDefinitions"
     :create-request="createRequest"
     :disabled="disabled || !filters"
-    disabled-reason="Дождитесь загрузки записей и проверьте фильтры"
-    data-testid="CrmExcelExport"
+    :selection-key="`views/CRM/CrmExcelExport:excel:${props.kind}`"
   />
 </template>
 

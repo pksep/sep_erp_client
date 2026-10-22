@@ -289,15 +289,15 @@
           >
             <KanbanColumnHeader
               class="board-column__header"
-              :title="col.title"
               :count="getColumnDisplayCount(col.id)"
-              :editing="state.editingColumnId === col.id"
               :draggable="taskView === 'list' && canUpdateProjects"
+              :editing="state.editingColumnId === col.id"
               :style="
                 taskView === 'cards' && col.color
                   ? { borderBottom: `3px solid ${col.color}` }
                   : {}
               "
+              :title="col.title"
               @dragover.prevent="
                 taskView === 'list' &&
                   onTaskDragOverBody(
@@ -309,7 +309,9 @@
               @drop.stop.prevent="
                 state.draggedTask ? onTaskDrop(col.id) : onDrop(col.id)
               "
-              @title-click="canUpdateProjects && (state.editingColumnId = col.id)"
+              @title-click="
+                canUpdateProjects && (state.editingColumnId = col.id)
+              "
             >
               <template #leading>
                 <button
@@ -335,23 +337,22 @@
                   @mousedown="state.canDrag = true"
                   @mouseup="state.canDrag = false"
                 />
-
               </template>
               <template #editor>
-                  <input
-                    ref="editColumnInput"
-                    class="board-column__title-input"
-                    data-tour-id="ProjectPage-Field-Pole1-1"
-                    :value="col.title"
-                    @blur="
-                      saveColumnTitle(
-                        col.id,
-                        ($event.target as HTMLInputElement).value
-                      )
-                    "
-                    @click.stop
-                    @keydown.enter="($event.target as HTMLInputElement).blur()"
-                  />
+                <input
+                  ref="editColumnInput"
+                  class="board-column__title-input"
+                  data-tour-id="ProjectPage-Field-Pole1-1"
+                  :value="col.title"
+                  @blur="
+                    saveColumnTitle(
+                      col.id,
+                      ($event.target as HTMLInputElement).value
+                    )
+                  "
+                  @click.stop
+                  @keydown.enter="($event.target as HTMLInputElement).blur()"
+                />
               </template>
               <template #title>
                 <YTooltip
@@ -363,43 +364,47 @@
                 >
                   <p
                     class="board-column__title"
-                    @click="canUpdateProjects && (state.editingColumnId = col.id)"
-                  >{{ col.title }}</p>
+                    @click="
+                      canUpdateProjects && (state.editingColumnId = col.id)
+                    "
+                  >
+                    {{ col.title }}
+                  </p>
                 </YTooltip>
               </template>
               <!-- Кнопки справа -->
               <template #actions>
-              <div
-                v-if="filterState.archive !== 'archived'"
-                class="board-column__actions"
-              >
-                <button
-                  class="board-column__action-btn"
-                  data-testid="ProjectPage-ColumnMenu"
-                  data-tour-id="ProjectPage-Button-Deistvie5-5"
-                  @click.stop="toggleColumnMenu(col.id, $event)"
+                <div
+                  v-if="filterState.archive !== 'archived'"
+                  class="board-column__actions"
                 >
-                  <YIcon name="more-vertical" :height="16" :width="16" />
-                </button>
-                <button
-                  class="board-column__action-btn"
-                  data-testid="ProjectPage-ColumnAdd"
-                  data-tour-id="ProjectPage-Button-Deistvie6-6"
-                  @click.stop="openCreateTask(col.id)"
-                >
-                  <YIcon name="plus" :height="16" :width="16" />
-                </button>
-              </div>
+                  <button
+                    class="board-column__action-btn"
+                    data-testid="ProjectPage-ColumnMenu"
+                    data-tour-id="ProjectPage-Button-Deistvie5-5"
+                    @click.stop="toggleColumnMenu(col.id, $event)"
+                  >
+                    <YIcon name="more-vertical" :height="16" :width="16" />
+                  </button>
+                  <button
+                    class="board-column__action-btn"
+                    data-testid="ProjectPage-ColumnAdd"
+                    data-tour-id="ProjectPage-Button-Deistvie6-6"
+                    @click.stop="openCreateTask(col.id)"
+                  >
+                    <YIcon name="plus" :height="16" :width="16" />
+                  </button>
+                </div>
               </template>
             </KanbanColumnHeader>
 
             <!-- Popover настройки колонки -->
             <KanbanColumnSettings
               v-if="state.columnMenuId === col.id"
+              color-tour-id="ProjectPage-Button-DobavitKolonku-7"
               data-testid="ProjectPage-ColumnPopover"
               :color="col.color"
               :disabled="!canUpdateProjects"
-              color-tour-id="ProjectPage-Button-DobavitKolonku-7"
               @color="value => setColumnColor(col.id, value)"
             >
               <div class="column-popover__section-title">Статус колонки</div>
@@ -1080,7 +1085,8 @@ watch(taskView, async () => {
 // Projects and CRM use one implementation; the project supplies its existing viewports.
 const projectDragScroll = useKanbanDragScroll({
   getColumns: (): HTMLElement | null => columnsRef.value,
-  isDragging: (): boolean => Boolean(state.draggedTask) || state.draggedId !== null,
+  isDragging: (): boolean =>
+    Boolean(state.draggedTask) || state.draggedId !== null,
   isWheelDragging: (): boolean => Boolean(state.draggedTask),
   isHorizontal: (): boolean => taskView.value === 'cards',
   getViewport: (x, y, columns): HTMLElement | null => {
@@ -3839,7 +3845,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   outline: 2px solid var(--border-hover);
   outline-offset: 2px;
 }
-
 
 .board-column__task-skeleton {
   width: 100%;

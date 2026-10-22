@@ -377,11 +377,11 @@
 
           <div class="movement-object__buttons">
             <HtmlTablePrintControl
-              selection-key="views/Sclad/MovementObject/MovementObject:print"
               button-size="small"
               class="editor-buttons__button"
               data-tour-id="MovementObject-Button-Pechat-1"
               print-target="#movement-object"
+              selection-key="views/Sclad/MovementObject/MovementObject:print"
               side-panel-target=".movement-object__section"
               type="primary"
               :column-definitions="MovementObjectExcelExportColumnDefinitions"
@@ -391,10 +391,10 @@
             />
 
             <TableExcelExportControl
-              selection-key="views/Sclad/MovementObject/MovementObject:excel"
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
               data-tour-id="MovementObject-ExcelExport"
+              selection-key="views/Sclad/MovementObject/MovementObject:excel"
               side-panel-target=".movement-object__section"
               type="primary"
               side-panel

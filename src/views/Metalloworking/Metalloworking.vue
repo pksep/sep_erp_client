@@ -110,10 +110,10 @@
 
             <ShiftTransition>
               <ExportTable
-                selection-key="views/Metalloworking/Metalloworking:print"
                 v-if="isOpenSelectTablePrint"
                 class="metalloworking__select-print"
                 data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
+                selection-key="views/Metalloworking/Metalloworking:print"
                 :columns="printedOptionsColumn"
                 @unmount-cancel="unmountCloseSelectTablePrint"
                 @unmount-print="handlePrint"
@@ -121,10 +121,10 @@
               />
 
               <ExportTable
-                selection-key="views/Metalloworking/Metalloworking:excel"
                 v-if="isOpenSelectTableExcel"
                 class="metalloworking__select-print"
                 data-testid="Metalloworking-Content-WithFilters-Table-SelectTableExcel"
+                selection-key="views/Metalloworking/Metalloworking:excel"
                 :check-columns="stateMetalloworkinTable.selectColumns"
                 :columns="printedOptionsColumn"
                 :type="ExportTypesEnum.excel"

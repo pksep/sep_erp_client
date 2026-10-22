@@ -80,7 +80,6 @@
 
       <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
         <HtmlTablePrintControl
-          :selection-key="`views/OnlineBoard/OnlineBoard:print:${state.workingType}`"
           button-size="small"
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoard-PrintButton"
@@ -89,10 +88,10 @@
           :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
           :disabled="isOpen || state.isLoading || state.isErrorFetch"
           :print-action="printPage"
+          :selection-key="`views/OnlineBoard/OnlineBoard:print:${state.workingType}`"
         />
 
         <TableExcelExportControl
-          :selection-key="`views/OnlineBoard/OnlineBoard:excel:${state.workingType}`"
           ref="excelExport"
           data-testid="OnlineBoard-ExcelExport"
           data-tour-id="OnlineBoard-ExcelExport"
@@ -102,6 +101,7 @@
           :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
           :create-request="createExcelExportRequest"
           :disabled="isOpen || state.isLoading || state.isErrorFetch"
+          :selection-key="`views/OnlineBoard/OnlineBoard:excel:${state.workingType}`"
           @selection-change="
             selectedExcelColumns = $event as Set<tablesEnumConfig>
           "

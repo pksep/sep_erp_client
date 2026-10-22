@@ -2,10 +2,10 @@
   <div class="task-modal__header">
     <YTooltip hint="Свернуть/развернуть" position="bottom-center" size="small">
       <YButton
-        class="task-modal__expand-btn"
-        type="secondary"
         aria-label="Свернуть/развернуть"
+        class="task-modal__expand-btn"
         data-tour-id="ModalTask-Button-Deistvie1-1"
+        type="secondary"
         :data-testid="`${dataTestid}-ExpandBtn`"
         @click="emit('toggle-expanded')"
       >
@@ -24,15 +24,15 @@
       <slot name="before-share" />
       <YTooltip
         v-if="canShare"
-        :hint="shareHint"
         position="bottom-center"
         size="small"
+        :hint="shareHint"
       >
         <YButton
           class="task-modal__header-action"
+          data-tour-id="ModalTask-Button-Deistvie3-3"
           type="secondary"
           :aria-label="shareHint"
-          data-tour-id="ModalTask-Button-Deistvie3-3"
           :data-testid="`${dataTestid}-LinkBtn`"
           :disabled="disabled"
           @click.stop="emit('share')"
@@ -47,9 +47,9 @@
       </YTooltip>
       <YTooltip
         v-if="canDuplicate"
-        :hint="duplicateHint"
         position="bottom-center"
         size="small"
+        :hint="duplicateHint"
       >
         <YButton
           class="task-modal__header-action"

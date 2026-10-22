@@ -2,9 +2,9 @@
   <TaskDetailLayout
     class="task-modal short-information__modal"
     data-tour-id="ModalTask-Main"
-    :expanded="state.isExpanded"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
+    :expanded="state.isExpanded"
     :open="props.open"
     @click.capture="handleTaskFieldClickCapture"
     @compositionend.capture="handleCompositionEnd"
@@ -18,10 +18,10 @@
   >
     <template #header>
       <TaskDetailHeader
-        :data-testid="props.dataTestid"
         :can-share="hasPersistedTask"
-        @toggle-expanded="toggleExpanded"
+        :data-testid="props.dataTestid"
         @share="copyTaskLink"
+        @toggle-expanded="toggleExpanded"
       >
         <template #number>
           <YTooltip

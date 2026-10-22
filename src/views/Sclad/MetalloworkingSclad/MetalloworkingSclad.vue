@@ -144,10 +144,10 @@
 
             <ShiftTransition>
               <ExportTable
-                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:print"
                 v-if="isPrintColumnsOpen"
                 class="metalloworking-sclad__select-print no-print"
                 data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
+                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:print"
                 :check-columns="selectedPrintColumns"
                 :columns="printColumnDefinitions"
                 @unmount-cancel="closePrintColumns"
@@ -188,10 +188,10 @@
               </YTooltip>
 
               <TableExcelExportControl
-                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:excel"
                 class="metalloworking-sclad__button"
                 data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
                 disabled-reason="Дождитесь загрузки заказов склада"
+                selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:excel"
                 side-panel-target=".metalloworking-sclad__table-wrapper"
                 side-panel
                 :column-definitions="metalloworkingScladExcelColumnDefinitions"

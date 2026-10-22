@@ -154,13 +154,13 @@
                     />
                     <div class="task-by-user__export-actions no-print">
                       <HtmlTablePrintControl
-                        selection-key="views/Production/ProductionTask/TaskByUser:print:2"
                         id="task-by-user-print-automatic"
                         button-size="small"
                         class="task-by-user__button"
                         data-testid="TaskByUser-Content-List-AutomaticExecutiveContent-PrintButton"
                         data-tour-id="TaskByUser-PrintButton"
                         print-target="#task-by-user-automatic-print-content"
+                        selection-key="views/Production/ProductionTask/TaskByUser:print:2"
                         side-panel-container=".task-by-user__excel-layout"
                         :column-definitions="
                           automaticExecutiveContent?.excelColumnDefinitions ??
@@ -177,11 +177,11 @@
                       />
 
                       <TableExcelExportControl
-                        selection-key="views/Production/ProductionTask/TaskByUser:excel:2"
                         ref="automaticExcelExport"
                         data-testid="TaskByUser-automatic-ExcelExport"
                         data-tour-id="TaskByUser-automatic-ExcelExport"
                         disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByUser:excel:2"
                         side-panel-container=".task-by-user__excel-layout"
                         side-panel
                         :column-definitions="

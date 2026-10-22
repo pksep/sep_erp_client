@@ -128,9 +128,9 @@
           </YButton>
 
           <TableExcelExportControl
-            selection-key="components/Sclad/ComingToSclad/ModalUpComing:excel"
             v-if="props.open"
             disabled-reason="Сначала загрузите сохранённую накладную"
+            selection-key="components/Sclad/ComingToSclad/ModalUpComing:excel"
             right-modal
             :column-definitions="excelColumnDefinitions"
             :create-request="createExcelRequest"

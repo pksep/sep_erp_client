@@ -2,23 +2,23 @@
   <CrmWorkspace :host="host" />
   <ModalListContact
     v-if="picker?.kind === 'contact'"
-    single
     data-testid="CrmContactPicker"
+    single
     @change="selectContacts"
     @unmount="cancelPicker"
   />
   <ModalListCompany
     v-if="picker?.kind === 'company'"
+    data-testid="CrmCompanyPicker"
     single
     :default-companies="[]"
-    data-testid="CrmCompanyPicker"
     @change="selectCompanies"
     @unmount="cancelPicker"
   />
   <ModalListProduct
     v-if="picker?.kind === 'product'"
-    :default-product="null"
     data-testid="CrmProductPicker"
+    :default-product="null"
     @change="selectProduct"
     @unmount="cancelPicker"
   />

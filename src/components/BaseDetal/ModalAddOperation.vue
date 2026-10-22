@@ -552,10 +552,10 @@
 
         <div class="base-modal__section-button">
           <HtmlTablePrintControl
-            selection-key="components/BaseDetal/ModalAddOperation:print"
             button-size="medium"
             class="base-modal__button base-modal__button_print"
             print-target="#modal-operation-content"
+            selection-key="components/BaseDetal/ModalAddOperation:print"
             type="outline"
             right-modal
             :column-definitions="OperationCardExcelColumnDefinitions"
@@ -565,9 +565,9 @@
           />
 
           <TableExcelExportControl
-            selection-key="components/BaseDetal/ModalAddOperation:excel"
             v-if="props.open"
             button-size="medium"
+            selection-key="components/BaseDetal/ModalAddOperation:excel"
             right-modal
             :column-definitions="OperationCardExcelColumnDefinitions"
             :create-request="createExcelRequest"

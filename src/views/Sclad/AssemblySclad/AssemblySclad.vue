@@ -1147,9 +1147,9 @@
 
           <ShiftTransition>
             <ExportTable
-              selection-key="views/Sclad/AssemblySclad/AssemblySclad:print"
               v-if="state.choosePrintMode"
               class="assembly__print-choose no-print"
+              selection-key="views/Sclad/AssemblySclad/AssemblySclad:print"
               translation-prefix="assembleTable"
               :columns="tableHeadersFiled"
               :data-testid="`${'AssemblySclad'}-Print`"

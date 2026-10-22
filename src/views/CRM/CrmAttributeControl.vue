@@ -1,8 +1,8 @@
 <template>
   <div
-    :inert="disabled || undefined"
     :aria-label="field.label"
     :data-tour-id="`CrmAttribute-${field.name}`"
+    :inert="disabled || undefined"
   >
     <div
       v-if="field.type === 'date'"
@@ -15,18 +15,18 @@
       v-else-if="field.type === 'owner'"
       class="task-modal__compact-filter"
       fixed-options
+      :is-posible-to-clear="!field.required"
       :model-value="selectedValues"
       :options="userOptions"
-      :is-posible-to-clear="!field.required"
       @update:model-value="changeSelection"
     />
     <TaskTagsSelect
       v-else
       single
-      :external-picker="field.type === 'reference'"
-      :disallow-null="field.required"
-      :disabled="disabled"
       :data-testid="`CrmAttribute-${field.name}`"
+      :disabled="disabled"
+      :disallow-null="field.required"
+      :external-picker="field.type === 'reference'"
       :model-value="selectedValues"
       :options="tagOptions"
       @pick="emit('pick')"

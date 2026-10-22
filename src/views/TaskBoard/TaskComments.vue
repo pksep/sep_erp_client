@@ -31,14 +31,14 @@
           :data-testid="props.dataTestid"
           :entity-id="props.taskId"
           :entity-type="props.entityType"
-          :read-only="
-            props.entityType !== ActionEntityTypes.tasks && props.readOnly
-          "
           :inert="
             (props.entityType === ActionEntityTypes.tasks && props.readOnly) ||
             undefined
           "
           :mention-participants="props.mentionParticipants"
+          :read-only="
+            props.entityType !== ActionEntityTypes.tasks && props.readOnly
+          "
         />
 
         <slot v-else-if="state.activeView === 'history'" name="history">

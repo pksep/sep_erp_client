@@ -1,14 +1,14 @@
 <template>
   <TaskComments
-    :task-id="recordId"
+    data-testid="CrmActivity"
+    :active="true"
     :entity-type="
       kind === 'lead' ? ActionEntityTypes.crm_lead : ActionEntityTypes.crm_deal
     "
     :read-only="!editable"
-    :active="true"
-    :show-time="false"
     :record-label="kind === 'lead' ? 'обращения' : 'сделки'"
-    data-testid="CrmActivity"
+    :show-time="false"
+    :task-id="recordId"
   >
     <template #history><slot name="history" /></template>
   </TaskComments>

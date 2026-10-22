@@ -1,7 +1,6 @@
 <template>
   <section class="task-modal__section task-modal__description">
     <TiptapEditor
-      :placeholder="placeholder"
       media-slider
       mentions-enabled
       :data-testid="dataTestid"
@@ -9,6 +8,7 @@
       :emit-model-sync="false"
       :mention-participants="mentionParticipants"
       :model-value="editorContent"
+      :placeholder="placeholder"
       :upload-fn="uploadContentFile"
       @update:model-value="updateDescription"
       @uploading-change="emit('uploading-change', $event)"

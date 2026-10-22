@@ -80,11 +80,11 @@
                 task ? PROJECTS_PERMISSIONS.update : undefined
               "
               fixed-dropdown
+              :disabled="tagsReadOnly"
+              :disallow-null="disallowNullTag"
               :model-value="task?.tags ?? tags"
               :options="tagOptions"
               :single="singleTag"
-              :disallow-null="disallowNullTag"
-              :disabled="tagsReadOnly"
               @update:model-value="val => $emit('update:tags', val)"
             />
           </div>

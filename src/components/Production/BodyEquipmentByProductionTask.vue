@@ -45,11 +45,11 @@
 
       <div class="body-equipment-by-production-task__export-actions no-print">
         <HtmlTablePrintControl
-          selection-key="components/Production/BodyEquipmentByProductionTask:print"
           button-size="small"
           class="body-equipment-by-production-task__button"
           data-tour-id="EquipmentTask-Print"
           print-target="#body-equipment-by-production-task"
+          selection-key="components/Production/BodyEquipmentByProductionTask:print"
           right-modal
           :column-definitions="
             ProductionEquipmentSummaryExcelExportColumnDefinitions
@@ -60,9 +60,9 @@
         />
 
         <TableExcelExportControl
-          selection-key="components/Production/BodyEquipmentByProductionTask:excel"
           data-tour-id="EquipmentTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
+          selection-key="components/Production/BodyEquipmentByProductionTask:excel"
           right-modal
           :column-definitions="
             ProductionEquipmentSummaryExcelExportColumnDefinitions

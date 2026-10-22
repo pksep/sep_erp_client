@@ -100,9 +100,9 @@
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <TableExcelExportControl
-            selection-key="views/Sclad/DeficitIzd/DeficitIzd:excel"
             data-testid="DeficitIzd-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
+            selection-key="views/Sclad/DeficitIzd/DeficitIzd:excel"
             side-panel-target=".deficit-izd__table-wrapper"
             side-panel
             :column-definitions="ProductDeficitExcelExportColumnDefinitions"

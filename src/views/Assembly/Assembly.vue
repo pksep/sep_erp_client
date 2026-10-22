@@ -930,9 +930,9 @@
 
           <ShiftTransition>
             <ExportTable
-              selection-key="views/Assembly/Assembly:print"
               v-if="state.choosePrint"
               class="assembly__print-choose no-print"
+              selection-key="views/Assembly/Assembly:print"
               translation-prefix="assembleTable"
               :columns="tableHeadersFiled"
               :data-testid="`Assembly-Print`"
