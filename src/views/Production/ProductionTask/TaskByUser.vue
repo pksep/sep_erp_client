@@ -66,6 +66,13 @@
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
 
+        <div
+          v-if="boardTasks.state.loading"
+          data-testid="TaskByUser-BoardTasksLoading"
+        >
+          Загрузка задач с досок…
+        </div>
+
         <div class="task-by-user__row-table">
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
             <div class="task-by-user__excel-layout">
@@ -81,15 +88,21 @@
                   class="task-by-user__print-content"
                 >
                   <div class="task-by-user__table-filter">
-                    <YCalendar
-                      class="task-by-user__date"
-                      data-testid="TaskByUser-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByUser-Filter-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByUser-Content-Automatic-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-user__date"
+                        data-testid="TaskByUser-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByUser-Filter-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"
@@ -116,6 +129,13 @@
                         @change="automaticTable.handleRequiredReadyRange"
                       />
                     </YTooltip>
+                    <FilterStartTime
+                      v-model="calcTypeSelection"
+                      data-testid="TaskByUser-CalcTypeFilter"
+                      data-tour-id="TaskByUser-Filter-CalcType"
+                      include-board-tasks
+                      :disabled="automaticTable.state.loader"
+                    />
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -151,7 +171,22 @@
                       @unmount-search="automaticTable.handleSearch"
                       @unmount-sort="automaticTable.handleSort"
                       @unmount-split-operation="openOperationSplitModal"
-                    />
+                    >
+                      <template #additional-rows="{ columns }">
+                        <ExecutorBoardTaskRows
+                          :columns="columns"
+                          :executor-id="Number(props.userId)"
+                          :executor-name="userLogin"
+                          :offset="automaticTable.state.positions.length"
+                          :rows="boardTaskRows"
+                          :selected-columns="
+                            isOpen
+                              ? settingsState.selectedColumns
+                              : excelSelection.automatic
+                          "
+                        />
+                      </template>
+                    </ExecutiveContent>
                     <div class="task-by-user__export-actions no-print">
                       <HtmlTablePrintControl
                         id="task-by-user-print-automatic"
@@ -180,7 +215,6 @@
                         ref="automaticExcelExport"
                         data-testid="TaskByUser-automatic-ExcelExport"
                         data-tour-id="TaskByUser-automatic-ExcelExport"
-                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
                         selection-key="views/Production/ProductionTask/TaskByUser:excel:2"
                         side-panel-container=".task-by-user__excel-layout"
                         side-panel
@@ -191,7 +225,16 @@
                         :create-request="
                           automaticTable.createExcelExportRequest
                         "
-                        :disabled="automaticTable.state.loader || isOpen"
+                        :disabled="
+                          automaticTable.state.loader ||
+                          isOpen ||
+                          calcTypeSelection === 'board'
+                        "
+                        :disabled-reason="
+                          calcTypeSelection === 'board'
+                            ? 'Экспорт Excel доступен только для производственных заданий'
+                            : 'Дождитесь загрузки таблицы и закройте настройки видимости'
+                        "
                         @selection-change="
                           excelSelection.automatic =
                             $event as Set<tablesEnumConfig>
@@ -269,6 +312,7 @@ import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
   ReorderProductionTasksDtoZodType,
+  type WorkStartCalcTypeFilter,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -297,6 +341,13 @@ import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use-task-by-user-table';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
+import ExecutorBoardTaskRows from './ExecutorBoardTaskRows.vue';
+import { useExecutorBoardTasks } from './extensions/use-executor-board-tasks';
+import { getExecutorBoardTaskRows } from './utils/executor-board-task-rows';
+import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
+import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
+import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
+import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
 type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
@@ -423,8 +474,20 @@ const props = withDefaults(
   }
 );
 
+const { selection: calcTypeSelection, filters: calcTypeFilters } =
+  useWorkStartCalcFilter('workStartCalcType', true);
+
 const automaticTable = useTaskByUserTable({
   filters: {
+    /** Исключает ПЗ из строк, итогов, пагинации и экспорта при выборе задач досок. */
+    get boardTasksOnly(): boolean {
+      return calcTypeSelection.value === 'board';
+    },
+    /** Возвращает текущий фильтр для всех запросов таблицы. */
+    get workStartCalcTypeFilter(): WorkStartCalcTypeFilter[] {
+      // Таблица, пагинация и Excel всегда используют текущий выбор из URL.
+      return calcTypeFilters.value;
+    },
     endDate: props.automaticEndDate ?? props.operationsEndDate ?? props.endDate,
     q: props.qAutomatic || props.qOperations || props.q,
     queryEndDateKey: 'automaticEndDate',
@@ -446,6 +509,39 @@ const automaticTable = useTaskByUserTable({
 });
 
 const automaticRange = automaticTable.range;
+const boardTasks = useExecutorBoardTasks();
+
+const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
+  // Задачи досок входят в «Все» и отдельный пункт «Доска задач».
+  if (!includesBoardTasksByCalcType(calcTypeSelection.value)) return [];
+
+  // Поиск и оба диапазона общей таблицы применяются также к задачам Board.
+  return getExecutorBoardTaskRows(
+    boardTasks.state.tasks,
+    automaticTable.state.searchString,
+    automaticRange.value,
+    automaticTable.requiredReadyRange.value
+  );
+});
+
+watch(calcTypeSelection, async (): Promise<void> => {
+  // Закрываем ранее открытый выбор колонок экспорта при переходе к задачам досок.
+  if (calcTypeSelection.value === 'board') {
+    automaticExcelExport.value?.closeColumnSelection();
+  }
+
+  // Новая группа загружается с первой страницы с пересчитанными сервером итогами.
+  await automaticTable.reload(Number(route.params.userId));
+});
+
+watch(
+  () => props.userId,
+  userId => {
+    // Смена исполнителя очищает прежние задачи до нового запроса.
+    void boardTasks.reload(Number(userId));
+  },
+  { immediate: true }
+);
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
@@ -1332,6 +1428,8 @@ onUnmounted(() => {
 
 .task-by-user__table-filter {
   flex-wrap: wrap;
+  /* Календари и фильтр могут занимать несколько строк в узком окне. */
+  max-height: none;
 }
 
 .task-by-user__print-content {
@@ -1421,5 +1519,34 @@ onUnmounted(() => {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
+}
+
+/* Общие правила для производственных строк и добавленных строк задач Board. */
+:deep(.executive-table__description) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+:deep(.executive-table__td) {
+  position: relative;
+}
+
+:deep(.executive-table__wrapper) {
+  display: flex;
+  justify-content: center;
+}
+
+:deep(.executive-table__badges .badges-text) {
+  white-space: nowrap;
+  hyphens: none;
+}
+
+:deep(.executive-table__table-image) {
+  --width: 85px;
+  --height: 76px;
 }
 </style>
