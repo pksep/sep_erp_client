@@ -1,3 +1,4 @@
+import type { TColumnStatus } from './column-status';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import type { TTaskBoardView } from './task-board-view';
 import type { TTaskAttributeValues } from './task-attribute';
@@ -33,6 +34,7 @@ export interface TagOption {
 }
 
 export interface ITaskCardProps {
+  columnStatus?: TColumnStatus | null;
   commentCounter?: ICommentCounter;
   hideBottom?: boolean;
   tags?: string[];

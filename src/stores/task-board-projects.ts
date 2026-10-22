@@ -41,6 +41,7 @@ export interface IBoardProjectItem {
   isFavorite: boolean;
   description: string;
   tags: IBoardTagItem[];
+  attributesOwnerOnly?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
@@ -50,6 +51,7 @@ export interface IBoardProjectForm {
   description: string;
   membersIds: string[];
   tags: IBoardTagItem[];
+  attributesOwnerOnly?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
@@ -123,6 +125,7 @@ function mapProject(project: any): IBoardProjectItem {
     createdAt: project.createdAt,
     isFavorite: Boolean(project.favorites?.length),
     description: project.description || '',
+    attributesOwnerOnly: project.attributesOwnerOnly !== false,
     tags: (project.tags || []).map(mapProjectTag),
     taskAttributeDefinitions: Array.isArray(project.taskAttributeDefinitions)
       ? project.taskAttributeDefinitions.map(
@@ -267,6 +270,7 @@ export const useTaskBoardProjectsStore = defineStore('task_board_projects', {
       try {
         const payload = {
           title: form.name,
+          attributesOwnerOnly: form.attributesOwnerOnly ?? true,
           description: form.description,
           membersIds: form.membersIds.map(Number),
           taskAttributeDefinitions: form.taskAttributeDefinitions

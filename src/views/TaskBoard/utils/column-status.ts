@@ -3,13 +3,13 @@ import type { TColumnStatus } from '../interface/column-status';
 export const COLUMN_STATUS_OPTIONS = [
   {
     value: 'queued',
-    label: 'В Очереди',
+    label: 'В очереди',
     type: 'orange',
     background: 'var(--tag-orange-bg, #FFEBC1)'
   },
   {
     value: 'in_progress',
-    label: 'В Работе',
+    label: 'В работе',
     type: 'blue',
     background: 'var(--tag-blue-bg, #D6E4FF)'
   },
@@ -18,6 +18,18 @@ export const COLUMN_STATUS_OPTIONS = [
     label: 'Завершено',
     type: 'green',
     background: 'var(--tag-green-bg, #D8F2DA)'
+  },
+  {
+    value: 'in_review',
+    label: 'На проверке',
+    type: 'violet',
+    background: 'var(--tag-violet-bg, #E8DFFF)'
+  },
+  {
+    value: 'archived',
+    label: 'Архив',
+    type: 'disabled',
+    background: 'var(--surface-disabled, #E7E7E7)'
   }
 ] as const;
 
