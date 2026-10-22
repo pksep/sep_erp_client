@@ -183,7 +183,8 @@ const getProductionTaskProps = (
   // Возвращаем полную строку для ExecutiveContent.
   return {
     id: position.productionItemId,
-    numberTask: `от ${getLocalDate(position.productionTaskCreatedAt, '-')}`,
+    // В колонке «№ ПЗ» этой страницы выводим только пользовательский номер.
+    numberTask: '',
     dateExecution: getLocalDate(position.productionTaskDueData, '-'),
     fabricationTime: String(
       position.metalloworkingTime + position.assembleTime
@@ -400,8 +401,15 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
   /** Выгружает все страницы текущего раздела, не только уже показанные строки. */
   const createExcelExportRequest = (
     columns: string[]
-  ): CreateProductionTaskUserExcelExport =>
-    CreateProductionTaskUserExcelExportSchema.parse({
+  ): CreateProductionTaskUserExcelExport => {
+    // Серверный отчёт содержит только ПЗ и не должен выгружать их при выборе задач досок.
+    if (options.filters.boardTasksOnly) {
+      throw new Error(
+        'Экспорт Excel доступен только для производственных заданий'
+      );
+    }
+
+    return CreateProductionTaskUserExcelExportSchema.parse({
       reportType: ExcelExportReportType.productionTaskUserList,
       columns,
       filters: {
@@ -410,6 +418,7 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
         requiredReadyRange: getOptionalTimeForRequest(requiredReadyRange.value)
       }
     });
+  };
 
   /** Загружает одну порцию строк для пользователя из маршрута. */
   const getData = async (userId: number): Promise<void> => {
@@ -421,6 +430,12 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
       ...getTableFilters(userId),
       page: state.page
     });
+
+    // Сохраняем имя исполнителя и при прямом открытии ссылки «Доска задач».
+    // Производственные строки, итоги и пагинация в этот выбор не входят.
+    if (options.filters.boardTasksOnly) {
+      state.data = { user: state.data.user, positions: [], count: 0 };
+    }
 
     // count приходит с API для пагинации.
     state.itemsCount = state.data.count || 0;
@@ -498,6 +513,9 @@ const useTaskByUserTable = (options: ITaskByUserTableOptions) => {
    * @param event - Scroll event из таблицы.
    */
   const callPagination = (event: Event): void => {
+    // Прокрутка задач досок не запрашивает дополнительные страницы ПЗ.
+    if (options.filters.boardTasksOnly) return;
+
     // Общий helper сам проверяет достижение нижней границы.
     handleScroll({
       event,
