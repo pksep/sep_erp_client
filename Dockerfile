@@ -10,6 +10,7 @@ ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
 COPY package.json bun.lock ./
+COPY packages/erp-widgets/package.json ./packages/erp-widgets/package.json
 COPY patches ./patches
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts || \
