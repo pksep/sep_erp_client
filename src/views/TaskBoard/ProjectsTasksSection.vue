@@ -258,6 +258,7 @@ onUnmounted(() => {
 
 .projects-tasks-section__title {
   flex: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 400;
   color: var(--text-primary);
@@ -298,6 +299,16 @@ onUnmounted(() => {
 
 .projects-tasks-section__filter :deep(.filter-yui-kit) {
   anchor-name: var(--status-filter-anchor);
+}
+
+/* Компактный тег сохраняет высоту соседних заголовков вместо фильтра панели на 44px. */
+.projects-tasks-section
+  .projects-tasks-section__filter
+  :deep(.filter-yui-kit__wrapper) {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
 }
 
 .projects-tasks-section__filter :deep(.filter-yui-kit__select-wrapper) {
