@@ -3,9 +3,87 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import ts from 'typescript';
+import { compile } from '@vue/compiler-dom';
+import * as Vue from 'vue';
+import { renderToString } from '@vue/server-renderer';
+
+for (const [file, start, processField, entityField] of [
+  ['components/Assembly/ModalOperationPath.vue', '<div data-testid="ModalOperationPath-OperationTable-Wrapper">', 'fetchedAssembleTechProcess', 'fetchedAssemble'],
+  ['components/Metalloworking/ModalOperationPathMetaloworking.vue', '<div\n        class="operation_table"', 'fetchedMetaloworkingProcess', 'fetchedMetaloworking']
+]) {
+  test(`${file}: pending task list renders a loader; only a finished unresolved list shows recovery guidance`, async () => {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const startIndex = source.indexOf(start);
+    assert.notEqual(startIndex, -1);
+    const template = source.slice(startIndex, source.indexOf('</div>', startIndex) + 6);
+    const { code } = compile(template, { mode: 'function', prefixIdentifiers: true });
+    const render = new Function('Vue', code)(Vue);
+    const state = Vue.reactive({
+      loader: false, selectedProductionTaskId: 51, selectedProductionTaskQuantity: null,
+      [processField]: { id: 1 }, [entityField]: { id: 2 }
+    });
+    const productionTasks = Vue.ref(null);
+    const component = {
+      render,
+      setup: () => ({ state, productionTasks, metaloworkingId: 2,
+        unmountChangeOperations: () => {}, unmountBanMark: () => {},
+        unmountSelectMark: () => {}, unmountSelectOperation: () => {}, initialize: () => {} }),
+      components: {
+        MiniLoader: { template: '<span>pending-task-list</span>' },
+        OperationTable: { template: '<span>ready-operations</span>' },
+        OperationPathInfo: { template: '<span>ready-operations</span>' }
+      }
+    };
+    for (const taskRef of [null, { isLoading: true }]) {
+      productionTasks.value = taskRef;
+      const html = await renderToString(Vue.createSSRApp(component));
+      assert.match(html, /pending-task-list/);
+      assert.doesNotMatch(html, /Для отображения|ready-operations/);
+    }
+    productionTasks.value = { isLoading: false };
+    assert.match(await renderToString(Vue.createSSRApp(component)), /Для отображения/);
+    state.selectedProductionTaskQuantity = 0;
+    assert.match(await renderToString(Vue.createSSRApp(component)), /ready-operations/);
+    state.selectedProductionTaskId = null;
+    state.selectedProductionTaskQuantity = null;
+    assert.match(await renderToString(Vue.createSSRApp(component)), /ready-operations/);
+  });
+}
 
 const require = createRequire(import.meta.url);
 const shared = require('@pksep/zod-shared');
+
+test('header and task slot stay available while completeness is pending or failed', async () => {
+  const source = readFileSync(new URL('../src/components/Assembly/Information.vue', import.meta.url), 'utf8');
+  assert.match(source, /<template>\s*<div\s+class="header-waybill"/);
+  assert.match(source, /<span v-if="state.loadingShipments" role="status">Загрузка…<\/span>/);
+  let resolvePercent;
+  const pending = new Promise(resolve => { resolvePercent = resolve; });
+  const state = { loadingShipments: true, perecentCreated: null };
+  const props = { entity: { id: 66 }, entityType: 'product' };
+  const { loadComplectationPercent } = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+    props, state, ordered: { value: 5 },
+    productionTaskStore: { fetchCalculatePercentByProductionTask: () => pending }
+  });
+  const loading = loadComplectationPercent();
+  assert.equal(state.izd, props.entity);
+  assert.equal(state.loadingShipments, true);
+  assert.equal(state.perecentCreated, null);
+  resolvePercent(90);
+  await loading;
+  assert.equal(state.perecentCreated, 90);
+  assert.equal(state.loadingShipments, false);
+
+  state.loadingShipments = true;
+  state.perecentCreated = null;
+  const failed = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+    props, state, ordered: { value: 5 },
+    productionTaskStore: { fetchCalculatePercentByProductionTask: async () => { throw new Error('offline'); } }
+  });
+  await assert.rejects(failed.loadComplectationPercent(), /offline/);
+  assert.equal(state.loadingShipments, false);
+  assert.equal(state.perecentCreated, null);
+});
 /** Executes production declarations with isolated API dependencies. */
 function loadFunctions(file, names, dependencies) {
   const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
