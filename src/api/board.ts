@@ -1,5 +1,6 @@
 import boardApi from '@/utils/api/board-api';
 import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
+import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
@@ -263,6 +264,24 @@ const useBoardApi = () => {
     );
   };
 
+  /** Читает назначения исполнителя ERP, сохраняя серверные права текущего читателя. */
+  const fetchExecutorTasks = (
+    erpUserId: number,
+    offset = 0,
+    limit = 100
+  ): ReturnType<typeof boardApi.get<IExecutorBoardTaskPage>> => {
+    // ERP ID передаём отдельно: внутренний ID Board может отличаться.
+    const query = new URLSearchParams({
+      erpUserId: String(erpUserId),
+      offset: String(offset),
+      limit: String(limit)
+    });
+
+    return boardApi.get<IExecutorBoardTaskPage>(
+      `/tasks/by-executor?${query.toString()}`
+    );
+  };
+
   const createColumn = (boardId: number, body: Record<string, unknown>) =>
     boardApi.post<any>(`/boards/${boardId}/columns`, body);
   const updateColumn = (columnId: number, body: Record<string, unknown>) =>
@@ -389,6 +408,7 @@ const useBoardApi = () => {
     fetchColumnTasksPage,
     fetchTask,
     fetchPersonalTasks,
+    fetchExecutorTasks,
     createColumn,
     updateColumn,
     deleteColumn,
