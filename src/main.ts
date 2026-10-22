@@ -32,8 +32,6 @@ import {
 import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useAuthStore } from '@/stores/auth';
-import { getLocalDevelopmentAuth } from '@/utils/api/local-development-auth';
 
 // @ts-ignore
 const app = createApp(App);
@@ -124,67 +122,28 @@ window.addEventListener('unhandledrejection', event => {
   console.error('Unhandled promise rejection:', event.reason);
 });
 
-/** Создаёт локальную сессию до первого перехода, сохраняя обычную авторизацию других сборок. */
-async function mountApplication(): Promise<void> {
-  try {
-    const localAuth = await getLocalDevelopmentAuth(
-      import.meta.env.VITE_LOCAL_DEVELOPMENT_AUTO_LOGIN,
-      window.location
-    );
-    if (localAuth) {
-      useAuthStore().updateAuth({ auth: localAuth });
-      // Локальная сессия обновляется до истечения, не прерывая работу редактора.
-      window.setInterval(renewLocalDevelopmentSession, 5 * 60 * 1000);
-    }
-  } catch (error) {
-    // Сбой локального помощника оставляет обычную форму входа доступной.
-    showMessage(
-      '',
-      error instanceof Error
-        ? error.message
-        : 'Не удалось запустить локальную сессию',
-      'e'
-    );
-  }
-
-  app
-    .use(i18n)
-    .use(router)
-    .use(Ylibrary)
-    // @ts-ignore
-    .use(Unicon, {
-      height: 32,
-      width: 32
-    })
-    // @ts-ignore
-    .component('Loader', Loader)
-    // @ts-ignore
-    .component('Search', Search)
-    // @ts-ignore
-    .component('MiniLoader', MiniLoader)
-    // @ts-ignore
-    .component('QuickFilter', QuickFilter)
-    // @ts-ignore
-    .component('MiniNavigation', MiniNavigation)
-    .component('Multiselect', Multiselect)
-    // @ts-ignore
-    .component('Pagination', Pagination)
-    .directive('numberColored', vNumberColored)
-    .directive('permissionDisabled', vPermissionDisabled)
-    .mount('#app');
-}
-
-/** Продлевает только явно включённую локальную сессию без сброса данных текущего аккаунта. */
-async function renewLocalDevelopmentSession(): Promise<void> {
-  try {
-    const localAuth = await getLocalDevelopmentAuth(
-      import.meta.env.VITE_LOCAL_DEVELOPMENT_AUTO_LOGIN,
-      window.location
-    );
-    if (localAuth) useAuthStore().updateAuth({ auth: localAuth });
-  } catch {
-    // Краткая недоступность помощника не удаляет ещё действующую сессию.
-  }
-}
-
-void mountApplication();
+app
+  .use(i18n)
+  .use(router)
+  .use(Ylibrary)
+  // @ts-ignore
+  .use(Unicon, {
+    height: 32,
+    width: 32
+  })
+  // @ts-ignore
+  .component('Loader', Loader)
+  // @ts-ignore
+  .component('Search', Search)
+  // @ts-ignore
+  .component('MiniLoader', MiniLoader)
+  // @ts-ignore
+  .component('QuickFilter', QuickFilter)
+  // @ts-ignore
+  .component('MiniNavigation', MiniNavigation)
+  .component('Multiselect', Multiselect)
+  // @ts-ignore
+  .component('Pagination', Pagination)
+  .directive('numberColored', vNumberColored)
+  .directive('permissionDisabled', vPermissionDisabled)
+  .mount('#app');

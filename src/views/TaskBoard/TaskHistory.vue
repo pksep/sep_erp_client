@@ -75,7 +75,9 @@
 
           <div class="task-history__description">
             <p
-              v-for="line in buildEventLines(event)"
+              v-for="line in props.formatEvent
+                ? props.formatEvent(event)
+                : buildEventLines(event)"
               :key="line.id"
               class="task-history__line"
             >
@@ -996,11 +998,15 @@ watch(
       const newEvents = props.events.filter(
         event => !resolvedExternalEvents.has(event.id)
       );
-      const needsReferences = newEvents.some(event =>
-        event.changes.some(change =>
-          ['projectId', 'boardId', 'columnId', 'tagIds'].includes(change.field)
-        )
-      );
+      const needsReferences =
+        !props.formatEvent &&
+        newEvents.some(event =>
+          event.changes.some(change =>
+            ['projectId', 'boardId', 'columnId', 'tagIds'].includes(
+              change.field
+            )
+          )
+        );
       // Уже показанную ленту не скрываем ради фоновых подписей новых действий.
       state.isLoading = needsReferences && !externalReferencesLoaded;
       state.events = [];

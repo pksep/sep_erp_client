@@ -1,11 +1,4 @@
 import { StockOrderType } from '@pksep/zod-shared';
-import type { IDataTestidProp } from '@/utils/types/types';
-
-export interface IOrderTooltipProps extends IDataTestidProp {
-  items: IOrderTooltip[];
-  type: TOrderTypeTooltip;
-  description?: string;
-}
 
 export interface IOrderTooltip {
   designation: string;

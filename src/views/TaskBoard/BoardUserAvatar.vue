@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import { getFileReadUrl } from '@/utils/file-source';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IBoardUserAvatarProps } from './interface/user-filter';
 
@@ -66,8 +66,16 @@ const imageUrl = computed((): string => {
     return '';
   }
 
-  // Старые абсолютные ссылки текущего хранилища также требуют ERP-сессию.
-  return getFileReadUrl(props.image);
+  // Абсолютные и встроенные URL можно использовать без преобразования.
+  if (/^(?:https?:|data:|blob:)/i.test(props.image)) {
+    return props.image;
+  }
+
+  // Нормализуем слеши между адресом CDN и именем файла.
+  return `${PATH_TO_FILE_CDN.replace(/\/+$/, '')}/${props.image.replace(
+    /^\/+/,
+    ''
+  )}`;
 });
 
 /**

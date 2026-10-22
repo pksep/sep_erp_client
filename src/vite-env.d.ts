@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_LOCAL_DEVELOPMENT_AUTO_LOGIN?: string;
   readonly VITE_DEV_EXTERNAL_SERVICES_ENABLED?: string;
   readonly VITE_BOARD_SERVICE_ENABLED?: string;
   readonly VITE_FILE_SERVICE_ENABLED?: string;

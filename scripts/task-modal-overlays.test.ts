@@ -259,7 +259,7 @@ describe('task modal overlay layers', () => {
     expect(Object.keys(tooltip)).toEqual(['z-index']);
   });
 
-  it('moves both user selectors outside scrolling columns without changing their models', (): void => {
+  it('moves all user selectors outside scrolling columns without changing their models', (): void => {
     const { descriptor } = parse(modalSource);
     const compiled = compileTemplate({
       filename: 'ModalTask.vue',
@@ -270,10 +270,11 @@ describe('task modal overlay layers', () => {
     const filters =
       descriptor.template!.content.match(/<BoardUserFilter\b[\s\S]*?\/>/g) ??
       [];
-    expect(filters).toHaveLength(2);
+    expect(filters).toHaveLength(3);
     for (const filter of filters) expect(filter).toContain('fixed-options');
-    expect(filters[0]).toContain('v-model="state.form.assigneeIds"');
-    expect(filters[1]).toContain(
+    expect(filters[0]).toContain(':model-value="state.form.controllerIds"');
+    expect(filters[1]).toContain('v-model="state.form.assigneeIds"');
+    expect(filters[2]).toContain(
       'value => setCustomAttributeValue(definition.id, value)'
     );
     expect(

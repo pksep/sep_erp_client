@@ -183,6 +183,7 @@
                         class="task-by-equipment__button"
                         data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
                         data-tour-id="TaskByEquipment-Automatic-Print"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:2"
                         side-panel-container=".task-by-equipment__excel-layout"
                         submit-label="Печать"
                         side-panel
@@ -211,6 +212,7 @@
                         data-testid="TaskByEquipment-automatic-ExcelExport"
                         data-tour-id="TaskByEquipment-automatic-ExcelExport"
                         disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:2"
                         side-panel-container=".task-by-equipment__excel-layout"
                         side-panel
                         :column-definitions="
@@ -340,6 +342,7 @@
                         class="task-by-equipment__button"
                         data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
                         data-tour-id="TaskByEquipment-Cbed-Print"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:3"
                         side-panel-container=".task-by-equipment__excel-layout"
                         submit-label="Печать"
                         side-panel
@@ -366,6 +369,7 @@
                         data-testid="TaskByEquipment-cbed-ExcelExport"
                         data-tour-id="TaskByEquipment-cbed-ExcelExport"
                         disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:3"
                         side-panel-container=".task-by-equipment__excel-layout"
                         side-panel
                         :column-definitions="

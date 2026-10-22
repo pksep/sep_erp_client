@@ -5,6 +5,7 @@ export interface ICommentsPanelProps {
   entityId: number;
   entityType: ActionEntityTypes;
   active?: boolean;
+  readOnly?: boolean;
   mentionParticipants?: IEditorMentionParticipant[];
 }
 

@@ -1,5 +1,5 @@
 import { isImage } from '@pksep/zod-shared';
-import { getFileReadUrl } from './file-source';
+import { PATH_TO_FILE_CDN } from './path';
 import { IS_FILE_SERVICE_ENABLED } from './development-services';
 
 /** Возвращает адрес изображения по тем же правилам, что и экранный BaseImage. */
@@ -12,5 +12,5 @@ export const getImageSource = (source?: string | null): string | null => {
   // BaseImage сразу использует существующую заглушку, не отправляя GET в MinIO.
   if (!IS_FILE_SERVICE_ENABLED) return null;
 
-  return isImage(source) ? getFileReadUrl(source) : null;
+  return isImage(source) ? PATH_TO_FILE_CDN + source : null;
 };

@@ -99,6 +99,7 @@
           <TableExcelExportControl
             data-testid="DeficitDetal-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
+            selection-key="views/Sclad/DeficitDetal/DeficitDetal:excel"
             side-panel-target=".deficit-detal__table"
             side-panel
             :column-definitions="DetalDeficitExcelExportColumnDefinitions"

@@ -664,6 +664,8 @@ runInNewContext(connectionCode, {
         }
       };
     if (name === '@/stores/auth') return { useAuthStore: () => channelAuth };
+    if (name === '@/utils/development-services')
+      return { IS_BOARD_SERVICE_ENABLED: true };
     if (name === '@/stores/permissions')
       return {
         usePermissionsStore: () => ({ can: (): boolean => allowed.value })

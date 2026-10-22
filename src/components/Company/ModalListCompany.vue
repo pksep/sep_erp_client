@@ -85,6 +85,9 @@
     </template>
 
     <template #bottom>
+      <p v-if="props.single && state.selectedCompanies.length > 1" role="alert">
+        Выберите одну компанию.
+      </p>
       <div
         class="base-modal__section-button-return"
         :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
@@ -100,6 +103,7 @@
         <YButton
           data-tour-id="ModalListCompany-Button-Dobavit-2"
           :data-testid="`${props.dataTestid}-Button-Add`"
+          :disabled="props.single && state.selectedCompanies.length !== 1"
           @click="unmountCompanies"
         >
           Добавить
@@ -120,24 +124,29 @@ import { modalListCompanyTour } from './modal-list-company.tour';
 
 import { onMounted, reactive, watch } from 'vue';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
-import type { IModalListCompanyProps } from './interfaces/interface.ts';
+import type {
+  IModalListCompanyProps,
+  IModalListCompanyState
+} from './interfaces/interface.ts';
 import ModalRight from '@/UI/ModalRight.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { ModelCompany } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IModalListCompanyProps>(), {
   defaultCompanies: () => [],
-  dataTestid: 'ModalListCompany'
+  dataTestid: 'ModalListCompany',
+  single: false
 });
 
 const emits = defineEmits(['unmount', 'change']);
 
-const state = reactive({
+const state = reactive<IModalListCompanyState>({
   openModal: false,
   selectedCompanies: []
 });
 
-const selectCompany = (companies: ModelCompany[]) => {
+/** Сохраняет выбранные компании в штатном окне ERP. */
+const selectCompany = (companies: ModelCompany[]): void => {
   state.selectedCompanies = [...companies];
 };
 
@@ -148,16 +157,20 @@ watch(
   }
 );
 
-const unselect = (id: number) => {
+/** Убирает выбор, не удаляя компанию. */
+const unselect = (id: number): void => {
   state.selectedCompanies = state.selectedCompanies.filter(p => p.id !== id);
 };
 
-const unmountCompanies = () => {
+/** CRM использует одну компанию; прежние потребители сохраняют множественный выбор. */
+const unmountCompanies = (): void => {
+  if (props.single && state.selectedCompanies.length !== 1) return;
   emits('change', state.selectedCompanies);
   closeModal();
 };
 
-const closeModal = () => {
+/** Отмена закрывает окно без записи данных ERP. */
+const closeModal = (): void => {
   state.openModal = false;
 
   emits('unmount');

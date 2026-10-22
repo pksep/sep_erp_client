@@ -10,6 +10,7 @@
     :data-testid="props.dataTestid"
     :disabled="props.disabled"
     :right-modal="props.rightModal"
+    :selection-key="props.selectionKey"
     :side-panel="!props.rightModal"
     :side-panel-container="props.sidePanelContainer"
     :side-panel-target="props.sidePanelTarget || props.printTarget"

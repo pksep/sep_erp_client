@@ -66,6 +66,7 @@
               data-testid="OrderToWay-Main-Content-Button"
               data-tour-id="OrderToWay-Button-Pechat-1"
               print-target=".order-to-way__table-wrapper"
+              selection-key="views/Sclad/OrderToWay/OrderToWay:print"
               selection-mode="fields"
               side-panel-target=".order-to-way__table-wrapper"
               :column-definitions="OrderToWayExcelExportColumnDefinitions"
@@ -77,6 +78,7 @@
               class="order-to-way__button"
               data-testid="OrderToWay-ExcelExport"
               data-tour-id="OrderToWay-ExcelExport"
+              selection-key="views/Sclad/OrderToWay/OrderToWay:excel"
               side-panel-target=".order-to-way__table-wrapper"
               side-panel
               :column-definitions="OrderToWayExcelExportColumnDefinitions"

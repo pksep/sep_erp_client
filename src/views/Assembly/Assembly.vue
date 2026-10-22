@@ -932,6 +932,7 @@
             <ExportTable
               v-if="state.choosePrint"
               class="assembly__print-choose no-print"
+              selection-key="views/Assembly/Assembly:print"
               translation-prefix="assembleTable"
               :columns="tableHeadersFiled"
               :data-testid="`Assembly-Print`"
@@ -947,6 +948,7 @@
               class="assembly__excel-column-selection no-print"
             >
               <ExportTable
+                selection-key="views/Assembly/Assembly:excel"
                 translation-prefix="assembleTable"
                 :check-columns="state.checkColumns"
                 :columns="tableHeadersFiled"

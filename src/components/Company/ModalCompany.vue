@@ -358,6 +358,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
+          selection-key="components/Company/ModalCompany:excel"
           right-modal
           :column-definitions="CompanyCardExcelColumnDefinitions"
           :create-request="createExcelRequest"

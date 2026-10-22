@@ -1,4 +1,5 @@
 import type { BadgesTypeEnum } from '@pksep/yui';
+import type { ActionEntityTypes } from '@pksep/zod-shared';
 import type { IBoardUserOption } from '@/stores/task-board-projects';
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 
@@ -66,6 +67,10 @@ export interface ITaskHistoryTagOption {
 }
 
 export interface ITaskCommentsProps {
+  entityType?: ActionEntityTypes;
+  active?: boolean;
+  showTime?: boolean;
+  recordLabel?: string;
   readOnly?: boolean;
   boardId?: number | null;
   dataTestid?: string;
@@ -77,6 +82,7 @@ export interface ITaskCommentsProps {
 }
 
 export interface ITaskHistoryProps {
+  formatEvent?: (event: ITaskHistoryEvent) => ITaskHistoryLine[];
   /** Внешняя лента использует тот же renderer, без второго запроса истории каждой задачи. */
   events?: ITaskHistoryEvent[];
   interactive?: boolean;

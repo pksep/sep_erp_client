@@ -42,10 +42,6 @@ export interface IKnowledgeBaseFavoriteState {
 }
 
 export interface IKnowledgeBaseDocument {
-  access?: {
-    allowedServiceNumbers: string[] | null;
-    inheritedFromId: number | null;
-  };
   id: number;
   title: string;
   kind: KnowledgeBaseDocumentKind;
@@ -79,7 +75,6 @@ export interface ICreateKnowledgeBaseDocumentPayload {
 }
 
 export interface IUpdateKnowledgeBaseDocumentPayload {
-  allowedServiceNumbers?: string[] | null;
   title?: string;
   content?: string;
 }

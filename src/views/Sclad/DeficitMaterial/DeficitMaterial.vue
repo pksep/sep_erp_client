@@ -135,6 +135,7 @@
           <TableExcelExportControl
             data-testid="DeficitMaterial-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
+            selection-key="views/Sclad/DeficitMaterial/DeficitMaterial:excel"
             side-panel-target=".deficit-material__table-wrapper"
             side-panel
             :column-definitions="MaterialDeficitExcelExportColumnDefinitions"

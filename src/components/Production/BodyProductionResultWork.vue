@@ -53,6 +53,7 @@
           class="body-production-result-work__button no-print"
           data-tour-id="Results-Print"
           print-target="#body-production-result-work"
+          selection-key="components/Production/BodyProductionResultWork:print"
           right-modal
           :column-definitions="
             ProductionResultSummaryExcelExportColumnDefinitions
@@ -65,6 +66,7 @@
         <TableExcelExportControl
           data-tour-id="Results-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
+          selection-key="components/Production/BodyProductionResultWork:excel"
           right-modal
           :column-definitions="
             ProductionResultSummaryExcelExportColumnDefinitions
