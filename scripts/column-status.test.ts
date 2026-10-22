@@ -64,14 +64,21 @@ describe('column settings layout', () => {
       menuStart
     );
     const menu = template.slice(menuStart, menuEnd);
-    const colors = menu.indexOf('class="column-popover__colors"');
+    const sharedSource = readFileSync(
+      new URL('../packages/erp-widgets/src/KanbanColumnSettings.vue', import.meta.url),
+      'utf8'
+    );
+    const sharedMenu = parse(sharedSource).descriptor.template!.content;
+    const colors = sharedMenu.indexOf('class="column-popover__colors"');
+    const actionsSlot = sharedMenu.indexOf('<slot />');
     const status = menu.indexOf('class="column-popover__status"');
     const divider = menu.indexOf('class="column-popover__divider"');
 
     expect(menuStart).toBeGreaterThan(-1);
     expect(menuEnd).toBeGreaterThan(menuStart);
     expect(colors).toBeGreaterThan(-1);
-    expect(status).toBeGreaterThan(colors);
+    expect(actionsSlot).toBeGreaterThan(colors);
+    expect(status).toBeGreaterThan(-1);
     expect(divider).toBeGreaterThan(status);
     expect(menu).toContain(
       'v-permission-disabled="PROJECTS_PERMISSIONS.update"'

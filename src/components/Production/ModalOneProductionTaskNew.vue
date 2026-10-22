@@ -178,6 +178,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
+          selection-key="components/Production/ModalOneProductionTaskNew:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"

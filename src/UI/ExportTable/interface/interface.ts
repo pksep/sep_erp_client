@@ -18,6 +18,8 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   columns?: IExportTableItems<T>[];
   elements?: ExportElements[];
   checkColumns?: Set<T>;
+  /** Ключ самостоятельной панели; обёртка Excel управляет своим сохранением сама. */
+  selectionKey?: string;
   translationPrefix?: string;
   type?: ExportTypesEnum;
   showDescription?: boolean;

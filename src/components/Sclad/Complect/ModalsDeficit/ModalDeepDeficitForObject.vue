@@ -98,6 +98,7 @@
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
           print-target=".modal-deep-deficit-for-object__complectation-content"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print"
           type="outline"
           right-modal
           :column-definitions="selectedColumnDefinitions"
@@ -111,6 +112,7 @@
           button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"
           disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel"
           right-modal
           :column-definitions="selectedColumnDefinitions"
           :create-request="createSelectedExcelRequest"
@@ -124,6 +126,7 @@
           class="modal-deep-deficit-for-object__button"
           data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
           print-target="#modal-deep-deficit-for-object-content"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
           type="outline"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -137,6 +140,7 @@
           button-size="medium"
           data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
           disabled-reason="Сначала загрузите таблицы дефицита"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"

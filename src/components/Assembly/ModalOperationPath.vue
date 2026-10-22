@@ -166,6 +166,7 @@
           button-size="medium"
           data-testid="ModalOperationPath-btn-StatusPrint"
           print-target="#spec_table"
+          selection-key="components/Assembly/ModalOperationPath:print"
           type="outline"
           right-modal
           :print-action="printPage"

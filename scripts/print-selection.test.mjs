@@ -79,7 +79,8 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
       if (name === '@/utils/image-source') {
         return loadModule('src/utils/image-source.ts', window, {
           '@pksep/zod-shared': { isImage },
-          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' },
+          './development-services': { IS_FILE_SERVICE_ENABLED: true }
         });
       }
 
@@ -143,6 +144,7 @@ function selectionControl(window, suppliedProps, queued = []) {
     defineExpose: () => {},
     onBeforeUnmount: callback => cleanups.push(callback),
     attachColumnHeaderSelection,
+    ...loadModule('src/utils/table/column-selection-storage.ts', window),
     useExcelExport: () => ({
       isExporting: ref(false),
       exportDisabledReason: ref(''),
@@ -268,6 +270,7 @@ test('две панели выбирают только свои таблицы;
   const upper = selectionControl(
     window,
     {
+      selectionKey: 'equipment:upper:print',
       columnDefinitions: definitions,
       sidePanel: true,
       sidePanelContainer: '.layout',
@@ -282,6 +285,7 @@ test('две панели выбирают только свои таблицы;
   const lower = selectionControl(
     window,
     {
+      selectionKey: 'equipment:lower:print',
       columnDefinitions: definitions,
       sidePanel: true,
       sidePanelContainer: '.layout',
@@ -313,6 +317,14 @@ test('две панели выбирают только свои таблицы;
     .querySelector('#lower th[data-column-select-key="article"]')
     .click();
   assert.equal(upper.selectedColumns.value.size, 0);
+  assert.equal(
+    window.localStorage.getItem('table-column-selection:equipment:lower:print'),
+    '["article","quantity"]'
+  );
+  assert.equal(
+    window.localStorage.getItem('table-column-selection:equipment:upper:print'),
+    null
+  );
   assert.deepEqual(Array.from(lower.selectedColumns.value), [
     'quantity',
     'article'
@@ -1085,7 +1097,8 @@ test('BaseImage и печать одинаково обрабатывают CDN,
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
     '@pksep/zod-shared': { isImage },
-    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' },
+    './development-services': { IS_FILE_SERVICE_ENABLED: true }
   });
 
   assert.equal(
@@ -1434,7 +1447,10 @@ for (const [stored, expected] of [
       }).outputText,
       {
         exports,
-        window: { localStorage: { getItem: () => stored } }
+        window: { localStorage: { getItem: () => stored } },
+        ...loadModule('src/utils/table/column-selection-storage.ts', {
+          localStorage: { getItem: () => stored }
+        })
       }
     );
 
@@ -1465,6 +1481,7 @@ test('сохранение выбора использует порядок та
     {
       exports,
       window,
+      ...loadModule('src/utils/table/column-selection-storage.ts', window),
       printColumns: { value: [{ field: 'order' }, { field: 'article' }] }
     }
   );
@@ -2031,6 +2048,51 @@ function vueFiles(relative = 'src') {
   );
 }
 
+test('каждая панель имеет отдельный постоянный ключ, а общие обёртки передают его', () => {
+  const keys = new Set();
+  let count = 0;
+
+  for (const file of vueFiles()) {
+    const { descriptor } = parse(sourceOf(file));
+    if (!descriptor.template) continue;
+
+    /** Проверяет все ветви шаблона, включая скрытые и повторяемые панели. @returns {void} */
+    function visit(node) {
+      if (
+        [
+          'TableExcelExportControl',
+          'HtmlTablePrintControl',
+          'ExportTable'
+        ].includes(node.tag)
+      ) {
+        const managed =
+          file === 'src/components/ExcelExport/TableExcelExportControl.vue' ||
+          (file === 'src/views/Sclad/IssueToPull/IssueToPull.vue' &&
+            node.tag === 'ExportTable');
+        if (!managed) {
+          const prop = node.props.find(
+            item =>
+              item.name === 'selection-key' ||
+              item.arg?.content === 'selection-key'
+          );
+          assert.ok(prop, `Missing selection key: ${file}`);
+          const key = prop.value?.content ?? prop.exp?.content;
+          if (file !== 'src/components/ExcelExport/HtmlTablePrintControl.vue') {
+            assert.ok(!keys.has(key), `Shared selection key: ${key}`);
+            keys.add(key);
+            count++;
+          } else assert.equal(key, 'props.selectionKey');
+        }
+      }
+      (node.children || []).forEach(visit);
+    }
+
+    visit(baseParse(descriptor.template.content));
+  }
+
+  assert.ok(count > 80, 'Проверяются панели всех страниц, а не только CRM');
+});
+
 test('во всех парах печать использует тот же список Excel и тот же способ открытия без новых групп', () => {
   let pairs = 0;
 
@@ -2090,7 +2152,8 @@ test('во всех парах печать использует тот же с�
     visit(baseParse(descriptor.template.content));
   }
 
-  assert.equal(pairs, 29);
+  // Основная ветка убрала отдельную таблицу старых операций из ПЗ сотрудников.
+  assert.equal(pairs, 28);
   const source = sourceOf(
     'src/components/ExcelExport/HtmlTablePrintControl.vue'
   );

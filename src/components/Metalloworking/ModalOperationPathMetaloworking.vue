@@ -137,6 +137,7 @@
           button-size="medium"
           data-testid="ModalOperationPathMetaloworking-Button-Print"
           print-target="#spec_table"
+          selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
           type="outline"
           right-modal
           :print-action="printPage"

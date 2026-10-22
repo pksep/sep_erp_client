@@ -113,6 +113,7 @@
                 id="print-button"
                 button-size="small"
                 class="print-button"
+                selection-key="components/BaseProduct/ModalComplect:print"
                 type="primary"
                 right-modal
                 :aria-busy="state.printLoader"
@@ -125,6 +126,7 @@
 
               <TableExcelExportControl
                 disabled-reason="Сначала загрузите полную спецификацию"
+                selection-key="components/BaseProduct/ModalComplect:excel"
                 right-modal
                 :column-definitions="FullSpecificationExcelColumnDefinitions"
                 :create-request="createExcelRequest"

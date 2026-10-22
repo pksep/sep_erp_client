@@ -445,6 +445,7 @@
             class="print-button"
             data-tour-id="ModalTechProcess-Button-Pechat-7"
             print-target="#operation-table"
+            selection-key="components/BaseDetal/ModalTechProcess:print"
             type="outline"
             right-modal
             :column-definitions="TechProcessExcelExportColumnDefinitions"
@@ -456,6 +457,7 @@
           <TableExcelExportControl
             v-if="props.open"
             button-size="medium"
+            selection-key="components/BaseDetal/ModalTechProcess:excel"
             right-modal
             :column-definitions="TechProcessExcelExportColumnDefinitions"
             :create-request="createExcelRequest"

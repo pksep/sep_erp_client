@@ -38,6 +38,29 @@ export const useMenuItems: IMenuItem[] = [
   {
     name: '',
     icon: '',
+    label: 'leftMenu.crm'
+  },
+  {
+    name: 'crm-dashboard',
+    icon: 'chartLine',
+    label: 'leftMenu.crmPanel',
+    permission: { resource: 'general.crm', action: 'view' }
+  },
+  {
+    name: 'crm-deals',
+    icon: 'project',
+    label: 'leftMenu.crmDeals',
+    permission: { resource: 'general.crm', action: 'view' }
+  },
+  {
+    name: 'crm-leads',
+    icon: 'usersGroup',
+    label: 'leftMenu.crmLeads',
+    permission: { resource: 'general.crm', action: 'view' }
+  },
+  {
+    name: '',
+    icon: '',
     label: 'leftMenu.bases'
   },
   {

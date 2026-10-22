@@ -360,6 +360,7 @@
               button-size="medium"
               class="editor-buttons__button"
               print-target="#addOrderComponents"
+              selection-key="views/IssueShipment/AddOrder:print"
               type="outline"
               right-modal
               :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
@@ -372,6 +373,7 @@
               button-size="medium"
               data-testid="AddOrder-Card-ExcelExport"
               data-tour-id="AddOrder-Card-ExcelExport"
+              selection-key="views/IssueShipment/AddOrder:excel"
               right-modal
               :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
               :create-request="createOrderCardExcelExportRequest"

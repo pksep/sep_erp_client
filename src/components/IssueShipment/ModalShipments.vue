@@ -212,6 +212,7 @@
               button-size="small"
               class="print-button"
               print-target="#print-content"
+              selection-key="components/IssueShipment/ModalShipments:print"
               type="outline"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -228,6 +229,7 @@
 
             <TableExcelExportControl
               disabled-reason="Сначала загрузите позиции заказа"
+              selection-key="components/IssueShipment/ModalShipments:excel"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
               :create-request="createOrderExcelRequest"
@@ -291,6 +293,7 @@
               button-size="small"
               class="print-button"
               print-target="#selected-print-content"
+              selection-key="components/IssueShipment/ModalShipments:print:2"
               type="outline"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -301,6 +304,7 @@
 
             <TableExcelExportControl
               disabled-reason="Сначала загрузите выбранные позиции"
+              selection-key="components/IssueShipment/ModalShipments:excel:2"
               right-modal
               :column-definitions="ShipmentExcelExportColumnDefinitions"
               :create-request="createSelectedExcelRequest"

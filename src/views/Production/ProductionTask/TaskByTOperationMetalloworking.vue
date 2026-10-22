@@ -165,6 +165,7 @@
               data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
               print-target="#task-by-operation-content"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:print"
               side-panel-target=".task-by-operation__list"
               :column-definitions="table?.excelColumnDefinitions ?? {}"
               :disabled="isOpen || state.isLoading || state.loader"
@@ -176,6 +177,7 @@
               data-testid="TaskByTOperationMetalloworking-ExcelExport"
               data-tour-id="TaskByTOperationMetalloworking-ExcelExport"
               disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:excel"
               side-panel-target=".task-by-operation__list"
               side-panel
               :column-definitions="table?.excelColumnDefinitions ?? {}"
