@@ -432,7 +432,10 @@
             />
           </TaskAttributeRow>
         </div>
-        <hr class="task-modal__divider task-modal__attributes-divider" />
+        <div
+          class="task-modal__divider task-modal__attributes-divider"
+          role="separator"
+        />
         <div class="task-modal__executor-heading">Для исполнителя</div>
         <TaskAttributeRow
           class="task-modal__attr-row"
@@ -2653,6 +2656,10 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 .task-modal__attributes-divider {
   width: 100%;
+  flex-shrink: 0;
+  border: none;
+  border-top: 1px solid var(--border-table);
+  margin: 0;
 }
 
 .task-modal__executor-heading {

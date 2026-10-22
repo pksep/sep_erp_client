@@ -10,7 +10,7 @@
     @click="handleEditorMediaClick"
     @dragleave="onDragLeave"
     @dragover.prevent="onDragOver"
-    @drop.prevent="onDrop"
+    @drop="onDrop"
   >
     <ContentEditorFormattingToolbar v-if="editable" :editor="editor || null" />
 
@@ -514,7 +514,7 @@ const handleSlashKeydown = (event: KeyboardEvent): boolean => {
 // ==========================================================================
 // Файлы — определяется ДО useEditor (используется в handleDrop/handlePaste)
 // ==========================================================================
-const isImageType = (type: string) => type.startsWith('image/');
+const isImageType = (type: string): boolean => type.startsWith('image/');
 
 /** Возвращает постоянный URL файла после обязательной загрузки в хранилище. */
 const getFileUrl = async (file: File): Promise<string> => {
@@ -531,8 +531,8 @@ const triggerFileInput = () => {
 
 // handleFiles ссылается на editor — но вызывается лениво (callback),
 // editor.value гарантированно доступен к моменту вызова.
-const handleFiles = async (files: File[]) => {
-  if (!editor.value || !files.length) return;
+const handleFiles = async (files: File[]): Promise<void> => {
+  if (!props.editable || !editor.value || !files.length) return;
 
   activeUploadBatches += 1;
   emit('uploading-change', true);
@@ -542,20 +542,25 @@ const handleFiles = async (files: File[]) => {
       try {
         const url = await getFileUrl(file);
 
+        // Абзац после вложения снимает выделение узла, чтобы следующий файл не заменил его.
         if (isImageType(file.type)) {
           editor.value
             .chain()
             .focus()
             .setImage({ src: url, alt: file.name })
+            .createParagraphNear()
             .run();
         } else {
-          (editor.value.chain().focus() as any)
+          editor.value
+            .chain()
+            .focus()
             .setFileAttachment({
               src: url,
               fileName: file.name,
               fileSize: file.size,
               mimeType: file.type
             })
+            .createParagraphNear()
             .run();
         }
       } catch {
@@ -1078,8 +1083,15 @@ const onDragLeave = (e: DragEvent) => {
   isDragOver.value = false;
 };
 
-const onDrop = () => {
+/** Обрабатывает перенос на всю область редактора, не повторяя обработанный ProseMirror drop. */
+const onDrop = (event: DragEvent): void => {
   isDragOver.value = false;
+  if (event.defaultPrevented || !event.dataTransfer?.files.length) return;
+
+  event.preventDefault();
+  if (!props.editable) return;
+
+  void handleFiles(Array.from(event.dataTransfer.files));
 };
 
 // Watches
