@@ -251,9 +251,9 @@
                         taskId: 'null'
                       },
                       query: {
-                        q: props?.izdeles?.detal.name,
-                        qAutomatic: props?.izdeles?.detal.name,
-                        qOperations: props?.izdeles?.detal.name
+                        q: props?.izdeles?.detal.designation,
+                        qAutomatic: props?.izdeles?.detal.designation,
+                        qOperations: props?.izdeles?.detal.designation
                       }
                     }"
                   >
@@ -273,14 +273,14 @@
                       },
                       query: {
                         q:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name,
+                          props?.izdeles?.cbed?.designation ||
+                          props?.izdeles?.product?.designation,
                         qAutomatic:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name,
+                          props?.izdeles?.cbed?.designation ||
+                          props?.izdeles?.product?.designation,
                         qOperations:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name
+                          props?.izdeles?.cbed?.designation ||
+                          props?.izdeles?.product?.designation
                       }
                     }"
                   >
