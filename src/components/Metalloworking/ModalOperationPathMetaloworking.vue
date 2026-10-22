@@ -187,7 +187,6 @@
           >
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-AddMark"
-              style="height: 100%"
               type="outline"
               :disabled="!state.selectedOperation?.id"
               @click="addMarkChild"
