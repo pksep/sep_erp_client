@@ -31,34 +31,44 @@ import type {
 
 const props = defineProps<IWorkStartCalcTypeIconProps>();
 
-/** Возвращает обозначение неавтоматического расчёта без действия редактирования. */
-const indicator = computed<IWorkStartCalcTypeIndicator | null>(() => {
-  // Подписи совпадают с настройками техоперации; неизвестный тип не угадываем.
-  switch (props.workStartCalcType) {
-    case WorkStartCalcType.prevOperationReadinessDate:
+/** Обозначает ручное начало или неавтоматический расчёт без действия редактирования. */
+const indicator = computed<IWorkStartCalcTypeIndicator | null>(
+  (): IWorkStartCalcTypeIndicator | null => {
+    // Ручная дата — отдельный признак; она не меняет тип расчёта операции.
+    if (props.isManualStartTime) {
       return {
         icon: IconNameEnum.hand,
-        label: WorkStartCalcTypeLabelEnum.prevOperationReadinessDate
+        label: 'Начало работ задано вручную'
       };
-    case WorkStartCalcType.nextOperationWorkStart:
-      return {
-        icon: IconNameEnum.hand,
-        label: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
-      };
-    case WorkStartCalcType.byStockOrderDate:
-      return {
-        icon: IconNameEnum.hand,
-        label: WorkStartCalcTypeLabelEnum.byStockOrderDate
-      };
-    case WorkStartCalcType.byDeficitChildren:
-      return {
-        icon: IconNameEnum.hand,
-        label: WorkStartCalcTypeLabelEnum.byDeficitChildren
-      };
-    default:
-      return null;
+    }
+
+    // Подписи совпадают с настройками техоперации; неизвестный тип не угадываем.
+    switch (props.workStartCalcType) {
+      case WorkStartCalcType.prevOperationReadinessDate:
+        return {
+          icon: IconNameEnum.hand,
+          label: WorkStartCalcTypeLabelEnum.prevOperationReadinessDate
+        };
+      case WorkStartCalcType.nextOperationWorkStart:
+        return {
+          icon: IconNameEnum.hand,
+          label: WorkStartCalcTypeLabelEnum.nextOperationWorkStart
+        };
+      case WorkStartCalcType.byStockOrderDate:
+        return {
+          icon: IconNameEnum.hand,
+          label: WorkStartCalcTypeLabelEnum.byStockOrderDate
+        };
+      case WorkStartCalcType.byDeficitChildren:
+        return {
+          icon: IconNameEnum.hand,
+          label: WorkStartCalcTypeLabelEnum.byDeficitChildren
+        };
+      default:
+        return null;
+    }
   }
-});
+);
 </script>
 
 <style scoped>

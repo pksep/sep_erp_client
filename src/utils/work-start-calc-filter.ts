@@ -1,12 +1,12 @@
 import { WorkStartCalcType, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import type { WorkStartCalcTypeSelection } from '@/UI/Filters/interface';
 
-/** Отличает неавтоматический расчёт и ручное начало конкретной доли операции. */
+/** Подсвечивает неавтоматический расчёт или вручную закреплённое начало строки. */
 export const hasNonAutomaticWorkStart = (
   workStartCalcType?: string | null,
   isManualStartTime = false
 ): boolean => {
-  // Отсутствующий тип не считаем неавтоматическим; ручная дата имеет свой признак.
+  // Ручная дата влияет на подсветку, но не меняет фильтр типа расчёта операции.
   return (
     isManualStartTime ||
     Boolean(

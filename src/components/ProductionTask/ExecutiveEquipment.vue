@@ -393,6 +393,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
@@ -551,13 +552,20 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
 };
 
 /**
- * Рендерит календарь редактирования начала; неавтоматические строки обозначены фоном.
+ * Рендерит подсказку типа расчёта и доступный календарь редактирования начала.
  * @param item - Строка производственного задания.
- * @returns Кнопка либо null для строк без редактирования ручного начала.
+ * @returns Индикатор начала и, при доступности редактирования, календарь.
  */
 const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
-  // Сохраняем прежние права и доступность календаря; иконку руки заменяет фон строки.
-  if (!canManageManualStartTime(item)) return null;
+  // Индикатор учитывает ручную дату независимо от доступности редактирования.
+  const indicator = h(WorkStartCalcTypeIcon, {
+    workStartCalcType: item.workStartCalcType,
+    isManualStartTime: item.isManualStartTime,
+    dataTestid: `${props.dataTestid}-Row${item.id}-WorkStartCalcType`
+  });
+
+  // Сохраняем прежние права и доступность календаря для автоматических операций.
+  if (!canManageManualStartTime(item)) return indicator;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -569,38 +577,41 @@ const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
     ? actionLabel
     : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason;
 
-  return h(
-    YTooltip,
-    {
-      class: 'executive-table__start-time-tooltip',
-      dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTimeTooltip`,
-      hint: tooltipText,
-      position: 'top-center',
-      size: 'small'
-    },
-    {
-      default: (): VNodeChild =>
-        h(
-          Button,
-          {
-            class: 'executive-table__start-time-button',
-            dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTime`,
-            disabled: !canUpdate,
-            size: SizesEnum.little,
-            type: ButtonTypeEnum.ghost,
-            'aria-label': actionLabel,
-            onClick: (event: MouseEvent | KeyboardEvent): void => {
-              // Клик по календарю не должен запускать обработчики строки таблицы.
-              event.stopPropagation();
-              openManualStartTimeEditor(item);
+  return [
+    indicator,
+    h(
+      YTooltip,
+      {
+        class: 'executive-table__start-time-tooltip',
+        dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTimeTooltip`,
+        hint: tooltipText,
+        position: 'top-center',
+        size: 'small'
+      },
+      {
+        default: (): VNodeChild =>
+          h(
+            Button,
+            {
+              class: 'executive-table__start-time-button',
+              dataTestid: `${props.dataTestid}-Row${item.id}-EditStartTime`,
+              disabled: !canUpdate,
+              size: SizesEnum.little,
+              type: ButtonTypeEnum.ghost,
+              'aria-label': actionLabel,
+              onClick: (event: MouseEvent | KeyboardEvent): void => {
+                // Клик по календарю не должен запускать обработчики строки таблицы.
+                event.stopPropagation();
+                openManualStartTimeEditor(item);
+              }
+            },
+            {
+              default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
             }
-          },
-          {
-            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
-          }
-        )
-    }
-  );
+          )
+      }
+    )
+  ];
 };
 
 /**

@@ -72,20 +72,6 @@
         >
           Загрузка задач с досок…
         </div>
-        <div
-          v-if="boardTasks.state.failed"
-          data-testid="TaskByUser-BoardTasksError"
-          role="status"
-        >
-          Не удалось загрузить задачи с досок.
-          <YButton
-            size="small"
-            type="outline"
-            @click="boardTasks.reload(Number(props.userId))"
-          >
-            Повторить
-          </YButton>
-        </div>
 
         <div class="task-by-user__row-table">
           <div class="task-by-user__list" data-testid="TaskByUser-Content-List">
