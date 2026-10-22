@@ -10,12 +10,14 @@
   <ModalListCompany
     v-if="picker?.kind === 'company'"
     single
+    :default-companies="[]"
     data-testid="CrmCompanyPicker"
     @change="selectCompanies"
     @unmount="cancelPicker"
   />
   <ModalListProduct
     v-if="picker?.kind === 'product'"
+    :default-product="null"
     data-testid="CrmProductPicker"
     @change="selectProduct"
     @unmount="cancelPicker"
