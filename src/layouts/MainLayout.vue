@@ -15,18 +15,21 @@
         }"
       >
         <div
-          v-show="isUnstableConnectionWarningVisible"
+          v-if="isUnstableConnectionWarningVisible"
           class="main-layout__error"
         >
           <div class="main-layout__error-content">
-            <YIcon class="main-layout__error-icon" name="alert-triangle" />
+            <YIcon
+              class="main-layout__error-icon main-layout__error-icon_red"
+              name="alert-triangle"
+            />
 
             <div class="main-layout__info">
               <div class="main-layout__title">Нестабильное соединение</div>
 
               <div class="main-layout__description">
-                Сайт может работать с перебоями. Проверьте подключение к
-                интернету.
+                Сайт может работать с перебоями. Проверьте интернет-соединение
+                или отключите VPN.
               </div>
             </div>
           </div>
@@ -164,7 +167,13 @@ const unAuth = () => authStore.logout();
   position: relative;
   margin-left: 230px;
   min-width: 0;
-  transition: margin-left 0.3s;
+  transition:
+    margin-left 0.3s,
+    padding-top 0.3s;
+}
+
+.main-layout__content:has(.main-layout__error) {
+  padding-top: 107px;
 }
 
 .main-layout__content.container__large {
@@ -225,7 +234,6 @@ const unAuth = () => authStore.logout();
   left: 0;
   width: calc(100% + 15px);
   height: 67px;
-  z-index: 20;
 
   padding: 15px;
 
@@ -245,7 +253,8 @@ const unAuth = () => authStore.logout();
   gap: 6.5px;
 }
 
-.main-layout__error-icon {
+.main-layout__error-icon_red {
+  color: var(--status-error);
 }
 
 .main-layout__info {
@@ -265,6 +274,7 @@ const unAuth = () => authStore.logout();
 }
 
 .main-layout__button {
+  cursor: pointer;
 }
 
 @keyframes loading {
