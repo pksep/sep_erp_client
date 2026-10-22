@@ -10,19 +10,21 @@
       <span class="projects-tasks-section__title">{{ title }}</span>
       <div
         class="projects-tasks-section__filter"
+        :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
         @click.stop.prevent
         @keydown.stop
       >
-        <YBaseFilter
-          default-option="Все статусы"
+        <YFilterTag
+          default-value="Все статусы"
           title=""
-          is-use-anchor
+          show-clear-button
           :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
-          :is-posible-to-clear="false"
-          :model-value="selectedStatus || 'all'"
+          :icon-name="''"
+          :multiply="false"
           :options="statusOptions"
-          @update:model-value="
-            value => (selectedStatus = normalizeColumnStatus(value))
+          :selected-values="selectedStatus ? [selectedStatus] : []"
+          @change="
+            values => (selectedStatus = normalizeColumnStatus(values[0]))
           "
         />
       </div>
@@ -66,6 +68,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import { BadgesTypeEnum } from '@pksep/yui';
 import {
   useTaskBoardProjectsStore,
   type IBoardUserOption
@@ -91,13 +94,11 @@ import type { TColumnStatus } from './interface/column-status';
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
 const selectedStatus = ref<TColumnStatus | null>(null);
-const statusOptions = [
-  { key: 'all', value: 'Все статусы' },
-  ...COLUMN_STATUS_OPTIONS.map(option => ({
-    key: option.value,
-    value: option.label
-  }))
-];
+const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
+  value: option.value,
+  label: option.label,
+  type: BadgesTypeEnum[option.type]
+}));
 const { state, loadMore, reload } = usePersonalTaskList(
   props.scope,
   selectedStatus
@@ -295,10 +296,25 @@ onUnmounted(() => {
   grid-row: 1;
 }
 
-.projects-tasks-section__filter :deep(.filter__options) {
+.projects-tasks-section__filter :deep(.filter-yui-kit) {
+  anchor-name: var(--status-filter-anchor);
+}
+
+.projects-tasks-section__filter :deep(.filter-yui-kit__select-wrapper) {
   box-sizing: border-box;
+  position: fixed;
+  position-anchor: var(--status-filter-anchor);
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  top: calc(anchor(bottom) + 5px);
+  left: anchor(left);
+  z-index: 2222;
   width: max-content;
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
 }
 
 .projects-tasks-section__skeleton {
