@@ -74,8 +74,8 @@
       <p
         v-if="notificationStore.markAllReadError"
         class="notification-modal__error"
-        role="alert"
         data-testid="NotificationModal-ReadAllError"
+        role="alert"
       >
         {{ notificationStore.markAllReadError }}
       </p>
@@ -98,13 +98,13 @@
           data-testid="NotificationModal-Buttons-ReadAll"
           data-tour-id="NotificationModal-Button-ReadAll"
           type="primary"
+          :aria-busy="notificationStore.isMarkingAllRead"
           :disabled="
             notificationStore.isMarkingAllRead ||
             notificationStore.isLoading ||
             (notificationStore.getUnreadCount === 0 &&
               notificationStore.unreadNotifications.length === 0)
           "
-          :aria-busy="notificationStore.isMarkingAllRead"
           @click="notificationStore.markAllRead"
         >
           {{ notificationStore.isMarkingAllRead ? 'Читаем…' : 'Прочитать все' }}
