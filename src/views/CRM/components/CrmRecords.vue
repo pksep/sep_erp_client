@@ -61,12 +61,6 @@
         :options="ownerOptions"
       />
     </div>
-    <p v-if="error" role="alert">
-      {{ error }}
-      <YButton :disabled="busy" :size="SizesEnum.small" @click="retry"
-        >Повторить</YButton
-      >
-    </p>
     <div class="crm-records__content">
       <div
         v-if="view === 'list' || kind === 'lead'"
@@ -180,11 +174,11 @@
                   ><YTableTd>{{ record.owner?.label || '—' }}</YTableTd>
                 </template>
               </YTableRow>
-              <YTableRow v-if="!rows.length && !busy"
-                ><YTableTd :colspan="kind === 'deal' ? 5 : 6">{{
-                  error ? 'Не удалось загрузить записи' : 'Записи не найдены'
-                }}</YTableTd></YTableRow
-              >
+              <YTableRow v-if="!rows.length && !busy && !error">
+                <YTableTd :colspan="kind === 'deal' ? 5 : 6">
+                  Записи не найдены
+                </YTableTd>
+              </YTableRow>
             </template>
             <YTableRow
               v-if="appending"
@@ -364,6 +358,7 @@ import TaskBoardFilters from '@/views/TaskBoard/TaskBoardFilters.vue';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import CrmContactLink from '../CrmContactLink.vue';
 import BaseTitle from '@/UI/Labels/BaseTitle.vue';
+import { showMessage } from '@/utils/helpers/show-message';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import CrmExcelExport from '../CrmExcelExport.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -667,9 +662,11 @@ async function openRecord(record: Pick<CrmRecord, 'id'>): Promise<void> {
     selected.value = value;
     editorOpen.value = true;
   } catch (cause) {
-    if (active && requested === editorGeneration)
+    if (active && requested === editorGeneration) {
       error.value =
         cause instanceof Error ? cause.message : 'Не удалось открыть запись';
+      showMessage('', error.value, 'e');
+    }
   }
 }
 
@@ -753,6 +750,7 @@ async function changeStage(record: CrmRecord, value: string): Promise<void> {
       cause instanceof Error ? cause.message : 'Не удалось изменить стадию';
     await load(false);
     error.value = message;
+    showMessage('', message, 'e');
   } finally {
     moving.value.delete(record.id);
     dropdownGeneration.value += 1;

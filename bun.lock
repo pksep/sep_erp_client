@@ -87,6 +87,7 @@
         "vue-tsc": "^2.2.12",
         "@vue/compiler-dom": "3.5.43",
         "@vue/server-renderer": "3.5.43",
+        "@vue/shared": "3.5.43",
         "@vue/test-utils": "2.4.6",
         "fake-indexeddb": "6.2.4",
         "vitest": "2.1.9",
