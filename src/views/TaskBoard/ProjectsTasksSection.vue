@@ -269,6 +269,11 @@ onUnmounted(() => {
   column-gap: 10px;
 }
 
+/* Прозрачность заголовка создаёт отдельный слой и прячет меню под соседними строками. */
+.projects-tasks-section :deep(.accordion-yui-kit__summary:hover) {
+  opacity: 1;
+}
+
 .projects-tasks-section__comments {
   grid-column: 3;
   grid-row: 1;
@@ -289,6 +294,13 @@ onUnmounted(() => {
   grid-column: 2;
   grid-row: 1;
 }
+
+.projects-tasks-section__filter :deep(.filter__options) {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
 .projects-tasks-section__skeleton {
   height: 50px;
   margin-bottom: 1px;
