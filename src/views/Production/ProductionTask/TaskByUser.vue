@@ -32,7 +32,30 @@
           </div>
         </div>
 
-        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelOperation"
+          data-tour-id="TaskByUser-Operation"
+        >
+          <div class="task-by-user__label-title">Операция:</div>
+
+          <div class="task-by-user__operations">
+            <RouterLink
+              v-for="operation in resourceOperations"
+              :key="operation.id"
+              class="task-by-user__operation"
+              :to="{
+                name: 'production-task-by-toperation',
+                query: { tOperationId: operation.id }
+              }"
+            >
+              {{ operation.name }}
+            </RouterLink>
+            <span v-if="!resourceOperations.length">—</span>
+          </div>
+        </div>
+
+        <!-- Загрузка оборудования предшествует фильтрам таблицы. -->
         <SectionBlock
           class="task-by-user__accordion"
           data-testid="TaskByUser-Content-Accordion"
@@ -50,19 +73,6 @@
             />
           </template>
         </SectionBlock>
-
-        <div class="task-by-user__row">
-          <div
-            class="task-by-user__filter"
-            data-testid="TaskByUser-Content-SettingsWrapper"
-          >
-            <SettingsChip
-              v-model="isOpen"
-              data-testid="TaskByUser-Content-Settings"
-              data-tour-id="TaskByUser-Filter-Settings"
-            />
-          </div>
-        </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
 
@@ -116,6 +126,13 @@
                         @change="automaticTable.handleRequiredReadyRange"
                       />
                     </YTooltip>
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-user__settings no-print"
+                      data-testid="TaskByUser-Content-Settings"
+                      data-tour-id="TaskByUser-Filter-Settings"
+                    />
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -269,6 +286,7 @@ import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
   ReorderProductionTasksDtoZodType,
+  type ModelTypeOperation,
   StockOrderType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
@@ -583,6 +601,14 @@ const isPageLoading = computed<boolean>(() => {
 const userLogin = computed<string>(() => {
   // Все типы расчёта приходят одним ответом.
   return automaticTable.state.data.user?.login || '';
+});
+
+/** Возвращает все связанные операции независимо от фильтров и страницы ПЗ. */
+const resourceOperations = computed<ModelTypeOperation[]>(() => {
+  // Ссылки строятся по типам операций, а не по идентификаторам техпроцесса.
+  return (automaticTable.state.data.user?.typeOperations ?? []).filter(
+    operation => Number.isInteger(operation.id) && operation.id > 0
+  );
 });
 
 /**
@@ -1321,17 +1347,33 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.task-by-user__filter,
 .task-by-user__table-filter {
   display: flex;
   font-size: 18px;
-  max-height: 44px;
   gap: 10px;
   align-items: center;
 }
 
 .task-by-user__table-filter {
   flex-wrap: wrap;
+}
+
+.task-by-user__settings {
+  flex-shrink: 0;
+}
+
+.task-by-user__operations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-by-user__operation {
+  color: var(--text-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .task-by-user__print-content {
@@ -1366,8 +1408,7 @@ onUnmounted(() => {
   max-width: none;
 }
 
-.task-by-user__row-table,
-.task-by-user__row {
+.task-by-user__row-table {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -1375,11 +1416,6 @@ onUnmounted(() => {
 
 .task-by-user__row-table {
   align-items: flex-start;
-}
-
-.task-by-user__row {
-  align-items: flex-end;
-  flex-wrap: wrap;
 }
 
 .task-by-user__select {

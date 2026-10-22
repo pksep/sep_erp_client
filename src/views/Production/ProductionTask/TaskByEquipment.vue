@@ -32,7 +32,30 @@
           </div>
         </div>
 
-        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <div
+          class="task-by-equipment__label"
+          data-testid="TaskByEquipment-Content-LabelOperation"
+          data-tour-id="TaskByEquipment-Operation"
+        >
+          <div class="task-by-equipment__label-title">Операция:</div>
+
+          <div class="task-by-equipment__operations">
+            <RouterLink
+              v-for="operation in resourceOperations"
+              :key="operation.id"
+              class="task-by-equipment__operation"
+              :to="{
+                name: 'task-by-toperation-metalloworking',
+                query: { tOperationId: operation.id }
+              }"
+            >
+              {{ operation.name }}
+            </RouterLink>
+            <span v-if="!resourceOperations.length">—</span>
+          </div>
+        </div>
+
+        <!-- Загрузка оборудования предшествует фильтрам таблиц. -->
         <SectionBlock
           class="task-by-equipment__accordion"
           data-testid="TaskByEquipment-Content-Accordion"
@@ -50,19 +73,6 @@
             />
           </template>
         </SectionBlock>
-
-        <div class="task-by-equipment__row">
-          <div
-            class="task-by-equipment__filter"
-            data-testid="TaskByEquipment-Content-SettingsWrapper"
-          >
-            <SettingsChip
-              v-model="isOpen"
-              data-testid="TaskByEquipment-Content-Settings"
-              data-tour-id="TaskByEquipment-Filter-Settings"
-            />
-          </div>
-        </div>
 
         <Loader
           v-if="isPageLoading"
@@ -123,6 +133,13 @@
                         @change="handleRequiredReadyRangeAutomatic"
                       />
                     </YTooltip>
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Settings"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -272,6 +289,13 @@
                         @change="handleRequiredReadyRangeCbed"
                       />
                     </YTooltip>
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Cbed-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Settings"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -431,6 +455,7 @@ import {
   ProductionTaskEquipmentExcelExportColumnDefinitions,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
+  type ModelTypeOperation,
   tablesEnumConfig,
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
@@ -927,6 +952,20 @@ const equipmentName = computed<string>(() => {
   // Название оборудования одинаковое для всех таблиц, но любая может загрузиться первой.
   return (
     stateAutomatic.data.equipment?.name || stateCbed.data.equipment?.name || ''
+  );
+});
+
+/** Возвращает все связанные операции независимо от фильтров и страницы ПЗ. */
+const resourceOperations = computed<ModelTypeOperation[]>(() => {
+  // Любой раздел может загрузиться первым; оба содержат одно оборудование.
+  const equipment =
+    stateAutomatic.data.equipment?.typeOperations ??
+    stateCbed.data.equipment?.typeOperations ??
+    [];
+
+  // Маршрут ожидает идентификатор типа операции, а не операции техпроцесса.
+  return equipment.filter(
+    operation => Number.isInteger(operation.id) && operation.id > 0
   );
 });
 
@@ -1705,13 +1744,30 @@ onUnmounted(() => {
   align-self: flex-end;
 }
 
-.task-by-equipment__filter,
 .task-by-equipment__table-filter {
   display: flex;
   font-size: 18px;
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.task-by-equipment__settings {
+  flex-shrink: 0;
+}
+
+.task-by-equipment__operations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-by-equipment__operation {
+  color: var(--text-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .task-by-equipment__print-content {
@@ -1737,8 +1793,7 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.task-by-equipment__row-table,
-.task-by-equipment__row {
+.task-by-equipment__row-table {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -1752,11 +1807,6 @@ onUnmounted(() => {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
-}
-
-.task-by-equipment__row {
-  align-items: flex-end;
-  flex-wrap: wrap;
 }
 
 .task-by-equipment__select {
