@@ -557,9 +557,4 @@ const { startThisTour } = useTour('modal-contact-tour', modalContactTour);
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
 }
-:deep(
-    fieldset.input-yui-kit.contact-modal-content__textarea .input-yui-kit__input
-  ) {
-  height: 118px;
-}
 </style>

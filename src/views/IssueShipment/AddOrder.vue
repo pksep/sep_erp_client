@@ -360,6 +360,7 @@
               button-size="medium"
               class="editor-buttons__button"
               print-target="#addOrderComponents"
+              selection-key="views/IssueShipment/AddOrder:print"
               type="outline"
               right-modal
               :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
@@ -372,6 +373,7 @@
               button-size="medium"
               data-testid="AddOrder-Card-ExcelExport"
               data-tour-id="AddOrder-Card-ExcelExport"
+              selection-key="views/IssueShipment/AddOrder:excel"
               right-modal
               :column-definitions="ShipmentOrderCardExcelColumnDefinitions"
               :create-request="createOrderCardExcelExportRequest"
@@ -1304,11 +1306,6 @@ const { startThisTour } = useTour('add-order-tour', addOrderTour);
 
 :deep(.attachments-buttons__button svg) {
   display: flex;
-}
-:deep(
-    fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
-  ) {
-  height: 137px;
 }
 .add-order__table-wrapper {
   margin-bottom: 0;

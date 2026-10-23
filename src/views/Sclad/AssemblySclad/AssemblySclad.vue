@@ -1149,6 +1149,7 @@
             <ExportTable
               v-if="state.choosePrintMode"
               class="assembly__print-choose no-print"
+              selection-key="views/Sclad/AssemblySclad/AssemblySclad:print"
               translation-prefix="assembleTable"
               :columns="tableHeadersFiled"
               :data-testid="`${'AssemblySclad'}-Print`"
@@ -1164,6 +1165,7 @@
               class="assembly-sclad__excel-column-selection no-print"
             >
               <ExportTable
+                selection-key="views/Sclad/AssemblySclad/AssemblySclad:excel"
                 translation-prefix="assembleTable"
                 :check-columns="state.checkColumns"
                 :columns="tableHeadersFiled"

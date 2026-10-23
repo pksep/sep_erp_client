@@ -1,6 +1,8 @@
 import type { HtmlPrintColumns } from '@/utils/print/interface/html-table-columns';
 
 export interface HtmlTablePrintControlProps {
+  /** У каждой таблицы и её вида отдельное сохранение выбора. */
+  selectionKey: string;
   printTarget: string;
   printAction: (columns: ReadonlySet<string>) => void | Promise<void>;
   columnDefinitions?: HtmlPrintColumns;

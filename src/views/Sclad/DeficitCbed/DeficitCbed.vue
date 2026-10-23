@@ -105,6 +105,7 @@
           <TableExcelExportControl
             data-testid="DeficitCbed-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
+            selection-key="views/Sclad/DeficitCbed/DeficitCbed:excel"
             side-panel-target=".deficit-cbed__section"
             side-panel
             :column-definitions="CbedDeficitExcelExportColumnDefinitions"

@@ -91,6 +91,7 @@
           class="modal-deficit-for-object__button"
           data-tour-id="ModalDeficitForObject-PrintButton"
           print-target=".modal-deficit-for-object__content"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:print"
           type="outline"
           right-modal
           :column-definitions="excelColumnDefinitions"
@@ -104,6 +105,7 @@
           button-size="medium"
           data-tour-id="ModalDeficitForObject-ExcelExport"
           disabled-reason="Сначала загрузите таблицы дефицита"
+          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"

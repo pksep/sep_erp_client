@@ -216,7 +216,7 @@
               v-if="group.id === 'sections'"
               key="created"
               scope="created"
-              title="Мои задачи"
+              title="Задачи, созданные мной"
               @open-task="openPersonalTask"
             />
             <ProjectsTasksSection
@@ -421,6 +421,7 @@ const state = reactive({
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
+    attributesOwnerOnly?: boolean;
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   }
 });
@@ -642,6 +643,7 @@ const openEditModal = (project: IBoardProjectItem): void => {
   state.editingProject = {
     id: project.id,
     createdById: project.createdById,
+    attributesOwnerOnly: project.attributesOwnerOnly ?? true,
     title: project.title,
     prefix: project.prefix,
     description: project.description || '',

@@ -73,6 +73,7 @@
           data-testid="OnlineBoard-PrintButton"
           data-tour-id="OnlineBoardProductionMO-PrintButton"
           print-target="#online-tablo"
+          selection-key="views/OnlineBoard/OnlineBoardProductionMO:print"
           side-panel-target=".content-block"
           :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
           :disabled="isOpen || state.loader || state.isErrorFetch"
@@ -84,6 +85,7 @@
           data-testid="OnlineBoardProductionMO-ExcelExport"
           data-tour-id="OnlineBoardProductionMO-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+          selection-key="views/OnlineBoard/OnlineBoardProductionMO:excel"
           side-panel-target=".content-block"
           side-panel
           :column-definitions="excelTable?.excelColumnDefinitions ?? {}"

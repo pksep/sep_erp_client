@@ -445,6 +445,8 @@ await check(
         setup: (props, { emit }) => ({
           scope: props.scope,
           title: props.title,
+          selectedStatus: null,
+          statusOptions: [{ key: 'all', value: 'Все статусы' }],
           visibleItems: [],
           state: { loading: false, hasMore: false },
           sectionPreferences: {
@@ -478,9 +480,15 @@ await check(
     assert.equal(created.tagName, 'DETAILS');
     assert.equal(created.open, true);
     assert.equal(assigned.open, true);
+    // Выбор статуса внутри заголовка не должен запускать сворачивание details.
+    created
+      .querySelector<HTMLElement>('.projects-tasks-section__filter')!
+      .click();
+    assert.equal(created.open, true);
+    assert.equal(assigned.open, true);
     assert.equal(
       created.querySelector('.projects-tasks-section__title')!.textContent,
-      'Мои задачи'
+      'Задачи, созданные мной'
     );
     assert.equal(
       assigned.querySelector('.projects-tasks-section__title')!.textContent,
@@ -572,6 +580,7 @@ await check(
       2
     );
     app.unmount();
+
   }
 );
 

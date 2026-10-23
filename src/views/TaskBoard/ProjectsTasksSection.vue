@@ -8,6 +8,26 @@
   >
     <template #summary>
       <span class="projects-tasks-section__title">{{ title }}</span>
+      <div
+        class="projects-tasks-section__filter"
+        :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
+        @click.stop.prevent
+        @keydown.stop
+      >
+        <YFilterTag
+          default-value="Все статусы"
+          title=""
+          show-clear-button
+          :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
+          :icon-name="''"
+          :multiply="false"
+          :options="statusOptions"
+          :selected-values="selectedStatus ? [selectedStatus] : []"
+          @change="
+            values => (selectedStatus = normalizeColumnStatus(values[0]))
+          "
+        />
+      </div>
       <CommentCounter
         v-if="commentCounters.state.scopes[scope].loaded"
         class="projects-tasks-section__comments"
@@ -22,6 +42,7 @@
         :key="item.task.id"
         view="list"
         read-only
+        :column-status="item.columnStatus ?? null"
         :comment-counter="commentCounters.taskCounter(item.task.id)"
         :prefix="item.projectPrefix"
         :tag-options="projectTags(item.projectId)"
@@ -47,6 +68,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import { BadgesTypeEnum } from '@pksep/yui';
 import {
   useTaskBoardProjectsStore,
   type IBoardUserOption
@@ -63,10 +85,24 @@ import { getGanttSelfUser } from './utils/projects-gantt';
 import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
 import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
+import {
+  COLUMN_STATUS_OPTIONS,
+  normalizeColumnStatus
+} from './utils/column-status';
+import type { TColumnStatus } from './interface/column-status';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
-const { state, loadMore } = usePersonalTaskList(props.scope);
+const selectedStatus = ref<TColumnStatus | null>(null);
+const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
+  value: option.value,
+  label: option.label,
+  type: BadgesTypeEnum[option.type]
+}));
+const { state, loadMore, reload } = usePersonalTaskList(
+  props.scope,
+  selectedStatus
+);
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
 const auth = useAuthStore();
@@ -80,6 +116,9 @@ let observer: IntersectionObserver | null = null;
 const visibleItems = computed<IPersonalTaskItem[]>(() => {
   const accessible = new Set(projects.value.map(project => project.id));
   const snapshots = new Map(board.tasks.map(task => [task.id, task]));
+  const columns = new Map(
+    board.columns.map(column => [column.id, column.status])
+  );
   const self = getGanttSelfUser(usersOptions.value, auth.getAuth?.tabel);
 
   return state.items
@@ -90,12 +129,23 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
       const loadedTime = Date.parse(item.task.updatedAt ?? '') || 0;
 
       // Кэш ранее посещённой доски не должен перекрывать свежую страницу списка.
+      const task =
+        snapshot && snapshotTime >= loadedTime ? snapshot : item.task;
+
       return {
         ...item,
-        task: snapshot && snapshotTime >= loadedTime ? snapshot : item.task
+        task,
+        columnStatus:
+          task.columnId !== null && columns.has(task.columnId)
+            ? columns.get(task.columnId) ?? null
+            : item.columnStatus ?? null
       };
     })
     .filter(item => !item.task.isArchived)
+    .filter(
+      item =>
+        !selectedStatus.value || item.columnStatus === selectedStatus.value
+    )
     .filter(
       item =>
         props.scope !== 'assigned' ||
@@ -181,6 +231,13 @@ watch(
 watch([sentinel, () => state.loading, () => state.offset], observeSentinel, {
   flush: 'post'
 });
+
+watch(
+  () => board.columns.map(column => `${column.id}:${column.status}`).join(','),
+  () => {
+    void reload();
+  }
+);
 onUnmounted(() => {
   if (countersTimer) clearInterval(countersTimer);
   observer?.disconnect();
@@ -201,6 +258,7 @@ onUnmounted(() => {
 
 .projects-tasks-section__title {
   flex: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 400;
   color: var(--text-primary);
@@ -208,19 +266,24 @@ onUnmounted(() => {
 
 /* Счётчик и штатная стрелка занимают отдельные ячейки одной строки. */
 .projects-tasks-section :deep(.accordion-yui-kit__summary) {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   column-gap: 10px;
 }
 
+/* Прозрачность заголовка создаёт отдельный слой и прячет меню под соседними строками. */
+.projects-tasks-section :deep(.accordion-yui-kit__summary:hover) {
+  opacity: 1;
+}
+
 .projects-tasks-section__comments {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
 }
 
 .projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-up),
 .projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-down) {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
 }
 
@@ -228,6 +291,43 @@ onUnmounted(() => {
   min-width: 0;
   padding: 0 15px;
 }
+
+.projects-tasks-section__filter {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.projects-tasks-section__filter :deep(.filter-yui-kit) {
+  anchor-name: var(--status-filter-anchor);
+}
+
+/* Компактный тег сохраняет высоту соседних заголовков вместо фильтра панели на 44px. */
+.projects-tasks-section
+  .projects-tasks-section__filter
+  :deep(.filter-yui-kit__wrapper) {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+}
+
+.projects-tasks-section__filter :deep(.filter-yui-kit__select-wrapper) {
+  box-sizing: border-box;
+  position: fixed;
+  position-anchor: var(--status-filter-anchor);
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  top: calc(anchor(bottom) + 5px);
+  left: anchor(left);
+  z-index: 2222;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
 .projects-tasks-section__skeleton {
   height: 50px;
   margin-bottom: 1px;

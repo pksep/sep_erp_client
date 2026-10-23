@@ -5,7 +5,7 @@
     :aria-busy="isSubmitting"
     :class="{ 'comments-container--submitting': isSubmitting }"
   >
-    <div class="modal-comment__input">
+    <div v-if="!props.readOnly" class="modal-comment__input">
       <YContentEditor
         :key="rootEditorKey"
         ref="rootEditor"
@@ -59,12 +59,18 @@ import { EDITOR_MENTION_PARTICIPANTS_KEY } from '@/components/TiptapEditor/utils
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 import '@/components/TiptapEditor/styles/editor-mentions.css';
 import './styles/comment-attachment-names.css';
+import { COMMENT_READ_ONLY_KEY } from './utils/comment-read-only';
 
 const props = withDefaults(defineProps<ICommentsPanelProps>(), {
   active: true,
+  readOnly: false,
   mentionParticipants: () => []
 });
 const emits = defineEmits<ICommentsPanelEmit>();
+provide(
+  COMMENT_READ_ONLY_KEY,
+  computed((): boolean => props.readOnly)
+);
 
 // Ответы и редактирование наследуют только участников этой панели, не глобальный справочник.
 provide(

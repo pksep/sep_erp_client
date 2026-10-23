@@ -179,6 +179,7 @@
             button-size="medium"
             data-testid="ModalOperationPath-btn-StatusPrint"
             print-target="#spec_table"
+            selection-key="components/Assembly/ModalOperationPath:print"
             type="outline"
             right-modal
             :print-action="printPage"
@@ -815,7 +816,6 @@ const { startThisTour } = useTour(
   flex-direction: column;
 }
 textarea {
-  height: 90px;
   width: 90%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;

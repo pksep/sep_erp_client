@@ -88,15 +88,21 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByEquipment-Content-Automatic-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"
@@ -123,6 +129,12 @@
                         @change="handleRequiredReadyRangeAutomatic"
                       />
                     </YTooltip>
+                    <FilterStartTime
+                      v-model="automaticCalcTypeSelection"
+                      data-testid="TaskByEquipment-CalcTypeFilter"
+                      data-tour-id="TaskByEquipment-Filter-CalcType"
+                      :disabled="stateAutomatic.loader"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -171,6 +183,7 @@
                         class="task-by-equipment__button"
                         data-testid="TaskByEquipment-Content-Automatic-ButtonPrint"
                         data-tour-id="TaskByEquipment-Automatic-Print"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:2"
                         side-panel-container=".task-by-equipment__excel-layout"
                         submit-label="Печать"
                         side-panel
@@ -199,6 +212,7 @@
                         data-testid="TaskByEquipment-automatic-ExcelExport"
                         data-tour-id="TaskByEquipment-automatic-ExcelExport"
                         disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:2"
                         side-panel-container=".task-by-equipment__excel-layout"
                         side-panel
                         :column-definitions="
@@ -235,15 +249,21 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Cbed-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Cbed-Date"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      data-testid="TaskByEquipment-Content-Cbed-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
                     <YTooltip
                       hint="Начало работ по операции"
@@ -270,6 +290,12 @@
                         @change="handleRequiredReadyRangeCbed"
                       />
                     </YTooltip>
+                    <FilterStartTime
+                      v-model="cbedCalcTypeSelection"
+                      data-testid="TaskByEquipment-CbedCalcTypeFilter"
+                      data-tour-id="TaskByEquipment-Filter-CbedCalcType"
+                      :disabled="stateCbed.loader"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -316,6 +342,7 @@
                         class="task-by-equipment__button"
                         data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
                         data-tour-id="TaskByEquipment-Cbed-Print"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:3"
                         side-panel-container=".task-by-equipment__excel-layout"
                         submit-label="Печать"
                         side-panel
@@ -342,6 +369,7 @@
                         data-testid="TaskByEquipment-cbed-ExcelExport"
                         data-tour-id="TaskByEquipment-cbed-ExcelExport"
                         disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:3"
                         side-panel-container=".task-by-equipment__excel-layout"
                         side-panel
                         :column-definitions="
@@ -455,6 +483,9 @@ import { createOrderedTour } from '@/extensions/tour/create-ordered-tour';
 import { useTour } from '@/extensions/use-tour';
 import Loader from '@/UI/Loader.vue';
 import useTaskByEquipmentTable from '@/views/Production/ProductionTask/extensions/use-task-by-equipment-table';
+import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
+import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
+import type { WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
@@ -676,6 +707,13 @@ const props = withDefaults(
 );
 
 const {
+  selection: automaticCalcTypeSelection,
+  filters: automaticCalcTypeFilters
+} = useWorkStartCalcFilter('workStartCalcType');
+const { selection: cbedCalcTypeSelection, filters: cbedCalcTypeFilters } =
+  useWorkStartCalcFilter('cbedWorkStartCalcType');
+
+const {
   range: rangeAutomatic,
   requiredReadyRange: requiredReadyRangeAutomatic,
   handleRequiredReadyRange: handleRequiredReadyRangeAutomatic,
@@ -690,6 +728,10 @@ const {
   callPagination: callPaginationAutomatic
 } = useTaskByEquipmentTable({
   filters: {
+    /** Возвращает текущий фильтр основной таблицы и её Excel-экспорта. */
+    get workStartCalcTypeFilter(): WorkStartCalcTypeFilter[] {
+      return automaticCalcTypeFilters.value;
+    },
     endDate: props.automaticEndDate ?? props.operationsEndDate ?? props.endDate,
     isShowCbed: false,
     q: props.qAutomatic || props.qOperations || props.q,
@@ -728,6 +770,10 @@ const {
   filters: {
     endDate: props.cbedEndDate ?? props.endDate,
     isShowCbed: true,
+    /** Сборки и изделия сохраняют независимый выбор типа расчёта. */
+    get workStartCalcTypeFilter(): WorkStartCalcTypeFilter[] {
+      return cbedCalcTypeFilters.value;
+    },
     q: props.qCbed,
     queryEndDateKey: 'cbedEndDate',
     querySearchKey: 'qCbed',
@@ -738,6 +784,16 @@ const {
     readyEndDate: props.cbedReadyEndDate ?? props.readyEndDate,
     startDate: props.cbedStartDate ?? props.startDate
   }
+});
+
+watch(automaticCalcTypeSelection, async (): Promise<void> => {
+  // Сбрасываем пагинацию только основной таблицы.
+  await reloadAutomatic(Number(route.params.equipmentId));
+});
+
+watch(cbedCalcTypeSelection, async (): Promise<void> => {
+  // Обновляем отдельную таблицу сборок/изделий и её итоги.
+  await reloadCbed(Number(route.params.equipmentId));
 });
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
