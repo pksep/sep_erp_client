@@ -2,6 +2,7 @@ import useMarks from '@/api/marks';
 import useBoardApi from '@/api/board';
 import {
   taskTimePageSchema,
+  shiftTimeDate,
   timeDateKey,
   workTimePageSchema
 } from './time-tracking';
@@ -67,41 +68,51 @@ export const loadTaskTime = async (
 ): Promise<ITimeEntry[]> => {
   const api = useBoardApi();
   const entries = new Map<string, ITimeEntry>();
-  let beforeId: number | null = null;
+  let periodStart = start;
 
-  while (isCurrent()) {
-    const response = await api.fetchTimeReport(
-      start.toISOString(),
-      end.toISOString(),
-      beforeId
+  // Произвольный период календаря читается частями в пределах лимита API.
+  while (periodStart < end && isCurrent()) {
+    const periodEnd = new Date(
+      Math.min(shiftTimeDate(periodStart, 31).getTime(), end.getTime())
     );
-    if (!isCurrent()) return [];
-    if (!response.ok) throw new Error('Task time unavailable');
-    const result = taskTimePageSchema.parse(response.data);
+    let beforeId: number | null = null;
 
-    for (const entry of result.items) {
-      const key = `task:${entry.id}`;
-      entries.set(key, {
-        key,
-        employeeKey: entry.erpUserId
-          ? `erp:${entry.erpUserId}`
-          : `board:${entry.userId}`,
-        employee: entry.actor.login,
-        serviceNumber: entry.serviceNumber,
-        date: timeDateKey(new Date(entry.createdAt)),
-        minutes: entry.durationMinutes,
-        source: 'task',
-        title: `${entry.projectPrefix}-${entry.taskNumber} ${entry.taskTitle}`,
-        context: entry.projectTitle,
-        comment: entry.comment ?? '',
-        href: `/projects/${entry.projectId}?task=${entry.taskId}`
-      });
+    while (isCurrent()) {
+      const response = await api.fetchTimeReport(
+        periodStart.toISOString(),
+        periodEnd.toISOString(),
+        beforeId
+      );
+      if (!isCurrent()) return [];
+      if (!response.ok) throw new Error('Task time unavailable');
+      const result = taskTimePageSchema.parse(response.data);
+
+      for (const entry of result.items) {
+        const key = `task:${entry.id}`;
+        entries.set(key, {
+          key,
+          employeeKey: entry.erpUserId
+            ? `erp:${entry.erpUserId}`
+            : `board:${entry.userId}`,
+          employee: entry.actor.login,
+          serviceNumber: entry.serviceNumber,
+          date: timeDateKey(new Date(entry.createdAt)),
+          minutes: entry.durationMinutes,
+          source: 'task',
+          title: `${entry.projectPrefix}-${entry.taskNumber} ${entry.taskTitle}`,
+          context: entry.projectTitle,
+          comment: entry.comment ?? '',
+          href: `/projects/${entry.projectId}?task=${entry.taskId}`
+        });
+      }
+      if (!result.nextCursor) break;
+      if (beforeId && result.nextCursor >= beforeId)
+        throw new Error('Invalid time cursor');
+      beforeId = result.nextCursor;
     }
-    if (!result.nextCursor) return [...entries.values()];
-    if (beforeId && result.nextCursor >= beforeId)
-      throw new Error('Invalid time cursor');
-    beforeId = result.nextCursor;
+
+    periodStart = periodEnd;
   }
 
-  return [];
+  return isCurrent() ? [...entries.values()] : [];
 };

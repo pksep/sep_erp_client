@@ -29,6 +29,17 @@ export interface ITimeDay {
   weekend: boolean;
 }
 
+export interface ITimeWeek {
+  key: string;
+  label: string;
+  span: number;
+}
+
+export interface ITimePeriod {
+  start: Date;
+  end: Date;
+}
+
 export interface ITimeSelection {
   employeeKey: string;
   date: string;

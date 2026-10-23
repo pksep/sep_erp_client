@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import type { ITimeDay, ITimeEntry, ITimeRow } from './interface/time-tracking';
+import type { IRangeForDatePicker } from '@pksep/yui';
+import type {
+  ITimeDay,
+  ITimeEntry,
+  ITimePeriod,
+  ITimeRow,
+  ITimeWeek
+} from './interface/time-tracking';
 
 /** Контракт существующих отметок: фактические минуты и дата исполнения. */
 export const workTimePageSchema = z.object({
@@ -73,12 +80,39 @@ export const shiftTimeDate = (value: Date, days: number): Date => {
   return date;
 };
 
-/** Формирует плотные столбцы выбранных недель. */
-export const getTimeDays = (start: Date, weeks: number): ITimeDay[] =>
-  Array.from({ length: weeks * 7 }, (_, index) => {
-    const date = shiftTimeDate(start, index);
+/** По умолчанию календарь показывает текущий месяц целиком. */
+export const getTimeMonthRange = (
+  value: Date = new Date()
+): IRangeForDatePicker => ({
+  start: new Date(value.getFullYear(), value.getMonth(), 1),
+  end: new Date(value.getFullYear(), value.getMonth() + 1, 0)
+});
 
-    return {
+/** Переводит включённые дни штатного календаря в границы чтения обоих источников. */
+export const getTimePeriod = (
+  range: IRangeForDatePicker
+): ITimePeriod | null => {
+  if (!range.start || !range.end) return null;
+  const start = new Date(range.start);
+  const end = new Date(range.end);
+  start.setHours(0, 0, 0, 0);
+  end.setHours(0, 0, 0, 0);
+  if (
+    !Number.isFinite(start.getTime()) ||
+    !Number.isFinite(end.getTime()) ||
+    end < start
+  )
+    return null;
+
+  return { start, end: shiftTimeDate(end, 1) };
+};
+
+/** Формирует столбцы только выбранных календарных дней, включая неполные недели. */
+export const getTimeDays = (start: Date, end: Date): ITimeDay[] => {
+  const days: ITimeDay[] = [];
+
+  for (let date = new Date(start); date < end; date = shiftTimeDate(date, 1)) {
+    days.push({
       key: timeDateKey(date),
       label: date.toLocaleDateString('ru-RU', {
         day: 'numeric',
@@ -86,8 +120,30 @@ export const getTimeDays = (start: Date, weeks: number): ITimeDay[] =>
       }),
       weekday: date.toLocaleDateString('ru-RU', { weekday: 'short' }),
       weekend: date.getDay() === 0 || date.getDay() === 6
-    };
-  });
+    });
+  }
+
+  return days;
+};
+
+/** Группирует шапку по неделям без добавления дней за пределами фильтра. */
+export const getTimeWeeks = (days: ITimeDay[]): ITimeWeek[] => {
+  const weeks: ITimeWeek[] = [];
+
+  for (const [index, day] of days.entries()) {
+    const key = timeDateKey(timeWeekStart(new Date(`${day.key}T12:00:00`)));
+    const last = weeks[weeks.length - 1];
+
+    if (last?.key === key) {
+      last.span += 1;
+      last.label = `${days[index - last.span + 1].label} – ${day.label}`;
+    } else {
+      weeks.push({ key, label: day.label, span: 1 });
+    }
+  }
+
+  return weeks;
+};
 
 /** Объединяет сотрудников по ERP ID; одинаковые локальные ID систем не смешиваются. */
 export const buildTimeRows = (entries: ITimeEntry[]): ITimeRow[] => {

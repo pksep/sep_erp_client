@@ -6,67 +6,22 @@
   >
     <template #title>Учёт времени</template>
     <section class="time-sheet">
-      <header class="time-sheet__toolbar" data-tour-id="TimeTracking-Period">
-        <h2>{{ periodLabel }}</h2>
-        <div class="time-sheet__navigation">
-          <YButton
-            aria-label="Предыдущий период"
-            data-testid="TimeTracking-Previous"
-            size="small"
-            type="outline"
-            @click="shiftPeriod(-1)"
-            >‹</YButton
-          >
-          <YButton
-            data-testid="TimeTracking-Today"
-            size="small"
-            type="outline"
-            @click="goToday"
-            >Сегодня</YButton
-          >
-          <YButton
-            aria-label="Следующий период"
-            data-testid="TimeTracking-Next"
-            size="small"
-            type="outline"
-            @click="shiftPeriod(1)"
-            >›</YButton
-          >
-          <YSwitch
-            data-testid="TimeTracking-Weeks"
-            :default-value="periodMode"
-            :items="periodModes"
-            @change="changePeriod"
-          />
-          <YButton
-            data-testid="TimeTracking-Refresh"
-            size="small"
-            type="outline"
-            :disabled="loading"
-            @click="load"
-            >Обновить</YButton
-          >
-        </div>
-      </header>
-
       <div class="time-sheet__filters" data-tour-id="TimeTracking-Filters">
-        <YInput
-          v-model="search"
-          aria-label="Поиск сотрудника"
-          class="time-sheet__search"
-          data-testid="TimeTracking-Search"
-          placeholder="Сотрудник или табельный номер"
-          type="minor"
+        <YCalendar
+          data-testid="TimeTracking-Calendar"
+          data-tour-id="TimeTracking-Period"
+          is-range
+          :range="range"
+          @change="handleChange"
         />
         <YSwitch
           data-testid="TimeTracking-Source"
+          theme="contrast"
           :default-value="sourceMode"
           :items="sourceModes"
           @change="changeSource"
         />
-        <span class="time-sheet__people">Сотрудников: {{ rows.length }}</span>
       </div>
-
       <div class="time-sheet__legend">
         <span
           ><i class="time-sheet__dot time-sheet__dot--task" />Задачи:
@@ -79,82 +34,78 @@
         <span v-if="!canReadTasks">Время задач недоступно для вашей роли</span>
       </div>
 
-      <div
-        class="time-sheet__scroll"
+      <YTable
+        class="time-sheet__table"
+        data-testid="TimeTracking-Table"
         data-tour-id="TimeTracking-Table"
+        :column-count="days.length + 2"
         :aria-busy="loading"
+        :style="{ '--time-table-width': `${268 + days.length * 72}px` }"
       >
-        <table
-          class="time-sheet__table"
-          data-testid="TimeTracking-Table"
-          :style="{ minWidth: `${268 + days.length * 64}px` }"
-        >
-          <caption class="time-sheet__caption">
-            Фактическое время сотрудников за
-            {{
-              periodLabel
-            }}
-          </caption>
-          <colgroup>
-            <col class="time-sheet__person-col" />
-            <col class="time-sheet__total-col" />
-            <col
+        <template #colspan>
+          <col class="time-sheet__person-col" />
+          <col v-for="day in days" :key="day.key" class="time-sheet__day-col" />
+          <col class="time-sheet__total-col" />
+        </template>
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh class="time-sheet__person" rowspan="2" scope="col"
+              >Сотрудник</YTableTh
+            >
+            <YTableTh
+              v-for="week in weeks"
+              :key="week.key"
+              :colspan="week.span"
+              scope="colgroup"
+              >{{ week.label }}</YTableTh
+            >
+            <YTableTh class="time-sheet__total" rowspan="2" scope="col"
+              >Всего</YTableTh
+            >
+          </YHeadTableRow>
+          <YHeadTableRow>
+            <YTableTh
               v-for="day in days"
               :key="day.key"
-              class="time-sheet__day-col"
-            />
-          </colgroup>
-          <thead>
-            <tr>
-              <th class="time-sheet__person" rowspan="2" scope="col">
-                Сотрудник
-              </th>
-              <th class="time-sheet__total" rowspan="2" scope="col">Всего</th>
-              <th
-                v-for="week in weekLabels"
-                :key="week"
-                class="time-sheet__week"
-                colspan="7"
-                scope="colgroup"
-              >
-                {{ week }}
-              </th>
-            </tr>
-            <tr>
-              <th
-                v-for="day in days"
-                :key="day.key"
-                scope="col"
-                :class="dayClass(day)"
-              >
-                <span>{{ day.label }}</span
-                ><small>{{ day.weekday }}</small>
-              </th>
-            </tr>
-          </thead>
-          <tbody v-if="!loading && !error && rows.length">
-            <tr class="time-sheet__summary" data-testid="TimeTracking-Summary">
-              <th class="time-sheet__person" scope="row">Суммарное время</th>
-              <td class="time-sheet__total">{{ formatTrackedTime(total) }}</td>
-              <td v-for="day in days" :key="day.key" :class="dayClass(day)">
-                {{ formatTrackedTime(dayTotals[day.key] ?? 0) }}
-              </td>
-            </tr>
-            <tr
+              scope="col"
+              :class="dayClass(day)"
+            >
+              <span>{{ day.label }}</span
+              ><small class="time-sheet__weekday">{{ day.weekday }}</small>
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
+        <template #body>
+          <template v-if="loading">
+            <YTableRow
+              v-for="row in 3"
+              :key="row"
+              data-testid="TimeTracking-Loading"
+            >
+              <YTableTd v-for="column in days.length + 2" :key="column"
+                ><YSkeleton
+              /></YTableTd>
+            </YTableRow>
+          </template>
+          <template v-else-if="!error && rows.length">
+            <YTableRow
               v-for="row in rows"
               :key="row.key"
+              class="time-sheet__row"
               data-testid="TimeTracking-Row"
             >
-              <th class="time-sheet__person" scope="row">
+              <YTableTd class="time-sheet__person">
                 <span class="time-sheet__employee" :title="row.employee">{{
                   row.employee
                 }}</span>
                 <small>{{ row.serviceNumber }}</small>
-              </th>
-              <td class="time-sheet__total">
-                {{ formatTrackedTime(row.total) }}
-              </td>
-              <td v-for="day in days" :key="day.key" :class="dayClass(day)">
+              </YTableTd>
+              <YTableTd
+                v-for="day in days"
+                :key="day.key"
+                class="time-sheet__day"
+                :class="dayClass(day)"
+              >
                 <button
                   v-if="entryDays.has(`${row.key}/${day.key}`)"
                   class="time-sheet__cell"
@@ -165,34 +116,44 @@
                 >
                   {{ formatTrackedTime(row.days[day.key] ?? 0) }}
                 </button>
-                <span v-else class="time-sheet__empty">·</span>
-              </td>
-            </tr>
-          </tbody>
-          <tbody v-else>
-            <tr>
-              <td
-                class="time-sheet__state"
-                role="status"
-                :colspan="days.length + 2"
+                <span v-else>·</span>
+              </YTableTd>
+              <YTableTd class="time-sheet__total">{{
+                formatTrackedTime(row.total)
+              }}</YTableTd>
+            </YTableRow>
+            <YTableRow
+              class="time-sheet__summary"
+              data-testid="TimeTracking-Summary"
+            >
+              <YTableTd class="time-sheet__person">Итого:</YTableTd>
+              <YTableTd
+                v-for="day in days"
+                :key="day.key"
+                class="time-sheet__day"
+                >{{ formatTrackedTime(dayTotals[day.key] ?? 0) }}</YTableTd
               >
-                {{
-                  loading
-                    ? 'Загрузка времени…'
-                    : error ||
-                      (search
-                        ? 'Сотрудники не найдены'
-                        : 'За этот период время ещё не записано')
-                }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="time-sheet__note">
-        Задачи учитываются по дате записи времени, результаты работ по дате
-        выполнения. Нажмите на время, чтобы увидеть записи.
-      </p>
+              <YTableTd class="time-sheet__total">{{
+                formatTrackedTime(total)
+              }}</YTableTd>
+            </YTableRow>
+          </template>
+          <YTableRow v-else>
+            <YTableTd
+              class="time-sheet__state"
+              role="status"
+              :colspan="days.length + 2"
+            >
+              {{
+                error ||
+                (period
+                  ? 'За этот период время ещё не записано'
+                  : 'Выберите период')
+              }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </section>
 
     <YModal
@@ -241,6 +202,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOnboardingStore } from '@/stores/onboarding';
@@ -250,9 +212,10 @@ import {
   buildTimeRows,
   formatTrackedTime,
   getTimeDays,
-  shiftTimeDate,
-  timeDateKey,
-  timeWeekStart
+  getTimeMonthRange,
+  getTimePeriod,
+  getTimeWeeks,
+  timeDateKey
 } from './time-tracking';
 import { timeTrackingTour } from './time-tracking.tour';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
@@ -266,15 +229,11 @@ import type {
 const auth = useAuthStore();
 const permissions = usePermissionsStore();
 const onboarding = useOnboardingStore();
-const periodModes = ['Неделя', '2 недели', '4 недели'];
+const { range, handleChange } = useCalendar({
+  defaultRange: getTimeMonthRange()
+});
 const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
-const periodMode = ref('2 недели');
 const sourceMode = ref('Все записи');
-const weeks = computed(
-  () => [1, 2, 4][periodModes.indexOf(periodMode.value)] ?? 2
-);
-const start = ref(timeWeekStart(new Date()));
-const search = ref('');
 const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
@@ -282,32 +241,17 @@ const selection = ref<ITimeSelection | null>(null);
 const canReadTasks = computed(() =>
   permissions.canRequirement(PROJECTS_PERMISSIONS.view)
 );
-const days = computed(() => getTimeDays(start.value, weeks.value));
-const end = computed(() => shiftTimeDate(start.value, weeks.value * 7));
-const periodLabel = computed(
-  () =>
-    `${start.value.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })} – ${shiftTimeDate(end.value, -1).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}`
+const period = computed(() => getTimePeriod(range.value));
+const days = computed(() =>
+  period.value ? getTimeDays(period.value.start, period.value.end) : []
 );
-const weekLabels = computed(() =>
-  Array.from(
-    { length: weeks.value },
-    (_, index) =>
-      `${days.value[index * 7].label} – ${days.value[index * 7 + 6].label}`
-  )
-);
+const weeks = computed(() => getTimeWeeks(days.value));
 const visibleEntries = computed(() =>
-  entries.value.filter(entry => {
-    const needle = search.value.trim().toLocaleLowerCase('ru-RU');
-
-    return (
-      (!needle ||
-        `${entry.employee} ${entry.serviceNumber}`
-          .toLocaleLowerCase('ru-RU')
-          .includes(needle)) &&
-      (sourceMode.value === 'Все записи' ||
-        entry.source === (sourceMode.value === 'Задачи' ? 'task' : 'work'))
-    );
-  })
+  entries.value.filter(
+    entry =>
+      sourceMode.value === 'Все записи' ||
+      entry.source === (sourceMode.value === 'Задачи' ? 'task' : 'work')
+  )
 );
 const rows = computed(() => buildTimeRows(visibleEntries.value));
 const entryDays = computed(
@@ -362,16 +306,18 @@ let requestId = 0;
 async function load(): Promise<void> {
   const current = ++requestId;
   const isCurrent = (): boolean => current === requestId;
-  loading.value = true;
+  const selectedPeriod = period.value;
+  loading.value = Boolean(selectedPeriod);
   error.value = '';
   entries.value = [];
   selection.value = null;
+  if (!selectedPeriod) return;
 
   try {
     const [work, tasks] = await Promise.all([
-      loadWorkTime(start.value, end.value, isCurrent),
+      loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent),
       canReadTasks.value
-        ? loadTaskTime(start.value, end.value, isCurrent)
+        ? loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
         : Promise.resolve([])
     ]);
     if (isCurrent()) entries.value = [...work, ...tasks];
@@ -387,48 +333,32 @@ async function load(): Promise<void> {
   }
 }
 
-/** Переключает целый показанный период, сохраняя понедельник первым днём. */
-function shiftPeriod(direction: number): void {
-  start.value = shiftTimeDate(start.value, direction * weeks.value * 7);
-}
-
-/** Возвращает текущую неделю. */
-function goToday(): void {
-  start.value = timeWeekStart(new Date());
-}
-
-/** Меняет плотность таблицы штатным переключателем. */
-function changePeriod({ value }: ISwitchEmitItem<string>): void {
-  if (periodModes.includes(value)) periodMode.value = value;
-}
-
-/** Фильтрует уже загруженные записи без повторного чтения систем. */
+/** Фильтрует уже загруженные записи стандартным переключателем источника. */
 function changeSource({ value }: ISwitchEmitItem<string>): void {
   if (sourceModes.includes(value)) sourceMode.value = value;
   selection.value = null;
 }
 
-/** Открывает расшифровку одной ячейки без изменения записанного времени. */
+/** Открывает исходные записи выбранного сотрудника за день. */
 function openCell(row: ITimeRow, date: string): void {
   selection.value = { employeeKey: row.key, employee: row.employee, date };
 }
 
-/** Подсвечивает выходные, сегодняшний день и начало недели. */
+/** Подсвечивает календарные выходные и сегодняшний день штатными цветами таблицы. */
 function dayClass(day: ITimeDay): Record<string, boolean> {
   return {
     'time-sheet__weekend': day.weekend,
-    'time-sheet__today': day.key === timeDateKey(new Date()),
-    'time-sheet__monday': day.weekday === 'пн'
+    'time-sheet__today': day.key === timeDateKey(new Date())
   };
 }
 
-/** Запускает подсказки для нового экрана. */
+/** Запускает подсказки для экрана учёта времени. */
 function startTour(): void {
   onboarding.registerTour('time-tracking', timeTrackingTour);
   onboarding.runTour('time-tracking');
 }
 
-watch([start, weeks, canReadTasks, () => auth._sessionRevision], load, {
+watch([period, canReadTasks, () => auth._sessionRevision], load, {
   immediate: true
 });
 onBeforeUnmount(() => {
@@ -446,46 +376,18 @@ onBeforeUnmount(() => {
   padding: 16px;
   min-width: 0;
 }
-.time-sheet__toolbar,
-.time-sheet__navigation,
 .time-sheet__filters,
 .time-sheet__legend {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-.time-sheet__toolbar {
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-.time-sheet__toolbar h2 {
-  font-size: 20px;
-  line-height: 1.4;
-  margin: 0;
-  color: var(--text-primary);
-}
-.time-sheet__navigation {
-  gap: 6px;
-}
-.time-sheet__filters {
   margin-bottom: 12px;
-}
-.time-sheet__search {
-  width: 280px;
-  max-width: 100%;
-}
-.time-sheet__people {
-  color: var(--text-secondary);
-  font-size: 12px;
-  margin-left: auto;
 }
 .time-sheet__legend {
   color: var(--text-secondary);
   font-size: 12px;
   gap: 18px;
-  margin-bottom: 12px;
-  min-height: 20px;
 }
 .time-sheet__legend > span {
   display: inline-flex;
@@ -503,28 +405,16 @@ onBeforeUnmount(() => {
 .time-sheet__dot--work {
   background: var(--status-success);
 }
-.time-sheet__scroll {
-  width: 100%;
-  overflow: auto;
-  max-height: calc(100vh - 300px);
-  border: 1px solid var(--border-table);
-  border-radius: 8px;
-}
 .time-sheet__table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-  font-size: 12px;
-  color: var(--text-primary);
+  height: calc(100vh - 250px);
+  --th-vertical-padding: 8px;
+  --th-horizontal-padding: 6px;
+  --td-vertical-padding: 6px;
+  --td-horizontal-padding: 6px;
   font-variant-numeric: tabular-nums;
 }
-.time-sheet__caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.time-sheet__table :deep(.table__table) {
+  min-width: var(--time-table-width);
 }
 .time-sheet__person-col {
   width: 190px;
@@ -533,79 +423,61 @@ onBeforeUnmount(() => {
   width: 78px;
 }
 .time-sheet__day-col {
-  width: auto;
+  width: 72px;
 }
-.time-sheet__table th,
-.time-sheet__table td {
-  border-bottom: 1px solid var(--border-table);
-  border-right: 1px solid var(--border-table);
-  height: 36px;
-  padding: 5px 7px;
-  text-align: center;
-  white-space: nowrap;
-  background: var(--surface-overlay);
-  box-sizing: border-box;
+.time-sheet__row {
+  background-color: var(--table-surface);
 }
-.time-sheet__table tbody td {
-  white-space: normal;
-}
-.time-sheet__table thead th {
+.time-sheet__person,
+.time-sheet__total {
   position: sticky;
-  top: 0;
-  z-index: 3;
-  font-weight: 500;
-  height: 28px;
-  background: var(--surface-input-secondary);
+  z-index: 1;
 }
-.time-sheet__table thead tr:nth-child(2) th {
-  top: 28px;
-  height: 40px;
-}
-.time-sheet__table .time-sheet__person {
-  position: sticky;
+.time-sheet__person {
   left: 0;
-  z-index: 2;
   text-align: left;
-  min-width: 190px;
-  max-width: 190px;
-  padding-left: 12px;
-  font-weight: 400;
 }
-.time-sheet__table .time-sheet__total {
-  position: sticky;
-  left: 190px;
-  z-index: 2;
-  min-width: 78px;
+.time-sheet__total {
+  right: 0;
+  text-align: center;
   font-weight: 600;
 }
-.time-sheet__table thead .time-sheet__person,
-.time-sheet__table thead .time-sheet__total {
-  z-index: 4;
+td.time-sheet__person,
+td.time-sheet__total {
+  background-color: inherit;
 }
 .time-sheet__employee {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.time-sheet__table small {
+.time-sheet__person small,
+.time-sheet__weekday {
   display: block;
-  color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 14px;
+  color: var(--text-secondary);
 }
-.time-sheet__table .time-sheet__summary th,
-.time-sheet__table .time-sheet__summary td {
-  font-weight: 600;
-  background: var(--surface-input-secondary);
+.time-sheet__day {
+  text-align: center;
 }
-.time-sheet__table .time-sheet__weekend {
-  background: var(--surface-input-secondary);
+.time-sheet__weekend {
+  background-color: var(--table-surface-accent);
 }
-.time-sheet__table .time-sheet__today {
-  background: var(--surface-brand);
+.time-sheet__today {
+  background-color: var(--surface-brand);
 }
-.time-sheet__table .time-sheet__monday {
-  border-left: 1px solid var(--border-hover);
+.time-sheet__summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background-color: var(--table-surface-accent);
+  height: 40px;
+  font-weight: 700;
+}
+.time-sheet__summary:hover {
+  background-color: var(--table-surface-accent);
 }
 .time-sheet__cell {
   display: block;
@@ -618,27 +490,17 @@ onBeforeUnmount(() => {
   color: var(--text-brand);
   font: inherit;
   cursor: pointer;
-  white-space: normal;
 }
 .time-sheet__cell:hover {
   background: var(--surface-brand);
 }
 .time-sheet__cell:focus-visible {
   outline: 2px solid var(--border-hover);
-  outline-offset: 1px;
 }
-.time-sheet__empty {
+.time-sheet__state {
+  padding: 32px;
+  text-align: center;
   color: var(--text-secondary);
-}
-.time-sheet__table .time-sheet__state {
-  height: 140px;
-  color: var(--text-secondary);
-}
-.time-sheet__note {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 12px 0 0;
 }
 .time-details {
   padding: 24px;
@@ -695,16 +557,5 @@ onBeforeUnmount(() => {
     var(--surface-overlay)
   );
   color: var(--status-success);
-}
-@media (max-width: 700px) {
-  .time-sheet {
-    padding: 10px;
-  }
-  .time-sheet__people {
-    margin-left: 0;
-  }
-  .time-sheet__scroll {
-    max-height: 65vh;
-  }
 }
 </style>
