@@ -347,7 +347,11 @@
               :options="tagOptions"
             />
           </TaskAttributeRow>
-
+        </div>
+        <div
+          class="task-modal__custom-fields"
+          :inert="!canEditCustomAttributes || undefined"
+        >
           <TaskAttributeRow
             v-for="definition in props.taskAttributeDefinitions"
             :key="definition.id"
@@ -428,7 +432,10 @@
             />
           </TaskAttributeRow>
         </div>
-        <hr class="task-modal__divider task-modal__attributes-divider" />
+        <div
+          class="task-modal__divider task-modal__attributes-divider"
+          role="separator"
+        />
         <div class="task-modal__executor-heading">Для исполнителя</div>
         <TaskAttributeRow
           class="task-modal__attr-row"
@@ -842,6 +849,7 @@ export interface IModalTaskProps {
   users?: IBoardUserOption[];
   columns?: ITaskBoardColumn[];
   taskAttributeDefinitions?: ITaskAttributeDefinition[];
+  attributesOwnerOnly?: boolean;
   /** Все задачи проекта — для поиска подзадач */
   allTasks?: ITask[];
   task?: {
@@ -879,6 +887,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   users: () => [],
   columns: () => [],
   taskAttributeDefinitions: () => [],
+  attributesOwnerOnly: true,
   allTasks: () => [],
   task: null
 });
@@ -933,6 +942,12 @@ const handleControllersChange = (ids: string[]): void => {
 const fieldPermissions = computed(() =>
   getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
 );
+const canEditCustomAttributes = computed(
+  (): boolean =>
+    fieldPermissions.value.canEditFields ||
+    (props.attributesOwnerOnly === false && !!projectsStore.currentBoardUserId)
+);
+
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
 const isArchived = computed(
   (): boolean => props.boardArchived || Boolean(props.task?.isArchived)
@@ -997,6 +1012,8 @@ const setCustomAttributeValue = (
   attributeId: string,
   value: TTaskAttributeValue
 ): void => {
+  if (!canEditCustomAttributes.value || isArchived.value) return;
+
   state.form.customAttributeValues[attributeId] = value;
 };
 
@@ -1822,6 +1839,8 @@ const mergeRemoteTaskIntoForm = async (
       state.form.priority = nextSnapshot.priority;
       state.form.tags = [...nextSnapshot.tags];
       state.form.approvalStatus = nextSnapshot.approvalStatus;
+    }
+    if (!nextPermissions.canEditFields && props.attributesOwnerOnly !== false) {
       state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
         nextSnapshot.customAttributeValues
       );
@@ -1931,7 +1950,8 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
     if (
       !fieldPermissions.value.canEditFields &&
       !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
-      !(field === 'description' && fieldPermissions.value.canEditDescription)
+      !(field === 'description' && fieldPermissions.value.canEditDescription) &&
+      !(field === 'customAttributeValues' && canEditCustomAttributes.value)
     )
       continue;
     if (
@@ -2283,7 +2303,9 @@ watch(
         state.form.title = draft.title;
         state.form.description = draft.description;
         state.form.controllerIds = [
-          ...(draft.controllerIds ?? state.form.controllerIds)
+          ...(draft.controllerIds?.length
+            ? draft.controllerIds
+            : state.form.controllerIds)
         ];
         state.form.assigneeIds = [...draft.assigneeIds];
         state.form.dueDate = draft.dueDate
@@ -2625,7 +2647,8 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   gap: 10px;
 }
 
-.task-modal__creator-fields {
+.task-modal__creator-fields,
+.task-modal__custom-fields {
   display: flex;
   flex-direction: column;
   gap: inherit;
@@ -2633,6 +2656,10 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 
 .task-modal__attributes-divider {
   width: 100%;
+  flex-shrink: 0;
+  border: none;
+  border-top: 1px solid var(--border-table);
+  margin: 0;
 }
 
 .task-modal__executor-heading {

@@ -17,7 +17,6 @@
         >Обновить</YButton
       >
     </header>
-    <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="busy" role="status">Загрузка показателей…</p>
     <WidgetDashboard
       v-model:layout="layout"
@@ -41,7 +40,7 @@
             :option="dashboardChart(id, data, chartColor, chartTypography)"
           />
         </template>
-        <p v-else>
+        <p v-else-if="!error">
           {{ busy ? 'Загрузка…' : 'Нет данных за выбранный период' }}
         </p>
       </template>
