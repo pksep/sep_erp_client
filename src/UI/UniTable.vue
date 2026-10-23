@@ -29,17 +29,19 @@
                   : 'Header-Row-TableHead'
               "
             >
-              <YCheckbox
-                v-if="item.label === 'checkbox'"
-                v-model="allCheckedValue"
-                size="small"
-                :data-testid="`${props.dataTestid}-Thead-Checkbox`"
-                :disabled="props.data?.body?.length === 0"
-                @change="handleCheckAll"
-              />
-              <template v-else>
-                {{ $tt(`${props.translationPrefix}.${item.label}`) }}
-              </template>
+              <div class="uni-table-checkbox__wrapper">
+                <YCheckbox
+                  v-if="item.label === 'checkbox'"
+                  v-model="allCheckedValue"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+                  :disabled="props.data?.body?.length === 0"
+                  @change="handleCheckAll"
+                />
+                <template v-else>
+                  {{ $tt(`${props.translationPrefix}.${item.label}`) }}
+                </template>
+              </div>
             </YTableTh>
           </template>
         </YHeadTableRow>
