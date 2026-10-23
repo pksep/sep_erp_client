@@ -41,10 +41,19 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Тот же список операций оборудования, что и в таблице загруженности: закреплённые операции и операции фактических заданий. Нажмите на название, чтобы открыть ПЗ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблиц',
-      description: 'Настройка видимости и позиций колонок таблицы.'
+      description:
+        'Кнопка справа от календарей открывает общую настройку видимости и позиций колонок обеих таблиц.'
     }
   },
   // Workload Accordion
@@ -176,6 +185,16 @@ export const taskByEquipmentTour: TourStep[] = [
         'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
     }
   },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
+    },
+    content: {
+      title: 'Конфигурация таблиц',
+      description:
+        'Настройки столбцов также доступны рядом с фильтрами сборочных единиц и изделий. Обе кнопки открывают одну панель с общими настройками.'
+    }
+  },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
@@ -201,7 +220,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]',
+        '[data-tour-id="TaskByEquipment-Filter-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
@@ -211,7 +231,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]',
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',

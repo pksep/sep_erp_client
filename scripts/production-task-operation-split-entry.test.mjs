@@ -1505,7 +1505,7 @@ for (const [component, idKey] of [
   ['ExecutiveContent', 'operationPositionId'],
   ['ExecutiveEquipment', 'operationPosId']
 ]) {
-  test(`${component}: custom calculations use an informational icon and automatic calculations keep editing`, () => {
+  test(`${component}: calculation indicators remain visible and automatic calculations keep permission-controlled editing`, () => {
     const props = { manageManualStartTime: true, dataTestid: 'MergedTasks' };
     const { renderStartTimeControl } = loadHandlers(
       `components/ProductionTask/${component}.vue`,
@@ -1545,15 +1545,20 @@ for (const [component, idKey] of [
       [idKey]: 71,
       workStartCalcType: 'automatic'
     });
-    assert.equal(automatic.component, 'tooltip');
-    assert.equal(automatic.slots.default().props.disabled, true);
-    assert.equal(automatic.props.hint, 'Нет доступа');
+    assert.equal(automatic.length, 2);
+    assert.equal(automatic[0].component, 'calculation-type-icon');
+    assert.equal(automatic[0].props.workStartCalcType, 'automatic');
+    assert.equal(automatic[1].component, 'tooltip');
+    assert.equal(automatic[1].slots.default().props.disabled, true);
+    assert.equal(automatic[1].props.hint, 'Нет доступа');
 
     props.manageManualStartTime = false;
-    assert.equal(
-      renderStartTimeControl({ workStartCalcType: 'byStockOrderDate' }),
-      null
-    );
+    // Индикатор сохраняется и на страницах без календаря редактирования.
+    const indicator = renderStartTimeControl({
+      workStartCalcType: 'byStockOrderDate'
+    });
+    assert.equal(indicator.component, 'calculation-type-icon');
+    assert.equal(indicator.props.onClick, undefined);
   });
 
   test(`${component}: manual start editor carries the selected resource assignment`, () => {

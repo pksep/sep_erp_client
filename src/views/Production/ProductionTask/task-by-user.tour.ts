@@ -39,10 +39,19 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByUser-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Тот же список операций исполнителя, что и в таблице загруженности: закреплённые операции и операции фактических заданий. Нажмите на название, чтобы открыть ПЗ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Settings"]' },
     content: {
       title: 'Конфигурация столбцов',
-      description: 'Настройка видимости и позиций колонок таблицы.'
+      description:
+        'Кнопка справа от календарей открывает настройку видимости и позиций колонок таблицы.'
     }
   },
   // Workload Accordion
