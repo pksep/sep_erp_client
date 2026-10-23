@@ -34,7 +34,7 @@
 
           <YInput
             v-model="state.nameType"
-            class="minor"
+            class="secondary"
             data-testid="ModalSubtype-Content-NameInput"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
@@ -119,7 +119,7 @@
                 >
                   <YInputNumber
                     v-model="state.density"
-                    class="minor modal-subtype__input"
+                    class="modal-subtype__input"
                     min="0"
                     size="small"
                   />
