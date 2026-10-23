@@ -255,6 +255,7 @@ import {
   timeWeekStart
 } from './time-tracking';
 import { timeTrackingTour } from './time-tracking.tour';
+import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
   ITimeEntry,
@@ -397,12 +398,12 @@ function goToday(): void {
 }
 
 /** Меняет плотность таблицы штатным переключателем. */
-function changePeriod(value: string): void {
+function changePeriod({ value }: ISwitchEmitItem<string>): void {
   if (periodModes.includes(value)) periodMode.value = value;
 }
 
 /** Фильтрует уже загруженные записи без повторного чтения систем. */
-function changeSource(value: string): void {
+function changeSource({ value }: ISwitchEmitItem<string>): void {
   if (sourceModes.includes(value)) sourceMode.value = value;
   selection.value = null;
 }
