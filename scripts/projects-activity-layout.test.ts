@@ -133,7 +133,7 @@ describe('projects activity layout and visible read state', () => {
   it('removes oversized header padding instead of hiding the filter borders', (): void => {
     const filter = declarations(
       'views/TaskBoard/TaskBoardFilters.vue',
-      '.task-board-filters__filter['
+      ' .task-board-filters__filter'
     );
     expect(filter['--filter-padding']).toBe('0 10px');
     expect(filter.height).toBe('40px');

@@ -120,7 +120,7 @@ test('новая иконка применяется только к симул�
   assert.match(menu.template.content, /:name="item.icon"/);
 });
 
-test('одинаковая плашка BETA показана в трёх разделах и скрыта в свёрнутом меню', () => {
+test('BETA показана у календаря и симуляции, база знаний доступна без отметки', () => {
   const badge = menu.template.content.match(/<YBadges[\s\S]*?\/>/)[0];
   const condition = badge.match(/v-if="([^"]+)"/)[1];
 
@@ -141,7 +141,10 @@ test('одинаковая плашка BETA показана в трёх раз
         state: { isCollapsed }
       });
 
-      assert.equal(visible, name !== 'production' && !isCollapsed);
+      assert.equal(
+        visible,
+        ['calendar', 'production-model'].includes(name) && !isCollapsed
+      );
     }
   }
 });
