@@ -12,24 +12,36 @@
       >
         <YTableTh
           class="workload-table__th workload-table__th_operation"
-          data-tour-id="WorkloadTable-Th-Executer"
           :data-testid="`${dataTestid}-HeadRow-ThOperation`"
+          :data-tour-id="
+            type === StockOrderType.metall
+              ? 'WorkloadTable-Th-Equipment'
+              : 'WorkloadTable-Th-Executer'
+          "
         >
           {{ executerLabel }}
         </YTableTh>
 
         <YTableTh
           class="workload-table__th workload-table__th_number"
-          data-tour-id="WorkloadTable-Th-Number"
           :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+          :data-tour-id="
+            type === StockOrderType.metall
+              ? 'WorkloadTable-Th-EquipmentNumber'
+              : 'WorkloadTable-Th-ExecuterNumber'
+          "
         >
           №
         </YTableTh>
 
         <YTableTh
           class="workload-table__th workload-table__th_executer"
-          data-tour-id="WorkloadTable-Th-Operation"
           :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
+          :data-tour-id="
+            type === StockOrderType.metall
+              ? 'WorkloadTable-Th-EquipmentOperation'
+              : 'WorkloadTable-Th-ExecuterOperation'
+          "
         >
           Операция
         </YTableTh>
@@ -54,7 +66,11 @@
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
-          :data-tour-id="`WorkloadTable-Th-Date-${idx}`"
+          :data-tour-id="
+            type === StockOrderType.metall
+              ? `WorkloadTable-Th-EquipmentDate-${idx}`
+              : `WorkloadTable-Th-ExecuterDate-${idx}`
+          "
         >
           {{ getLocalDate(date) }}
 
