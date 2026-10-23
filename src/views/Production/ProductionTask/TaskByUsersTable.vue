@@ -377,4 +377,12 @@ const handleOpenOperation = (operationId: number): void => {
 .task-by-users-table__link + .task-by-users-table__link {
   margin-top: 4px;
 }
+
+.table-row .task-by-users-table__operations {
+  border-left: 0.5px solid var(--border-table);
+}
+
+.table-row:last-child .table-td {
+  border-bottom: 0.5px solid transparent;
+}
 </style>
