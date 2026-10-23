@@ -79,7 +79,9 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
       if (name === '@/utils/image-source') {
         return loadModule('src/utils/image-source.ts', window, {
           '@pksep/zod-shared': { isImage },
-          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' },
+          './file-source': {
+            getFileReadUrl: source => 'https://files.example.test/' + source
+          },
           './development-services': { IS_FILE_SERVICE_ENABLED: true }
         });
       }
@@ -1097,7 +1099,9 @@ test('BaseImage и печать одинаково обрабатывают CDN,
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
     '@pksep/zod-shared': { isImage },
-    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' },
+    './file-source': {
+      getFileReadUrl: source => 'https://files.example.test/' + source
+    },
     './development-services': { IS_FILE_SERVICE_ENABLED: true }
   });
 
@@ -2057,7 +2061,7 @@ test('каждая панель имеет отдельный постоянны
     if (!descriptor.template) continue;
 
     /** Проверяет все ветви шаблона, включая скрытые и повторяемые панели. @returns {void} */
-    function visit(node) {
+    const visit = node => {
       if (
         [
           'TableExcelExportControl',
@@ -2085,7 +2089,7 @@ test('каждая панель имеет отдельный постоянны
         }
       }
       (node.children || []).forEach(visit);
-    }
+    };
 
     visit(baseParse(descriptor.template.content));
   }

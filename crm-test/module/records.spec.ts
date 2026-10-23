@@ -17,11 +17,15 @@ import {
 } from '@pksep/crm-contracts';
 import { crmApi, CrmApiError } from '@/views/CRM/api/crm-api';
 import CrmRecords from '@/views/CRM/components/CrmRecords.vue';
+import CrmDashboard from '@/views/CRM/components/CrmDashboard.vue';
 import CrmRecordEditor from '@/views/CRM/components/CrmRecordEditor.vue';
 import CrmRecordForm from '@/views/CRM/components/CrmRecordForm.vue';
 import CrmAmountFilter from '@/views/CRM/components/CrmAmountFilter.vue';
 import TaskBoardViewSwitch from '@/views/TaskBoard/TaskBoardViewSwitch.vue';
 import { CRM_WORKSPACE_HOST } from '@/views/CRM/interface/crm-workspace';
+import { showMessage } from '@/utils/helpers/show-message';
+
+vi.mock('@/utils/helpers/show-message', () => ({ showMessage: vi.fn() }));
 
 const HostContactLink = defineComponent({
   props: {
@@ -119,6 +123,7 @@ vi.mock('@/views/CRM/api/crm-api', async importOriginal => {
     crmApi: {
       ...actual.crmApi,
       options: vi.fn(),
+      dashboard: vi.fn(),
       list: vi.fn(),
       get: vi.fn(),
       create: vi.fn(),
@@ -215,6 +220,21 @@ afterEach((): void => {
 });
 
 describe('CRM table and fixed kanban behavior', () => {
+  it('does not show a load error, retry button or a false empty result on the dashboard', async (): Promise<void> => {
+    vi.mocked(crmApi.dashboard).mockRejectedValue(
+      new CrmApiError('CRM вернула некорректные данные', 502)
+    );
+    const wrapper = mount(CrmDashboard);
+    await flushPromises();
+
+    expect(crmApi.dashboard).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Повторить');
+    expect(wrapper.text()).not.toContain('CRM вернула некорректные данные');
+    expect(wrapper.text()).not.toContain('Нет данных за выбранный период');
+    wrapper.unmount();
+  });
+
   it('uses the project color menu and keeps the full total below the stage header', async (): Promise<void> => {
     const color = 'var(--tag-pink, #FE3A8B)';
     vi.mocked(crmApi.setColumnColor).mockResolvedValue({
@@ -515,25 +535,31 @@ describe('CRM table and fixed kanban behavior', () => {
     ]);
     expect(wrapper.findComponent(FilterTag).props('multiply')).toBe(false);
     expect(wrapper.findComponent(FilterTag).props('disallowNull')).toBe(true);
-    expect(wrapper.get('[role="alert"]').text()).toContain(
-      'Стадия не сохранена'
-    );
+    expect(showMessage).toHaveBeenCalledWith('', 'Стадия не сохранена', 'e');
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
-  it('retries ERP access options when the initial request fails', async (): Promise<void> => {
-    vi.mocked(crmApi.options).mockRejectedValueOnce(
-      new CrmApiError('ERP недоступна', 503)
-    );
-    const wrapper = records();
-    await flushPromises();
-    await button(wrapper, 'Повторить').trigger('click');
-    await flushPromises();
-    expect(crmApi.options).toHaveBeenCalledTimes(2);
-    expect(wrapper.text()).toContain('Сделка Север');
-    expect(wrapper.text()).toContain('Добавить сделку');
-    wrapper.unmount();
-  });
+  it.each(['deal', 'lead'] as const)(
+    'keeps a failed %s load out of the page and recovers on reopening',
+    async (kind): Promise<void> => {
+      vi.mocked(crmApi.options).mockRejectedValueOnce(
+        new CrmApiError('ERP недоступна', 503)
+      );
+      const wrapper = records(kind);
+      await flushPromises();
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+      expect(wrapper.text()).not.toContain('Повторить');
+      expect(wrapper.text()).not.toContain('Не удалось загрузить записи');
+      expect(wrapper.text()).not.toContain('Записи не найдены');
+      wrapper.unmount();
+      const reopened = records(kind);
+      await flushPromises();
+      expect(crmApi.options).toHaveBeenCalledTimes(2);
+      expect(reopened.text()).toContain('Сделка Север');
+      reopened.unmount();
+    }
+  );
 
   it('opens a column-specific draft and keeps footer creation only in the list', async (): Promise<void> => {
     const wrapper = records();

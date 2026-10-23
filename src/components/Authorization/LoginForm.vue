@@ -37,7 +37,11 @@
         />
       </div>
 
-      <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
+      <div
+        v-if="authWithLogin"
+        class="authorization__inputs"
+        data-testid="LoginForm-Inputs-Login"
+      >
         <label
           class="authorization__label authorization__label--darken"
           data-testid="LoginForm-Login-Label"
@@ -111,7 +115,10 @@ import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password.vue';
 import { showMessage } from '@/utils/';
 import { IDataTestidProp } from '@/utils/types/types';
-import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
+import {
+  ILoginData,
+  ILoginPayload
+} from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
 
 interface State {
@@ -124,18 +131,11 @@ const props = withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'LoginForm'
 });
 
-const emits = defineEmits<
-  (
-    e: 'unmount',
-    payload: {
-      id: number;
-      tabel: string;
-      login: string;
-      password: string;
-      saveSession: boolean;
-    }
-  ) => true
->();
+const emits = defineEmits<(e: 'unmount', payload: ILoginPayload) => true>();
+
+// В .env значение может оканчиваться точкой с запятой.
+const authWithLogin =
+  import.meta.env.VITE_AUTH_WITH_LOGIN?.trim().replace(/;$/, '') !== 'false';
 
 const loginState = reactive<State>({
   data: {
@@ -207,6 +207,7 @@ watch(
   { once: true }
 );
 
+/** Проверяет выбранный профиль и передаёт введённые данные на авторизацию. */
 const login = (): void => {
   const profile = loginState.data.profiles.find(
     item => item.tabel === loginState.data?.tabel
@@ -222,13 +223,16 @@ const login = (): void => {
     return;
   }
 
-  emits('unmount', {
+  const payload: ILoginPayload = {
     id: profile.id,
     tabel: loginState.data.tabel ?? '',
-    login: loginState.data.login ?? '',
     password: loginState.data.password ?? '',
-    saveSession: loginState.isSaveSession
-  });
+    saveSession: loginState.isSaveSession,
+    // Скрытый логин не должен попадать в запрос авторизации.
+    ...(authWithLogin ? { login: loginState.data.login ?? '' } : {})
+  };
+
+  emits('unmount', payload);
 };
 
 watch(
@@ -249,9 +253,9 @@ watch(
   ],
   () => {
     loginState.isDisabledLogin = !(
-      loginState.data.login &&
+      (!authWithLogin || loginState.data.login) &&
       loginState.data.tabel &&
-      loginState.data?.login != '' &&
+      (!authWithLogin || loginState.data?.login != '') &&
       loginState.data?.tabel != '' &&
       loginState.data.password?.length > 2
     );
