@@ -607,16 +607,18 @@ const entityType = computed((): IzdType | null => {
   return null;
 });
 
-/** Возвращает наименование для исключённого обозначения и обозначение для остальных. */
+/** Возвращает наименование при пустом или исключённом обозначении. */
 const searchQuery = computed((): string | undefined => {
   // Ссылка на оборудование относится к детали, а ссылка на исполнителя — к сборке или изделию.
   const entity =
     props.izdeles?.detal || props.izdeles?.cbed || props.izdeles?.product;
   const designation = entity?.designation;
 
+  // Пустое обозначение, включая строку из пробелов, заменяем наименованием.
+  if (!designation?.trim()) return entity?.name;
+
   // При отсутствии исключения сохраняем прежнее значение всех поисковых параметров.
-  return designation &&
-    loadedExclusionType.value === entityType.value &&
+  return loadedExclusionType.value === entityType.value &&
     designationExclusions.value.has(designation)
     ? entity.name || designation
     : designation;
