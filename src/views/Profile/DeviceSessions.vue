@@ -18,9 +18,9 @@
 
       <YButton
         v-if="orderedSessions.length"
+        size="small"
         type="outline"
         :disabled="busy"
-        size="small"
         @click="chooseOthers"
       >
         Завершить все сеансы
