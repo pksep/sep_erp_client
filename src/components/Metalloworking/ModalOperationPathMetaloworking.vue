@@ -125,65 +125,77 @@
         class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
       >
-        <YButton
-          data-testid="ModalOperationPath-btn-Update"
-          type="outline"
-          @click="handleClickRefresh"
-        >
-          Обновить
-        </YButton>
+        <div class="action-buttons__block"></div>
 
-        <HtmlTablePrintControl
-          button-size="medium"
-          data-testid="ModalOperationPathMetaloworking-Button-Print"
-          print-target="#spec_table"
-          selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
-          type="outline"
-          right-modal
-          :print-action="printPage"
-        />
+        <div class="action-buttons__block">
+          <YButton
+            data-testid="ModalOperationPath-btn-Update"
+            type="outline"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
 
-        <YTooltip
-          position="top-center"
-          :hint="exportDisabledReason"
-          :is-can-show="Boolean(exportDisabledReason)"
-        >
           <YButton
-            data-testid="ModalOperationPathMetaloworking-Button-Export"
-            type="outline"
-            :aria-label="
-              exportDisabledReason
-                ? `Экспорт в EXCEL. ${exportDisabledReason}`
-                : 'Экспорт в EXCEL'
-            "
-            :disabled="isExporting"
-            @click="exportOperationPathToExcel"
+            data-testid="ModalOperationPath-btn-Update"
+            @click="handleClickRefresh"
           >
-            Экспорт в EXCEL
+            Обновить
           </YButton>
-        </YTooltip>
-        <YButton
-          data-testid="ModalOperationPathMetaloworking-Button-History"
-          type="outline"
-          @click="information?.openHistory()"
-        >
-          История изменений
-        </YButton>
-        <YTooltip
-          hint="Сначала выберите операцию"
-          position="top-right"
-          :is-can-show="!state.selectedOperation?.id"
-        >
+        </div>
+
+        <div class="action-buttons__block">
+          <HtmlTablePrintControl
+            button-size="medium"
+            data-testid="ModalOperationPathMetaloworking-Button-Print"
+            print-target="#spec_table"
+            selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
+            type="outline"
+            right-modal
+            :print-action="printPage"
+          />
+
+          <YTooltip
+            position="top-center"
+            :hint="exportDisabledReason"
+            :is-can-show="Boolean(exportDisabledReason)"
+          >
+            <YButton
+              data-testid="ModalOperationPathMetaloworking-Button-Export"
+              type="outline"
+              :aria-label="
+                exportDisabledReason
+                  ? `Экспорт в EXCEL. ${exportDisabledReason}`
+                  : 'Экспорт в EXCEL'
+              "
+              :disabled="isExporting"
+              @click="exportOperationPathToExcel"
+            >
+              Экспорт в EXCEL
+            </YButton>
+          </YTooltip>
           <YButton
-            data-testid="ModalOperationPathMetaloworking-Button-AddMark"
-            style="height: 100%"
+            data-testid="ModalOperationPathMetaloworking-Button-History"
             type="outline"
-            :disabled="!state.selectedOperation?.id"
-            @click="addMarkChild"
+            @click="information?.openHistory()"
           >
-            Добавить отметку
+            История изменений
           </YButton>
-        </YTooltip>
+          <YTooltip
+            hint="Сначала выберите операцию"
+            position="top-right"
+            :is-can-show="!state.selectedOperation?.id"
+          >
+            <YButton
+              data-testid="ModalOperationPathMetaloworking-Button-AddMark"
+              type="outline"
+              :disabled="!state.selectedOperation?.id"
+              @click="addMarkChild"
+            >
+              Добавить отметку
+            </YButton>
+          </YTooltip>
+        </div>
       </div>
     </template>
   </ModalRight>
@@ -810,10 +822,27 @@ table th {
 .action-buttons {
   border-radius: 10px;
   display: flex;
-  justify-content: end;
   align-items: center;
   gap: 15px;
-  background-color: var(--surface-overlay);
+}
+
+.action-buttons__block {
+  display: flex;
+  gap: 20px;
+}
+
+.action-buttons__block:first-child {
+  flex: 1 1 0;
+}
+
+.action-buttons__block:nth-child(2) {
+  flex: 1 1 33%;
+  justify-content: flex-end;
+}
+
+.action-buttons__block:last-child {
+  flex: 1 1 33%;
+  justify-content: flex-end;
 }
 
 .modal-operation-path-metalloworking__main {
