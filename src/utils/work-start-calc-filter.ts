@@ -6,7 +6,7 @@ export const hasNonAutomaticWorkStart = (
   workStartCalcType?: string | null,
   isManualStartTime = false
 ): boolean => {
-  // Ручная дата влияет на подсветку, но не меняет фильтр типа расчёта операции.
+  // Ручная дата выделяет строку независимо от типа расчёта операции.
   return (
     isManualStartTime ||
     Boolean(
@@ -20,10 +20,20 @@ export const parseWorkStartCalcTypeSelection = (
   value: unknown,
   includeBoardTasks = false
 ): WorkStartCalcTypeSelection => {
+  // Старые ссылки по соседним операциям открывают новую объединённую группу.
+  if (
+    value === WorkStartCalcTypeFilter.byPrevOperation ||
+    value === WorkStartCalcTypeFilter.byNextOperation
+  ) {
+    return WorkStartCalcTypeFilter.other;
+  }
+
+  if (includeBoardTasks && value === 'board') return 'board';
+
   // Неизвестные и множественные query-значения не должны скрывать задания.
-  return (includeBoardTasks && value === 'board') ||
-    Object.values(WorkStartCalcTypeFilter).some(option => option === value)
-    ? (value as WorkStartCalcTypeSelection)
+  return value === WorkStartCalcTypeFilter.automatic ||
+    value === WorkStartCalcTypeFilter.other
+    ? value
     : WorkStartCalcTypeFilter.all;
 };
 
