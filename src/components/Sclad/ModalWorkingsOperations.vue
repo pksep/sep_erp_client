@@ -138,7 +138,6 @@ const { startThisTour } = useTour(
     font-weight: bold;
     font-size: 20px;
     margin: 0;
-    margin-bottom: 20px;
   }
 }
 
