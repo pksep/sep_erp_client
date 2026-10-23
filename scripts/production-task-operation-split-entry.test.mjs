@@ -69,10 +69,12 @@ function loadHandlers(
     ) {
       const watched = node.expression.arguments[0];
       if (
-        ts.isArrayLiteralExpression(watched) &&
-        watched.elements.every(element =>
-          watchedNames.includes(element.getText(parsed))
-        )
+        (ts.isArrayLiteralExpression(watched) &&
+          watched.elements.every(element =>
+            watchedNames.includes(element.getText(parsed))
+          )) ||
+        (ts.isArrowFunction(watched) &&
+          watchedNames.includes(watched.body.getText(parsed)))
       ) {
         watchers.push(node.getText(parsed));
       }
@@ -1195,6 +1197,10 @@ for (const workingType of ['ass', 'metall']) {
         'getDraftQuantity',
         'maxTransferQuantity',
         'sourceResourceAssigned',
+        'fullTransfer',
+        'fullTransferDraft',
+        'canTransferAssignment',
+        'canTransfer',
         'canSubmit',
         'addDraft',
         'draftsValid',
@@ -1369,6 +1375,351 @@ test('inline assignment form keeps manual resource selection', async () => {
   } finally {
     stops.forEach(stop => stop());
   }
+});
+
+/** Runs the actual full-transfer validation, watchers and save handler. */
+function fullTransferFixture(type = 'ass', assignments) {
+  const props = reactive({
+    modalForm: true,
+    disabled: false,
+    task: { working_type: type }
+  });
+  const selectedRow = ref({
+    operation: {
+      id: 42,
+      user_id: 1,
+      equipment_id: 9,
+      count_created: 0,
+      is_relevance: true,
+      assignments
+    },
+    position: { quantity: 1 }
+  });
+  const selectedOperationId = ref(42);
+  const sourceAssignmentId = ref(null);
+  const userId = ref(null);
+  const quantity = ref(0);
+  const drafts = ref([]);
+  const removedAssignmentIds = ref([]);
+  const saving = ref(false);
+  const events = [];
+  const messages = [];
+  const requests = [];
+  const splitRequests = [];
+  const stops = [];
+  const api = {
+    save: async (...args) => requests.push(args)
+  };
+  const handlers = loadHandlers(
+    'components/Production/ProductionTaskOperationAssignments.vue',
+    [
+      'savedAssignments',
+      'currentAssignments',
+      'userOptions',
+      'canTransfer',
+      'canTransferAssignment',
+      'fullTransfer',
+      'fullTransferDraft',
+      'previewAssignments',
+      'canSubmit',
+      'sourceResourceAssigned',
+      'draftsValid',
+      'getDraftLimit',
+      'getDraftCompleted',
+      'getSplitPayload',
+      'addDraft',
+      'removeDraft',
+      'canSave',
+      'getDraftQuantity',
+      'maxTransferQuantity',
+      'submitSplit',
+      'cancelSplit'
+    ],
+    {
+      props,
+      computed,
+      selectedRow,
+      selectedOperationId,
+      sourceAssignmentId,
+      userId,
+      quantity,
+      drafts,
+      removedAssignmentIds,
+      saving,
+      typeOperationId: ref(71),
+      usersState: {
+        optionsByTypeOperationId: {
+          71: [1, 2, 3].map(id => ({ key: String(id), value: `Worker ${id}` }))
+        }
+      },
+      StockOrderType: { ass: 'ass', metall: 'metall' },
+      PARALLEL_ASSIGNMENTS_ENABLED: true,
+      equipmentId: ref(9),
+      equipmentOptions: ref([{ key: '9', disabled: true }, { key: '10' }]),
+      draftKey: 0,
+      fetchSplitOperationPosition: (...args) => splitRequests.push(args),
+      fetchSetResponsibleToProductionTaskItem: (...args) => api.save(...args),
+      isClientError: error => error.clientError === true,
+      showMessage: (...args) => messages.push(args),
+      emit: (...args) => events.push(args),
+      watch: (...args) => stops.push(watch(...args))
+    }
+  );
+
+  return {
+    ...handlers,
+    props,
+    selectedRow,
+    selectedOperationId,
+    sourceAssignmentId,
+    userId,
+    quantity,
+    drafts,
+    removedAssignmentIds,
+    saving,
+    events,
+    messages,
+    requests,
+    splitRequests,
+    api,
+    stop: () => stops.forEach(stop => stop())
+  };
+}
+
+for (const type of ['ass', 'metall']) {
+  for (const count of [1, 12]) {
+    test(`${type}: assigning all ${count} pieces changes the user without a new assignment`, async t => {
+      const form = fullTransferFixture(type);
+      t.after(form.stop);
+      form.selectedRow.value.position.quantity = count;
+      const original = JSON.stringify(form.selectedRow.value);
+      assert.equal(form.maxTransferQuantity.value, count);
+      assert.equal(form.canSave.value, false);
+      form.quantity.value = count;
+      form.userId.value = 1;
+      assert.equal(form.canSave.value, false);
+      form.userId.value = 3;
+      assert.equal(form.canSave.value, true);
+      await form.submitSplit();
+      assert.deepEqual(form.requests, [[{ productionPosId: 42, userId: 3 }]]);
+      assert.deepEqual(form.splitRequests, []);
+      assert.equal(JSON.stringify(form.selectedRow.value), original);
+      assert.deepEqual(form.events, [
+        ['saving-change', true],
+        ['saving-change', false],
+        ['updated']
+      ]);
+      assert.equal(form.selectedOperationId.value, null);
+      assert.equal(form.messages[0][1], 'Исполнитель операции изменён');
+    });
+  }
+
+  test(`${type}: full quantity targets the selected assignment and preserves quantities, completion and equipment`, async t => {
+    const assignments = [
+      {
+        id: 82,
+        priority: 1,
+        user_id: 2,
+        equipment_id: 10,
+        quantity: 4,
+        count_created: 1,
+        is_relevance: true
+      },
+      {
+        id: 81,
+        priority: 0,
+        user_id: 1,
+        equipment_id: 9,
+        quantity: 6,
+        count_created: 3,
+        is_relevance: true
+      }
+    ];
+    const form = fullTransferFixture(type, assignments);
+    t.after(form.stop);
+    form.sourceAssignmentId.value = 82;
+    form.quantity.value = 4;
+    form.selectedRow.value.position.quantity = 10;
+    form.selectedRow.value.operation.count_created = 4;
+    const original = JSON.stringify(form.selectedRow.value);
+    assert.equal(form.savedAssignments.value[0].id, 81);
+    form.userId.value = 1;
+    assert.equal(form.canSave.value, type === 'metall');
+    form.userId.value = 3;
+    assert.equal(form.canSave.value, true);
+    await form.submitSplit();
+    assert.deepEqual(form.requests, [[{ productionPosId: 42, userId: 3 }, 82]]);
+    assert.equal(JSON.stringify(form.selectedRow.value), original);
+  });
+}
+
+for (const invalid of [
+  'disabled',
+  'banned',
+  'closed',
+  'draft',
+  'removal',
+  'unknown-user'
+]) {
+  test(`full transfer blocks ${invalid} without a request`, async t => {
+    const form = fullTransferFixture();
+    t.after(form.stop);
+    form.userId.value = 3;
+    form.quantity.value = 1;
+    if (invalid === 'disabled') form.props.disabled = true;
+    if (invalid === 'banned') form.selectedRow.value.operation.ban = true;
+    if (invalid === 'closed')
+      form.selectedRow.value.operation.is_relevance = false;
+    if (invalid === 'draft') form.drafts.value.push({ userId: 2, quantity: 1 });
+    if (invalid === 'removal') form.removedAssignmentIds.value.push(82);
+    if (invalid === 'unknown-user') form.userId.value = 999;
+    assert.equal(form.canSave.value, false);
+    await form.submitSplit();
+    assert.deepEqual(form.requests, []);
+    assert.deepEqual(form.events, []);
+  });
+}
+
+test('full transfer keeps the form open after a server conflict and allows retry', async t => {
+  const form = fullTransferFixture();
+  t.after(form.stop);
+  form.userId.value = 3;
+  form.quantity.value = 1;
+  form.api.save = async () => {
+    throw { clientError: true, message: 'Назначение изменилось' };
+  };
+  await form.submitSplit();
+  assert.equal(form.saving.value, false);
+  assert.equal(form.selectedOperationId.value, 42);
+  assert.equal(form.userId.value, 3);
+  assert.equal(
+    form.events.some(([event]) => event === 'updated'),
+    false
+  );
+  assert.equal(form.messages[0][1], 'Назначение изменилось');
+  form.api.save = async (...args) => form.requests.push(args);
+  await form.submitSplit();
+  assert.equal(form.requests.length, 1);
+  assert.equal(form.events.at(-1)[0], 'updated');
+});
+
+test('full transfer locks repeated saving and closing until the request finishes', async t => {
+  const form = fullTransferFixture();
+  t.after(form.stop);
+  let finish;
+  form.userId.value = 3;
+  form.quantity.value = 1;
+  form.api.save = async (...args) => {
+    form.requests.push(args);
+    await new Promise(resolve => {
+      finish = resolve;
+    });
+  };
+  const pending = form.submitSplit();
+  await form.submitSplit();
+  form.cancelSplit();
+  assert.equal(form.requests.length, 1);
+  assert.equal(form.saving.value, true);
+  assert.equal(
+    form.events.some(([event]) => event === 'cancel'),
+    false
+  );
+  finish();
+  await pending;
+  assert.equal(form.saving.value, false);
+});
+
+test('quantity automatically selects full transfer and returns to partial splitting without resetting the user', async t => {
+  const form = fullTransferFixture();
+  t.after(form.stop);
+  form.selectedRow.value.position.quantity = 12;
+  form.userId.value = 3;
+  form.quantity.value = 11;
+  assert.equal(form.fullTransfer.value, false);
+  assert.equal(form.canSubmit.value, true);
+  form.quantity.value = 12;
+  assert.equal(form.fullTransfer.value, true);
+  assert.equal(form.canSave.value, true);
+  form.quantity.value = 5;
+  assert.equal(form.fullTransfer.value, false);
+  assert.equal(form.canSubmit.value, true);
+  assert.equal(form.userId.value, 3);
+  form.quantity.value = 13;
+  assert.equal(form.canSave.value, false);
+  assert.deepEqual(form.requests, []);
+});
+
+for (const type of ['ass', 'metall']) {
+  test(`${type}: adding all 12 pieces previews a replacement and saves it through responsible API`, async t => {
+    const form = fullTransferFixture(type);
+    t.after(form.stop);
+    form.selectedRow.value.position.quantity = 12;
+    form.selectedRow.value.operation.count_created = 4;
+    form.userId.value = 3;
+    form.quantity.value = 11;
+    assert.equal(form.canSubmit.value, false);
+    form.quantity.value = 12;
+    assert.equal(form.canSubmit.value, true);
+    form.addDraft();
+    assert.equal(form.drafts.value.length, 1);
+    assert.equal(form.fullTransferDraft.value.quantity, 12);
+    assert.equal(form.fullTransferDraft.value.equipmentId, 9);
+    assert.equal(form.getDraftCompleted(form.fullTransferDraft.value), 4);
+    assert.equal(form.previewAssignments.value.length, 0);
+    assert.equal(form.canSave.value, true);
+    form.addDraft();
+    assert.equal(form.drafts.value.length, 1);
+    await form.submitSplit();
+    assert.deepEqual(form.requests, [[{ productionPosId: 42, userId: 3 }]]);
+    assert.deepEqual(form.splitRequests, []);
+  });
+}
+
+test('removing a full-transfer draft restores the original assignment without saving', t => {
+  const form = fullTransferFixture();
+  t.after(form.stop);
+  form.userId.value = 3;
+  form.quantity.value = 1;
+  form.addDraft();
+  form.removeDraft(form.fullTransferDraft.value.key);
+  assert.equal(form.fullTransferDraft.value, undefined);
+  assert.equal(form.previewAssignments.value[0].quantity, 1);
+  assert.equal(form.maxTransferQuantity.value, 1);
+  assert.equal(form.canSave.value, false);
+  assert.deepEqual(form.requests, []);
+});
+
+test('partial quantity still saves through the existing split API and preserves completed pieces', async t => {
+  const form = fullTransferFixture();
+  t.after(form.stop);
+  form.selectedRow.value.position.quantity = 12;
+  form.selectedRow.value.operation.count_created = 4;
+  form.userId.value = 3;
+  form.quantity.value = 8;
+  assert.equal(form.canSave.value, true);
+  form.quantity.value = 9;
+  assert.equal(form.canSave.value, false);
+  form.quantity.value = 8;
+  await form.submitSplit();
+  assert.deepEqual(form.requests, []);
+  assert.deepEqual(form.splitRequests, [
+    [42, { userId: 3, equipmentId: 9, quantity: 8 }]
+  ]);
+});
+
+test('the operation dialog has no separate radio mode selector', () => {
+  const source = readFileSync(
+    new URL(
+      '../src/components/Production/ModalSplitProductionTaskOperation.vue',
+      import.meta.url
+    ),
+    'utf8'
+  );
+  const { descriptor } = parseSfc(source);
+  assert.doesNotMatch(
+    descriptor.template.content,
+    /YRadio|Способ передачи|full-transfer/
+  );
 });
 
 test('completed complectation keeps its technical process order in the split selector', () => {
