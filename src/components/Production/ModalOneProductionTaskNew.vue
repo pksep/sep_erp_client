@@ -178,6 +178,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
+          selection-key="components/Production/ModalOneProductionTaskNew:excel"
           right-modal
           :column-definitions="excelColumnDefinitions"
           :create-request="createExcelRequest"
@@ -1855,11 +1856,6 @@ const { startThisTour } = useTour(
 .modal-one-product-task__block-title {
   color: var(--text-primary);
   font-size: 18px;
-}
-
-.modal-one-product-task
-  :deep(.modal-one-product-task__description textarea.input-yui-kit__input) {
-  height: 111px;
 }
 
 .modal-one-product-task__accordion_operations {

@@ -358,6 +358,7 @@
         <TableExcelExportControl
           v-if="props.open"
           button-size="medium"
+          selection-key="components/Company/ModalCompany:excel"
           right-modal
           :column-definitions="CompanyCardExcelColumnDefinitions"
           :create-request="createExcelRequest"
@@ -1045,7 +1046,6 @@ h4 {
 .company-modal-content__info__left__textarea {
   margin-top: 10px;
   margin-bottom: 20px;
-  height: 136px;
 }
 
 .company-modal__buttons {
@@ -1111,10 +1111,6 @@ h4 {
     .company-modal-content__inputs fieldset.input-yui-kit .input-yui-kit__input
   ) {
   padding-block: 0;
-}
-
-:deep(.company-modal-content__info__left__textarea .input-yui-kit__input) {
-  height: 118px !important;
 }
 
 .company-modal-content__attachment {

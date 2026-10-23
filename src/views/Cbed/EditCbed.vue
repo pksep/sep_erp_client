@@ -41,7 +41,7 @@ import {
   ModuleInclude,
   returnOnlyDifferentListData
 } from '@pksep/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getFileReadUrl } from '@/utils/file-source';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -139,7 +139,7 @@ const updateForEdit = async () => {
     state.documentsData = state.getOneSelectCbEd.documents;
 
     state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+      state.dataMedia.push({ ...file, path: getFileReadUrl(file.path) })
     );
     if (route.params.copy == 'false') state.id = state.getOneSelectCbEd.id;
 

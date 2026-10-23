@@ -82,6 +82,7 @@
           data-testid="IssueShipment-ActionsButtons-Print"
           data-tour-id="IssueShipment-Buttons-Print"
           print-target="#issue-shipment"
+          selection-key="views/IssueShipment/IssueShipment:print"
           side-panel-target=".shipments-table-block__table-wrapper"
           type="primary"
           :column-definitions="ShipmentExcelExportColumnDefinitions"
@@ -92,6 +93,7 @@
         <TableExcelExportControl
           data-testid="IssueShipment-ExcelExport"
           data-tour-id="IssueShipment-Buttons-ExcelExport"
+          selection-key="views/IssueShipment/IssueShipment:excel"
           side-panel-target=".shipments-table-block__table-wrapper"
           side-panel
           :column-definitions="ShipmentExcelExportColumnDefinitions"

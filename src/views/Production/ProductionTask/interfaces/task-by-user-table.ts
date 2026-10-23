@@ -8,6 +8,7 @@ import {
 
 export interface ITaskByUserTableOptions {
   filters: {
+    boardTasksOnly?: boolean;
     endDate?: string | null;
     readyStartDate?: string | null;
     readyEndDate?: string | null;

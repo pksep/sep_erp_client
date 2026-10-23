@@ -269,7 +269,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getFileReadUrl } from '@/utils/file-source';
 import { sha256 } from 'js-sha256';
 import { useUsersStore } from '@/stores/users';
 import { useInstrumentStore } from '@/stores/instrument';
@@ -353,9 +353,7 @@ const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
-      path: file.path.includes(PATH_TO_FILE_CDN)
-        ? file.path
-        : PATH_TO_FILE_CDN + file.path
+      path: getFileReadUrl(file.path)
     }));
 
   closeFileModal();
@@ -674,12 +672,10 @@ onMounted(async () => {
   & .editor__right {
     .editor__description {
       .editor__description-textarea {
-        height: 137px;
         margin-top: 10px;
         & :deep(.input-yui-kit__input) {
           border: inherit;
           border-radius: 0;
-          height: 100%;
         }
       }
     }

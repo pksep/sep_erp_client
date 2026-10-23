@@ -113,6 +113,7 @@
                 class="complect-metalloworking__button"
                 data-tour-id="ComplectMetall-Button-EksportVExcel-2"
                 disabled-reason="Дождитесь загрузки операции комплектации"
+                selection-key="views/Sclad/ComplectMetall/ComplectMetall:excel"
                 side-panel-target=".complect-metalloworking__table-wrapper"
                 side-panel
                 :column-definitions="
@@ -139,6 +140,7 @@
               <ExportTable
                 v-if="state.isShowColumnsSelect"
                 class="complect-metalloworking__select-column no-print"
+                selection-key="views/Sclad/ComplectMetall/ComplectMetall:print"
                 :check-columns="stateOperations.selectedColumns"
                 :columns="printColumnDefinitions"
                 :data-testid="`${props.dataTestid}-PrintExportTable`"

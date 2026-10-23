@@ -94,6 +94,7 @@
             :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
             :disabled="isOpen || state.isLoading || state.isErrorFetch"
             :print-action="printPage"
+            :selection-key="`views/OnlineBoard/OnlineBoardProduction:print:${state.workingType}`"
           />
 
           <TableExcelExportControl
@@ -106,6 +107,7 @@
             :column-definitions="excelTable?.excelColumnDefinitions ?? {}"
             :create-request="createExcelExportRequest"
             :disabled="isOpen || state.isLoading || state.isErrorFetch"
+            :selection-key="`views/OnlineBoard/OnlineBoardProduction:excel:${state.workingType}`"
             @selection-change="
               selectedExcelColumns = $event as Set<tablesEnumConfig>
             "

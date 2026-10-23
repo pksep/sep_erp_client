@@ -2,6 +2,7 @@ import type { IconNameEnum } from '@pksep/yui';
 
 export interface IWorkStartCalcTypeIconProps {
   workStartCalcType?: string | null;
+  isManualStartTime?: boolean;
   dataTestid?: string;
 }
 

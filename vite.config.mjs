@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
+import { localDevelopmentLogin } from './scripts/local-development-login';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -41,13 +42,27 @@ export default defineConfig(({ mode }) => {
 
   return {
     build: {
-      outDir: 'build'
+      outDir: 'build',
+      commonjsOptions: {
+        include: [
+          /node_modules/,
+          /zod-shared[\\/]dist/,
+          /crm-contracts[\\/]dist/
+        ]
+      }
     },
     server: {
       host: 'localhost',
       port: 8080,
       strictPort: true,
       proxy: {
+        '/crm-api': {
+          target:
+            process.env.CRM_PROXY_TARGET ||
+            env.CRM_PROXY_TARGET ||
+            'http://127.0.0.1:3015',
+          changeOrigin: true
+        },
         '/board-api': {
           target: boardProxyTarget,
           changeOrigin: true,
@@ -113,6 +128,12 @@ export default defineConfig(({ mode }) => {
       }
     },
     plugins: [
+      localDevelopmentLogin({
+        enabled: env.VITE_BOARD_LOCAL_AUTO_LOGIN === 'true',
+        erpTarget: devErpTarget,
+        tabel: env.BOARD_LOCAL_AUTH_TABEL,
+        password: env.BOARD_LOCAL_AUTH_PASSWORD
+      }),
       vue({
         template: {
           compilerOptions: {
@@ -122,6 +143,7 @@ export default defineConfig(({ mode }) => {
       })
     ],
     resolve: {
+      dedupe: ['vue', '@pksep/yui'],
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
       alias: [
         ...yuiAliases,

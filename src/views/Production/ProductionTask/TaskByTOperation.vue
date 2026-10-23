@@ -163,6 +163,7 @@
               data-testid="TaskByOperation-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
               print-target="#task-by-operation-content"
+              selection-key="views/Production/ProductionTask/TaskByTOperation:print"
               side-panel-target=".task-by-operation__list"
               :column-definitions="table?.excelColumnDefinitions ?? {}"
               :disabled="isOpen || state.isLoading || state.loader"
@@ -174,6 +175,7 @@
               data-testid="TaskByTOperation-ExcelExport"
               data-tour-id="TaskByTOperation-ExcelExport"
               disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+              selection-key="views/Production/ProductionTask/TaskByTOperation:excel"
               side-panel-target=".task-by-operation__list"
               side-panel
               :column-definitions="table?.excelColumnDefinitions ?? {}"

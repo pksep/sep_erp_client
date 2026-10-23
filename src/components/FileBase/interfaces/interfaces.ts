@@ -76,6 +76,8 @@ export interface INodeTableProps extends IDataTestidProp {
 }
 
 export interface ITableDocumentProps extends IDataTestidProp {
+  /** Подпись действия открепления для потребителя, который не архивирует файл. */
+  detachLabel?: string;
   documents: ModelDocuments[];
   enableChange?: boolean;
   title?: string;

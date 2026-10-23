@@ -40,6 +40,7 @@
               class="order-complect__button"
               data-tour-id="OrderComplit-Button-Pechat-1"
               print-target="#order-complect"
+              selection-key="views/Sclad/OrderComplit/OrderComplit:print"
               side-panel-target=".order-complect__table-wrapper"
               :column-definitions="ShippedOrderExcelExportColumnDefinitions"
               :disabled="
@@ -53,6 +54,7 @@
               class="order-complect__button"
               data-testid="OrderComplit-ExcelExport"
               data-tour-id="OrderComplit-ExcelExport"
+              selection-key="views/Sclad/OrderComplit/OrderComplit:excel"
               side-panel-target=".order-complect__table-wrapper"
               side-panel
               :column-definitions="ShippedOrderExcelExportColumnDefinitions"

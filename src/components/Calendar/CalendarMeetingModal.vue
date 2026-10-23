@@ -1329,8 +1329,6 @@ const { startThisTour } = useTour(
   position: relative;
   flex: none;
   box-sizing: border-box;
-  height: 364px;
-  min-height: 364px;
   padding: 0;
   border-bottom: none;
 }
@@ -1352,8 +1350,6 @@ const { startThisTour } = useTour(
 }
 
 .calendar-meeting-form__description :deep(.input-yui-kit) {
-  height: 100%;
-  min-height: 364px;
   display: block;
 }
 
@@ -1363,8 +1359,6 @@ const { startThisTour } = useTour(
 
 .calendar-meeting-form__description :deep(.input-yui-kit__input) {
   width: 100%;
-  height: 100%;
-  min-height: 364px;
   padding: 20px 15px;
   color: var(--text-primary);
 

@@ -113,6 +113,10 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
 import {
+  readColumnSelection,
+  writeColumnSelection
+} from '@/utils/table/column-selection-storage';
+import {
   attachColumnHeaderSelection,
   type ColumnHeaderSelection
 } from '@/utils/table/attach-column-header-selection';
@@ -300,8 +304,7 @@ const startHeaderSelection = async (): Promise<void> => {
       if (nextSelection.has(field)) nextSelection.delete(field);
       else nextSelection.add(field);
 
-      selectedColumns.value = nextSelection;
-      emit('selectionChange', new Set(nextSelection));
+      handleSelectColumns(nextSelection);
     }
   });
 };
@@ -317,6 +320,7 @@ const openColumnSelection = (): void => {
       : null;
   isColumnSelectionOpen.value = true;
   emit('selectionVisibilityChange', true);
+  restoreColumnSelection();
   void startSidePanelAlignment();
   void startHeaderSelection();
 };
@@ -324,6 +328,13 @@ const openColumnSelection = (): void => {
 /** Синхронизирует чекбоксы и подсветку заголовков, не меняя настройки таблицы. */
 const handleSelectColumns = (columns: Set<string | number>): void => {
   selectedColumns.value = new Set(Array.from(columns, String));
+  if (props.selectionKey) {
+    writeColumnSelection(
+      `table-column-selection:${props.selectionKey}`,
+      selectedColumns.value,
+      Object.keys(props.columnDefinitions)
+    );
+  }
   emit('selectionChange', new Set(selectedColumns.value));
   headerSelection?.refresh();
 };
@@ -375,14 +386,34 @@ onBeforeUnmount((): void => {
   headerSelection?.dispose();
 });
 
-/** Скрытая в основной таблице колонка не должна остаться выбранной для Excel. */
-watch(columns, () => {
+/** Восстанавливает выбор при открытии и после загрузки доступных столбцов. */
+function restoreColumnSelection(): void {
   const available = new Set(columns.value.map(column => column.field));
-  selectedColumns.value = new Set(
-    [...selectedColumns.value].filter(key => available.has(key))
-  );
+  const stored = props.selectionKey
+    ? readColumnSelection(`table-column-selection:${props.selectionKey}`, [
+        ...available
+      ])
+    : null;
+
+  selectedColumns.value =
+    stored ??
+    new Set([...selectedColumns.value].filter(key => available.has(key)));
   emit('selectionChange', new Set(selectedColumns.value));
   headerSelection?.refresh();
+}
+
+/** Смена вида таблицы не переносит в него настройки предыдущего вида. */
+watch(
+  () => props.selectionKey,
+  (): void => {
+    selectedColumns.value = new Set();
+    if (isColumnSelectionOpen.value) restoreColumnSelection();
+  }
+);
+
+/** Загрузка и скрытие столбцов не перезаписывают сохранённое предпочтение. */
+watch(columns, (): void => {
+  if (isColumnSelectionOpen.value) restoreColumnSelection();
 });
 
 defineExpose({ closeColumnSelection });

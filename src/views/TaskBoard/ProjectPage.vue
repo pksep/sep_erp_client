@@ -225,7 +225,7 @@
         <!-- Ареа колонок -->
         <div
           ref="columnsRef"
-          class="project-page__columns"
+          class="project-page__columns kanban-scroll"
           data-testid="ProjectPage-Columns"
           :aria-busy="state.isBoardLoading"
           :class="{ 'project-page__columns--list': taskView === 'list' }"
@@ -265,7 +265,7 @@
           </div>
 
           <!-- Колонка -->
-          <div
+          <KanbanColumn
             v-for="col in boardColumns"
             v-show="!state.isBoardLoading"
             :key="col.id"
@@ -287,14 +287,17 @@
             @dragstart="onDragStart(col.id, $event)"
             @drop.prevent="onDrop(col.id)"
           >
-            <div
+            <KanbanColumnHeader
               class="board-column__header"
+              :count="getColumnDisplayCount(col.id)"
               :draggable="taskView === 'list' && canUpdateProjects"
+              :editing="state.editingColumnId === col.id"
               :style="
                 taskView === 'cards' && col.color
                   ? { borderBottom: `3px solid ${col.color}` }
                   : {}
               "
+              :title="col.title"
               @dragover.prevent="
                 taskView === 'list' &&
                   onTaskDragOverBody(
@@ -306,8 +309,11 @@
               @drop.stop.prevent="
                 state.draggedTask ? onTaskDrop(col.id) : onDrop(col.id)
               "
+              @title-click="
+                canUpdateProjects && (state.editingColumnId = col.id)
+              "
             >
-              <div class="board-column__header-info">
+              <template #leading>
                 <button
                   v-if="taskView === 'list'"
                   class="board-column__collapse"
@@ -331,103 +337,76 @@
                   @mousedown="state.canDrag = true"
                   @mouseup="state.canDrag = false"
                 />
-
-                <div class="board-column__title-wrap">
-                  <!-- Название -->
-                  <input
-                    v-if="state.editingColumnId === col.id"
-                    ref="editColumnInput"
-                    class="board-column__title-input"
-                    data-tour-id="ProjectPage-Field-Pole1-1"
-                    :value="col.title"
-                    @blur="
-                      saveColumnTitle(
-                        col.id,
-                        ($event.target as HTMLInputElement).value
-                      )
+              </template>
+              <template #editor>
+                <input
+                  ref="editColumnInput"
+                  class="board-column__title-input"
+                  data-tour-id="ProjectPage-Field-Pole1-1"
+                  :value="col.title"
+                  @blur="
+                    saveColumnTitle(
+                      col.id,
+                      ($event.target as HTMLInputElement).value
+                    )
+                  "
+                  @click.stop
+                  @keydown.enter="($event.target as HTMLInputElement).blur()"
+                />
+              </template>
+              <template #title>
+                <YTooltip
+                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
+                  class="board-column__title-tooltip"
+                  position="bottom-center"
+                  type="white"
+                  :hint="col.title"
+                >
+                  <p
+                    class="board-column__title"
+                    @click="
+                      canUpdateProjects && (state.editingColumnId = col.id)
                     "
-                    @click.stop
-                    @keydown.enter="($event.target as HTMLInputElement).blur()"
-                  />
-                  <YTooltip
-                    v-else
-                    v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                    class="board-column__title-tooltip"
-                    position="bottom-center"
-                    type="white"
-                    :hint="col.title"
                   >
-                    <p
-                      class="board-column__title"
-                      @click="
-                        canUpdateProjects && (state.editingColumnId = col.id)
-                      "
-                    >
-                      {{ col.title }}
-                    </p>
-                  </YTooltip>
-                  <span
-                    v-if="state.editingColumnId !== col.id"
-                    class="board-column__tasks-count"
-                  >
-                    {{ getColumnDisplayCount(col.id) }}
-                  </span>
-                </div>
-              </div>
+                    {{ col.title }}
+                  </p>
+                </YTooltip>
+              </template>
               <!-- Кнопки справа -->
-              <div
-                v-if="filterState.archive !== 'archived'"
-                class="board-column__actions"
-              >
-                <button
-                  class="board-column__action-btn"
-                  data-testid="ProjectPage-ColumnMenu"
-                  data-tour-id="ProjectPage-Button-Deistvie5-5"
-                  @click.stop="toggleColumnMenu(col.id, $event)"
+              <template #actions>
+                <div
+                  v-if="filterState.archive !== 'archived'"
+                  class="board-column__actions"
                 >
-                  <YIcon name="more-vertical" :height="16" :width="16" />
-                </button>
-                <button
-                  class="board-column__action-btn"
-                  data-testid="ProjectPage-ColumnAdd"
-                  data-tour-id="ProjectPage-Button-Deistvie6-6"
-                  @click.stop="openCreateTask(col.id)"
-                >
-                  <YIcon name="plus" :height="16" :width="16" />
-                </button>
-              </div>
-            </div>
+                  <button
+                    class="board-column__action-btn"
+                    data-testid="ProjectPage-ColumnMenu"
+                    data-tour-id="ProjectPage-Button-Deistvie5-5"
+                    @click.stop="toggleColumnMenu(col.id, $event)"
+                  >
+                    <YIcon name="more-vertical" :height="16" :width="16" />
+                  </button>
+                  <button
+                    class="board-column__action-btn"
+                    data-testid="ProjectPage-ColumnAdd"
+                    data-tour-id="ProjectPage-Button-Deistvie6-6"
+                    @click.stop="openCreateTask(col.id)"
+                  >
+                    <YIcon name="plus" :height="16" :width="16" />
+                  </button>
+                </div>
+              </template>
+            </KanbanColumnHeader>
 
             <!-- Popover настройки колонки -->
-            <div
+            <KanbanColumnSettings
               v-if="state.columnMenuId === col.id"
-              class="column-popover"
+              color-tour-id="ProjectPage-Button-DobavitKolonku-7"
               data-testid="ProjectPage-ColumnPopover"
-              @click.stop
+              :color="col.color"
+              :disabled="!canUpdateProjects"
+              @color="value => setColumnColor(col.id, value)"
             >
-              <div class="column-popover__section-title">Цвет колонки</div>
-              <div class="column-popover__colors">
-                <button
-                  v-for="c in COLUMN_COLORS"
-                  :key="c.var"
-                  v-permission-disabled="PROJECTS_PERMISSIONS.update"
-                  class="column-popover__color"
-                  data-tour-id="ProjectPage-Button-DobavitKolonku-7"
-                  :class="{
-                    'column-popover__color--active': col.color === c.var
-                  }"
-                  :style="{ background: c.var }"
-                  @click="setColumnColor(col.id, c.var)"
-                >
-                  <YIcon
-                    v-if="col.color === c.var"
-                    color="#fff"
-                    name="delivered"
-                    :height="16"
-                    :width="16"
-                  />
-                </button>
-              </div>
               <div class="column-popover__section-title">Статус колонки</div>
               <YFilterTag
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
@@ -468,10 +447,10 @@
                 data-testid="ProjectPage-ColumnDelete"
                 @click="askDeleteColumn(col.id, col.title)"
               />
-            </div>
+            </KanbanColumnSettings>
 
             <!-- Карточки задач -->
-            <div
+            <KanbanColumnBody
               v-show="taskView !== 'list' || !collapsedColumnIds.has(col.id)"
               :id="`task-column-${col.id}`"
               :ref="element => setColumnBodyRef(col.id, element)"
@@ -556,8 +535,8 @@
                 @click="retryColumnLoading(col.id)"
                 >Повторить загрузку задач</YButton
               >
-            </div>
-          </div>
+            </KanbanColumnBody>
+          </KanbanColumn>
 
           <!-- Плашка добавления колонки -->
           <div
@@ -681,6 +660,7 @@
     draft-kind="task"
     :all-tasks="tasks"
     :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
@@ -712,6 +692,7 @@
     draft-kind="subtask"
     :all-tasks="tasks"
     :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
+    :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"
@@ -738,6 +719,15 @@
 </template>
 
 <script setup lang="ts">
+import {
+  useKanbanDragScroll,
+  KanbanColumn,
+  KanbanColumnHeader,
+  KanbanColumnSettings,
+  KanbanColumnBody,
+  resolveKanbanElement
+} from '@pksep/erp-widgets';
+import '@pksep/erp-widgets/styles';
 import { useTour } from '@/extensions/use-tour';
 import { projectPageTour } from './project-page.tour';
 import {
@@ -995,28 +985,6 @@ const getRouteTaskId = (): number | null => {
 
 let taskLinkRequestId = 0;
 
-// Палитра цветов из дизайн-системы
-const COLUMN_COLORS: { var: string; dark: boolean }[] = [
-  // Яркие (тёмные — белая галочка)
-  { var: 'var(--neutral-text, var(--text-secondary))', dark: true },
-  { var: 'var(--tag-pink, #FE3A8B)', dark: true },
-  { var: 'var(--tag-purple, #793AFF)', dark: true },
-  { var: 'var(--text-brand, #548CF6)', dark: true },
-  { var: 'var(--tag-blue, #3AD8FF)', dark: true },
-  { var: 'var(--semantic-success, #0FBE3F)', dark: true },
-  { var: 'var(--tag-orange, #FFCC00)', dark: false },
-  { var: 'var(--semantic-error, #FF6868)', dark: true },
-  // Светлые (тёмная галочка)
-  { var: 'var(--neutral-textLight, var(--text-disabled))', dark: false },
-  { var: 'var(--tag-pinkLight, #FEDAE9)', dark: false },
-  { var: 'var(--tag-purpleLight, #D8C8FF)', dark: false },
-  { var: 'var(--surface-overlay, #D6E4FF)', dark: false },
-  { var: 'var(--tag-blueLight, #C8F8FF)', dark: false },
-  { var: 'var(--table-green, #D8F2DA)', dark: false },
-  { var: 'var(--table-avaActive, #FFEBC1)', dark: false },
-  { var: 'var(--table-banActive, #FFD3CA)', dark: false }
-];
-
 const addColumnInput = ref<HTMLInputElement | null>(null);
 const editColumnInput = ref<HTMLInputElement | null>(null);
 const columnsRef = ref<HTMLElement | null>(null);
@@ -1030,11 +998,6 @@ const columnCapacities = reactive<Record<number, number>>({});
 const boardCapacity = ref(1);
 let viewportResizeObserver: ResizeObserver | null = null;
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-let dragScrollFrame: number | null = null;
-let dragScrollTime = 0;
-let dragPointerX = 0;
-let dragPointerY = 0;
-let dragScrollByWheel = false;
 
 const state = reactive({
   isInitialLoading: true,
@@ -1121,148 +1084,31 @@ watch(taskView, async () => {
   boardColumns.value.forEach(column => void fillColumnViewport(column.id));
 });
 
-/** Останавливает прокрутку после сброса, отмены переноса или ухода со страницы. */
-const stopDragScroll = (): void => {
-  if (dragScrollFrame !== null) cancelAnimationFrame(dragScrollFrame);
-  dragScrollFrame = null;
-  dragScrollTime = 0;
-};
+// Projects and CRM use one implementation; the project supplies its existing viewports.
+const projectDragScroll = useKanbanDragScroll({
+  getColumns: (): HTMLElement | null => columnsRef.value,
+  isDragging: (): boolean =>
+    Boolean(state.draggedTask) || state.draggedId !== null,
+  isWheelDragging: (): boolean => Boolean(state.draggedTask),
+  isHorizontal: (): boolean => taskView.value === 'cards',
+  getViewport: (x, y, columns): HTMLElement | null => {
+    if (taskView.value === 'list') return columns;
+    const hovered = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>('[data-task-column-id]');
 
-/** Вычисляет плавную скорость у края видимой области в координатах курсора. */
-const getDragEdgeSpeed = (
-  position: number,
-  start: number,
-  end: number,
-  scale: number
-): number => {
-  const edge = Math.min(48 * scale, (end - start) / 3);
-  if (position < start || position > end || edge <= 0) return 0;
-  if (position < start + edge) return -18 * (1 - (position - start) / edge);
-  if (position > end - edge) return 18 * (1 - (end - position) / edge);
-  return 0;
-};
-
-/** Прокручивает список или колонку под курсором, сохраняя штатную догрузку задач. */
-const scrollDuringDrag = (time: number): void => {
-  const columns = columnsRef.value;
-  if (!columns || (!state.draggedTask && state.draggedId === null)) {
-    stopDragScroll();
-    return;
+    return hovered && columns.contains(hovered)
+      ? columnBodyElements.get(Number(hovered.dataset.taskColumnId)) || null
+      : null;
   }
+});
 
-  const bounds = columns.getBoundingClientRect();
-  const scale = bounds.width / columns.offsetWidth || 1;
-  const x = dragPointerX;
-  const y = dragPointerY;
-  if (
-    x < bounds.left ||
-    x > bounds.right ||
-    y < bounds.top ||
-    y > bounds.bottom
-  ) {
-    stopDragScroll();
-    return;
-  }
-  const hovered = document
-    .elementFromPoint(x, y)
-    ?.closest<HTMLElement>('[data-task-column-id]');
-  const viewport =
-    taskView.value === 'list'
-      ? columns
-      : hovered && columns.contains(hovered)
-        ? columnBodyElements.get(Number(hovered.dataset.taskColumnId))
-        : null;
-  const verticalBounds = viewport?.getBoundingClientRect();
-  const speedY = verticalBounds
-    ? getDragEdgeSpeed(
-        y,
-        Math.max(bounds.top, verticalBounds.top),
-        Math.min(bounds.bottom, verticalBounds.bottom),
-        scale
-      )
-    : 0;
-  const speedX =
-    taskView.value === 'cards'
-      ? getDragEdgeSpeed(x, bounds.left, bounds.right, scale)
-      : 0;
-  if (!speedX && !speedY) {
-    stopDragScroll();
-    return;
-  }
-  // Скорость не зависит от частоты экрана; scroll запускает прежнюю догрузку задач.
-  const elapsed = dragScrollTime ? Math.min(time - dragScrollTime, 32) : 16;
-  if (viewport) viewport.scrollTop += (speedY * elapsed) / 16;
-  columns.scrollLeft += (speedX * elapsed) / 16;
-  // На временном конце страницы продолжаем ждать догрузку, не требуя движения мыши.
-  dragScrollTime = time;
-  dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
-};
-
-/** Получает положение курсора до остановки всплытия dragover внутри строки. */
-const updateDragScroll = (x: number, y: number): void => {
-  if (!state.draggedTask && state.draggedId === null) return;
-  // После колеса край снова включается только при движении мыши, чтобы не тянуть обратно.
-  if (x !== dragPointerX || y !== dragPointerY) dragScrollByWheel = false;
-  dragPointerX = x;
-  dragPointerY = y;
-  if (dragScrollByWheel) return;
-  if (dragScrollFrame === null) {
-    dragScrollFrame = requestAnimationFrame(scrollDuringDrag);
-  }
-};
-
-/** Переход между дочерними строками не прерывает прокрутку общего списка. */
-const handleDragLeave = (event: DragEvent): void => {
-  if (
-    !(event.relatedTarget instanceof Node) ||
-    !columnsRef.value?.contains(event.relatedTarget)
-  ) {
-    stopDragScroll();
-  }
-};
-
-/**
- * Преобразует Shift + колесо в горизонтальную прокрутку всей доски, даже если
- * курсор находится над вложенным вертикальным scroll-контейнером колонки.
- */
-const handleColumnsWheel = (event: WheelEvent): void => {
-  const columns = columnsRef.value;
-  if (state.draggedTask && !event.ctrlKey && (event.deltaX || event.deltaY)) {
-    dragScrollByWheel = true;
-    stopDragScroll();
-  }
-  if (!event.shiftKey || !columns) {
-    return;
-  }
-
-  const rawDelta =
-    Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ? event.deltaX
-      : event.deltaY;
-  if (!rawDelta) {
-    return;
-  }
-
-  const deltaMultiplier =
-    event.deltaMode === WheelEvent.DOM_DELTA_LINE
-      ? 16
-      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-        ? columns.clientWidth
-        : 1;
-  const delta = rawDelta * deltaMultiplier;
-  const maxScrollLeft = Math.max(0, columns.scrollWidth - columns.clientWidth);
-  const nextScrollLeft = Math.min(
-    maxScrollLeft,
-    Math.max(0, columns.scrollLeft + delta)
-  );
-
-  if (nextScrollLeft === columns.scrollLeft) {
-    return;
-  }
-
-  event.preventDefault();
-  columns.scrollLeft = nextScrollLeft;
-};
+const {
+  stop: stopDragScroll,
+  update: updateDragScroll,
+  handleLeave: handleDragLeave,
+  handleWheel: handleColumnsWheel
+} = projectDragScroll;
 
 /** Вычисляет число элементов, которые помещаются в вертикальную область списка. */
 const getViewportCapacity = (
@@ -1324,7 +1170,8 @@ const boardSkeletonCount = computed(() => {
 });
 
 /** Запоминает DOM-контейнер колонки и подключает наблюдение за его размером. */
-const setColumnBodyRef = (columnId: number, element: unknown): void => {
+const setColumnBodyRef = (columnId: number, reference: unknown): void => {
+  const element = resolveKanbanElement(reference);
   const previousElement = columnBodyElements.get(columnId);
 
   // Vue передаёт null при удалении колонки или переключении доски.
@@ -2988,7 +2835,7 @@ const onDrop = async (targetId: number) => {
 // === Drag & Drop задач между колонками и внутри ===
 /** Начинает перенос задачи после преодоления порога движения мыши. */
 const onTaskDragStart = (task: ITaskBoardTask) => {
-  dragScrollByWheel = false;
+  projectDragScroll.resetWheel();
   state.draggedTask = task;
 };
 
@@ -3663,53 +3510,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   z-index: 2;
 }
 
-.project-page__columns::-webkit-scrollbar {
-  width: 0;
-  height: 6px;
-}
-
-.project-page__columns::-webkit-scrollbar-button,
-.project-page__columns::-webkit-scrollbar-button:single-button,
-.project-page__columns::-webkit-scrollbar-button:horizontal:decrement,
-.project-page__columns::-webkit-scrollbar-button:horizontal:increment {
-  display: none !important;
-  width: 0;
-  height: 0;
-  border: 0;
-  background: transparent;
-  -webkit-appearance: none;
-}
-
-.project-page__columns::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.project-page__columns::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(117, 125, 138, 0.2);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 28%,
-    transparent
-  );
-}
-
-.project-page__columns::-webkit-scrollbar-thumb:hover {
-  background: rgba(117, 125, 138, 0.25);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 35%,
-    transparent
-  );
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .project-page__columns {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
-  }
-}
-
 .project-page__content-wrap {
   width: var(--task-board-sidebar-width, 263px);
   flex-shrink: 0;
@@ -4034,16 +3834,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 /* === Колонки === */
-.board-column {
-  width: 300px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  min-height: 0;
-  transition: opacity 0.15s;
-}
 
 .board-column--add {
   height: auto;
@@ -4058,125 +3848,11 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   outline-offset: 2px;
 }
 
-.board-column__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-shrink: 0;
-  height: 50px;
-  background: var(--surface-overlay);
-  border-radius: 5px;
-  padding: 0 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.board-column__header-info {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 8px;
-}
-
-.board-column__title-wrap {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 5px;
-}
-
-/* Сжимается только название, счётчик и кнопки сохраняют своё место. */
-.board-column__title-tooltip {
-  display: block;
-  flex: 1;
-  min-width: 0;
-}
-
-.board-column__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  flex: 1;
-  min-height: 0;
-  padding-bottom: 2px;
-  border-radius: 5px;
-  border: 2px dashed transparent;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.board-column__body::-webkit-scrollbar {
-  width: 3px;
-}
-
-.board-column__body::-webkit-scrollbar-button,
-.board-column__body::-webkit-scrollbar-button:single-button,
-.board-column__body::-webkit-scrollbar-button:vertical:decrement,
-.board-column__body::-webkit-scrollbar-button:vertical:increment {
-  display: none !important;
-  width: 0;
-  height: 0;
-  border: 0;
-  background: transparent;
-  -webkit-appearance: none;
-}
-
-.board-column__body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.board-column__body::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(117, 125, 138, 0.2);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 28%,
-    transparent
-  );
-}
-
-.board-column__body::-webkit-scrollbar-thumb:hover {
-  background: rgba(117, 125, 138, 0.25);
-  background: color-mix(
-    in srgb,
-    var(--text-light-color, #b8b8b8) 35%,
-    transparent
-  );
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  .board-column__body {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(117, 125, 138, 0.25) transparent;
-  }
-}
-
-.board-column__body:empty {
-  min-height: 102px;
-}
-
-.board-column__body--drag-over {
-  background: rgba(156, 190, 255, 0.12);
-  border-color: var(--border-hover);
-}
-
 .board-column__task-skeleton {
   width: 100%;
   min-height: 112px;
   flex-shrink: 0;
   border-radius: 5px;
-}
-
-/* Обёртка карточки для DnD */
-.task-card-wrapper {
-  position: relative;
-  flex-shrink: 0;
 }
 
 .task-card-wrapper--drop-before::before {
@@ -4213,20 +3889,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   }
 }
 
-.board-column__title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: text;
-  padding: 8px 4px;
-  margin: -8px 0;
-  border-radius: 4px;
-}
-
 .board-column__title-input {
   flex: 1;
   font-size: 14px;
@@ -4239,40 +3901,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   margin: -8px 0;
   min-width: 0;
   border-radius: 4px;
-}
-
-.board-column__actions {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.board-column__tasks-count {
-  color: var(--text-disabled);
-  flex-shrink: 0;
-}
-
-.board-column__action-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  color: var(--text-disabled);
-  transition:
-    background 0.15s,
-    color 0.15s;
-
-  &:hover {
-    background: var(--surface-input-secondary);
-    color: var(--text-brand);
-  }
 }
 
 /* Плашка «Добавить колонку» */
@@ -4330,23 +3958,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 }
 
 /* === Popover \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043a\u043e\u043b\u043e\u043d\u043a\u0438 === */
-.column-popover {
-  position: relative;
-  z-index: 100;
-  background: var(--surface-overlay);
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  min-width: 220px;
-}
-
-.column-popover__section-title {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 10px;
-}
-
 .column-popover__status {
   margin-bottom: 12px;
 }
@@ -4356,35 +3967,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   box-sizing: border-box;
   width: max-content;
   min-width: 100%;
-}
-
-.column-popover__colors {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.column-popover__color {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    transform 0.1s,
-    box-shadow 0.1s;
-
-  &:hover {
-    transform: scale(1.15);
-  }
-
-  &.column-popover__color--active {
-    outline: none;
-  }
 }
 
 .column-popover__divider {

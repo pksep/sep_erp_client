@@ -75,6 +75,7 @@
               data-testid="ComingToSclad-Main-Content-Buttons-Print"
               data-tour-id="ComingToSclad-Button-ComingtoscladButtonsPrint-1"
               print-target="#coming-to-sclad"
+              selection-key="views/Sclad/ComingToSclad/ComingToSclad:print"
               side-panel-target=".coming-to-sclad__table-wrapper"
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
               :disabled="stateTable.loader || stateTable.isErrorFetch"
@@ -85,6 +86,7 @@
               class="coming-to-sclad__button"
               data-testid="ComingToSclad-ExcelExport"
               data-tour-id="ComingToSclad-Button-ExcelExport"
+              selection-key="views/Sclad/ComingToSclad/ComingToSclad:excel"
               side-panel-target=".coming-to-sclad__table-wrapper"
               side-panel
               :column-definitions="WarehouseReceiptExcelExportColumnDefinitions"
