@@ -348,6 +348,18 @@ const useBoardApi = () => {
     );
   };
 
+  /** Загружает фактическое время доступных проектов за выбранный период. */
+  const fetchTimeReport = (
+    start: string,
+    end: string,
+    beforeId?: number | null
+  ): Promise<{ ok: boolean; status: number; data: unknown }> => {
+    const query = new URLSearchParams({ start, end, limit: '500' });
+    if (beforeId) query.set('beforeId', String(beforeId));
+
+    return boardApi.get(`/tasks/time-report?${query.toString()}`);
+  };
+
   /** Добавляет фактическое время выполнения задачи. */
   const createTaskTimeEntry = (
     taskId: number,
@@ -422,6 +434,7 @@ const useBoardApi = () => {
     createTaskContentUpload,
     fetchTaskHistory,
     fetchTaskTimeEntries,
+    fetchTimeReport,
     createTaskTimeEntry
   };
 };

@@ -19,6 +19,12 @@ export const useMenuItems: IMenuItem[] = [
     permission: { resource: 'general.work-results', action: 'view' }
   },
   {
+    name: 'time-tracking',
+    icon: 'calendar',
+    label: 'leftMenu.timeTracking',
+    permission: { resource: 'general.work-results', action: 'view' }
+  },
+  {
     name: 'projects',
     icon: 'project',
     label: 'leftMenu.projects',

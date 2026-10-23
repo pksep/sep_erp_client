@@ -1,0 +1,91 @@
+import { describe, expect, it, mock } from 'bun:test';
+import { buildTimeRows, formatTrackedTime, getTimeDays, shiftTimeDate, timeDateKey, timeWeekStart } from '../src/views/TimeTracking/time-tracking';
+import type { ITimeEntry } from '../src/views/TimeTracking/interface/time-tracking';
+
+const fetchMarks = mock();
+const fetchReport = mock();
+mock.module('../src/api/marks', () => ({ default: () => ({ fetchResultWorkMarks: fetchMarks }) }));
+mock.module('../src/api/board', () => ({ default: () => ({ fetchTimeReport: fetchReport }) }));
+const { loadWorkTime, loadTaskTime } = await import('../src/views/TimeTracking/load-time-entries');
+
+/** Общая запись без привязки к UI и произвольным ID разных систем. */
+const entry = (overrides: Partial<ITimeEntry> = {}): ITimeEntry => ({
+  key: 'task:1', employeeKey: 'erp:42', employee: 'Иванов', serviceNumber: '042',
+  date: '2026-10-19', minutes: 75, source: 'task', title: 'Задача', context: '', comment: '', href: '/', ...overrides
+});
+
+describe('time tracking aggregation', () => {
+  it('sums both sources by employee and day without merging the systems local IDs', (): void => {
+    const rows = buildTimeRows([
+      entry(), entry(), entry({ key: 'work:1', minutes: 45, source: 'work' }),
+      entry({ key: 'task:2', date: '2026-10-20', minutes: 30 }),
+      entry({ key: 'task:3', employeeKey: 'board:42', employee: 'Петров', minutes: 15 })
+    ]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].total).toBe(150);
+    expect(rows[0].days).toEqual({ '2026-10-19': 120, '2026-10-20': 30 });
+    expect(rows[1].total).toBe(15);
+  });
+
+  it('starts on Monday across a month/year boundary and includes weekends', (): void => {
+    const start = timeWeekStart(new Date(2027, 0, 3, 12));
+    expect(timeDateKey(start)).toBe('2026-12-28');
+    const days = getTimeDays(start, 2);
+    expect(days).toHaveLength(14);
+    expect(days[13].key).toBe('2027-01-10');
+    expect(days.filter(day => day.weekend)).toHaveLength(4);
+    expect(timeDateKey(shiftTimeDate(start, 14))).toBe('2027-01-11');
+  });
+
+  it('keeps fractional production minutes until after the sum', (): void => {
+    expect(buildTimeRows([entry({ minutes: 0.25 }), entry({ key: 'work:2', minutes: 0.75 })])[0].total).toBe(1);
+    expect(formatTrackedTime(90)).toBe('1ч 30м');
+    expect(formatTrackedTime(60)).toBe('1ч');
+    expect(formatTrackedTime(0)).toBe('·');
+  });
+});
+
+describe('time tracking reads', () => {
+  const start = new Date('2026-10-18T21:00:00Z');
+  const end = new Date('2026-10-25T21:00:00Z');
+  const mark = { id: 1, user_id: 42, date_build: '2026-10-19T10:00:00Z', execution_time: 20, user: { id: 42, login: 'Иванов', tabel: '042' }, kol: 12 };
+
+  it('reads every results page and uses stored factual time without multiplying quantity', async (): Promise<void> => {
+    fetchMarks.mockReset();
+    fetchMarks.mockResolvedValueOnce({ count: 2, rows: [mark] }).mockResolvedValueOnce({ count: 2, rows: [{ ...mark, id: 2 }] });
+    const result = await loadWorkTime(start, end, () => true);
+    expect(result.map(item => item.minutes)).toEqual([20, 20]);
+    expect(fetchMarks.mock.calls.map(call => call[0].page)).toEqual([0, 1]);
+    expect(fetchMarks.mock.calls[0][0].dateRange).toEqual({ start: start.toISOString(), end: '2026-10-25T20:59:59.999Z' });
+  });
+
+  it('fails an incomplete results read rather than showing it as a complete sum', async (): Promise<void> => {
+    fetchMarks.mockReset();
+    fetchMarks.mockResolvedValue({ count: 1, rows: [] });
+    await expect(loadWorkTime(start, end, () => true)).rejects.toThrow('Incomplete');
+  });
+
+  it('ignores a response from a previous period', async (): Promise<void> => {
+    fetchMarks.mockReset();
+    let current = true;
+    fetchMarks.mockImplementation(async () => { current = false; return { count: 1, rows: [mark] }; });
+    expect(await loadWorkTime(start, end, () => current)).toEqual([]);
+    expect(fetchMarks).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads task cursors and preserves the ERP identity, author, task and date', async (): Promise<void> => {
+    fetchReport.mockReset();
+    const task = { id: 3, userId: 7, erpUserId: '42', serviceNumber: '042', createdAt: '2026-10-19T10:00:00Z', durationMinutes: 40, comment: 'Тест', actor: { login: 'Иванов' }, taskId: 12, taskTitle: 'Проверка', taskNumber: 5, projectId: 2, projectTitle: 'Проект', projectPrefix: 'TEST' };
+    fetchReport.mockResolvedValueOnce({ ok: true, data: { items: [task], nextCursor: 3 } }).mockResolvedValueOnce({ ok: true, data: { items: [{ ...task, id: 2 }], nextCursor: null } });
+    const result = await loadTaskTime(start, end, () => true);
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({ employeeKey: 'erp:42', minutes: 40, href: '/projects/2?task=12' });
+    expect(fetchReport.mock.calls.map(call => call[2])).toEqual([null, 3]);
+  });
+
+  it('does not turn a denied task response into zero hours', async (): Promise<void> => {
+    fetchReport.mockReset();
+    fetchReport.mockResolvedValue({ ok: false, status: 403 });
+    await expect(loadTaskTime(start, end, () => true)).rejects.toThrow('unavailable');
+  });
+});
