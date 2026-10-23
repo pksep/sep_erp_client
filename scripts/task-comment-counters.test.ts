@@ -39,12 +39,12 @@ describe('shared task comment counter', () => {
     const arrows = styles.find(([selector]) =>
       selector.includes('> .chevron-up')
     )!;
-    expect(header['grid-template-columns']).toBe('minmax(0, 1fr) auto auto');
+    expect(header['grid-template-columns']).toBe('minmax(0, 1fr) auto auto auto');
     expect(header['align-items']).toBe('center');
-    expect(counter['grid-column']).toBe('2');
+    expect(counter['grid-column']).toBe('3');
     expect(counter['grid-row']).toBe('1');
     expect(arrows[0]).toContain('> .chevron-down');
-    expect(arrows[1]['grid-column']).toBe('3');
+    expect(arrows[1]['grid-column']).toBe('4');
     expect(arrows[1]['grid-row']).toBe('1');
   });
 

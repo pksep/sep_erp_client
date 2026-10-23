@@ -1,4 +1,5 @@
 import boardApi from '@/utils/api/board-api';
+import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
@@ -247,13 +248,16 @@ const useBoardApi = () => {
   const fetchPersonalTasks = (
     scope: TPersonalTaskScope,
     offset: number,
-    limit = 50
+    limit = 50,
+    columnStatus?: TColumnStatus | null
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
       offset: String(offset),
       limit: String(limit)
     });
+
+    if (columnStatus) query.set('columnStatus', columnStatus);
 
     return boardApi.get<IPersonalTaskPage>(
       `/tasks/personal?${query.toString()}`

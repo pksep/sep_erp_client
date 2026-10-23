@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { compileTemplate, parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
-import { computed, effectScope, reactive, watch } from 'vue';
+import { computed, effectScope, reactive, ref, watch } from 'vue';
+import type { TColumnStatus } from '../src/views/TaskBoard/interface/column-status';
+import { normalizeColumnStatus } from '../src/views/TaskBoard/utils/column-status';
 import type {
   IPersonalTaskList,
   IPersonalTaskPage,
@@ -24,11 +26,15 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     .replace(/\r\n/g, '\n')
     .replace(/^import[\s\S]*?;\n/gm, '')
     .replace('export function', 'function');
-  const code = ts.transpileModule(`${source}\nusePersonalTaskList(kind);`, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022 }
-  }).outputText;
+  const code = ts.transpileModule(
+    `${source}\nusePersonalTaskList(kind, status);`,
+    {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 }
+    }
+  ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
-  const requests: { scope: string; offset: number }[] = [];
+  const status = ref<TColumnStatus | null>(null);
+  const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
     ok: boolean;
     data: IPersonalTaskPage;
@@ -39,15 +45,24 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
   const list: IPersonalTaskList = scope.run(() =>
     runInNewContext(code, {
       kind,
+      status,
+      ref,
+      normalizeColumnStatus,
       reactive,
       watch,
       useAuthStore: () => auth,
       useBoardApi: () => ({
         fetchPersonalTasks: (
           selected: string,
-          offset: number
+          offset: number,
+          _limit: number,
+          columnStatus?: TColumnStatus | null
         ): Promise<{ ok: boolean; data: IPersonalTaskPage }> => {
-          requests.push({ scope: selected, offset });
+          requests.push({
+            scope: selected,
+            offset,
+            ...(columnStatus ? { columnStatus } : {})
+          });
 
           return new Promise(resolve => pending.push(resolve));
         }
@@ -70,6 +85,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
   return {
     list,
     auth,
+    status,
     requests,
     errors,
     scope,
@@ -87,6 +103,49 @@ async function flush(): Promise<void> {
 }
 
 describe('personal task lists', () => {
+  it('resets pagination on a status change and rejects the previous filter response', async (): Promise<void> => {
+    const test = harness();
+    test.status.value = 'in_review';
+    expect(test.requests.at(-1)).toEqual({
+      scope: 'created',
+      offset: 0,
+      columnStatus: 'in_review'
+    });
+    test.resolve({
+      items: [{ task: { id: 1 }, projectId: 1, projectPrefix: 'OLD' }],
+      offset: 1,
+      hasMore: false
+    });
+    await flush();
+    expect(test.list.state.items).toEqual([]);
+    test.resolve({
+      items: [
+        {
+          task: { id: 2 },
+          projectId: 1,
+          projectPrefix: 'NEW',
+          columnStatus: 'in_review'
+        }
+      ],
+      offset: 1,
+      hasMore: true
+    });
+    await flush();
+    expect(test.list.state.items[0].columnStatus).toBe('in_review');
+    const pending = test.list.loadMore();
+    expect(test.requests.at(-1)).toEqual({
+      scope: 'created',
+      offset: 1,
+      columnStatus: 'in_review'
+    });
+    test.resolve({ items: [], offset: 1, hasMore: false });
+    await pending;
+    test.status.value = null;
+    expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
+    test.resolve({ items: [], offset: 0, hasMore: false });
+    await flush();
+    test.scope.stop();
+  });
   it('opens the canonical modal route without reading the feed or leaving projects', async (): Promise<void> => {
     const source = parse(
       readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8')
@@ -184,7 +243,7 @@ describe('personal task lists', () => {
         title: section.match(/title="([^"]+)"/)?.[1]
       }))
     ).toEqual([
-      { scope: 'created', title: 'Мои задачи' },
+      { scope: 'created', title: 'Задачи, созданные мной' },
       { scope: 'assigned', title: 'Задачи для меня' }
     ]);
     const component = readFileSync(
@@ -317,13 +376,14 @@ describe('personal task lists', () => {
         projectPrefix: 'ONE'
       }))
     });
-    const board = reactive({ tasks: [] as ITaskBoardTask[] });
+    const board = reactive({ tasks: [] as ITaskBoardTask[], columns: [] });
     const result: IPersonalTasksSectionHarness = runInNewContext(
       ts.transpileModule(`${source.slice(start, end)}\n({ visibleItems });`, {
         compilerOptions: { target: ts.ScriptTarget.ES2022 }
       }).outputText,
       {
         computed,
+        selectedStatus: ref(null),
         state,
         board,
         props: { scope: 'assigned' },

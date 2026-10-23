@@ -426,6 +426,7 @@ export const useTaskBoardStore = defineStore('task_board', {
     columns: [] as ITaskBoardColumn[],
     tasks: [] as ITaskBoardTask[],
     projectPrefix: '',
+    attributesOwnerOnly: true,
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[],
     projectTags: [] as IBoardTagItem[],
     usersOptions: [] as IBoardUserOption[],
@@ -484,6 +485,7 @@ export const useTaskBoardStore = defineStore('task_board', {
       this.taskFilters = createEmptyTaskQueryFilters();
       this.columnPageStates = {};
       this.projectPrefix = '';
+      this.attributesOwnerOnly = true;
       this.taskAttributeDefinitions = [];
       this.projectTags = [];
       this.usersOptions = [];
@@ -568,6 +570,7 @@ export const useTaskBoardStore = defineStore('task_board', {
         }
 
         this.projectPrefix = data?.prefix || '';
+        this.attributesOwnerOnly = data?.attributesOwnerOnly !== false;
         this.taskAttributeDefinitions = Array.isArray(
           data?.taskAttributeDefinitions
         )

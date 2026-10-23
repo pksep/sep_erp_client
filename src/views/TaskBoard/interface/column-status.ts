@@ -1,4 +1,9 @@
-export type TColumnStatus = 'queued' | 'in_progress' | 'completed';
+export type TColumnStatus =
+  | 'queued'
+  | 'in_progress'
+  | 'completed'
+  | 'in_review'
+  | 'archived';
 
 export type TColumnMovePermission = 'any_actions' | 'creators_only';
 
