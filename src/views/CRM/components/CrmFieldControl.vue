@@ -181,6 +181,10 @@ function updateValue(value: CrmDraftValue): void {
   /* В обёртке с вертикальными ошибками ширина атрибута не становится его высотой. */
   flex-basis: auto;
 }
+.crm-field--attribute :deep(fieldset.input-yui-kit.minor:not(:disabled)) {
+  /* Голубая подложка полей сохраняется и при белой поверхности таблиц. */
+  background-color: var(--table-surface-header);
+}
 .crm-field--reference-attribute {
   width: fit-content;
   max-width: 50%;
