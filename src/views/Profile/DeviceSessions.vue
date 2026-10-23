@@ -7,8 +7,13 @@
     <header class="device-sessions__header">
       <div>
         <h2 id="device-sessions-title">Центр авторизации</h2>
-        <p>Устройства и продукты, в которых используется ваш аккаунт.</p>
+
+        <p>
+          Здесь отображаются устройства и приложения, в которых выполнен вход в
+          ваш аккаунт.
+        </p>
       </div>
+
       <YButton
         size="small"
         type="secondary"
@@ -81,27 +86,20 @@
     </template>
 
     <ModalConfirm
-      v-if="confirmation"
       cancel-label="Отмена"
       confirm-label="Завершить"
       standard-buttons
-      :open="true"
+      :open="Boolean(confirmation)"
       @unmount-close="confirmation = null"
       @unmount-confirm="confirmRevoke"
     >
-      <template #title
-        >Завершить
-        {{
-          confirmation === 'others' ? 'все другие сеансы' : 'сеанс устройства'
-        }}?</template
-      >
-      {{
-        confirmation === 'others'
-          ? 'Это устройство останется подключённым.'
-          : selected?.current
-            ? 'Вы выйдете из аккаунта на этом устройстве.'
-            : 'Для доступа с этого устройства потребуется войти заново.'
-      }}
+      <template #title>Завершить сеанс</template>
+
+      <template #default>
+        Вы уверены, что хотите завершить сеанс с этого устройства? После
+        завершения сеанса потребуется повторно войти в аккаунт на этом
+        устройстве.
+      </template>
     </ModalConfirm>
   </section>
 </template>

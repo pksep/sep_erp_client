@@ -1008,6 +1008,8 @@ onMounted(async () => {
   padding: 30px;
 
   background-color: var(--surface-overlay);
+
+  border-radius: 5px;
 }
 
 .users-block__fetch-state {
@@ -1104,11 +1106,10 @@ onMounted(async () => {
   justify-content: center;
   gap: 20px;
 
-  background-color: var(--surface-overlay);
+  background-color: var(--surface-input-primary);
 
+  border: 0.5px solid var(--border-table);
   border-radius: 10px;
-
-  box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
 }
 
 .users-block__header {
