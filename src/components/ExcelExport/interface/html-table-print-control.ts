@@ -14,4 +14,5 @@ export interface HtmlTablePrintControlProps {
   rightModal?: boolean;
   buttonSize?: 'small' | 'medium';
   dataTestid?: string;
+  buttonLabel?: string;
 }
