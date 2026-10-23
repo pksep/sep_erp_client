@@ -20,6 +20,7 @@
         v-if="orderedSessions.length"
         type="outline"
         :disabled="busy"
+        size="small"
         @click="chooseOthers"
       >
         Завершить все сеансы

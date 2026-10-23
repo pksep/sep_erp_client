@@ -275,6 +275,7 @@
 
         <AttachFileComponent
           v-model="state.files"
+          class="users-block__media"
           permission-resource="files.attachments.user"
           horizontal
           :editable="isEdit || isCreated"
@@ -1077,6 +1078,20 @@ onMounted(async () => {
 
 .users-block__block_textarea {
   flex-wrap: wrap;
+}
+
+.users-block__media {
+  width: 100%;
+  min-width: 0;
+}
+
+.users-block__media.attach-file-component--horizontal
+  :deep(.attach-file-component__slider),
+.users-block__media.attach-file-component--horizontal
+  :deep(.attach-file-component__functional) {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
 }
 
 .users-block__info {

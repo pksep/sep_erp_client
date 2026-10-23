@@ -9,17 +9,19 @@
     <template #default>
       <div class="users-page__content">
         <div class="users-page__column">
-          <YBaseFilter
-            class="roles-select"
-            data-tour-id="UsersPage-Filter-Rol-1"
-            default-option="Не выбран"
-            title="Роль:"
-            is-posible-to-clear
-            is-search
-            :model-value="''"
-            :options="unwrapTitle(state.roles)"
-            @change="handleSelectRole"
-          />
+          <div ref="roleFilter" class="users-page__role-filter">
+            <YBaseFilter
+              class="roles-select"
+              data-tour-id="UsersPage-Filter-Rol-1"
+              default-option="Не выбран"
+              title="Роль:"
+              is-posible-to-clear
+              is-search
+              :model-value="''"
+              :options="unwrapTitle(state.roles)"
+              @change="handleSelectRole"
+            />
+          </div>
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title">
               {{ $tt('settings.staff') }}
@@ -106,7 +108,10 @@
           </div>
         </div>
 
-        <div class="users-page__column">
+        <div
+          class="users-page__column users-page__column_user"
+          :style="{ '--role-filter-height': `${roleFilterHeight}px` }"
+        >
           <Transition name="profile">
             <UsersBlock
               v-if="state.selectUser || state.selectStatus === 'create'"
@@ -148,6 +153,7 @@ import {
   onMounted,
   onUnmounted,
   reactive,
+  ref,
   useTemplateRef
 } from 'vue';
 import { useUsersStore } from '@/stores/users';
@@ -247,6 +253,24 @@ const {
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof UserTableListNew>>('table');
+const roleFilterRef = useTemplateRef<HTMLDivElement>('roleFilter');
+const roleFilterHeight = ref(0);
+let roleFilterObserver: ResizeObserver | null = null;
+
+/** Keeps the user card aligned with the top of the employee list. */
+function observeRoleFilter(): void {
+  const element = roleFilterRef.value;
+
+  // The filter is mounted with the page and defines the list's vertical offset.
+  if (!element) return;
+
+  // Observe later changes in the filter height, including font and layout changes.
+  roleFilterObserver = new ResizeObserver((): void => {
+    roleFilterHeight.value = element.getBoundingClientRect().height;
+  });
+  roleFilterObserver.observe(element);
+  roleFilterHeight.value = element.getBoundingClientRect().height;
+}
 
 const unmontsScrollTable = (e: Event): void => callPagination(e);
 
@@ -597,7 +621,10 @@ onMounted(async () => {
   await checkFirstOpenTable();
 });
 
+onMounted(observeRoleFilter);
+
 onUnmounted(() => {
+  roleFilterObserver?.disconnect();
   changeStyleProperties({
     overflow: 'initial'
   });
@@ -634,6 +661,10 @@ const { startThisTour } = useTour('users-page-tour', usersPageTour);
   max-width: 35.5%;
   height: 100%;
   flex-shrink: 0;
+}
+
+.users-page__column_user {
+  padding-top: calc(var(--role-filter-height) + 10px);
 }
 
 .users-page__list-wrapper {
