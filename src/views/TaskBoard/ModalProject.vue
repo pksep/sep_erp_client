@@ -22,25 +22,26 @@
         </h3>
 
         <!-- Администратор -->
-        <div class="short-information__information">
-          <span class="short-information__information-title"
-            >Администратор:</span
-          >
-          <span class="short-information__information-text">
-            {{ adminName }}
-          </span>
-        </div>
+        <div class="short-information__informations">
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Администратор:</span
+            >
+            <span class="short-information__information-text">
+              {{ adminName }}
+            </span>
+          </div>
 
-        <!-- Дата создания -->
-        <div class="short-information__information">
-          <span class="short-information__information-title"
-            >Дата создания:</span
-          >
-          <span class="short-information__information-text">
-            {{ createdDate }}
-          </span>
+          <!-- Дата создания -->
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Дата создания:</span
+            >
+            <span class="short-information__information-text">
+              {{ createdDate }}
+            </span>
+          </div>
         </div>
-
         <!-- Наименование -->
         <div class="short-information__category">
           <h4 class="short-information__category-title">Наименование:</h4>

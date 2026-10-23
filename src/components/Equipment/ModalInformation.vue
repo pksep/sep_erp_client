@@ -15,72 +15,76 @@
       <h3 class="short-information__headings">
         Краткая информация об оборудовании
       </h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">
-          Наименование:
-        </span>
-        <div class="short-information__information-text">
-          <span>{{ state.equipment.name }}</span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.equipment.name" />
-          </YTooltip>
-        </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Тип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.equipment.equipmentType.name }}
+      <div class="short-information__informations">
+        <div class="short-information__information">
+          <span class="short-information__information-title">
+            Наименование:
           </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.equipment.equipmentType.name" />
-          </YTooltip>
+          <div class="short-information__information-text">
+            <span>{{ state.equipment.name }}</span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.equipment.name" />
+            </YTooltip>
+          </div>
         </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Подтип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.equipment.equipmentPType.name }}
-          </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.equipment.equipmentPType.name" />
-          </YTooltip>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Тип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.equipment.equipmentType.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.equipment.equipmentType.name" />
+            </YTooltip>
+          </div>
+        </div>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Подтип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.equipment.equipmentPType.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.equipment.equipmentPType.name" />
+            </YTooltip>
+          </div>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>
-      <div class="short-information__btns">
-        <YButton
-          v-if="state.equipment"
-          data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
-          type="outline"
-          @click="handleClickFullInformation"
-        >
-          Полная информация
-        </YButton>
+      <div class="short-information__media-content">
+        <div class="short-information__btns">
+          <YButton
+            v-if="state.equipment"
+            data-tour-id="ModalInformation-Button-PolnayaInformaciya-1"
+            type="outline"
+            @click="handleClickFullInformation"
+          >
+            Полная информация
+          </YButton>
+        </div>
+        <MediaSlider
+          ref="mediaSliderRef"
+          class="short-information__slider"
+          :data="state.equipment.documents || []"
+        />
       </div>
-      <MediaSlider
-        ref="mediaSliderRef"
-        class="short-information__slider"
-        :data="state.equipment.documents || []"
-      />
       <TableDocument
         v-if="state.equipment.documents?.length"
         class="short-information__document"

@@ -13,114 +13,118 @@
       <h3 class="short-information__headings">
         Краткая информация о материале
       </h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">
-          Наименование:
-        </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.getOneMaterial.name }}
+      <div class="short-information__informations">
+        <div class="short-information__information">
+          <span class="short-information__information-title">
+            Наименование:
           </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.getOneMaterial.name" />
-          </YTooltip>
-        </div>
-      </div>
-      <div
-        v-if="state.materialAliases.length"
-        class="short-information__information short-information__information_aliases"
-      >
-        <details class="short-information__aliases">
-          <summary class="short-information__aliases-summary">
-            <span class="short-information__information-title">Алиасы:</span>
-            <span class="short-information__aliases-count">
-              {{ state.materialAliases.length }} шт
+          <div class="short-information__information-text">
+            <span>
+              {{ state.getOneMaterial.name }}
             </span>
-            <YIcon
-              class="short-information__aliases-icon"
-              color="var(--text-light-color)"
-              height="24"
-              name="chevron-right"
-              width="24"
-            />
-          </summary>
-          <div class="short-information__aliases-list">
-            <div
-              v-for="materialAlias in state.materialAliases"
-              :key="materialAlias.id"
-              class="short-information__aliases-item"
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
             >
-              <span class="short-information__aliases-text">
-                {{ materialAlias.alias }}
-              </span>
-              <YTooltip
-                height="24px"
-                hint="Копировать"
-                position="top-right"
-                size="small"
-                type="black"
-              >
-                <YCopyIcon :content="materialAlias.alias" />
-              </YTooltip>
-            </div>
+              <YCopyIcon :content="state.getOneMaterial.name" />
+            </YTooltip>
           </div>
-        </details>
-      </div>
-
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Тип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.getOneMaterial.typeMaterial.name }}
-          </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
-          </YTooltip>
         </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Подтип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.getOneMaterial.subtypeMaterial.name }}
-          </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
-          </YTooltip>
+        <div
+          v-if="state.materialAliases.length"
+          class="short-information__information short-information__information_aliases"
+        >
+          <details class="short-information__aliases">
+            <summary class="short-information__aliases-summary">
+              <span class="short-information__information-title">Алиасы:</span>
+              <span class="short-information__aliases-count">
+                {{ state.materialAliases.length }} шт
+              </span>
+              <YIcon
+                class="short-information__aliases-icon"
+                color="var(--text-light-color)"
+                height="24"
+                name="chevron-right"
+                width="24"
+              />
+            </summary>
+            <div class="short-information__aliases-list">
+              <div
+                v-for="materialAlias in state.materialAliases"
+                :key="materialAlias.id"
+                class="short-information__aliases-item"
+              >
+                <span class="short-information__aliases-text">
+                  {{ materialAlias.alias }}
+                </span>
+                <YTooltip
+                  height="24px"
+                  hint="Копировать"
+                  position="top-right"
+                  size="small"
+                  type="black"
+                >
+                  <YCopyIcon :content="materialAlias.alias" />
+                </YTooltip>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Тип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.getOneMaterial.typeMaterial.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+            </YTooltip>
+          </div>
+        </div>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Подтип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.getOneMaterial.subtypeMaterial.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+            </YTooltip>
+          </div>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>
-      <div v-if="state.getOneMaterial" class="short-information__btns">
-        <YButton
-          data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"
-          type="outline"
-          @click="handleClickFullInformation"
-        >
-          Полная информация
-        </YButton>
+      <div class="short-information__media-content">
+        <div v-if="state.getOneMaterial" class="short-information__btns">
+          <YButton
+            data-tour-id="ModalMaterialInformation-Button-PolnayaInformaciya-1"
+            type="outline"
+            @click="handleClickFullInformation"
+          >
+            Полная информация
+          </YButton>
+        </div>
+        <MediaSlider
+          ref="mediaSliderRef"
+          class="short-information__slider"
+          :data="state.getOneMaterial.documents || []"
+        />
       </div>
-      <MediaSlider
-        ref="mediaSliderRef"
-        class="short-information__slider"
-        :data="state.getOneMaterial.documents || []"
-      />
       <TableDocument
         v-if="state.getOneMaterial.documents?.length"
         class="short-information__document"
@@ -327,7 +331,6 @@ const { startThisTour } = useTour(
 
 .short-information__information_aliases {
   display: block;
-  margin-top: -10px;
 }
 
 .short-information__aliases {

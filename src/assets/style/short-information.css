@@ -8,7 +8,6 @@
 
 .short-information__modal {
   width: 666px;
-
 }
 
 .short-information__headings {
@@ -27,7 +26,6 @@
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
-  margin-top: -10px;
 
   & .short-information__information-text {
     display: block;
@@ -53,6 +51,16 @@
   }
 }
 
+.short-information__informations,
+.short-information__media-content {
+  display: grid;
+  gap: 10px;
+}
+
+.short-information__media-content {
+  margin-bottom: -5px;
+}
+
 .short-information__category {
   display: grid;
   gap: 15px;
@@ -73,7 +81,6 @@
   border-radius: 15px;
   overflow: hidden;
 }
-
 
 .short-information__characteristic {
   display: grid;
@@ -140,13 +147,7 @@
   padding: 8px 12px;
 }
 
-.short-information__slider {
-  margin-top: -10px;
-  margin-bottom: -5px;
-}
-
 fieldset.input-yui-kit.readonly {
-
   & :deep(textarea.input-yui-kit__input) {
     border: 0;
     border-radius: 5px;

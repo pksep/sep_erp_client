@@ -1659,3 +1659,9 @@ button {
 h3 {
   font-weight: 400;
 }
+
+h3,
+p {
+  margin: 0;
+
+}

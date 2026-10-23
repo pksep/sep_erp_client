@@ -17,88 +17,90 @@
         class="short-information"
         :data-testid="`${props.dataTestid}-SectionInformation`"
       >
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-SectionInformation-Name`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-InformationName-Title`"
-            >Наименование:
-          </span>
+        <div class="short-information__informations">
           <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-InformationName-Text`"
-          >
-            <span :data-testid="`${props.dataTestid}-InformationName-Name`">{{
-              state.getOneSelectDetal.name
-            }}</span>
-            <YTooltip
-              hint="Копировать"
-              position="top-right"
-              size="small"
-              type="black"
-              :data-testid="`${props.dataTestid}-InformationName-CopyTooltip`"
-            >
-              <YCopyIcon
-                :content="state.getOneSelectDetal.name"
-                :data-testid="`${props.dataTestid}-InformationName-Copy`"
-              />
-            </YTooltip>
-          </div>
-        </div>
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-Designation-Title`"
-          >
-            Обозначение:
-          </span>
-          <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-DesignationInformation-Text`"
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-SectionInformation-Name`"
           >
             <span
-              :data-testid="`${props.dataTestid}-DesignationInformation-Title`"
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-InformationName-Title`"
+              >Наименование:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-InformationName-Text`"
             >
-              {{ state.getOneSelectDetal.designation }}</span
-            >
-            <YTooltip
-              hint="Копировать"
-              position="top-right"
-              size="small"
-              type="black"
-              :data-testid="`${props.dataTestid}-DesignationInformation-CopyIconTooltip`"
-            >
-              <YCopyIcon
-                :content="state.getOneSelectDetal.designation"
-                :data-testid="`${props.dataTestid}-DesignationInformation-CopyIcon`"
-              />
-            </YTooltip>
+              <span :data-testid="`${props.dataTestid}-InformationName-Name`">{{
+                state.getOneSelectDetal.name
+              }}</span>
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-InformationName-CopyTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.getOneSelectDetal.name"
+                  :data-testid="`${props.dataTestid}-InformationName-Copy`"
+                />
+              </YTooltip>
+            </div>
           </div>
-        </div>
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-SectionInformation-Discontinued`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-discontinued-Title`"
-          >
-            Снято с производства:
-          </span>
           <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
           >
-            <YCheckbox
-              v-model="state.getOneSelectDetal.discontinued"
-              color="red"
-              disabled
-            />
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Designation-Title`"
+            >
+              Обозначение:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-DesignationInformation-Text`"
+            >
+              <span
+                :data-testid="`${props.dataTestid}-DesignationInformation-Title`"
+              >
+                {{ state.getOneSelectDetal.designation }}</span
+              >
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-DesignationInformation-CopyIconTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.getOneSelectDetal.designation"
+                  :data-testid="`${props.dataTestid}-DesignationInformation-CopyIcon`"
+                />
+              </YTooltip>
+            </div>
+          </div>
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-SectionInformation-Discontinued`"
+          >
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-discontinued-Title`"
+            >
+              Снято с производства:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+            >
+              <YCheckbox
+                v-model="state.getOneSelectDetal.discontinued"
+                color="red"
+                disabled
+              />
+            </div>
           </div>
         </div>
         <h4
@@ -108,58 +110,60 @@
           Медиа файлы
         </h4>
 
-        <div
-          class="short-information__btns"
-          :data-testid="`${props.dataTestid}-Buttons`"
-        >
-          <YButton
-            v-if="state.getOneSelectDetal"
-            data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
-            @click="openInNewTabHandle"
+        <div class="short-information__media-content">
+          <div
+            class="short-information__btns"
+            :data-testid="`${props.dataTestid}-Buttons`"
           >
-            Полная информация
-          </YButton>
+            <YButton
+              v-if="state.getOneSelectDetal"
+              data-tour-id="ModalDetal-Button-PolnayaInformaciya-1"
+              type="outline"
+              :data-testid="`${props.dataTestid}-Buttons-ShowFullInformationButton`"
+              @click="openInNewTabHandle"
+            >
+              Полная информация
+            </YButton>
 
-          <YButton
-            v-if="state.getOneSelectDetal?.techProcesses"
-            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
-            @click="showTechProcess"
-          >
-            Технологический процесс
-          </YButton>
+            <YButton
+              v-if="state.getOneSelectDetal?.techProcesses"
+              data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-2"
+              type="outline"
+              :data-testid="`${props.dataTestid}-Buttons-ShowTechProcessButton`"
+              @click="showTechProcess"
+            >
+              Технологический процесс
+            </YButton>
 
-          <YButton
-            v-else
-            data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
-            @click="createTechProcess"
-          >
-            Технологический процесс ({{ countOperation }})
-          </YButton>
+            <YButton
+              v-else
+              data-tour-id="ModalDetal-Button-TehnologicheskiiProcess-3"
+              type="outline"
+              :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
+              @click="createTechProcess"
+            >
+              Технологический процесс ({{ countOperation }})
+            </YButton>
 
-          <YButton
-            class="short-information__btns-icon"
-            data-tour-id="ModalDetal-Button-Deistvie4-4"
-            type="outline"
-            disabled
-            :data-testid="`${props.dataTestid}-Buttons-Icon`"
-          >
-            <YIcon name="external-link" />
-          </YButton>
+            <YButton
+              class="short-information__btns-icon"
+              data-tour-id="ModalDetal-Button-Deistvie4-4"
+              type="outline"
+              disabled
+              :data-testid="`${props.dataTestid}-Buttons-Icon`"
+            >
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
+
+          <MediaSlider
+            v-if="state.selectedDetal"
+            ref="mediaSliderRef"
+            class="short-information__slider"
+            :data="state.selectedDetal.documents || []"
+            :data-testid="`${props.dataTestid}-MediaSlider`"
+          />
         </div>
-
-        <MediaSlider
-          v-if="state.selectedDetal"
-          ref="mediaSliderRef"
-          class="short-information__slider"
-          :data="state.selectedDetal.documents || []"
-          :data-testid="`${props.dataTestid}-MediaSlider`"
-        />
         <TableDocument
           class="short-information__document"
           permission-resource="files.attachments.detal"
