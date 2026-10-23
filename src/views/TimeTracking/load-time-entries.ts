@@ -34,9 +34,11 @@ export const loadWorkTime = async (
     for (const mark of result.rows) {
       const key = `work:${mark.id}`;
       const date = timeDateKey(new Date(mark.date_build));
+      const employeeId = mark.user_id ?? mark.user?.id;
+
       entries.set(key, {
         key,
-        employeeKey: `erp:${mark.user_id}`,
+        employeeKey: employeeId ? `erp:${employeeId}` : 'work:unassigned',
         employee: mark.user?.login || 'Сотрудник не указан',
         serviceNumber: mark.user?.tabel ?? '',
         date,
@@ -47,7 +49,7 @@ export const loadWorkTime = async (
           .filter(Boolean)
           .join(' '),
         comment: mark.description ?? '',
-        href: `/resultworks?startDate=${date}&endDate=${date}&responsibleUserIds=${mark.user_id}`
+        href: `/resultworks?startDate=${date}&endDate=${date}${employeeId ? `&responsibleUserIds=${employeeId}` : ''}`
       });
     }
     loaded += result.rows.length;

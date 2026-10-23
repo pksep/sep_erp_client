@@ -65,6 +65,18 @@ describe('time tracking reads', () => {
     await expect(loadWorkTime(start, end, () => true)).rejects.toThrow('Incomplete');
   });
 
+  it('keeps legacy marks without an employee in a separate row', async (): Promise<void> => {
+    fetchMarks.mockReset();
+    fetchMarks.mockResolvedValue({ count: 2, rows: [mark, { ...mark, id: 2, user_id: null, user: null }] });
+    const result = await loadWorkTime(start, end, () => true);
+    const rows = buildTimeRows(result);
+
+    expect(rows).toHaveLength(2);
+    expect(rows.reduce((sum, row) => sum + row.total, 0)).toBe(40);
+    expect(result[1]).toMatchObject({ employeeKey: 'work:unassigned', employee: 'Сотрудник не указан', minutes: 20 });
+    expect(result[1].href).not.toContain('responsibleUserIds');
+  });
+
   it('ignores a response from a previous period', async (): Promise<void> => {
     fetchMarks.mockReset();
     let current = true;

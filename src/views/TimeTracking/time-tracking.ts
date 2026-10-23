@@ -7,7 +7,7 @@ export const workTimePageSchema = z.object({
   rows: z.array(
     z.object({
       id: z.number().int().positive(),
-      user_id: z.number().int().positive(),
+      user_id: z.number().int().positive().nullable(),
       date_build: z.string().datetime({ offset: true }),
       execution_time: z.number().nonnegative(),
       description: z.string().nullish(),
