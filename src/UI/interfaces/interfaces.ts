@@ -304,6 +304,8 @@ export interface IFilterProps extends IDataTestidProp {
 
 export interface IPushNotificationProps {
   isNotApp?: boolean;
+  /** Только внутри модального dialog уведомление использует верхний слой браузера. */
+  inModal?: boolean;
 }
 
 export interface IFilterOrders extends IDataTestidProp {

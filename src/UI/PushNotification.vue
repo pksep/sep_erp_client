@@ -10,12 +10,14 @@
     >
       <YPushNotification
         :class="{
+          'push-notification_document': !props.inModal,
           'push-notification_persistent': msg.persistent,
           'push-notification_recalculation':
             msg.id === 'production-recalculation'
         }"
         :description="msg.message"
         :push-key="msg.id"
+        :show-popover="props.inModal ?? false"
         :style="style(inx)"
         :timeout="msg.persistent ? 0 : notificationsStore.getTimeout"
         :title="msg.title"
@@ -74,6 +76,16 @@ const getMessageType = (type: string): string => {
 </script>
 
 <style scoped>
+/* На странице уведомления ниже шапки (z-index: 10), включая её выпадающее меню. */
+.push-notification-yui-kit.push-notification_document {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  z-index: 9;
+}
+
 /* Синий акцент остаётся у иконки и линии; текст использует основной цвет темы. */
 .push-notification-yui-kit.push-notification_recalculation {
   --text-brand: var(--text-link, #2563eb);
