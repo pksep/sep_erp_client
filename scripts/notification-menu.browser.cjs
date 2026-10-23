@@ -115,6 +115,13 @@ async function main() {
           type: 'i',
           persistent: true
         });
+      window.showAction = () =>
+        store.addUserActionNotified({
+          id: 'regular-action',
+          title: 'Успешно',
+          message: 'Сохранено',
+          type: 's'
+        });
     });
     const notice = page.locator('.push-notification-yui-kit');
     const toggle = page.locator('.menu-yui-kit__heading');
@@ -199,6 +206,18 @@ async function main() {
     });
     console.log(
       'PASS modal portal and restored document layer after dialog closes'
+    );
+    await page.evaluate(() => window.showAction());
+    const action = page.locator('[id="regular-action"]');
+    await action.waitFor();
+    await action.locator('.notification-yui-kit__exit').click();
+    await action.waitFor({ state: 'detached' });
+    await page.evaluate(() => window.showAction());
+    await action.waitFor();
+    await action.waitFor({ state: 'detached', timeout: 5000 });
+    assert.equal(await notice.count(), 1);
+    console.log(
+      'PASS ordinary notifications close by button and timer; persistent status stays'
     );
     assert.deepEqual(errors, []);
   } finally {
