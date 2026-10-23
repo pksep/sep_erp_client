@@ -443,6 +443,10 @@ td.time-sheet__total {
 .time-sheet__days-header:hover {
   color: var(--text-brand);
 }
+/* Слева уже находится rowspan сотрудника, поэтому первый день не является краем таблицы. */
+.time-sheet__days-header > th.table-th:first-child {
+  border-left: 0.5px solid var(--border-table);
+}
 .time-sheet__weekend {
   background-color: var(--table-surface-accent);
 }
