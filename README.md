@@ -14,6 +14,34 @@ bun install --frozen-lockfile
 bun run start:dev
 ```
 
+Чтобы работать без внешних сервисов, добавьте в `.env.development.local`:
+
+```dotenv
+VITE_DEV_EXTERNAL_SERVICES_ENABLED=false
+```
+
+Перезапустите Vite. Клиент перестанет обращаться к уведомлениям, доскам
+(включая фоновую активность меню), MinIO/CDN, календарю и базе знаний.
+Изображения заменяются существующими заглушками; локальные `blob:`/`data:`
+превью остаются доступны. Запись в отключённые сервисы не считается успешной.
+Основной ERP API и проверка сессии продолжают работать.
+
+Для выборочного отключения оставьте общий флаг `true` (или не задавайте)
+и установите нужные флаги в `false`:
+
+```dotenv
+VITE_NOTIFICATION_SERVICE_ENABLED=false
+VITE_BOARD_SERVICE_ENABLED=false
+VITE_FILE_SERVICE_ENABLED=false
+VITE_CALENDAR_SERVICE_ENABLED=false
+VITE_KNOWLEDGE_BASE_SERVICE_ENABLED=false
+```
+
+Общий `false` отключает все перечисленные сервисы, даже если отдельный флаг
+равен `true`. Новые переключатели действуют только в dev. Существующий
+`VITE_NOTIFICATION_SERVICE_ENABLED` сохраняет своё действие и в production.
+Без настроек поведение остаётся прежним.
+
 ### Compiles and minifies for production
 
 ```

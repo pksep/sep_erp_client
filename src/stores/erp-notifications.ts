@@ -524,6 +524,12 @@ export const useNotificationStore = defineStore('notification', () => {
    * Настройка WebSocket соединения для получения уведомлений в реальном времени.
    */
   const setupWebSockets = (): void => {
+    // Проверяем в самой точке подключения, независимо от вызывающего компонента.
+    if (!IS_NOTIFICATION_SERVICE_ENABLED) {
+      cleanupWebSockets();
+      return;
+    }
+
     const authStore = useAuthStore();
     const token = authStore.getAuth?.token;
 

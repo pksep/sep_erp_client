@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 import { io, Socket } from 'socket.io-client';
 import { telemetryError, telemetryLog } from '@/telemetry/otel-logs';
 import { SeverityNumber } from '@opentelemetry/api-logs';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   ITaskMovedEvent,
   ITaskRelocatedEvent
@@ -21,7 +22,9 @@ const BOARD_SOCKET_PATH =
  */
 export function useBoardSocket() {
   const socket = shallowRef<Socket | null>(null);
-  const connectionState = ref<TBoardConnectionState>('connecting');
+  const connectionState = ref<TBoardConnectionState>(
+    IS_BOARD_SERVICE_ENABLED ? 'connecting' : 'disconnected'
+  );
   let currentBoardId: number | null = null;
   let hasConnected = false;
   const connectionRestoredHandlers = new Set<() => void | Promise<void>>();
@@ -41,7 +44,10 @@ export function useBoardSocket() {
   }
 
   /** Создаёт соединение и отслеживает его состояние для интерфейса доски. */
-  function connect() {
+  function connect(): void {
+    // Проверяем до создания Socket.IO Manager с бесконечным reconnect.
+    if (!IS_BOARD_SERVICE_ENABLED) return;
+
     if (socket.value?.connected) return;
 
     if (socket.value) {

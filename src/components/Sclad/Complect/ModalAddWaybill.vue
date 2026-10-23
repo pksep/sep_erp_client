@@ -2492,6 +2492,7 @@
             button-size="medium"
             data-testid="ModalAddWaybill-ExcelExport"
             data-tour-id="ModalAddWaybill-ExcelExport"
+            selection-key="components/Sclad/Complect/ModalAddWaybill:excel"
             right-modal
             :column-definitions="ComplectationWaybillExcelColumnDefinitions"
             :create-request="createExcelRequest"
@@ -4259,10 +4260,6 @@ h3 {
 .table-td {
   hyphens: auto;
   overflow-wrap: break-word;
-}
-
-:deep(textarea.input-yui-kit__input) {
-  min-height: 105px;
 }
 
 .modal-add-waybill__table td {

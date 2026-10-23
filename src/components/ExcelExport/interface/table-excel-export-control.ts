@@ -4,6 +4,8 @@ import type {
 } from '@pksep/zod-shared';
 
 interface TableColumnSelectionControlOptions {
+  /** Постоянный ключ таблицы и действия, независимый от фильтров и номера записи. */
+  selectionKey: string;
   columnDefinitions: Readonly<Record<string, ExcelExportColumnDefinition>>;
   /** Подпись подтверждения; по умолчанию сохраняется штатное «Экспортировать». */
   submitLabel?: string;

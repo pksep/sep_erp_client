@@ -85,6 +85,7 @@
             data-testid="ResultWork-Button-Print"
             data-tour-id="ResultWork-Print"
             print-target="#result-work"
+            selection-key="views/ResultWork/ResultWork:print"
             side-panel-target=".result-work__table-wrapper"
             :column-definitions="ResultWorkExcelExportColumnDefinitions"
             :disabled="stateTable.loader"
@@ -95,6 +96,7 @@
             data-testid="ResultWork-ExcelExport"
             data-tour-id="ResultWork-ExcelExport"
             disabled-reason="Дождитесь загрузки таблицы"
+            selection-key="views/ResultWork/ResultWork:excel"
             side-panel-target=".result-work__table-wrapper"
             side-panel
             :column-definitions="ResultWorkExcelExportColumnDefinitions"

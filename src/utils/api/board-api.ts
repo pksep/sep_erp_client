@@ -4,6 +4,7 @@ import { getBoardRequestAction } from '@/utils/permissions/board-request-action'
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER from '@/utils/path';
 import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 
 /**
  * Обёртка над fetch для Board API.
@@ -70,6 +71,11 @@ async function boardApiFetch<T = unknown>(
   options: BoardApiOptions = {},
   retryAfterDevLogin = true
 ): Promise<{ ok: boolean; status: number; data: T }> {
+  // Отключённый dev-сервис не запускает fetch, авторизацию и повторы запросов.
+  if (!IS_BOARD_SERVICE_ENABLED) {
+    return { ok: false, status: 503, data: null };
+  }
+
   const { body, headers, ...rest } = options;
   const authStore = useAuthStore();
   const sessionRevision = authStore._sessionRevision;

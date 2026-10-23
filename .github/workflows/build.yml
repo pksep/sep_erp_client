@@ -32,6 +32,11 @@ jobs:
       - name: Upgrade zod-shared to canary
         id: upgrade
         run: |
+          if node -e "process.exit(require('./package.json').dependencies['@pksep/zod-shared'].startsWith('file:') ? 0 : 1)"; then
+            echo "CRM integration pins the reviewed shared contracts; keeping the local package."
+            echo "changes=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
           pnpm add @pksep/zod-shared@canary
 
           if git diff --exit-code package.json pnpm-lock.yaml; then

@@ -137,6 +137,7 @@
           button-size="medium"
           data-testid="ModalOperationPathMetaloworking-Button-Print"
           print-target="#spec_table"
+          selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
           type="outline"
           right-modal
           :print-action="printPage"
@@ -781,7 +782,6 @@ watch(
   flex-direction: column;
 }
 textarea {
-  height: 90px;
   width: 90%;
   border: 1px solid #d3d3d3;
   border-radius: 4px;

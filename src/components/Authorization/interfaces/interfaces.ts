@@ -10,3 +10,11 @@ export interface IProfile {
   login: string;
   tabel: string;
 }
+
+export interface ILoginPayload {
+  id: number;
+  tabel: string;
+  login?: string;
+  password: string;
+  saveSession: boolean;
+}

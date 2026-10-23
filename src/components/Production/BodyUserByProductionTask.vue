@@ -45,6 +45,7 @@
           class="body-user-by-production-task__button"
           data-tour-id="UserTask-Print"
           print-target="#body-user-by-production-task"
+          selection-key="components/Production/BodyUserByProductionTask:print"
           right-modal
           :column-definitions="
             ProductionUserSummaryExcelExportColumnDefinitions
@@ -57,6 +58,7 @@
         <TableExcelExportControl
           data-tour-id="UserTask-ExcelExport"
           disabled-reason="Дождитесь загрузки таблицы"
+          selection-key="components/Production/BodyUserByProductionTask:excel"
           right-modal
           :column-definitions="
             ProductionUserSummaryExcelExportColumnDefinitions

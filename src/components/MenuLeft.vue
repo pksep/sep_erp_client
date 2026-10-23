@@ -1,6 +1,7 @@
 <template>
   <nav
     data-testid="LeftMenu"
+    data-tour-id="MenuLeft-Navigation"
     :class="{ menu: true, menu__collapsed: state.isCollapsed }"
   >
     <div class="menu__top" data-testid="Header-Logotype">
@@ -156,11 +157,8 @@
                   />
                   <YBadges
                     v-if="
-                      [
-                        'calendar',
-                        'knowledge-base',
-                        'production-model'
-                      ].includes(item.name) && !state.isCollapsed
+                      ['calendar', 'production-model'].includes(item.name) &&
+                      !state.isCollapsed
                     "
                     class="menu__beta-badge"
                     text="BETA"

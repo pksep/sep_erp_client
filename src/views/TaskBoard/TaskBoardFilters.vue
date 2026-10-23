@@ -1,22 +1,24 @@
 <template>
   <section
-    aria-label="Поиск и фильтры задач"
     class="task-board-filters"
+    :aria-label="props.ariaLabel"
+    :class="{ 'task-board-filters--actions-right': props.actionsRight }"
     :data-testid="props.dataTestid"
     @focusin="positionFilterSummary"
     @pointermove="positionFilterSummary"
     @pointerover="positionFilterSummary"
   >
     <div
+      v-if="props.showSearch"
       class="task-board-filters__control task-board-filters__control--search"
     >
       <YSearch
         v-model="searchModel"
         class="task-board-filters__search"
-        data-tour-id="TaskBoardFilters-Filter-Poisk-1"
         height="40px"
-        placeholder="Поиск"
         :data-testid="`${props.dataTestid}-Search`"
+        :data-tour-id="props.searchTourId"
+        :placeholder="props.searchPlaceholder"
         :show-history="false"
       />
     </div>
@@ -37,7 +39,11 @@
       </YButton>
     </div>
 
-    <TaskBoardViewSwitch v-model="viewModel" />
+    <TaskBoardViewSwitch
+      v-if="!props.actionsRight"
+      v-model="viewModel"
+      :data-tour-id="props.viewTourId"
+    />
 
     <div
       class="task-board-filters__filter-scroll"
@@ -91,6 +97,7 @@
         </YSelectList>
 
         <YBaseFilter
+          v-if="!props.customFilters"
           v-model="projectIdModel"
           class="task-board-filters__filter task-board-filters__filter--project"
           data-tour-id="TaskBoardFilters-Filter-Proekt-2"
@@ -107,7 +114,21 @@
           :key="activeFilter"
         >
           <div
-            v-if="activeFilter === 'assignee'"
+            v-if="props.customFilters"
+            class="task-board-filters__optional-filter"
+          >
+            <slot name="filter" :filter="activeFilter" />
+            <button
+              class="task-board-filters__remove-filter"
+              type="button"
+              :aria-label="`Убрать фильтр «${props.customFilters.find(item => item.key === activeFilter)?.label}»`"
+              @click="removeFilter(activeFilter)"
+            >
+              <YIcon height="16" name="cross-large" width="16" />
+            </button>
+          </div>
+          <div
+            v-else-if="activeFilter === 'assignee'"
             class="task-board-filters__optional-filter"
           >
             <BoardUserFilter
@@ -271,6 +292,11 @@
         </template>
       </div>
     </div>
+    <TaskBoardViewSwitch
+      v-if="props.actionsRight"
+      v-model="viewModel"
+      :data-tour-id="props.viewTourId"
+    />
   </section>
 </template>
 
@@ -301,12 +327,19 @@ const props = withDefaults(defineProps<ITaskBoardFiltersProps>(), {
   projectOptions: () => [],
   users: () => [],
   tags: () => [],
-  dataTestid: 'TaskBoardFilters'
+  dataTestid: 'TaskBoardFilters',
+  initialCustomFilters: (): string[] => [],
+  searchPlaceholder: 'Поиск',
+  showSearch: true,
+  actionsRight: false,
+  ariaLabel: 'Поиск и фильтры задач',
+  searchTourId: 'TaskBoardFilters-Filter-Poisk-1'
 });
 
 const emit = defineEmits<{
   (e: 'open-project-settings'): void;
   (e: 'project-change', projectId: string): void;
+  (e: 'remove-filter', filter: string): void;
 }>();
 
 let activeSummary: HTMLElement | null = null;
@@ -359,25 +392,27 @@ const hideFilterSummary = (): void => {
 
 const searchModel = defineModel<string>('search', { required: true });
 const dateRangeModel = defineModel<IRangeForDatePicker>('dateRange', {
-  required: true
+  default: (): IRangeForDatePicker => ({ start: null, end: null })
 });
 const archiveModel = defineModel<'active' | 'archived'>('archive', {
   default: 'active'
 });
 const viewModel = defineModel<TTaskBoardView>('view', { default: 'cards' });
-const projectIdModel = defineModel<string>('projectId', { required: true });
+const projectIdModel = defineModel<string>('projectId', { default: '' });
 const assigneeIdsModel = defineModel<string[]>('assigneeIds', {
-  required: true
+  default: (): string[] => []
 });
 const creatorIdsModel = defineModel<string[]>('creatorIds', {
-  required: true
+  default: (): string[] => []
 });
 const prioritiesModel = defineModel<string[]>('priorities', {
-  required: true
+  default: (): string[] => []
 });
-const tagIdsModel = defineModel<string[]>('tagIds', { required: true });
+const tagIdsModel = defineModel<string[]>('tagIds', {
+  default: (): string[] => []
+});
 const showSubtasksModel = defineModel<boolean>('showSubtasks', {
-  required: true
+  default: false
 });
 
 const addFilterOptionsId = `task-board-add-filter-options-${useId()}`;
@@ -410,11 +445,13 @@ const priorityKeys = new Set(priorityOptions.map(option => option.key));
 const state = reactive({
   isAddFilterOpened: false,
   isStorageReady: false,
-  activeFilters: [] as TTaskBoardOptionalFilter[]
+  activeFilters: [...props.initialCustomFilters]
 });
 
 const availableFilters = computed(() =>
-  optionalFilters.filter(filter => !state.activeFilters.includes(filter.key))
+  (props.customFilters ?? optionalFilters).filter(
+    filter => !state.activeFilters.includes(filter.key)
+  )
 );
 
 /** Преобразует boolean-состояние в строковый ключ однозначного YBaseFilter. */
@@ -523,6 +560,9 @@ const readStoredFilters = (projectId: string): ITaskBoardStoredFilterValues => {
 
 /** Восстанавливает фильтры текущего проекта из локального хранилища. */
 const restoreStoredFilters = (projectId: string): void => {
+  // Другая сущность подставляет свои фильтры, не читая настройки задач.
+  if (props.customFilters) return;
+
   const storedFilters = readStoredFilters(projectId);
   dateRangeModel.value = storedFilters.dateRange;
   searchModel.value = storedFilters.search;
@@ -537,13 +577,18 @@ const restoreStoredFilters = (projectId: string): void => {
 
 /** Сохраняет выбранные фильтры текущего проекта только в браузере. */
 const saveStoredFilters = (): void => {
-  if (!state.isStorageReady || typeof window === 'undefined') return;
+  if (
+    props.customFilters ||
+    !state.isStorageReady ||
+    typeof window === 'undefined'
+  )
+    return;
 
   const storedFilters: ITaskBoardStoredFilterValues = {
     dateRange: dateRangeModel.value,
     archive: archiveModel.value,
     search: searchModel.value,
-    activeFilters: state.activeFilters,
+    activeFilters: state.activeFilters.filter(isOptionalFilter),
     assigneeIds: assigneeIdsModel.value,
     creatorIds: creatorIdsModel.value,
     priorities: prioritiesModel.value,
@@ -568,7 +613,7 @@ const handleAddFilterOpenChange = (isOpened: boolean): void => {
 };
 
 /** Добавляет выбранный фильтр в панель и закрывает список. */
-const addFilter = (filter: TTaskBoardOptionalFilter): void => {
+const addFilter = (filter: string): void => {
   // Защищаемся от повторного добавления одного фильтра.
   if (!state.activeFilters.includes(filter)) {
     state.activeFilters.unshift(filter);
@@ -579,9 +624,15 @@ const addFilter = (filter: TTaskBoardOptionalFilter): void => {
 };
 
 /** Удаляет фильтр из панели и сбрасывает связанное значение. */
-const removeFilter = (filter: TTaskBoardOptionalFilter): void => {
+const removeFilter = (filter: string): void => {
   // Сначала скрываем сам контрол.
   state.activeFilters = state.activeFilters.filter(item => item !== filter);
+
+  if (props.customFilters) {
+    emit('remove-filter', filter);
+
+    return;
+  }
 
   // Скрытый фильтр не должен продолжать влиять на задачи.
   if (filter === 'assignee') assigneeIdsModel.value = [];
@@ -632,6 +683,8 @@ onMounted(() => {
 
 // Переход к архивным доскам раскрывает тот же фильтр, без дублирования компонентов.
 watch(archiveModel, value => {
+  if (props.customFilters) return;
+
   if (value === 'archived' && !state.activeFilters.includes('archive'))
     state.activeFilters.unshift('archive');
 });
@@ -705,6 +758,12 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
   width: 0;
   height: 0;
   display: none;
+}
+
+/* Тот же блок действий, с требуемым CRM выравниванием справа. */
+.task-board-filters--actions-right .task-board-filters__filter-scroll {
+  display: flex;
+  justify-content: safe flex-end;
 }
 
 .task-board-filters__settings.button-yui-kit {
@@ -803,13 +862,13 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
   white-space: nowrap;
 }
 
-.task-board-filters__filter,
-.task-board-filters__filter--project,
+:deep(.task-board-filters__filter),
+:deep(.task-board-filters__filter--project),
 .task-board-filters__optional-filter {
   flex: 0 0 auto;
 }
 
-.task-board-filters__filter {
+:deep(.task-board-filters__filter) {
   --width: max-content;
   --filter-padding: 0 10px;
   width: max-content;
@@ -820,8 +879,9 @@ onUnmounted(() => window.removeEventListener('resize', refreshFilterSummary));
   box-sizing: border-box;
 }
 
-.task-board-filters__filter
-  :deep(.select-list-yui-kit__current.filter__header) {
+:deep(
+    .task-board-filters__filter .select-list-yui-kit__current.filter__header
+  ) {
   width: 100%;
   max-width: 100%;
   height: 40px;
