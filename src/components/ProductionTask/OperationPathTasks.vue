@@ -163,7 +163,13 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, onBeforeUnmount, reactive, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  reactive,
+  watch
+} from 'vue';
 import useProductionTask from '@/api/production-task';
 import { waitForProductionRecalculation } from '@/api/production-recalculation';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
@@ -341,7 +347,10 @@ onBeforeUnmount(() => {
   cancelReordering();
 });
 
-defineExpose({ refresh: loadTasks });
+/** Позволяет пути отличать ожидаемый ответ списка ПЗ от ошибки загрузки. */
+const isLoading = computed<boolean>(() => state.loading);
+
+defineExpose({ refresh: loadTasks, isLoading });
 </script>
 
 <style scoped>

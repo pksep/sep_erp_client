@@ -1,7 +1,5 @@
 <template>
-  <MiniLoader v-if="state.loadingShipments" />
   <div
-    v-else
     class="header-waybill"
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
     :class="{ 'header-waybill_with-tasks': $slots['production-tasks'] }"
@@ -183,11 +181,19 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
             >
-              <div class="center_block" style="gap: 10px">
-                <YCircularProgress :percent="state.perecentCreated" />
+              <span v-if="state.loadingShipments" role="status">Загрузка…</span>
+              <div v-else class="center_block" style="gap: 10px">
+                <YCircularProgress
+                  v-if="state.perecentCreated !== null"
+                  :percent="state.perecentCreated"
+                />
 
                 <div class="coming-table__percent">
-                  {{ state.perecentCreated }}%
+                  {{
+                    state.perecentCreated === null
+                      ? '—'
+                      : `${state.perecentCreated}%`
+                  }}
                 </div>
               </div>
             </YTableTd>
@@ -269,7 +275,6 @@ import {
 } from '@/components/Assembly/interfaces/interfaces';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import MiniLoader from '@/UI/MiniLoader.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import RowLabel from '@/UI/Labels/RowLabel.vue';
@@ -335,7 +340,7 @@ const state = reactive({
   isExecuterOptionsLoading: false,
   isExecuterSaving: false,
   historyShow: false,
-  perecentCreated: 0,
+  perecentCreated: null as number | null,
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
@@ -615,7 +620,8 @@ const getTypeObject = (is: string): string => {
   }
 };
 
-onMounted(async () => {
+/** Загружает процент независимо от уже доступной шапки и списка ПЗ. */
+const loadComplectationPercent = async (): Promise<void> => {
   if (!props.entity) {
     // Пустые входные данные не должны оставлять локальный loader активным.
     state.loadingShipments = false;
@@ -627,16 +633,22 @@ onMounted(async () => {
   state.izd = props.entity;
   state.allKolvoLeftToDo = ordered.value;
 
-  // Единственный отдельный запрос сохраняет прежний бизнес-расчет комплектации.
-  const perecentCreated = Number(
-    await productionTaskStore.fetchCalculatePercentByProductionTask({
-      id: props.entity.id,
-      productionType: props.entityType as any
-    })
-  );
-  state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
-  state.loadingShipments = false;
-});
+  try {
+    // Этот запрос больше не задерживает монтирование слота со списком ПЗ.
+    const perecentCreated = Number(
+      await productionTaskStore.fetchCalculatePercentByProductionTask({
+        id: props.entity.id,
+        productionType: props.entityType as any
+      })
+    );
+    state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
+  } finally {
+    // Ошибка процента не оставляет шапку и выбор ПЗ за вечным loader.
+    state.loadingShipments = false;
+  }
+};
+
+onMounted(loadComplectationPercent);
 
 defineExpose({
   openHistory
