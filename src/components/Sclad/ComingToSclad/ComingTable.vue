@@ -283,6 +283,23 @@
         </YTableTd>
       </YTableRow>
 
+      <YTableRow
+        v-if="props.isPaginating"
+        class="coming-table__row"
+        :data-testid="`${dataTestid}-PaginationRow`"
+      >
+        <YTableTd
+          v-for="column in isCbed ? 11 : 10"
+          :key="column"
+          class="coming-table__td"
+        >
+          <YSkeleton
+            class="coming-table__skeleton"
+            :class="{ 'coming-table__skeleton_image': column === 4 }"
+          />
+        </YTableTd>
+      </YTableRow>
+
       <Teleport to="body">
         <ModalShipmentsToIzed
           v-if="state.keyOrders"
@@ -375,7 +392,8 @@ const isTotalAvailable = computed(() =>
 );
 
 const props = withDefaults(defineProps<IComingTableProps>(), {
-  dataTestid: 'comingTable'
+  dataTestid: 'comingTable',
+  isPaginating: false
 });
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -682,6 +700,16 @@ th.coming-table__th {
 .coming-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.coming-table__skeleton {
+  min-height: 1lh;
+}
+
+.coming-table__skeleton_image {
+  width: 85px;
+  height: 76px;
+  margin: 0 auto;
 }
 
 .coming-table__td_center {

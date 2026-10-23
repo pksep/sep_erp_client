@@ -57,4 +57,10 @@ export interface IFilterStartTimeProps extends IDataTestidProp {
 }
 
 /** Задачи досок — отдельный выбор интерфейса вне производственного API. */
-export type WorkStartCalcTypeSelection = WorkStartCalcTypeFilter | 'board';
+export type WorkStartCalcTypeSelection =
+  | Exclude<
+      WorkStartCalcTypeFilter,
+      | WorkStartCalcTypeFilter.byPrevOperation
+      | WorkStartCalcTypeFilter.byNextOperation
+    >
+  | 'board';
