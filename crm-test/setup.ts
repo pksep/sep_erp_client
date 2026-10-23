@@ -21,6 +21,7 @@ function isYuiComponent(
 vi.mock('@/utils/path', () => ({
   default: 'http://127.0.0.1:54381/',
   PATH_TO_FILE_CDN: 'http://127.0.0.1:54381/files/',
+  PATH_TO_FILE_STORAGE: 'http://127.0.0.1:54381/files/',
   PATH_TO_SOCKET: 'ws://127.0.0.1:54381/',
   DEFAULT_AVATAR: '/fixture-avatar.svg',
   DEFAULT_AVATAR_DARK: '/fixture-avatar.svg'
