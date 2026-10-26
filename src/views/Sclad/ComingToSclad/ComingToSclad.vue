@@ -322,7 +322,7 @@ const { startThisTour } = useTour('coming-to-sclad-tour', comingToScladTour);
 }
 
 .coming-to-sclad__table {
-  height: calc(100vh - 330px);
+  height: calc(100vh - 340px);
 }
 
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
