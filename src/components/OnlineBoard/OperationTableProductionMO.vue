@@ -294,6 +294,7 @@
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
+          @unmount-end-animation="clearOperationByPtSelection"
         />
       </Teleport>
     </template>
@@ -311,6 +312,7 @@ import {
   defineAsyncComponent,
   Fragment,
   h,
+  nextTick,
   reactive,
   useTemplateRef,
   type VNodeChild,
@@ -1949,6 +1951,9 @@ const openPopover = (id: number | string): void => {
  * Сбрасывает состояние всех модальных окон таблицы.
  */
 const unmountCloseModal = (): void => {
+  // При закрытии операции сохраняем ее тип до окончания анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
   // Очистка нужна, чтобы следующее открытие не использовало старые id.
   state.metaloworkingId = null;
   state.showOperationPathModal = false;
@@ -1958,6 +1963,14 @@ const unmountCloseModal = (): void => {
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.openDetal = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает выбранную операцию после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторно открытое окно должно сохранить новый контекст.
+  if (state.isShowOperationByPtModal) return;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -1999,7 +2012,11 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+
+  // Сначала монтируем окно закрытым, чтобы переход отработал при открытии.
+  nextTick((): void => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**

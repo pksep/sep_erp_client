@@ -10,6 +10,7 @@
     :open="props.open"
     :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
+    @unmount-end-animation="emits('unmount-end-animation')"
     @unmount-refresh="initialize"
     @unmount-support="startThisTour"
   >

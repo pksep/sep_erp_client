@@ -254,6 +254,7 @@
             :operation-id="state.selectedId"
             :production-task-id="state.selectProductionTaskId"
             @unmount-close="unmountCloseModal"
+            @unmount-end-animation="clearOperationByPtSelection"
           />
 
           <ModalOneProductionTaskNew
@@ -2006,12 +2007,23 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
  * Закрывает модальные окна, которые открываются из строки таблицы.
  */
 const unmountCloseModal = (): void => {
+  // При закрытии операции сохраняем ее тип до окончания анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
   // Сначала закрываем флаги отображения, затем очищаем выбранные сущности.
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает выбранную операцию после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторно открытое окно должно сохранить новый контекст.
+  if (state.isShowOperationByPtModal) return;
 
   state.selectedId = null;
   state.selecteEntityType = null;

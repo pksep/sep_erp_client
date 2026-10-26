@@ -9,6 +9,7 @@
     :open
     :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
+    @unmount-end-animation="emit('unmount-end-animation')"
     @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>
