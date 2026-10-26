@@ -1,9 +1,16 @@
 import serverApi from '@/utils/api/server-api';
-import type { TInstrumentPaginationRequest } from '@/api/interface/instrument.interface';
+import type {
+  IArchivedNameInstrument,
+  IInstrumentApi,
+  TCreateNameInstrumentPayload,
+  TInstrumentPaginationRequest,
+  TUpdateNameInstrumentPayload
+} from '@/api/interface/instrument.interface';
 import {
   CheckNameInstrumentUniqueDtoZodType,
   CreateInstrumentDtoType,
   CreatePTInstrumentDtoType,
+  IGetArchiveEntities,
   InstrumentPaginationDtoType,
   IPaginationReturnData,
   ModelInstrument,
@@ -13,7 +20,8 @@ import {
   UpdateTInstrumentDtoType
 } from '@pksep/zod-shared';
 
-const useInstrument = () => {
+/** Создаёт клиент существующих серверных маршрутов инструмента. */
+const useInstrument = (): IInstrumentApi => {
   /** Нормализует параметры пагинации инструмента для API. */
   const normalizePaginationRequest = (
     data: TInstrumentPaginationRequest
@@ -199,7 +207,134 @@ const useInstrument = () => {
     return response;
   };
 
+  /** Возвращает все активные типы инструмента и оснастки. */
+  const fetchAllInstrumentTypes = async (): Promise<ModelInstrument[]> => {
+    // Сохраняем маршрут общего справочника типов.
+    const result = await serverApi.get('/instrument', { parsed: true });
+
+    return result;
+  };
+
+  /** Проверяет существование наименования карточки инструмента. */
+  const fetchCheckNameInstrument = async (name: string): Promise<number> => {
+    // Пробелы удалялись перед отправкой и в прежнем действии store.
+    const result = await serverApi.post(
+      '/instrument/name/check',
+      { name: name.trim() },
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает страницу наименований инструмента. */
+  const fetchInstrumentPagination = async (
+    data: TInstrumentPaginationRequest
+  ): Promise<IPaginationReturnData<ModelNameInstrument>> => {
+    // Применяем ту же нормализацию фильтров, что и в других списках инструмента.
+    const requestData = normalizePaginationRequest(data);
+    const result = await serverApi.post(
+      '/instrument/instrument/pagination',
+      requestData,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Возвращает все активные подтипы инструмента. */
+  const fetchAllInstrumentSubtypes = async (): Promise<ModelPInstrument[]> => {
+    // Сервер сохраняет фильтр активных подтипов и связи моделей.
+    const result = await serverApi.get('/instrument/pt/', { parsed: true });
+
+    return result;
+  };
+
+  /** Создаёт карточку инструмента вместе с документами. */
+  const fetchCreateNameInstrument = async (
+    data: TCreateNameInstrumentPayload
+  ): Promise<ModelNameInstrument> => {
+    // FormData передаём без преобразования, чтобы сохранить вложенные файлы.
+    const result = await serverApi.post('/instrument/nameinstrument', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает карточку инструмента по идентификатору. */
+  const fetchNameInstrumentById = async (
+    id: number
+  ): Promise<ModelNameInstrument> => {
+    // Загружаем ту же модель со связанными данными.
+    const result = await serverApi.get(`/instrument/name/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Обновляет карточку инструмента вместе с документами. */
+  const fetchUpdateNameInstrument = async (
+    data: TUpdateNameInstrumentPayload
+  ): Promise<ModelNameInstrument> => {
+    // Multipart-данные остаются в исходном формате для серверного interceptor.
+    const result = await serverApi.post(
+      '/instrument/nameinstrument/update',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Перемещает карточку инструмента в архив. */
+  const fetchArchiveNameInstrument = async (
+    id: number
+  ): Promise<ModelNameInstrument> => {
+    // Архивирование выполняет существующий серверный сервис.
+    const result = await serverApi.delete(`/instrument/ban/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает все активные карточки инструмента. */
+  const fetchAllNameInstruments = async (): Promise<ModelNameInstrument[]> => {
+    // Ответ сохраняет серверные связи для фильтрации и выбора.
+    const result = await serverApi.get('/instrument/nameinstrument', {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает короткие записи архивных карточек инструмента. */
+  const fetchArchivedNameInstruments = async (
+    data: IGetArchiveEntities
+  ): Promise<IArchivedNameInstrument[]> => {
+    // Фильтр поиска передаём тому же архивному маршруту.
+    const result = await serverApi.post(
+      '/instrument/nameinstrument/archive/',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
   return {
+    fetchAllInstrumentTypes,
+    fetchCheckNameInstrument,
+    fetchInstrumentPagination,
+    fetchAllInstrumentSubtypes,
+    fetchCreateNameInstrument,
+    fetchNameInstrumentById,
+    fetchUpdateNameInstrument,
+    fetchArchiveNameInstrument,
+    fetchAllNameInstruments,
+    fetchArchivedNameInstruments,
     fetchTypeInstrumentPagination,
     fetchSubtypeInstrumentPagination,
     fetchOneInstrumentType,
