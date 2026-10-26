@@ -1,14 +1,14 @@
-import Req from '@/utils/req';
+import useSupplyApi from '@/api/supply';
 import { defineStore } from 'pinia';
+
+const supplyApi = useSupplyApi();
 
 export const useSupplyStore = defineStore('supply', {
   actions: {
-    async getNewNumberOrder(): Promise<string | null> {
-      const res = await Req(`api/supply/new-number-order/`);
-
-      if (!res) return null;
-
-      return res;
+    /** Возвращает сформированный сервером номер заказа. */
+    async getNewNumberOrder(): Promise<string> {
+      // Store не изменяет номер и передаёт ответ вызывающему коду.
+      return supplyApi.getNewNumberOrder();
     }
   }
 });

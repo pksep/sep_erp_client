@@ -6,6 +6,7 @@ import {
   ITypeOperationInWork,
   ModelOperation,
   ModelTypeOperation,
+  ProductionOperationType,
   StockOrderType
 } from '@pksep/zod-shared';
 import { IUpdateTypeOperationRequest } from './interface/operation.interface';
@@ -128,11 +129,13 @@ const useOperation = () => {
   /**
    * Перемещает операцию в архив
    */
-  const fetchBanOperation = async (id: number): Promise<void> => {
+  const fetchBanOperation = async (id: number): Promise<number> => {
+    // Сервер возвращает id архивированной операции.
     const res = await serverApi.delete(`/operation/operation/${id}`, {
       parsed: true
     });
 
+    // Передаём id вызывающему store для проверки успешного ответа.
     return res;
   };
 
@@ -141,12 +144,14 @@ const useOperation = () => {
    * @param type
    */
   const fetchGetAllTypeOperationsStatic = async (
-    type: StockOrderType
+    type: StockOrderType | ProductionOperationType
   ): Promise<ITypeOperationInWork[]> => {
+    // Сохраняем значение, переданное существующими экранами, без преобразования.
     const res = await serverApi.get(`/operation/typeoperation/static/${type}`, {
       parsed: true
     });
 
+    // Возвращаем статистику вызывающему store.
     return res;
   };
 

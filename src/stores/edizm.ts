@@ -1,6 +1,10 @@
 import useMesaruments from '@/api/measurments';
-import Req from '@/utils/req';
-import { ModelEdizm, ModelTypeEdizm } from '@pksep/zod-shared';
+import {
+  CreateEdizmDtoZodType,
+  ModelEdizm,
+  ModelTypeEdizm,
+  UpdateEdizmDtoZodType
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useEdizmStore = defineStore('edizm', {
@@ -34,27 +38,60 @@ export const useEdizmStore = defineStore('edizm', {
       return eType;
     },
 
-    async removeEdizm(id: number) {
-      const res = await Req(`api/settings/edizm/${id}`, {
-        method: 'delete'
-      });
+    /** Создаёт единицу измерения и добавляет ответ сервера в список. */
+    async createEdizm(edizm: CreateEdizmDtoZodType): Promise<void | null> {
+      // API отправляет прежние поля серверному DTO.
+      const res = await useMesaruments().createEdizm(edizm);
+      if (!res) return null;
+
+      // Успешно созданная единица добавляется без перезагрузки списка.
+      this.addEdizm(res);
+    },
+
+    /** Вызывает прежний путь удаления и обновляет список при успехе. */
+    async removeEdizm(id: number): Promise<Response | null> {
+      // Сохраняем запрос к тому же пути и прежнюю проверку результата.
+      const res = await useMesaruments().removeEdizm(id);
 
       if (!res) return null;
 
+      // Перезагрузка списка остаётся фоновой, как в исходном действии.
       this.getAllEdizm();
 
       return res;
     },
-    updateTypeEdizm(edizm) {
+
+    /** Обновляет единицу измерения в сервере и локальном списке. */
+    async fetchUpdateEdizm(ez: UpdateEdizmDtoZodType): Promise<void | null> {
+      // API передаёт прежние id, name и short_name.
+      const res = await useMesaruments().updateEdizm(ez);
+      if (!res) return null;
+
+      // Локально меняем только отображаемые название и сокращение.
+      this.updateEdizmOne(res);
+    },
+
+    /** Заменяет список типов единиц измерения. */
+    updateTypeEdizm(edizm: ModelTypeEdizm[]): void {
+      // Данные типов доступны всем потребителям store.
       this._typeEdizm = edizm;
     },
-    updateEdizm(edizm) {
+
+    /** Заменяет список единиц измерения. */
+    updateEdizm(edizm: ModelEdizm[]): void {
+      // Успешный ответ сервера становится текущим списком.
       this._edizm = edizm;
     },
-    addEdizm(edizm) {
+
+    /** Добавляет созданную единицу в конец списка. */
+    addEdizm(edizm: ModelEdizm): void {
+      // Сохраняем прежний порядок элементов.
       this._edizm.push(edizm);
     },
-    updateEdizmOne(ez) {
+
+    /** Меняет название и сокращение существующей единицы. */
+    updateEdizmOne(ez: ModelEdizm): void {
+      // Сохраняем исходный обход списка и изменение найденного объекта.
       this._edizm.map(ediz => {
         if (ediz.id == ez.id) {
           ediz.name = ez.name;

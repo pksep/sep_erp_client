@@ -1,4 +1,19 @@
-import type { ModelWaybill } from '@pksep/zod-shared';
+import type {
+  DateRangeType,
+  IPaginationReturnData,
+  ModelWaybill,
+  ProductionOperationType,
+  UpdateWaybillDto,
+  WaybilTypeComingEnums
+} from '@pksep/zod-shared';
+
+/** Фильтры страницы накладных, используемые существующим API. */
+export interface IWaybillPaginationRequest {
+  page: number;
+  dateRange?: DateRangeType;
+  typeComing?: WaybilTypeComingEnums | null;
+  searchString?: string;
+}
 
 export interface IWaybillByStockOrderProduct {
   kol?: number;
@@ -8,4 +23,18 @@ export interface IWaybillByStockOrderProduct {
 export interface IWaybillByStockOrder extends ModelWaybill {
   count?: number;
   product?: IWaybillByStockOrderProduct[];
+}
+
+/** Контракт существующих серверных маршрутов накладных. */
+export interface IWaybillApi {
+  fetchWaybills(
+    data: IWaybillPaginationRequest
+  ): Promise<IPaginationReturnData<ModelWaybill>>;
+  fetchWaybillsByStockOrder(
+    stockOrderId: number,
+    stockType?: ProductionOperationType
+  ): Promise<IWaybillByStockOrder[] | null>;
+  fetchWaybillById(id: number): Promise<ModelWaybill | null>;
+  updateWaybill(dto: UpdateWaybillDto): Promise<ModelWaybill>;
+  fetchLastWaybill(): Promise<ModelWaybill | null>;
 }

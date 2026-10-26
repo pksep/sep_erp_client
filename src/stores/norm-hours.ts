@@ -1,6 +1,8 @@
-import { Reqi } from '@/utils/req';
+import useNormHoursApi from '@/api/norm-hours';
 import { ModelNormHours } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+
+const normHoursApi = useNormHoursApi();
 
 export const useNormHoursStore = defineStore('norm-hours', {
   state: () => ({
@@ -10,39 +12,33 @@ export const useNormHoursStore = defineStore('norm-hours', {
     getNormHours: state => state._normHours
   },
   actions: {
-    /**
-     * Изменяем норм час
-     * @param {*} ctx
-     * @param {*} _normHours
-     * @returns
-     */
+    /** Сохраняет значение нормо-часа и возвращает признак успеха. */
     async fetchUpdateNormHours(
       _normHours: ModelNormHours
-    ): Promise<ModelNormHours | null> {
-      const res = await Reqi(`api/settings/norm-hours`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(_normHours)
-      });
+    ): Promise<boolean | null> {
+      // Отправляем модель через метод API с серверным boolean-контрактом.
+      const res = await normHoursApi.fetchUpdateNormHours(_normHours);
 
-      if (!res) this.updateNormHours(res);
+      // При отсутствии успешного ответа сохраняем прежний сброс значения.
+      if (!res) this.updateNormHours(null);
+
+      // Успешный ответ не меняет сохранённую в store модель.
       return res;
     },
-    /**
-     * Получаем норм час
-     * @param {*} state
-     * @returns
-     */
+    /** Получает сохранённую модель нормо-часа. */
     async fetchGetNormHourse(): Promise<ModelNormHours | null> {
-      const res = await Reqi(`api/settings/norm-hours`);
+      // Загружаем текущую модель через существующий серверный маршрут.
+      const res = await normHoursApi.fetchGetNormHours();
 
+      // Сохраняем в store как полученную модель, так и отсутствие ответа.
       this.updateNormHours(res);
+
+      // Передаём результат вызывающему компоненту.
       return res;
     },
-    updateNormHours(newNormHourse) {
+    /** Записывает полученную модель нормо-часа в store. */
+    updateNormHours(newNormHourse: ModelNormHours | null): void {
+      // Синхронизируем локальное значение с результатом запроса.
       this._normHours = newNormHourse;
     }
   }

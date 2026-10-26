@@ -4,5 +4,6 @@ export interface IShortCompany {
   id: number;
   attention: boolean;
   name: string;
-  type: EnumCompanyType;
+  type: EnumCompanyType[] | null;
+  description?: string | null;
 }
