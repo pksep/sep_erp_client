@@ -2921,6 +2921,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   display: none;
 }
 
+/* Текстовые и числовые атрибуты используют тот же фон, что поля проекта. */
+.task-modal__custom-input.input-yui-kit,
+.task-modal__custom-number.input-yui-kit {
+  background-color: var(--table-surface-header);
+}
+
 .task-modal__custom-input {
   --radius: 10px;
   flex: 0 0 var(--task-modal-date-control-width);
