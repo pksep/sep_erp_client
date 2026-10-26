@@ -23,7 +23,7 @@ export const useMenuItems: IMenuItem[] = [
   },
   {
     name: 'time-tracking',
-    icon: 'calendar',
+    icon: 'time',
     label: 'leftMenu.timeTracking',
     permission: TIME_TRACKING_VIEW_PERMISSION
   },
