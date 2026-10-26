@@ -1,16 +1,33 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CompaniesPaginationDtoZodType,
   CreateCompanyDtoZodType,
+  IPaginationReturnData,
   ModelCompany,
   UpdateCompanyDtoZodType
 } from '@pksep/zod-shared';
+import type { ICompanyApi } from '@/api/interface/company.interface';
 
-const useCompany = () => {
+/** Создаёт клиент существующих маршрутов компаний. */
+const useCompany = (): ICompanyApi => {
+  /** Загружает страницу компаний по переданным фильтрам. */
+  const fetchAllCompaniesPagination = async (
+    data: Partial<CompaniesPaginationDtoZodType>
+  ): Promise<IPaginationReturnData<ModelCompany>> => {
+    // Сервер применяет фильтры, сортировку и пагинацию к исходному DTO.
+    const response = await serverApi.post('/companies/pagination', data, {
+      parsed: true
+    });
+
+    return response;
+  };
+
   /**
    * Возвращает компанию по идентификатору.
    * @param id идентификатор компании
    */
   const fetchOneCompany = async (id: number): Promise<ModelCompany> => {
+    // Сохраняем маршрут чтения выбранной компании по идентификатору.
     const res = await serverApi.get(`/companies/${id}`, {
       parsed: true
     });
@@ -63,19 +80,39 @@ const useCompany = () => {
   };
 
   /** Перемещает компанию в архив. */
-  const fetchDeleteCompany = async (id: number): Promise<void> => {
+  const fetchDeleteCompany = async (id: number): Promise<ModelCompany> => {
     // Архивируем выбранную компанию напрямую через API.
-    await serverApi.delete(`/companies/${id}`, {
+    const response = await serverApi.delete(`/companies/${id}`, {
       parsed: true
     });
+
+    return response;
   };
 
+  /** Архивирует выбранные компании одной серверной транзакцией. */
+  const fetchBulkDeleteCompaniesById = async (
+    ids: number[]
+  ): Promise<boolean> => {
+    // Передаём идентификаторы в том же порядке и формате через запятую.
+    const response = await serverApi.delete(
+      `/companies/bulk/${ids.toString()}`,
+      {
+        parsed: true
+      }
+    );
+
+    return response;
+  };
+
+  // Публикуем те же операции для компонентов и store.
   return {
+    fetchAllCompaniesPagination,
     fetchOneCompany,
     fetchIncludesCompany,
     fetchCreateCompany,
     fetchUpdateCompany,
-    fetchDeleteCompany
+    fetchDeleteCompany,
+    fetchBulkDeleteCompaniesById
   };
 };
 

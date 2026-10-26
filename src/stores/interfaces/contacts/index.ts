@@ -3,6 +3,7 @@ import { EnumCompanyType, ModelContact } from '@pksep/zod-shared';
 
 export interface IContactWithCompany extends ModelContact {
   companies: IShortCompany[];
-  type: EnumCompanyType;
+  type: EnumCompanyType[] | EnumCompanyType | null;
   createdAt: string;
+  description?: string | null;
 }

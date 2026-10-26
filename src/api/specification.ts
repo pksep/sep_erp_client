@@ -1,11 +1,21 @@
 import serverApi from '@/utils/api/server-api';
-import { FirstLevelChildrenResponse, IzdType } from '@pksep/zod-shared';
+import type {
+  IGetFirstLevelChildrenDto,
+  ISpecificationApi
+} from '@/api/interface/specification.interface';
+import type {
+  FirstLevelChildrenResponse,
+  GetAttributesFromIdsDto,
+  ModelSpecificationAttributes
+} from '@pksep/zod-shared';
 
-const useSpecification = () => {
-  const fetchGetFirstLevelChildren = async (dto: {
-    itemId: number;
-    itemType: IzdType.product | IzdType.cbed | IzdType.detal;
-  }): Promise<FirstLevelChildrenResponse> => {
+/** Возвращает методы существующих маршрутов чтения спецификации. */
+const useSpecification = (): ISpecificationApi => {
+  /** Получает непосредственных потомков изделия. */
+  const fetchGetFirstLevelChildren = async (
+    dto: IGetFirstLevelChildrenDto
+  ): Promise<FirstLevelChildrenResponse> => {
+    // Передаём идентификатор и вид изделия серверному маршруту.
     const response = await serverApi.post(
       `/specification/first-level-children`,
       dto,
@@ -14,11 +24,27 @@ const useSpecification = () => {
       }
     );
 
+    // Возвращаем готовую структуру потомков вызывающему компоненту.
     return response;
   };
 
+  /** Получает выбранные атрибуты деталей, сборок и материалов по ID. */
+  const fetchGetAttributesFromIds = async (
+    data: GetAttributesFromIdsDto
+  ): Promise<ModelSpecificationAttributes> => {
+    // Передаём исходные списки ID и атрибутов без изменения состава запроса.
+    const response = await serverApi.post('/specification/attributes/', data, {
+      parsed: true
+    });
+
+    // Возвращаем три массива атрибутов вызывающему store.
+    return response;
+  };
+
+  // Открываем существующие методы чтения спецификации.
   return {
-    fetchGetFirstLevelChildren
+    fetchGetFirstLevelChildren,
+    fetchGetAttributesFromIds
   };
 };
 
