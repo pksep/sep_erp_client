@@ -97,4 +97,6 @@ ModalRight и цвета дизайн-системы. Новые стили ог
 
 Перед клиентом обновить ERP с обработчиком `general.time-tracking`. На API и worker ERP
 указать `BOARD_API_URL`, например внутренний `http://board-server:3000/api`. Адрес должен
-указывать на API Board, доступный серверу ERP. Период одного файла ограничен годом.
+указывать на API Board, доступный серверу ERP. `BOARD_CLIENT_ORIGIN` задаёт адрес интерфейса
+из разрешённых origins Board, например `https://prod.pksep.ru`. Период одного файла
+ограничен годом.
