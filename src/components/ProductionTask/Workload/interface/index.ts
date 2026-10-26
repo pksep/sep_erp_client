@@ -7,7 +7,6 @@ export interface IWorkloadBodyState {
   type: StockOrderType;
   subdivision: EnumSubdivision | null;
   loader: boolean;
-  isAlphabeticalSort: boolean;
 }
 
 export interface IWorkloadDay {

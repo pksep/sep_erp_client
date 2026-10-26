@@ -19,16 +19,6 @@
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"
       />
-
-      <Chip
-        v-model="state.isAlphabeticalSort"
-        class="workload-body__sort"
-        data-testid="WorkloadBody-AlphabeticalSort"
-        name="workloadAlphabeticalSort"
-        :value="true"
-      >
-        Сортировка по алфавиту
-      </Chip>
     </div>
 
     <WorkloadTable
@@ -53,7 +43,6 @@ import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vu
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
-import Chip from '@/UI/Chips/Chip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -96,15 +85,11 @@ const { types, handleSwitch: getType } = useSwitch([
 const state = reactive<IWorkloadBodyState>({
   type: StockOrderType.metall,
   loader: true,
-  subdivision: null,
-  isAlphabeticalSort: false
+  subdivision: null
 });
 
 /** Сортирует группы по видимому названию, сохраняя ответ API без изменений. */
 const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
-  // Выключенный chip сохраняет прежний порядок оборудования и исполнителей.
-  if (!state.isAlphabeticalSort) return stateTable.items;
-
   // Копия массива не меняет исходные данные и порядок операций внутри групп.
   return [...stateTable.items].sort((left, right): number =>
     left.executer.label.localeCompare(right.executer.label, 'ru')
@@ -175,10 +160,5 @@ onMounted(() => {
 .workload-body__filter {
   --filter-padding: 7px 10px;
   --width: auto;
-}
-
-.workload-body__sort {
-  flex-shrink: 0;
-  white-space: nowrap;
 }
 </style>
