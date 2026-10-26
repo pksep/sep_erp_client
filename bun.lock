@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.347",
-        "@pksep/zod-shared": "file:vendor/zod-shared-start-filter-db2da818e46d0ba5.tgz",
+        "@pksep/zod-shared": "file:vendor/zod-shared-crm-b502409df0151ce3.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -422,7 +422,7 @@
 
     "@pksep/yui": ["@pksep/yui@0.1.347", "", { "dependencies": { "@floating-ui/vue": "^1.1.11", "@fontsource-variable/inter": "^5.2.8", "@fontsource/source-sans-pro": "^5.2.5", "@panzoom/panzoom": "^4.6.2", "@pksep/col-cal": "^1.0.4", "@tiptap/core": "^3.27.3", "@tiptap/extension-image": "^3.27.3", "@tiptap/extension-link": "^3.27.3", "@tiptap/extension-placeholder": "^3.27.3", "@tiptap/extension-text-style": "3.27.3", "@tiptap/pm": "^3.27.3", "@tiptap/starter-kit": "^3.27.3", "@tiptap/vue-3": "^3.27.3", "@vueuse/components": "^11.3.0", "@vueuse/core": "^11.3.0", "nspell": "^2.1.5", "pdfjs-dist": "^5.7.284", "print-js": "^1.6.0", "vue": "^3.5.39", "vue3-emoji-picker": "^1.1.8", "vue3-perfect-scrollbar": "^2.0.0" } }, "sha512-wl6Xh0Jshu+qTJm/5qDnLnlv2FQAtpMIAvpV+yQOOHZpPKeAi48Di38HNogAn0Ff91bb9p4eREwHJfQ4XEGY/g=="],
 
-    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-crm-9aa9cb5affd77941.tgz", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-8niMcmMkkx3sP3BMtlPqDane0O959vRMhaKOFPS4JifwFsMpnsF4kJWLufE4GvXxNPqbVxXA7+QLgODiQaEhUA=="],
+    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-crm-b502409df0151ce3.tgz", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-OppEtTgqcypiU426+szjjgAIRpSxVhqopXzmKjSP+vjMDTi+e/3QYyfrteVd1+vwpaojebBnWaqYKboCjAZ/iA=="],
 
     "@pnpm/config.env-replace": ["@pnpm/config.env-replace@1.1.0", "", {}, "sha512-htyl8TWnKL7K/ESFa1oW2UB5lVDxuF5DpM7tBi6Hu2LNL3mWkIzNLG6N4zoCUP1lCKNxWy/3iu8mS8MvToGd6w=="],
 

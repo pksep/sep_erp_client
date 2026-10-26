@@ -9,17 +9,12 @@
       "sourceDirty": false
     },
     {
-      "name": "zod-shared-start-filter",
-      "file": "zod-shared-start-filter-db2da818e46d0ba5.tgz",
-      "sha256": "db2da818e46d0ba5f675b1000390672d12a14680c60b19c1354d0d86d9178b41",
+      "name": "zod-shared-crm",
+      "file": "zod-shared-crm-b502409df0151ce3.tgz",
+      "sha256": "b502409df0151ce37ac90bb93eb2868a436b5486e2d82feeb924f6a495ef96ff",
       "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "6d956cb4f9f8c02ec69744cefff418509d5cc3e7",
-      "sourceDirty": true,
-      "baseArtifact": "zod-shared-crm-9aa9cb5affd77941.tgz",
-      "changedFiles": [
-        "dist/operations/enums/enums.js",
-        "dist/operations/enums/enums.d.ts"
-      ]
+      "sourceRevision": "db76ce6cb70be7fe971dcf34fcedeb91e12976e8",
+      "sourceDirty": false
     }
   ]
 }

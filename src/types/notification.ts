@@ -1,10 +1,3 @@
-/** Результат массового чтения, включая серверную границу для новых уведомлений. */
-export interface IMarkAllNotificationsReadResult {
-  success: boolean;
-  affectedCount: number;
-  readBefore?: string;
-}
-
 /**
  * Поддерживаемые события уведомлений в интерфейсе.
  */
