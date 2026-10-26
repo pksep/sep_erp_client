@@ -126,7 +126,7 @@ describe('task production entity', () => {
     const end = script.indexOf('const titleInputRef =', start);
     const state = { form: { linkedEntity: null } };
     const props = { open: true };
-    const fieldPermissions = ref({ canEditFields: true });
+    const fieldPermissions = ref({ canEditAttributes: true });
     const isArchived = ref(false);
     const dom = new JSDOM('<svg class="close-icon"><path /></svg>');
     const runtime = runInNewContext(
@@ -163,7 +163,7 @@ describe('task production entity', () => {
     // Отмена окна выбора не снимает сохранённую связь.
     runtime.entityPickerOpen.value = false;
     for (const guard of ['readonly', 'archive', 'closed']) {
-      fieldPermissions.value.canEditFields = guard !== 'readonly';
+      fieldPermissions.value.canEditAttributes = guard !== 'readonly';
       isArchived.value = guard === 'archive';
       props.open = guard !== 'closed';
       runtime.selectEntity([{ ...entity, id: 14 }]);
@@ -171,14 +171,14 @@ describe('task production entity', () => {
       expect(state.form.linkedEntity).toEqual(entity);
       expect(runtime.entityPickerOpen.value).toBe(false);
     }
-    fieldPermissions.value.canEditFields = false;
+    fieldPermissions.value.canEditAttributes = false;
     isArchived.value = false;
     props.open = true;
     runtime.handleEntityClick();
     expect(runtime.entityInfo.value).toEqual(entity);
     expect(state.form.linkedEntity).toEqual(entity);
     expect(runtime.entityPickerOpen.value).toBe(false);
-    fieldPermissions.value.canEditFields = true;
+    fieldPermissions.value.canEditAttributes = true;
     runtime.openEntityPicker();
     runtime.selectEntity([{ ...entity, type: 'product', id: 17 }]);
     expect(state.form.linkedEntity).toEqual({
