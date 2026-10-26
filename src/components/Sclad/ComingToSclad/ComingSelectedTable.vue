@@ -83,7 +83,7 @@
         >
           <YInputNumber
             v-model="coming.countParish"
-            class="coming-selected-table__input minor"
+            class="coming-selected-table__input secondary"
             size="small"
             is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
