@@ -334,7 +334,7 @@ const { startThisTour } = useTour('actions-tour', actionsTour);
 }
 
 .actions__table {
-  --table-action-height: calc(100vh - 252px);
+  --table-action-height: calc(100vh - 260px);
 }
 
 .actions__row {
