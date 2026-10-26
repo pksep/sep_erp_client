@@ -3,7 +3,7 @@
     <YTableRow
       v-for="(row, index) in rows"
       :key="row.id"
-      class="executive-table__row executive-table__row_nonautomatic executor-board-task"
+      class="executive-table__row executor-board-task"
       :data-testid="`TaskByUser-BoardTask-${row.id}`"
     >
       <!-- Внешняя задача не участвует в переносах и действиях над производственными позициями. -->

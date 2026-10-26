@@ -57,7 +57,12 @@
         </div>
 
         <VOnboardingStep class="base-tour-step">
-          <div class="base-tour">
+          <div
+            class="base-tour"
+            :class="{
+              'base-tour_wide': (step.content?.description?.length ?? 0) > 450
+            }"
+          >
             <div class="base-tour__main">
               <div class="base-tour__top">
                 <div class="base-tour__title">
@@ -834,6 +839,14 @@ input[type='checkbox'] {
   background-color: var(--surface-overlay);
   gap: 20px;
 }
+
+/* Длинные описания расширяем в пределах окна, сохраняя отступы по краям. */
+.base-tour_wide {
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
 .base-tour,
 .base-tour__main {
   display: flex;

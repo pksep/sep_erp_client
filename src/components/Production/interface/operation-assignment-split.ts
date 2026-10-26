@@ -48,6 +48,8 @@ export type OperationAssignmentsPayload =
 
 export interface IOperationAssignmentDraft extends IOperationAssignmentInput {
   key: number;
+  /** Всё количество источника переносится сменой исполнителя без новой доли. */
+  fullTransfer?: boolean;
 }
 
 export interface IOperationAssignmentsFormHandle {

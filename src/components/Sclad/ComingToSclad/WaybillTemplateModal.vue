@@ -1,11 +1,13 @@
 <template>
   <ModalRight
-    v-bind="props"
+    v-bind="{
+      ...props,
+      onUnmountSupport: props.onUnmountSupport ?? startThisTour
+    }"
     class="waybill-template-modal"
     data-tour-id="WaybillTemplateModal-Main"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #title>

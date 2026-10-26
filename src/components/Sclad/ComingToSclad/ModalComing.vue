@@ -3,52 +3,47 @@
     class="modal-coming"
     v-bind="props"
     data-tour-id="ModalComing-Main"
+    :open="state.isShowSelection"
     @unmount-close="unmountClose"
     @unmount-support="startThisTour"
   >
-    <Transition name="modal-coming-main">
-      <div
-        v-if="state.isShowSelection"
-        class="modal-coming__main"
-        :data-testid="`${dataTestid}-Main`"
+    <div class="modal-coming__main" :data-testid="`${dataTestid}-Main`">
+      <YCard
+        class="modal-coming__card"
+        :data-testid="`${dataTestid}-Main-Metalloworking`"
+        @click="handleChooseMetalloworking"
       >
-        <YCard
-          class="modal-coming__card"
-          :data-testid="`${dataTestid}-Main-Metalloworking`"
-          @click="handleChooseMetalloworking"
-        >
-          Металлообработка
-        </YCard>
+        Металлообработка
+      </YCard>
 
-        <YCard
-          class="modal-coming__card"
-          :data-testid="`${dataTestid}-Main-Assembly`"
-          @click="handleChooseAssembly"
-        >
-          Сборка
-        </YCard>
+      <YCard
+        class="modal-coming__card"
+        :data-testid="`${dataTestid}-Main-Assembly`"
+        @click="handleChooseAssembly"
+      >
+        Сборка
+      </YCard>
 
-        <YCard
-          class="modal-coming__card"
-          :data-testid="`${dataTestid}-Main-Provider`"
-          @click="handleChooseProvider"
-        >
-          Поставщик
-        </YCard>
-      </div>
-    </Transition>
-
-    <ModalAddNewWaybill
-      :data-testid="`${dataTestid}-ModalAddNewWaybill`"
-      :kol-need
-      :open="state.isShowWaybill"
-      :parent-data
-      :type="state.typeOpenedModal"
-      @unmount-close="unmountCloseWaybill"
-      @unmount-create="unmountCreate"
-      @unmount-end-animation="unmountEndAnimationModal"
-    />
+      <YCard
+        class="modal-coming__card"
+        :data-testid="`${dataTestid}-Main-Provider`"
+        @click="handleChooseProvider"
+      >
+        Поставщик
+      </YCard>
+    </div>
   </BaseModal>
+
+  <ModalAddNewWaybill
+    :data-testid="`${dataTestid}-ModalAddNewWaybill`"
+    :kol-need
+    :open="state.isShowWaybill"
+    :parent-data
+    :type="state.typeOpenedModal"
+    @unmount-close="unmountCloseWaybill"
+    @unmount-create="unmountCreate"
+    @unmount-end-animation="unmountEndAnimationModal"
+  />
 </template>
 
 <script setup lang="ts">
