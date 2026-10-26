@@ -226,6 +226,7 @@
             :id="state.entityIdForShipment"
             :key="state.shipmentKey"
             :type="state.entityTypeForShipment"
+            @unmount-close="state.shipmentKey = null"
           />
 
           <ModalOperationPathMetaloworking
