@@ -589,6 +589,10 @@ td.workload-table__td_cells {
   flex: 0.26 0 122px;
 }
 
+.workload-table__cells .workload-table__cell_debt {
+  border-left: 0.5px solid var(--border-table);
+}
+
 .workload-table__skeleton {
   min-height: 1lh;
 }
