@@ -30,6 +30,11 @@ export interface IModalComplectProps extends IDataTestidProp {
   shipment?: ModelShipments;
 }
 
+export interface IModalShipmentComplectProps extends IDataTestidProp {
+  open: boolean;
+  shipment?: ModelShipments | null;
+}
+
 export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
   idShipments?: number | null;
   shipmentSclad?: boolean;

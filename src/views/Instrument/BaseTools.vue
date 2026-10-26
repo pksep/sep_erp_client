@@ -193,6 +193,6 @@ h3 {
 }
 
 :deep(.base-pagination-table) {
-  --base-pagination-table-height: calc(100vh - 336px);
+  --base-pagination-table-height: calc(100vh - 340px);
 }
 </style>
