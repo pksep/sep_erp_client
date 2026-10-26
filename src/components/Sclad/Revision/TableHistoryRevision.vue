@@ -323,7 +323,7 @@ defineExpose({
 }
 
 .revision__history__table-pagination {
-  height: calc(100vh - 312px);
+  height: calc(100vh - 295px);
   --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
 }
