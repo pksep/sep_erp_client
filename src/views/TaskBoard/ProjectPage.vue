@@ -659,8 +659,8 @@
     data-testid="ProjectPage-CreateTaskModal"
     draft-kind="task"
     :all-tasks="tasks"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.taskBoardId"
     :column-id="state.taskColumnId"
     :columns="taskBoardStore.columns"
@@ -691,8 +691,8 @@
     data-testid="ProjectPage-SubtaskModal"
     draft-kind="subtask"
     :all-tasks="tasks"
-    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
+    :board-archived="taskBoardStore.boardArchiveMode === 'archived'"
     :board-id="state.subtaskBoardId"
     :column-id="state.subtaskColumnId"
     :columns="taskBoardStore.columns"
@@ -2522,6 +2522,13 @@ const handleBoardVisibility = (): void => {
   scheduleBoardReconciliation(true);
 };
 
+/** При потере realtime временно сверяет данные; исправный канал не дублируется HTTP-опросом. */
+const handleBoardFallback = (): void => {
+  if (pageDisposed || boardSocket.connectionState.value === 'connected') return;
+
+  handleBoardVisibility();
+};
+
 watch(
   () => taskBoardStore.taskMembershipRevision,
   () => scheduleBoardReconciliation()
@@ -2743,8 +2750,8 @@ onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
   document.addEventListener('visibilitychange', handleBoardVisibility);
   window.addEventListener('online', handleBoardVisibility);
-  // Редкая фоновая сверка страхует доставку событий без ручного обновления страницы.
-  reconciliationInterval = setInterval(handleBoardVisibility, 30000);
+  // Резервное чтение нужно только при потере связи; join/resync восстанавливают пропущенные события.
+  reconciliationInterval = setInterval(handleBoardFallback, 30000);
   // WebSocket создаётся один раз, а при смене проекта меняется только комната.
   boardSocket.connect();
   setupWsHandlers();

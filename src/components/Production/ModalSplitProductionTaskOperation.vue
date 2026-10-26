@@ -10,7 +10,7 @@
     <template #title
       ><span class="modal-split-operation__title"
         >Разделить операцию<YTooltip
-          hint="Распределите количество операции между исполнителями. Добавленные строки сохраняются кнопкой «Сохранить»."
+          hint="Укажите исполнителя и количество. Передача всего количества меняет исполнителя без разделения; меньшего — создаёт долю. Изменения применяются кнопкой «Сохранить»."
           position="bottom-right"
           ><YIcon name="support" :height="18" :width="18" /></YTooltip></span
     ></template>
@@ -189,7 +189,7 @@ function selectOperation(value: string | number): void {
   selectedOperationId.value = nextOperationId;
 }
 
-/** Сохраняет текущую форму через существующий обработчик разделения. */
+/** Сохраняет выбранный способ передачи через общую форму назначений. */
 async function saveSplit(): Promise<void> {
   if (saving.value || !submitReady.value) return;
 
@@ -218,12 +218,16 @@ function handleSplitCompleted(): void {
 dialog.modal-split-operation-dialog {
   width: min(650px, 100vw);
   max-width: 100vw;
+  grid-template-rows: minmax(0, 1fr);
   overflow-x: hidden;
 }
 .modal-split-operation-dialog :deep(.modal-yui-kit__modal-content) {
   width: 100%;
+  height: 100%;
   max-width: 100%;
+  max-height: 100%;
   min-width: 0;
+  min-height: 0;
 }
 .modal-split-operation-dialog :deep(.modal-right__title) {
   --base-title-font-size: 20px;

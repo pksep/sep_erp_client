@@ -2,9 +2,9 @@
   <TableExcelExportControl
     ref="control"
     button-icon="printer"
-    button-label="Столбцы для печати"
     class="no-print"
-    submit-label="Печатать"
+    submit-label="Печать"
+    :button-label="props.buttonLabel"
     :button-size="props.buttonSize"
     :column-definitions="columns"
     :data-testid="props.dataTestid"
@@ -36,7 +36,8 @@ const props = withDefaults(defineProps<HtmlTablePrintControlProps>(), {
   dataTestid: 'HtmlTablePrint',
   disabled: false,
   rightModal: false,
-  selectionMode: 'html'
+  selectionMode: 'html',
+  buttonLabel: 'Печать'
 });
 
 const fallbackColumns = ref<HtmlPrintColumns>({});
