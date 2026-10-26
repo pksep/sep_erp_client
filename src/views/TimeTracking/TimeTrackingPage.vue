@@ -172,12 +172,13 @@
       data-testid="TimeTracking-Details"
       position="right"
       display-close-btn
+      :loader="loading && Boolean(selection)"
       :open="Boolean(selection)"
       @unmount-close="selection = null"
     >
       <template #title>Учёт времени сотрудника</template>
-      <p class="time-details__employee">{{ selection?.employee }}</p>
-      <p class="time-details__period">{{ selectedPeriodLabel }}</p>
+      <p class="time-details__metadata">Сотрудник: {{ selection?.employee }}</p>
+      <p class="time-details__metadata">Период: {{ selectedPeriodLabel }}</p>
       <YTable
         class="time-details__table"
         data-testid="TimeTracking-DetailsTable"
@@ -185,58 +186,80 @@
       >
         <template #colspan>
           <col class="time-details__date-col" />
-          <col class="time-details__time-col" />
           <col class="time-details__type-col" />
           <col />
+          <col class="time-details__time-col" />
         </template>
         <template #head>
           <YHeadTableRow>
             <YTableTh scope="col">Дата</YTableTh>
-            <YTableTh scope="col">Время</YTableTh>
             <YTableTh scope="col">Тип</YTableTh>
             <YTableTh scope="col">Комментарий</YTableTh>
+            <YTableTh scope="col">Время</YTableTh>
           </YHeadTableRow>
         </template>
         <template #body>
           <YTableRow v-for="entry in selectedEntries" :key="entry.key">
             <YTableTd>{{ formatEntryDate(entry.date) }}</YTableTd>
-            <YTableTd>{{ formatTrackedTime(entry.minutes) }}</YTableTd>
             <YTableTd>
-              <RouterLink
-                class="link"
-                rel="noopener noreferrer"
-                target="_blank"
+              <button
+                class="link time-sheet__cell"
+                type="button"
                 :title="
                   [entry.title, entry.context].filter(Boolean).join(' / ')
                 "
-                :to="entry.href"
-                >{{
-                  entry.source === 'task' ? 'Задача' : 'Отметка'
-                }}</RouterLink
+                @click="openRecord(entry)"
               >
+                {{ entry.source === 'task' ? 'Задача' : 'Отметка' }}
+              </button>
             </YTableTd>
             <YTableTd class="time-details__comment">{{
               entry.comment
             }}</YTableTd>
+            <YTableTd>{{ formatTrackedTime(entry.minutes) }}</YTableTd>
           </YTableRow>
           <YTableRow
             class="time-sheet__summary"
             data-testid="TimeTracking-DetailsTotal"
           >
-            <YTableTd class="time-sheet__summary-label">Итого:</YTableTd>
+            <YTableTd class="time-sheet__summary-label" colspan="3"
+              >Итого:</YTableTd
+            >
             <YTableTd>{{ formatTrackedTime(selectedTotal) }}</YTableTd>
-            <YTableTd colspan="2" />
           </YTableRow>
         </template>
       </YTable>
     </ModalRight>
+    <ProjectPage
+      v-if="taskRecord"
+      :key="`${auth._sessionRevision}:${taskRecord.projectId}`"
+      modal-only
+      :modal-project-id="taskRecord.projectId"
+    />
+    <ModalMark
+      data-testid="TimeTracking-Mark"
+      :is-hide-complet="true"
+      :mark-id="markId"
+      :open="Boolean(markId)"
+      :update="true"
+      @close="sourceRecord = null"
+      @unmount="load(true)"
+    />
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  watch
+} from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -261,11 +284,18 @@ import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
   ITimeEntry,
+  ITimeRecord,
   ITimeRow,
   ITimeSelection
 } from './interface/time-tracking';
 
+const ProjectPage = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ProjectPage.vue')
+);
+
 const auth = useAuthStore();
+const route = useRoute();
+const router = useRouter();
 const permissions = usePermissionsStore();
 const onboarding = useOnboardingStore();
 const { range, handleChange } = useCalendar({
@@ -277,6 +307,7 @@ const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
+const sourceRecord = ref<ITimeRecord | null>(null);
 const canReadReport = computed(() =>
   permissions.canRequirement(TIME_TRACKING_VIEW_PERMISSION)
 );
@@ -285,6 +316,21 @@ const canReadTasks = computed(() =>
 );
 const canReadWork = computed(() =>
   permissions.canRequirement(WORK_RESULTS_VIEW_PERMISSION)
+);
+const taskRecord = computed(() =>
+  canReadReport.value &&
+  canReadTasks.value &&
+  sourceRecord.value?.kind === 'task' &&
+  route.query.task
+    ? sourceRecord.value
+    : null
+);
+const markId = computed(() =>
+  canReadReport.value &&
+  canReadWork.value &&
+  sourceRecord.value?.kind === 'work'
+    ? sourceRecord.value.markId
+    : undefined
 );
 const period = computed(() => getTimePeriod(range.value));
 const days = computed(() =>
@@ -332,14 +378,17 @@ const selectedPeriodLabel = computed(() =>
 let requestId = 0;
 
 /** Отбрасывает ответ старого периода или аккаунта и не показывает неполную сумму. */
-async function load(): Promise<void> {
+async function load(keepSelection = false): Promise<void> {
   const current = ++requestId;
   const isCurrent = (): boolean => current === requestId;
   const selectedPeriod = period.value;
   loading.value = Boolean(selectedPeriod && canReadReport.value);
   error.value = '';
   entries.value = [];
-  selection.value = null;
+  if (!keepSelection || !canReadReport.value) {
+    selection.value = null;
+    sourceRecord.value = null;
+  }
   if (!selectedPeriod || !canReadReport.value) return;
 
   try {
@@ -351,10 +400,22 @@ async function load(): Promise<void> {
         ? loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
         : Promise.resolve([])
     ]);
-    if (isCurrent()) entries.value = [...work, ...tasks];
+    if (isCurrent()) {
+      entries.value = [...work, ...tasks];
+      if (
+        selection.value &&
+        !entries.value.some(
+          entry => entry.employeeKey === selection.value?.employeeKey
+        )
+      ) {
+        selection.value = null;
+      }
+    }
   } catch {
     if (isCurrent()) {
       error.value = 'Не удалось загрузить учёт времени';
+      selection.value = null;
+      sourceRecord.value = null;
       // Останавливаем оставшуюся пагинацию второго источника при ошибке первого.
       requestId += 1;
       loading.value = false;
@@ -368,11 +429,48 @@ async function load(): Promise<void> {
 function changeSource({ value }: ISwitchEmitItem<string>): void {
   if (sourceModes.includes(value)) sourceMode.value = value;
   selection.value = null;
+  sourceRecord.value = null;
 }
 
 /** Открывает записи сотрудника за весь период календаря с текущим фильтром источника. */
 function openCell(row: ITimeRow): void {
   selection.value = { employeeKey: row.key, employee: row.employee };
+}
+
+/** Открывает штатное окно исходной сущности поверх отчёта, сохраняя текущий путь. */
+async function openRecord(entry: ITimeEntry): Promise<void> {
+  if (
+    !canReadReport.value ||
+    !selectedEntries.value.some(item => item.key === entry.key)
+  )
+    return;
+
+  if (entry.record.kind === 'work') {
+    if (canReadWork.value) sourceRecord.value = entry.record;
+
+    return;
+  }
+  if (!canReadTasks.value) return;
+
+  const sessionRevision = auth._sessionRevision;
+  const employeeKey = selection.value?.employeeKey;
+  // ProjectPage уже управляет загрузкой, правами, автосохранением и закрытием задачи.
+  await router.replace({
+    query: {
+      ...route.query,
+      taskProject: String(entry.record.projectId),
+      task: String(entry.record.taskId)
+    }
+  });
+  if (
+    sessionRevision !== auth._sessionRevision ||
+    selection.value?.employeeKey !== employeeKey ||
+    !canReadReport.value ||
+    !canReadTasks.value
+  )
+    return;
+
+  sourceRecord.value = entry.record;
 }
 
 /** Показывает календарную дату записи без сдвига дня из-за часового пояса. */
@@ -402,8 +500,18 @@ watch(
     canReadWork,
     () => auth._sessionRevision
   ],
-  load,
+  () => load(),
   { immediate: true }
+);
+watch(
+  () => route.query.task,
+  (task, previousTask) => {
+    if (!task && previousTask && sourceRecord.value?.kind === 'task') {
+      sourceRecord.value = null;
+      // После закрытия задачи показываем время с учётом возможного добавления записи.
+      void load(true);
+    }
+  }
 );
 onBeforeUnmount(() => {
   requestId += 1;
@@ -535,12 +643,11 @@ td.time-sheet__total {
   margin: 0;
   min-height: 24px;
 }
-.time-details__employee,
-.time-details__period {
+.time-details__metadata {
   margin: 0;
-}
-.time-details__period {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
 }
 .time-details__table {
   width: min(640px, calc(100vw - 60px));

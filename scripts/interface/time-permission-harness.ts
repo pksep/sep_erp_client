@@ -2,6 +2,7 @@ import type { ComputedRef, EffectScope, Ref } from 'vue';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import type {
   ITimeEntry,
+  ITimeRecord,
   ITimeRow,
   ITimeSelection
 } from '../../src/views/TimeTracking/interface/time-tracking';
@@ -29,7 +30,7 @@ export interface ITimePermissionHarness {
   entries: Ref<ITimeEntry[]>;
   loading: Ref<boolean>;
   error: Ref<string>;
-  load: () => Promise<void>;
+  load: (keepSelection?: boolean) => Promise<void>;
   rows: ComputedRef<ITimeRow[]>;
   selection: Ref<ITimeSelection | null>;
   selectedEntries: ComputedRef<ITimeEntry[]>;
@@ -37,6 +38,17 @@ export interface ITimePermissionHarness {
   range: Ref<IRangeForDatePicker>;
   openCell: (row: ITimeRow) => void;
   changeSource: (item: ISwitchEmitItem<string>) => void;
+  openRecord: (entry: ITimeEntry) => Promise<void>;
+  sourceRecord: Ref<ITimeRecord | null>;
+}
+
+export interface ITimeHarnessRoute {
+  path: string;
+  query: Record<string, string>;
+}
+
+export interface ITimeHarnessRouter {
+  replace: (target: { query: Record<string, string> }) => Promise<void>;
 }
 
 export interface ITimePermissionFixture {
@@ -44,4 +56,5 @@ export interface ITimePermissionFixture {
   granted: Set<string>;
   calls: { work: number; task: number };
   scope: EffectScope;
+  route: ITimeHarnessRoute;
 }
