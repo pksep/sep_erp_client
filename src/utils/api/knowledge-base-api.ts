@@ -14,6 +14,7 @@ import type {
   IUpdateKnowledgeBaseDocumentPayload,
   KnowledgeBaseExportFormat
 } from './interface/knowledge-base-api.interface';
+import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
 
 const KNOWLEDGE_BASE_URL = (
   import.meta.env.VITE_KNOWLEDGE_BASE_SERVICE_URL || '/knowledge-base-api'
@@ -37,15 +38,19 @@ async function knowledgeBaseRequest<T>(
   const { body, headers, ...requestOptions } = options;
 
   // Передаём ERP-cookie, чтобы backend мог создать собственную сервисную сессию.
-  const response = await fetch(`${KNOWLEDGE_BASE_URL}${path}`, {
-    credentials: 'include',
-    headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...headers
-    },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    ...requestOptions
-  });
+  const response = await trackedServiceFetch(
+    '/knowledge-base-api',
+    `${KNOWLEDGE_BASE_URL}${path}`,
+    {
+      credentials: 'include',
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...headers
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...requestOptions
+    }
+  );
 
   // Пустой или ошибочный ответ не должен ломать загрузку самого ERP-раздела.
   const data = (await response.json().catch(() => null)) as T | null;

@@ -32,7 +32,30 @@
           </div>
         </div>
 
-        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <div
+          class="task-by-user__label"
+          data-testid="TaskByUser-Content-LabelOperation"
+          data-tour-id="TaskByUser-Operation"
+        >
+          <div class="task-by-user__label-title">Операция:</div>
+
+          <div class="task-by-user__operations">
+            <RouterLink
+              v-for="operation in resourceOperations"
+              :key="`${operation.typeOperationId}-${operation.operationName}`"
+              class="task-by-user__operation"
+              :to="{
+                name: 'production-task-by-toperation',
+                query: { tOperationId: operation.typeOperationId }
+              }"
+            >
+              {{ operation.operationName }}
+            </RouterLink>
+            <span v-if="!resourceOperations.length">—</span>
+          </div>
+        </div>
+
+        <!-- Загрузка оборудования предшествует фильтрам таблицы. -->
         <SectionBlock
           class="task-by-user__accordion"
           data-testid="TaskByUser-Content-Accordion"
@@ -50,19 +73,6 @@
             />
           </template>
         </SectionBlock>
-
-        <div class="task-by-user__row">
-          <div
-            class="task-by-user__filter"
-            data-testid="TaskByUser-Content-SettingsWrapper"
-          >
-            <SettingsChip
-              v-model="isOpen"
-              data-testid="TaskByUser-Content-Settings"
-              data-tour-id="TaskByUser-Filter-Settings"
-            />
-          </div>
-        </div>
 
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
 
@@ -135,6 +145,13 @@
                       data-tour-id="TaskByUser-Filter-CalcType"
                       include-board-tasks
                       :disabled="automaticTable.state.loader"
+                    />
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-user__settings no-print"
+                      data-testid="TaskByUser-Content-Settings"
+                      data-tour-id="TaskByUser-Filter-Settings"
                     />
                   </div>
 
@@ -312,6 +329,7 @@ import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import {
   ReorderProductionTasksDtoZodType,
+  type IWorkloadByOperationData,
   type WorkStartCalcTypeFilter,
   StockOrderType,
   tablesEnumConfig
@@ -679,6 +697,21 @@ const isPageLoading = computed<boolean>(() => {
 const userLogin = computed<string>(() => {
   // Все типы расчёта приходят одним ответом.
   return automaticTable.state.data.user?.login || '';
+});
+
+/** Возвращает операции исполнителя из общего источника таблицы загруженности. */
+const resourceOperations = computed<IWorkloadByOperationData[]>(() => {
+  // Загруженность включает и закреплённые типы, и операции фактических заданий.
+  const workload = stateWorkload.data.find(
+    item => Number(item.responsibleInfo.id) === Number(route.params.userId)
+  );
+
+  // Сохраняем названия и порядок API, исключая только некорректные ссылки.
+  return (workload?.operationWorkload ?? []).filter(
+    operation =>
+      Number.isInteger(Number(operation.typeOperationId)) &&
+      Number(operation.typeOperationId) > 0
+  );
 });
 
 /**
@@ -1417,11 +1450,9 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.task-by-user__filter,
 .task-by-user__table-filter {
   display: flex;
   font-size: 18px;
-  max-height: 44px;
   gap: 10px;
   align-items: center;
 }
@@ -1430,6 +1461,24 @@ onUnmounted(() => {
   flex-wrap: wrap;
   /* Календари и фильтр могут занимать несколько строк в узком окне. */
   max-height: none;
+}
+
+.task-by-user__settings {
+  flex-shrink: 0;
+}
+
+.task-by-user__operations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-by-user__operation {
+  color: var(--text-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .task-by-user__print-content {
@@ -1464,8 +1513,7 @@ onUnmounted(() => {
   max-width: none;
 }
 
-.task-by-user__row-table,
-.task-by-user__row {
+.task-by-user__row-table {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -1473,11 +1521,6 @@ onUnmounted(() => {
 
 .task-by-user__row-table {
   align-items: flex-start;
-}
-
-.task-by-user__row {
-  align-items: flex-end;
-  flex-wrap: wrap;
 }
 
 .task-by-user__select {

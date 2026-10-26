@@ -1,8 +1,10 @@
-import { showMessage } from '@/utils';
-import Req, { Reqi } from '@/utils/req';
+import useInventaryApi from '@/api/inventary';
+import type {
+  IArchivedInventary,
+  TInventaryPayload
+} from '@/api/interface/inventary.interface';
 import {
   CheckNameUniqueInventaryDtoZodType,
-  CreateInventaryDtoType,
   CreatePTInventaryDtoType,
   IGetArchiveEntities,
   InventaryPaginationDtoType,
@@ -12,6 +14,9 @@ import {
   UpdateInventaryDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
+
+const inventaryApi = useInventaryApi();
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
@@ -44,15 +49,12 @@ export const useInventaryStore = defineStore('inventary', {
     getOneInventary: state => state._nameInventary
   },
   actions: {
-    async fetchInventaryTypePagination(data: InventaryPaginationDtoType) {
-      const res = await Req(`api/inventary/pagination/type`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    /** Загружает страницу типов инвентаря. */
+    async fetchInventaryTypePagination(
+      data: InventaryPaginationDtoType
+    ): Promise<void> {
+      // Сохраняем прежнюю замену или добавление страницы.
+      const res = await inventaryApi.fetchInventaryTypePagination(data);
 
       if (!res) return null;
 
@@ -62,45 +64,30 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventaryTypePagination(res);
       }
     },
+    /** Проверяет уникальность имени типа или подтипа. */
     async checkNameExisting(
       data: CheckNameUniqueInventaryDtoZodType
     ): Promise<number> {
-      const res = await Req(`api/inventary/name/unique`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Передаём исходный DTO в серверную проверку.
+      const res = await inventaryApi.fetchCheckNameExisting(data);
       if (!res) return null;
 
       return res;
     },
+    /** Проверяет существование имени карточки инвентаря. */
     async checkNameUniq(name: string): Promise<number> {
-      const res = await Req(`api/inventary/name/check`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name: name.trim() })
-      });
+      // API сохраняет удаление пробелов перед запросом.
+      const res = await inventaryApi.fetchCheckNameInventary(name);
       if (!res) return 0;
 
       return res;
     },
+    /** Загружает страницу подтипов инвентаря. */
     async fetchInventarySubypePagination(
       data: InventaryPaginationDtoType
     ): Promise<void> {
-      const res = await Req(`api/inventary/pagination/subtype`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Список обновляется после успешной загрузки страницы.
+      const res = await inventaryApi.fetchInventarySubtypePagination(data);
 
       if (!res) return null;
 
@@ -110,17 +97,12 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventarySubtypePagination(res);
       }
     },
+    /** Загружает страницу карточек инвентаря. */
     async fetchInventaryPagination(
       data: InventaryPaginationDtoType
     ): Promise<void> {
-      const res = await Req(`api/inventary/pagination/inventary`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Сохраняем сброс выбранной карточки для первой страницы.
+      const res = await inventaryApi.fetchInventaryPagination(data);
 
       if (!res) return null;
 
@@ -131,26 +113,21 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventaryPagination(res);
       }
     },
+    /** Загружает все активные типы инвентаря. */
     async fetchAllInventary(): Promise<ModelPInventary[]> {
-      const res = await Req(`api/inventary`);
+      // Сохраняем ответ в локальном справочнике типов.
+      const res = await inventaryApi.fetchAllInventaryTypes();
       if (!res) return null;
 
       this.pushAllTInventary(res);
       return res;
     },
+    /** Создаёт тип инвентаря и добавляет его в локальный список. */
     async addNewTInventary(
-      data: UpdateInventaryDtoType
+      data: Pick<UpdateInventaryDtoType, 'name'>
     ): Promise<ModelPInventary> {
-      const res = await Req(`api/inventary`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Передаём прежний объект создания серверному маршруту.
+      const res = await inventaryApi.fetchCreateInventaryType(data);
 
       if (!res) return null;
 
@@ -158,29 +135,22 @@ export const useInventaryStore = defineStore('inventary', {
       this.addNewTInventaryMutation(res);
       return res;
     },
+    /** Архивирует тип инвентаря и скрывает его после ответа. */
     async removeTInventary(id: number): Promise<boolean> {
-      const res = await Req(`api/inventary/${id}`, {
-        method: 'delete'
-      });
+      // Сервер архивирует связанные подтипы до локальной мутации.
+      const res = await inventaryApi.fetchDeleteInventaryType(id);
 
       if (!res) return false;
 
       this.removeTInventaryMutation(id);
       return Boolean(res);
     },
-    async updateNewTInventary(data: {
-      name: string;
-    }): Promise<ModelPInventary> {
-      const res = await Req(`api/inventary`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+    /** Обновляет тип инвентаря и его локальную запись. */
+    async updateNewTInventary(
+      data: UpdateInventaryDtoType
+    ): Promise<ModelPInventary> {
+      // Исходное тело запроса остаётся без дополнительных полей.
+      const res = await inventaryApi.fetchUpdateInventaryType(data);
 
       if (!res) return null;
 
@@ -188,26 +158,21 @@ export const useInventaryStore = defineStore('inventary', {
       this.updateTInventary(res);
       return res;
     },
+    /** Загружает все активные подтипы инвентаря. */
     async fetchAllPInventary(): Promise<ModelPTInventary[]> {
-      const res = await Req(`api/inventary/pt/`);
+      // Список подтипов заменяется серверным ответом.
+      const res = await inventaryApi.fetchAllInventarySubtypes();
       if (!res) return null;
 
       this.pushAllPTInventary(res);
       return res;
     },
+    /** Создаёт подтип инвентаря и добавляет его в store. */
     async addNewPTInventary(
       data: CreatePTInventaryDtoType
     ): Promise<ModelPTInventary> {
-      const res = await Req(`api/inventary/pt/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Сохраняем DTO создания подтипа и порядок локальных действий.
+      const res = await inventaryApi.fetchCreateInventarySubtype(data);
 
       if (!res) return null;
 
@@ -215,10 +180,10 @@ export const useInventaryStore = defineStore('inventary', {
       showMessage('', 'Подтип создан успешно', 's');
       return res;
     },
+    /** Архивирует подтип инвентаря и скрывает его из списка. */
     async removePTInventary(id: number): Promise<boolean> {
-      const res = await Req(`api/inventary/pt/${id}`, {
-        method: 'delete'
-      });
+      // Мутация списка выполняется после ответа сервера.
+      const res = await inventaryApi.fetchDeleteInventarySubtype(id);
 
       if (!res) return false;
 
@@ -226,19 +191,12 @@ export const useInventaryStore = defineStore('inventary', {
 
       return true;
     },
+    /** Обновляет подтип инвентаря и его локальную запись. */
     async fetchUpdatePTInventary(
       data: UpdateInventaryDtoType
     ): Promise<ModelPTInventary | void> {
-      const res = await Req(`api/inventary/pt/`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Передаём исходный DTO без изменения порядка обновления store.
+      const res = await inventaryApi.fetchUpdateInventarySubtype(data);
 
       if (!res) return null;
 
@@ -246,65 +204,72 @@ export const useInventaryStore = defineStore('inventary', {
       showMessage('', 'Подтип обновлен успешно', 's');
       return res;
     },
+    /** Загружает выбранную карточку инвентаря. */
     async fetchOneInventary(id: number): Promise<ModelInventary> {
-      const result = await Reqi(`api/inventary/name/${id}`);
+      // Сохраняем полученную карточку в прежнем поле store.
+      const result = await inventaryApi.fetchInventaryById(id);
       this.addOneInventaryMytation(result);
       return result;
     },
+    /** Возвращает тип инвентаря по идентификатору. */
     async getOneInventaryType(_id: number): Promise<ModelPInventary> {
-      const res = await Req(`api/inventary/type/${_id}`);
+      // Используем существующий маршрут чтения типа.
+      const res = await inventaryApi.fetchInventaryTypeById(_id);
       if (!res) return null;
 
       return res;
     },
+    /** Возвращает подтип инвентаря по идентификатору. */
     async getOneInventarySubType(_id: number): Promise<ModelPTInventary> {
-      const res = await Req(`api/inventary/pt/${_id}`);
+      // Используем существующий маршрут чтения подтипа.
+      const res = await inventaryApi.fetchInventarySubtypeById(_id);
       if (!res) return null;
 
       return res;
     },
-    async fetchAllNameInventaryArchive(
-      data: IGetArchiveEntities
-    ): Promise<ModelInventary[]> {
-      const res = await Req(`api/inventary/name/archive/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+
+    /** Загружает все активные карточки инвентаря. */
+    async fetchAllNameInventary(): Promise<ModelInventary[]> {
+      // Список сохраняем в прежнем поле store.
+      const res = await inventaryApi.fetchAllNameInventary();
       if (!res) return null;
 
       this.addAllInventary(res);
       return res;
     },
-    async createNewInventary(
-      data: CreateInventaryDtoType
-    ): Promise<ModelInventary> {
-      const res = await Req(`api/inventary/name/`, {
-        method: 'post',
-        body: data
-      });
+    /** Загружает короткие записи архивного инвентаря. */
+    async fetchAllNameInventaryArchive(
+      data: IGetArchiveEntities
+    ): Promise<IArchivedInventary[]> {
+      // Сервер возвращает только id и name для архива.
+      const res = await inventaryApi.fetchArchivedInventary(data);
+      if (!res) return null;
+
+      this.addAllInventary(res);
+      return res;
+    },
+    /** Создаёт карточку инвентаря с возможными файлами. */
+    async createNewInventary(data: TInventaryPayload): Promise<ModelInventary> {
+      // FormData передаётся без преобразования, как в старом Req.
+      const res = await inventaryApi.fetchCreateInventary(data);
       if (!res) return null;
 
       return res;
     },
+    /** Обновляет карточку инвентаря с вложениями. */
     async fetchUpdateInventary(
-      data: CreateInventaryDtoType
+      data: TInventaryPayload
     ): Promise<ModelInventary> {
-      const res = await Req(`api/inventary/name/`, {
-        method: 'put',
-        body: data
-      });
+      // Сохраняем исходное тело запроса для серверного загрузчика файлов.
+      const res = await inventaryApi.fetchUpdateInventary(data);
       if (!res) return null;
 
       return res;
     },
+    /** Архивирует карточку инвентаря и обновляет локальный список. */
     async banInventary(id: number): Promise<void> {
-      const res = await Req(`api/inventary/name/${id}`, {
-        method: 'delete'
-      });
+      // Локальные изменения и уведомление выполняются после ответа сервера.
+      const res = await inventaryApi.fetchArchiveInventary(id);
       if (!res) return null;
 
       this._nameInventary = null;

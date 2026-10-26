@@ -1,4 +1,5 @@
 import type { IChatMeetingLink } from '@/api/interface/chat.interface';
+import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
 
 const CHAT_MEETING_LINKS_URL =
   'https://chat-server-prod.pksep.ru/api/calls/meeting-links';
@@ -11,7 +12,7 @@ export async function createChatMeetingLink(
 
   try {
     // Chat API авторизует запрос напрямую текущим ERP-токеном.
-    response = await fetch(CHAT_MEETING_LINKS_URL, {
+    response = await trackedServiceFetch('/chat-api', CHAT_MEETING_LINKS_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${erpToken}`,

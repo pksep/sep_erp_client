@@ -47,7 +47,14 @@
         </template>
       </Information>
       <div data-testid="ModalOperationPath-OperationTable-Wrapper">
-        <MiniLoader v-if="state.loader" />
+        <MiniLoader
+          v-if="
+            state.loader ||
+            (state.selectedProductionTaskId &&
+              state.selectedProductionTaskQuantity === null &&
+              productionTasks?.isLoading !== false)
+          "
+        />
         <p
           v-else-if="
             state.selectedProductionTaskId &&
@@ -153,74 +160,89 @@
         class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
       >
-        <YButton
-          data-testid="ModalOperationPath-btn-Update"
-          data-tour-id="ModalOperationPath-Button-Obnovit-1"
-          type="outline"
-          @click="handleClickRefresh()"
-        >
-          Обновить
-        </YButton>
+        <div class="action-buttons__block"></div>
 
-        <HtmlTablePrintControl
-          button-size="medium"
-          data-testid="ModalOperationPath-btn-StatusPrint"
-          print-target="#spec_table"
-          selection-key="components/Assembly/ModalOperationPath:print"
-          type="outline"
-          right-modal
-          :print-action="printPage"
-        />
-
-        <YTooltip
-          position="top-center"
-          :hint="exportDisabledReason"
-          :is-can-show="Boolean(exportDisabledReason)"
-        >
+        <div class="action-buttons__block">
           <YButton
-            data-testid="ModalOperationPath-btn-StatusPrint"
-            data-tour-id="ModalOperationPath-Button-Pechat-2"
+            data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPath-Button-Obnovit-1"
             type="outline"
-            :aria-label="
-              exportDisabledReason
-                ? `Экспорт в EXCEL. ${exportDisabledReason}`
-                : 'Экспорт в EXCEL'
-            "
-            :disabled="isExporting"
-            @click="exportOperationPathToExcel"
+            @click="closeModal"
           >
-            Экспорт в EXCEL
+            Отменить
           </YButton>
-        </YTooltip>
 
-        <YButton
-          data-testid="ModalOperationPath-btn-History"
-          type="outline"
-          @click="information?.openHistory()"
-        >
-          История изменений
-        </YButton>
-
-        <YTooltip
-          hint="Сначала выберите операцию"
-          hint-class="button-tooltip"
-          position="top-right"
-          :is-can-show="
-            !state.selectedOperation?.id || state.selectedOperation?.idx === 1
-          "
-        >
           <YButton
-            data-testid="ModalOperationPath-btn-StatusAddMark"
-            data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
+            data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPath-Button-Obnovit-1"
+            @click="handleClickRefresh()"
+          >
+            Обновить
+          </YButton>
+        </div>
+
+        <div class="action-buttons__block">
+          <HtmlTablePrintControl
+            button-size="medium"
+            data-testid="ModalOperationPath-btn-StatusPrint"
+            print-target="#spec_table"
+            selection-key="components/Assembly/ModalOperationPath:print"
             type="outline"
-            :disabled="
+            right-modal
+            :print-action="printPage"
+          />
+
+          <YTooltip
+            position="top-center"
+            :hint="exportDisabledReason"
+            :is-can-show="Boolean(exportDisabledReason)"
+          >
+            <YButton
+              data-testid="ModalOperationPath-btn-StatusPrint"
+              data-tour-id="ModalOperationPath-Button-Pechat-2"
+              type="outline"
+              :aria-label="
+                exportDisabledReason
+                  ? `Экспорт в EXCEL. ${exportDisabledReason}`
+                  : 'Экспорт в EXCEL'
+              "
+              :disabled="isExporting"
+              @click="exportOperationPathToExcel"
+            >
+              Экспорт в EXCEL
+            </YButton>
+          </YTooltip>
+
+          <YButton
+            data-testid="ModalOperationPath-btn-History"
+            type="outline"
+            @click="information?.openHistory()"
+          >
+            История изменений
+          </YButton>
+
+          <YTooltip
+            hint="Сначала выберите операцию"
+            hint-class="button-tooltip"
+            position="top-right"
+            :is-can-show="
               !state.selectedOperation?.id || state.selectedOperation?.idx === 1
             "
-            @click="addMarkChild"
           >
-            Добавить отметку
-          </YButton>
-        </YTooltip>
+            <YButton
+              data-testid="ModalOperationPath-btn-StatusAddMark"
+              data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
+              type="outline"
+              :disabled="
+                !state.selectedOperation?.id ||
+                state.selectedOperation?.idx === 1
+              "
+              @click="addMarkChild"
+            >
+              Добавить отметку
+            </YButton>
+          </YTooltip>
+        </div>
       </div>
     </template>
   </ModalRight>
@@ -830,9 +852,27 @@ h4 {
 
 .action-buttons {
   display: flex;
-  justify-content: end;
   align-items: center;
   gap: 15px;
+}
+
+.action-buttons__block {
+  display: flex;
+  gap: 20px;
+}
+
+.action-buttons__block:first-child {
+  flex: 1 1 0;
+}
+
+.action-buttons__block:nth-child(2) {
+  flex: 1 1 33%;
+  justify-content: flex-end;
+}
+
+.action-buttons__block:last-child {
+  flex: 1 1 33%;
+  justify-content: flex-end;
 }
 
 :deep(.button-tooltip) {

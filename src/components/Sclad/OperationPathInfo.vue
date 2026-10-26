@@ -251,9 +251,9 @@
                         taskId: 'null'
                       },
                       query: {
-                        q: props?.izdeles?.detal.name,
-                        qAutomatic: props?.izdeles?.detal.name,
-                        qOperations: props?.izdeles?.detal.name
+                        q: searchQuery,
+                        qAutomatic: searchQuery,
+                        qOperations: searchQuery
                       }
                     }"
                   >
@@ -272,15 +272,9 @@
                         taskId: 'null'
                       },
                       query: {
-                        q:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name,
-                        qAutomatic:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name,
-                        qOperations:
-                          props?.izdeles?.cbed?.name ||
-                          props?.izdeles?.product?.name
+                        q: searchQuery,
+                        qAutomatic: searchQuery,
+                        qOperations: searchQuery
                       }
                     }"
                   >
@@ -546,8 +540,11 @@
   </ModalConfirm>
 </template>
 <script setup lang="ts">
+import useException from '@/api/exception';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import {
+  EnumExclusionType,
+  IzdType,
   ProductionOperationType,
   moreMinusNum,
   worksHors,
@@ -559,7 +556,7 @@ import {
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useMarkStore } from '@/stores/marks';
 import {
   IOperationPathInfoEmit,
@@ -588,12 +585,100 @@ import { isClientError } from '@pksep/reqi';
 
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
+const { fetchExceptionPagination } = useException();
 
 const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
   isAssembly: false,
   isFetchError: false
 });
 const emit = defineEmits<IOperationPathInfoEmit>();
+
+const designationExclusions = ref<Set<string>>(new Set());
+const loadedExclusionType = ref<IzdType | null>(null);
+let latestExclusionRequestId = 0;
+
+/** Определяет тип сущности по данным, используемым ссылками на задания. */
+const entityType = computed((): IzdType | null => {
+  // Приоритет совпадает с выбором ссылки и поискового текста в таблице.
+  if (props.izdeles?.detal) return IzdType.detal;
+  if (props.izdeles?.cbed) return IzdType.cbed;
+  if (props.izdeles?.product) return IzdType.product;
+
+  return null;
+});
+
+/** Возвращает наименование при пустом или исключённом обозначении. */
+const searchQuery = computed((): string | undefined => {
+  // Ссылка на оборудование относится к детали, а ссылка на исполнителя — к сборке или изделию.
+  const entity =
+    props.izdeles?.detal || props.izdeles?.cbed || props.izdeles?.product;
+  const designation = entity?.designation;
+
+  // Пустое обозначение, включая строку из пробелов, заменяем наименованием.
+  if (!designation?.trim()) return entity?.name;
+
+  // При отсутствии исключения сохраняем прежнее значение всех поисковых параметров.
+  return loadedExclusionType.value === entityType.value &&
+    designationExclusions.value.has(designation)
+    ? entity.name || designation
+    : designation;
+});
+
+/** Загружает все страницы исключений для типа текущей сущности. */
+const loadDesignationExclusions = async (): Promise<void> => {
+  // Тип выбираем из той же сущности, которая используется в ссылке на задания.
+  const requestedEntityType = entityType.value;
+
+  if (!requestedEntityType) return;
+
+  const requestId = ++latestExclusionRequestId;
+  const values = new Set<string>();
+  let page = 0;
+  let loadedCount = 0;
+  let hasMore = true;
+
+  try {
+    // Запрашиваем страницы через тот же API, что использует экран настроек исключений.
+    while (hasMore) {
+      const response = await fetchExceptionPagination({
+        entityType: requestedEntityType,
+        page
+      });
+
+      // Для поиска по обозначению исключения по артикулу не подходят.
+      response.rows.forEach(item => {
+        if (item.exclusionType === EnumExclusionType.disignation) {
+          values.add(item.exclusion);
+        }
+      });
+
+      loadedCount += response.rows.length;
+
+      // Пустая страница также останавливает загрузку при изменении списка на сервере.
+      hasMore = response.rows.length > 0 && loadedCount < response.count;
+
+      page += 1;
+    }
+
+    // Применяем список только после полной успешной загрузки.
+    if (
+      entityType.value === requestedEntityType &&
+      requestId === latestExclusionRequestId
+    ) {
+      designationExclusions.value = values;
+      loadedExclusionType.value = requestedEntityType;
+    }
+  } catch {
+    // При недоступности списка ссылка продолжает искать по прежнему обозначению.
+    if (
+      entityType.value === requestedEntityType &&
+      requestId === latestExclusionRequestId
+    ) {
+      designationExclusions.value = new Set();
+      loadedExclusionType.value = null;
+    }
+  }
+};
 
 const state = reactive({
   description: '',
@@ -970,6 +1055,8 @@ const refreshTable = async (): Promise<void> => {
 };
 
 onMounted(() => {
+  void loadDesignationExclusions();
+
   if (!props.tp) return;
 
   if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
@@ -986,6 +1073,13 @@ watch(
     applyTechProcess(props.tp);
   }
 );
+
+watch(entityType, () => {
+  // При смене типа не используем исключения предыдущей сущности.
+  loadedExclusionType.value = null;
+  designationExclusions.value = new Set();
+  void loadDesignationExclusions();
+});
 
 defineExpose({
   setOperation,

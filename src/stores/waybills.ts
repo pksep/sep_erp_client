@@ -1,5 +1,6 @@
 import serverApi from '@/utils/api/server-api';
-import Req, { Reqi } from '@/utils/req';
+import useWaybill from '@/api/waybill';
+import type { IWaybillPaginationRequest } from '@/api/interface/waybill.interface';
 import {
   CreateWaybillDtoZodType,
   IPaginationReturnData,
@@ -7,6 +8,8 @@ import {
   UpdateWaybillDto
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
+
+const waybillApi = useWaybill();
 
 export const useWaybillsStore = defineStore('waybills', {
   state: () => ({
@@ -20,56 +23,55 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
+    /** Создаёт накладную и добавляет её полную карточку в начало списка. */
     async fetchPushWaybillCreate(
       data: CreateWaybillDtoZodType
     ): Promise<ModelWaybill> {
+      // Сохраняем существующий маршрут серверной очереди создания.
       const res = await serverApi.post('/waybill/create', data, {
         parsed: true
       });
 
+      // После создания загружаем полную карточку по ответу очереди.
       const waybill = await this.fetchWaybillById(res.data.id);
       this._waybills.unshift(waybill);
+
       return waybill;
     },
 
-    async fetchWaybill(data): Promise<IPaginationReturnData<ModelWaybill>> {
-      const res = await Req(`api/waybill/pagination`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'POST',
-        body: JSON.stringify(data)
-      });
+    /** Загружает страницу накладных и добавляет её в store. */
+    async fetchWaybill(
+      data: IWaybillPaginationRequest
+    ): Promise<IPaginationReturnData<ModelWaybill>> {
+      // Используем готовый API-метод с теми же фильтрами.
+      const res = await waybillApi.fetchWaybills(data);
+
       if (!res) return null;
 
       this.setAllWaybill(res);
+
       return res;
     },
+
+    /** Возвращает полную карточку накладной по идентификатору. */
     async fetchWaybillById(waybill_id: number): Promise<ModelWaybill | null> {
-      const result = await Reqi(`api/waybill/${waybill_id}`);
-      return result;
+      // Сервер сам возвращает null для отсутствующей записи.
+      return await waybillApi.fetchWaybillById(waybill_id);
     },
 
+    /** Обновляет накладную и её уже загруженную строку. */
     async fetchUpdateWaybill(
       dto: UpdateWaybillDto
     ): Promise<ModelWaybill | null> {
-      {
-        const res = await Req('api/waybill/update', {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          method: 'PUT',
-          body: JSON.stringify(dto)
-        });
+      // Передаём прежний DTO обновления напрямую через API.
+      const res = await waybillApi.updateWaybill(dto);
 
-        if (!res) return null;
+      if (!res) return null;
 
-        this.updateWaybill(res);
+      // Локальную строку обновляем только после ответа сервера.
+      this.updateWaybill(res);
 
-        return res;
-      }
+      return res;
     },
 
     /**
@@ -77,17 +79,22 @@ export const useWaybillsStore = defineStore('waybills', {
      * @returns {ModelWaybill | null}
      */
     async fetchGetLastWaybill(): Promise<ModelWaybill | null> {
-      const res = await Reqi(`api/waybill/last`);
-
-      return res;
+      // Возвращаем ответ серверного маршрута без обёртки.
+      return await waybillApi.fetchLastWaybill();
     },
-    setAllWaybill(result) {
+
+    /** Добавляет страницу накладных и обновляет счётчик. */
+    setAllWaybill(result: IPaginationReturnData<ModelWaybill>): void {
+      // Пустая страница сохраняет прежнюю длину списка в счётчике.
       this._waybills = this._waybills.concat(result.rows);
       this._waybillsCount = result.rows.length
         ? result.count
         : this._waybills.length;
     },
+
+    /** Очищает список накладных перед новой загрузкой. */
     clearWaybill(): void {
+      // Счётчик остаётся без изменения, как и раньше.
       this._waybills = [];
     },
 
@@ -96,13 +103,16 @@ export const useWaybillsStore = defineStore('waybills', {
      * @param {ModelWaybill} waybill
      */
     updateWaybill(waybill: ModelWaybill): void {
+      // Находим уже загруженную строку и обновляем её поля на месте.
       const oldWaybill = this._waybills.find(old => old.id === waybill.id);
       if (oldWaybill) {
         Object.assign(oldWaybill, waybill);
       }
     },
 
-    removeWaybillById(id) {
+    /** Удаляет накладную из основных и промежуточных строк store. */
+    removeWaybillById(id: number): void {
+      // Оба списка очищаются по тому же идентификатору.
       this._waybills = this._waybills.filter(el => el.id != id);
       this._middlewareDateWaybill = this._middlewareDateWaybill.filter(
         el => el.id != id

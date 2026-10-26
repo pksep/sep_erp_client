@@ -116,6 +116,16 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: '/time-tracking',
+        name: 'time-tracking',
+        component: () => import('@/views/TimeTracking/TimeTrackingPage.vue'),
+        meta: {
+          title: 'Учёт времени',
+          permission: { resource: 'general.work-results', action: 'view' }
+        }
+      },
+
+      {
         path: '/resultworks',
         name: 'resultwork',
         component: () => import('@/views/ResultWork/ResultWork.vue'),

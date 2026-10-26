@@ -123,6 +123,9 @@
               class="executive-table__row"
               is-observed
               :class="{
+                'executive-table__row_automatic':
+                  position.workStartCalcType === WorkStartCalcType.automatic &&
+                  !position.isManualStartTime,
                 'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
                   position.workStartCalcType,
                   position.isManualStartTime

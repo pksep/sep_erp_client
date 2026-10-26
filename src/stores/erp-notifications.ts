@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import useNotificationApi from '@/api/notification-api';
 import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
+import { telemetryError } from '@/telemetry/otel-logs';
 import { useAuthStore } from './auth';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { playNotificationSound } from '@/utils/notification-sound';
@@ -43,7 +44,10 @@ export const useNotificationStore = defineStore('notification', () => {
   const notifications = ref<INotification[]>([]);
   const unreadCount = ref(0);
   const isLoading = ref(false);
+  const isMarkingAllRead = ref(false);
+  const markAllReadError = ref('');
   const hasMore = ref(true);
+  const paginationRevision = ref(0);
   const pushNotificationPool = ref<INotification[]>([]);
   const pushNotificationsKey = ref(0);
 
@@ -51,6 +55,8 @@ export const useNotificationStore = defineStore('notification', () => {
   let notificationQueue: INotification[] = [];
   let queueTimer: ReturnType<typeof setTimeout> | null = null;
   let lastUnreadRequestId = 0;
+  let lastReadAllBefore = Number.NEGATIVE_INFINITY;
+  let nextLoadMoreOffset: number | null = null;
   let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
 
   const allSortedNotifications = computed(() =>
@@ -256,6 +262,76 @@ export const useNotificationStore = defineStore('notification', () => {
     setPushNotificationPool([]);
   };
 
+  /** Применяет серверную границу чтения к запоздавшим страницам и событиям. */
+  const normalizeBulkReadState = (items: INotification[]): INotification[] => {
+    // Новые уведомления после границы остаются непрочитанными.
+    for (const item of items) {
+      if (new Date(item.createdAt).getTime() <= lastReadAllBefore) {
+        item.isRead = true;
+      }
+    }
+
+    return items;
+  };
+
+  /** Обновляет список, popup и счётчик после подтверждения массового чтения. */
+  const applyAllReadLocally = (readBefore: string): void => {
+    // Старый ответ счётчика или другой вкладки не должен отменить массовое чтение.
+    lastReadAllBefore = Math.max(
+      lastReadAllBefore,
+      new Date(readBefore).getTime()
+    );
+    lastUnreadRequestId += 1;
+    if (broadcastTimer) clearTimeout(broadcastTimer);
+    // После смены сортировки следующая прокрутка начинает серверный список заново.
+    nextLoadMoreOffset = 0;
+    hasMore.value = true;
+    normalizeBulkReadState(notifications.value);
+    normalizeBulkReadState(notificationQueue);
+    setPushNotificationPool(normalizeBulkReadState(pushNotificationPool.value));
+    pushNotificationsKey.value += 1;
+
+    const remainingUnread = new Set(
+      [
+        ...notifications.value,
+        ...pushNotificationPool.value,
+        ...notificationQueue
+      ]
+        .filter(notification => !notification.isRead)
+        .map(notification => notification.uuid)
+    );
+
+    setUnreadCount(remainingUnread.size);
+  };
+
+  /** Читает все уведомления одним запросом, без перебора страниц и UUID. */
+  const markAllRead = async (): Promise<void> => {
+    // Повторный клик не создаёт параллельную запись.
+    if (isMarkingAllRead.value || !IS_NOTIFICATION_SERVICE_ENABLED) return;
+
+    isMarkingAllRead.value = true;
+    markAllReadError.value = '';
+    lastUnreadRequestId += 1;
+
+    try {
+      const result = await api.markAllAsRead();
+
+      if (!result.success || !result.readBefore) {
+        throw new Error('Массовое чтение не подтверждено сервером');
+      }
+
+      applyAllReadLocally(result.readBefore);
+      bc.postMessage({ type: 'MARK_ALL_READ', readBefore: result.readBefore });
+    } catch (error) {
+      // При ошибке сохраняем прежние отметки и предлагаем повторить запрос.
+      markAllReadError.value =
+        'Не удалось прочитать все уведомления. Попробуйте ещё раз.';
+      console.error('Ошибка массового чтения уведомлений:', error);
+    } finally {
+      isMarkingAllRead.value = false;
+    }
+  };
+
   /**
    * Настройка синхронизации непрочитанных уведомлений между вкладками.
    */
@@ -273,6 +349,10 @@ export const useNotificationStore = defineStore('notification', () => {
 
       if (event.data.type === 'MARK_READ') {
         applyReadStateLocally(event.data.notificationUuid);
+      }
+
+      if (event.data.type === 'MARK_ALL_READ') {
+        applyAllReadLocally(event.data.readBefore);
       }
 
       if (event.data.type === 'SYNC_NOTIFICATIONS') {
@@ -311,20 +391,38 @@ export const useNotificationStore = defineStore('notification', () => {
 
   const resetPagination = (): void => {
     hasMore.value = true;
+    nextLoadMoreOffset = null;
     notifications.value = [];
   };
 
   const loadMore = async (): Promise<void> => {
-    if (isLoading.value) return;
+    if (isLoading.value || isMarkingAllRead.value) return;
 
     isLoading.value = true;
 
     try {
-      const offset = notifications.value.length;
+      const offset = nextLoadMoreOffset ?? notifications.value.length;
+      const readAllBeforeRequest = lastReadAllBefore;
       const batch = await api.fetchNotifications(offset);
-      const enriched = await api.enrichNotifications(batch);
+      const enriched = normalizeBulkReadState(
+        await api.enrichNotifications(batch)
+      );
 
-      notifications.value.push(...sortNotifications(enriched));
+      const loadedUuids = new Set(notifications.value.map(item => item.uuid));
+      notifications.value.push(
+        ...sortNotifications(enriched).filter(
+          item => !loadedUuids.has(item.uuid)
+        )
+      );
+      // Сохраняем прежнюю пагинацию до первого массового чтения.
+      if (
+        nextLoadMoreOffset !== null &&
+        readAllBeforeRequest === lastReadAllBefore
+      ) {
+        nextLoadMoreOffset = offset + batch.length;
+        // Даже страница из одних дубликатов должна перевзвести наблюдатель прокрутки.
+        paginationRevision.value += 1;
+      }
       hasMore.value = batch.length >= PAGE_SIZE;
     } catch (err) {
       console.error('Ошибка loadMore:', err);
@@ -353,7 +451,9 @@ export const useNotificationStore = defineStore('notification', () => {
       }
 
       const batch = await api.fetchNotifications(offset);
-      const enriched = await api.enrichNotifications(batch);
+      const enriched = normalizeBulkReadState(
+        await api.enrichNotifications(batch)
+      );
       notifications.value = sortNotifications(enriched);
       await syncPushNotificationPool(enriched);
       hasMore.value = batch.length >= PAGE_SIZE;
@@ -370,7 +470,9 @@ export const useNotificationStore = defineStore('notification', () => {
   const refreshTopNotificationsSilently = async (): Promise<void> => {
     try {
       const batch = await api.fetchNotifications(0);
-      const enriched = await api.enrichNotifications(batch);
+      const enriched = normalizeBulkReadState(
+        await api.enrichNotifications(batch)
+      );
       const existingNotifications = notifications.value.filter(
         notification =>
           !enriched.some(
@@ -406,7 +508,9 @@ export const useNotificationStore = defineStore('notification', () => {
     queueTimer = null;
 
     try {
-      const enrichedNotifications = await api.enrichNotifications(batch);
+      const enrichedNotifications = normalizeBulkReadState(
+        await api.enrichNotifications(batch)
+      );
 
       enrichedNotifications.forEach(item => {
         notifications.value.unshift(item);
@@ -424,7 +528,9 @@ export const useNotificationStore = defineStore('notification', () => {
       broadcastUnread(count);
     } catch (error) {
       console.error('Batch enrichment failed', error);
-      batch.forEach(notification => notifications.value.unshift(notification));
+      normalizeBulkReadState(batch).forEach(notification =>
+        notifications.value.unshift(notification)
+      );
     }
   };
 
@@ -432,6 +538,9 @@ export const useNotificationStore = defineStore('notification', () => {
    * Загрузить количество непрочитанных уведомлений для бейджа.
    */
   const loadUnreadCount = async (): Promise<number> => {
+    // Массовый ответ сам обновит счётчик без дополнительного HTTP-запроса.
+    if (isMarkingAllRead.value) return unreadCount.value;
+
     // Если сервис уведомлений выключен, сразу сбрасываем счетчик.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       unreadCount.value = 0;
@@ -465,6 +574,8 @@ export const useNotificationStore = defineStore('notification', () => {
    * Отметить одно уведомление как прочитанное.
    */
   const markRead = async (notificationUuid: string): Promise<void> => {
+    if (isMarkingAllRead.value) return;
+
     const targetNotification = notifications.value.find(
       notification => notification.uuid === notificationUuid
     );
@@ -474,6 +585,7 @@ export const useNotificationStore = defineStore('notification', () => {
     }
 
     const previousUnreadCount = unreadCount.value;
+    const previousReadAllBefore = lastReadAllBefore;
     const previousNotificationIsRead = targetNotification?.isRead ?? null;
     const previousPushNotificationPool = pushNotificationPool.value.map(
       notification => ({ ...notification })
@@ -506,11 +618,14 @@ export const useNotificationStore = defineStore('notification', () => {
     } catch (error) {
       if (targetNotification && previousNotificationIsRead !== null) {
         targetNotification.isRead = previousNotificationIsRead;
+        normalizeBulkReadState([targetNotification]);
       }
 
-      setPushNotificationPool(previousPushNotificationPool);
+      setPushNotificationPool(
+        normalizeBulkReadState(previousPushNotificationPool)
+      );
 
-      if (wasUnread) {
+      if (wasUnread && previousReadAllBefore === lastReadAllBefore) {
         setUnreadCount(previousUnreadCount);
       }
 
@@ -561,6 +676,8 @@ export const useNotificationStore = defineStore('notification', () => {
     });
 
     socket.on('notification', async (notification: INotification) => {
+      normalizeBulkReadState([notification]);
+
       if (!notification.isRead) {
         syncUnreadCount(unreadCount.value + 1);
         void playNotificationSound(notification.uuid);
@@ -577,6 +694,11 @@ export const useNotificationStore = defineStore('notification', () => {
     });
 
     socket.on('connect_error', error => {
+      // Передаём только тип ошибки и имя сервиса.
+      telemetryError('websocket.connect_error', error, {
+        'socket.service': 'notifications'
+      });
+
       console.error('WebSocket: ошибка подключения:', error.message);
     });
   };
@@ -595,7 +717,10 @@ export const useNotificationStore = defineStore('notification', () => {
     notifications,
     unreadCount,
     isLoading,
+    isMarkingAllRead,
+    markAllReadError,
     hasMore,
+    paginationRevision,
     allSortedNotifications,
     unreadNotifications,
     readNotifications,
@@ -615,6 +740,7 @@ export const useNotificationStore = defineStore('notification', () => {
     flushQueue,
     loadUnreadCount,
     markRead,
+    markAllRead,
     setupWebSockets,
     cleanupWebSockets,
     clearPushNotifications
