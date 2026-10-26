@@ -39,6 +39,7 @@ import {
 import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 import { API_ERROR_MESSAGES } from '@pksep/zod-shared';
 import { usePermissionsStore } from '@/stores/permissions';
+import { installAuthSessionInterceptor } from '@/utils/api/auth-session-interceptor';
 
 // @ts-ignore
 const app = createApp(App);
@@ -154,6 +155,7 @@ app.use(piniaStore);
 subscribeForbiddenResponse(refreshPermissionsAfterForbidden);
 installForbiddenInterceptor();
 installApiErrorInterceptor();
+installAuthSessionInterceptor();
 
 /**
  * Обрабатывает ошибки из Promise вне контролируемой Vue цепочки.
