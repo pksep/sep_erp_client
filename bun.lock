@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.350",
-        "@pksep/zod-shared": "file:vendor/zod-shared-crm-9aa9cb5affd77941.tgz",
+        "@pksep/zod-shared": "file:vendor/zod-shared-crm-b502409df0151ce3.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -126,6 +126,14 @@
     "prosemirror-model": "1.25.11"
   },
   "packages": {
+    "@opentelemetry/api": ["@opentelemetry/api@1.10.0","",{},"sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
+    "@opentelemetry/api-logs": ["@opentelemetry/api-logs@0.223.0","",{"dependencies":{"@opentelemetry/api":"^1.3.0"}},"sha512-Oepm6etVPFCn0VWB1t833iOTgz1eYBDUPxcrOR/XvwzD1+Ag9VzSPSrrKAFNJ/haatj+8CXbG47pZXvdNQKDJw=="],
+    "@opentelemetry/core": ["@opentelemetry/core@2.12.0","",{"dependencies":{"@opentelemetry/semantic-conventions":"^1.29.0"},"peerDependencies":{"@opentelemetry/api":">=1.0.0 <1.10.0"}},"sha512-1HsSAuvT4/my0QrXWsyXFdWjKaPeCHsismKZgEEIb8NK13LP6DrMRlsUbvD/0F9mDWK3xDom9AMv3IscxgOnOQ=="],
+    "@opentelemetry/resources": ["@opentelemetry/resources@2.12.0","",{"dependencies":{"@opentelemetry/core":"2.12.0","@opentelemetry/semantic-conventions":"^1.29.0"},"peerDependencies":{"@opentelemetry/api":">=1.3.0 <1.10.0"}},"sha512-+rSRoOdln6NhXTVcBdHSlZxJDNzwxadeweK2ltZO3tVtfp6aklABc06xclDk6ovRR+EiGgIcSbh/6NgjFhnb3A=="],
+    "@opentelemetry/sdk-logs": ["@opentelemetry/sdk-logs@0.223.0","",{"dependencies":{"@opentelemetry/api-logs":"0.223.0","@opentelemetry/core":"2.12.0","@opentelemetry/resources":"2.12.0","@opentelemetry/semantic-conventions":"^1.29.0"},"peerDependencies":{"@opentelemetry/api":">=1.4.0 <1.10.0"}},"sha512-ApiAfUiUh6fmJt1GbsBuoeDn8D8IL42UvGyPUr8o1Z89ZeIiOCE1rZ78KkIUjEX3OV8Oorl9ez5Qjo43ZynDyw=="],
+    "@opentelemetry/semantic-conventions": ["@opentelemetry/semantic-conventions@1.43.0","",{},"sha512-eSYWTm620tTk45EKSedaUL8MFYI8hW164hIXsgIHyxu3VobUB3fFCu5t0hQby6OoWRPsG1KkKUG2M5UadiLiVg=="],
+    "tz-lookup": ["tz-lookup@6.1.25","",{},"sha512-fFewT9o1uDzsW1QnUU1ValqaihFnwiUiiHr1S79/fxOzKXYYvX+EHeRnpvQJ9B3Qg67wPXT6QF2Esc4pFOrvLg=="],
+    "@types/tz-lookup": ["@types/tz-lookup@6.1.2","",{},"sha512-9y31Xf/8FHXrCHjvVjGZLcsayAa6ABNc8bZlk6MPOQLLlr41tICSqW3TRPRIx2nodbzdKs5N7ipHWBrUsWUiAA=="],
     "@actions/core": [
       "@actions/core@3.0.1",
       "",
@@ -1617,7 +1625,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@vendor/zod-shared-crm-9aa9cb5affd77941.tgz",
+      "@pksep/zod-shared@vendor/zod-shared-crm-b502409df0151ce3.tgz",
       {
         "dependencies": {
           "@types/lodash": "^4.17.7",
@@ -1626,7 +1634,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-8niMcmMkkx3sP3BMtlPqDane0O959vRMhaKOFPS4JifwFsMpnsF4kJWLufE4GvXxNPqbVxXA7+QLgODiQaEhUA=="
+      "sha512-OppEtTgqcypiU426+szjjgAIRpSxVhqopXzmKjSP+vjMDTi+e/3QYyfrteVd1+vwpaojebBnWaqYKboCjAZ/iA=="
     ],
 
     "@pnpm/config.env-replace": [
