@@ -26,11 +26,21 @@
           <YTableTh />
           <YTableTh />
           <YTableTh />
-          <YTableTh>№ заказа</YTableTh>
-          <YTableTh>Дата создания</YTableTh>
-          <YTableTh>Требуемое время готовности</YTableTh>
-          <YTableTh>Кол-во на заказ</YTableTh>
-          <YTableTh>Сделано<br />в ПЗ</YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-OrderNumber">
+            № заказа
+          </YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-CreationDate">
+            Дата создания
+          </YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-RequiredReadyTime">
+            Требуемое время готовности
+          </YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-OrderedQuantity">
+            Кол-во на заказ
+          </YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-CompletedQuantity">
+            Сделано<br />в ПЗ
+          </YTableTh>
         </YHeadTableRow>
       </template>
       <template #body>
@@ -51,6 +61,7 @@
             <button
               class="operation-path-tasks__stock"
               data-testid="OperationPathTasks-Stock"
+              data-tour-id="OperationPathTasks-Stock"
               type="button"
               :aria-pressed="!productionTaskId"
               @click="emit('unmount-select', null)"

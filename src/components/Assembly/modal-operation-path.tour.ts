@@ -1,431 +1,934 @@
 import type { TourStep } from '@/stores/onboarding';
 
 /**
- * @title Маршрут операции сборки
+ * @title Производственный путь сборки
  * @type Modal
  */
 export const modalOperationPathTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="OperationPathTasks-Selection"]' },
-    content: {
-      title: 'Количество для производственного пути',
-      description:
-        'Выберите ПЗ, чтобы увидеть его количество, готовность и отметки. Пункт «ЗАКАЗАНО НА СКЛАД» всегда доступен и возвращает стандартный производственный путь. При открытии из ПЗ задание выбирается автоматически.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="ModalOperationPath-Main"]' },
     content: {
-      title: 'Маршрут операции сборки',
+      title: 'Производственный путь',
       description:
-        'Основные элементы модального окна «Маршрут операции сборки».'
+        'Здесь показаны сущность, операции, отметки и комплектация производственной позиции.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="ModalOperationPath-Button-Obnovit-1"]'
-    },
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Selection"]' },
     content: {
-      title: 'Обновить',
-      description: 'Выполняет действие «Обновить».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOperationPath-Button-Pechat-2"]'
-    },
-    content: {
-      title: 'Печать',
-      description: 'Вывод текущего состояния табло на печать.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"]'
-    },
-    content: {
-      title: 'Добавить отметку',
-      description: 'Выполняет действие «Добавить отметку».'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Prinadlezhnost-1"]'
-    },
-    content: {
-      title: 'Принадлежность',
-      description: 'Принадлежность для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Otmetki-2"]'
-    },
-    content: {
-      title: 'Отметки',
-      description: 'Отметки для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Element-3"]'
-    },
-    content: {
-      title: '№',
-      description: 'Порядковый номер в списке'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Operacii-4"]'
-    },
-    content: {
-      title: 'Операции',
-      description: 'Фильтрация по типу технологических операций.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationPathInfo-Column-NachaloRabotPoOperacii-5"]'
-    },
-    content: {
-      title: 'Начало работ по операции',
-      description: 'Начало работ по операции для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationPathInfo-Column-DataTrebuemoiGotovnostiNaOperaciyu-6"]'
-    },
-    content: {
-      title: 'Дата требуемой готовности на операцию',
-      description: 'Дата требуемой готовности на операцию для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OperationPathInfo-Column-RaschetnayaDataIzgotovleniyaNaOperaciyu-7"]'
-    },
-    content: {
-      title: 'Расчётная дата изготовления на операцию',
-      description: 'Расчётная дата изготовления на операцию для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-NormaVrNa1ShtChMin-8"]'
-    },
-    content: {
-      title: 'Норма вр., на 1 шт, ч/мин',
+      title: 'Таблица заказов',
       description:
-        'Стандартная формула времени для текущей операции ТП сущности. `Кол-во = 1`.'
+        'Список ПЗ текущей сущности и строка «Заказано на склад». Выбор строки определяет количество и отметки в производственном пути.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-NormaVrItogoChMin-9"]'
-    },
+    attachTo: { element: '[data-tour-id="OperationPathTasks-OrderNumber"]' },
     content: {
-      title: 'Норма вр., Итого ч/мин',
+      title: '№ заказа',
       description:
-        'Стандартная формула времени для текущей операции ТП сущности. `Кол-во = "Заказано на складе"`.'
+        'Номер производственного задания; нажмите, чтобы открыть его карточку.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathTasks-CreationDate"]' },
+    content: {
+      title: 'Дата создания',
+      description: 'Дата ПЗ, показанная в списке заказов.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-OstalosVNormoChMin-10"]'
+      element: '[data-tour-id="OperationPathTasks-RequiredReadyTime"]'
     },
     content: {
-      title: 'Осталось в нормо ч/мин',
-      description: 'Осталось в нормо ч/мин для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-GotovnostV-11"]'
-    },
-    content: {
-      title: 'Готовность в %',
+      title: 'Требуемое время готовности',
       description:
-        '`(кол-во сделанных по текущей операции отметок / "Заказано на складе") * 100%`'
+        'Дата и время, к которым сущность должна быть готова для выполнения производственного задания.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-SdelanoSht-12"]'
+      element: '[data-tour-id="OperationPathTasks-OrderedQuantity"]'
     },
     content: {
-      title: 'Сделано, шт',
-      description: 'кол-во выполненных отметок по текущей операции'
+      title: 'Кол-во на заказ',
+      description: 'Количество текущей сущности, заказанное по ПЗ.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-OstalosSdelatSht-13"]'
+      element: '[data-tour-id="OperationPathTasks-CompletedQuantity"]'
     },
     content: {
-      title: 'Осталось сделать, шт.',
-      description: 'оставшееся по текущей операции кол-во отметок'
+      title: 'Сделано в ПЗ',
+      description: 'Изготовленное количество по ПЗ для текущей сущности.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Stolbec14-14"]'
-    },
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Stock"]' },
     content: {
-      title: 'Служебный столбец',
+      title: 'Заказано на склад',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'Выбирает общий производственный путь по складскому заказу; в скобках показано заказанное на склад количество.'
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-DataIspolneniya-15"]'
-    },
-    content: {
-      title: 'Дата исполнения',
-      description: 'Плановая дата выполнения ПЗ или фактическая дата отметки.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-KolVoSdelanoSht-16"]'
-    },
-    content: {
-      title: 'Кол-во сделано, шт.',
-      description: 'Кол-во сделано, шт. для текущей записи.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="OperationPathInfo-Column-Ispolnitel-17"]'
-    },
-    content: {
-      title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="Information-Button-IstoriyaIzmenenii-1"]'
-    },
-    content: {
-      title: 'История изменений',
-      description: 'Выполняет действие «История изменений».'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="Information-Column-Oboznachenie-1"]' },
+    attachTo: { element: '[data-tour-id="Information-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение детали'
+      description: 'Обозначение производственной сущности из серверного ответа.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Information-Column-Naimenovanie-2"]' },
+    attachTo: { element: '[data-tour-id="Information-Name"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description:
+        'Наименование производственной сущности из серверного ответа.'
     }
   },
   {
-    attachTo: {
-      element:
-        '[data-tour-id="Information-Column-NeobhodimoeKolVoPoZakazuSklada-3"]'
-    },
+    attachTo: { element: '[data-tour-id="Information-RequiredQuantity"]' },
     content: {
       title: 'Необходимое кол-во по заказу склада',
       description:
-        'Сумма["Кол-во сущностей на ЗС" - "Оприходованное по ЗС кол-во"]'
+        'Остаток заказа склада: заказанное количество минус изготовленное, не ниже нуля.'
     }
   },
   {
     attachTo: {
-      element:
-        '[data-tour-id="Information-Column-UrovenGotovnostiKKomplektaciiPoPz-4"]'
+      element: '[data-tour-id="Information-ComplectationReadiness"]'
     },
     content: {
       title: 'Уровень готовности к комплектации по ПЗ',
-      description: 'Уровень готовности к комплектации по ПЗ для текущей записи.'
+      description:
+        'Процент готовности к комплектации, загружаемый отдельным запросом к серверу.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-Table"]' },
+    content: {
+      title: 'Производственный путь',
+      description:
+        'Таблица операций активного технологического процесса и отметок; выбранное ПЗ определяет количество и состав отметок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-OperationsGroup"]' },
+    content: {
+      title: 'Операции',
+      description:
+        'В этой части таблицы показаны сроки, нормы времени и готовность операций.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-Number"]' },
+    content: {
+      title: '№',
+      description: 'Порядковый номер операции в технологическом процессе.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-Operation"]' },
+    content: {
+      title: 'Операции',
+      description: 'Название операции активного технологического процесса.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-StartTime"]' },
+    content: {
+      title: 'Начало работ по операции',
+      description:
+        'Дата начала работ по операции: определяется <a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableAssemblyOrders-OrdersNumberOrderColumn"]'
+      element: '[data-tour-id="OperationPathInfo-WorkStartReadinessDelay"]'
     },
     content: {
-      title: '№ заказа',
-      description: '№ заказа для текущей записи.'
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationPathInfo-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationPathInfo-CalculatedStartTime"]'
+    },
+    content: {
+      title: 'Расчётная дата начала работ',
+      description:
+        'Дата начала операции, рассчитанная сервером обратным планированием от даты готовности с учётом нормы времени и рабочих часов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-RequiredTime"]' },
+    content: {
+      title: 'Дата требуемой готовности на операцию',
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-PlannedTime"]' },
+    content: {
+      title: 'Расчётная дата изготовления на операцию',
+      description:
+        'Расчётная дата выполнения операции: начало работ + подготовительное время + (основное время + вспомогательное) × количество выбранного ПЗ или заказа склада.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-TimePerUnit"]' },
+    content: {
+      title: 'Норма вр., на 1 шт, ч/мин',
+      description: 'Норма времени операции для одной штуки.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-TotalTime"]' },
+    content: {
+      title: 'Норма вр., Итого ч/мин',
+      description:
+        'Норма времени для количества выбранного ПЗ или остатка заказа склада.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-RemainingTime"]' },
+    content: {
+      title: 'Осталось в нормо ч/мин',
+      description: 'Норма времени на оставшееся по операции количество.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-Readiness"]' },
+    content: {
+      title: 'Готовность в %',
+      description:
+        'Доля сделанного количества от выбранного ПЗ или складского заказа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-Completed"]' },
+    content: {
+      title: 'Сделано, шт',
+      description:
+        'Изготовленное количество по операции; для выбранного ПЗ сервер возвращает countCreated.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationPathInfo-RemainingQuantity"]'
+    },
+    content: {
+      title: 'Осталось сделать, шт.',
+      description:
+        'Остаток по операции для выбранного ПЗ или складского заказа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-MarksGroup"]' },
+    content: {
+      title: 'Отметки',
+      description: 'Здесь показаны дата, количество и исполнитель отметок.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-MarkActions"]' },
+    content: {
+      title: 'Действия с отметкой',
+      description:
+        'В строке отметки доступны действия по её состоянию и правам пользователя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-MarkDate"]' },
+    content: {
+      title: 'Дата исполнения',
+      description: 'Дата выполнения отметки по операции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-MarkQuantity"]' },
+    content: {
+      title: 'Кол-во сделано, шт.',
+      description: 'Количество, указанное в отметке.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathInfo-MarkExecutor"]' },
+    content: {
+      title: 'Исполнитель',
+      description: 'Исполнитель, указанный в отметке.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalOperationPath-AdditionalProcess"]'
+    },
+    content: {
+      title: 'Остальной технологический процесс',
+      description:
+        'Раздел с операциями по связанным ПЗ; при запуске тура раскрывается и загружается с сервера.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="TableAssemblyOrders-OrdersPlannedShipmentDateColumn"]'
+        '[data-tour-id="OperationPathAdditionalProcess-NoProductionTask"]'
     },
     content: {
-      title: 'Дата плановой отгрузки',
-      description: 'Ближайшая плановая дата отгрузки по задачам на отгрузку.'
+      title: 'У сущности нет ПЗ',
+      description:
+        'Если связанных ПЗ нет, здесь показано пустое состояние вместо таблицы.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-Table"]' },
+    content: {
+      title: 'Остальной технологический процесс',
+      description:
+        'Таблица операций по производственным заданиям текущей производственной позиции.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-Column-Pz-1"]' },
+    content: {
+      title: '№ ПЗ',
+      description:
+        'Номер производственного задания; открывает его карточку при наличии доступа.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-OrderedByPt"]' },
+    content: {
+      title: 'Заказано по ПЗ',
+      description: 'Количество позиции в производственном задании.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableAssemblyOrders-OrdersCustomerColumn"]'
+      element:
+        '[data-tour-id="OperationByPTTable-Column-NaimenovanieOperacii-2"]'
     },
     content: {
-      title: 'Заказчик',
-      description: 'Компания-покупатель или склад.'
+      title: 'Наименование операции',
+      description: 'Операция технологического процесса, связанная с ПЗ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-Column-User"]' },
+    content: {
+      title: 'Исполнитель',
+      description: 'Назначенный исполнитель операции или её доли.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="TableAssemblyOrders-OrdersQuantityColumn"]'
+      element: '[data-tour-id="OperationByPTTable-Column-Stolbec3-3"]'
     },
     content: {
-      title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      title: 'Оборудование',
+      description: 'Назначенное оборудование операции или её доли.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-Izobrazhenie-1"]'
+      element:
+        '[data-tour-id="OperationByPTTable-Column-VremyaVypolneniya1ShtChMin-4"]'
+    },
+    content: {
+      title: 'Время выполнения 1 шт ч/мин',
+      description: 'Норма времени на изготовление одной штуки.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationByPTTable-Column-SdelanoPoPz-5"]'
+    },
+    content: {
+      title: 'Сделано по ПЗ',
+      description:
+        'Изготовленное количество по этому производственному заданию.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationByPTTable-Column-RaschetnoeNachaloRabot-6"]'
+    },
+    content: {
+      title: 'Расчётное начало работ',
+      description:
+        'Дата начала операции в ПЗ, рассчитанная сервером обратным планированием от даты готовности с учётом нормы времени и рабочих часов.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationByPTTable-Column-NachaloRabotPoOperacii-7"]'
+    },
+    content: {
+      title: 'Начало работ по операции',
+      description:
+        'Дата начала операции в ПЗ: определяется <a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-ReadinessDelay"]' },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ - Расчётная дата изготовления предыдущей операции'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationByPTTable-CalculatedStartTimeDelay"]'
+    },
+    content: {
+      title: 'Просрочка расчётного начала работ, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationByPTTable-RequiredTime"]' },
+    content: {
+      title: 'Дата требуемой готовности на операцию',
+      description:
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationByPTTable-Column-RaschetnayaDataIzgotovleniyaNaOperaciyuNaOperaciyu-8"]'
+    },
+    content: {
+      title: 'Расчётная дата изготовления на операцию',
+      description:
+        'Расчётная дата выполнения операции: начало работ по операции + подготовительное время + (основное время + вспомогательное) × количество заказанного по ПЗ.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationByPTTable-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationByPTTable-Filter-Vybrat-2"]'
+    },
+    content: {
+      title: 'Выбор исполнителя',
+      description:
+        'Позволяет назначить или заменить исполнителя операции либо её доли.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OperationByPTTable-Filter-Vybrat-1"]'
+    },
+    content: {
+      title: 'Выбор оборудования',
+      description:
+        'Позволяет назначить или заменить оборудование операции либо её доли.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Cbeds"]' },
+    content: {
+      title: 'Сборки',
+      description:
+        'Состав и потребность в сборочных единицах; таблица загружается при раскрытии.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-Izobrazhenie-1"]'
     },
     content: {
       title: 'Изображение',
-      description: 'превью детали'
+      description: 'Превью позиции комплектации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-Oboznachenie-2"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-Oboznachenie-2"]'
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение детали'
+      description: 'Обозначение позиции комплектации.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-Naimenovanie-3"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-Naimenovanie-3"]'
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование позиции комплектации.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
     },
     content: {
       title: 'Процент выполнения',
-      description: 'Процент выполнения для текущей записи.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="ComplectationTableNew-Column-Ei-5"]' },
-    content: {
-      title: 'ЕИ',
-      description: 'Единица измерения сущности.'
+      description: 'Готовность сборочной единицы или детали.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-PlaniruemayaDataPrihoda-6"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-CalculatedProductionDate"]'
     },
     content: {
-      title: 'Планируемая дата прихода',
-      description: 'Планируемая дата прихода для текущей записи.'
+      title: 'Расчётная дата изготовления',
+      description: 'Расчётная дата изготовления детали или сборочной единицы.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-RaschetnayaDataKomplektacii-7"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Просрочка изготовления детали или сборочной единицы в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-RaschetnayaDataKomplektacii-7"]'
     },
     content: {
       title: 'Расчётная дата комплектации',
-      description: 'Расчётная дата комплектации для текущей записи.'
+      description: 'Расчётная дата комплектации сборочной единицы.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-TrebuemoeDataIzgotovleniya-8"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-TrebuemoeDataIzgotovleniya-8"]'
     },
     content: {
       title: 'Требуемая дата изготовления',
-      description: 'Требуемая дата изготовления для текущей записи.'
+      description: 'Дата, к которой нужна деталь или сборочная единица.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-KolVoNa1Sb-9"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-KolVoNa1Sb-9"]'
     },
     content: {
       title: 'Кол-во на 1 СБ',
-      description: 'Кол-во на 1 СБ для текущей записи.'
+      description: 'Количество компонента на одну сборочную единицу.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-SvobodnoeKolVo-10"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-SvobodnoeKolVo-10"]'
     },
     content: {
       title: 'Свободное кол-во',
-      description: '"Кол-во на складе" - "в наборах"'
+      description: 'Доступное количество компонента на складе.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-PotrebnostPoPz-11"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoPz-11"]'
     },
     content: {
       title: 'Потребность по ПЗ',
-      description: 'Потребность по ПЗ для текущей записи.'
+      description:
+        'Количество компонента, необходимое по производственным заданиям.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-DeficitPoPz-12"]'
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-DeficitPoPz-12"]'
     },
     content: {
       title: 'Дефицит по ПЗ',
-      description: 'Дефицит по ПЗ для текущей записи.'
+      description:
+        'Недостающее количество компонента для производственных заданий.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamSklada-13"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamSklada-13"]'
     },
     content: {
       title: 'Потребность по заказам склада',
-      description: 'Потребность по заказам склада указанной сущности.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="ComplectationTableNew-Column-DeficitVsego-14"]'
-    },
-    content: {
-      title: 'Дефицит всего',
-      description: 'Дефицит всего для текущей записи.'
+      description: 'Количество компонента, необходимое по заказам склада.'
     }
   },
   {
     attachTo: {
       element:
-        '[data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamPokupatelya-15"]'
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-DeficitVsego-14"]'
+    },
+    content: {
+      title: 'Дефицит всего',
+      description: 'Общий недостаток компонента.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Cbeds"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamPokupatelya-15"]'
     },
     content: {
       title: 'Потребность по заказам покупателя',
-      description: 'Потребность по заказам покупателя для текущей записи.'
+      description: 'Количество компонента, необходимое по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Detals"]' },
+    content: {
+      title: 'Детали',
+      description:
+        'Состав и потребность в деталях; таблица загружается при раскрытии.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-Izobrazhenie-1"]'
+    },
+    content: {
+      title: 'Изображение',
+      description: 'Превью позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-Oboznachenie-2"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-Naimenovanie-3"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-ProcentVypolneniya-4"]'
+    },
+    content: {
+      title: 'Процент выполнения',
+      description: 'Готовность сборочной единицы или детали.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-CalculatedProductionDate"]'
+    },
+    content: {
+      title: 'Расчётная дата изготовления',
+      description: 'Расчётная дата изготовления детали или сборочной единицы.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-ProductionDelay"]'
+    },
+    content: {
+      title: 'Просрочка изготовления, ч',
+      description:
+        'Просрочка изготовления детали или сборочной единицы в часах.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-TrebuemoeDataIzgotovleniya-8"]'
+    },
+    content: {
+      title: 'Требуемая дата изготовления',
+      description: 'Дата, к которой нужна деталь или сборочная единица.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-KolVoNa1Sb-9"]'
+    },
+    content: {
+      title: 'Кол-во на 1 СБ',
+      description: 'Количество компонента на одну сборочную единицу.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-SvobodnoeKolVo-10"]'
+    },
+    content: {
+      title: 'Свободное кол-во',
+      description: 'Доступное количество компонента на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoPz-11"]'
+    },
+    content: {
+      title: 'Потребность по ПЗ',
+      description:
+        'Количество компонента, необходимое по производственным заданиям.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-DeficitPoPz-12"]'
+    },
+    content: {
+      title: 'Дефицит по ПЗ',
+      description:
+        'Недостающее количество компонента для производственных заданий.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamSklada-13"]'
+    },
+    content: {
+      title: 'Потребность по заказам склада',
+      description: 'Количество компонента, необходимое по заказам склада.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-DeficitVsego-14"]'
+    },
+    content: {
+      title: 'Дефицит всего',
+      description: 'Общий недостаток компонента.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Detals"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamPokupatelya-15"]'
+    },
+    content: {
+      title: 'Потребность по заказам покупателя',
+      description: 'Количество компонента, необходимое по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Materials"]' },
+    content: {
+      title: 'Материалы',
+      description:
+        'Покупные и расходные материалы; таблица загружается при раскрытии.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-Izobrazhenie-1"]'
+    },
+    content: {
+      title: 'Изображение',
+      description: 'Превью позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-Oboznachenie-2"]'
+    },
+    content: {
+      title: 'Обозначение',
+      description: 'Обозначение позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-Naimenovanie-3"]'
+    },
+    content: {
+      title: 'Наименование',
+      description: 'Наименование позиции комплектации.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-Ei-5"]'
+    },
+    content: {
+      title: 'ЕИ',
+      description: 'Единица измерения материала.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-PlaniruemayaDataPrihoda-6"]'
+    },
+    content: {
+      title: 'Планируемая дата прихода',
+      description: 'Планируемое поступление материала.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-KolVoNa1Sb-9"]'
+    },
+    content: {
+      title: 'Кол-во на 1 СБ',
+      description: 'Количество компонента на одну сборочную единицу.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-SvobodnoeKolVo-10"]'
+    },
+    content: {
+      title: 'Свободное кол-во',
+      description: 'Доступное количество компонента на складе.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoPz-11"]'
+    },
+    content: {
+      title: 'Потребность по ПЗ',
+      description:
+        'Количество компонента, необходимое по производственным заданиям.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-DeficitPoPz-12"]'
+    },
+    content: {
+      title: 'Дефицит по ПЗ',
+      description:
+        'Недостающее количество компонента для производственных заданий.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamSklada-13"]'
+    },
+    content: {
+      title: 'Потребность по заказам склада',
+      description: 'Количество компонента, необходимое по заказам склада.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-DeficitVsego-14"]'
+    },
+    content: {
+      title: 'Дефицит всего',
+      description: 'Общий недостаток компонента.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="ModalOperationPath-Materials"] [data-tour-id="ComplectationTableNew-Column-PotrebnostPoZakazamPokupatelya-15"]'
+    },
+    content: {
+      title: 'Потребность по заказам покупателя',
+      description: 'Количество компонента, необходимое по заказам покупателей.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Refresh"]' },
+    content: {
+      title: 'Обновить',
+      description: 'Повторно загружает производственный путь с сервера.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Print"]' },
+    content: {
+      title: 'Печать',
+      description:
+        'Открывает выбор столбцов для печати текущего производственного пути.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Export"]' },
+    content: {
+      title: 'Экспорт в EXCEL',
+      description: 'Выгружает производственный путь в файл Excel.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-History"]' },
+    content: {
+      title: 'История изменений',
+      description: 'Открывает историю изменений текущей сущности.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-AddMark"]' },
+    content: {
+      title: 'Добавить отметку',
+      description:
+        'Создаёт отметку для выбранной операции, когда действие доступно.'
     }
   }
 ];

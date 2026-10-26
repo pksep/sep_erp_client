@@ -112,14 +112,19 @@
           >
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
+              data-tour-id="Information-Designation"
             >
               Обозначение
             </YTableTh>
-            <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
+            <YTableTh
+              data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
+              data-tour-id="Information-Name"
+            >
               Наименование
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
+              data-tour-id="Information-RequiredQuantity"
             >
               <YTooltip
                 class="information__tooltip"
@@ -131,6 +136,7 @@
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
+              data-tour-id="Information-ComplectationReadiness"
             >
               <YTooltip
                 class="information__tooltip"
