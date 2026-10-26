@@ -286,7 +286,11 @@ import {
   TimeTrackingExportFiltersSchema,
   timeTrackingExportColumns
 } from '@pksep/zod-shared';
-import type { CreateTimeTrackingExcelExport } from '@pksep/zod-shared';
+import type {
+  CreateTimeTrackingExcelExport,
+  ExcelExportColumnDefinition,
+  TimeTrackingExportFilters
+} from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import useCalendar from '@/extensions/use-calendar';
@@ -366,11 +370,14 @@ const days = computed(() =>
   period.value ? getTimeDays(period.value.start, period.value.end) : []
 );
 const weeks = computed(() => getTimeWeeks(days.value));
-const excelFilters = computed(() => {
+
+const excelFilters = computed((): TimeTrackingExportFilters | null => {
   const sources: Array<'task' | 'work'> = [];
+
   if (canReadTasks.value && sourceMode.value !== 'Результаты работ')
     sources.push('task');
   if (canReadWork.value && sourceMode.value !== 'Задачи') sources.push('work');
+
   const parsed = TimeTrackingExportFiltersSchema.safeParse({
     start: period.value?.start.toISOString(),
     end: period.value?.end.toISOString(),
@@ -380,10 +387,13 @@ const excelFilters = computed(() => {
 
   return parsed.success ? parsed.data : null;
 });
-const excelColumns = computed(() =>
-  excelFilters.value ? timeTrackingExportColumns(excelFilters.value) : {}
+
+const excelColumns = computed(
+  (): Record<string, ExcelExportColumnDefinition> =>
+    excelFilters.value ? timeTrackingExportColumns(excelFilters.value) : {}
 );
-const excelDisabledReason = computed(() => {
+
+const excelDisabledReason = computed((): string => {
   if (!canReadReport.value) return 'Нет доступа к учёту времени';
   if (loading.value) return 'Дождитесь загрузки таблицы';
   if (error.value) return 'Дождитесь полной загрузки данных';
@@ -406,6 +416,7 @@ const createExcelRequest = (
     filters: excelFilters.value
   };
 };
+
 const visibleEntries = computed(() =>
   entries.value.filter(
     entry =>
