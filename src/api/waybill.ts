@@ -1,25 +1,27 @@
 import serverApi from '@/utils/api/server-api';
 import {
-  DateRangeType,
   IPaginationReturnData,
   ModelWaybill,
   ProductionOperationType,
-  WaybilTypeComingEnums
+  UpdateWaybillDto
 } from '@pksep/zod-shared';
-import type { IWaybillByStockOrder } from '@/api/interface/waybill.interface';
+import type {
+  IWaybillApi,
+  IWaybillByStockOrder,
+  IWaybillPaginationRequest
+} from '@/api/interface/waybill.interface';
 
-const useWaybill = () => {
+/** Создаёт клиент существующих маршрутов накладных. */
+const useWaybill = (): IWaybillApi => {
   /**
    * Возвращает набор приходов
    * @param data
    * @returns
    */
-  const fetchWaybills = async (data: {
-    page: number;
-    dateRange?: DateRangeType;
-    typeComing?: WaybilTypeComingEnums | null;
-    searchString?: string;
-  }): Promise<IPaginationReturnData<ModelWaybill>> => {
+  const fetchWaybills = async (
+    data: IWaybillPaginationRequest
+  ): Promise<IPaginationReturnData<ModelWaybill>> => {
+    // Передаём фильтры и страницу существующему серверному маршруту.
     const res = await serverApi.post(`/waybill/pagination`, data, {
       parsed: true
     });
@@ -44,13 +46,45 @@ const useWaybill = () => {
       }
     );
 
-    // Нормализуем пустой ответ API для обработки ошибки вызывающим компонентом.
-    return result || null;
+    // Возвращаем серверный ответ без дополнительной нормализации.
+    return result;
   };
 
+  /** Загружает накладную по идентификатору. */
+  const fetchWaybillById = async (id: number): Promise<ModelWaybill | null> => {
+    // Сервер возвращает null, если запись отсутствует.
+    const result = await serverApi.get(`/waybill/${id}`, { parsed: true });
+
+    return result;
+  };
+
+  /** Обновляет поля и вложения накладной. */
+  const updateWaybill = async (
+    dto: UpdateWaybillDto
+  ): Promise<ModelWaybill> => {
+    // Сохраняем PUT-маршрут и прежний DTO обновления.
+    const result = await serverApi.put('/waybill/update', dto, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Возвращает последнюю созданную накладную. */
+  const fetchLastWaybill = async (): Promise<ModelWaybill | null> => {
+    // Сервер сам управляет кешем последней накладной.
+    const result = await serverApi.get('/waybill/last', { parsed: true });
+
+    return result;
+  };
+
+  // Публикуем методы для существующих потребителей API и store.
   return {
     fetchWaybills,
-    fetchWaybillsByStockOrder
+    fetchWaybillsByStockOrder,
+    fetchWaybillById,
+    updateWaybill,
+    fetchLastWaybill
   };
 };
 

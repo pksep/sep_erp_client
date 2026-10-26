@@ -1,5 +1,12 @@
 import { Reqi } from '@pksep/reqi';
 import { withAuthGuard } from '@/utils/api/with-auth-guard';
+import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { isTelemetryEnabled, telemetryError } from '@/telemetry/otel-logs';
+import { installServerApiResponseTiming } from '@/utils/api/server-api-response-timing';
+import {
+  recordHttpFetchFailure,
+  recordHttpResponse
+} from '@/utils/api/http-request-telemetry';
 
 const NOTIFICATION_SERVICE_URL =
   import.meta.env.VITE_NOTIFICATION_SERVICE_URL || 'http://localhost:3001';
@@ -23,5 +30,31 @@ notificationApi.request.use(request => {
 });
 
 withAuthGuard(notificationApi);
+
+if (isTelemetryEnabled) {
+  // Наблюдаем только запросы этого экземпляра Reqi, без запросов экспортёра.
+  installServerApiResponseTiming(
+    notificationApi,
+    (request, response, duration): void => {
+      recordHttpResponse(
+        '/notification-api',
+        request.method,
+        response,
+        duration
+      );
+    },
+    (error, request, duration): void => {
+      recordHttpFetchFailure(error);
+
+      if (!isAbortError(error)) {
+        telemetryError('http.client.error', error, {
+          'http.request.method': request.method,
+          'http.route': '/notification-api',
+          duration_ms: Math.min(duration, 86400000)
+        });
+      }
+    }
+  );
+}
 
 export default notificationApi;

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import useNotificationApi from '@/api/notification-api';
 import type { INotification } from '@/types/notification';
 import { io, Socket } from 'socket.io-client';
+import { telemetryError } from '@/telemetry/otel-logs';
 import { useAuthStore } from './auth';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
 import { playNotificationSound } from '@/utils/notification-sound';
@@ -577,6 +578,11 @@ export const useNotificationStore = defineStore('notification', () => {
     });
 
     socket.on('connect_error', error => {
+      // Передаём только тип ошибки и имя сервиса.
+      telemetryError('websocket.connect_error', error, {
+        'socket.service': 'notifications'
+      });
+
       console.error('WebSocket: ошибка подключения:', error.message);
     });
   };

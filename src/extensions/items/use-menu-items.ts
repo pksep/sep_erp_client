@@ -1,5 +1,8 @@
 import type { IMenuItem } from '@/extensions/items/interface/menu-item.interface';
-import { BASE_PRODUCTS_VIEW_POLICY } from '@/utils/permissions/permission-policies';
+import {
+  BASE_PRODUCTS_VIEW_POLICY,
+  TIME_TRACKING_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 
 export const useMenuItems: IMenuItem[] = [
   {
@@ -20,9 +23,9 @@ export const useMenuItems: IMenuItem[] = [
   },
   {
     name: 'time-tracking',
-    icon: 'calendar',
+    icon: 'time',
     label: 'leftMenu.timeTracking',
-    permission: { resource: 'general.work-results', action: 'view' }
+    permission: TIME_TRACKING_VIEW_PERMISSION
   },
   {
     name: 'projects',

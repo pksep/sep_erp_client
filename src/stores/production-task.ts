@@ -1,8 +1,9 @@
-import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
-import useProductionTask from '@/api/production-task';
-import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import serverApi from '@/utils/api/server-api';
-import Req, { Reqi } from '@/utils/req';
+import useProductionTask from '@/api/production-task';
+import { defineStore } from 'pinia';
+import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
+import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
+import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import {
   ChangeDueDateDto,
   CreateProductionOperationPosZodType,
@@ -18,13 +19,11 @@ import {
   IGetDeficitsDetalByProductionTask,
   IPaginationReturnData,
   ITotalTimeForOnlineBoard,
-  IUnicalEquipments,
   IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
-  ModelTypeOperation,
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
@@ -34,7 +33,8 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType
 } from '@pksep/zod-shared';
-import { defineStore } from 'pinia';
+
+const productionTaskApi = useProductionTask();
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -80,20 +80,15 @@ export const useProductionTaskStore = defineStore('production_task', {
       state._countOnlineBoardProductionReandessToComplectation
   },
   actions: {
+    /** Загружает страницу основной онлайн-доски. */
     async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
       IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
         complect: number[];
         resultTime: ITotalTimeForOnlineBoard;
       }
     > {
-      const result = await Reqi(`api/online-board/list`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Загружаем страницу через готовый метод API.
+      const result = await productionTaskApi.fetchOnlineBoard(data);
       if (!result) return null;
 
       if (data.page === 0 && !data.isComplect)
@@ -108,6 +103,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    /** Загружает страницу производственной онлайн-доски. */
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
     ): Promise<
@@ -116,14 +112,8 @@ export const useProductionTaskStore = defineStore('production_task', {
         resultTime: ITotalTimeForOnlineBoard;
       }
     > {
-      const result = await Reqi(`api/online-board/production/list`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Сохраняем отдельный маршрут производственной доски.
+      const result = await productionTaskApi.fetchOnlineBoardProduction(data);
       if (!result) return null;
 
       if (data.page === 0 && !data.isComplect)
@@ -139,6 +129,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    /** Загружает дефицит деталей для производственной доски. */
     async fetchOnlineBoardProductionMOItems(
       data: GetDeficitsDetalByProductionTaskDtoZodType
     ): Promise<
@@ -147,14 +138,8 @@ export const useProductionTaskStore = defineStore('production_task', {
         complect: number[];
       }
     > {
-      const result = await Reqi(`api/production-task/detal/deficit`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Получаем дефицит деталей из существующего API-метода.
+      const result = await productionTaskApi.fetchOnlineBoardProductionMO(data);
       if (!result) return null;
 
       if (data.page) {
@@ -203,17 +188,13 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result.data;
     },
+    /** Загружает страницу ПЗ с операциями. */
     async fetchGetProductionTaskWithOperationsPagination(
       data: GetProductionTaskDtoZodType
     ): Promise<IPaginationReturnData<ModelProductionTask>> {
-      const result = await Reqi(`api/production-task/list-with-operations`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Загружаем задания с операциями через API-слой.
+      const result =
+        await productionTaskApi.fetchProductionTasksWithOperations(data);
 
       if (!result) return null;
       this.refreshProductionTask(result);
@@ -240,132 +221,141 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchUpdateDueDateProductionTask(
       data: ChangeDueDateDto
     ): Promise<ModelProductionTask> {
-      const result = await Reqi(`api/production-task/due-date`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Меняем срок через прежний серверный endpoint.
+      const result =
+        await productionTaskApi.fetchUpdateProductionTaskDueDate(data);
 
       if (result) this.refreshDueDateProductionTask(data);
 
       return result;
     },
+    /** Обновляет производственное задание. */
     async fetchUpdateProductionTask(
       data: UpdateProductionTaskDtoZodType
     ): Promise<ModelProductionTask> {
-      const result = await Reqi(`api/production-task/`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Передаём обновление производственного задания в API-слой.
+      const result = await productionTaskApi.fetchUpdateProductionTask(data);
 
       return result;
     },
-    async fetchGetTaskByUser(data: GetProductionTaskByUserDtoZodType) {
-      const result = await Reqi(`api/production-task/by-user`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    /** Загружает задачи сотрудника и прежний выбор плана. */
+    async fetchGetTaskByUser(
+      data: GetProductionTaskByUserDtoZodType
+    ): Promise<
+      Awaited<ReturnType<typeof productionTaskApi.fetchGetTaskByUser>> | false
+    > {
+      // Используем тот же запрос к серверу через готовый API-метод.
+      const result = await productionTaskApi.fetchGetTaskByUser(data, false);
       if (!result) return false;
-      const { workingPosition } = result;
 
-      this.setSelectedPlan(workingPosition);
+      // Поле отсутствует в текущем контракте сервера; сохраняем прежнюю мутацию.
+      this.setSelectedPlan(
+        'workingPosition' in result ? result.workingPosition : undefined
+      );
       return result;
     },
 
-    async setStartTime(data: SetStartTimeDtoZodType) {
-      const result = await Reqi(`api/production-task/set/start/time`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    /** Устанавливает время начала работы сотрудника. */
+    async setStartTime(
+      data: SetStartTimeDtoZodType
+    ): Promise<Awaited<
+      ReturnType<typeof productionTaskApi.fetchSetStartTimeByUserId>
+    > | null> {
+      // Сервер сохраняет время и пересчитывает связанные позиции.
+      const result = await productionTaskApi.fetchSetStartTimeByUserId(data);
+
       return result;
     },
 
-    async getStartTime(userId: number) {
-      const result = await Reqi(`api/production-task/get/start/time/${userId}`);
+    /** Возвращает сохранённое время начала работы сотрудника. */
+    async getStartTime(
+      userId: number
+    ): Promise<Awaited<
+      ReturnType<typeof productionTaskApi.fetchGetStartTimeByUserID>
+    > | null> {
+      // Вызываем существующий API-метод чтения времени.
+      const result = await productionTaskApi.fetchGetStartTimeByUserID(userId);
+
       return result;
     },
 
+    /** Загружает задачи оборудования и прежний выбор плана. */
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
-    ) {
-      const result = await Reqi(`api/production-task/by-equipment`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    ): Promise<
+      | Awaited<ReturnType<typeof productionTaskApi.fetchGetTaskByEquipment>>
+      | false
+    > {
+      // Используем прежний маршрут через готовый API-метод.
+      const result = await productionTaskApi.fetchGetTaskByEquipment(
+        data,
+        false
+      );
       if (!result) return false;
-      const { workingPosition } = result;
 
-      this.setSelectedPlan(workingPosition);
+      // Поле отсутствует в текущем контракте сервера; сохраняем прежнюю мутацию.
+      this.setSelectedPlan(
+        'workingPosition' in result ? result.workingPosition : undefined
+      );
       return result;
     },
 
+    /** Возвращает потребность по производственному заданию. */
     async fetchNeedsByProductionTask(
       data: GetPercentCreatedByProductionTasksDtoZodType
     ): Promise<number> {
-      const result = await Req(
-        `api/production-task/shipment/${data.productionType}/${data.id}`
-      );
+      // Готовый API-метод использует тот же маршрут потребности.
+      const result = await productionTaskApi.fetchNeedsByProductionTask(data);
       if (!result) return 0;
 
       return result;
     },
+    /** Возвращает процент готовности ПЗ. */
     async fetchCalculatePercentByProductionTask(
       data: GetPercentCreatedByProductionTasksDtoZodType
     ): Promise<number> {
-      const result = await Reqi(
-        `api/production-task/percent/${data.productionType}/${data.id}`
-      );
+      // Процент рассчитывается прежним серверным методом.
+      const result = await productionTaskApi.fetchProductionTaskPercent(data);
       if (!result) return 0;
 
       return result;
     },
-    async fetchProductionTaskById(productionTaskId: number) {
-      const result = await Reqi(
-        `api/production-task/by-id/${productionTaskId}`
-      );
+    /** Возвращает количество производственных заданий. */
+    async fetchGetTaskCount(): Promise<number> {
+      // Получаем общий счётчик через API-слой.
+      const result = await productionTaskApi.fetchProductionTaskCount();
       return result;
     },
+    /** Возвращает ПЗ по идентификатору. */
+    async fetchProductionTaskById(
+      productionTaskId: number
+    ): Promise<
+      Awaited<ReturnType<typeof productionTaskApi.fetchProductionTaskById>>
+    > {
+      // Переиспользуем существующий метод получения одной задачи.
+      const result =
+        await productionTaskApi.fetchProductionTaskById(productionTaskId);
+      return result;
+    },
+    /** Загружает задачи сотрудников подразделения. */
     async fetchGetTaskForAllUser(
       subdivisonType: EnumSubdivision
     ): Promise<IUnicalUsers[]> {
-      const result = await Reqi(
-        `api/production-task/for-all-users/${subdivisonType}`
-      );
+      // Сохраняем выбор подразделения через параметр пути.
+      const result =
+        await productionTaskApi.fetchTasksForAllUsers(subdivisonType);
       if (result) this.refreshAllTaskForAllUser(result);
 
       return result;
     },
 
+    /** Загружает задачи оборудования. */
     async fetchGetTaskForAllEquipment(
       typeOperationId?: string | number
-    ): Promise<{
-      operations: ModelTypeOperation[];
-      unicalEquipmentsArray: IUnicalEquipments[];
-    }> {
-      let row = `api/production-task/for-all-equipments`;
-      if (typeOperationId)
-        row = `api/production-task/for-all-equipments?typeOperationId=${typeOperationId}`;
-
-      const result = await Reqi(row);
+    ): Promise<IProductionTaskEquipmentOverview> {
+      // API-метод добавляет фильтр только при его наличии.
+      const result =
+        await productionTaskApi.fetchTasksForAllEquipment(typeOperationId);
 
       if (result)
         this.refreshAllTaskForAllEquipment(result.unicalEquipmentsArray);
@@ -373,35 +363,31 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    /** Загружает типы операций выбранных ПЗ. */
     async fetchTOpeartionList(
       data: GetTOperationsListDtoZodType
     ): Promise<IGetOperarationListResponse[]> {
-      const result = await Reqi(`api/production-task/toperations-list`, {
-        query: data
-      });
+      // API-метод сохраняет прежнюю сериализацию массива через запятую.
+      const result = await productionTaskApi.fetchTOperationsList(data);
 
       return result;
     },
 
+    /** Загружает результаты работ за период. */
     async fetchGetResultWorks(
       data: GetResultWorksDtoZodType
     ): Promise<ResultWorksData[]> {
-      const result = await Reqi(`api/production-task/result-works`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+      // Передаём фильтры результата работ без изменения.
+      const result =
+        await productionTaskApi.fetchProductionTaskResultWorks(data);
       return result;
     },
+    /** Загружает производственные задания сущности. */
     async fetchByEntity(
       data: ProductionTaskByEntityDtoZodType
     ): Promise<IProductionTaskByEntity[]> {
-      const result = await Reqi(`api/production-task/by-entity`, {
-        query: data
-      });
+      // Используем готовый маршрут списка по сущности.
+      const result = await productionTaskApi.fetchProductionTasksByEntity(data);
       return result;
     },
     /**
@@ -411,10 +397,8 @@ export const useProductionTaskStore = defineStore('production_task', {
       data: ProductionTaskByEntityDtoZodType
     ): Promise<IProductionTaskByEntity[]> {
       // Передаем тот же DTO, что используется для списка ПЗ самой сущности.
-      const result = await Reqi(
-        `api/production-task/by-entity-first-level-parents`,
-        { query: data }
-      );
+      const result =
+        await productionTaskApi.fetchProductionTasksByFirstLevelParents(data);
 
       // Сервер сохраняет исходный формат ModelProductionTask[].
       return result;
@@ -426,34 +410,33 @@ export const useProductionTaskStore = defineStore('production_task', {
      */
     async addingProductionTaskPositions(
       data: CreateProductionOperationPosZodType
-    ) {
-      const result = await Reqi(`api/production-task/create/operation/pos`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    ): Promise<boolean | null> {
+      // Серверная очередь возвращает выполненную операцию в data.
+      const result =
+        await productionTaskApi.fetchAddingProductionTaskPosition(data);
+
       return result.data;
     },
+    /** Обновляет позицию операции ПЗ через серверную очередь. */
     async updateProductionTaskPositions(
       data: CreateProductionOperationPosZodType
-    ) {
-      const result = await Reqi(`api/production-task/update/operation/pos`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    ): Promise<boolean | null> {
+      // Сохраняем прежнее извлечение результата из data.
+      const result =
+        await productionTaskApi.fetchUpdateProductionTaskPositions(data);
+
       return result.data;
     },
-    async deleteProductionTaskPositions(id: number) {
-      const result = await Reqi(`api/production-task/ban/operation/pos/${id}`, {
-        method: 'DELETE'
-      });
+    /** Архивирует позицию операции ПЗ. */
+    async deleteProductionTaskPositions(
+      id: number
+    ): Promise<Awaited<
+      ReturnType<typeof productionTaskApi.fetchDeleteProductionTaskPosition>
+    > | null> {
+      // Используем существующее серверное событие архивирования.
+      const result =
+        await productionTaskApi.fetchDeleteProductionTaskPosition(id);
+
       return result;
     },
     refreshPlanProductionTask(result: any, wType: StockOrderType) {

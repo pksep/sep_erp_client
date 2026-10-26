@@ -1,0 +1,41 @@
+import type {
+  IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelMaterial,
+  ModelProduct
+} from '@pksep/zod-shared';
+
+/** Сервер может вернуть только выбранные поля складской сущности. */
+export type TScladEntitySelection<T extends { id?: number | null }> = {
+  id: number;
+} & Omit<Partial<T>, 'id'>;
+
+/** Параметры запроса комплектации сборки на план. */
+export interface IScladAssemblyRequest {
+  id: number;
+  type_izd: string;
+}
+
+/** Списки компонентов, возвращаемые сервером для комплектации. */
+export interface IScladAssemblyResponse {
+  cbed: TScladEntitySelection<ModelCbed>[];
+  detal: TScladEntitySelection<ModelDetal>[];
+  materialPok: TScladEntitySelection<ModelMaterial>[];
+  material: TScladEntitySelection<ModelMaterial>[];
+}
+
+/** Карточка одного из видов складских остатков. */
+export type TScladRemainEntity =
+  | TScladEntitySelection<ModelCbed>
+  | TScladEntitySelection<ModelDetal>
+  | TScladEntitySelection<ModelMaterial>
+  | TScladEntitySelection<ModelProduct>;
+
+/** Расчёт потребности выбранного родителя по серверному DTO. */
+export interface IScladNeedsByParentResponse {
+  parent_id: number;
+  parent_type: IzdType;
+  parent_sclad_order: number;
+  needs_by_parent_scald_orders: number;
+}

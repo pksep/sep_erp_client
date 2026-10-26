@@ -33,7 +33,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
         <SectionBlock
-          class="task-by-operation__accordion"
+          class="task-by-operation__accordion no-print"
           data-testid="TaskByOperation-Content-Accordion"
           data-tour-id="TaskByTOperation-Accordion-Workload"
         >
@@ -286,8 +286,11 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
+    contextSelectors: [
+      '.task-by-operation .base-page__title .base-title__title'
+    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
+    documentTitle: 'Производственное задание',
     ignoreElements: [
       'task-by-operation-print',
       'executive-table__th_mark',
