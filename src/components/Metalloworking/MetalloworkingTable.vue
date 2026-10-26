@@ -1038,6 +1038,29 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
         });
         break;
 
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderMetalloworkingHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              `${props.dataTestid}-HeadRow-WorkStartReadinessDelay`,
+              'MetalloworkingTable-HeadRow-WorkStartReadinessDelay',
+              false
+            ),
+          render: (data: MetalloworkingTableRenderData) =>
+            renderSimpleCellWithNumberDirective(
+              'metalloworking-table__td  center',
+              `${props.dataTestid}-Row${data.idx}-WorkStartReadinessDelay`,
+              typeof data.item.workStartReadinessDelay === 'number'
+                ? getTimeHoursFromMinutes(data.item.workStartReadinessDelay)
+                : '-',
+              true
+            )
+        });
+        break;
+
       case tablesEnumConfig.calculatedStartTimeDelay:
         items.push({
           key: item,

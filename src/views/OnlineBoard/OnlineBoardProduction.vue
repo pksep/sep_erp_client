@@ -271,6 +271,11 @@ const createDefaultExportColumns = (
       position: 6
     },
     {
+      label: 'Просрочка готовности начала работ, ч',
+      field: tablesEnumConfig.workStartReadinessDelay,
+      position: 7
+    },
+    {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
       position: 7

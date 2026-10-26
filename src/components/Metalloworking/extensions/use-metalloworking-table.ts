@@ -49,6 +49,7 @@ import useUsers from '@/api/users';
 const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   type MetalloworkingTableSourceItem = ModelMetaloworking & {
     startTime?: string | Date | null;
+    workStartReadinessDelay?: number | null;
     calculatedStartTimeDelay?: number | null;
     calculateNeedsTime: string;
     calculatedCreateTime: string;
@@ -132,6 +133,11 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       position: 4
     },
 
+    {
+      label: 'Просрочка готовности начала работ, ч',
+      field: tablesEnumConfig.workStartReadinessDelay,
+      position: 5
+    },
     {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
@@ -401,6 +407,18 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     const columns = sortedColumns.value
       .filter(item => item.isShow)
       .map(item => item.columnName);
+    // Отсутствующая в старых настройках колонка первой операции видна по умолчанию.
+    if (
+      !sortedColumns.value.some(
+        item => item.columnName === tablesEnumConfig.workStartReadinessDelay
+      )
+    ) {
+      columns.splice(
+        Math.max(columns.indexOf(tablesEnumConfig.calculatedStartTimeDelay), 0),
+        0,
+        tablesEnumConfig.workStartReadinessDelay
+      );
+    }
     // Новую колонку показываем и со старым конфигом; явное скрытие сохраняем.
     if (
       !sortedColumns.value.some(
@@ -812,7 +830,8 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
       startTime: item?.startTime ?? null,
-      calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,
+      workStartReadinessDelay: item.workStartReadinessDelay ?? null,
+      calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       operations: item?.tech_process?.operations?.length || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',

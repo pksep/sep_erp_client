@@ -190,6 +190,17 @@ export const boardProductionMOTour: TourStep[] = [
   {
     attachTo: {
       element:
+        '[data-tour-id="OperationTableProductionMO-thWorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ первой операции минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Без исходных дат отображается прочерк.'
+    }
+  },
+  {
+    attachTo: {
+      element:
         '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]'
     },
     content: {
@@ -336,6 +347,8 @@ export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnu
       '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
     [tablesEnumConfig.startTime]:
       '[data-tour-id="OperationTableProductionMO-thStartDate"]',
+    [tablesEnumConfig.workStartReadinessDelay]:
+      '[data-tour-id="OperationTableProductionMO-thWorkStartReadinessDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

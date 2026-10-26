@@ -43,6 +43,7 @@ export const useAssembleScladTable = (): {
       label: 'calculatedCreateTime',
       selectionTranslationKey: 'calculateNeedsTime'
     },
+    { label: 'workStartReadinessDelay' },
     { label: 'calculatedStartTimeDelay' },
     { label: 'productionDelay' },
     {
@@ -89,6 +90,7 @@ export const useAssembleScladTable = (): {
       calculateNeedsTime: item?.calculateNeedsTime,
       productionDelay: item?.productionDelay,
       startTimeDelay: serverItem.startTimeDelay,
+      workStartReadinessDelay: serverItem.workStartReadinessDelay ?? null,
       calculatedStartTimeDelay: serverItem.calculatedStartTimeDelay ?? null,
       prevStartTime: item.calculatedCreateTime,
       firstPlanReadyDate: item.firstPlanReadyDate,
