@@ -84,25 +84,29 @@
           </YButton>
         </div>
 
-        <p class="device-sessions__agent">
-          <span class="device-sessions__attribute">Браузер:</span>
-          {{ session.user_agent || 'Сведения о браузере не сохранены' }}
-        </p>
+        <div class="device-sessions__info">
+          <p class="device-sessions__agent">
+            <span class="device-sessions__attribute">Браузер:</span>
+            {{ session.user_agent || 'Сведения о браузере не сохранены' }}
+          </p>
 
-        <p>
-          <span class="device-sessions__attribute">IP:</span>
-          {{ session.ip_address || 'Неизвестен' }}
-        </p>
+          <p>
+            <span class="device-sessions__attribute">IP:</span>
+            {{ session.ip_address || 'Неизвестен' }}
+          </p>
 
-        <p>
-          <span class="device-sessions__attribute">Вход:</span>
-          {{ formatDate(session.created_at) }}
-        </p>
+          <p>
+            <span class="device-sessions__attribute">Вход:</span>
+            {{ formatDate(session.created_at) }}
+          </p>
 
-        <p>
-          <span class="device-sessions__attribute">Последняя активность: </span>
-          {{ formatDate(session.last_seen_at) }}
-        </p>
+          <p>
+            <span class="device-sessions__attribute"
+              >Последняя активность:
+            </span>
+            {{ formatDate(session.last_seen_at) }}
+          </p>
+        </div>
 
         <ul
           aria-label="Использованные продукты"
@@ -339,6 +343,13 @@ onMounted(loadSessions);
 
 .device-sessions__agent {
   overflow-wrap: anywhere;
+}
+
+.device-sessions__info {
+  padding-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .device-sessions__products {
