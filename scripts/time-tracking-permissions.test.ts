@@ -36,7 +36,7 @@ function fixture(
   const calls = { work: 0, task: 0 };
   const scope = effectScope();
   const code = ts.transpileModule(
-    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load });`,
+    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selection, selectedEntries, selectedTotal, range, openCell, changeSource });`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
@@ -78,6 +78,73 @@ function fixture(
 }
 
 describe('time tracking role access', () => {
+  it('opens the employees full period with both comments and respects the source filter', async (): Promise<void> => {
+    const state = fixture([
+      'general.time-tracking:view',
+      'general.work-results:view',
+      'general.projects:view'
+    ]);
+    await state.page.load();
+    const task: ITimeEntry = {
+      key: 'task:1',
+      employeeKey: 'erp:1',
+      employee: 'Иванов',
+      serviceNumber: '001',
+      date: '2026-10-22',
+      minutes: 90,
+      source: 'task',
+      title: 'Задача',
+      context: '',
+      comment: 'Проверил задачу\nИсправил замечания',
+      href: '/projects/1?task=1'
+    };
+    const work: ITimeEntry = {
+      ...task,
+      key: 'work:1',
+      date: '2026-10-19',
+      minutes: 30,
+      source: 'work',
+      comment: 'Комментарий отметки\nВторая строка',
+      href: '/resultworks'
+    };
+    state.page.entries.value = [
+      task,
+      work,
+      { ...task, key: 'task:2', employeeKey: 'erp:2', employee: 'Петров' }
+    ];
+    const employee = state.page.rows.value.find(row => row.key === 'erp:1');
+    if (!employee) throw new Error('Employee row missing');
+    const callsBeforeOpen = { ...state.calls };
+
+    state.page.openCell(employee);
+    expect(state.page.selectedEntries.value.map(entry => entry.key)).toEqual([
+      'work:1',
+      'task:1'
+    ]);
+    expect(
+      state.page.selectedEntries.value.map(entry => entry.comment)
+    ).toEqual([work.comment, task.comment]);
+    expect(state.page.selectedTotal.value).toBe(120);
+    expect(state.calls).toEqual(callsBeforeOpen);
+
+    state.page.changeSource({ value: 'Задачи', index: 1 });
+    expect(state.page.selection.value).toBeNull();
+    state.page.openCell(employee);
+    expect(state.page.selectedEntries.value.map(entry => entry.key)).toEqual([
+      'task:1'
+    ]);
+    expect(state.page.selectedTotal.value).toBe(90);
+
+    state.page.range.value = {
+      start: new Date(2026, 10, 1),
+      end: new Date(2026, 10, 30)
+    };
+    await nextTick();
+    expect(state.page.selection.value).toBeNull();
+    expect(state.page.selectedEntries.value).toEqual([]);
+    state.scope.stop();
+  });
+
   it('requires a dedicated permission even when both source pages are allowed', async (): Promise<void> => {
     const state = fixture([
       'general.work-results:view',

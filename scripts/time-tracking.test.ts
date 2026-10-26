@@ -139,6 +139,11 @@ describe('time tracking reads', () => {
     user_id: 42,
     date_build: '2026-10-19T10:00:00Z',
     execution_time: 20,
+    description: 'Комментарий отметки\nВторая строка',
+    operation: {
+      full_name: 'Операция',
+      description: 'Описание операции не является комментарием'
+    },
     user: { id: 42, login: 'Иванов', tabel: '042' },
     kol: 12
   };
@@ -150,6 +155,10 @@ describe('time tracking reads', () => {
       .mockResolvedValueOnce({ count: 2, rows: [{ ...mark, id: 2 }] });
     const result = await loadWorkTime(start, end, () => true);
     expect(result.map(item => item.minutes)).toEqual([20, 20]);
+    expect(result.map(item => item.comment)).toEqual([
+      mark.description,
+      mark.description
+    ]);
     expect(fetchMarks.mock.calls.map(call => call[0].page)).toEqual([0, 1]);
     expect(fetchMarks.mock.calls[0][0].dateRange).toEqual({
       start: start.toISOString(),
@@ -227,6 +236,7 @@ describe('time tracking reads', () => {
     expect(result[0]).toMatchObject({
       employeeKey: 'erp:42',
       minutes: 40,
+      comment: 'Тест',
       href: '/projects/2?task=12'
     });
     expect(fetchReport.mock.calls.map(call => call[2])).toEqual([null, 3]);

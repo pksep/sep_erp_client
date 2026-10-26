@@ -42,6 +42,5 @@ export interface ITimePeriod {
 
 export interface ITimeSelection {
   employeeKey: string;
-  date: string;
   employee: string;
 }

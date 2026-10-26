@@ -1,6 +1,12 @@
-import type { EffectScope, Ref } from 'vue';
-import type { ITimeEntry } from '../../src/views/TimeTracking/interface/time-tracking';
+import type { ComputedRef, EffectScope, Ref } from 'vue';
+import type { IRangeForDatePicker } from '@pksep/yui';
+import type {
+  ITimeEntry,
+  ITimeRow,
+  ITimeSelection
+} from '../../src/views/TimeTracking/interface/time-tracking';
 import type { IPermissionRequirement } from '../../src/stores/interfaces/permissions/interface';
+import type { ISwitchEmitItem } from '../../src/extensions/interface/interface';
 
 export interface ITimeHarnessAuth {
   _sessionRevision: number;
@@ -11,12 +17,12 @@ export interface ITimeHarnessPermissions {
 }
 
 export interface ITimeHarnessCalendar {
-  range: Ref<Date[]>;
+  range: Ref<IRangeForDatePicker>;
   handleChange: () => void;
 }
 
 export interface ITimeHarnessCalendarOptions {
-  defaultRange: Date[];
+  defaultRange: IRangeForDatePicker;
 }
 
 export interface ITimePermissionHarness {
@@ -24,6 +30,13 @@ export interface ITimePermissionHarness {
   loading: Ref<boolean>;
   error: Ref<string>;
   load: () => Promise<void>;
+  rows: ComputedRef<ITimeRow[]>;
+  selection: Ref<ITimeSelection | null>;
+  selectedEntries: ComputedRef<ITimeEntry[]>;
+  selectedTotal: ComputedRef<number>;
+  range: Ref<IRangeForDatePicker>;
+  openCell: (row: ITimeRow) => void;
+  changeSource: (item: ISwitchEmitItem<string>) => void;
 }
 
 export interface ITimePermissionFixture {

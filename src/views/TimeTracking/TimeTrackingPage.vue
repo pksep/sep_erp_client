@@ -110,19 +110,26 @@
                 >
                   <button
                     v-if="entryDays.has(`${row.key}/${day.key}`)"
-                    class="time-sheet__cell"
+                    class="link time-sheet__cell"
                     data-testid="TimeTracking-Cell"
                     type="button"
-                    :aria-label="`${row.employee}, ${day.label}: ${formatTrackedTime(row.days[day.key] ?? 0)}. Показать записи`"
-                    @click="openCell(row, day.key)"
+                    :aria-label="`${row.employee}, ${day.label}: ${formatTrackedTime(row.days[day.key] ?? 0)}. Показать записи за период`"
+                    @click="openCell(row)"
                   >
                     {{ formatTrackedTime(row.days[day.key] ?? 0) }}
                   </button>
                   <span v-else>0</span>
                 </YTableTd>
-                <YTableTd class="time-sheet__total">{{
-                  formatTrackedTime(row.total)
-                }}</YTableTd>
+                <YTableTd class="time-sheet__total">
+                  <button
+                    class="link time-sheet__cell"
+                    type="button"
+                    :aria-label="`${row.employee}: ${formatTrackedTime(row.total)} за период. Показать записи`"
+                    @click="openCell(row)"
+                  >
+                    {{ formatTrackedTime(row.total) }}
+                  </button>
+                </YTableTd>
               </YTableRow>
               <YTableRow
                 class="time-sheet__summary"
@@ -161,52 +168,75 @@
       </div>
     </section>
 
-    <YModal
+    <ModalRight
       data-testid="TimeTracking-Details"
-      position="center"
-      width="min(640px, calc(100vw - 32px))"
+      position="right"
+      display-close-btn
       :open="Boolean(selection)"
-      @close="selection = null"
+      @unmount-close="selection = null"
     >
-      <div class="time-details">
-        <h3>{{ selection?.employee }}</h3>
-        <p class="time-details__summary">
-          {{ selectedDateLabel }} · {{ formatTrackedTime(selectedTotal) }}
-        </p>
-        <ul class="time-details__list">
-          <li v-for="entry in selectedEntries" :key="entry.key">
-            <div class="time-details__heading">
-              <span
-                :class="[
-                  'time-details__source',
-                  `time-details__source--${entry.source}`
-                ]"
+      <template #title>Учёт времени сотрудника</template>
+      <p class="time-details__employee">{{ selection?.employee }}</p>
+      <p class="time-details__period">{{ selectedPeriodLabel }}</p>
+      <YTable
+        class="time-details__table"
+        data-testid="TimeTracking-DetailsTable"
+        :column-count="4"
+      >
+        <template #colspan>
+          <col class="time-details__date-col" />
+          <col class="time-details__time-col" />
+          <col class="time-details__type-col" />
+          <col />
+        </template>
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh scope="col">Дата</YTableTh>
+            <YTableTh scope="col">Время</YTableTh>
+            <YTableTh scope="col">Тип</YTableTh>
+            <YTableTh scope="col">Комментарий</YTableTh>
+          </YHeadTableRow>
+        </template>
+        <template #body>
+          <YTableRow v-for="entry in selectedEntries" :key="entry.key">
+            <YTableTd>{{ formatEntryDate(entry.date) }}</YTableTd>
+            <YTableTd>{{ formatTrackedTime(entry.minutes) }}</YTableTd>
+            <YTableTd>
+              <RouterLink
+                class="link"
+                rel="noopener noreferrer"
+                target="_blank"
+                :title="
+                  [entry.title, entry.context].filter(Boolean).join(' / ')
+                "
+                :to="entry.href"
                 >{{
-                  entry.source === 'task' ? 'Задача' : 'Результат работы'
-                }}</span
-              ><strong>{{ formatTrackedTime(entry.minutes) }}</strong>
-            </div>
-            <RouterLink
-              rel="noopener noreferrer"
-              target="_blank"
-              :to="entry.href"
-              >{{ entry.title }}</RouterLink
-            >
-            <p v-if="entry.context">{{ entry.context }}</p>
-            <p v-if="entry.comment">{{ entry.comment }}</p>
-          </li>
-        </ul>
-        <YButton size="small" type="outline" @click="selection = null"
-          >Закрыть</YButton
-        >
-      </div>
-    </YModal>
+                  entry.source === 'task' ? 'Задача' : 'Отметка'
+                }}</RouterLink
+              >
+            </YTableTd>
+            <YTableTd class="time-details__comment">{{
+              entry.comment
+            }}</YTableTd>
+          </YTableRow>
+          <YTableRow
+            class="time-sheet__summary"
+            data-testid="TimeTracking-DetailsTotal"
+          >
+            <YTableTd class="time-sheet__summary-label">Итого:</YTableTd>
+            <YTableTd>{{ formatTrackedTime(selectedTotal) }}</YTableTd>
+            <YTableTd colspan="2" />
+          </YTableRow>
+        </template>
+      </YTable>
+    </ModalRight>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -287,22 +317,16 @@ const dayTotals = computed(() =>
   )
 );
 const selectedEntries = computed(() =>
-  visibleEntries.value.filter(
-    entry =>
-      entry.employeeKey === selection.value?.employeeKey &&
-      entry.date === selection.value.date
-  )
+  visibleEntries.value
+    .filter(entry => entry.employeeKey === selection.value?.employeeKey)
+    .sort((left, right) => left.date.localeCompare(right.date))
 );
 const selectedTotal = computed(() =>
   selectedEntries.value.reduce((sum, entry) => sum + entry.minutes, 0)
 );
-const selectedDateLabel = computed(() =>
-  selection.value
-    ? new Date(`${selection.value.date}T12:00:00`).toLocaleDateString('ru-RU', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
+const selectedPeriodLabel = computed(() =>
+  days.value.length
+    ? `${formatEntryDate(days.value[0].key)} – ${formatEntryDate(days.value[days.value.length - 1].key)}`
     : ''
 );
 let requestId = 0;
@@ -346,9 +370,14 @@ function changeSource({ value }: ISwitchEmitItem<string>): void {
   selection.value = null;
 }
 
-/** Открывает исходные записи выбранного сотрудника за день. */
-function openCell(row: ITimeRow, date: string): void {
-  selection.value = { employeeKey: row.key, employee: row.employee, date };
+/** Открывает записи сотрудника за весь период календаря с текущим фильтром источника. */
+function openCell(row: ITimeRow): void {
+  selection.value = { employeeKey: row.key, employee: row.employee };
+}
+
+/** Показывает календарную дату записи без сдвига дня из-за часового пояса. */
+function formatEntryDate(date: string): string {
+  return new Date(`${date}T12:00:00`).toLocaleDateString('ru-RU');
 }
 
 /** Подсвечивает календарные выходные и сегодняшний день штатными цветами таблицы. */
@@ -490,21 +519,10 @@ td.time-sheet__total {
   background-color: var(--table-surface-accent);
 }
 .time-sheet__cell {
-  display: block;
-  width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 4px;
   background: transparent;
-  color: var(--text-brand);
   font: inherit;
-  cursor: pointer;
-}
-.time-sheet__cell:hover {
-  background: var(--surface-brand);
-}
-.time-sheet__cell:focus-visible {
-  outline: 2px solid var(--border-hover);
 }
 .time-sheet__state {
   padding: 32px;
@@ -517,60 +535,29 @@ td.time-sheet__total {
   margin: 0;
   min-height: 24px;
 }
-.time-details {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.time-details h3,
-.time-details p {
+.time-details__employee,
+.time-details__period {
   margin: 0;
 }
-.time-details__summary {
+.time-details__period {
   color: var(--text-secondary);
 }
-.time-details__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 55vh;
-  overflow: auto;
+.time-details__table {
+  width: min(640px, calc(100vw - 60px));
+  max-height: calc(100vh - 190px);
+  --th-vertical-padding: 10px;
+  --th-horizontal-padding: 8px;
 }
-.time-details__list li {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-table);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-wrap: anywhere;
+.time-details__date-col {
+  width: 100px;
 }
-.time-details__list a {
-  color: var(--text-brand);
+.time-details__time-col,
+.time-details__type-col {
+  width: 90px;
 }
-.time-details__list p {
-  color: var(--text-secondary);
-  font-size: 12px;
+.time-details__comment {
+  text-align: left;
   white-space: pre-wrap;
-}
-.time-details__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.time-details__source {
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--surface-brand);
-  color: var(--text-brand);
-}
-.time-details__source--work {
-  background: color-mix(
-    in srgb,
-    var(--status-success) 12%,
-    var(--surface-overlay)
-  );
-  color: var(--status-success);
+  overflow-wrap: anywhere;
 }
 </style>
