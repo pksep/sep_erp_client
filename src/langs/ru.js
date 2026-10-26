@@ -237,6 +237,7 @@ export default {
     generalPage: 'Главная',
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
+    timeTracking: 'Учёт времени',
     projects: 'Проекты',
     crm: 'CRM',
     crmPanel: 'Панель',

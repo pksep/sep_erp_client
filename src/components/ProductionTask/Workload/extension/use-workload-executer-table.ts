@@ -107,8 +107,10 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
   const { fetchWorkloadByEntity } = useProductionTask();
 
   const state = reactive<{
+    data: IWorkloadByEntityResponse[];
     items: IWorkloadExecuter[];
   }>({
+    data: [],
     items: []
   });
 
@@ -140,6 +142,8 @@ const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
         ...entity
       });
 
+      // Сохраняем операции до агрегации: заголовок ПЗ использует тот же список, что и общая загрузка.
+      state.data = res;
       state.items = getWorkloadExecuters(res);
     };
 

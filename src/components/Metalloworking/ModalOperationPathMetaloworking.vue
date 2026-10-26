@@ -49,7 +49,14 @@
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
-        <MiniLoader v-if="state.loader" />
+        <MiniLoader
+          v-if="
+            state.loader ||
+            (state.selectedProductionTaskId &&
+              state.selectedProductionTaskQuantity === null &&
+              productionTasks?.isLoading !== false)
+          "
+        />
         <p
           v-else-if="
             state.selectedProductionTaskId &&
