@@ -118,7 +118,7 @@
                   >
                     {{ formatTrackedTime(row.days[day.key] ?? 0) }}
                   </button>
-                  <span v-else>·</span>
+                  <span v-else>0</span>
                 </YTableTd>
                 <YTableTd class="time-sheet__total">{{
                   formatTrackedTime(row.total)

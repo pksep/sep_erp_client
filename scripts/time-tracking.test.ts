@@ -79,7 +79,7 @@ describe('time tracking aggregation', () => {
     ).toBe(1);
     expect(formatTrackedTime(90)).toBe('1ч 30м');
     expect(formatTrackedTime(60)).toBe('1ч');
-    expect(formatTrackedTime(0)).toBe('·');
+    expect(formatTrackedTime(0)).toBe('0');
   });
 
   it('defaults to the full calendar month, including leap February and December', (): void => {
