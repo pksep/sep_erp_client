@@ -25,6 +25,9 @@
       <p v-if="!canReadTasks" class="time-sheet__access-note">
         Время задач недоступно для вашей роли
       </p>
+      <p v-if="!canReadWork" class="time-sheet__access-note">
+        Время результатов работ недоступно для вашей роли
+      </p>
 
       <div class="time-sheet__table-wrapper">
         <YTable
@@ -208,7 +211,11 @@ import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOnboardingStore } from '@/stores/onboarding';
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  PROJECTS_PERMISSIONS,
+  TIME_TRACKING_VIEW_PERMISSION,
+  WORK_RESULTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 import { loadTaskTime, loadWorkTime } from './load-time-entries';
 import {
   buildTimeRows,
@@ -240,8 +247,14 @@ const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
+const canReadReport = computed(() =>
+  permissions.canRequirement(TIME_TRACKING_VIEW_PERMISSION)
+);
 const canReadTasks = computed(() =>
   permissions.canRequirement(PROJECTS_PERMISSIONS.view)
+);
+const canReadWork = computed(() =>
+  permissions.canRequirement(WORK_RESULTS_VIEW_PERMISSION)
 );
 const period = computed(() => getTimePeriod(range.value));
 const days = computed(() =>
@@ -299,15 +312,17 @@ async function load(): Promise<void> {
   const current = ++requestId;
   const isCurrent = (): boolean => current === requestId;
   const selectedPeriod = period.value;
-  loading.value = Boolean(selectedPeriod);
+  loading.value = Boolean(selectedPeriod && canReadReport.value);
   error.value = '';
   entries.value = [];
   selection.value = null;
-  if (!selectedPeriod) return;
+  if (!selectedPeriod || !canReadReport.value) return;
 
   try {
     const [work, tasks] = await Promise.all([
-      loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent),
+      canReadWork.value
+        ? loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
+        : Promise.resolve([]),
       canReadTasks.value
         ? loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
         : Promise.resolve([])
@@ -350,9 +365,17 @@ function startTour(): void {
   onboarding.runTour('time-tracking');
 }
 
-watch([period, canReadTasks, () => auth._sessionRevision], load, {
-  immediate: true
-});
+watch(
+  [
+    period,
+    canReadReport,
+    canReadTasks,
+    canReadWork,
+    () => auth._sessionRevision
+  ],
+  load,
+  { immediate: true }
+);
 onBeforeUnmount(() => {
   requestId += 1;
 });
