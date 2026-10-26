@@ -16,7 +16,7 @@
         />
         <YSwitch
           data-testid="TimeTracking-Source"
-          theme="contrast"
+          theme="default"
           :default-value="sourceMode"
           :items="sourceModes"
           @change="changeSource"
