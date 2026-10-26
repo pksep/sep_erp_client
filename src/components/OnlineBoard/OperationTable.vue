@@ -260,6 +260,7 @@ import {
   defineAsyncComponent,
   Fragment,
   h,
+  nextTick,
   reactive,
   withDirectives,
   type VNodeChild,
@@ -1896,7 +1897,11 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+
+  // Сначала монтируем окно с open=false, чтобы переход отработал при открытии.
+  nextTick((): void => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**

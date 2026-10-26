@@ -283,7 +283,8 @@ import {
   withDirectives,
   type VNode,
   type VNodeChild,
-  watch
+  watch,
+  nextTick
 } from 'vue';
 import {
   dateToFormat,
@@ -2176,7 +2177,9 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+  nextTick(() => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**

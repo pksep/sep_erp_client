@@ -173,7 +173,7 @@
                 class="table-yui-kit__th colored"
                 data-excel-column="status"
                 data-tour-id="IssueShipment-Table-Status"
-                width="100"
+                width="105"
                 :class="{ 'selected-th': props.selectedColumns?.has('status') }"
                 :data-testid="`${props.dataTestid}-Thead-Status`"
               >
