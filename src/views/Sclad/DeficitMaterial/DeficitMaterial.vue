@@ -543,7 +543,7 @@ onUnmounted(() => {
 
 .deficit-material__order {
   grid-area: order;
-  --order-filter-table-height: calc(100vh - 326px);
+  --order-filter-table-height: calc(100vh - 336px);
 }
 
 .deficit-material__filters {
@@ -567,7 +567,7 @@ onUnmounted(() => {
 }
 
 .deficit-material__main {
-  --max-height-table: calc(100vh - 412px);
+  --max-height-table: calc(100vh - 422px);
   grid-area: table;
 
   width: 100%;
@@ -600,7 +600,7 @@ onUnmounted(() => {
 }
 
 .deficit-material__table {
-  height: calc(100vh - 293px);
+  height: calc(100vh - 300px);
 }
 
 .deficit-material__button {
