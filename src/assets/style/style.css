@@ -1623,6 +1623,7 @@ table.table-yui-kit td {
 
 mark {
   background-color: transparent;
+  color: var(--text-link)
 }
 
 .drag-handle {

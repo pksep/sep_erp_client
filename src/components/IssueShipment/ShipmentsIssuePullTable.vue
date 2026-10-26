@@ -1684,12 +1684,12 @@ div.shipments-content {
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 290px);
+    height: calc(100vh - 310px);
     background-color: var(--surface-overlay);
     border-radius: 10px;
 
     .shipments-table {
-      height: calc(100vh - 300px);
+      height: calc(100vh - 310px);
     }
   }
 
