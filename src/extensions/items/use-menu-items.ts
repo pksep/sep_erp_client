@@ -42,21 +42,39 @@ export const useMenuItems: IMenuItem[] = [
   },
   {
     name: 'crm-dashboard',
-    icon: 'chartLine',
+    icon: 'crm-panel',
     label: 'leftMenu.crmPanel',
     permission: { resource: 'general.crm', action: 'view' }
   },
   {
     name: 'crm-deals',
-    icon: 'project',
+    icon: 'crm-deals',
     label: 'leftMenu.crmDeals',
     permission: { resource: 'general.crm', action: 'view' }
   },
   {
     name: 'crm-leads',
-    icon: 'usersGroup',
+    icon: 'crm-appeals',
     label: 'leftMenu.crmLeads',
     permission: { resource: 'general.crm', action: 'view' }
+  },
+  {
+    name: 'contactbase',
+    icon: 'usersGroup',
+    label: 'leftMenu.contacts',
+    permission: { resource: 'catalog.contacts', action: 'view' }
+  },
+  {
+    name: 'companybase',
+    icon: 'company',
+    label: 'leftMenu.companies',
+    permission: { resource: 'catalog.companies', action: 'view' }
+  },
+  {
+    name: 'issueshipment',
+    icon: 'shippingTasks',
+    label: 'leftMenu.issueShipments',
+    permission: { resource: 'shipping.tasks', action: 'view' }
   },
   {
     name: '',
@@ -98,24 +116,6 @@ export const useMenuItems: IMenuItem[] = [
     icon: 'fileDatabase',
     label: 'leftMenu.file',
     permission: { resource: 'files.library', action: 'view' }
-  },
-  {
-    name: 'contactbase',
-    icon: 'usersGroup',
-    label: 'leftMenu.contacts',
-    permission: { resource: 'catalog.contacts', action: 'view' }
-  },
-  {
-    name: 'companybase',
-    icon: 'company',
-    label: 'leftMenu.companies',
-    permission: { resource: 'catalog.companies', action: 'view' }
-  },
-  {
-    name: 'issueshipment',
-    icon: 'shippingTasks',
-    label: 'leftMenu.issueShipments',
-    permission: { resource: 'shipping.tasks', action: 'view' }
   },
   {
     name: '',

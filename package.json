@@ -22,7 +22,7 @@
     "@pksep/crm-contracts": "file:vendor/crm-contracts-76a1f2a92ddff89a.tgz",
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
-    "@pksep/yui": "0.1.347",
+    "@pksep/yui": "0.1.350",
     "@pksep/zod-shared": "file:vendor/zod-shared-crm-9aa9cb5affd77941.tgz",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
