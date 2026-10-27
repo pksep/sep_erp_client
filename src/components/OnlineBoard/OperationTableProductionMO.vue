@@ -115,7 +115,7 @@
       <template v-else>
         <YTableRow
           v-for="(item, inx) of items"
-          :key="`${item.productionTaskId}-${item.detalId}`"
+          :key="`${item.productionTaskId}-${item.detalId}-${item.detalProductionTaskId ?? 'none'}`"
           class="td-row operation-table__row"
           data-testid="OperationTable-tbodyRow"
           is-observed
@@ -126,7 +126,11 @@
             <YTableTd
               class="center no-print"
               data-testid="OperationTable-Popover"
-              @click="openPopover(`${item.detalId}-${item.productionTaskId}`)"
+              @click="
+                openPopover(
+                  `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
+                )
+              "
               @click.stop
             >
               <div class="center_block">
@@ -134,7 +138,7 @@
                   tooltip="Список заказов и др."
                   :is-show="
                     state.openPopover[
-                      `${item.detalId}-${item.productionTaskId}`
+                      `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
                     ]
                   "
                   :options="[
@@ -145,12 +149,17 @@
                     },
                     {
                       value: 'Производственные задания',
-                      disabled: !permissionsStore.canRequirement(
-                        PRODUCTION_TASKS_VIEW_PERMISSION
-                      ),
-                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                      disabled:
+                        !item.detalProductionTaskId ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASKS_VIEW_PERMISSION
+                        ),
+                      disabledReason: !item.detalProductionTaskId
+                        ? 'Для этой строки ПЗ металлообработки ещё не назначено'
+                        : PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
-                        state.selectProductionTaskId = item.productionTaskId;
+                        state.selectProductionTaskId =
+                          item.detalProductionTaskId;
                         state.isShowProductionTaskModal = true;
                       }
                     },
@@ -174,7 +183,7 @@
                   @close="
                     () =>
                       (state.openPopover[
-                        `${item.detalId}-${item.productionTaskId}`
+                        `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
                       ] = false)
                   "
                 />
@@ -2044,7 +2053,7 @@ const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
   // В модалку маршрута передается id позиции металлообработки.
   state.metaloworkingId = entity.metalloworkingDetalId;
   // ПЗ строки определяет основную операцию и подсветку в остальных операциях.
-  state.selectProductionTaskId = entity.productionTaskId;
+  state.selectProductionTaskId = entity.detalProductionTaskId;
   state.showOperationPathModal = true;
 };
 
