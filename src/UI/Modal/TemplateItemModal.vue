@@ -248,9 +248,6 @@ watch(
   font-size: 18px;
   color: var(--text-primary);
 }
-:deep(fieldset.template-item-modal__description textarea.input-yui-kit__input) {
-  height: 112px;
-}
 
 .template-item-modal__bottom {
   display: flex;

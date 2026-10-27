@@ -38,6 +38,7 @@
         <span>Комментарий</span>
         <YTextarea
           v-model="state.comment"
+          class="task-time-modal__comment"
           maxlength="2000"
           placeholder="Добавьте комментарий"
           type="minor"
@@ -156,6 +157,12 @@ watch(
   gap: 8px;
   color: var(--text-primary);
   font-size: 14px;
+}
+
+/* Все поля добавления времени оформлены как поля редактирования проекта. */
+.task-time-modal__number.input-yui-kit,
+.task-time-modal__comment.input-yui-kit {
+  background-color: var(--table-surface-header);
 }
 
 .task-time-modal__number {

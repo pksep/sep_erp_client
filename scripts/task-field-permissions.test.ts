@@ -1,15 +1,106 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc';
+import {
+  compileScript,
+  compileStyle,
+  compileTemplate,
+  parse
+} from '@vue/compiler-sfc';
+import { JSDOM } from 'jsdom';
 import ts from 'typescript';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { getTaskFieldPermissions } from '../src/views/TaskBoard/utils/task-field-permissions';
 import { getGanttSelfUser } from '../src/views/TaskBoard/utils/projects-gantt';
 import { normalizeTaskEntity } from '../src/views/TaskBoard/utils/task-entity';
 import type { ITaskFieldPermissions } from '../src/views/TaskBoard/interface/task-field-permissions';
+import type { ITiptapMediaSliderItem } from '../src/components/TiptapEditor/interface/tiptap-editor.interface';
 
 const task = { id: 151, createdById: 3, assigneeIds: ['5', '7'] };
+
+describe('task controller permissions', () => {
+  it.each([{ ids: undefined }, { ids: [] }, { ids: ['9'] }])(
+    'does not replace automatic controllers with an empty draft: %j',
+    ({ ids }): void => {
+      const script = parse(
+        readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+      ).descriptor.scriptSetup!.content;
+      const start = script.lastIndexOf('state.form.controllerIds = [');
+      const end = script.indexOf('state.form.assigneeIds =', start);
+      const form = { controllerIds: ['3'] };
+      runInNewContext(
+        ts.transpileModule(script.slice(start, end), {
+          compilerOptions: { target: ts.ScriptTarget.ES2022 }
+        }).outputText,
+        { state: { form }, draft: { controllerIds: ids } }
+      );
+      expect(form.controllerIds).toEqual(ids?.length ? ids : ['3']);
+    }
+  );
+
+  it('uses the existing user picker and refuses to remove the last controller', (): void => {
+    const { descriptor } = parse(
+      readFileSync('src/views/TaskBoard/ModalTask.vue', 'utf8')
+    );
+    const script = descriptor.scriptSetup!.content;
+    const start = script.indexOf('const handleControllersChange =');
+    const end = script.indexOf('const fieldPermissions =', start);
+    const form = { controllerIds: ['3'] };
+    const warnings: string[] = [];
+    const change: (ids: string[]) => void = runInNewContext(
+      ts.transpileModule(
+        `${script.slice(start, end)}\nhandleControllersChange;`,
+        { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+      ).outputText,
+      {
+        state: { form },
+        showWarning: (message: string): void => {
+          warnings.push(message);
+        }
+      }
+    );
+    change([]);
+    expect(form.controllerIds).toEqual(['3']);
+    expect(warnings).toHaveLength(1);
+    change(['3', '9']);
+    expect(form.controllerIds).toEqual(['3', '9']);
+    change(['9']);
+    expect(form.controllerIds).toEqual(['9']);
+    expect(descriptor.template!.content).toContain(
+      '@update:model-value="handleControllersChange"'
+    );
+  });
+
+  it('grants creator permissions only to current controllers and keeps executor date and shared description rules', (): void => {
+    const controlled = { ...task, controllerIds: ['5', '9'] };
+    expect(getTaskFieldPermissions(controlled, '3')).toEqual({
+      canEditFields: false,
+      canEditAttributes: false,
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: false
+    });
+    expect(getTaskFieldPermissions(controlled, '9')).toEqual({
+      canEditFields: true,
+      canEditAttributes: true,
+      canEditDescription: true,
+      canEditDueDate: true,
+      canEditStartDate: true
+    });
+    expect(getTaskFieldPermissions(controlled, '7')).toEqual({
+      canEditFields: false,
+      canEditAttributes: false,
+      canEditDescription: true,
+      canEditDueDate: false,
+      canEditStartDate: true
+    });
+    expect(getTaskFieldPermissions(controlled, null).canEditFields).toBe(false);
+    expect(
+      getTaskFieldPermissions({ ...controlled, controllerIds: [] }, '3')
+        .canEditFields
+    ).toBe(false);
+  });
+});
 
 /** Исполняет исходный выбор изменённых полей, а не тестовую копию фильтра. */
 function patch(access: ITaskFieldPermissions): Record<string, unknown> {
@@ -26,6 +117,7 @@ function patch(access: ITaskFieldPermissions): Record<string, unknown> {
     {
       props: { task },
       fieldPermissions: ref(access),
+      canEditCustomAttributes: ref(false),
       state: {
         form: {
           title: 'Changed',
@@ -96,12 +188,14 @@ describe('task field permissions', () => {
   it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
     expect(getTaskFieldPermissions(task, '3')).toEqual({
       canEditFields: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -113,6 +207,7 @@ describe('task field permissions', () => {
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: true
@@ -121,6 +216,7 @@ describe('task field permissions', () => {
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -160,6 +256,7 @@ describe('task field permissions', () => {
   it('keeps protected fields closed during identity loading without restricting descriptions', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -170,6 +267,7 @@ describe('task field permissions', () => {
     ).toBe(false);
     expect(getTaskFieldPermissions(null, null)).toEqual({
       canEditFields: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
@@ -330,6 +428,6 @@ describe('task field permissions', () => {
     expect(card).toContain(
       ':inert="!fieldPermissions.canEditDueDate || undefined"'
     );
-    expect(card).toContain('!fieldPermissions.canEditFields');
+    expect(card).toContain('!fieldPermissions.canEditAttributes');
   });
 });

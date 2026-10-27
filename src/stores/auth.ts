@@ -8,6 +8,17 @@ import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
+import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
+import {
+  assessGeoVpnForUser,
+  resetGeoVpnAssessment
+} from '@/telemetry/geo-vpn';
+import {
+  isLocalDevelopmentLoginEnabled,
+  requestLocalDevelopmentLogin
+} from '@/utils/api/local-development-login';
+
+let localDevelopmentLoginPromise: Promise<void> | null = null;
 
 interface ILoginAuthData {
   tabel: string;
@@ -40,10 +51,15 @@ export const useAuthStore = defineStore('auth', {
      * @param data
      * @returns
      */
-    async loginAuth(data: ILoginAuthData): Promise<void> {
-      const res = await serverApi.post(`/auth/login`, data, {
-        parsed: true
-      });
+    async loginAuth(
+      data: ILoginAuthData,
+      localDevelopment = false
+    ): Promise<void> {
+      const res = localDevelopment
+        ? await requestLocalDevelopmentLogin()
+        : await serverApi.post(`/auth/login`, data, {
+            parsed: true
+          });
 
       const auth = res;
 
@@ -57,9 +73,33 @@ export const useAuthStore = defineStore('auth', {
           permissionsStore.loadPermissions(true),
           tableStore.getConfigTables()
         ]);
+
+        // Вход на текущем URL может не вызвать router guard.
+        const sessionRevision = this._sessionRevision;
+
+        void assessGeoVpnForUser(
+          auth.id,
+          () =>
+            this.getAuth?.id === auth.id &&
+            this._sessionRevision === sessionRevision
+        );
       }
 
       return res;
+    },
+    /** Объединяет повторные запросы автовхода в одну штатную авторизацию. */
+    async loginLocalDevelopment(): Promise<void> {
+      if (!isLocalDevelopmentLoginEnabled() || this.getAuth) return;
+      if (localDevelopmentLoginPromise) return localDevelopmentLoginPromise;
+
+      localDevelopmentLoginPromise = this.loginAuth(
+        { tabel: '', password: '', saveSession: true },
+        true
+      ).finally((): void => {
+        localDevelopmentLoginPromise = null;
+      });
+
+      return localDevelopmentLoginPromise;
     },
     /** Обновляет профиль, отделяя данные нового аккаунта от предыдущей сессии. */
     updateAuth({ auth }, saveSession = false, newSession = false): void {
@@ -69,7 +109,10 @@ export const useAuthStore = defineStore('auth', {
       }
 
       const sameAccount = (auth.id ?? this._auth?.id) === this._auth?.id;
-      if (newSession || !sameAccount) this.clearAccountState();
+      if (newSession || !sameAccount) {
+        this.clearAccountState();
+        resetGeoVpnAssessment();
+      }
 
       // Частичное обновление сохраняет служебные поля только своего аккаунта.
       const normalizedAuth = {
@@ -79,6 +122,8 @@ export const useAuthStore = defineStore('auth', {
       };
 
       this._auth = normalizedAuth;
+      // Новая подтверждённая ERP-сессия разрешает дальнейшую доставку логов.
+      resumeTelemetryAfterLogin();
       localStorage.setItem('auth', JSON.stringify(normalizedAuth));
       if (saveSession) {
         this._sessionHistory = {
@@ -116,11 +161,13 @@ export const useAuthStore = defineStore('auth', {
         console.error('Logout error:', error);
       } finally {
         this.unAuth();
+        await this.loginLocalDevelopment();
       }
     },
     /** Очищает авторизацию вместе с данными и незавершёнными ответами её сессии. */
     unAuth(): void {
       this._auth = null;
+      resetGeoVpnAssessment();
       localStorage.removeItem('auth');
       this.clearAccountState();
 
@@ -148,6 +195,17 @@ export const useAuthStore = defineStore('auth', {
       if (!this.getAuth) return;
 
       this.unAuth();
+
+      if (isLocalDevelopmentLoginEnabled()) {
+        void this.loginLocalDevelopment()
+          .then((): void => {
+            window.location.reload();
+          })
+          .catch((error: unknown): void => {
+            console.error('Не удалось восстановить локальную сессию:', error);
+          });
+        return;
+      }
 
       // На главной странице форма входа показывается без смены адреса.
       if (window.location.pathname !== '/') {

@@ -33,7 +33,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
         <SectionBlock
-          class="task-by-operation__accordion"
+          class="task-by-operation__accordion no-print"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByTOperation-Accordion-Workload"
         >
@@ -165,6 +165,7 @@
               data-testid="TaskByOperationMetalloworking-Content-ButtonPrint"
               data-tour-id="TaskByTOperation-Print"
               print-target="#task-by-operation-content"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:print"
               side-panel-target=".task-by-operation__list"
               :column-definitions="table?.excelColumnDefinitions ?? {}"
               :disabled="isOpen || state.isLoading || state.loader"
@@ -176,6 +177,7 @@
               data-testid="TaskByTOperationMetalloworking-ExcelExport"
               data-tour-id="TaskByTOperationMetalloworking-ExcelExport"
               disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+              selection-key="views/Production/ProductionTask/TaskByTOperationMetalloworking:excel"
               side-panel-target=".task-by-operation__list"
               side-panel
               :column-definitions="table?.excelColumnDefinitions ?? {}"
@@ -285,8 +287,11 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
+    contextSelectors: [
+      '.task-by-operation .base-page__title .base-title__title'
+    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
+    documentTitle: 'Производственное задание',
     ignoreElements: [
       'task-by-operation-print',
       'executive-table__th_mark',

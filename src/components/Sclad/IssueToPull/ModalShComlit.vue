@@ -573,6 +573,7 @@
         button-size="medium"
         class="print-button"
         print-target="#modal-shComplit"
+        selection-key="components/Sclad/IssueToPull/ModalShComlit:print"
         type="outline"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
@@ -584,6 +585,7 @@
       <TableExcelExportControl
         v-if="props.open"
         button-size="medium"
+        selection-key="components/Sclad/IssueToPull/ModalShComlit:excel"
         right-modal
         :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
         :create-request="createExcelRequest"
@@ -1240,10 +1242,6 @@ table {
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
   overflow: hidden;
-}
-
-:deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
-  height: 150px;
 }
 
 :deep(.tooltip-yui-kit__hint) {

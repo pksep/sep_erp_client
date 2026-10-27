@@ -79,7 +79,10 @@ function loadModule(path, window, dependencies = {}, globals = {}) {
       if (name === '@/utils/image-source') {
         return loadModule('src/utils/image-source.ts', window, {
           '@pksep/zod-shared': { isImage },
-          './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+          './file-source': {
+            getFileReadUrl: source => 'https://files.example.test/' + source
+          },
+          './development-services': { IS_FILE_SERVICE_ENABLED: true }
         });
       }
 
@@ -143,6 +146,7 @@ function selectionControl(window, suppliedProps, queued = []) {
     defineExpose: () => {},
     onBeforeUnmount: callback => cleanups.push(callback),
     attachColumnHeaderSelection,
+    ...loadModule('src/utils/table/column-selection-storage.ts', window),
     useExcelExport: () => ({
       isExporting: ref(false),
       exportDisabledReason: ref(''),
@@ -268,6 +272,7 @@ test('две панели выбирают только свои таблицы;
   const upper = selectionControl(
     window,
     {
+      selectionKey: 'equipment:upper:print',
       columnDefinitions: definitions,
       sidePanel: true,
       sidePanelContainer: '.layout',
@@ -282,6 +287,7 @@ test('две панели выбирают только свои таблицы;
   const lower = selectionControl(
     window,
     {
+      selectionKey: 'equipment:lower:print',
       columnDefinitions: definitions,
       sidePanel: true,
       sidePanelContainer: '.layout',
@@ -313,6 +319,14 @@ test('две панели выбирают только свои таблицы;
     .querySelector('#lower th[data-column-select-key="article"]')
     .click();
   assert.equal(upper.selectedColumns.value.size, 0);
+  assert.equal(
+    window.localStorage.getItem('table-column-selection:equipment:lower:print'),
+    '["article","quantity"]'
+  );
+  assert.equal(
+    window.localStorage.getItem('table-column-selection:equipment:upper:print'),
+    null
+  );
   assert.deepEqual(Array.from(lower.selectedColumns.value), [
     'quantity',
     'article'
@@ -1085,7 +1099,10 @@ test('BaseImage и печать одинаково обрабатывают CDN,
   const window = shipmentWindow(t);
   const { getImageSource } = loadModule('src/utils/image-source.ts', window, {
     '@pksep/zod-shared': { isImage },
-    './path': { PATH_TO_FILE_CDN: 'https://files.example.test/' }
+    './file-source': {
+      getFileReadUrl: source => 'https://files.example.test/' + source
+    },
+    './development-services': { IS_FILE_SERVICE_ENABLED: true }
   });
 
   assert.equal(
@@ -1434,7 +1451,10 @@ for (const [stored, expected] of [
       }).outputText,
       {
         exports,
-        window: { localStorage: { getItem: () => stored } }
+        window: { localStorage: { getItem: () => stored } },
+        ...loadModule('src/utils/table/column-selection-storage.ts', {
+          localStorage: { getItem: () => stored }
+        })
       }
     );
 
@@ -1465,6 +1485,7 @@ test('сохранение выбора использует порядок та
     {
       exports,
       window,
+      ...loadModule('src/utils/table/column-selection-storage.ts', window),
       printColumns: { value: [{ field: 'order' }, { field: 'article' }] }
     }
   );
@@ -1735,6 +1756,58 @@ test('ускоренная печать двух текстовых столбц
   assert.equal(ended, 1);
   assert.equal(root.outerHTML, original);
   assert.equal(window.document.getElementById('in-page-print-host'), null);
+});
+
+test('контекст печати копирует текущие заголовки перед таблицей без изменения страницы и выбранных столбцов', async t => {
+  const window = shipmentWindow(t);
+  window.document.body.innerHTML = `
+    <h3 class="page-title" data-v-page>Производственные задания по оборудованию</h3>
+    <div class="resource" data-v-page>Оборудование: &lt;Станок&gt; &amp; №25<button class="no-print">Изменить</button></div>
+    <div class="resource" data-v-page>Операция: <a href="/operation/1">Резка</a>, <a href="/operation/2">Сверление</a></div>
+    <div class="no-print"><span class="excluded">Загрузка оборудования</span></div>
+    <table id="task-table"><thead><tr><th>№</th><th>Наименование</th></tr></thead>
+      <tbody><tr><td>7</td><td>Деталь</td></tr></tbody></table>`;
+  const original = window.document.body.innerHTML;
+  let printed = 0;
+  window.print = () => {
+    window.dispatchEvent(new window.Event('beforeprint'));
+    const host = window.document.getElementById('in-page-print-host');
+    const context = host.querySelector('.print-table-context');
+    assert.equal(context.children.length, 3);
+    assert.equal(context.firstElementChild.tagName, 'H3');
+    assert(context.firstElementChild.hasAttribute('data-v-page'));
+    assert.equal(
+      context.children[1].textContent,
+      'Оборудование: <Станок> & №25'
+    );
+    assert.equal(
+      context.lastElementChild.textContent,
+      'Операция: Резка, Сверление'
+    );
+    assert.equal(context.lastElementChild.querySelectorAll('a').length, 2);
+    assert.equal(context.querySelector('button'), null);
+    assert.equal(host.querySelector('.excluded'), null);
+    assert.equal(context.nextElementSibling.tagName, 'TABLE');
+    assert.equal(host.querySelector('tbody').textContent, 'Деталь');
+    assert.equal(host.querySelector('thead').textContent, 'Наименование');
+    printed++;
+    window.dispatchEvent(new window.Event('afterprint'));
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    { 'print-js': { default: () => assert.fail() } }
+  );
+
+  await printTableSafely({
+    type: 'html',
+    printable: 'task-table',
+    contextSelectors: ['.page-title', '.resource', '.excluded', '.missing'],
+    columnSelection: new Set(['print-table-0-column-1'])
+  });
+
+  assert.equal(printed, 1);
+  assert.equal(window.document.body.innerHTML, original);
 });
 
 test('старый выбор no-print сохраняет правильные физические индексы colgroup при ускоренной печати', async t => {
@@ -2031,6 +2104,51 @@ function vueFiles(relative = 'src') {
   );
 }
 
+test('каждая панель имеет отдельный постоянный ключ, а общие обёртки передают его', () => {
+  const keys = new Set();
+  let count = 0;
+
+  for (const file of vueFiles()) {
+    const { descriptor } = parse(sourceOf(file));
+    if (!descriptor.template) continue;
+
+    /** Проверяет все ветви шаблона, включая скрытые и повторяемые панели. @returns {void} */
+    const visit = node => {
+      if (
+        [
+          'TableExcelExportControl',
+          'HtmlTablePrintControl',
+          'ExportTable'
+        ].includes(node.tag)
+      ) {
+        const managed =
+          file === 'src/components/ExcelExport/TableExcelExportControl.vue' ||
+          (file === 'src/views/Sclad/IssueToPull/IssueToPull.vue' &&
+            node.tag === 'ExportTable');
+        if (!managed) {
+          const prop = node.props.find(
+            item =>
+              item.name === 'selection-key' ||
+              item.arg?.content === 'selection-key'
+          );
+          assert.ok(prop, `Missing selection key: ${file}`);
+          const key = prop.value?.content ?? prop.exp?.content;
+          if (file !== 'src/components/ExcelExport/HtmlTablePrintControl.vue') {
+            assert.ok(!keys.has(key), `Shared selection key: ${key}`);
+            keys.add(key);
+            count++;
+          } else assert.equal(key, 'props.selectionKey');
+        }
+      }
+      (node.children || []).forEach(visit);
+    };
+
+    visit(baseParse(descriptor.template.content));
+  }
+
+  assert.ok(count > 80, 'Проверяются панели всех страниц, а не только CRM');
+});
+
 test('во всех парах печать использует тот же список Excel и тот же способ открытия без новых групп', () => {
   let pairs = 0;
 
@@ -2090,7 +2208,8 @@ test('во всех парах печать использует тот же с�
     visit(baseParse(descriptor.template.content));
   }
 
-  assert.equal(pairs, 29);
+  // Основная ветка убрала отдельную таблицу старых операций из ПЗ сотрудников.
+  assert.equal(pairs, 28);
   const source = sourceOf(
     'src/components/ExcelExport/HtmlTablePrintControl.vue'
   );

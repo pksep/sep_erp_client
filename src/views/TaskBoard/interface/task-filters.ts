@@ -25,12 +25,25 @@ export interface ITaskBoardFilterDefinition {
   label: string;
 }
 
+export interface IBoardCustomFilterDefinition {
+  key: string;
+  label: string;
+}
+
 export interface ITaskBoardFiltersProps {
   canEditProject?: boolean;
   projectOptions?: ITaskBoardSelectOption[];
   users?: IBoardUserOption[];
   tags?: IBoardTagItem[];
   dataTestid?: string;
+  customFilters?: IBoardCustomFilterDefinition[];
+  initialCustomFilters?: string[];
+  searchPlaceholder?: string;
+  showSearch?: boolean;
+  actionsRight?: boolean;
+  ariaLabel?: string;
+  viewTourId?: string;
+  searchTourId?: string;
 }
 
 export interface ITaskBoardFilterValues {

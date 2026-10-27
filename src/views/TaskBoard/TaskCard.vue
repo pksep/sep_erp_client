@@ -1,14 +1,19 @@
 <template>
-  <div
+  <KanbanCard
     class="task-card"
-    :class="{ 'task-card--list': view === 'list' }"
+    :class="{
+      'task-card--list': view === 'list',
+      'task-card--compact': hideBottom
+    }"
     :data-testid="dataTestid"
     @click.capture="handleTaskFieldClickCapture"
     @keyup.capture="handleTaskFieldClickCapture"
   >
     <!-- Верхняя строка: номер + аватарки -->
     <div class="task-card__top">
-      <span class="task-card__number">{{ prefix }}-{{ task.taskNumber }}</span>
+      <span class="task-card__number">{{
+        number ?? `${prefix}-${task?.taskNumber}`
+      }}</span>
       <BoardUserFilter
         v-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
@@ -17,13 +22,33 @@
         data-testid="TaskCard-Assignees"
         data-tour-id="TaskCard-Filter-Filtr1-1"
         variant="task-card"
-        :inert="props.readOnly || !fieldPermissions.canEditFields || undefined"
+        :inert="
+          props.readOnly ||
+          props.assigneesReadOnly ||
+          !fieldPermissions.canEditAttributes ||
+          undefined
+        "
         :options="users"
       />
     </div>
 
     <!-- Заголовок -->
-    <div class="task-card__title">{{ task.title }}</div>
+    <div class="task-card__title">{{ title ?? task?.title }}</div>
+
+    <div v-if="$slots.details" class="task-card__number">
+      <slot name="details" />
+    </div>
+
+    <YBadges
+      v-if="view === 'list' && columnStatus !== undefined"
+      class="task-card__column-status"
+      :text="statusOption?.label || 'Без статуса'"
+      :type="
+        statusOption
+          ? BadgesTypeEnum[statusOption.type]
+          : BadgesTypeEnum.disabled
+      "
+    />
 
     <!-- Нижняя строка: приоритет + теги + дата -->
     <CommentCounter
@@ -31,60 +56,78 @@
       v-bind="commentCounter"
       class="task-card__comments"
     />
-    <div class="task-card__bottom" :inert="props.readOnly || undefined">
+    <!-- Нижняя строка: приоритет + теги + дата -->
+    <div
+      v-if="!hideBottom"
+      class="task-card__bottom"
+      :inert="props.readOnly || undefined"
+    >
       <div class="task-card__bottom-left">
-        <!-- Приоритет -->
-        <div
-          class="task-card__priority"
-          :inert="!fieldPermissions.canEditFields || undefined"
-          @click.stop
-        >
-          <TaskPrioritySelect
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            fixed-dropdown
-            :model-value="task.priority"
-            :placeholder="task.priority ? '' : '—'"
-            @update:model-value="val => $emit('update:priority', val)"
-          />
-        </div>
+        <slot name="bottom-left">
+          <!-- Приоритет -->
+          <div
+            v-if="task"
+            class="task-card__priority"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+            @click.stop
+          >
+            <TaskPrioritySelect
+              v-permission-disabled="PROJECTS_PERMISSIONS.update"
+              fixed-dropdown
+              :model-value="task.priority"
+              :placeholder="task.priority ? '' : '—'"
+              @update:model-value="val => $emit('update:priority', val)"
+            />
+          </div>
 
-        <!-- Теги (только если есть выбранные) -->
-        <div
-          v-if="!summaryOnly && task.tags.length"
-          class="task-card__tags"
-          :inert="!fieldPermissions.canEditFields || undefined"
-          @click.stop
-        >
-          <TaskTagsSelect
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            fixed-dropdown
-            :model-value="task.tags"
-            :options="tagOptions"
-            @update:model-value="val => $emit('update:tags', val)"
-          />
-        </div>
+          <!-- Теги (только если есть выбранные) -->
+          <div
+            v-if="!summaryOnly && (task?.tags ?? tags)?.length"
+            class="task-card__tags"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+            @click.stop
+          >
+            <TaskTagsSelect
+              v-permission-disabled="
+                task ? PROJECTS_PERMISSIONS.update : undefined
+              "
+              fixed-dropdown
+              :disabled="tagsReadOnly"
+              :disallow-null="disallowNullTag"
+              :model-value="task?.tags ?? tags"
+              :options="tagOptions"
+              :single="singleTag"
+              @update:model-value="val => $emit('update:tags', val)"
+            />
+          </div>
+        </slot>
       </div>
 
       <!-- Дата -->
-      <div
-        v-if="!summaryOnly && task.dueDate"
-        class="task-card__date"
-        :inert="!fieldPermissions.canEditDueDate || undefined"
-        @click.stop="handleTaskCalendarOpen"
-      >
-        <YCalendar
-          v-permission-disabled="PROJECTS_PERMISSIONS.update"
-          is-small
-          :set-date="task.dueDate"
-          @change="val => $emit('update:dueDate', val)"
-        />
-      </div>
+      <slot name="bottom-right">
+        <div
+          v-if="!summaryOnly && task?.dueDate"
+          class="task-card__date"
+          :inert="!fieldPermissions.canEditDueDate || undefined"
+          @click.stop="handleTaskCalendarOpen"
+        >
+          <YCalendar
+            v-permission-disabled="PROJECTS_PERMISSIONS.update"
+            is-small
+            :set-date="task.dueDate"
+            @change="val => $emit('update:dueDate', val)"
+          />
+        </div>
+      </slot>
     </div>
-  </div>
+  </KanbanCard>
 </template>
 
 <script setup lang="ts">
+import { KanbanCard } from '@pksep/erp-widgets';
+import '@pksep/erp-widgets/styles';
 import { computed } from 'vue';
+import { BadgesTypeEnum } from '@pksep/yui';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
@@ -94,62 +137,35 @@ import {
 } from '@/stores/task-board-projects';
 import { getTaskFieldPermissions } from './utils/task-field-permissions';
 import CommentCounter from '@/components/Comments/CommentCounter.vue';
-import type { ICommentCounter } from '@/components/Comments/interfaces/comment-counter';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { TTaskBoardView } from './interface/task-board-view';
 import { handleTaskCalendarOpen } from './utils/task-calendar-position';
 import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
-import type { TTaskAttributeValues } from './interface/task-attribute';
-import type { ITaskEntity } from './interface/task-entity';
+import { COLUMN_STATUS_OPTIONS } from './utils/column-status';
+import type { ITaskCardProps } from './interface/task-card';
 
-export interface ITask {
-  linkedEntity?: ITaskEntity | null;
-  createdById?: number;
-  isArchived?: boolean;
-  id: number;
-  taskNumber: number;
-  title: string;
-  description: string;
-  assigneeIds: string[];
-  priority: string;
-  tags: string[];
-  dueDate: Date | null;
-  startDate: Date;
-  customAttributeValues: TTaskAttributeValues;
-  approvalStatus: string;
-  columnId: number | null;
-  order: number;
-  parentTaskId: number | null;
-}
+// Старые потребители типов сохраняют прежний путь импорта.
+export type { ITask, TagOption } from './interface/task-card';
 
-export interface TagOption {
-  value: string;
-  label: string;
-  color: string;
-  bg: string;
-}
-
-interface IProps {
-  commentCounter?: ICommentCounter;
-  summaryOnly?: boolean;
-  readOnly?: boolean;
-  task: ITask;
-  view?: TTaskBoardView;
-  prefix?: string;
-  users?: IBoardUserOption[];
-  tagOptions?: TagOption[];
-  dataTestid?: string;
-}
-
-const props = withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<ITaskCardProps>(), {
+  attributesOwnerOnly: true,
+  hideBottom: false,
   summaryOnly: false,
   readOnly: false,
+  assigneesReadOnly: false,
+  tagsReadOnly: false,
+  singleTag: false,
+  disallowNullTag: false,
+  tags: (): string[] => [],
   view: 'cards',
   prefix: 'PRJ',
   users: () => [],
   tagOptions: () => [],
   dataTestid: 'TaskCard'
 });
+
+const statusOption = computed(() =>
+  COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
+);
 
 const emit = defineEmits<{
   (e: 'update:priority', value: string): void;
@@ -160,19 +176,23 @@ const emit = defineEmits<{
 
 const projectsStore = useTaskBoardProjectsStore();
 const fieldPermissions = computed(() =>
-  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
+  getTaskFieldPermissions(
+    props.task,
+    projectsStore.currentBoardUserId,
+    props.attributesOwnerOnly
+  )
 );
 
 const assigneeIdsModel = computed({
-  get: () => props.task.assigneeIds,
-  set: (value: string[]) => emit('update:assigneeIds', value)
+  get: (): string[] => props.task?.assigneeIds ?? props.assigneeIds ?? [],
+  set: (value: string[]): void => emit('update:assigneeIds', value)
 });
 
 /**
  * Сопоставляет идентификаторы исполнителей с данными пользователей и аватарами.
  */
 const assignees = computed(() =>
-  props.task.assigneeIds
+  assigneeIdsModel.value
     // Сохраняем порядок исполнителей из задачи.
     .map(id => props.users.find(user => user.key === id))
     // Не показываем удаленных или недоступных пользователей.
@@ -181,36 +201,11 @@ const assignees = computed(() =>
 </script>
 
 <style scoped>
-.task-card {
-  width: 100%;
-  min-height: 102px;
-  background: var(--surface-overlay, #fff);
-  padding: 10px;
-  border-radius: 5px;
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  transition: box-shadow 0.15s;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.task-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.task-card.task-card--compact {
+  min-height: 0;
 }
 
 /* === Top === */
-.task-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.task-card__number {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
 .task-card__avatars {
   display: flex;
   align-items: center;
@@ -239,32 +234,7 @@ const assignees = computed(() =>
 }
 
 /* === Title === */
-.task-card__title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary, #1a1a1a);
-  margin-top: 10px;
-  line-height: 1.4;
-  word-break: break-word;
-}
-
 /* === Bottom === */
-.task-card__bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 10px;
-  gap: 6px;
-}
-
-.task-card__bottom-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
 /* === Приоритет (компакт) === */
 .task-card__priority {
   display: flex;
@@ -380,7 +350,8 @@ const assignees = computed(() =>
 }
 
 /* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */
-.task-card--list {
+/* Модификатор сильнее базового KanbanCard при любом порядке CSS-чанков сборки. */
+.task-card.task-card--list {
   flex-direction: row;
   align-items: center;
   gap: 0;
@@ -392,19 +363,19 @@ const assignees = computed(() =>
   border-bottom: 1px solid var(--border-table, #e7e7e7);
 }
 
-.task-card--list .task-card__top,
-.task-card--list .task-card__bottom,
-.task-card--list .task-card__bottom-left {
+.task-card.task-card--list .task-card__top,
+.task-card.task-card--list .task-card__bottom,
+.task-card.task-card--list .task-card__bottom-left {
   display: contents;
 }
 
 /* Один штатный редактор приоритета: в строке он предшествует номеру задачи. */
-.task-card--list .task-card__priority {
+.task-card.task-card--list .task-card__priority {
   order: 0;
   margin-right: 15px;
 }
 
-.task-card--list .task-card__number {
+.task-card.task-card--list .task-card__number {
   order: 1;
   flex: 0 0 auto;
   margin-right: 15px;
@@ -412,7 +383,7 @@ const assignees = computed(() =>
   white-space: nowrap;
 }
 
-.task-card--list .task-card__title {
+.task-card.task-card--list .task-card__title {
   order: 2;
   flex: 1;
   min-width: 0;
@@ -422,25 +393,32 @@ const assignees = computed(() =>
   white-space: nowrap;
 }
 
-.task-card--list .task-card__tags {
+.task-card.task-card--list .task-card__tags {
   order: 3;
   max-width: 140px;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__date {
+.task-card.task-card--list .task-card__date {
   order: 4;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__assignees {
+.task-card.task-card--list .task-card__assignees {
   order: 5;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__comments {
+.task-card.task-card--list .task-card__comments {
   order: 6;
   margin-left: 12px;
+}
+
+.task-card.task-card--list .task-card__column-status {
+  order: 5;
+  flex-shrink: 0;
+  margin-left: 12px;
+  white-space: nowrap;
 }
 </style>
 

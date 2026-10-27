@@ -87,6 +87,12 @@ export interface ISelectAttachmentModal extends IDataTestidProp, IYModal {
 
 export interface IModalListCompanyProps extends IDataTestidProp {
   defaultCompanies: ModelCompany[];
+  single?: boolean;
+}
+
+export interface IModalListCompanyState {
+  openModal: boolean;
+  selectedCompanies: ModelCompany[];
 }
 
 export interface IFilterByCompanyProps extends IFilterProps {

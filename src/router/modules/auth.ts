@@ -2,6 +2,7 @@ import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import permissionAccess from './permission-access';
+import { assessGeoVpnForUser } from '@/telemetry/geo-vpn';
 
 export async function isAuth(
   to: RouteLocationNormalized,
@@ -24,6 +25,19 @@ export async function isAuth(
       }
     } else {
       await permissionAccess(to, from, next);
+
+      // После подтверждения сессии проверка не задерживает переход по маршруту.
+      if (typeof auth.id === 'number') {
+        const activeAuthStore = useAuthStore();
+        const sessionRevision = activeAuthStore._sessionRevision;
+
+        void assessGeoVpnForUser(
+          auth.id,
+          () =>
+            activeAuthStore.getAuth?.id === auth.id &&
+            activeAuthStore._sessionRevision === sessionRevision
+        );
+      }
     }
   } catch (err) {
     console.error(err);

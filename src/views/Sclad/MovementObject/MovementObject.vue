@@ -381,6 +381,7 @@
               class="editor-buttons__button"
               data-tour-id="MovementObject-Button-Pechat-1"
               print-target="#movement-object"
+              selection-key="views/Sclad/MovementObject/MovementObject:print"
               side-panel-target=".movement-object__section"
               type="primary"
               :column-definitions="MovementObjectExcelExportColumnDefinitions"
@@ -393,6 +394,7 @@
               class="editor-buttons__button"
               data-testid="MovementObject-ExcelExport"
               data-tour-id="MovementObject-ExcelExport"
+              selection-key="views/Sclad/MovementObject/MovementObject:excel"
               side-panel-target=".movement-object__section"
               type="primary"
               side-panel
@@ -465,6 +467,7 @@ import {
   defineAsyncComponent
 } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
+import type { IMovementObjectHistory } from '@/api/interface/movement-object.interface';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
@@ -480,15 +483,7 @@ import {
   type CreateMovementObjectExcelExport
 } from '@pksep/zod-shared';
 import { useRouter } from 'vue-router';
-import {
-  EntityTypes,
-  IzdType,
-  ModelCbed,
-  ModelDetal,
-  ModelMaterial,
-  ModelProduct,
-  openInNewTab
-} from '@pksep/zod-shared';
+import { EntityTypes, IzdType, openInNewTab } from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 import { nextTick } from 'process';
 import { ProductTypeEnum } from '@/utils/enums';
@@ -665,13 +660,12 @@ const handleClickOnUser = (id?: number): void => {
  * Открывает модальное окно элемента
  * @param item
  */
-const handleClickOnName = (item: {
-  product?: ModelProduct;
-  cbed?: ModelCbed;
-  detal?: ModelDetal;
-  material?: ModelMaterial;
-  type: IzdType;
-}) => {
+const handleClickOnName = (
+  item: Pick<
+    IMovementObjectHistory,
+    'product' | 'cbed' | 'detal' | 'material' | 'type'
+  >
+): void => {
   if (!canViewCatalogEntity(item.type)) return;
 
   state.selectedId =

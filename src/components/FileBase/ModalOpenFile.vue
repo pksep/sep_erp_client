@@ -940,8 +940,4 @@ section.file-modal__content {
 .modal-open-file__node-table {
   height: Max(160px, 60dvh);
 }
-
-fieldset.input-yui-kit.file-modal__textarea {
-  height: auto;
-}
 </style>

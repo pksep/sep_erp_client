@@ -14,8 +14,9 @@
 
         <template
           v-if="
-            +authUser?.id === +comment.author_id ||
-            +authUser?.id === +props.parentAuthorId
+            !readOnly &&
+            (+authUser?.id === +comment.author_id ||
+              +authUser?.id === +props.parentAuthorId)
           "
         >
           <YPopover
@@ -83,7 +84,9 @@
           :documents="comment.documents"
         />
         <div class="comment-item-bottom">
-          <p class="comment-item-reply" @click="toggleReply">Ответить</p>
+          <p v-if="!readOnly" class="comment-item-reply" @click="toggleReply">
+            Ответить
+          </p>
 
           <div v-if="comment.is_pinned && !isEditing" class="comment-item-pin">
             <YIcon name="pin" />
@@ -155,6 +158,8 @@
 
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
+import { COMMENT_READ_ONLY_KEY } from './utils/comment-read-only';
+
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@pksep/zod-shared';
@@ -173,6 +178,11 @@ import { EDITOR_MENTION_PARTICIPANTS_KEY } from '@/components/TiptapEditor/utils
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 import '@/components/TiptapEditor/styles/editor-mentions.css';
 import './styles/comment-attachment-names.css';
+
+const readOnly = inject(
+  COMMENT_READ_ONLY_KEY,
+  computed((): boolean => false)
+);
 
 const commentEntityStore = useCommentEntityStore();
 

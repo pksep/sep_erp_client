@@ -1,10 +1,11 @@
 <template>
   <span
     class="workload-hours-badge"
-    title="Загрузка по дате начала, ч"
     :class="{
-      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES
+      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES,
+      'workload-hours-badge_overloaded': totalMinutes > WORKDAY_MINUTES
     }"
+    :title="workloadTitle"
   >
     {{ formatWorkloadHours(totalMinutes) }}
   </span>
@@ -18,7 +19,7 @@ defineOptions({
   name: 'WorkloadHoursBadge'
 });
 
-// Норма загрузки составляет 8 часов независимо от границы смены в 16:30.
+// Норма определяет перегрузку, но не ограничивает назначенную трудоёмкость.
 const WORKDAY_MINUTES = 8 * 60;
 
 const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
@@ -26,6 +27,15 @@ const props = withDefaults(defineProps<IWorkloadHoursBadgeProps>(), {
 });
 
 const totalMinutes = computed<number>(() => Math.round(props.minutes));
+
+const workloadTitle = computed<string>(() => {
+  const overloadMinutes = totalMinutes.value - WORKDAY_MINUTES;
+  const title = 'Назначено по дате начала. Норма: 8:00 ч';
+
+  return overloadMinutes > 0
+    ? `${title}. Перегрузка: ${formatWorkloadHours(overloadMinutes)}`
+    : title;
+});
 
 /** Возвращает загрузку в формате «часы:минуты ч», включая дни без работ. */
 const formatWorkloadHours = (minutes: number): string => {
@@ -50,5 +60,9 @@ const formatWorkloadHours = (minutes: number): string => {
 
 .workload-hours-badge_full {
   color: var(--status-success);
+}
+
+.workload-hours-badge_overloaded {
+  color: var(--status-errorDark);
 }
 </style>

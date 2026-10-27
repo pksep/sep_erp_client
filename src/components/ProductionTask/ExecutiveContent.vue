@@ -122,6 +122,15 @@
             <YTableRow
               class="executive-table__row"
               is-observed
+              :class="{
+                'executive-table__row_automatic':
+                  position.workStartCalcType === WorkStartCalcType.automatic &&
+                  !position.isManualStartTime,
+                'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                  position.workStartCalcType,
+                  position.isManualStartTime
+                )
+              }"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
@@ -237,6 +246,12 @@
             </YTableRow>
           </template>
         </Draggable>
+
+        <!-- Дополнительные строки используют фактический порядок колонок общей таблицы. -->
+        <slot
+          name="additional-rows"
+          :columns="sortedColgroupItems.map(column => column.key)"
+        />
 
         <tbody>
           <YTableRow
@@ -398,6 +413,7 @@ import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -519,22 +535,22 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
 };
 
 /**
- * Рендерит календарь либо обозначение типа расчёта в ячейке начала работ.
+ * Рендерит подсказку типа расчёта и доступный календарь редактирования начала.
  * @param position - Строка производственного задания.
- * @returns Кнопка, информационная иконка либо null для других страниц.
+ * @returns Индикатор начала и, при доступности редактирования, календарь.
  */
 const renderStartTimeControl = (
   position: IExecutiveContentItem
 ): VNodeChild => {
-  // Дополнительные обозначения показываем на страницах ПЗ по ресурсу.
-  if (!props.manageManualStartTime) return null;
+  // Индикатор учитывает ручную дату независимо от доступности редактирования.
+  const indicator = h(WorkStartCalcTypeIcon, {
+    workStartCalcType: position.workStartCalcType,
+    isManualStartTime: position.isManualStartTime,
+    dataTestid: `${props.dataTestid}-Row${position.id}-WorkStartCalcType`
+  });
 
-  if (!canManageManualStartTime(position)) {
-    return h(WorkStartCalcTypeIcon, {
-      dataTestid: `${props.dataTestid}-Row${position.id}-StartTimeCalcType`,
-      workStartCalcType: position.workStartCalcType
-    });
-  }
+  // Сохраняем прежние права и доступность календаря для автоматических операций.
+  if (!canManageManualStartTime(position)) return indicator;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -546,38 +562,41 @@ const renderStartTimeControl = (
     ? actionLabel
     : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason;
 
-  return h(
-    YTooltip,
-    {
-      class: 'executive-table__start-time-tooltip',
-      dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTimeTooltip`,
-      hint: tooltipText,
-      position: 'top-center',
-      size: 'small'
-    },
-    {
-      default: (): VNodeChild =>
-        h(
-          Button,
-          {
-            class: 'executive-table__start-time-button',
-            dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTime`,
-            disabled: !canUpdate,
-            size: SizesEnum.little,
-            type: ButtonTypeEnum.ghost,
-            'aria-label': actionLabel,
-            onClick: (event: MouseEvent | KeyboardEvent): void => {
-              // Клик по календарю не должен запускать обработчики строки таблицы.
-              event.stopPropagation();
-              openManualStartTimeEditor(position);
+  return [
+    indicator,
+    h(
+      YTooltip,
+      {
+        class: 'executive-table__start-time-tooltip',
+        dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTimeTooltip`,
+        hint: tooltipText,
+        position: 'top-center',
+        size: 'small'
+      },
+      {
+        default: (): VNodeChild =>
+          h(
+            Button,
+            {
+              class: 'executive-table__start-time-button',
+              dataTestid: `${props.dataTestid}-Row${position.id}-EditStartTime`,
+              disabled: !canUpdate,
+              size: SizesEnum.little,
+              type: ButtonTypeEnum.ghost,
+              'aria-label': actionLabel,
+              onClick: (event: MouseEvent | KeyboardEvent): void => {
+                // Клик по календарю не должен запускать обработчики строки таблицы.
+                event.stopPropagation();
+                openManualStartTimeEditor(position);
+              }
+            },
+            {
+              default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
             }
-          },
-          {
-            default: (): VNodeChild => h(ManualStartTimeCalendarIcon)
-          }
-        )
-    }
-  );
+          )
+      }
+    )
+  ];
 };
 
 /**
@@ -1735,7 +1754,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
           dataTestId: 'ExecutiveTable-Th-Description',
           render: (data: { position: IExecutiveContentItem }) =>
             h(TableTd, null, {
-              default: () => data.position.productionTaskDescription
+              default: () =>
+                h(
+                  'div',
+                  {
+                    class: 'executive-table__description',
+                    title: data.position.productionTaskDescription
+                  },
+                  data.position.productionTaskDescription
+                )
             })
         });
         break;

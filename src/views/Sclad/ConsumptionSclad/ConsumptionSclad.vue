@@ -65,6 +65,7 @@
             data-testid="ConsumptionSclad-Content-Print"
             data-tour-id="ConsumptionSclad-Button-Pechat-1"
             print-target="#consumption-sclad"
+            selection-key="views/Sclad/ConsumptionSclad/ConsumptionSclad:print"
             side-panel-target=".consumption-sclad__table-wrapper"
             :column-definitions="
               WarehouseConsumptionExcelExportColumnDefinitions
@@ -77,6 +78,7 @@
             class="consumption-sclad__button"
             data-testid="ConsumptionSclad-ExcelExport"
             data-tour-id="ConsumptionSclad-Button-ExcelExport"
+            selection-key="views/Sclad/ConsumptionSclad/ConsumptionSclad:excel"
             side-panel-target=".consumption-sclad__table-wrapper"
             side-panel
             :column-definitions="

@@ -8,6 +8,24 @@ import type { ITaskByEquipmentTableTourConfig } from './interfaces/task-by-equip
  */
 export const taskByEquipmentTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-CalcType"]' },
+    content: {
+      title: 'Тип расчёта начала работ',
+      description:
+        'Фильтр меняет строки основной таблицы, итоги и экспорт Excel. «Автоматические» показывает automatic без ручной даты. «Остальные» объединяет расчёт по предыдущей и следующей операции и вручную заданное начало. «Все» показывает все сущности оборудования. Выбор сохраняется в адресе страницы.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-CbedCalcType"]'
+    },
+    content: {
+      title: 'Тип расчёта сборок и изделий',
+      description:
+        'Независимый фильтр типа расчёта для таблицы сборок и изделий, её итогов и экспорта Excel.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',
@@ -23,10 +41,19 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TaskByEquipment-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Тот же список операций оборудования, что и в таблице загруженности: закреплённые операции и операции фактических заданий. Нажмите на название, чтобы открыть ПЗ по операции.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
       title: 'Конфигурация таблиц',
-      description: 'Настройка видимости и позиций колонок таблицы.'
+      description:
+        'Кнопка справа от календарей открывает общую настройку видимости и позиций колонок обеих таблиц.'
     }
   },
   // Workload Accordion
@@ -158,6 +185,16 @@ export const taskByEquipmentTour: TourStep[] = [
         'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
     }
   },
+  {
+    attachTo: {
+      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
+    },
+    content: {
+      title: 'Конфигурация таблиц',
+      description:
+        'Настройки столбцов также доступны рядом с фильтрами сборочных единиц и изделий. Обе кнопки открывают одну панель с общими настройками.'
+    }
+  },
   ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
@@ -183,7 +220,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Automatic-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]'
+        '[data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"]',
+        '[data-tour-id="TaskByEquipment-Filter-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
@@ -193,7 +231,8 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       calendarSelectors: [
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
         '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]',
+        '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
       ],
       printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
@@ -445,7 +484,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Начало работ',
         description:
-          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо. Для остальных типов синяя иконка руки в правом верхнем углу ячейки показывает способ расчёта начала работ; наведите на неё, чтобы увидеть название типа.'
+          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо. Строки с неавтоматическим типом расчёта или вручную заданным началом выделены голубым фоном. Иконка руки показывает тип неавтоматического расчёта или подсказку «Начало работ задано вручную»; календарь редактирования ручной даты остаётся доступен. Вручную заданное начало входит только в группу «Остальные».'
       }
     },
     {

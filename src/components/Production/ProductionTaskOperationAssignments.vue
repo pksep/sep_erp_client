@@ -10,6 +10,13 @@
     <template v-if="modalForm">
       <section class="operation-split-editor">
         <h3>Изменить исполнителя</h3>
+        <p
+          v-if="fullTransfer || fullTransferDraft"
+          class="production-task-operation-assignments__hint"
+        >
+          Всё количество передаётся новому исполнителю без разделения.
+          Выполнение и оборудование сохранятся.
+        </p>
         <p class="operation-split-available">
           <span>*</span>Доступно для передачи {{ maxTransferQuantity }} шт
         </p>
@@ -18,7 +25,7 @@
           class="operation-split-source"
           default-option="Не выбрано"
           title="Из назначения:"
-          :disabled="saving || disabled || !selectedRow"
+          :disabled="saving || disabled || !selectedRow || !!fullTransferDraft"
           :model-value="sourceAssignmentId ? String(sourceAssignmentId) : ''"
           :options="sourceOptions"
           @change="sourceAssignmentId = Number($event)"
@@ -28,7 +35,9 @@
             default-option="Не выбран"
             title="Исполнитель:"
             is-search
-            :disabled="saving || disabled || !selectedRow"
+            :disabled="
+              saving || disabled || !selectedRow || !!fullTransferDraft
+            "
             :model-value="userId ? String(userId) : ''"
             :options="userOptions"
             @change="userId = Number($event)"
@@ -40,13 +49,19 @@
             data-testid="OperationSplit-Quantity"
             size="small"
             is-integer
-            :disabled="saving || disabled || !selectedRow"
+            :disabled="
+              saving || disabled || !selectedRow || !!fullTransferDraft
+            "
             :max="Math.max(0, maxTransferQuantity)"
             :min="0"
           />
         </div>
         <YBaseFilter
-          v-if="task.working_type === StockOrderType.metall"
+          v-if="
+            !fullTransfer &&
+            !fullTransferDraft &&
+            task.working_type === StockOrderType.metall
+          "
           default-option="Не выбрано"
           title="Оборудование:"
           is-search
@@ -57,7 +72,12 @@
           @unmount-pagination="paginateEquipment(typeOperationId)"
         />
         <p
-          v-if="selectedRow && !sourceResourceAssigned"
+          v-if="
+            !fullTransfer &&
+            !fullTransferDraft &&
+            selectedRow &&
+            !sourceResourceAssigned
+          "
           class="production-task-operation-assignments__hint"
         >
           Перед разделением назначьте исходного исполнителя и оборудование для
@@ -100,7 +120,7 @@
         ></template>
         <template #body>
           <YTableRow
-            v-for="assignment in currentAssignments"
+            v-for="assignment in previewAssignments"
             :key="`saved-${assignment.id}`"
           >
             <YTableTd
@@ -144,11 +164,11 @@
                 size="small"
                 is-integer
                 :aria-label="`Количество: ${getUserName(draft.userId, selectedRow)}`"
-                :disabled="saving || disabled"
+                :disabled="saving || disabled || draft.fullTransfer"
                 :max="getDraftLimit(draft)"
                 :min="1"
             /></YTableTd>
-            <YTableTd class="center">0</YTableTd>
+            <YTableTd class="center">{{ getDraftCompleted(draft) }}</YTableTd>
             <YTableTd
               ><YButton
                 class="operation-split-remove"
@@ -337,6 +357,7 @@ import useProductionTask from '@/api/production-task';
 import type {
   IOperationAssignmentRow,
   IOperationAssignmentDraft,
+  IOperationAssignmentInput,
   OperationAssignmentsPayload,
   IOperationAssignment,
   IOperationAssignmentsProps,
@@ -354,7 +375,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<IOperationAssignmentsProps>();
 const emit = defineEmits<IOperationAssignmentsEmit>();
-const { fetchSplitOperationPosition } = useProductionTask();
+const { fetchSplitOperationPosition, fetchSetResponsibleToProductionTaskItem } =
+  useProductionTask();
 const { loadUsersForFilter, state: usersState, getUserById } = useUsersFilter();
 const equipmentStore = useEquipmentStore();
 const {
@@ -483,7 +505,7 @@ const sourceOptions = computed(() =>
   }))
 );
 
-/** Определяет доступное для переноса количество без выполненных изделий. */
+/** Разрешает всё назначение целиком либо прежнее доступное количество для дробления. */
 const maxTransferQuantity = computed<number>(() => {
   const row = selectedRow.value;
   if (!row) return 0;
@@ -493,6 +515,15 @@ const maxTransferQuantity = computed<number>(() => {
   );
   const sourceQuantity = assignment?.quantity ?? row.position.quantity;
   const completed = assignment?.count_created ?? row.operation.count_created;
+
+  // Целиком переносим только отдельное назначение, не смешивая независимые запросы.
+  if (
+    props.modalForm &&
+    !drafts.value.length &&
+    !removedAssignmentIds.value.length
+  ) {
+    return sourceQuantity;
+  }
 
   return Math.max(
     0,
@@ -583,32 +614,44 @@ const equipmentOptions = computed(() => {
 });
 
 /** Проверяет форму перед отправкой того же контракта, что проверяет сервер. */
-const canSubmit = computed<boolean>(() =>
-  Boolean(
-    PARALLEL_ASSIGNMENTS_ENABLED &&
-      drafts.value.length < 100 &&
-      !props.disabled &&
-      sourceResourceAssigned.value &&
-      selectedRow.value?.operation.is_relevance &&
-      (!selectedRow.value?.operation.assignments?.length ||
-        currentAssignments.value.some(
-          assignment =>
-            assignment.id === sourceAssignmentId.value &&
-            assignment.is_relevance
-        )) &&
-      userId.value &&
-      userOptions.value.some(
-        option => Number(option.key) === userId.value && !option.disabled
-      ) &&
-      (props.task.working_type !== StockOrderType.metall ||
-        equipmentOptions.value.some(
-          option => Number(option.key) === equipmentId.value && !option.disabled
-        )) &&
-      Number.isInteger(quantity.value) &&
-      quantity.value >= 1 &&
-      quantity.value <= maxTransferQuantity.value
-  )
-);
+const canSubmit = computed<boolean>(() => {
+  const source = currentAssignments.value.find(
+    item =>
+      item.id === (sourceAssignmentId.value ?? selectedRow.value?.operation.id)
+  );
+
+  return (
+    canTransfer.value ||
+    Boolean(
+      PARALLEL_ASSIGNMENTS_ENABLED &&
+        drafts.value.length < 100 &&
+        !props.disabled &&
+        sourceResourceAssigned.value &&
+        selectedRow.value?.operation.is_relevance &&
+        (!selectedRow.value?.operation.assignments?.length ||
+          currentAssignments.value.some(
+            assignment =>
+              assignment.id === sourceAssignmentId.value &&
+              assignment.is_relevance
+          )) &&
+        userId.value &&
+        userOptions.value.some(
+          option => Number(option.key) === userId.value && !option.disabled
+        ) &&
+        (props.task.working_type !== StockOrderType.metall ||
+          equipmentOptions.value.some(
+            option =>
+              Number(option.key) === equipmentId.value && !option.disabled
+          )) &&
+        Number.isInteger(quantity.value) &&
+        quantity.value >= 1 &&
+        quantity.value <= maxTransferQuantity.value &&
+        // Выполненные изделия остаются источнику при частичном разделении.
+        quantity.value <=
+          (source?.quantity ?? 0) - Math.max(1, source?.count_created ?? 0)
+    )
+  );
+});
 
 /** Суммирует черновики только из выбранного исходного назначения. */
 function getDraftQuantity(sourceId: number): number {
@@ -621,6 +664,19 @@ function getDraftQuantity(sourceId: number): number {
     .reduce((sum, draft) => sum + draft.quantity, 0);
 }
 
+/** Сохраняет выполненные изделия в предпросмотре полного переназначения. */
+function getDraftCompleted(draft: IOperationAssignmentDraft): number {
+  if (!draft.fullTransfer) return 0;
+
+  return (
+    currentAssignments.value.find(
+      item =>
+        item.id ===
+        (draft.sourceAssignmentId ?? selectedRow.value?.operation.id)
+    )?.count_created ?? 0
+  );
+}
+
 /** Ограничивает редактирование строки фактическим остатком исходного назначения. */
 function getDraftLimit(draft: IOperationAssignmentDraft): number {
   const row = selectedRow.value;
@@ -630,6 +686,9 @@ function getDraftLimit(draft: IOperationAssignmentDraft): number {
     assignment => assignment.id === sourceId
   );
   if (!source) return 1;
+
+  // Полный перенос хранится одной неизменяемой строкой; его можно отменить удалением.
+  if (draft.fullTransfer) return source.quantity;
 
   return Math.max(
     0,
@@ -650,8 +709,15 @@ function addDraft(): void {
       ? { sourceAssignmentId: sourceAssignmentId.value }
       : {}),
     userId: userId.value,
-    equipmentId: equipmentId.value,
-    quantity: quantity.value
+    equipmentId: canTransfer.value
+      ? currentAssignments.value.find(
+          item =>
+            item.id ===
+            (sourceAssignmentId.value ?? selectedRow.value.operation.id)
+        )?.equipment_id ?? null
+      : equipmentId.value,
+    quantity: quantity.value,
+    ...(canTransfer.value ? { fullTransfer: true } : {})
   });
   quantity.value = 0;
   userId.value = null;
@@ -674,6 +740,7 @@ function canRemoveAssignment(id: number): boolean {
       !selectedRow.value.operation.ban &&
       !props.disabled &&
       !saving.value &&
+      !fullTransferDraft.value &&
       selectedRow.value.operation.assignments?.length &&
       id !== savedAssignments.value[0]?.id &&
       currentAssignments.value.some(assignment => assignment.id === id) &&
@@ -702,6 +769,15 @@ const draftsValid = computed<boolean>(() => {
     props.disabled
   )
     return false;
+
+  if (fullTransferDraft.value) {
+    return (
+      drafts.value.length === 1 &&
+      !removedAssignmentIds.value.length &&
+      canTransferAssignment(fullTransferDraft.value)
+    );
+  }
+
   const resourceKeys = new Set<number>();
 
   return drafts.value.every(draft => {
@@ -728,6 +804,77 @@ const draftsValid = computed<boolean>(() => {
     return true;
   });
 });
+
+/** Проверяет смену исполнителя всего выбранного назначения, включая его отметки. */
+function canTransferAssignment(input: IOperationAssignmentInput): boolean {
+  const row = selectedRow.value;
+  const source = savedAssignments.value.find(
+    item => item.id === (input.sourceAssignmentId ?? row?.operation.id)
+  );
+
+  // Количество должно совпадать с сохранённым источником, без возврата удалённых долей.
+  return Boolean(
+    props.modalForm &&
+      !props.disabled &&
+      row?.operation.is_relevance &&
+      !row.operation.ban &&
+      source?.is_relevance &&
+      source.quantity > 0 &&
+      input.quantity === source.quantity &&
+      input.userId &&
+      input.userId !== source.user_id &&
+      (usersState.optionsByTypeOperationId[typeOperationId.value] || []).some(
+        option => Number(option.key) === input.userId && !option.disabled
+      ) &&
+      (props.task.working_type !== StockOrderType.ass ||
+        !savedAssignments.value.some(item => item.user_id === input.userId))
+  );
+}
+
+/** Распознаёт введённое полное количество без отдельного переключателя режима. */
+const fullTransfer = computed<boolean>(() => {
+  const source = currentAssignments.value.find(
+    item =>
+      item.id === (sourceAssignmentId.value ?? selectedRow.value?.operation.id)
+  );
+
+  return Boolean(
+    props.modalForm &&
+      !drafts.value.length &&
+      !removedAssignmentIds.value.length &&
+      source &&
+      quantity.value > 0 &&
+      quantity.value === source.quantity
+  );
+});
+
+/** Находит добавленный в таблицу полный перенос до общего сохранения формы. */
+const fullTransferDraft = computed<IOperationAssignmentDraft | undefined>(() =>
+  drafts.value.find(draft => draft.fullTransfer)
+);
+
+/** Заменяет исходную строку полным переносом, не показывая нулевую долю. */
+const previewAssignments = computed<IOperationAssignment[]>(() =>
+  currentAssignments.value.filter(
+    assignment =>
+      !fullTransferDraft.value ||
+      assignment.id !==
+        (fullTransferDraft.value.sourceAssignmentId ??
+          selectedRow.value?.operation.id)
+  )
+);
+
+/** Разрешает прямое сохранение полного количества только выбранному новому исполнителю. */
+const canTransfer = computed<boolean>(
+  () =>
+    fullTransfer.value &&
+    canTransferAssignment({
+      sourceAssignmentId: sourceAssignmentId.value ?? undefined,
+      userId: userId.value,
+      equipmentId: equipmentId.value,
+      quantity: quantity.value
+    })
+);
 
 /** Разрешает сохранить добавленные строки или заполненную строку, как во втором состоянии макета. */
 const canSave = computed<boolean>(() =>
@@ -842,18 +989,45 @@ async function selectOperation(operationPositionId: number): Promise<void> {
   }
 }
 
-/** Сохраняет долю и сообщает карточке о необходимости перечитать ПЗ. */
+/** Сохраняет разделение или смену основного исполнителя и запрашивает обновление ПЗ. */
 async function submitSplit(): Promise<void> {
   if (saving.value || !canSave.value || !selectedOperationId.value) return;
+
+  // Фиксируем выбранное назначение до запроса и обновления данных владельцем окна.
+  const transfer =
+    fullTransferDraft.value ??
+    (canTransfer.value
+      ? {
+          sourceAssignmentId: sourceAssignmentId.value ?? undefined,
+          userId: userId.value
+        }
+      : null);
 
   saving.value = true;
   emit('saving-change', true);
 
   try {
-    await fetchSplitOperationPosition(
-      selectedOperationId.value,
-      getSplitPayload()
-    );
+    if (transfer) {
+      const responsible = {
+        productionPosId: selectedOperationId.value,
+        userId: transfer.userId
+      };
+
+      // Для сохранённой доли передаём её ID; обычная операция меняет основной ресурс.
+      if (transfer.sourceAssignmentId) {
+        await fetchSetResponsibleToProductionTaskItem(
+          responsible,
+          transfer.sourceAssignmentId
+        );
+      } else {
+        await fetchSetResponsibleToProductionTaskItem(responsible);
+      }
+    } else {
+      await fetchSplitOperationPosition(
+        selectedOperationId.value,
+        getSplitPayload()
+      );
+    }
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -870,9 +1044,11 @@ async function submitSplit(): Promise<void> {
   selectedOperationId.value = null;
   showMessage(
     '',
-    removedAssignmentIds.value.length
-      ? 'Назначения операции обновлены'
-      : 'Операция разделена',
+    transfer
+      ? 'Исполнитель операции изменён'
+      : removedAssignmentIds.value.length
+        ? 'Назначения операции обновлены'
+        : 'Операция разделена',
     's'
   );
   emit('updated');

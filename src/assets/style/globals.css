@@ -1,3 +1,16 @@
+/* Сиреневая поверхность таблицы: table-purple в светлой теме, dark-PurpleLight в тёмной. */
+:root,
+[data-theme='light'],
+.theme-light {
+  --table-purple: #ebe6f7;
+  --table-surface-purple: var(--table-purple);
+}
+
+[data-theme='dark'],
+.theme-dark {
+  --table-surface-purple: #60547d;
+}
+
 .large-table__search {
   max-width: 590px;
   height: 40px !important;

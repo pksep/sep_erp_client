@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import { ActionEntityTypes, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 
 export interface IFilterTypeOption<T> {
   value: T;
@@ -52,4 +52,15 @@ export interface IFilterSubdivisionProps extends IDataTestidProp {
 
 export interface IFilterStartTimeProps extends IDataTestidProp {
   isPosibleToClear?: boolean;
+  disabled?: boolean;
+  includeBoardTasks?: boolean;
 }
+
+/** Задачи досок — отдельный выбор интерфейса вне производственного API. */
+export type WorkStartCalcTypeSelection =
+  | Exclude<
+      WorkStartCalcTypeFilter,
+      | WorkStartCalcTypeFilter.byPrevOperation
+      | WorkStartCalcTypeFilter.byNextOperation
+    >
+  | 'board';

@@ -140,6 +140,7 @@
           <ExportTable
             v-if="state.openPrintMode"
             class="assembly__print-choose no-print"
+            selection-key="components/Assembly/TableOperationBody:print"
             translation-prefix="tableOperation"
             :columns="assemblyOperationHeader"
             :data-testid="`${props.dataTestid}-Print`"
@@ -153,6 +154,7 @@
             class="assembly-operation__excel-column-selection no-print"
           >
             <ExportTable
+              selection-key="components/Assembly/TableOperationBody:excel"
               translation-prefix="tableOperation"
               :check-columns="state.checkColumns"
               :columns="assemblyOperationHeader"

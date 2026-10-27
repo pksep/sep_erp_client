@@ -10,7 +10,9 @@ ENV CI=1
 ENV PNPM_SKIP_PREPARE=1
 
 COPY package.json bun.lock ./
+COPY packages/erp-widgets/package.json ./packages/erp-widgets/package.json
 COPY patches ./patches
+COPY vendor ./vendor
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts || \
     (echo "bun install failed; clearing bun cache and retrying" && \
@@ -27,6 +29,8 @@ ENV NODE_ENV=production
 
 COPY package.json bun.lock ./
 ARG ENV_FILE=.env.production
+ARG VITE_APP_VERSION=local
+ENV VITE_APP_VERSION=${VITE_APP_VERSION}
 COPY . .
 COPY ${ENV_FILE} ./.env.production
 

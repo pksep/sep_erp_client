@@ -118,6 +118,27 @@
           </div>
         </div>
 
+        <div class="short-information__category">
+          <h4 class="short-information__category-title">
+            Атрибуты можно менять только владельцу
+          </h4>
+          <YBaseFilter
+            default-option="Да"
+            title=""
+            is-use-anchor
+            :data-testid="`${props.dataTestid}-AttributesOwnerOnly`"
+            :is-posible-to-clear="false"
+            :model-value="state.form.attributesOwnerOnly ? 'yes' : 'no'"
+            :options="[
+              { key: 'yes', value: 'Да' },
+              { key: 'no', value: 'Нет' }
+            ]"
+            @update:model-value="
+              value => (state.form.attributesOwnerOnly = value !== 'no')
+            "
+          />
+        </div>
+
         <!-- Атрибуты задач -->
         <div class="short-information__category project-modal__attributes">
           <h4 class="short-information__category-title">Атрибуты:</h4>
@@ -308,6 +329,7 @@ export interface IProjectModalProps {
     membersIds: string[];
     createdAt: string;
     tags?: TagItem[];
+    attributesOwnerOnly?: boolean;
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   } | null;
 }
@@ -329,6 +351,7 @@ const emit = defineEmits<{
       description: string;
       membersIds: string[];
       tags: TagItem[];
+      attributesOwnerOnly: boolean;
       taskAttributeDefinitions: ITaskAttributeDefinition[];
     }
   ): void;
@@ -392,6 +415,7 @@ const state = reactive({
     description: '',
     membersIds: [String(authStore.getAuth?.id || '1')] as string[],
     tags: [] as TagItem[],
+    attributesOwnerOnly: true,
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
 });
@@ -422,6 +446,8 @@ watch(
     if (props.open) {
       if (props.project) {
         state.form.name = props.project.title;
+        state.form.attributesOwnerOnly =
+          props.project.attributesOwnerOnly !== false;
         state.form.prefix = props.project.prefix || '';
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
@@ -431,6 +457,7 @@ watch(
         ).map(definition => ({ ...definition }));
       } else {
         state.form.name = '';
+        state.form.attributesOwnerOnly = true;
         state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];

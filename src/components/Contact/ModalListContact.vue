@@ -84,6 +84,12 @@
         class="base-modal__footer"
         :data-testid="`${props.dataTestid}-Footer`"
       >
+        <p
+          v-if="props.single && state.selectedContacts.length > 1"
+          role="alert"
+        >
+          Выберите один контакт.
+        </p>
         <div
           class="base-modal__section-button-return"
           :data-testid="`${props.dataTestid}-Button-Section`"
@@ -99,7 +105,10 @@
           <YButton
             data-tour-id="ModalListContact-Button-Dobavit-3"
             :data-testid="`${props.dataTestid}-Button-Add`"
-            :disabled="!state.selectedContacts.length"
+            :disabled="
+              !state.selectedContacts.length ||
+              (props.single && state.selectedContacts.length !== 1)
+            "
             @click="unmountContacts"
           >
             Добавить
@@ -124,37 +133,43 @@ import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
-type ModalListContact = {
-  defaultContacts: ModelContact[];
-  dataTestid: string;
-};
+import type {
+  ModalListContactProps,
+  ModalListContactState
+} from './interfaces/modal-list-contact';
 
-const props = withDefaults(defineProps<ModalListContact>(), {
+const props = withDefaults(defineProps<ModalListContactProps>(), {
   defaultContacts: () => [],
-  dataTestid: 'ModalListContact'
+  dataTestid: 'ModalListContact',
+  single: false
 });
 
 const emits = defineEmits(['unmount', 'change']);
 
-const state = reactive({
+const state = reactive<ModalListContactState>({
   openModal: false,
   selectedContacts: []
 });
 
-const selectContact = (contacts: ModelContact[]) => {
+/** Сохраняет текущий выбор штатного списка контактов. */
+const selectContact = (contacts: ModelContact[]): void => {
   state.selectedContacts = [...contacts];
 };
 
-const unselect = (id: number) => {
+/** Убирает только выбор контакта, не запись справочника. */
+const unselect = (id: number): void => {
   state.selectedContacts = state.selectedContacts.filter(p => p.id !== id);
 };
 
-const unmountContacts = () => {
+/** В режиме CRM подтверждает только одну выбранную запись. */
+const unmountContacts = (): void => {
+  if (props.single && state.selectedContacts.length !== 1) return;
   emits('change', state.selectedContacts);
   closeModal();
 };
 
-const closeModal = () => {
+/** Закрывает окно без изменения справочника. */
+const closeModal = (): void => {
   state.openModal = false;
 
   emits('unmount');

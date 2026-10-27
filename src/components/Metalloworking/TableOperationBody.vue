@@ -104,6 +104,7 @@
             class="table-operation-body__button"
             data-tour-id="TableOperationBody-Button-EksportVExcel-2"
             disabled-reason="Дождитесь загрузки выбранной операции"
+            selection-key="components/Metalloworking/TableOperationBody:excel"
             side-panel-target=".table-operation-body__table-wrapper"
             side-panel
             :column-definitions="
@@ -130,6 +131,7 @@
           <ExportTable
             v-if="isPrintColumnSelectionOpen"
             class="table-operation-body__select-сolumn no-print"
+            selection-key="components/Metalloworking/TableOperationBody:print"
             translation-prefix="operation"
             :columns="printColumnOptions"
             :data-testid="`${props.dataTestid}-ExportTable`"

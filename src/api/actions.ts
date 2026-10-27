@@ -1,28 +1,42 @@
 import serverApi from '@/utils/api/server-api';
+import type { IActionsApi } from '@/api/interface/actions.interface';
 import {
   ActionsByParamDtoZodType,
   ActionWithParsedTextType,
-  IPaginationReturnData
+  IPaginationReturnData,
+  ModelActions
 } from '@pksep/zod-shared';
 
-const useActions = () => {
-  /**
-   * Возвращает список действий по параметрама
-   * @param data
-   * @returns
-   */
+/** Возвращает методы существующих маршрутов истории действий. */
+const useActions = (): IActionsApi => {
+  /** Возвращает страницу действий по фильтрам и смещению. */
   const fetchActionsByObject = async (
     data: ActionsByParamDtoZodType
   ): Promise<IPaginationReturnData<ActionWithParsedTextType>> => {
+    // Передаём DTO серверному маршруту без ручной сериализации.
     const response = await serverApi.post(`/actions/get-by-params`, data, {
       parsed: true
     });
 
+    // Возвращаем страницу вызывающему store или таблице.
     return response;
   };
 
+  /** Возвращает действие вместе с дочерней цепочкой. */
+  const fetchActionWithChilds = async (id: number): Promise<ModelActions> => {
+    // Сервер строит дерево действий и подготавливает текст его узлов.
+    const response = await serverApi.get(`/actions-chain/childs/${id}`, {
+      parsed: true
+    });
+
+    // Передаём дерево вызывающему окну истории.
+    return response;
+  };
+
+  // Открываем оба маршрута через общий API-слой модуля.
   return {
-    fetchActionsByObject
+    fetchActionsByObject,
+    fetchActionWithChilds
   };
 };
 

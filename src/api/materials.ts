@@ -3,6 +3,10 @@ import type {
   IMaterialMeasurementCoefficientRestrictionsInfo
 } from '@/api/interface/interface';
 import type { IRelativesProductionTaskResponse } from '@/api/interface/relatives-production-task.interface';
+import type {
+  TArchivedMaterial,
+  TMaterialPaginationRequest
+} from '@/api/interface/material.interface';
 import serverApi from '@/utils/api/server-api';
 import {
   CheckNameUniqueMaterialDtoZodType,
@@ -16,6 +20,8 @@ import {
   ModelMaterialShipmentsResponse,
   ModelSubtypeMaterial,
   ModelTypeMaterial,
+  GetMaterialsProviderPaginateDtoZodType,
+  IGetArchiveEntities,
   UpCreateTypeMaterialDtoZodType,
   type GetMaterialIncludeDtoZodType,
   type IWorkpieceMassFormulasResponse
@@ -69,12 +75,14 @@ const useMaterials = () => {
    */
   const fetchMaterialById = async (
     id: number,
-    light: boolean = true
+    light: boolean = true,
+    signal?: AbortSignal
   ): Promise<ModelMaterial> => {
     const result = await serverApi.get(
       `/material/material/get/${id}/${light}`,
       {
-        parsed: true
+        parsed: true,
+        request: { signal }
       }
     );
     return result;
@@ -288,19 +296,27 @@ const useMaterials = () => {
   };
 
   /** Перемещает тип материала в архив. */
-  const fetchDeleteTypeMaterial = async (id: number): Promise<void> => {
+  const fetchDeleteTypeMaterial = async (
+    id: number
+  ): Promise<ModelTypeMaterial> => {
     // Архивируем выбранный тип материала напрямую через API.
-    await serverApi.delete(`/material/type-material/${id}`, {
+    const result = await serverApi.delete(`/material/type-material/${id}`, {
       parsed: true
     });
+
+    return result;
   };
 
   /** Перемещает подтип материала в архив. */
-  const fetchDeleteSubtypeMaterial = async (id: number): Promise<void> => {
+  const fetchDeleteSubtypeMaterial = async (
+    id: number
+  ): Promise<ModelSubtypeMaterial> => {
     // Архивируем выбранный подтип материала напрямую через API.
-    await serverApi.delete(`/material/subtype/${id}`, {
+    const result = await serverApi.delete(`/material/subtype/${id}`, {
       parsed: true
     });
+
+    return result;
   };
 
   /**
@@ -310,7 +326,7 @@ const useMaterials = () => {
    */
   const fetchUpdatedSubtypeMaterial = async (
     data: CreateSubtypeMaterialDtoZodType
-  ): Promise<ModelTypeMaterial> => {
+  ): Promise<ModelSubtypeMaterial> => {
     const result = await serverApi.post(`/material/subtype/update`, data, {
       parsed: true
     });
@@ -411,6 +427,119 @@ const useMaterials = () => {
     return result;
   };
 
+  /** Проверяет имя материала после удаления пробелов по краям. */
+  const fetchCheckMaterialName = async (name: string): Promise<number> => {
+    // Сохраняем прежнюю нормализацию имени в теле запроса.
+    const result = await serverApi.post(
+      '/material/name/check',
+      {
+        name: name.trim()
+      },
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает все активные типы материалов. */
+  const fetchAllTypeMaterials = async (): Promise<ModelTypeMaterial[]> => {
+    // Сервер формирует полный список для справочника.
+    const result = await serverApi.get('/material/type-material', {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Загружает подтипы материалов по инстансу. */
+  const fetchAllSubtypeMaterials = async (
+    instans: string
+  ): Promise<ModelSubtypeMaterial[]> => {
+    // Сохраняем прежний параметр маршрута без преобразования.
+    const result = await serverApi.get(
+      `/material/subtype-material/${instans}`,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Архивирует материал и возвращает серверную карточку. */
+  const fetchArchiveMaterial = async (id: number): Promise<ModelMaterial> => {
+    // Локальное удаление из списка выполняет store после ответа.
+    const result = await serverApi.delete(`/material/ban/${id}`, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Загружает страницу материалов с текущими фильтрами. */
+  const fetchMaterialPagination = async (
+    data: TMaterialPaginationRequest
+  ): Promise<IPaginationReturnData<ModelMaterial>> => {
+    // Передаём уже подготовленный store DTO без дополнительной нормализации.
+    const result = await serverApi.post('/material/material/pagination', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
+  /** Загружает страницу материалов для выбранного поставщика. */
+  const fetchMaterialsProviderPagination = async (
+    data: GetMaterialsProviderPaginateDtoZodType
+  ): Promise<IPaginationReturnData<ModelMaterial>> => {
+    // Сохраняем прежний серверный маршрут поставщиков.
+    const result = await serverApi.post(
+      '/material/pagination/materials-provider',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает страницу типов материалов поставщика. */
+  const fetchTypeMaterialsProviderPagination = async (
+    data: GetMaterialsProviderPaginateDtoZodType
+  ): Promise<IPaginationReturnData<ModelTypeMaterial>> => {
+    // Сервер применяет фильтр по поставщику.
+    const result = await serverApi.post(
+      '/material/pagination/typematerials-provider',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает страницу подтипов материалов поставщика. */
+  const fetchSubtypeMaterialsProviderPagination = async (
+    data: GetMaterialsProviderPaginateDtoZodType
+  ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> => {
+    // Сервер применяет тот же DTO к подтипам.
+    const result = await serverApi.post(
+      '/material/pagination/subtypematerials-provider',
+      data,
+      { parsed: true }
+    );
+
+    return result;
+  };
+
+  /** Загружает короткие записи архивных материалов. */
+  const fetchArchivedMaterials = async (
+    data: IGetArchiveEntities
+  ): Promise<TArchivedMaterial[]> => {
+    // Поиск по имени и алиасам остаётся на сервере.
+    const result = await serverApi.post('/material/material/archive/', data, {
+      parsed: true
+    });
+
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
     fetchShipmentAndOrders,
@@ -433,7 +562,16 @@ const useMaterials = () => {
     fetchActiveDeliveriesInfo,
     fetchMeasurementCoefficientRestrictionsInfo,
     fetchWorkpieceMassSettings,
-    fetchCheckMaterialNameExisting
+    fetchCheckMaterialNameExisting,
+    fetchCheckMaterialName,
+    fetchAllTypeMaterials,
+    fetchAllSubtypeMaterials,
+    fetchArchiveMaterial,
+    fetchMaterialPagination,
+    fetchMaterialsProviderPagination,
+    fetchTypeMaterialsProviderPagination,
+    fetchSubtypeMaterialsProviderPagination,
+    fetchArchivedMaterials
   };
 };
 
