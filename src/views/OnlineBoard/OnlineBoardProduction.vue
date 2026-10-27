@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -564,19 +565,10 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
-  // Переносим дату перед просрочкой также для ранее сохранённых конфигов.
-  const orderedColumns = [...configColumns, ...missedColumns];
-  const startTimeIndex = orderedColumns.findIndex(
-    column => column.field === tablesEnumConfig.startTime
-  );
-  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
-  const delayIndex = orderedColumns.findIndex(
-    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
-  );
-  orderedColumns.splice(
-    delayIndex < 0 ? orderedColumns.length : delayIndex,
-    0,
-    startTimeColumn
+  // Исправляем весь блок начала работ, включая ранее сохранённый порядок.
+  const orderedColumns = orderWorkStartColumns(
+    [...configColumns, ...missedColumns],
+    column => column.field
   );
 
   // Реальный индекс синхронизируется с position после сборки списка.

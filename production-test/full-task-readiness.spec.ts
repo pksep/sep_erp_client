@@ -5,6 +5,7 @@ import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableProductionMO.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 
 enableAutoUnmount(afterEach);
 
@@ -39,7 +40,14 @@ describe.each([
         totalTime: 0,
         totalTimePerItem: 0,
         totalRemainingTime: 0,
-        sortArr: [tablesEnumConfig.workStartReadinessDelay],
+        sortArr: orderWorkStartColumns(
+          [
+            tablesEnumConfig.workStartReadinessDelay,
+            tablesEnumConfig.startTime,
+            tablesEnumConfig.calculatedStartTimeDelay
+          ],
+          column => column
+        ),
         selectedColumns: new Set(),
         isLoading: false
       },
@@ -65,6 +73,17 @@ describe.each([
     });
 
     await flushPromises();
+    // Пустые служебные заголовки выбора строк не входят в блок дат.
+    expect(
+      wrapper
+        .findAll('th')
+        .map(header => header.text())
+        .filter(Boolean)
+    ).toEqual([
+      'Начало работ',
+      'Просрочка готовности начала работ, ч',
+      'Просрочка расчётного начала работ, ч'
+    ]);
     expect(wrapper.text()).toContain('Просрочка готовности начала работ, ч');
     const selector =
       '[data-testid$="tdWorkStartReadinessDelay"], [data-testid$="Row0-WorkStartReadinessDelay"]';

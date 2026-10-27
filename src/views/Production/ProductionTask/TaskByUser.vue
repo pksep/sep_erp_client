@@ -308,6 +308,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -805,7 +806,10 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderWorkStartColumns(
+    [...configColumns, ...missedColumns],
+    column => column.field
+  ).map((column, index) => ({
     ...column,
     position: index
   }));
@@ -834,23 +838,17 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) return taskByUserDefaultColumnOrder;
 
-  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
-  const savedColumnFields = new Set(
-    sortedColumns.value.map(item => item.columnName)
+  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
+  const columnVisibility = new Map(
+    sortedColumns.value.map(item => [item.columnName, item.isShow])
   );
 
-  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
-  const missedDefaultColumns = taskByUserDefaultColumnOrder.filter(
-    column => !savedColumnFields.has(column)
+  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
+  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
+    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
+      ? [column.field]
+      : []
   );
-
-  // Отображаем только включенные пользователем колонки.
-  const visibleSavedColumns = sortedColumns.value
-    .filter(item => item.isShow)
-    .map(item => item.columnName);
-
-  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**

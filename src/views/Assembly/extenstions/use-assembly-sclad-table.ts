@@ -32,6 +32,8 @@ export const useAssembleScladTable = (): {
     { label: 'designation' },
     { label: 'name' },
     { label: 'startTime' },
+    { label: 'workStartReadinessDelay' },
+    { label: 'calculatedStartTimeDelay' },
     { label: 'orderedByPz' },
     { label: 'ordered' },
     {
@@ -43,8 +45,6 @@ export const useAssembleScladTable = (): {
       label: 'calculatedCreateTime',
       selectionTranslationKey: 'calculateNeedsTime'
     },
-    { label: 'workStartReadinessDelay' },
-    { label: 'calculatedStartTimeDelay' },
     { label: 'productionDelay' },
     {
       label: 'orderDemand',
