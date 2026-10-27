@@ -125,13 +125,13 @@ import {
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
-import { useSpecificationStore } from '@/stores/specification';
+import useSpecification from '@/api/specification';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const productStore = useProductStore();
-const specificationStore = useSpecificationStore();
+const { fetchGetAttributesFromIds } = useSpecification();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 
@@ -204,13 +204,12 @@ const init = async (): Promise<void> => {
     const materialList: EntityCommonSpecificationArray =
       detal?.materialList || product?.materialList || cbed?.materialList || [];
 
-    const specificationAttributel =
-      await specificationStore.getAttributesFromIds({
-        attributes: ['id', 'attention', 'discontinued', 'description'],
-        cbedIds: cbedList.map(item => item.id),
-        detalIds: detalList.map(item => item.id),
-        materialIds: materialList.map(item => item.id)
-      });
+    const specificationAttributel = await fetchGetAttributesFromIds({
+      attributes: ['id', 'attention', 'discontinued', 'description'],
+      cbedIds: cbedList.map(item => item.id),
+      detalIds: detalList.map(item => item.id),
+      materialIds: materialList.map(item => item.id)
+    });
 
     state.cbeds = getComplectationItems(
       cbedList,

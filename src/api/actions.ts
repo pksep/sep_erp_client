@@ -18,7 +18,7 @@ const useActions = (): IActionsApi => {
       parsed: true
     });
 
-    // Возвращаем страницу вызывающему store или таблице.
+    // Возвращаем страницу вызывающей таблице.
     return response;
   };
 

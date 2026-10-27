@@ -566,7 +566,7 @@ import {
   OperationPathDelayField,
   OperationWithDelay
 } from '@/components/Sclad/interfaces/interfaces';
-import { useTechProcess } from '@/stores/techprocess';
+import useTechProcess from '@/api/tech-process';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
@@ -584,7 +584,7 @@ import type {
 import { isClientError } from '@pksep/reqi';
 
 const markStore = useMarkStore();
-const techProcessStore = useTechProcess();
+const { fetchGetTechProcess } = useTechProcess();
 const { fetchExceptionPagination } = useException();
 
 const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
@@ -1010,7 +1010,7 @@ const setTechProcess = async (): Promise<boolean> => {
 
   try {
     // Загружаем технологический процесс с текущим id.
-    const techprocess = await techProcessStore.fetchTechProcess(props.tp.id);
+    const techprocess = await fetchGetTechProcess(props.tp.id);
 
     // Пустой ответ считаем ошибкой, сохраняя текущие операции.
     if (!techprocess) {
