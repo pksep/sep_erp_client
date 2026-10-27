@@ -26,7 +26,7 @@
       :data-testid="`${dataTestid}-WorkloadTable`"
       :is-fetch-error="stateTable.isFetchError"
       :is-loading="state.loader"
-      :items="stateTable.items"
+      :items="sortedItems"
       :type="state.type"
       @unmount-refresh="refreshWorkload"
     />
@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
+import { IWorkloadItem } from '@/components/ProductionTask/Workload/interface';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
@@ -83,6 +84,14 @@ const state = reactive<{
   subdivision: EnumSubdivision | null;
   loader: boolean;
 }>({ type: StockOrderType.metall, loader: true, subdivision: null });
+
+/** Сортирует оборудование и исполнителей по видимому названию. */
+const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
+  // Копия массива сохраняет исходные данные и порядок операций внутри групп.
+  return [...stateTable.items].sort((left, right): number =>
+    left.executer.label.localeCompare(right.executer.label, 'ru')
+  );
+});
 
 const isDisabledSubdivision = computed(
   () => state.type === StockOrderType.metall || state.loader

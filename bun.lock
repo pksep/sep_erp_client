@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.350",
-        "@pksep/zod-shared": "file:vendor/zod-shared-time-export-2b2e307dbfa3bf42.tgz",
+        "@pksep/zod-shared": "file:vendor/zod-shared-time-export-main-94f1fa98d094423e.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1625,7 +1625,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@vendor/zod-shared-time-export-2b2e307dbfa3bf42.tgz",
+      "@pksep/zod-shared@vendor/zod-shared-time-export-main-94f1fa98d094423e.tgz",
       {
         "dependencies": {
           "@types/lodash": "^4.17.7",
@@ -1634,7 +1634,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-UJ8N3hVBkEaTqqeS6TIqeI4KX2MK4W8LaZP/eqE2G5I1uIb8YFRi1wYVaz9/JqVxwshmW5AhAFBfkxjJPSgdDQ=="
+      "sha512-8aOHSV11eGs97HoIXZrdaG1xpcMBJTP4Sm4kIDz04SvqQMxrRCTL6xM6Z2A9SCZIQiApIk0h9KR0ZS75YabD+w=="
     ],
 
     "@pnpm/config.env-replace": [
