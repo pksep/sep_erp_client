@@ -1,4 +1,9 @@
-import { z } from 'zod';
+import {
+  buildTimeTrackingRows,
+  formatTimeTrackingMinutes,
+  TimeTrackingTaskPageSchema,
+  TimeTrackingWorkPageSchema
+} from '@pksep/zod-shared';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import type {
   ITimeDay,
@@ -8,56 +13,9 @@ import type {
   ITimeWeek
 } from './interface/time-tracking';
 
-/** Контракт существующих отметок: фактические минуты и дата исполнения. */
-export const workTimePageSchema = z.object({
-  count: z.number().int().nonnegative(),
-  rows: z.array(
-    z.object({
-      id: z.number().int().positive(),
-      user_id: z.number().int().positive().nullable(),
-      date_build: z.string().datetime({ offset: true }),
-      execution_time: z.number().nonnegative(),
-      description: z.string().nullish(),
-      user: z
-        .object({
-          id: z.number(),
-          login: z.string(),
-          tabel: z.string().nullish()
-        })
-        .nullish(),
-      operation: z.object({ full_name: z.string().nullish() }).nullish(),
-      entity: z
-        .object({
-          name: z.string().nullish(),
-          designation: z.string().nullish()
-        })
-        .nullish()
-    })
-  )
-});
+export const workTimePageSchema = TimeTrackingWorkPageSchema;
 
-/** Период чтения времени Board использует тот же контракт записи, что карточка задачи. */
-export const taskTimePageSchema = z.object({
-  nextCursor: z.number().int().positive().nullable(),
-  items: z.array(
-    z.object({
-      id: z.number().int().positive(),
-      userId: z.number().int().positive(),
-      erpUserId: z.string().nullable(),
-      serviceNumber: z.string(),
-      createdAt: z.string().datetime({ offset: true }),
-      durationMinutes: z.number().positive(),
-      comment: z.string().nullable(),
-      actor: z.object({ login: z.string() }),
-      taskId: z.number().int().positive(),
-      taskTitle: z.string(),
-      taskNumber: z.number().int(),
-      projectId: z.number().int().positive(),
-      projectTitle: z.string(),
-      projectPrefix: z.string()
-    })
-  )
-});
+export const taskTimePageSchema = TimeTrackingTaskPageSchema;
 
 /** Календарная дата в часовом поясе интерфейса, без сдвига дня через UTC. */
 export const timeDateKey = (date: Date): string =>
@@ -146,37 +104,9 @@ export const getTimeWeeks = (days: ITimeDay[]): ITimeWeek[] => {
 };
 
 /** Объединяет сотрудников по ERP ID; одинаковые локальные ID систем не смешиваются. */
-export const buildTimeRows = (entries: ITimeEntry[]): ITimeRow[] => {
-  const rows = new Map<string, ITimeRow>();
-  const seen = new Set<string>();
+export const buildTimeRows = (entries: ITimeEntry[]): ITimeRow[] =>
+  buildTimeTrackingRows(entries);
 
-  for (const entry of entries) {
-    // Повтор страницы не должен повторно увеличивать время.
-    if (seen.has(entry.key)) continue;
-    seen.add(entry.key);
-    const row = rows.get(entry.employeeKey) ?? {
-      key: entry.employeeKey,
-      employee: entry.employee,
-      serviceNumber: entry.serviceNumber,
-      total: 0,
-      days: {}
-    };
-    row.days[entry.date] = (row.days[entry.date] ?? 0) + entry.minutes;
-    row.total += entry.minutes;
-    rows.set(entry.employeeKey, row);
-  }
-
-  return [...rows.values()].sort((left, right) =>
-    left.employee.localeCompare(right.employee, 'ru')
-  );
-};
-
-/** Краткие часы и минуты без округления каждой отдельной записи перед суммой. */
-export const formatTrackedTime = (minutes: number): string => {
-  if (!minutes) return '·';
-  const rounded = Math.round(minutes * 100) / 100;
-  const hours = Math.floor(rounded / 60);
-  const rest = Math.round((rounded % 60) * 100) / 100;
-
-  return `${hours ? `${hours}ч` : ''}${hours && rest ? ' ' : ''}${rest ? `${rest.toLocaleString('ru-RU')}м` : ''}`;
-};
+/** Единое представление времени на экране и в Excel. */
+export const formatTrackedTime = (minutes: number): string =>
+  formatTimeTrackingMinutes(minutes);

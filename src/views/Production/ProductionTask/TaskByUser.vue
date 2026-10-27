@@ -57,7 +57,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам таблицы. -->
         <SectionBlock
-          class="task-by-user__accordion"
+          class="task-by-user__accordion no-print"
           data-testid="TaskByUser-Content-Accordion"
           data-tour-id="TaskByUser-Accordion-Workload"
         >
@@ -405,8 +405,12 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: printTargetId,
+    contextSelectors: [
+      '.task-by-user .base-page__title .base-title__title',
+      '.task-by-user__content > .task-by-user__label'
+    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
+    documentTitle: 'Производственное задание',
     ignoreElements: [
       'task-by-user-print-automatic',
       'executive-table__th_mark',

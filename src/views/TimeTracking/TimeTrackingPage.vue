@@ -16,7 +16,7 @@
         />
         <YSwitch
           data-testid="TimeTracking-Source"
-          theme="contrast"
+          theme="default"
           :default-value="sourceMode"
           :items="sourceModes"
           @change="changeSource"
@@ -24,6 +24,9 @@
       </div>
       <p v-if="!canReadTasks" class="time-sheet__access-note">
         Время задач недоступно для вашей роли
+      </p>
+      <p v-if="!canReadWork" class="time-sheet__access-note">
+        Время результатов работ недоступно для вашей роли
       </p>
 
       <div class="time-sheet__table-wrapper">
@@ -46,7 +49,11 @@
           </template>
           <template #head>
             <YHeadTableRow>
-              <YTableTh class="time-sheet__person" rowspan="2" scope="col"
+              <YTableTh
+                class="time-sheet__person"
+                data-excel-column="employee"
+                rowspan="2"
+                scope="col"
                 >Сотрудник</YTableTh
               >
               <YTableTh
@@ -56,7 +63,11 @@
                 :colspan="week.span"
                 >{{ week.label }}</YTableTh
               >
-              <YTableTh class="time-sheet__total" rowspan="2" scope="col"
+              <YTableTh
+                class="time-sheet__total"
+                data-excel-column="total"
+                rowspan="2"
+                scope="col"
                 >Всего</YTableTh
               >
             </YHeadTableRow>
@@ -66,6 +77,7 @@
                 :key="day.key"
                 scope="col"
                 :class="dayClass(day)"
+                :data-excel-column="`day:${day.key}`"
               >
                 <span>{{ day.label }}</span
                 ><span class="time-sheet__weekday">{{ day.weekday }}</span>
@@ -107,19 +119,26 @@
                 >
                   <button
                     v-if="entryDays.has(`${row.key}/${day.key}`)"
-                    class="time-sheet__cell"
+                    class="link time-sheet__cell"
                     data-testid="TimeTracking-Cell"
                     type="button"
-                    :aria-label="`${row.employee}, ${day.label}: ${formatTrackedTime(row.days[day.key] ?? 0)}. Показать записи`"
-                    @click="openCell(row, day.key)"
+                    :aria-label="`${row.employee}, ${day.label}: ${formatTrackedTime(row.days[day.key] ?? 0)}. Показать записи за период`"
+                    @click="openCell(row)"
                   >
                     {{ formatTrackedTime(row.days[day.key] ?? 0) }}
                   </button>
-                  <span v-else>·</span>
+                  <span v-else>0</span>
                 </YTableTd>
-                <YTableTd class="time-sheet__total">{{
-                  formatTrackedTime(row.total)
-                }}</YTableTd>
+                <YTableTd class="time-sheet__total">
+                  <button
+                    class="link time-sheet__cell"
+                    type="button"
+                    :aria-label="`${row.employee}: ${formatTrackedTime(row.total)} за период. Показать записи`"
+                    @click="openCell(row)"
+                  >
+                    {{ formatTrackedTime(row.total) }}
+                  </button>
+                </YTableTd>
               </YTableRow>
               <YTableRow
                 class="time-sheet__summary"
@@ -156,59 +175,133 @@
           </template>
         </YTable>
       </div>
+      <div class="time-sheet__actions">
+        <TableExcelExportControl
+          data-testid="TimeTracking-ExcelExport"
+          data-tour-id="TimeTracking-ExcelExport"
+          selection-key="views/TimeTracking:excel"
+          side-panel-target=".time-sheet__table-wrapper"
+          side-panel
+          :column-definitions="excelColumns"
+          :create-request="createExcelRequest"
+          :disabled="Boolean(excelDisabledReason)"
+          :disabled-reason="excelDisabledReason"
+        />
+      </div>
     </section>
 
-    <YModal
+    <ModalRight
       data-testid="TimeTracking-Details"
-      position="center"
-      width="min(640px, calc(100vw - 32px))"
+      position="right"
+      display-close-btn
+      :loader="loading && Boolean(selection)"
       :open="Boolean(selection)"
-      @close="selection = null"
+      @unmount-close="selection = null"
     >
-      <div class="time-details">
-        <h3>{{ selection?.employee }}</h3>
-        <p class="time-details__summary">
-          {{ selectedDateLabel }} · {{ formatTrackedTime(selectedTotal) }}
-        </p>
-        <ul class="time-details__list">
-          <li v-for="entry in selectedEntries" :key="entry.key">
-            <div class="time-details__heading">
-              <span
-                :class="[
-                  'time-details__source',
-                  `time-details__source--${entry.source}`
-                ]"
-                >{{
-                  entry.source === 'task' ? 'Задача' : 'Результат работы'
-                }}</span
-              ><strong>{{ formatTrackedTime(entry.minutes) }}</strong>
-            </div>
-            <RouterLink
-              rel="noopener noreferrer"
-              target="_blank"
-              :to="entry.href"
-              >{{ entry.title }}</RouterLink
+      <template #title>Учёт времени сотрудника</template>
+      <p class="time-details__metadata">Сотрудник: {{ selection?.employee }}</p>
+      <p class="time-details__metadata">Период: {{ selectedPeriodLabel }}</p>
+      <YTable
+        class="time-details__table"
+        data-testid="TimeTracking-DetailsTable"
+        :column-count="4"
+      >
+        <template #colspan>
+          <col class="time-details__date-col" />
+          <col class="time-details__type-col" />
+          <col />
+          <col class="time-details__time-col" />
+        </template>
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh scope="col">Дата</YTableTh>
+            <YTableTh scope="col">Тип</YTableTh>
+            <YTableTh scope="col">Комментарий</YTableTh>
+            <YTableTh scope="col">Время</YTableTh>
+          </YHeadTableRow>
+        </template>
+        <template #body>
+          <YTableRow v-for="entry in selectedEntries" :key="entry.key">
+            <YTableTd>{{ formatEntryDate(entry.date) }}</YTableTd>
+            <YTableTd>
+              <button
+                class="link time-sheet__cell"
+                type="button"
+                :title="
+                  [entry.title, entry.context].filter(Boolean).join(' / ')
+                "
+                @click="openRecord(entry)"
+              >
+                {{ entry.source === 'task' ? 'Задача' : 'Отметка' }}
+              </button>
+            </YTableTd>
+            <YTableTd class="time-details__comment">{{
+              entry.comment
+            }}</YTableTd>
+            <YTableTd>{{ formatTrackedTime(entry.minutes) }}</YTableTd>
+          </YTableRow>
+          <YTableRow
+            class="time-sheet__summary"
+            data-testid="TimeTracking-DetailsTotal"
+          >
+            <YTableTd class="time-sheet__summary-label" colspan="3"
+              >Итого:</YTableTd
             >
-            <p v-if="entry.context">{{ entry.context }}</p>
-            <p v-if="entry.comment">{{ entry.comment }}</p>
-          </li>
-        </ul>
-        <YButton size="small" type="outline" @click="selection = null"
-          >Закрыть</YButton
-        >
-      </div>
-    </YModal>
+            <YTableTd>{{ formatTrackedTime(selectedTotal) }}</YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
+    </ModalRight>
+    <ProjectPage
+      v-if="taskRecord"
+      :key="`${auth._sessionRevision}:${taskRecord.projectId}`"
+      modal-only
+      :modal-project-id="taskRecord.projectId"
+    />
+    <ModalMark
+      data-testid="TimeTracking-Mark"
+      :is-hide-complet="true"
+      :mark-id="markId"
+      :open="Boolean(markId)"
+      :update="true"
+      @close="sourceRecord = null"
+      @unmount="load(true)"
+    />
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  watch
+} from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  ExcelExportReportType,
+  TimeTrackingExportFiltersSchema,
+  timeTrackingExportColumns
+} from '@pksep/zod-shared';
+import type {
+  CreateTimeTrackingExcelExport,
+  ExcelExportColumnDefinition,
+  TimeTrackingExportFilters
+} from '@pksep/zod-shared';
+import ModalRight from '@/UI/ModalRight.vue';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOnboardingStore } from '@/stores/onboarding';
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  PROJECTS_PERMISSIONS,
+  TIME_TRACKING_VIEW_PERMISSION,
+  WORK_RESULTS_VIEW_PERMISSION
+} from '@/utils/permissions/permission-policies';
 import { loadTaskTime, loadWorkTime } from './load-time-entries';
 import {
   buildTimeRows,
@@ -224,11 +317,18 @@ import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
   ITimeEntry,
+  ITimeRecord,
   ITimeRow,
   ITimeSelection
 } from './interface/time-tracking';
 
+const ProjectPage = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ProjectPage.vue')
+);
+
 const auth = useAuthStore();
+const route = useRoute();
+const router = useRouter();
 const permissions = usePermissionsStore();
 const onboarding = useOnboardingStore();
 const { range, handleChange } = useCalendar({
@@ -240,14 +340,83 @@ const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
+const sourceRecord = ref<ITimeRecord | null>(null);
+const canReadReport = computed(() =>
+  permissions.canRequirement(TIME_TRACKING_VIEW_PERMISSION)
+);
 const canReadTasks = computed(() =>
   permissions.canRequirement(PROJECTS_PERMISSIONS.view)
+);
+const canReadWork = computed(() =>
+  permissions.canRequirement(WORK_RESULTS_VIEW_PERMISSION)
+);
+const taskRecord = computed(() =>
+  canReadReport.value &&
+  canReadTasks.value &&
+  sourceRecord.value?.kind === 'task' &&
+  route.query.task
+    ? sourceRecord.value
+    : null
+);
+const markId = computed(() =>
+  canReadReport.value &&
+  canReadWork.value &&
+  sourceRecord.value?.kind === 'work'
+    ? sourceRecord.value.markId
+    : undefined
 );
 const period = computed(() => getTimePeriod(range.value));
 const days = computed(() =>
   period.value ? getTimeDays(period.value.start, period.value.end) : []
 );
 const weeks = computed(() => getTimeWeeks(days.value));
+
+const excelFilters = computed((): TimeTrackingExportFilters | null => {
+  const sources: Array<'task' | 'work'> = [];
+
+  if (canReadTasks.value && sourceMode.value !== 'Результаты работ')
+    sources.push('task');
+  if (canReadWork.value && sourceMode.value !== 'Задачи') sources.push('work');
+
+  const parsed = TimeTrackingExportFiltersSchema.safeParse({
+    start: period.value?.start.toISOString(),
+    end: period.value?.end.toISOString(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sources
+  });
+
+  return parsed.success ? parsed.data : null;
+});
+
+const excelColumns = computed(
+  (): Record<string, ExcelExportColumnDefinition> =>
+    excelFilters.value ? timeTrackingExportColumns(excelFilters.value) : {}
+);
+
+const excelDisabledReason = computed((): string => {
+  if (!canReadReport.value) return 'Нет доступа к учёту времени';
+  if (loading.value) return 'Дождитесь загрузки таблицы';
+  if (error.value) return 'Дождитесь полной загрузки данных';
+  if (!excelFilters.value)
+    return 'Выберите доступный источник и период не более года';
+
+  return '';
+});
+
+/** Передаёт выбранные колонки и текущие фильтры в общую очередь экспорта. */
+const createExcelRequest = (
+  columns: string[]
+): CreateTimeTrackingExcelExport => {
+  if (!excelFilters.value)
+    throw new Error('Выберите период и источник времени');
+
+  return {
+    reportType: ExcelExportReportType.timeTracking,
+    columns,
+    filters: excelFilters.value
+  };
+};
+
 const visibleEntries = computed(() =>
   entries.value.filter(
     entry =>
@@ -274,48 +443,59 @@ const dayTotals = computed(() =>
   )
 );
 const selectedEntries = computed(() =>
-  visibleEntries.value.filter(
-    entry =>
-      entry.employeeKey === selection.value?.employeeKey &&
-      entry.date === selection.value.date
-  )
+  visibleEntries.value
+    .filter(entry => entry.employeeKey === selection.value?.employeeKey)
+    .sort((left, right) => left.date.localeCompare(right.date))
 );
 const selectedTotal = computed(() =>
   selectedEntries.value.reduce((sum, entry) => sum + entry.minutes, 0)
 );
-const selectedDateLabel = computed(() =>
-  selection.value
-    ? new Date(`${selection.value.date}T12:00:00`).toLocaleDateString('ru-RU', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
+const selectedPeriodLabel = computed(() =>
+  days.value.length
+    ? `${formatEntryDate(days.value[0].key)} – ${formatEntryDate(days.value[days.value.length - 1].key)}`
     : ''
 );
 let requestId = 0;
 
 /** Отбрасывает ответ старого периода или аккаунта и не показывает неполную сумму. */
-async function load(): Promise<void> {
+async function load(keepSelection = false): Promise<void> {
   const current = ++requestId;
   const isCurrent = (): boolean => current === requestId;
   const selectedPeriod = period.value;
-  loading.value = Boolean(selectedPeriod);
+  loading.value = Boolean(selectedPeriod && canReadReport.value);
   error.value = '';
   entries.value = [];
-  selection.value = null;
-  if (!selectedPeriod) return;
+  if (!keepSelection || !canReadReport.value) {
+    selection.value = null;
+    sourceRecord.value = null;
+  }
+  if (!selectedPeriod || !canReadReport.value) return;
 
   try {
     const [work, tasks] = await Promise.all([
-      loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent),
+      canReadWork.value
+        ? loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
+        : Promise.resolve([]),
       canReadTasks.value
         ? loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
         : Promise.resolve([])
     ]);
-    if (isCurrent()) entries.value = [...work, ...tasks];
+    if (isCurrent()) {
+      entries.value = [...work, ...tasks];
+      if (
+        selection.value &&
+        !entries.value.some(
+          entry => entry.employeeKey === selection.value?.employeeKey
+        )
+      ) {
+        selection.value = null;
+      }
+    }
   } catch {
     if (isCurrent()) {
       error.value = 'Не удалось загрузить учёт времени';
+      selection.value = null;
+      sourceRecord.value = null;
       // Останавливаем оставшуюся пагинацию второго источника при ошибке первого.
       requestId += 1;
       loading.value = false;
@@ -329,11 +509,53 @@ async function load(): Promise<void> {
 function changeSource({ value }: ISwitchEmitItem<string>): void {
   if (sourceModes.includes(value)) sourceMode.value = value;
   selection.value = null;
+  sourceRecord.value = null;
 }
 
-/** Открывает исходные записи выбранного сотрудника за день. */
-function openCell(row: ITimeRow, date: string): void {
-  selection.value = { employeeKey: row.key, employee: row.employee, date };
+/** Открывает записи сотрудника за весь период календаря с текущим фильтром источника. */
+function openCell(row: ITimeRow): void {
+  selection.value = { employeeKey: row.key, employee: row.employee };
+}
+
+/** Открывает штатное окно исходной сущности поверх отчёта, сохраняя текущий путь. */
+async function openRecord(entry: ITimeEntry): Promise<void> {
+  if (
+    !canReadReport.value ||
+    !selectedEntries.value.some(item => item.key === entry.key)
+  )
+    return;
+
+  if (entry.record.kind === 'work') {
+    if (canReadWork.value) sourceRecord.value = entry.record;
+
+    return;
+  }
+  if (!canReadTasks.value) return;
+
+  const sessionRevision = auth._sessionRevision;
+  const employeeKey = selection.value?.employeeKey;
+  // ProjectPage уже управляет загрузкой, правами, автосохранением и закрытием задачи.
+  await router.replace({
+    query: {
+      ...route.query,
+      taskProject: String(entry.record.projectId),
+      task: String(entry.record.taskId)
+    }
+  });
+  if (
+    sessionRevision !== auth._sessionRevision ||
+    selection.value?.employeeKey !== employeeKey ||
+    !canReadReport.value ||
+    !canReadTasks.value
+  )
+    return;
+
+  sourceRecord.value = entry.record;
+}
+
+/** Показывает календарную дату записи без сдвига дня из-за часового пояса. */
+function formatEntryDate(date: string): string {
+  return new Date(`${date}T12:00:00`).toLocaleDateString('ru-RU');
 }
 
 /** Подсвечивает календарные выходные и сегодняшний день штатными цветами таблицы. */
@@ -350,9 +572,27 @@ function startTour(): void {
   onboarding.runTour('time-tracking');
 }
 
-watch([period, canReadTasks, () => auth._sessionRevision], load, {
-  immediate: true
-});
+watch(
+  [
+    period,
+    canReadReport,
+    canReadTasks,
+    canReadWork,
+    () => auth._sessionRevision
+  ],
+  () => load(),
+  { immediate: true }
+);
+watch(
+  () => route.query.task,
+  (task, previousTask) => {
+    if (!task && previousTask && sourceRecord.value?.kind === 'task') {
+      sourceRecord.value = null;
+      // После закрытия задачи показываем время с учётом возможного добавления записи.
+      void load(true);
+    }
+  }
+);
 onBeforeUnmount(() => {
   requestId += 1;
 });
@@ -363,10 +603,24 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .time-sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+}
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel) {
+  overflow-x: hidden;
+}
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel)
+  .time-sheet__table-wrapper,
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel)
+  .time-sheet__actions {
+  margin-right: 322px;
+}
+.time-sheet__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 .time-sheet__filters {
   display: flex;
@@ -467,21 +721,10 @@ td.time-sheet__total {
   background-color: var(--table-surface-accent);
 }
 .time-sheet__cell {
-  display: block;
-  width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 4px;
   background: transparent;
-  color: var(--text-brand);
   font: inherit;
-  cursor: pointer;
-}
-.time-sheet__cell:hover {
-  background: var(--surface-brand);
-}
-.time-sheet__cell:focus-visible {
-  outline: 2px solid var(--border-hover);
 }
 .time-sheet__state {
   padding: 32px;
@@ -494,60 +737,28 @@ td.time-sheet__total {
   margin: 0;
   min-height: 24px;
 }
-.time-details {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.time-details h3,
-.time-details p {
+.time-details__metadata {
   margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 400;
 }
-.time-details__summary {
-  color: var(--text-secondary);
+.time-details__table {
+  width: min(640px, calc(100vw - 60px));
+  max-height: calc(100vh - 190px);
+  --th-vertical-padding: 10px;
+  --th-horizontal-padding: 8px;
 }
-.time-details__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 55vh;
-  overflow: auto;
+.time-details__date-col {
+  width: 100px;
 }
-.time-details__list li {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border-table);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-wrap: anywhere;
+.time-details__time-col,
+.time-details__type-col {
+  width: 90px;
 }
-.time-details__list a {
-  color: var(--text-brand);
-}
-.time-details__list p {
-  color: var(--text-secondary);
-  font-size: 12px;
+.time-details__comment {
+  text-align: left;
   white-space: pre-wrap;
-}
-.time-details__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.time-details__source {
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--surface-brand);
-  color: var(--text-brand);
-}
-.time-details__source--work {
-  background: color-mix(
-    in srgb,
-    var(--status-success) 12%,
-    var(--surface-overlay)
-  );
-  color: var(--status-success);
+  overflow-wrap: anywhere;
 }
 </style>

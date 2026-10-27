@@ -25,7 +25,7 @@
         :inert="
           props.readOnly ||
           props.assigneesReadOnly ||
-          !fieldPermissions.canEditFields ||
+          !fieldPermissions.canEditAttributes ||
           undefined
         "
         :options="users"
@@ -68,7 +68,7 @@
           <div
             v-if="task"
             class="task-card__priority"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
             @click.stop
           >
             <TaskPrioritySelect
@@ -84,7 +84,7 @@
           <div
             v-if="!summaryOnly && (task?.tags ?? tags)?.length"
             class="task-card__tags"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
             @click.stop
           >
             <TaskTagsSelect
@@ -147,6 +147,7 @@ import type { ITaskCardProps } from './interface/task-card';
 export type { ITask, TagOption } from './interface/task-card';
 
 const props = withDefaults(defineProps<ITaskCardProps>(), {
+  attributesOwnerOnly: true,
   hideBottom: false,
   summaryOnly: false,
   readOnly: false,
@@ -175,7 +176,11 @@ const emit = defineEmits<{
 
 const projectsStore = useTaskBoardProjectsStore();
 const fieldPermissions = computed(() =>
-  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
+  getTaskFieldPermissions(
+    props.task,
+    projectsStore.currentBoardUserId,
+    props.attributesOwnerOnly
+  )
 );
 
 const assigneeIdsModel = computed({

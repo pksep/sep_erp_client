@@ -56,6 +56,7 @@ export interface CrmFormSection {
 export interface CrmNativeLabel {
   labelId: string;
   errorId?: string;
+  numericStep?: '1' | 'any';
 }
 
 export type CrmFormErrors = Record<string, string>;
