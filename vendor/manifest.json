@@ -15,6 +15,14 @@
       "sourceRepository": "pksep/sep_erp_server",
       "sourceRevision": "db76ce6cb70be7fe971dcf34fcedeb91e12976e8",
       "sourceDirty": false
+    },
+    {
+      "name": "zod-shared-main-sync",
+      "file": "zod-shared-main-sync-1205f84043f136d0.tgz",
+      "sha256": "1205f84043f136d0b569d7ef0be7311bd68781f2ebfe71ee4dcaa84843a2d209",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "93615fa3c210bc0536994c1809096cde1e7c3311",
+      "sourceDirty": false
     }
   ]
 }

@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.350",
-        "@pksep/zod-shared": "file:vendor/zod-shared-crm-b502409df0151ce3.tgz",
+        "@pksep/zod-shared": "file:vendor/zod-shared-main-sync-1205f84043f136d0.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1625,7 +1625,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@vendor/zod-shared-crm-b502409df0151ce3.tgz",
+      "@pksep/zod-shared@vendor/zod-shared-main-sync-1205f84043f136d0.tgz",
       {
         "dependencies": {
           "@types/lodash": "^4.17.7",
@@ -1634,7 +1634,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-OppEtTgqcypiU426+szjjgAIRpSxVhqopXzmKjSP+vjMDTi+e/3QYyfrteVd1+vwpaojebBnWaqYKboCjAZ/iA=="
+      "sha512-Kb+ezpf5LP9BYkMydf1u3bpDfkPQk4wRffL0lJRfi9EFguKw+l56NLJUJlnPyGxzD3IMfGfjOOo48CYSVNMfeg=="
     ],
 
     "@pnpm/config.env-replace": [
