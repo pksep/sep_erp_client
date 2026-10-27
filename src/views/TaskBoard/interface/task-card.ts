@@ -34,6 +34,7 @@ export interface TagOption {
 }
 
 export interface ITaskCardProps {
+  attributesOwnerOnly?: boolean;
   columnStatus?: TColumnStatus | null;
   commentCounter?: ICommentCounter;
   hideBottom?: boolean;
