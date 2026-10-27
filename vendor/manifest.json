@@ -9,6 +9,44 @@
       "sourceDirty": false
     },
     {
+      "name": "zod-shared-start-filter",
+      "file": "zod-shared-start-filter-db2da818e46d0ba5.tgz",
+      "sha256": "db2da818e46d0ba5f675b1000390672d12a14680c60b19c1354d0d86d9178b41",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "6d956cb4f9f8c02ec69744cefff418509d5cc3e7",
+      "sourceDirty": true,
+      "baseArtifact": "zod-shared-crm-9aa9cb5affd77941.tgz",
+      "changedFiles": [
+        "dist/operations/enums/enums.js",
+        "dist/operations/enums/enums.d.ts"
+      ]
+    },
+    {
+      "name": "zod-shared-readiness",
+      "file": "zod-shared-readiness-088d82256ffcff95.tgz",
+      "sha256": "088d82256ffcff95c80e90975bbb5543431660c437da28b6ae5ada852c3cc0f2",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "a0ea19f2bc4667bf3a2a4cf25545981f647b4bd0",
+      "sourceDirty": true,
+      "baseArtifact": "zod-shared-start-filter-db2da818e46d0ba5.tgz",
+      "changedFiles": [
+        "dist/assemble/schemas/assemble.schema.js",
+        "dist/assemble/schemas/assemble.schema.d.ts",
+        "dist/excel-export/excel-export.dto.js",
+        "dist/excel-export/excel-export.dto.d.ts",
+        "dist/excel-export/production-page-excel-export.js",
+        "dist/excel-export/production-page-excel-export.d.ts",
+        "dist/metaloworking/schemas/metaloworking.schema.js",
+        "dist/metaloworking/schemas/metaloworking.schema.d.ts",
+        "dist/production-tasks/interfaces/online-board-rows.js",
+        "dist/production-tasks/interfaces/online-board-rows.d.ts",
+        "dist/production-tasks/interfaces/production-tasks.js",
+        "dist/production-tasks/interfaces/production-tasks.d.ts",
+        "dist/utils/tables-config/tables-array.js",
+        "dist/utils/tables-config/tables-array.d.ts"
+      ]
+    },
+    {
       "name": "zod-shared-crm",
       "file": "zod-shared-crm-b502409df0151ce3.tgz",
       "sha256": "b502409df0151ce37ac90bb93eb2868a436b5486e2d82feeb924f6a495ef96ff",
