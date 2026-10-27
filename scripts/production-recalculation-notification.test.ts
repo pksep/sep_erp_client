@@ -3,19 +3,23 @@ import { createPinia, setActivePinia } from 'pinia';
 import { effectScope, nextTick, ref } from 'vue';
 import { useNotificationsStore } from '../src/stores/notifications';
 import type { IRecalculationTestPage } from './interface/production-recalculation-notification';
+import type { IProductionRecalculationStatus } from '../src/api/interface/production-recalculation';
 
 let pending = true;
+let revision = 'baseline';
 let failRequest = false;
 let requests = 0;
 let lastSignal: AbortSignal | undefined;
-let finishRequest: ((value: boolean) => void) | undefined;
+let finishRequest:
+  | ((value: IProductionRecalculationStatus) => void)
+  | undefined;
 let deferRequest = false;
 
 mock.module('@/api/production-recalculation', () => ({
   /** Эмулирует статус очередей и управляемый ответ после навигации. */
-  fetchProductionRecalculationPending: async (
+  fetchProductionRecalculationStatus: async (
     signal: AbortSignal
-  ): Promise<boolean> => {
+  ): Promise<IProductionRecalculationStatus> => {
     requests++;
     lastSignal = signal;
 
@@ -27,7 +31,7 @@ mock.module('@/api/production-recalculation', () => ({
 
     if (failRequest) throw new Error('offline');
 
-    return pending;
+    return { pending, revision, lastActivityAt: 1000, checkedAt: 100000 };
   }
 }));
 
@@ -39,6 +43,7 @@ const { useProductionRecalculationNotification } = await import(
 const startPage = (initialPending = true): IRecalculationTestPage => {
   setActivePinia(createPinia());
   pending = initialPending;
+  revision = 'baseline';
   failRequest = false;
   deferRequest = false;
   requests = 0;
@@ -189,10 +194,32 @@ test('a late response after leaving cannot restore a status or start another pol
     enabled.value = false;
     await nextTick();
     expect(lastSignal?.aborted).toBe(true);
-    finishRequest?.(true);
+    finishRequest?.({
+      pending: true,
+      revision: 'late',
+      lastActivityAt: 1000,
+      checkedAt: 100000
+    });
     await Bun.sleep(3200);
     expect(requests).toBe(2);
     expect(notifications.getUserActionNotified).toHaveLength(0);
+  } finally {
+    scope.stop();
+  }
+}, 5000);
+
+test('a fast recalculation completed between idle polls still requires reload', async () => {
+  const { scope, notifications } = startPage(false);
+
+  try {
+    await Bun.sleep(1);
+    expect(notifications.getUserActionNotified).toHaveLength(0);
+    revision = 'finished-between-polls';
+    await Bun.sleep(3200);
+    expect(notifications.getUserActionNotified).toHaveLength(1);
+    expect(notifications.getUserActionNotified[0].message).toBe(
+      'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.'
+    );
   } finally {
     scope.stop();
   }

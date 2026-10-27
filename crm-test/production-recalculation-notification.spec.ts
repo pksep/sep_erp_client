@@ -5,13 +5,31 @@ import { defineComponent, h, ref, type RenderFunction } from 'vue';
 import PushNotification from '@/UI/PushNotification.vue';
 import { useProductionRecalculationNotification } from '@/extensions/use-production-recalculation-notification';
 import { useNotificationsStore } from '@/stores/notifications';
+import type { IProductionRecalculationStatus } from '@/api/interface/production-recalculation';
 
-const queue = vi.hoisted(() => ({ pending: true }));
+const queue = vi.hoisted(() => ({
+  pending: true,
+  revision: 'baseline',
+  lastActivityAt: 1000,
+  checkedAt: 100000,
+  offline: false,
+  calls: 0
+}));
 
 vi.mock('@/api/production-recalculation', () => ({
   /** Возвращает управляемый статус очередей для настоящего composable. */
-  fetchProductionRecalculationPending: async (): Promise<boolean> =>
-    queue.pending
+  fetchProductionRecalculationStatus:
+    async (): Promise<IProductionRecalculationStatus> => {
+      queue.calls++;
+      if (queue.offline) throw new Error('offline');
+
+      return {
+        pending: queue.pending,
+        revision: queue.revision,
+        lastActivityAt: queue.lastActivityAt,
+        checkedAt: queue.checkedAt
+      };
+    }
 }));
 
 const Fixture = defineComponent({
@@ -36,6 +54,107 @@ beforeAll(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  queue.pending = true;
+  queue.revision = 'baseline';
+  queue.lastActivityAt = 1000;
+  queue.checkedAt = 100000;
+  queue.offline = false;
+  queue.calls = 0;
+});
+
+test('a completed fast job renders a reload notice even without any busy response', async () => {
+  vi.useFakeTimers();
+  queue.pending = false;
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(0);
+    queue.revision = 'new-completed-job';
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
+      'Были произведены расчеты'
+    );
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(1);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('a completed job before the first successful response is detected after offline startup', async () => {
+  vi.useFakeTimers();
+  queue.pending = false;
+  queue.offline = true;
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    queue.lastActivityAt = 95000;
+    queue.offline = false;
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(queue.calls).toBe(2);
+    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
+      'Были произведены расчеты'
+    );
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('reconnecting detects a completed job while an old revision was offline', async () => {
+  vi.useFakeTimers();
+  queue.pending = false;
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    queue.offline = true;
+    await vi.advanceTimersByTimeAsync(3000);
+    queue.revision = 'completed-while-offline';
+    queue.offline = false;
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(wrapper.get('.notification-yui-kit__block-text').text()).toContain(
+      'Были произведены расчеты'
+    );
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('a fresh page does not warn about recalculations from before it opened', async () => {
+  vi.useFakeTimers();
+  queue.pending = false;
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(queue.calls).toBe(3);
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(0);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
+test('sequence changes in the same millisecond and cleared history also invalidate the page', async () => {
+  vi.useFakeTimers();
+  queue.pending = false;
+  queue.revision = '1000-1|1000-0';
+  const wrapper = mount(Fixture, { global: { plugins: [createPinia()] } });
+
+  try {
+    await flushPromises();
+    queue.revision = '1000-2|1000-0';
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(1);
+    queue.revision = '0-0|0-0';
+    queue.lastActivityAt = 0;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.findAll('.push-notification-yui-kit')).toHaveLength(1);
+  } finally {
+    wrapper.unmount();
+  }
 });
 
 afterAll(() => {

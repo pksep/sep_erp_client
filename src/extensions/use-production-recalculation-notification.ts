@@ -1,5 +1,5 @@
 import { onScopeDispose, watch, type Ref } from 'vue';
-import { fetchProductionRecalculationPending } from '@/api/production-recalculation';
+import { fetchProductionRecalculationStatus } from '@/api/production-recalculation';
 import { useNotificationsStore } from '@/stores/notifications';
 
 const NOTIFICATION_ID = 'production-recalculation';
@@ -14,6 +14,9 @@ export const useProductionRecalculationNotification = (
   const notificationsStore = useNotificationsStore();
   let generation = 0;
   let recalculationObserved = false;
+  let revision: string | undefined;
+  let observationStartedAt = performance.now();
+  let observationStartedWallTime = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
 
@@ -26,6 +29,9 @@ export const useProductionRecalculationNotification = (
     controller = undefined;
     // После выхода из раздела его страницы будут заново загружать данные.
     recalculationObserved = false;
+    revision = undefined;
+    observationStartedAt = performance.now();
+    observationStartedWallTime = Date.now();
     notificationsStore.removeUserActionNotified(NOTIFICATION_ID);
   };
 
@@ -42,21 +48,35 @@ export const useProductionRecalculationNotification = (
     let nextPollInterval = POLL_INTERVAL;
 
     try {
-      const pending = await fetchProductionRecalculationPending(
+      const status = await fetchProductionRecalculationStatus(
         requestController.signal
       );
 
       // Старый ответ не может восстановить сообщение после навигации или logout.
       if (session !== generation || !enabled.value) return;
 
-      // Пустые очереди после наблюдавшегося пересчёта не обновляют данные страницы.
-      if (pending) recalculationObserved = true;
+      // Первый успешный ответ может прийти после быстрого задания или периода offline.
+      // Сравниваем длительность с Redis TIME, а не часы браузера и API-сервера.
+      // На Windows монотонные часы могут останавливаться во время сна устройства.
+      const observationElapsed = Math.max(
+        performance.now() - observationStartedAt,
+        Date.now() - observationStartedWallTime,
+        0
+      );
+      const changed =
+        revision === undefined
+          ? status.lastActivityAt > 0 &&
+            status.lastActivityAt >= status.checkedAt - observationElapsed - 1
+          : status.revision !== revision;
+
+      if (status.pending || changed) recalculationObserved = true;
+      revision = status.revision;
 
       if (recalculationObserved) {
         notificationsStore.addUserActionNotified({
           id: NOTIFICATION_ID,
           title: 'Уведомление',
-          message: pending
+          message: status.pending
             ? 'Выполняется перерасчёт производственных заданий'
             : 'Были произведены расчеты, возможно, данные не актуальны, обновите страницу.',
           type: 'i',
