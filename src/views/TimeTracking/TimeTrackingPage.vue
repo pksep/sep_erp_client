@@ -49,7 +49,11 @@
           </template>
           <template #head>
             <YHeadTableRow>
-              <YTableTh class="time-sheet__person" rowspan="2" scope="col"
+              <YTableTh
+                class="time-sheet__person"
+                data-excel-column="employee"
+                rowspan="2"
+                scope="col"
                 >Сотрудник</YTableTh
               >
               <YTableTh
@@ -59,7 +63,11 @@
                 :colspan="week.span"
                 >{{ week.label }}</YTableTh
               >
-              <YTableTh class="time-sheet__total" rowspan="2" scope="col"
+              <YTableTh
+                class="time-sheet__total"
+                data-excel-column="total"
+                rowspan="2"
+                scope="col"
                 >Всего</YTableTh
               >
             </YHeadTableRow>
@@ -69,6 +77,7 @@
                 :key="day.key"
                 scope="col"
                 :class="dayClass(day)"
+                :data-excel-column="`day:${day.key}`"
               >
                 <span>{{ day.label }}</span
                 ><span class="time-sheet__weekday">{{ day.weekday }}</span>
@@ -166,6 +175,19 @@
           </template>
         </YTable>
       </div>
+      <div class="time-sheet__actions">
+        <TableExcelExportControl
+          data-testid="TimeTracking-ExcelExport"
+          data-tour-id="TimeTracking-ExcelExport"
+          selection-key="views/TimeTracking:excel"
+          side-panel-target=".time-sheet__table-wrapper"
+          side-panel
+          :column-definitions="excelColumns"
+          :create-request="createExcelRequest"
+          :disabled="Boolean(excelDisabledReason)"
+          :disabled-reason="excelDisabledReason"
+        />
+      </div>
     </section>
 
     <ModalRight
@@ -258,6 +280,17 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
+import {
+  ExcelExportReportType,
+  TimeTrackingExportFiltersSchema,
+  timeTrackingExportColumns
+} from '@pksep/zod-shared';
+import type {
+  CreateTimeTrackingExcelExport,
+  ExcelExportColumnDefinition,
+  TimeTrackingExportFilters
+} from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import useCalendar from '@/extensions/use-calendar';
@@ -337,6 +370,53 @@ const days = computed(() =>
   period.value ? getTimeDays(period.value.start, period.value.end) : []
 );
 const weeks = computed(() => getTimeWeeks(days.value));
+
+const excelFilters = computed((): TimeTrackingExportFilters | null => {
+  const sources: Array<'task' | 'work'> = [];
+
+  if (canReadTasks.value && sourceMode.value !== 'Результаты работ')
+    sources.push('task');
+  if (canReadWork.value && sourceMode.value !== 'Задачи') sources.push('work');
+
+  const parsed = TimeTrackingExportFiltersSchema.safeParse({
+    start: period.value?.start.toISOString(),
+    end: period.value?.end.toISOString(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sources
+  });
+
+  return parsed.success ? parsed.data : null;
+});
+
+const excelColumns = computed(
+  (): Record<string, ExcelExportColumnDefinition> =>
+    excelFilters.value ? timeTrackingExportColumns(excelFilters.value) : {}
+);
+
+const excelDisabledReason = computed((): string => {
+  if (!canReadReport.value) return 'Нет доступа к учёту времени';
+  if (loading.value) return 'Дождитесь загрузки таблицы';
+  if (error.value) return 'Дождитесь полной загрузки данных';
+  if (!excelFilters.value)
+    return 'Выберите доступный источник и период не более года';
+
+  return '';
+});
+
+/** Передаёт выбранные колонки и текущие фильтры в общую очередь экспорта. */
+const createExcelRequest = (
+  columns: string[]
+): CreateTimeTrackingExcelExport => {
+  if (!excelFilters.value)
+    throw new Error('Выберите период и источник времени');
+
+  return {
+    reportType: ExcelExportReportType.timeTracking,
+    columns,
+    filters: excelFilters.value
+  };
+};
+
 const visibleEntries = computed(() =>
   entries.value.filter(
     entry =>
@@ -523,10 +603,24 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .time-sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+}
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel) {
+  overflow-x: hidden;
+}
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel)
+  .time-sheet__table-wrapper,
+.time-sheet:has(.table-excel-export-control__column-selection_side-panel)
+  .time-sheet__actions {
+  margin-right: 322px;
+}
+.time-sheet__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 .time-sheet__filters {
   display: flex;
