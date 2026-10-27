@@ -173,7 +173,7 @@ export const buildTimeRows = (entries: ITimeEntry[]): ITimeRow[] => {
 
 /** Краткие часы и минуты без округления каждой отдельной записи перед суммой. */
 export const formatTrackedTime = (minutes: number): string => {
-  if (!minutes) return '·';
+  if (!minutes) return '0';
   const rounded = Math.round(minutes * 100) / 100;
   const hours = Math.floor(rounded / 60);
   const rest = Math.round((rounded % 60) * 100) / 100;

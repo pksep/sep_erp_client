@@ -13,14 +13,6 @@ export const notificationModalTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="NotificationModal-Button-ReadAll"]' },
-    content: {
-      title: 'Прочитать все',
-      description:
-        'Отмечает все ваши непрочитанные уведомления прочитанными, включая ещё не загруженные в список.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="NotificationModal-Button-Zakryt-1"]' },
     content: {
       title: 'Закрыть',
