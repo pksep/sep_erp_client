@@ -246,9 +246,9 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
     },
     content: {
-      title: 'Заказано',
+      title: 'Заказано на производстве',
       description:
-        'Оставшееся к изготовлению количество детали в ПЗ текущей строки.'
+        'Незакрытое количество по заказам склада детали. Выполнение операций ПЗ само по себе не уменьшает этот объём.'
     }
   },
   {

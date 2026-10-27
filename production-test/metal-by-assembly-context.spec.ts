@@ -18,13 +18,19 @@ describe('МО по ПЗ сборки: контекст строки', () => {
       detalName: 'Деталь',
       productionTaskId: 10,
       metalloworkingDetalId: 40,
+      actualCount: 130,
       shipmentByProductionTask: 3,
       detalTechProcess: { operations: [{ id: 60, idx: 1 }] }
     };
     const wrapper = mount(OperationTableProductionMO, {
       props: {
         items: [
-          { ...item, detalProductionTaskId: 99, deficitByDetal: -2 },
+          {
+            ...item,
+            detalProductionTaskId: 99,
+            deficitByDetal: -2,
+            shipmentByProductionTask: 130
+          },
           { ...item, detalProductionTaskId: 100, deficitByDetal: -3 }
         ],
         page: 0,
@@ -35,7 +41,9 @@ describe('МО по ПЗ сборки: контекст строки', () => {
         totalRemainingTime: 0,
         sortArr: [
           tablesEnumConfig.name,
-          tablesEnumConfig.deficitByProductionTask
+          tablesEnumConfig.deficitByProductionTask,
+          tablesEnumConfig.ordered,
+          tablesEnumConfig.orderedByProduction
         ],
         isLoading: false
       },
@@ -82,6 +90,18 @@ describe('МО по ПЗ сборки: контекст строки', () => {
         .findAll('[data-testid="OperationTable-tdNeedDeficitCount"]')
         .map(cell => cell.text())
     ).toEqual(['-2', '-3']);
+
+    // Общий объём по ЗС и количество по ПЗ — самостоятельные колонки.
+    expect(
+      wrapper
+        .findAll('[data-testid="OperationTable-tdOrdered"]')
+        .map(cell => cell.text())
+    ).toEqual(['130', '130']);
+    expect(
+      wrapper
+        .findAll('[data-testid="OperationTable-tdOrderedProductionTaskMO"]')
+        .map(cell => cell.text())
+    ).toEqual(['130', '3']);
 
     // Одинаковые деталь и ПЗ сборки сохраняют отдельные состояния меню по ПЗ МО.
     const actions = wrapper.findAll('[data-testid="task-action"]');
