@@ -102,7 +102,7 @@
                   class="authorization__login-button"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  :disabled="state.isDisabledLogin"
+                  :disabled="state.isDisabledLogin || isLoginBlocked"
                   @click="
                     login({
                       tabel: session.tabel,
@@ -121,6 +121,7 @@
         <LoginForm
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
+          :login-blocked="isLoginBlocked"
           :class="[
             'authorization__block-sessions-login',
             { 'authorization__block-sessions-login--page': !state.isNotLogin }
@@ -191,9 +192,11 @@ import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
 import { isClientError, isTooManyRequestsError } from '@pksep/reqi';
+import { useBrowserLoginBlock } from '@/extensions/use-browser-login-block';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const isLoginBlocked = useBrowserLoginBlock();
 
 const router = useRouter();
 
