@@ -482,6 +482,9 @@ type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.startTime]: 'metalloworking-table__th_start-time',
+  // В фиксированной таблице ширина нужна и для добавленного в старый конфиг поля.
+  [tablesEnumConfig.workStartReadinessDelay]:
+    'metalloworking-table__th_production-delay',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     'metalloworking-table__th_production-delay',
   [tablesEnumConfig.number]: 'metalloworking-table__th_number',
