@@ -1645,7 +1645,7 @@ th.table-th.selected-th {
 /* Автоматический расчёт без ручного начала выделяем сиреневым по всей строке. */
 tr.executive-table__row.executive-table__row_automatic,
 tr.executive-table__row.executive-table__row_automatic:hover {
-  background-color: var(--table-surface-purple);
+  background-color: var(--taskboard-orangeLight-bg);
 }
 
 /* Неавтоматический расчёт и ручное начало ПЗ выделяем оранжевым. */
