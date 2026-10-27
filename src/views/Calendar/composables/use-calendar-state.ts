@@ -1,7 +1,6 @@
 import { computed, reactive, ref } from 'vue';
-import { defineStore } from 'pinia';
+import type { ICalendarState } from '../interfaces/calendar-state';
 import { useAuthStore } from '@/stores/auth';
-import { useUsersStore } from '@/stores/users';
 import { useUsersStore } from '@/stores/users';
 import useCalendarApi, {
   CalendarEventType,
@@ -45,7 +44,8 @@ function endOfWeek(date: Date): Date {
   return end;
 }
 
-export const useCalendarStore = defineStore('calendar', () => {
+/** Хранит события, фильтры и результаты запросов одного календаря. */
+export function useCalendarState(): ICalendarState {
   const selectedDate = ref(new Date());
   const events = ref<ICalendarEvent[]>([]);
   const users = ref<ICalendarUser[]>([]);
@@ -89,7 +89,7 @@ export const useCalendarStore = defineStore('calendar', () => {
 
   /** Изменяет выбранную дату календаря. */
   function setSelectedDate(date: Date | string): void {
-    // Стор всегда хранит дату в одном типе.
+    // Локальное состояние всегда хранит дату в одном типе.
     selectedDate.value = new Date(date);
   }
 
@@ -528,7 +528,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     delete historyByEvent.value[id];
   }
 
-  /** Возвращает setup-store к исходному состоянию. */
+  /** Возвращает локальное состояние календаря к исходным значениям. */
   function $reset(): void {
     selectedDate.value = new Date();
     events.value = [];
@@ -545,7 +545,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     filters.projectIds = [];
   }
 
-  return {
+  return reactive({
     selectedDate,
     events,
     users,
@@ -587,5 +587,5 @@ export const useCalendarStore = defineStore('calendar', () => {
     applyComment,
     removeEvent,
     $reset
-  };
-});
+  });
+}

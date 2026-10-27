@@ -176,7 +176,7 @@
 </template>
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { useRackStore } from '@/stores/rack';
+import useRackApi from '@/api/rack';
 import { reactive, watch, onBeforeMount, computed } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
@@ -190,7 +190,7 @@ import type { ICreatorRackProps } from './interfaces/interfaces';
 import { isNaN } from 'lodash';
 
 const MAX_RACK_AXIS_SIZE = 1000;
-const rackStore = useRackStore();
+const rackApi = useRackApi();
 const route = useRoute();
 const router = useRouter();
 
@@ -207,8 +207,7 @@ const state = reactive({
   },
   isPrint: false,
   shelfs: [returnEmptyShelf()],
-  rackRouterId: computed(() => Number(route.params.id)),
-  oneRack: computed(() => rackStore.oneRack)
+  rackRouterId: computed(() => Number(route.params.id))
 });
 
 watch([() => state.size.x, () => state.size.y], value => {
@@ -313,10 +312,11 @@ const validateWidth = (value: number, indexToChangeWidth: number): void => {
   }
 };
 
+/** Создаёт или обновляет стеллаж через существующий серверный сценарий. */
 const createRack = async (): Promise<void> => {
   state.loader = true;
   if (props.type === ActionsEnum.create) {
-    const res = await rackStore.createRack({
+    const res = await rackApi.createRack({
       is_active: true,
       shelf: compressJson(JSON.stringify(state.shelfs)),
       deept: state.deept
@@ -334,7 +334,7 @@ const createRack = async (): Promise<void> => {
       }, 3000);
     }
   } else if (props.type === ActionsEnum.update) {
-    const res = await rackStore.updateRack({
+    const res = await rackApi.updateRack({
       id: state.rackRouterId,
       is_active: true,
       shelf: compressJson(JSON.stringify(state.shelfs)),
@@ -360,7 +360,7 @@ const printRack = (): void => {
 onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
     state.loader = true;
-    const res = await rackStore.getOneRack(Number(route.params.id));
+    const res = await rackApi.getOneRack(Number(route.params.id));
     if (!res) {
       router.push({ name: 'not-found' });
       return;

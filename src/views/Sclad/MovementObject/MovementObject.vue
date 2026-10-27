@@ -466,7 +466,7 @@ import {
   watch,
   defineAsyncComponent
 } from 'vue';
-import { useMovementObjectStore } from '@/stores/movement-object';
+import { useMovementObjectHistory } from './composables/use-movement-object-history';
 import type { IMovementObjectHistory } from '@/api/interface/movement-object.interface';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
@@ -515,7 +515,7 @@ const ModalProduct = defineAsyncComponent(
 );
 
 const router = useRouter();
-const movementObjectStore = useMovementObjectStore();
+const movementHistory = useMovementObjectHistory();
 const shipmentsStore = useShipmentStore();
 const { setQueries } = useFilters();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
@@ -565,10 +565,10 @@ const state = reactive({
   waybillId: null,
   isShowWaybillModal: false,
   movementObjectsHistoryCount: computed(
-    () => movementObjectStore.movementObjectsHistoryCount
+    () => movementHistory.movementObjectsHistoryCount
   ),
   movementObjectsHistory: computed(
-    () => movementObjectStore.movementObjectsHistory
+    () => movementHistory.movementObjectsHistory
   ),
   byParents: {
     productIds: initialParentIds
@@ -721,18 +721,20 @@ watch([() => range.value.start, () => range.value.end], () => {
   fetchHistory();
 });
 
+/** Сбрасывает страницу и строки истории текущего экрана. */
 const clearHistory = (): void => {
   state.page = 0;
-  movementObjectStore.clearMovementObjectHistory();
+  movementHistory.clearMovementObjectHistory();
 };
 
+/** Загружает историю с прежними фильтрами и блокировкой повторного запроса. */
 const fetchHistory = async (): Promise<void> => {
   if (!state.isCanFetch) return;
   state.isCanFetch = false;
 
   const date = getTimeForRequest(range.value);
   try {
-    await movementObjectStore.fetchOneObjectHistory({
+    await movementHistory.fetchOneObjectHistory({
       byParents: state.byParents,
       date,
       isCheckChildrens: false,

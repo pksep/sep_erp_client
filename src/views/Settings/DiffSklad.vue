@@ -73,7 +73,8 @@ import { useTour } from '@/extensions/use-tour';
 import { diffSkladTour } from './diff-sklad.tour';
 import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useDeficitStore } from '@/stores/deficit';
+import { useDeficitSettings } from './composables/use-deficit-settings';
+import useDeficitApi from '@/api/deficit';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelDeficit } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
@@ -81,7 +82,8 @@ import { isEqual } from 'lodash';
 import { SETTINGS_DEFICIT_UPDATE_PERMISSION } from '@/utils/permissions/permission-policies';
 
 const permissionsStore = usePermissionsStore();
-const deficitStore = useDeficitStore();
+const deficitSettings = useDeficitSettings();
+const deficitApi = useDeficitApi();
 
 const isOldValues = computed(() => isEqual(state.model, state.oldValue));
 
@@ -112,15 +114,17 @@ const state = reactive<{
   loader: false,
 
   updateDeficit: false,
-  getDeficit: computed(() => deficitStore.getDeficit),
+  getDeficit: computed(() => deficitSettings.getDeficit.value),
   hasAcess: computed(() =>
     permissionsStore.canRequirement(SETTINGS_DEFICIT_UPDATE_PERMISSION)
   )
 });
 
-const unmountsSetUpdate = async () => {
+/** Сохраняет настройки дефицита и исходные значения формы. */
+const unmountsSetUpdate = async (): Promise<void> => {
+  // Разрешения и доступность кнопки проверяет прежний экран.
   state.loader = true;
-  const res = await deficitStore.fetchUpdateDeficit({
+  const res = await deficitApi.updateDeficit({
     minRemainder: state.model.minRemainder,
     recommendedRemainder: state.model.recommendedRemainder,
     id: state.id
@@ -140,7 +144,7 @@ const unmountsSetUpdate = async () => {
 
 onMounted(async () => {
   state.loader = true;
-  await deficitStore.fetchDeficit();
+  await deficitSettings.fetchDeficit();
 
   state.loader = false;
 

@@ -74,7 +74,7 @@ import { roliUserPageTour } from './roli-user-page.tour';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PermissionGroup from '@/components/RoliUser/PermissionGroup.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useRolePermissionsStore } from '@/stores/role-permissions';
+import { useRolePermissions } from './composables/use-role-permissions';
 import { useRolesStore } from '@/stores/roles';
 import { IRolePermissionsResponse } from '@/stores/interfaces/permissions/interface';
 import { showMessage } from '@/utils';
@@ -91,7 +91,7 @@ defineOptions({
 
 const rolesStore = useRolesStore();
 const permissionsStore = usePermissionsStore();
-const rolePermissionsStore = useRolePermissionsStore();
+const rolePermissions = useRolePermissions();
 
 const state = reactive<IRolePermissionPageState>({
   selectedRoleId: null,
@@ -102,9 +102,7 @@ const state = reactive<IRolePermissionPageState>({
   saving: false
 });
 
-const selectedRole = computed(
-  () => rolePermissionsStore.selectedRolePermissions
-);
+const selectedRole = computed(() => rolePermissions.selectedRolePermissions);
 const canManageRoles = computed(() =>
   permissionsStore.can('settings.roles', 'update')
 );
@@ -139,7 +137,7 @@ const saveDisabledReason = computed(() => {
 });
 
 const catalogGroups = computed<IPermissionCatalogGroup[]>(() =>
-  buildRolePermissionCatalogGroups(rolePermissionsStore.catalog)
+  buildRolePermissionCatalogGroups(rolePermissions.catalog)
 );
 
 /** Нормализует идентификаторы разрешений для сохранения и сравнения. */
@@ -166,7 +164,7 @@ const fetchPage = async (): Promise<void> => {
     // Независимые справочники загружаются параллельно.
     await Promise.all([
       rolesStore.fetchRoles(),
-      rolePermissionsStore.fetchCatalog()
+      rolePermissions.fetchCatalog()
     ]);
     // Фильтр использует существующий список ролей проекта.
     state.roles = rolesStore.allRoles.map(role => ({
@@ -179,7 +177,7 @@ const fetchPage = async (): Promise<void> => {
     }
     // Снимок разрешений загружается только при наличии роли.
     if (state.selectedRoleId) {
-      const role = await rolePermissionsStore.fetchRolePermissions(
+      const role = await rolePermissions.fetchRolePermissions(
         Number(state.selectedRoleId)
       );
       // Серверная версия становится основой формы.
@@ -198,7 +196,7 @@ const fetchPage = async (): Promise<void> => {
 const loadSelectedRole = async (): Promise<void> => {
   // Пустой выбор очищает прежний снимок роли.
   if (!state.selectedRoleId) {
-    rolePermissionsStore.clearSelectedRole();
+    rolePermissions.clearSelectedRole();
     state.selectedPermissionIds = [];
     state.originalPermissionIds = [];
     return;
@@ -208,7 +206,7 @@ const loadSelectedRole = async (): Promise<void> => {
   state.loader = true;
   try {
     // Всегда запрашивается свежая permissionsVersion выбранной роли.
-    const role = await rolePermissionsStore.fetchRolePermissions(
+    const role = await rolePermissions.fetchRolePermissions(
       Number(state.selectedRoleId)
     );
     // Несохранённое состояние предыдущей роли заменяется серверным снимком.
@@ -258,8 +256,8 @@ const savePermissions = async (): Promise<void> => {
   // Отдельный флаг сохраняет loader поверх уже загруженной страницы.
   state.saving = true;
   try {
-    // Store отправляет текущую optimistic version выбранной роли.
-    const role = await rolePermissionsStore.saveRolePermissions(
+    // Composable отправляет текущую optimistic version выбранной роли.
+    const role = await rolePermissions.saveRolePermissions(
       state.selectedPermissionIds
     );
     // Новый серверный снимок сбрасывает признак несохранённых изменений.
@@ -290,7 +288,7 @@ const getErrorMessage = (error: unknown): string => {
 onMounted(fetchPage);
 onBeforeUnmount(() => {
   // При уходе со страницы выбранная роль не должна влиять на следующее открытие.
-  rolePermissionsStore.clearSelectedRole();
+  rolePermissions.clearSelectedRole();
 });
 const { startThisTour } = useTour('roli-user-page-tour', roliUserPageTour);
 </script>

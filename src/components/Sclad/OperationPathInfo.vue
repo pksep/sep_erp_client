@@ -557,7 +557,7 @@ import {
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useMarkStore } from '@/stores/marks';
+import useMarksApi from '@/api/marks';
 import {
   IOperationPathInfoEmit,
   IOperationPathInfoProps,
@@ -583,7 +583,7 @@ import type {
 } from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
 
-const markStore = useMarkStore();
+const marksApi = useMarksApi();
 const { fetchGetTechProcess } = useTechProcess();
 const { fetchExceptionPagination } = useException();
 
@@ -833,9 +833,10 @@ const addMark = operation => {
   state.isShowMarkModal = true;
 };
 
+/** Архивирует отметку и сохраняет прежние уведомления и события обновления. */
 const deleteMarkChild = async (): Promise<void> => {
   state.loader = true;
-  const res = await markStore.fetchBanMarks(state.confirmBunId);
+  const res = await marksApi.fetchBanMarks(state.confirmBunId);
   state.loader = false;
   if (!res) {
     return showMessage('', 'Не получилось перенести отметку в архив', 'e');
