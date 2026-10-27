@@ -136,6 +136,7 @@
         :items="mediaSliderItems"
         :open="isMediaSliderOpen"
         @close="closeMediaSlider"
+        @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
       />
     </Teleport>
   </div>
@@ -171,6 +172,7 @@ import {
 import { MentionNode } from './MentionNode';
 import { useTiptapMentions } from './composables/useTiptapMentions';
 import './styles/editor-mentions.css';
+import { showMessage } from '@/utils/helpers/show-message';
 
 import Image from '@tiptap/extension-image';
 import FileAttachment from './FileAttachmentNode';
