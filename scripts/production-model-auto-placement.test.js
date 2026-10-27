@@ -262,7 +262,11 @@ test('промежутки не снижают вместимость больш
 function setupPage(
   fetchActive,
   items = [equipment(1), equipment(2)],
-  saveResponse = async data => ({ revision: 2, layout: data.layout })
+  saveResponse = async data => ({ revision: 2, layout: data.layout }),
+  loadResponse = async () => ({
+    revision: 1,
+    layout: { version: 1, stations: [] }
+  })
 ) {
   const messages = [];
   const unmounted = [];
@@ -280,12 +284,9 @@ function setupPage(
         onUnmounted: callback => unmounted.push(callback)
       },
       'vue-router': { onBeforeRouteLeave: () => {} },
-      '@pksep/reqi': { isConflictError: () => false },
+      '@pksep/reqi': { isConflictError: error => error?.status === 409 },
       '@/api/production-model': {
-        fetchProductionModel: async () => ({
-          revision: 1,
-          layout: { version: 1, stations: [] }
-        }),
+        fetchProductionModel: loadResponse,
         saveProductionModel: async data => {
           writes += 1;
           return saveResponse(data);
@@ -653,6 +654,10 @@ test('подписи кнопок не меняются при сохранен�
   }
   assert.match(buttons[1], />Расставить из имеющихся<\/YButton\s*>/);
   assert.match(buttons[2], />Сохранить<\/YButton\s*>/);
+  assert.doesNotMatch(
+    descriptor.template.content,
+    /class="notice"|role="alert"|Загрузить с сервера|Повторить загрузку справочников/
+  );
 });
 
 test('ожидание сохранения по-прежнему запрещает повторную запись и изменение черновика', async () => {
@@ -807,4 +812,123 @@ test('карточка оборудования загружает, отправ
     /EquipmentPreviewKindSchema\.nullable\(\)\.safeParse\([\s\S]*state\.getOneNameEquipment\.previewKind/
   );
   assert.match(editor, /state\.entity\.previewKind = kind/);
+});
+
+test('ошибка загрузки использует верхнее уведомление, сохраняет карту и позволяет повтор', async () => {
+  let failed = true;
+  const context = setupPage(undefined, undefined, undefined, async () => {
+    if (failed) throw new Error('offline');
+
+    return { revision: 2, layout: { version: 1, stations: [station(2)] } };
+  });
+  const saved = { revision: 1, layout: { version: 1, stations: [station(1)] } };
+  context.page.snapshot.value = saved;
+  context.page.restoreLayout(saved.layout);
+
+  await context.page.reloadLayout();
+  assert.equal(context.messages.length, 1);
+  assert.equal(context.messages[0][2], 'e');
+  assert.match(context.messages[0][1], /Не удалось загрузить общую планировку/);
+  assert.equal(context.page.stations.value[0].equipmentId, 1);
+  assert.equal(context.page.snapshot.value.revision, 1);
+  assert.equal(context.page.loading.value, false);
+
+  failed = false;
+  await context.page.reloadLayout();
+  assert.equal(context.page.stations.value[0].equipmentId, 2);
+  assert.equal(context.page.layoutError.value, '');
+  assert.equal(context.messages.length, 1);
+});
+
+test('отказ сохранения и конфликт показываются штатно и не стирают черновик', async () => {
+  for (const status of [500, 409]) {
+    const context = setupPage(undefined, undefined, async () => {
+      throw Object.assign(new Error('failed'), { status });
+    });
+    context.page.stations.value = [station(1)];
+
+    await context.page.save();
+    assert.equal(context.messages.length, 1);
+    assert.equal(context.messages[0][2], 'e');
+    assert.match(
+      context.messages[0][1],
+      status === 409 ? /Коллега/ : /Сохранение не выполнено/
+    );
+    assert.equal(context.page.dirty.value, true);
+    assert.equal(context.page.stations.value[0].equipmentId, 1);
+    assert.equal(context.page.snapshot.value.revision, 1);
+    assert.equal(context.page.saving.value, false);
+  }
+});
+
+test('сбой справочников сохраняет данные, сообщает штатно и не уведомляет после ухода', async () => {
+  const messages = [];
+  const unmounted = [];
+  let rejectRequest = false;
+  let failLate;
+  const module = evaluate(
+    readFileSync(
+      new URL(
+        '../src/views/ProductionModel/use-production-model-data.ts',
+        import.meta.url
+      ),
+      'utf8'
+    ),
+    {
+      vue: {
+        ...vue,
+        onMounted: () => {},
+        onUnmounted: callback => unmounted.push(callback),
+        watch: () => {}
+      },
+      '@/api/equipment': {
+        default: () => ({
+          fetchAllEquipment: async () => {
+            if (rejectRequest) throw new Error('offline');
+            if (failLate)
+              return new Promise((_, reject) => {
+                failLate = reject;
+              });
+
+            return [equipment(1)];
+          }
+        })
+      },
+      '@/api/users': { default: () => ({ fetchGetAllUsers: async () => [] }) },
+      '@/api/operation': {
+        default: () => ({ getAllTypeOperations: async () => [] })
+      },
+      '@/api/production-task': { default: () => ({}) },
+      './equipment-activity': { equipmentPosition: () => ({}) },
+      '@/utils/helpers/show-message': {
+        showMessage: (...args) => messages.push(args)
+      }
+    },
+    { document: { removeEventListener: () => {} } }
+  );
+  const data = module.useProductionModelData({
+    stations: vue.ref([]),
+    canViewTasks: vue.computed(() => false)
+  });
+
+  await data.loadCatalogs();
+  rejectRequest = true;
+  await data.loadCatalogs();
+  assert.equal(data.equipment.value[0].id, 1);
+  assert.equal(data.catalogsError.value, true);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0][2], 'e');
+
+  rejectRequest = false;
+  await data.loadCatalogs();
+  assert.equal(data.catalogsError.value, false);
+  assert.equal(messages.length, 1);
+
+  failLate = true;
+  const pending = data.loadCatalogs();
+  unmounted.forEach(callback => callback());
+  failLate(new Error('late failure'));
+  await pending;
+  assert.equal(messages.length, 1);
+  assert.equal(data.equipment.value[0].id, 1);
 });

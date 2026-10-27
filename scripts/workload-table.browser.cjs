@@ -98,10 +98,12 @@ async function main() {
         if (!opened) return null;
         const route = router.resolve(opened.url);
         const props = route.matched.at(-1).props.default(route);
-        const range = props.readyStartDate
+        const startDate = props.readyStartDate ?? props.automaticStartDate;
+        const endDate = props.readyEndDate ?? props.automaticEndDate;
+        const range = startDate
           ? getOptionalTimeForRequest({
-              start: new Date(props.readyStartDate),
-              end: new Date(props.readyEndDate)
+              start: new Date(startDate),
+              end: new Date(endDate)
             })
           : undefined;
 
@@ -113,8 +115,8 @@ async function main() {
           range: range
             ? { start: range.start.toISOString(), end: range.end.toISOString() }
             : null,
-          localDay: props.readyStartDate
-            ? new Date(props.readyStartDate).toLocaleDateString('sv-SE')
+          localDay: startDate
+            ? new Date(startDate).toLocaleDateString('sv-SE')
             : null
         };
       };
@@ -148,7 +150,7 @@ async function main() {
             { startWorkloadMinutes: 480, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 481, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 239, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 720, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 10, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 59.6, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 },
@@ -250,7 +252,7 @@ async function main() {
       '8:00 ч',
       '8:01 ч',
       '7:59 ч',
-      '3:59 ч',
+      '12:00 ч',
       '0:10 ч',
       '1:00 ч',
       '25:30 ч',
@@ -274,6 +276,17 @@ async function main() {
         assert.equal(
           await cells.locator('.workload-hours-badge_full').count(),
           1
+        );
+        assert.equal(
+          await cells.locator('.workload-hours-badge_overloaded').count(),
+          4
+        );
+        assert.equal(
+          await cells
+            .nth(8)
+            .locator('.workload-hours-badge')
+            .getAttribute('title'),
+          'Назначено по дате начала. Норма: 8:00 ч. Перегрузка: 4:00 ч'
         );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
@@ -339,6 +352,7 @@ async function main() {
           return {
             neutral: resolveColor('--text-primary'),
             full: resolveColor('--status-success'),
+            overloaded: resolveColor('--status-errorDark'),
             debt: resolveColor('--table-surface-banActive'),
             noDebt: resolveColor('--table-surface-green')
           };
@@ -351,7 +365,11 @@ async function main() {
           );
           assert.equal(
             badge.color,
-            index === 5 ? semanticColors.full : semanticColors.neutral
+            index === 5
+              ? semanticColors.full
+              : [6, 8, 11, 12].includes(index)
+                ? semanticColors.overloaded
+                : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -404,6 +422,10 @@ async function main() {
         assert.equal(
           await detailCells.locator('.workload-hours-badge_full').count(),
           1
+        );
+        assert.equal(
+          await detailCells.locator('.workload-hours-badge_overloaded').count(),
+          4
         );
         assert.equal(
           await detailCells
@@ -508,12 +530,15 @@ async function main() {
         }
 
         // Оба компонента открывают текущий ресурс с фильтром ровно на один день.
-        for (const [dayCell, selectedDay] of [
+        for (const [dayCell, selectedDay, isStartWorkload] of [
           [cells.first(), '2099-01-01'],
           [detailCells.first(), '2099-01-01'],
           [cells.nth(1), '2099-01-02'],
           [detailCells.nth(1), '2099-01-02']
-        ]) {
+        ].flatMap(([cell, day]) => [
+          [cell.locator('[class$="__timing"]'), day, false],
+          [cell.locator('.workload-hours-badge'), day, true]
+        ])) {
           await dayCell.click();
           const opened = await page.evaluate(() => window.takeOpenedTask());
           assert.equal(opened.target, '_blank');
@@ -525,10 +550,21 @@ async function main() {
             taskId: 'null',
             [mode === 'metall' ? 'equipmentId' : 'userId']: '1'
           });
-          assert.deepEqual(opened.query, {
-            readyStartDate: `${selectedDay}T00:00:00`,
-            readyEndDate: `${selectedDay}T00:00:00`
-          });
+          const date = `${selectedDay}T00:00:00`;
+          assert.deepEqual(
+            opened.query,
+            isStartWorkload
+              ? {
+                  automaticStartDate: date,
+                  automaticEndDate: date,
+                  operationsStartDate: date,
+                  operationsEndDate: date,
+                  ...(mode === 'metall'
+                    ? { cbedStartDate: date, cbedEndDate: date }
+                    : {})
+                }
+              : { readyStartDate: date, readyEndDate: date }
+          );
           assert.equal(opened.localDay, selectedDay);
           // Ожидаем полный локальный день, как при выборе в календаре.
           const expectedRange = await page.evaluate(day => {
@@ -568,11 +604,16 @@ async function main() {
           await page.evaluate(() => window.setWorkloadPermission(false));
           for (const dayCell of [cells.first(), detailCells.first()]) {
             assert.equal(await dayCell.getAttribute('aria-disabled'), 'true');
-            await dayCell.dispatchEvent('click');
-            assert.equal(
-              await page.evaluate(() => window.takeOpenedTask()),
-              null
-            );
+            for (const target of [
+              dayCell.locator('[class$="__timing"]'),
+              dayCell.locator('.workload-hours-badge')
+            ]) {
+              await target.dispatchEvent('click');
+              assert.equal(
+                await page.evaluate(() => window.takeOpenedTask()),
+                null
+              );
+            }
           }
           await page.evaluate(() => window.setWorkloadPermission(true));
         }
