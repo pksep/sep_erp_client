@@ -29,10 +29,7 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template
-          v-if="isProductionTaskView"
-          #production-tasks="{ warehouseQuantity }"
-        >
+        <template #production-tasks="{ warehouseQuantity }">
           <OperationPathTasks
             ref="productionTasks"
             :entity-id="state.fetchedMetaloworking.detal.id"
