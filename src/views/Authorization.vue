@@ -121,11 +121,11 @@
         <LoginForm
           v-model="state.loginData"
           data-testid="Authorization-LoginForm"
-          :login-blocked="isLoginBlocked"
           :class="[
             'authorization__block-sessions-login',
             { 'authorization__block-sessions-login--page': !state.isNotLogin }
           ]"
+          :login-blocked="isLoginBlocked"
           @unmount="login"
         >
           <template #header>
