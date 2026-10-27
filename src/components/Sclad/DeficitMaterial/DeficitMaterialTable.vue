@@ -441,10 +441,8 @@
 
             <!-- Дефицит -->
             <YTableTd
+              v-number-colored
               class="deficit-material-table__td center"
-              :class="{
-                'deficit-material-table__td_deficit': unit.deficit < 0
-              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficit`"
             >
               {{ unit.deficit }}
@@ -522,11 +520,8 @@
 
             <!-- Дефицит с учетом прихода -->
             <YTableTd
+              v-number-colored
               class="deficit-material-table__td center"
-              :class="{
-                'deficit-material-table__td_deficit':
-                  unit.deficitWithProduction < 0
-              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdDeficitWithProduction`"
             >
               {{ unit.deficitWithProduction }}
@@ -534,10 +529,8 @@
 
             <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
             <YTableTd
+              v-number-colored
               class="deficit-material-table__td center"
-              :class="{
-                'deficit-material-table__td_deficit': unit.realReamining < 0
-              }"
               :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdRealRemaining`"
             >
               {{ unit.realReamining }}

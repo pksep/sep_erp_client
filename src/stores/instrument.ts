@@ -1,8 +1,11 @@
-import Req, { Reqi } from '@/utils/req';
+import useInstrument from '@/api/instrument';
+import type {
+  TCreateNameInstrumentPayload,
+  TUpdateNameInstrumentPayload
+} from '@/api/interface/instrument.interface';
 import {
   CheckNameInstrumentUniqueDtoZodType,
   CreateInstrumentDtoType,
-  CreateNameInstrumentDtoType,
   CreatePTInstrumentDtoType,
   IGetArchiveEntities,
   InstansTypeInstrument,
@@ -10,12 +13,13 @@ import {
   ModelInstrument,
   ModelNameInstrument,
   ModelPInstrument,
-  UpdateNameInstrumentDtoType,
   UpdatePTInstrumentDtoType,
   UpdateTInstrumentDtoType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
+
+const instrumentApi = useInstrument();
 
 export const useInstrumentStore = defineStore('instrument', {
   state: () => ({
@@ -47,53 +51,38 @@ export const useInstrumentStore = defineStore('instrument', {
     getLinkIdInstrument: state => state._linkId
   },
   actions: {
+    /** Загружает все типы инструмента и оснастки. */
     async fetchAllInstrumentsType(): Promise<void> {
-      const res = await Req(`api/instrument`);
+      // Обновляем справочник только после успешного ответа.
+      const res = await instrumentApi.fetchAllInstrumentTypes();
       if (!res) return null;
 
       this.addAllTInstrument(res);
     },
 
+    /** Проверяет имя карточки инструмента. */
     async checkNameUniq(name: string): Promise<number> {
-      const res = await Req(`api/instrument/name/check`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name: name.trim() })
-      });
+      // API сохраняет прежнее удаление пробелов по краям.
+      const res = await instrumentApi.fetchCheckNameInstrument(name);
       if (!res) return 0;
 
       return res;
     },
 
+    /** Проверяет уникальность имени типа или подтипа. */
     async checkNameExisting(
       data: CheckNameInstrumentUniqueDtoZodType
     ): Promise<number> {
-      const res = await Req(`api/instrument/name/unique`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Переиспользуем существующую каноническую проверку.
+      const res = await instrumentApi.fetchCheckInstrumentNameExisting(data);
       if (!res) return null;
 
       return res;
     },
+    /** Создаёт тип инструмента и обновляет локальный список. */
     async addNewTInstrument(data: CreateInstrumentDtoType): Promise<void> {
-      const res = await Req(`api/instrument`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Отправляем исходный DTO через готовый API-метод.
+      const res = await instrumentApi.fetchCreateInstrumentType(data);
 
       if (!res) return null;
 
@@ -101,36 +90,25 @@ export const useInstrumentStore = defineStore('instrument', {
       this.addOneTInstrument(res);
       showMessage('', 'Тип успешно создан', 's');
     },
+    /** Обновляет тип инструмента и перезагружает справочник. */
     async updateTInstrument(data: UpdateTInstrumentDtoType): Promise<void> {
-      const res = await Req(`api/instrument/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Сохраняем тип на сервере до обновления списка.
+      const res = await instrumentApi.fetchUpdateInstrumentType(data);
 
       if (!res) return null;
 
       this.fetchAllInstrumentsType();
       showMessage('', 'Тип успешно обновлен', 's');
     },
+    /** Загружает страницу типов инструмента. */
     async fetchAllTypeInstrumentPagination(
       data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
     ): Promise<void> {
+      // Сохраняем прежнюю нормализацию объекта фильтров store.
       data.instance_type = data.instans || 0;
       delete data.instans;
-      const res = await Reqi(`api/instrument/type/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+
+      const res = await instrumentApi.fetchTypeInstrumentPagination(data);
       if (data.page === 0) {
         this.setAllTypeInstrumentPagination(res);
       } else {
@@ -153,14 +131,7 @@ export const useInstrumentStore = defineStore('instrument', {
       data.instance_type = data.instans || 0;
       // Удаляем UI-поле, чтобы не отправлять его на backend.
       delete data.instans;
-      const res = await Reqi(`api/instrument/subtype/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await instrumentApi.fetchSubtypeInstrumentPagination(data);
       if (data.page === 0) {
         // Первая страница полностью заменяет текущий список.
         this.setAllSubtypeInstrumentPagination(res);
@@ -186,14 +157,7 @@ export const useInstrumentStore = defineStore('instrument', {
       data.instance_type = data.instans || 0;
       // Удаляем UI-поле, чтобы не отправлять его на backend.
       delete data.instans;
-      const res = await Reqi(`api/instrument/instrument/pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      const res = await instrumentApi.fetchInstrumentPagination(data);
 
       if (data.page === 0) {
         // Первая страница полностью заменяет текущий список.
@@ -210,17 +174,10 @@ export const useInstrumentStore = defineStore('instrument', {
         }
       }
     },
+    /** Создаёт подтип инструмента и добавляет его в список. */
     async addNewPTInstrument(data: CreatePTInstrumentDtoType): Promise<void> {
-      const res = await Req(`api/instrument/pt`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Передаём тот же DTO серверному методу создания подтипа.
+      const res = await instrumentApi.fetchCreateInstrumentSubtype(data);
 
       if (!res) return null;
 
@@ -228,17 +185,10 @@ export const useInstrumentStore = defineStore('instrument', {
       showMessage('', 'Подтип успешно создан', 's');
     },
 
+    /** Обновляет подтип инструмента и его локальную запись. */
     async updatePTInstryment(data: UpdatePTInstrumentDtoType): Promise<void> {
-      const res = await Req(`api/instrument/pt/update`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...data
-        })
-      });
+      // Сохраняем прежний порядок обновления store и справочника.
+      const res = await instrumentApi.fetchUpdateInstrumentSubtype(data);
 
       if (!res) return null;
 
@@ -246,26 +196,29 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
       showMessage('', 'Подтип успешно обновлен', 's');
     },
+    /** Загружает наименования выбранного подтипа. */
     async getAllPTInstances(id: number): Promise<void> {
-      const res = await Req(`api/instrument/pt/${id}`);
+      // Получаем подтип со связанными наименованиями.
+      const res = await instrumentApi.fetchOneInstrumentSubtype(id);
       if (!res) return null;
 
       this.getAllName(res);
     },
 
+    /** Загружает все активные подтипы инструмента. */
     async fetchAllInstrumentsSubtype(): Promise<void> {
-      const res = await Req(`api/instrument/pt/`);
+      // Обновляем список после ответа сервера.
+      const res = await instrumentApi.fetchAllInstrumentSubtypes();
       if (!res) return null;
 
       this.pushPTInstrumentList(res);
     },
+    /** Создаёт карточку инструмента с возможными вложениями. */
     async addNameInstrument(
-      data: CreateNameInstrumentDtoType
+      data: TCreateNameInstrumentPayload
     ): Promise<ModelNameInstrument> {
-      const res = await Req(`api/instrument/nameinstrument`, {
-        method: 'post',
-        body: data
-      });
+      // FormData передаётся без преобразования, как в старом Req.
+      const res = await instrumentApi.fetchCreateNameInstrument(data);
 
       if (!res) return null;
 
@@ -273,44 +226,48 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       return res;
     },
+    /** Загружает карточку инструмента по идентификатору. */
     async fetchOneNameInstrument(id: number): Promise<ModelNameInstrument> {
-      const result = await Reqi(`api/instrument/name/${id}`);
+      // Локально сохраняем тот же объект карточки.
+      const result = await instrumentApi.fetchNameInstrumentById(id);
       this.addOneNameInstrument(result);
       return result;
     },
 
+    /** Возвращает выбранный тип инструмента. */
     async getOneInstrumentType(_id: number): Promise<ModelInstrument> {
-      const res = await Req(`api/instrument/type/${_id}`);
+      // Используем готовый метод чтения типа.
+      const res = await instrumentApi.fetchOneInstrumentType(_id);
       if (!res) return null;
 
       return res;
     },
+    /** Возвращает выбранный подтип инструмента. */
     async getOneInstrumentSubType(_id: number): Promise<ModelPInstrument> {
-      const res = await Req(`api/instrument/pt/${_id}`);
+      // Используем готовый метод чтения подтипа.
+      const res = await instrumentApi.fetchOneInstrumentSubtype(_id);
       if (!res) return null;
 
       return res;
     },
+    /** Обновляет карточку инструмента с вложениями. */
     async updateNameInstrument(
-      data: UpdateNameInstrumentDtoType
+      data: TUpdateNameInstrumentPayload
     ): Promise<ModelNameInstrument> {
-      const res = await Req(`api/instrument/nameinstrument/update`, {
-        method: 'post',
-        body: data
-      });
+      // Передаём исходное тело запроса серверному interceptor.
+      const res = await instrumentApi.fetchUpdateNameInstrument(data);
 
       if (!res) return null;
       return res;
     },
-    /** Архивирует инструмент и сообщает вызывающему коду результат. */
-    async banNameInstrument(id: number): Promise<boolean> {
-      // Отправляем прежний запрос архивации по id инструмента.
-      const res = await Req(`api/instrument/ban/${id}`, {
-        method: 'delete'
-      });
+    /** Архивирует карточку инструмента и скрывает её в списке. */
+    async banNameInstrument(id: number): Promise<void> {
+      // Уведомление и локальную мутацию выполняем после ответа сервера.
+      const res = await instrumentApi.fetchArchiveNameInstrument(id);
+      if (!res) return null;
 
       // Не меняем состояние клиента при неуспешном ответе.
-      if (!res) return false;
+      if (!res) return;
 
       // Сохраняем прежние уведомление и очистку store после успеха.
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
@@ -318,36 +275,33 @@ export const useInstrumentStore = defineStore('instrument', {
       this.hideNameInstrument(id);
 
       // Родитель использует результат для сброса локального выбора.
-      return true;
+      return;
     },
+    /** Загружает все активные карточки инструмента. */
     async fetchAllInstruments(): Promise<void> {
-      const res = await Req(`api/instrument/nameinstrument`);
+      // Заменяем локальный список ответом сервера.
+      const res = await instrumentApi.fetchAllNameInstruments();
 
       if (!res) return null;
 
       this.pushAllNameInstrument(res);
     },
+    /** Загружает архивные карточки инструмента по строке поиска. */
     async getAllNameInstrumentArchive(
       data: IGetArchiveEntities
     ): Promise<void> {
-      const res = await Req(`api/instrument/nameinstrument/archive/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      // Ответ архива сохраняет короткий формат записей.
+      const res = await instrumentApi.fetchArchivedNameInstruments(data);
 
       if (!res) return null;
 
       this.pushAllNameInstrument(res);
     },
 
+    /** Архивирует тип инструмента и удаляет его из локального списка. */
     async banTInstrumen(id: number): Promise<ModelInstrument> {
-      const res = await Req(`api/instrument/${id}`, {
-        method: 'delete'
-      });
+      // Локальную мутацию оставляем после успешного ответа.
+      const res = await instrumentApi.fetchDeleteInstrumentType(id);
       if (!res) return null;
 
       this.removeTInstrument(id);
@@ -355,10 +309,10 @@ export const useInstrumentStore = defineStore('instrument', {
       return res;
     },
 
+    /** Архивирует подтип инструмента и удаляет его из локального списка. */
     async banPTInstrumen(id: number): Promise<ModelPInstrument> {
-      const res = await Req(`api/instrument/pt/${id}`, {
-        method: 'delete'
-      });
+      // Локальную мутацию оставляем после успешного ответа.
+      const res = await instrumentApi.fetchDeleteInstrumentSubtype(id);
       if (!res) return null;
 
       this.removePTInstrument(id);

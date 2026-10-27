@@ -1,0 +1,382 @@
+import { ExportResultCode } from '@opentelemetry/core';
+import { SeverityNumber } from '@opentelemetry/api-logs';
+import type { ExportResult } from '@opentelemetry/core';
+import type {
+  LogRecordExporter,
+  ReadableLogRecord
+} from '@opentelemetry/sdk-logs';
+import type { IClientTelemetryEvent } from '@/telemetry/interface/erp-log-exporter.interface';
+import { getClientTelemetryContext } from '@/telemetry/client-context';
+import { showUnstableConnectionWarningOnce } from '@/telemetry/unstable-connection-warning';
+
+const MAX_EVENTS = 50;
+const MAX_BYTES = 64 * 1024;
+const DEFAULT_RETRY_SECONDS = 60;
+const encoder = new TextEncoder();
+const allowedMessages = new Set([
+  'Application started',
+  'Client error',
+  'WebSocket reconnect failed',
+  'Application bootstrap failed',
+  'HTTP response received',
+  'HTTP request failure rate',
+  'VPN assessment'
+]);
+const allowedEventNames = new Set([
+  'app.started',
+  'app.bootstrap_failed',
+  'vue.error',
+  'browser.error',
+  'browser.unhandled_rejection',
+  'http.client.error',
+  'http.client.response',
+  'http.client.failure_rate',
+  'websocket.connect_error',
+  'websocket.reconnect_failed',
+  'client.vpn_assessment'
+]);
+const allowedMethods = new Set([
+  'GET',
+  'POST',
+  'PUT',
+  'PATCH',
+  'DELETE',
+  'HEAD',
+  'OPTIONS'
+]);
+
+/** Проверяет буквальное notRussia=true в ответе сервера. */
+const hasNotRussia = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null || !('events' in value))
+    return false;
+
+  if (!Array.isArray(value.events)) return false;
+
+  return value.events.some(
+    (event: unknown): boolean =>
+      typeof event === 'object' &&
+      event !== null &&
+      'notRussia' in event &&
+      event.notRussia === true
+  );
+};
+
+/** Строит endpoint на том же ERP backend, что обслуживает обычные API-запросы. */
+export const resolveErpTelemetryEndpoint = (
+  serverBase: string
+): URL | undefined => {
+  try {
+    const endpoint = new URL('api/telemetry/events', serverBase);
+
+    return ['http:', 'https:'].includes(endpoint.protocol)
+      ? endpoint
+      : undefined;
+  } catch {
+    // Некорректный адрес ERP отключает только отправку телеметрии.
+    return undefined;
+  }
+};
+
+/** Преобразует уровень OpenTelemetry в уровень ERP. */
+const toLevel = (severity?: SeverityNumber): IClientTelemetryEvent['level'] => {
+  if (severity === undefined) return 'info';
+
+  if (severity >= SeverityNumber.FATAL) return 'fatal';
+  if (severity >= SeverityNumber.ERROR) return 'error';
+  if (severity >= SeverityNumber.WARN) return 'warn';
+  if (severity >= SeverityNumber.INFO) return 'info';
+  if (severity >= SeverityNumber.DEBUG) return 'debug';
+
+  return 'trace';
+};
+
+/** Выбирает только безопасные, заранее определённые поля записи. */
+export const toClientTelemetryEvent = (
+  record: ReadableLogRecord
+): IClientTelemetryEvent | undefined => {
+  const attributes = record.attributes;
+  const name = attributes['event.name'];
+
+  // Не пропускаем произвольные имена, сообщения или атрибуты SDK.
+  if (
+    record.instrumentationScope.name !== 'sep-erp-client' ||
+    typeof name !== 'string' ||
+    !allowedEventNames.has(name)
+  ) {
+    return undefined;
+  }
+
+  const event: IClientTelemetryEvent = {
+    name,
+    level: toLevel(record.severityNumber),
+    ...getClientTelemetryContext()
+  };
+  const message = record.body;
+  const route = attributes['http.route'] || attributes['app.route'];
+  const method = attributes['http.request.method'];
+  const status = attributes['http.response.status_code'];
+  const duration = attributes.duration_ms;
+  const totalRequests = attributes['http.total_requests'];
+  const failedRequests = attributes['http.failed_requests'];
+  const failureRate = attributes['http.failure_rate'];
+  const windowMs = attributes['http.window_ms'];
+  const requestId = attributes['http.request_id'];
+  const geoTimeZone = attributes['geo.time_zone'];
+  const geoStatus = attributes['geo.status'];
+  const vpnUsed = attributes['vpn.used'];
+  const latitude = attributes['geo.latitude'];
+  const longitude = attributes['geo.longitude'];
+  const traceId = record.spanContext?.traceId;
+
+  // Исключаем произвольные тексты, URL, stack и неизвестные атрибуты.
+  if (typeof message === 'string' && allowedMessages.has(message))
+    event.message = message;
+  if (
+    name !== 'http.client.failure_rate' &&
+    typeof route === 'string' &&
+    /^\/[a-zA-Z0-9_/.:-]{0,2047}$/.test(route)
+  ) {
+    event.route = route;
+  }
+  if (typeof method === 'string' && allowedMethods.has(method)) {
+    event.method = method as IClientTelemetryEvent['method'];
+  }
+  if (
+    typeof status === 'number' &&
+    Number.isInteger(status) &&
+    status >= 100 &&
+    status <= 599
+  ) {
+    event.status = status;
+  }
+  if (
+    typeof duration === 'number' &&
+    Number.isFinite(duration) &&
+    duration >= 0 &&
+    duration <= 86400000
+  ) {
+    event.duration = duration;
+  }
+  // Агрегатные поля принимаем только у известного события и в заданных границах.
+  if (name === 'http.client.failure_rate') {
+    if (
+      typeof totalRequests === 'number' &&
+      Number.isSafeInteger(totalRequests) &&
+      totalRequests >= 1 &&
+      typeof failedRequests === 'number' &&
+      Number.isSafeInteger(failedRequests) &&
+      failedRequests >= 0 &&
+      failedRequests <= totalRequests &&
+      typeof failureRate === 'number' &&
+      Number.isFinite(failureRate) &&
+      failureRate >= 0 &&
+      failureRate <= 1 &&
+      typeof windowMs === 'number' &&
+      Number.isInteger(windowMs) &&
+      windowMs >= 1 &&
+      windowMs <= 86400000
+    ) {
+      event.totalRequests = totalRequests;
+      event.failedRequests = failedRequests;
+      event.failureRate = failureRate;
+      event.windowMs = windowMs;
+    } else {
+      return undefined;
+    }
+  }
+  if (
+    typeof requestId === 'string' &&
+    /^[a-zA-Z0-9_.:-]{1,128}$/.test(requestId)
+  ) {
+    event.requestId = requestId;
+  }
+  if (typeof traceId === 'string' && /^[a-fA-F0-9]{32}$/.test(traceId)) {
+    event.traceId = traceId;
+  }
+  if (name === 'client.vpn_assessment') {
+    if (
+      typeof geoTimeZone === 'string' &&
+      geoTimeZone.length <= 64 &&
+      /^[A-Za-z_+-]+(?:\/[A-Za-z0-9_+-]+){0,2}$/.test(geoTimeZone)
+    ) {
+      event.geoTimeZone = geoTimeZone;
+    }
+    if (
+      geoStatus === 'granted' ||
+      geoStatus === 'denied' ||
+      geoStatus === 'unavailable' ||
+      geoStatus === 'timeout' ||
+      geoStatus === 'error'
+    ) {
+      event.geoStatus = geoStatus;
+    }
+    if (typeof vpnUsed === 'boolean') event.vpnUsed = vpnUsed;
+    if (
+      geoStatus === 'granted' &&
+      typeof latitude === 'number' &&
+      Number.isFinite(latitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      typeof longitude === 'number' &&
+      Number.isFinite(longitude) &&
+      longitude >= -180 &&
+      longitude <= 180
+    ) {
+      event.latitude = latitude;
+      event.longitude = longitude;
+    }
+  }
+
+  return event;
+};
+
+/** Считывает Retry-After сервера в секундах или как HTTP-date. */
+const retryDelay = (header: string | null): number => {
+  const seconds = header === null ? NaN : Number(header);
+
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return seconds * 1000;
+  }
+
+  const date = header === null ? NaN : Date.parse(header);
+
+  return Number.isFinite(date)
+    ? Math.max(date - Date.now(), 0)
+    : DEFAULT_RETRY_SECONDS * 1000;
+};
+
+/** Отправляет JSON batches в ERP без повторной инструментализации fetch. */
+export class ErpLogExporter implements LogRecordExporter {
+  private retryAfter = 0;
+  private unauthorized = false;
+  private stopped = false;
+  private sessionGeneration = 0;
+
+  constructor(private readonly endpoint: string) {}
+
+  /** Передаёт не более 50 событий и 64 КиБ на запрос. */
+  export(
+    records: ReadableLogRecord[],
+    callback: (result: ExportResult) => void
+  ): void {
+    if (this.stopped || this.unauthorized || Date.now() < this.retryAfter) {
+      callback({ code: ExportResultCode.SUCCESS });
+
+      return;
+    }
+
+    const events = records
+      .map(toClientTelemetryEvent)
+      .filter((event): event is IClientTelemetryEvent => event !== undefined);
+
+    // Принятый callback освобождает очередь SDK даже при сетевом сбое.
+    void this.send(events).then(
+      () => callback({ code: ExportResultCode.SUCCESS }),
+      () => callback({ code: ExportResultCode.SUCCESS })
+    );
+  }
+
+  /** Формирует очередной batch с учётом числа событий и UTF-8 байт. */
+  private async send(events: IClientTelemetryEvent[]): Promise<void> {
+    let batch: IClientTelemetryEvent[] = [];
+
+    for (const event of events) {
+      const candidate = [...batch, event];
+      const bytes = encoder.encode(
+        JSON.stringify({ events: candidate })
+      ).byteLength;
+
+      if (candidate.length > MAX_EVENTS || bytes > MAX_BYTES) {
+        if (batch.length && !(await this.post(batch))) return;
+
+        batch = [event];
+
+        // Один слишком большой event пропускаем, не отправляя ошибочный запрос.
+        if (
+          encoder.encode(JSON.stringify({ events: batch })).byteLength >
+          MAX_BYTES
+        ) {
+          batch = [];
+        }
+      } else {
+        batch = candidate;
+      }
+    }
+
+    if (batch.length) await this.post(batch);
+  }
+
+  /** Публикует один batch на ERP API с обычными сессионными cookies. */
+  private async post(events: IClientTelemetryEvent[]): Promise<boolean> {
+    if (this.stopped || this.unauthorized || Date.now() < this.retryAfter)
+      return false;
+
+    const sessionGeneration = this.sessionGeneration;
+
+    try {
+      const response = await fetch(this.endpoint, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ events }),
+        signal: AbortSignal.timeout(5000)
+      });
+
+      // 401 останавливает отправку до новой ERP-сессии, 429 — на срок сервера.
+      if (
+        response.status === 401 &&
+        sessionGeneration === this.sessionGeneration
+      ) {
+        this.unauthorized = true;
+      }
+      if (response.status === 429) {
+        this.retryAfter =
+          Date.now() + retryDelay(response.headers.get('Retry-After'));
+      }
+
+      if (response.status !== 200) return false;
+
+      // Ответ старого запроса после нового входа не меняет состояние баннера.
+      if (sessionGeneration === this.sessionGeneration) {
+        const hasVpn = events.some(
+          event =>
+            event.name === 'client.vpn_assessment' && event.vpnUsed === true
+        );
+
+        if (hasVpn) showUnstableConnectionWarningOnce();
+
+        try {
+          const result: unknown = await response.json();
+
+          if (
+            sessionGeneration === this.sessionGeneration &&
+            hasNotRussia(result)
+          ) {
+            showUnstableConnectionWarningOnce();
+          }
+        } catch {
+          // Ошибка чтения ответа не отменяет успешную отправку телеметрии.
+        }
+      }
+
+      return true;
+    } catch {
+      // Логирование best effort; сетевые исключения не попадают в UI и телеметрию.
+      return false;
+    }
+  }
+
+  /** Возобновляет доставку после успешной ERP-авторизации. */
+  resumeAfterLogin(): void {
+    this.sessionGeneration += 1;
+    this.unauthorized = false;
+  }
+
+  /** SDK не хранит дополнительные записи внутри exporter. */
+  async forceFlush(): Promise<void> {}
+
+  /** Останавливает отправку при завершении работы SDK. */
+  async shutdown(): Promise<void> {
+    this.stopped = true;
+  }
+}
