@@ -275,10 +275,11 @@ const login = async (data: {
   } catch (error) {
     if (isClientError(error)) {
       state.loginData.password = '';
+      const fallbackMessage = error.message;
       // Reqi replaces a 429 response message with its default English text.
       const message = isTooManyRequestsError(error)
         ? 'Слишком много попыток входа, повторите через 1 минуту'
-        : error.message;
+        : fallbackMessage;
 
       showMessage('', message, 'e');
       return;
