@@ -1,6 +1,6 @@
 <template>
   <WaybillTemplateModal
-    v-bind="props"
+    v-bind="{ ...props, onUnmountSupport: startThisTour }"
     data-tour-id="ModalAddNewWaybill-Main"
     height="auto"
     is-edit
@@ -12,7 +12,6 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
     @unmount-end-animation="unmountEndAnimation"
-    @unmount-support="startThisTour"
     @unmount-unmounted="unmountUnmounted"
   >
     <template #default>
@@ -140,6 +139,7 @@
               :comings="state.allComing"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
               :hide-ids="choosedIdsComing"
+              :is-paginating="state.isPaginating"
               :type="props.type"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -350,8 +350,15 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
   calle: T
 ): ((...args: Parameters<T>) => Promise<ReturnType<T>>) => {
   return async (...args: Parameters<T>) => {
+    // Скролл означает догрузку таблицы; остальные запросы сохраняют общий лоадер.
+    const isPaginationFetch =
+      (props.type === WaybilTypeComingEnums.metal &&
+        stateMetalloworking.isScrolling) ||
+      (props.type === WaybilTypeComingEnums.cbed && stateAssemble.isScrolling);
+
     try {
-      state.loader = true;
+      if (isPaginationFetch) state.isPaginating = true;
+      else state.loader = true;
 
       // подгружаем данные
       const result = await calle(...args);
@@ -394,7 +401,8 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
         default:
           break;
       }
-      state.loader = false;
+      if (isPaginationFetch) state.isPaginating = false;
+      else state.loader = false;
     }
   };
 };
@@ -567,6 +575,7 @@ const state = reactive<{
   description: string;
   documents: ModelDocuments[];
   loader: boolean;
+  isPaginating: boolean;
   allComing: IComing[];
   // Старый значения, для сохранения измененых данных
   oldComing: IComing[];
@@ -589,6 +598,7 @@ const state = reactive<{
   description: '',
   documents: [],
   loader: false,
+  isPaginating: false,
   allComing: [],
   oldComing: [],
   allProviderItems: [],

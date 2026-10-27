@@ -29,6 +29,8 @@ ENV NODE_ENV=production
 
 COPY package.json bun.lock ./
 ARG ENV_FILE=.env.production
+ARG VITE_APP_VERSION=local
+ENV VITE_APP_VERSION=${VITE_APP_VERSION}
 COPY . .
 COPY ${ENV_FILE} ./.env.production
 

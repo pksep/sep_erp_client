@@ -1,4 +1,8 @@
 import serverApi from '@/utils/api/server-api';
+import type {
+  IPresignDocumentPutRequest,
+  IPresignedDocumentPutResponse
+} from '@/api/interface/documents-presign.interface';
 import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
@@ -7,6 +11,18 @@ import {
   QueryPaginationDtoType,
   UpdateDocumentDtoType
 } from '@pksep/zod-shared';
+
+/** Получает прямой URL загрузки документа через существующий маршрут. */
+export const presignDocumentPut = async (
+  data: IPresignDocumentPutRequest
+): Promise<IPresignedDocumentPutResponse> => {
+  // Сервис документов выбирает bucket и выдаёт адрес PUT вместе с публичным URL.
+  const response = await serverApi.post('/documents/presign', data, {
+    parsed: true
+  });
+
+  return response;
+};
 
 /**
  * Возвращает методы API для работы с документами.

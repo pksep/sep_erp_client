@@ -8,6 +8,11 @@ import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
+import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
+import {
+  assessGeoVpnForUser,
+  resetGeoVpnAssessment
+} from '@/telemetry/geo-vpn';
 import {
   isLocalDevelopmentLoginEnabled,
   requestLocalDevelopmentLogin
@@ -68,6 +73,16 @@ export const useAuthStore = defineStore('auth', {
           permissionsStore.loadPermissions(true),
           tableStore.getConfigTables()
         ]);
+
+        // Вход на текущем URL может не вызвать router guard.
+        const sessionRevision = this._sessionRevision;
+
+        void assessGeoVpnForUser(
+          auth.id,
+          () =>
+            this.getAuth?.id === auth.id &&
+            this._sessionRevision === sessionRevision
+        );
       }
 
       return res;
@@ -94,7 +109,10 @@ export const useAuthStore = defineStore('auth', {
       }
 
       const sameAccount = (auth.id ?? this._auth?.id) === this._auth?.id;
-      if (newSession || !sameAccount) this.clearAccountState();
+      if (newSession || !sameAccount) {
+        this.clearAccountState();
+        resetGeoVpnAssessment();
+      }
 
       // Частичное обновление сохраняет служебные поля только своего аккаунта.
       const normalizedAuth = {
@@ -104,6 +122,8 @@ export const useAuthStore = defineStore('auth', {
       };
 
       this._auth = normalizedAuth;
+      // Новая подтверждённая ERP-сессия разрешает дальнейшую доставку логов.
+      resumeTelemetryAfterLogin();
       localStorage.setItem('auth', JSON.stringify(normalizedAuth));
       if (saveSession) {
         this._sessionHistory = {
@@ -147,6 +167,7 @@ export const useAuthStore = defineStore('auth', {
     /** Очищает авторизацию вместе с данными и незавершёнными ответами её сессии. */
     unAuth(): void {
       this._auth = null;
+      resetGeoVpnAssessment();
       localStorage.removeItem('auth');
       this.clearAccountState();
 

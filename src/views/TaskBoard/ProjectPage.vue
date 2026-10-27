@@ -497,6 +497,7 @@
               >
                 <TaskCard
                   draggable="false"
+                  :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
                   :tag-options="tagOptions"
@@ -2522,6 +2523,13 @@ const handleBoardVisibility = (): void => {
   scheduleBoardReconciliation(true);
 };
 
+/** При потере realtime временно сверяет данные; исправный канал не дублируется HTTP-опросом. */
+const handleBoardFallback = (): void => {
+  if (pageDisposed || boardSocket.connectionState.value === 'connected') return;
+
+  handleBoardVisibility();
+};
+
 watch(
   () => taskBoardStore.taskMembershipRevision,
   () => scheduleBoardReconciliation()
@@ -2743,8 +2751,8 @@ onMounted(async () => {
   document.addEventListener('click', closeColumnMenu);
   document.addEventListener('visibilitychange', handleBoardVisibility);
   window.addEventListener('online', handleBoardVisibility);
-  // Редкая фоновая сверка страхует доставку событий без ручного обновления страницы.
-  reconciliationInterval = setInterval(handleBoardVisibility, 30000);
+  // Резервное чтение нужно только при потере связи; join/resync восстанавливают пропущенные события.
+  reconciliationInterval = setInterval(handleBoardFallback, 30000);
   // WebSocket создаётся один раз, а при смене проекта меняется только комната.
   boardSocket.connect();
   setupWsHandlers();

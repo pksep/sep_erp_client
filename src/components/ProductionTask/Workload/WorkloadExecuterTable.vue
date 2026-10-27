@@ -1,5 +1,5 @@
 <template>
-  <YTableSimple class="workload-executer-table" :data-testid>
+  <YTable class="workload-executer-table" :data-testid>
     <template #head>
       <YHeadTableRow
         class="workload-executer-table__head-row"
@@ -145,7 +145,7 @@
         </YTableTd>
       </YTableRow>
     </template>
-  </YTableSimple>
+  </YTable>
 </template>
 
 <script setup lang="ts">

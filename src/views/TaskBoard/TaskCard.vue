@@ -25,7 +25,7 @@
         :inert="
           props.readOnly ||
           props.assigneesReadOnly ||
-          !fieldPermissions.canEditFields ||
+          !fieldPermissions.canEditAttributes ||
           undefined
         "
         :options="users"
@@ -68,7 +68,7 @@
           <div
             v-if="task"
             class="task-card__priority"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
             @click.stop
           >
             <TaskPrioritySelect
@@ -84,7 +84,7 @@
           <div
             v-if="!summaryOnly && (task?.tags ?? tags)?.length"
             class="task-card__tags"
-            :inert="!fieldPermissions.canEditFields || undefined"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
             @click.stop
           >
             <TaskTagsSelect
@@ -147,6 +147,7 @@ import type { ITaskCardProps } from './interface/task-card';
 export type { ITask, TagOption } from './interface/task-card';
 
 const props = withDefaults(defineProps<ITaskCardProps>(), {
+  attributesOwnerOnly: true,
   hideBottom: false,
   summaryOnly: false,
   readOnly: false,
@@ -175,7 +176,11 @@ const emit = defineEmits<{
 
 const projectsStore = useTaskBoardProjectsStore();
 const fieldPermissions = computed(() =>
-  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
+  getTaskFieldPermissions(
+    props.task,
+    projectsStore.currentBoardUserId,
+    props.attributesOwnerOnly
+  )
 );
 
 const assigneeIdsModel = computed({
@@ -196,7 +201,7 @@ const assignees = computed(() =>
 </script>
 
 <style scoped>
-.task-card--compact {
+.task-card.task-card--compact {
   min-height: 0;
 }
 
@@ -345,7 +350,8 @@ const assignees = computed(() =>
 }
 
 /* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */
-.task-card--list {
+/* Модификатор сильнее базового KanbanCard при любом порядке CSS-чанков сборки. */
+.task-card.task-card--list {
   flex-direction: row;
   align-items: center;
   gap: 0;
@@ -357,19 +363,19 @@ const assignees = computed(() =>
   border-bottom: 1px solid var(--border-table, #e7e7e7);
 }
 
-.task-card--list .task-card__top,
-.task-card--list .task-card__bottom,
-.task-card--list .task-card__bottom-left {
+.task-card.task-card--list .task-card__top,
+.task-card.task-card--list .task-card__bottom,
+.task-card.task-card--list .task-card__bottom-left {
   display: contents;
 }
 
 /* Один штатный редактор приоритета: в строке он предшествует номеру задачи. */
-.task-card--list .task-card__priority {
+.task-card.task-card--list .task-card__priority {
   order: 0;
   margin-right: 15px;
 }
 
-.task-card--list .task-card__number {
+.task-card.task-card--list .task-card__number {
   order: 1;
   flex: 0 0 auto;
   margin-right: 15px;
@@ -377,7 +383,7 @@ const assignees = computed(() =>
   white-space: nowrap;
 }
 
-.task-card--list .task-card__title {
+.task-card.task-card--list .task-card__title {
   order: 2;
   flex: 1;
   min-width: 0;
@@ -387,28 +393,28 @@ const assignees = computed(() =>
   white-space: nowrap;
 }
 
-.task-card--list .task-card__tags {
+.task-card.task-card--list .task-card__tags {
   order: 3;
   max-width: 140px;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__date {
+.task-card.task-card--list .task-card__date {
   order: 4;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__assignees {
+.task-card.task-card--list .task-card__assignees {
   order: 5;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__comments {
+.task-card.task-card--list .task-card__comments {
   order: 6;
   margin-left: 12px;
 }
 
-.task-card--list .task-card__column-status {
+.task-card.task-card--list .task-card__column-status {
   order: 5;
   flex-shrink: 0;
   margin-left: 12px;

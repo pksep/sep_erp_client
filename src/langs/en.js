@@ -163,6 +163,7 @@ export default {
     generalPage: 'Home',
     products: 'NPO Products',
     results: 'Work results',
+    timeTracking: 'Time tracking',
     projects: 'Projects',
     crm: 'CRM',
     crmPanel: 'Panel',

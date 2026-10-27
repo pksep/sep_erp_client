@@ -1,4 +1,8 @@
-import Req, { Reqi } from '@/utils/req';
+import useMarks from '@/api/marks';
+import type {
+  IMarkByIdResponse,
+  IMarkResultsPage
+} from '@/api/interface/marks.interface';
 import { defineStore } from 'pinia';
 import {
   CreateMarkDto,
@@ -13,6 +17,8 @@ import {
 import { showMessage } from '@/utils';
 import serverApi from '@/utils/api/server-api';
 import { BadRequestError } from '@pksep/reqi';
+
+const marksApi = useMarks();
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -30,37 +36,28 @@ export const useMarkStore = defineStore('mark', {
      */
     async fetchGetDataModelMarkObject(
       data: GetMarkForModalDto
-    ): Promise<GetMarkForOperationType | boolean> {
-      const res = await Req('api/marks/marks/operations', {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    ): Promise<GetMarkForOperationType | false> {
+      // Запрашиваем данные модалки через существующий API-метод.
+      const res = await marksApi.fetchGetDataModelMarkObject(data);
+
+      // Сохраняем прежний false при отсутствии ответа.
       return res ? res : false;
     },
-    async fetchResultWorkMarks(data: GetResultWorkingPaginationDto): Promise<
-      | (IPaginationReturnData<ModelMarks> & {
-          resultTime: number;
-        })
-      | null
-    > {
-      const res = await Reqi(`api/marks/resultworks/`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    /** Получает страницу работ и сохраняет её в списке store. */
+    async fetchResultWorkMarks(
+      data: GetResultWorkingPaginationDto
+    ): Promise<IMarkResultsPage | null> {
+      // Используем тот же API-метод, что и таблица результатов работ.
+      const res = await marksApi.fetchResultWorkMarks(data);
 
+      // Сохраняем прежний выбор между заменой и добавлением страницы.
       if (data.page === 0) {
         this.setMarksPagination(res);
       } else {
         this.addMarksPagination(res);
       }
+
+      // Передаём ответ вызывающему коду.
       return res;
     },
 
@@ -84,40 +81,43 @@ export const useMarkStore = defineStore('mark', {
         throw error;
       }
     },
-    async fetchOneMark(id: number, isIncludeBan = false) {
-      const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
+    /** Загружает отметку по id с указанным режимом архива. */
+    async fetchOneMark(
+      id: number,
+      isIncludeBan = false
+    ): Promise<IMarkByIdResponse | null> {
+      // Получаем модель через существующий API-метод.
+      const res = await marksApi.fetchOneMark(id, isIncludeBan);
+
       if (!res) return null;
 
+      // Возвращаем модель без преобразования.
       return res;
     },
-    async fetchUpdateMarks(data: UpdateMarkDto): Promise<ModelMarks> {
-      const res = await Req(`api/marks/mark`, {
-        method: 'put',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+    /** Обновляет отметку и обрабатывает статус ответа очереди. */
+    async fetchUpdateMarks(data: UpdateMarkDto): Promise<ModelMarks | null> {
+      // Передаём DTO существующему API-методу обновления.
+      const res = await marksApi.fetchUpdateMarks(data);
 
       if (!res) return null;
 
+      // Успех очереди подтверждаем прежним уведомлением.
       if (res.status === QueueStatusEnum.completed) {
         showMessage('', 'Отметка успешно обновлена', 's');
         return res?.data;
       } else {
+        // При ином статусе сохраняем прежнее сообщение об ошибке.
         showMessage('', 'Произошла ошибка при обновлении отметки', 'e');
         return null;
       }
     },
-    async fetchBanMarks(id: number): Promise<ModelMarks> {
-      const res = await Reqi(`api/marks/delete/mark/${id}`, {
-        method: 'DELETE',
-        headers: {
-          Accept: 'application/json'
-        }
-      });
-      if (res) return await res;
+    /** Архивирует отметку и возвращает модель вызывающему компоненту. */
+    async fetchBanMarks(id: number): Promise<ModelMarks | null> {
+      // Вызываем существующий API-метод архивирования.
+      const res = await marksApi.fetchBanMarks(id);
+
+      // Сохраняем прежний null при отсутствии ответа.
+      if (res) return res;
       return null;
     },
     clearMarksData() {

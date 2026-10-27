@@ -32,9 +32,32 @@
           </div>
         </div>
 
-        <!-- Загрузка оборудования предшествует настройкам таблиц, как в макете. -->
+        <div
+          class="task-by-equipment__label"
+          data-testid="TaskByEquipment-Content-LabelOperation"
+          data-tour-id="TaskByEquipment-Operation"
+        >
+          <div class="task-by-equipment__label-title">Операция:</div>
+
+          <div class="task-by-equipment__operations">
+            <RouterLink
+              v-for="operation in resourceOperations"
+              :key="`${operation.typeOperationId}-${operation.operationName}`"
+              class="task-by-equipment__operation"
+              :to="{
+                name: 'task-by-toperation-metalloworking',
+                query: { tOperationId: operation.typeOperationId }
+              }"
+            >
+              {{ operation.operationName }}
+            </RouterLink>
+            <span v-if="!resourceOperations.length">—</span>
+          </div>
+        </div>
+
+        <!-- Загрузка оборудования предшествует фильтрам таблиц. -->
         <SectionBlock
-          class="task-by-equipment__accordion"
+          class="task-by-equipment__accordion no-print"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByEquipment-Accordion-Workload"
         >
@@ -50,19 +73,6 @@
             />
           </template>
         </SectionBlock>
-
-        <div class="task-by-equipment__row">
-          <div
-            class="task-by-equipment__filter"
-            data-testid="TaskByEquipment-Content-SettingsWrapper"
-          >
-            <SettingsChip
-              v-model="isOpen"
-              data-testid="TaskByEquipment-Content-Settings"
-              data-tour-id="TaskByEquipment-Filter-Settings"
-            />
-          </div>
-        </div>
 
         <Loader
           v-if="isPageLoading"
@@ -134,6 +144,13 @@
                       data-testid="TaskByEquipment-CalcTypeFilter"
                       data-tour-id="TaskByEquipment-Filter-CalcType"
                       :disabled="stateAutomatic.loader"
+                    />
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Settings"
                     />
                   </div>
 
@@ -296,6 +313,13 @@
                       data-tour-id="TaskByEquipment-Filter-CbedCalcType"
                       :disabled="stateCbed.loader"
                     />
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Cbed-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Settings"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -435,6 +459,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -455,6 +480,7 @@ import {
   ProductionTaskEquipmentExcelExportColumnDefinitions,
   ReorderProductionTasksDtoZodType,
   StockOrderType,
+  type IWorkloadByOperationData,
   tablesEnumConfig,
   type ExcelExportColumnDefinition
 } from '@pksep/zod-shared';
@@ -598,6 +624,10 @@ const handlePrint = async (
   await printTableSafely({
     type: 'html',
     printable: printTargetId,
+    contextSelectors: [
+      '.task-by-equipment .base-page__title .base-title__title',
+      '.task-by-equipment__content > .task-by-equipment__label'
+    ],
     columnSelection: new Set(columns),
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
@@ -982,6 +1012,21 @@ const equipmentName = computed<string>(() => {
   );
 });
 
+/** Возвращает операции оборудования из общего источника таблицы загруженности. */
+const resourceOperations = computed<IWorkloadByOperationData[]>(() => {
+  // Выбираем текущий ресурс: ответ загруженности также содержит другое оборудование.
+  const workload = stateWorkload.data.find(
+    item => Number(item.responsibleInfo.id) === Number(route.params.equipmentId)
+  );
+
+  // Сохраняем названия и порядок API, исключая только некорректные ссылки.
+  return (workload?.operationWorkload ?? []).filter(
+    operation =>
+      Number.isInteger(Number(operation.typeOperationId)) &&
+      Number(operation.typeOperationId) > 0
+  );
+});
+
 /**
  * Создает независимую копию дефолтных колонок настроек.
  * @returns Колонки настроек в базовом порядке.
@@ -1073,7 +1118,10 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderWorkStartColumns(
+    [...configColumns, ...missedColumns],
+    column => column.field
+  ).map((column, index) => ({
     ...column,
     position: index
   }));
@@ -1104,23 +1152,17 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByEquipmentDefaultColumnOrder;
   }
 
-  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
-  const savedColumnFields = new Set(
-    sortedColumns.value.map(item => item.columnName)
+  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
+  const columnVisibility = new Map(
+    sortedColumns.value.map(item => [item.columnName, item.isShow])
   );
 
-  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
-  const missedDefaultColumns = taskByEquipmentDefaultColumnOrder.filter(
-    column => !savedColumnFields.has(column)
+  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
+  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
+    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
+      ? [column.field]
+      : []
   );
-
-  // Отображаем только включенные пользователем колонки.
-  const visibleSavedColumns = sortedColumns.value
-    .filter(item => item.isShow)
-    .map(item => item.columnName);
-
-  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1757,13 +1799,30 @@ onUnmounted(() => {
   align-self: flex-end;
 }
 
-.task-by-equipment__filter,
 .task-by-equipment__table-filter {
   display: flex;
   font-size: 18px;
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.task-by-equipment__settings {
+  flex-shrink: 0;
+}
+
+.task-by-equipment__operations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-by-equipment__operation {
+  color: var(--text-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .task-by-equipment__print-content {
@@ -1789,8 +1848,7 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.task-by-equipment__row-table,
-.task-by-equipment__row {
+.task-by-equipment__row-table {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -1804,11 +1862,6 @@ onUnmounted(() => {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
-}
-
-.task-by-equipment__row {
-  align-items: flex-end;
-  flex-wrap: wrap;
 }
 
 .task-by-equipment__select {

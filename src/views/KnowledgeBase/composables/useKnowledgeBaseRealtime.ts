@@ -1,5 +1,6 @@
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import { io, Socket } from 'socket.io-client';
+import { telemetryError } from '@/telemetry/otel-logs';
 import { shallowRef } from 'vue';
 import knowledgeBaseApi from '@/utils/api/knowledge-base-api';
 import { IS_KNOWLEDGE_BASE_SERVICE_ENABLED } from '@/utils/development-services';
@@ -140,6 +141,13 @@ export function useKnowledgeBaseRealtime() {
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000
+    });
+
+    // Сбой подключения фиксируется без URL базы знаний и session cookie.
+    socket.value.on('connect_error', error => {
+      telemetryError('websocket.connect_error', error, {
+        'socket.service': 'knowledge-base'
+      });
     });
   }
 
