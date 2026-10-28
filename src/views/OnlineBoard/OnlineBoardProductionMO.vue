@@ -207,7 +207,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 5
   },
   {
-    label: 'Начало работ',
+    label: 'Начало работ сборки',
     field: tablesEnumConfig.startTime,
     position: 7
   },
@@ -247,7 +247,7 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 12
   },
   {
-    label: 'Заказано',
+    label: 'Заказано на производстве',
     field: tablesEnumConfig.ordered,
     position: 13
   },

@@ -80,7 +80,9 @@ describe.each([
         .map(header => header.text())
         .filter(Boolean)
     ).toEqual([
-      'Начало работ',
+      component === OperationTableProductionMO
+        ? 'Начало работ сборки'
+        : 'Начало работ',
       'Просрочка готовности начала работ, ч',
       'Просрочка расчётного начала работ, ч'
     ]);

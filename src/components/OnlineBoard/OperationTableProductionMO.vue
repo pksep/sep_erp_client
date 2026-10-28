@@ -1155,7 +1155,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Начало работ',
+              'Начало работ сборки',
               'OperationTable-thStartDate',
               'OperationTableProductionMO-thStartDate',
               false
@@ -2075,7 +2075,18 @@ const handlePaginate = (event: Event) => {
 /** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
 const excelColumnDefinitions = computed(() =>
   getVisibleExcelColumnDefinitions(
-    OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+    {
+      ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+      // Сохраняем подписи табло и с закреплённой версией общей библиотеки.
+      startTime: {
+        ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions.startTime,
+        header: 'Начало работ сборки'
+      },
+      ordered: {
+        ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions.ordered,
+        header: 'Заказано на производстве'
+      }
+    },
     sortedColumnItemsBody.value.map(column => column.key)
   )
 );

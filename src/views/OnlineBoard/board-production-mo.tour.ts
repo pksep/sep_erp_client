@@ -184,7 +184,7 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
     },
     content: {
-      title: 'Начало работ',
+      title: 'Начало работ сборки',
       description: 'Дата начала работ по производственному заданию сборки.'
     }
   },
