@@ -75,7 +75,9 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="initialize()"
+          @unmount-refresh="
+            handleHeaderExecuterRefresh(state.selectedProductionTaskId, true)
+          "
         />
         <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса
@@ -701,16 +703,20 @@ const initialize = async (
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
  * @param productionTaskId ПЗ из события изменения назначения.
+ * @param preserveTaskSelection Сохранить явный выбор склада/ПЗ после изменения начала работ.
  */
 const handleHeaderExecuterRefresh = async (
-  productionTaskId?: number | null
+  productionTaskId?: number | null,
+  preserveTaskSelection = false
 ): Promise<void> => {
   // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
   await loadAssemble(
-    productionTaskId ??
-      (props.productionTaskId
-        ? state.selectedProductionTaskId
-        : state.activeProductionTaskId || props.productionTaskId)
+    preserveTaskSelection
+      ? state.selectedProductionTaskId
+      : productionTaskId ??
+          (props.productionTaskId
+            ? state.selectedProductionTaskId
+            : state.activeProductionTaskId || props.productionTaskId)
   );
 
   // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.

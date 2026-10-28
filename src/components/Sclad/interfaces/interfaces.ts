@@ -14,6 +14,7 @@ import {
 } from '@pksep/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
 import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
@@ -232,8 +233,11 @@ export type OperationWithDelay = ModelOperation &
   Partial<Record<OperationPathDelayField, number | null>>;
 
 /** Операция из обогащённого ответа производственного пути выбранного ПЗ. */
-export interface IOperationPathTaskOperation extends ModelOperation {
+export interface IOperationPathTaskOperation
+  extends IOperationPathStartTimeOperation {
   countCreated?: number;
+  /** Проекция исходных отметок на сохранённое выполненное количество выбранного ПЗ. */
+  productionTaskMarks?: ModelMarks[];
 }
 
 export type OperationPathQuantitySource = Pick<

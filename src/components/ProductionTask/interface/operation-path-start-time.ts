@@ -1,0 +1,37 @@
+import type { ModelOperation } from '@pksep/zod-shared';
+
+/** Контекст ручного начала одной доли разделённой операции. */
+export interface IOperationPathStartTimeAssignment {
+  id: number;
+  quantity: number;
+  startTime: Date | string | null;
+  isManualStartTime: boolean;
+  isRelevant: boolean;
+  userLogin: string | null;
+  equipmentName: string | null;
+}
+
+/** Поля существующей позиции ПЗ, добавленные обогащением производственного пути. */
+export interface IOperationPathStartTimeOperation extends ModelOperation {
+  operationPositionId?: number | null;
+  isRelevance?: boolean;
+  isManualStartTime?: boolean;
+  startTimeAssignments?: IOperationPathStartTimeAssignment[];
+}
+
+/** Снимок адресата календаря, чтобы дата не попала в другую операцию или долю. */
+export interface IOperationPathStartTimeTarget {
+  assignmentId: number | null;
+  startTime: Date | string | null;
+  isManualStartTime: boolean;
+  isRelevant: boolean;
+  label: string;
+}
+
+export interface IOperationPathStartTimeControlProps {
+  operation: IOperationPathStartTimeOperation;
+}
+
+export interface IOperationPathStartTimeControlEmit {
+  (event: 'unmount-refresh'): void;
+}

@@ -96,11 +96,17 @@
             №
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-Operation">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-Operation"
+            data-tour-id="OperationPathInfo-Column-Operacii-4"
+          >
             Операции
           </YTableTh>
 
-          <YTableTh data-testid="OperationPathInfo-Thead-StartTime">
+          <YTableTh
+            data-testid="OperationPathInfo-Thead-StartTime"
+            data-tour-id="OperationPathInfo-Column-NachaloRabotPoOperacii-5"
+          >
             Начало работ по операции
           </YTableTh>
 
@@ -209,6 +215,15 @@
             <YTableRow
               class="operation-path-info__operation-row"
               :class="{
+                'operation-path-info__row_automatic':
+                  obj.operation.workStartCalcType ===
+                    WorkStartCalcType.automatic &&
+                  !obj.operation.isManualStartTime,
+                'operation-path-info__row_nonautomatic':
+                  hasNonAutomaticWorkStart(
+                    obj.operation.workStartCalcType,
+                    obj.operation.isManualStartTime
+                  ),
                 'operation-path-info__row_ban': obj.brak,
                 'selected-tr': state.selectedOperationId === obj.operation.id
               }"
@@ -233,7 +248,7 @@
 
               <!-- Начало работ по операции -->
               <YTableTd
-                class="center"
+                class="center operation-path-info__start-time"
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :class="getPathOperationStartAlert(obj.operation).className"
                 :rowspan="obj.operation.rowSpan"
@@ -285,8 +300,13 @@
                 <div v-else>
                   {{ getLocalDateAndTime(obj.operation.startTime, true) }}
                 </div>
+                <OperationPathStartTimeControl
+                  :operation="obj.operation"
+                  @unmount-refresh="emit('unmount-refresh')"
+                />
                 <TableTimeAttentionIcon
                   v-if="getPathOperationStartAlert(obj.operation).tooltip"
+                  class="operation-path-info__start-time-alert"
                   :tooltip="getPathOperationStartAlert(obj.operation).tooltip"
                 />
               </YTableTd>
@@ -443,6 +463,15 @@
               :key="`${obj.operation.id}-${mark.id}`"
               class="operation-path-info__mark-row"
               :class="{
+                'operation-path-info__row_automatic':
+                  obj.operation.workStartCalcType ===
+                    WorkStartCalcType.automatic &&
+                  !obj.operation.isManualStartTime,
+                'operation-path-info__row_nonautomatic':
+                  hasNonAutomaticWorkStart(
+                    obj.operation.workStartCalcType,
+                    obj.operation.isManualStartTime
+                  ),
                 'operation-path-info__row_ban': obj.brak,
                 'selected-tr': state.selectedMarkId === mark.id
               }"
@@ -552,7 +581,8 @@ import {
   leftToDoByMarks,
   ModelOperation,
   ModelMarks,
-  ModelTechProcess
+  ModelTechProcess,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
@@ -582,6 +612,8 @@ import type {
   IOperationDateSequenceItem
 } from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
+import OperationPathStartTimeControl from '@/components/ProductionTask/OperationPathStartTimeControl.vue';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
@@ -959,14 +991,17 @@ const applyTechProcess = (techprocess: ModelTechProcess): boolean => {
   if (!techprocess) return false;
 
   // Подготавливаем операции и строки отдельно от текущего состояния.
-  const operations = [...(techprocess.operations || [])];
+  const operations: IOperationPathTaskOperation[] = [
+    ...(techprocess.operations || [])
+  ];
   const tableData = [];
 
   // Формируем строки операций и связанных отметок.
   operations.forEach((operation, index) => {
-    // В выбранном ПЗ показываем его отметки; исходный набор сохраняем для записи.
+    // Сервер учитывает общие отметки без production_task_id и доли между заданиями.
     const marks = props.productionTaskId
-      ? (operation.marks || []).filter(
+      ? operation.productionTaskMarks ??
+        (operation.marks || []).filter(
           mark => mark.production_task_id === props.productionTaskId
         )
       : operation.marks || [];
@@ -1164,11 +1199,41 @@ defineExpose({
   background-color: var(--table-surface-hover);
 }
 
-.operation-path-info__row_ban {
+/* Цвет распространяется и на строки отметок той же операции, как в макете. */
+tr.operation-path-info__row_automatic,
+tr.operation-path-info__row_automatic:hover {
+  background-color: var(--taskboard-orangeLight-bg);
+}
+
+tr.operation-path-info__row_nonautomatic,
+tr.operation-path-info__row_nonautomatic:hover {
+  background-color: var(--table-surface-ava);
+}
+
+/* Выбор строки остаётся видимым поверх цвета типа расчёта. */
+.selected-tr {
+  box-shadow: inset 3px 0 var(--text-link);
+}
+
+tr.operation-path-info__row_ban,
+tr.operation-path-info__row_ban:hover {
   background-color: var(--table-surface-ban);
 }
 
 .operation-path-info__table td {
   height: 40px;
+}
+
+/* Дата по центру, предупреждение слева снизу и календарь справа снизу — как в ПЗ. */
+.operation-path-info__table td.operation-path-info__start-time {
+  position: relative;
+  min-width: 100px;
+  padding: 28px 8px 32px;
+}
+
+.operation-path-info__start-time-alert {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
 }
 </style>
