@@ -2,6 +2,7 @@ import PATH_TO_SERVER from '@/utils/path';
 import { decompressJson } from '@pksep/zod-shared';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { useAuthStore } from '@/stores/auth';
+import { API_ERROR_MESSAGES } from '@/utils/constants/api-error-messages';
 import {
   getApiErrorMessage,
   getSafeApiErrorMessage
@@ -33,7 +34,8 @@ const isErpApiRequest = (input: RequestInfo | URL): boolean => {
 /** Заменяет тело HTTP-ошибки, сохраняя статус и безопасные данные отказа в доступе. */
 export const normalizeApiErrorResponse = async (
   response: Response,
-  method: string
+  method: string,
+  requestUrl?: string
 ): Promise<Response> => {
   // Успешные ответы, файлы и потоки остаются исходными объектами Response.
   if (response.ok || response.status === 0) return response;
@@ -55,6 +57,13 @@ export const normalizeApiErrorResponse = async (
 
   const metadata = body && typeof body === 'object' ? body : {};
   const headers = new Headers(response.headers);
+  // Ошибка проверки пароля возникает до создания сеанса и не означает его истечение.
+  const isLoginFailure =
+    response.status === 401 &&
+    method.toUpperCase() === 'POST' &&
+    requestUrl !== undefined &&
+    new URL(requestUrl, window.location.href).pathname.replace(/\/$/, '') ===
+      new URL(`${PATH_TO_SERVER}api/auth/login`, window.location.href).pathname;
 
   // Новое тело — обычный JSON, поэтому исходные длина и сжатие уже неверны.
   headers.delete('Content-Encoding');
@@ -64,7 +73,9 @@ export const normalizeApiErrorResponse = async (
   return new Response(
     JSON.stringify({
       statusCode: response.status,
-      message: getSafeApiErrorMessage(response.status, method, body),
+      message: isLoginFailure
+        ? API_ERROR_MESSAGES.INVALID_CREDENTIALS
+        : getSafeApiErrorMessage(response.status, method, body),
       ...('code' in metadata && typeof metadata.code === 'string'
         ? { code: metadata.code }
         : {}),
@@ -130,7 +141,8 @@ export const installApiErrorInterceptor = (): void => {
     assertCurrentSession();
     const normalizedResponse = await normalizeApiErrorResponse(
       response,
-      method
+      method,
+      input instanceof Request ? input.url : String(input)
     );
     // Разбор тела ошибки также может закончиться уже после выхода.
     assertCurrentSession();

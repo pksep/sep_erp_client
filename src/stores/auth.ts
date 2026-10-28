@@ -9,6 +9,7 @@ import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
+import { withBrowserLoginAttempts } from '@/utils/api/browser-login-attempts';
 import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
 import {
   assessGeoVpnForUser,
@@ -58,11 +59,12 @@ export const useAuthStore = defineStore('auth', {
       data: ILoginAuthData,
       localDevelopment = false
     ): Promise<void> {
-      const res = localDevelopment
-        ? await requestLocalDevelopmentLogin()
-        : await serverApi.post(`/auth/login`, data, {
-            parsed: true
-          });
+      // Обычный вход, сохранённый аккаунт и автовход используют один лимит браузера.
+      const res = await withBrowserLoginAttempts(() =>
+        localDevelopment
+          ? requestLocalDevelopmentLogin()
+          : serverApi.post(`/auth/login`, data, { parsed: true })
+      );
 
       const auth = res;
 

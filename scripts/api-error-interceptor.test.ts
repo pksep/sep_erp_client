@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import { compressJson } from '@pksep/zod-shared';
-import { isBadRequestError, isServerError, Reqi } from '@pksep/reqi';
+import {
+  isBadRequestError,
+  isServerError,
+  isUnauthorizedError,
+  Reqi
+} from '@pksep/reqi';
 import { API_ERROR_MESSAGES } from '../src/utils/constants/api-error-messages';
 
 mock.module('../src/utils/path', () => ({ default: 'http://erp.test/' }));
@@ -68,6 +73,83 @@ beforeEach(() => {
 });
 
 describe('ERP error interceptor', () => {
+  it.each(['/auth/login', '/auth/login/?redirect=/'])(
+    'shows invalid credentials for login through Reqi: %s',
+    async (url): Promise<void> => {
+      authStore.getAuth = null;
+      transport = async (): Promise<Response> =>
+        Response.json(
+          {
+            message: API_ERROR_MESSAGES.SESSION_EXPIRED,
+            code: 'SESSION_EXPIRED'
+          },
+          { status: 401 }
+        );
+
+      try {
+        await api.sendRequest(url, {
+          request: { method: 'POST', body: {} },
+          parsed: true
+        });
+        throw new Error('Expected login to fail');
+      } catch (error) {
+        expect(isUnauthorizedError(error)).toBe(true);
+        expect((error as Error).message).toBe(
+          API_ERROR_MESSAGES.INVALID_CREDENTIALS
+        );
+      }
+
+      expect(callCount).toBe(1);
+    }
+  );
+
+  it('recognizes login sent as a Request object with a non-JSON error', async (): Promise<void> => {
+    authStore.getAuth = null;
+    transport = async (): Promise<Response> =>
+      new Response('Unauthorized', { status: 401 });
+
+    const response = await fetch(
+      new Request('http://erp.test/api/auth/login', {
+        method: 'POST'
+      })
+    );
+
+    expect(response.status).toBe(401);
+    expect((await response.json()).message).toBe(
+      API_ERROR_MESSAGES.INVALID_CREDENTIALS
+    );
+  });
+
+  it.each(['/auth/refresh', '/users/42', '/auth/login-other'])(
+    'preserves session-expired errors outside login: %s',
+    async (path): Promise<void> => {
+      transport = async (): Promise<Response> =>
+        Response.json({ message: 'Unauthorized' }, { status: 401 });
+
+      const response = await fetch(`http://erp.test/api${path}`, {
+        method: 'POST'
+      });
+
+      expect((await response.json()).message).toBe(
+        API_ERROR_MESSAGES.SESSION_EXPIRED
+      );
+    }
+  );
+
+  it('preserves the login lockout status', async (): Promise<void> => {
+    transport = async (): Promise<Response> =>
+      Response.json({ message: 'Too many requests' }, { status: 429 });
+
+    const response = await fetch('http://erp.test/api/auth/login', {
+      method: 'POST'
+    });
+
+    expect(response.status).toBe(429);
+    expect((await response.json()).message).toBe(
+      API_ERROR_MESSAGES.TOO_MANY_REQUESTS
+    );
+  });
+
   it('replaces a completed transaction failure before Reqi and component notifications', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       Response.json(
