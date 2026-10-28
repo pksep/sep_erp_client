@@ -6,7 +6,6 @@ import {
   assemblyWaybillType,
   CreateAssembleKitDtoType,
   GetAssembleByOperationPaginationDtoZodType,
-  GetAssembleComingDtoZodType,
   GetAssemblePaginationDtoZodType,
   GetAssembleScladPaginationDtoZodType,
   GetDeepDeficitObjectDtoZodType,
@@ -49,21 +48,6 @@ export const useAssembleStore = defineStore('assemble', {
 
     async getAssembleKitById(id: number): Promise<ModelAssembleKit | null> {
       return await useAssemble().fetchAssembleKitById(id);
-    },
-
-    async fetchAssembleComing(
-      data: GetAssembleComingDtoZodType
-    ): Promise<IPaginationReturnData<ModelAssemble> | void | null> {
-      const res = await useAssemble().fetchAssembleComing(data);
-      if (!res) return null;
-
-      this.allAssemblePagination(res);
-
-      this._assembles = sortProductionItems<ModelAssemble>({
-        itemToSort: this._assembles,
-        shipmentPath: [['shipment']],
-        entityPath: []
-      });
     },
 
     async fetchAssemblePagination(

@@ -6,7 +6,6 @@ import {
   CreateMaterialDtoZodType,
   CreateSubtypeMaterialDtoZodType,
   GetMaterialIncludeDtoZodType,
-  GetMaterialsPaginateDtoZodType,
   GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
   IPaginationReturnData,
@@ -98,52 +97,6 @@ export const useMaterialStore = defineStore('material', {
 
       return res;
     },
-    /**
-     * Функция получает с бекенда список типов материалов по фильтрам.
-     * @param {*} data = {
-     * page: Number,
-     * instans: Number,
-     * searchString: String,
-     * subtypeMaterialId: Number,
-     * typeMaterialId: Number,
-     * filterByAttention: Boolean,
-     * filterByTime: Boolean
-     * }
-     * @returns {count: Number, rows: Array}
-     */
-    async fetchAllTypeMaterialPagination(
-      data: Omit<
-        GetMaterialsPaginateDtoZodType,
-        | 'filterByTime'
-        | 'filterByAttention'
-        | 'typeMaterialId'
-        | 'subtypeMaterialId'
-        | 'searchString'
-      > & {
-        subTypeId?: number;
-        typeId?: number;
-        searchString?: string | null | undefined;
-        subtypeMaterialId?: number | null | undefined;
-        typeMaterialId?: number | null | undefined;
-        filterByAttention?: boolean | undefined;
-        filterByTime?: boolean | undefined;
-      }
-    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
-      data.subtypeMaterialId = data.subTypeId;
-      data.typeMaterialId = data.typeId;
-      delete data.subTypeId;
-      delete data.typeId;
-      // Сохраняем мутацию DTO и прежний порядок обновления страниц.
-      const res = await materialsApi.fetchAllTypeMaterialPagination(data);
-      if (!res) return null;
-
-      if (data.page === 0) {
-        await this.setAllMaterialsTypePagination(res);
-      } else {
-        await this.pushAllMaterialsTypePagination(res);
-      }
-      return res;
-    },
     /** Возвращает выбранный тип материала. */
     async getOneTypeMaterial(_id: number): Promise<ModelTypeMaterial> {
       // Карточку типа загружает существующий API-метод.
@@ -161,52 +114,6 @@ export const useMaterialStore = defineStore('material', {
       if (!res) return null;
 
       await this.filterMaterialBySubtype(res);
-      return res;
-    },
-    /**
-     * Функция получает с бекенда список подтипов материалов по фильтрам.
-     * @param {*} data = {
-     * page: Number,
-     * instans: Number,
-     * searchString: String,
-     * subtypeMaterialId: Number,
-     * typeMaterialId: Number,
-     * filterByAttention: Boolean,
-     * filterByTime: Boolean
-     * }
-     * @returns {count: Number, rows: Array}
-     */
-    async fetchAllSubtypeMaterialPagination(
-      data: Omit<
-        GetMaterialsPaginateDtoZodType,
-        | 'filterByTime'
-        | 'filterByAttention'
-        | 'typeMaterialId'
-        | 'subtypeMaterialId'
-        | 'searchString'
-      > & {
-        subTypeId?: number;
-        typeId?: number;
-        searchString?: string | null | undefined;
-        subtypeMaterialId?: number | null | undefined;
-        typeMaterialId?: number | null | undefined;
-        filterByAttention?: boolean | undefined;
-        filterByTime?: boolean | undefined;
-      }
-    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
-      data.subtypeMaterialId = data.subTypeId;
-      data.typeMaterialId = data.typeId;
-      delete data.subTypeId;
-      delete data.typeId;
-      // Сохраняем подготовленный DTO и прежнюю логику страниц.
-      const res = await materialsApi.fetchAllSubtypeMaterialPagination(data);
-      if (!res) return null;
-
-      if (data.page === 0) {
-        await this.setAllMaterialsSubtypePagination(res);
-      } else {
-        await this.pushAllMaterialsSubtypePagination(res);
-      }
       return res;
     },
     /** Создаёт тип и добавляет ответ в локальный список. */
@@ -353,55 +260,6 @@ export const useMaterialStore = defineStore('material', {
       this._materialAliases = this._materialAliases.filter(
         materialAlias => materialAlias.id !== aliasId
       );
-    },
-
-    /**
-     * Функция получает с бекенда список материалов по фильтрам.
-     * @param {*} data = {
-     * page: Number,
-     * instans: Number,
-     * searchString: String,
-     * subtypeMaterialId: Number,
-     * typeMaterialId: Number,
-     * filterByAttention: Boolean,
-     * filterByTime: Boolean
-     * }
-     * @returns {count: Number, rows: Array}
-     */
-    async fetchGetAllMaterialsPagination(
-      data: Omit<
-        GetMaterialsPaginateDtoZodType,
-        | 'filterByTime'
-        | 'filterByAttention'
-        | 'typeMaterialId'
-        | 'subtypeMaterialId'
-        | 'searchString'
-      > & {
-        subTypeId?: number;
-        typeId?: number;
-        searchString?: string | null | undefined;
-        subtypeMaterialId?: number | null | undefined;
-        typeMaterialId?: number | null | undefined;
-        filterByAttention?: boolean | undefined;
-        filterByTime?: boolean | undefined;
-      }
-    ): Promise<IPaginationReturnData<ModelMaterial>> {
-      data.subtypeMaterialId = data.subTypeId;
-      data.typeMaterialId = data.typeId;
-      delete data.subTypeId;
-      delete data.typeId;
-      // Передаём прежний изменённый DTO серверной пагинации.
-      const res = await materialsApi.fetchMaterialPagination(data);
-
-      if (!res) return null;
-
-      if (data.page === 0) {
-        this.setAllMaterialsPagination(res);
-        this.addOneMaterial(null);
-      } else {
-        this.pushAllMaterialsPagination(res);
-      }
-      return res;
     },
 
     /** Загружает страницу материалов для поставщика и обновляет нужный список. */

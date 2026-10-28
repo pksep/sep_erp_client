@@ -8,8 +8,7 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
 import useTransate from '@/extensions/use-translate';
-import { useDeliveriesStore } from '@/stores/deliveries';
-import { useStockOrderStore } from '@/stores/stock-order';
+
 import { getDeliveryStatusBadge } from '@/utils/deliveries/get-delivery-status-badge.utils';
 import {
   deliveryStatusFilterOptionsBase,
@@ -27,7 +26,7 @@ import {
   StockOrderType,
   WarehouseReadinessDateFilterEnum
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
@@ -40,6 +39,10 @@ import {
   getWarehouseReadinessDateFilter,
   getWarehouseReadinessDateFilterQuery
 } from '@/utils/filters/warehouse-readiness-date-filter';
+import { useDeliveryTable } from '@/extensions/use-delivery-table';
+import useDelivery from '@/api/delivery';
+import { useStockOrderTable } from '@/extensions/use-stock-order-table';
+import useStockOrderApi from '@/api/stock-order';
 
 const useOrderSuppliersTable = (
   options?: IExtenstionOptions & {
@@ -53,8 +56,10 @@ const useOrderSuppliersTable = (
     };
   }
 ) => {
-  const stockOrderStore = useStockOrderStore();
-  const deliveriesStore = useDeliveriesStore();
+  const stockOrdersTable = useStockOrderTable();
+  const stockOrderApi = useStockOrderApi();
+  const deliveriesTable = useDeliveryTable();
+  const deliveryApi = useDelivery();
 
   const { $tt } = useTransate();
   const { range, handleChange } = useCalendar({
@@ -95,9 +100,8 @@ const useOrderSuppliersTable = (
     }
   ]);
 
-  const { getStockOrders, getStockOrdersCount } = storeToRefs(stockOrderStore);
-  const { getAllDeliveries, getAllDeliveriesCount } =
-    storeToRefs(deliveriesStore);
+  const { rows: getStockOrders, count: getStockOrdersCount } = stockOrdersTable;
+  const { getAllDeliveries, getAllDeliveriesCount } = deliveriesTable;
 
   const overdueOptionStatus = overdueDeliveryStatusFilterOption;
 
@@ -228,7 +232,7 @@ const useOrderSuppliersTable = (
     data: AllStockOrderPaginationDtoZodType
   ): Promise<ModelStockOrder[] | null> => {
     const result =
-      await stockOrderStore.fetchAllStockOrdersWithPagination(data);
+      await stockOrdersTable.fetchAllStockOrdersWithPagination(data);
 
     if (result) return result.rows;
 
@@ -238,7 +242,7 @@ const useOrderSuppliersTable = (
   const fetchDeliveries = async (
     data: AllDeliveryPaginationDtoZodType
   ): Promise<IModelDeliveriesExtended[] | null> => {
-    const result = await deliveriesStore.fetchGetDeliveriesPagination(data);
+    const result = await deliveriesTable.fetchGetDeliveriesPagination(data);
 
     if (result) return result.rows;
 
@@ -425,9 +429,7 @@ const useOrderSuppliersTable = (
   ): Promise<void> => {
     const order: ModelStockOrder = JSON.parse(JSON.stringify(stockOrder));
     if (!order.items)
-      order.items = await stockOrderStore.fetchGetStockOrderItemByStockOrerdId(
-        order.id
-      );
+      order.items = await stockOrderApi.fetchStockOrderItemsByOrderId(order.id);
 
     const formated = getOneOrderSupplyItem(order);
 
@@ -455,7 +457,7 @@ const useOrderSuppliersTable = (
       !order.tools ||
       !order.documents
     ) {
-      order = await deliveriesStore.getOneDelivery(order.id);
+      order = await deliveryApi.getOneDelivery(order.id);
     }
 
     if (!order) {
@@ -479,8 +481,8 @@ const useOrderSuppliersTable = (
    */
   const clearPagination = (): void => {
     const func = (): void => {
-      stockOrderStore.clearStockOrders();
-      deliveriesStore.clearDelivery();
+      stockOrdersTable.clear();
+      deliveriesTable.clearDelivery();
 
       state.items = [];
       state.page = 0;

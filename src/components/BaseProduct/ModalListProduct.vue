@@ -222,6 +222,7 @@ import { useProductStore } from '@/stores/product';
 import Filter from '@/UI/Filter.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useProductTable } from '@/extensions/use-product-table';
 
 type ModalListProduct = {
   defaultProduct: ModelProduct | null;
@@ -236,12 +237,13 @@ const props = withDefaults(defineProps<ModalListProduct>(), {
 const emits = defineEmits(['unmount', 'change']);
 
 const productStore = useProductStore();
+const productTable = useProductTable();
 
 const state = reactive({
   openModal: false,
   selectedProducts: null,
-  allProducts: computed(() => productStore.allProduct),
-  allProductsCount: computed(() => productStore.allProductsCount),
+  allProducts: computed(() => productTable.allProduct),
+  allProductsCount: computed(() => productTable.allProductsCount),
   searchData: '',
   currentPage: 0,
   searchString: '',
@@ -294,10 +296,13 @@ const updateData = async (deleteOlds = false): Promise<void> => {
     isSortedByOwn: state.params?.isSortedByOwn,
     searchString: state.searchString,
     enableIsDiscontinuedView: true,
+    // Отсутствующие фильтры по-прежнему не попадают в JSON запроса.
+    isSortedByOperations: undefined,
+    isDiscontinued: undefined,
     listCbed: '[]',
     listDetal: '[]'
   };
-  await productStore.getAllProductPagination(parametrs, deleteOlds);
+  await productTable.getAllProductPagination(parametrs, deleteOlds);
 };
 const paginationFetch = async () => {
   state.loader = true;

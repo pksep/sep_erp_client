@@ -25,7 +25,7 @@
           :type="ActionEntityTypes.product"
           @clear-item-data="
             () => {
-              productStore.clearProduct();
+              productTable.clearProduct();
             }
           "
           @click-item="setProduct"
@@ -50,7 +50,7 @@
           :type="ActionEntityTypes.cbed"
           @clear-item-data="
             () => {
-              cbedStore.clearAllCbed();
+              cbedTable.clearAllCbed();
             }
           "
           @click-item="setCbed"
@@ -73,7 +73,7 @@
           :type="ActionEntityTypes.detal"
           @clear-item-data="
             () => {
-              detalStore.clearDetal();
+              detalTable.clearDetal();
             }
           "
           @click-item="setDetal"
@@ -109,10 +109,6 @@ import { useTour } from '@/extensions/use-tour';
 import { ostatkPCBDTour } from './ostatk-pcbd.tour';
 import { reactive, computed, defineAsyncComponent } from 'vue';
 
-import { useDetalStore } from '@/stores/detal';
-import { useProductStore } from '@/stores/product';
-import { useCbedStore } from '@/stores/cbed';
-
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -124,6 +120,9 @@ import {
   ParentTypeEnum
 } from '@pksep/zod-shared';
 import useFilters from '@/extensions/filters/use-filter';
+import { useDetalTable } from '@/extensions/use-detal-table';
+import { useCbedTable } from '@/extensions/use-cbed-table';
+import { useProductTable } from '@/extensions/use-product-table';
 
 const props = defineProps<{
   qProduct?: string;
@@ -141,9 +140,11 @@ const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
 );
 
-const cbedStore = useCbedStore();
-const productStore = useProductStore();
-const detalStore = useDetalStore();
+const cbedTable = useCbedTable();
+
+const productTable = useProductTable();
+
+const detalTable = useDetalTable();
 const { setQueries } = useFilters();
 
 const state = reactive({
@@ -183,12 +184,12 @@ const state = reactive({
   qProduct: props.qProduct || '',
   qCbed: props.qCbed || '',
   qDetal: props.qDetal || '',
-  allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct),
-  allDetalCount: computed(() => detalStore.allDetalCount),
-  totalCbedCount: computed(() => cbedStore.totalCbedCount),
-  allProductsCount: computed(() => productStore.allProductsCount)
+  allDetal: computed(() => detalTable.allDetal),
+  allCbed: computed(() => cbedTable.allCbed),
+  allProduct: computed(() => productTable.allProduct),
+  allDetalCount: computed(() => detalTable.allDetalCount),
+  totalCbedCount: computed(() => cbedTable.totalCbedCount),
+  allProductsCount: computed(() => productTable.allProductsCount)
 });
 
 const unmountCloseModal = (): void => {
@@ -324,7 +325,7 @@ const loadProduction = async (data: GetRemainsProductDtoZodType) => {
     state.isProductLoading = true;
   }
   try {
-    await productStore.getProductRemains(data);
+    await productTable.getProductRemains(data);
   } finally {
     state.isProductPaginating = false;
     state.isProductLoading = false;
@@ -338,7 +339,7 @@ const loadCbed = async (data: GetRemainsCbedDtoZodType) => {
     state.isCbedLoading = true;
   }
   try {
-    await cbedStore.getCbedRemains(data);
+    await cbedTable.getCbedRemains(data);
   } finally {
     state.isCbedPaginating = false;
     state.isCbedLoading = false;
@@ -352,7 +353,7 @@ const loadDetal = async (data: GetRemainsDetalDtoType) => {
     state.isDetalLoading = true;
   }
   try {
-    await detalStore.getDetalRemains(data);
+    await detalTable.getDetalRemains(data);
   } finally {
     state.isDetalPaginating = false;
     state.isDetalLoading = false;

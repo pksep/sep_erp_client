@@ -19,6 +19,7 @@ import {
   UpdateAssembleKitDtoZodType
 } from '@pksep/zod-shared';
 import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
+import type { ModelAssembleComing } from '@pksep/zod-shared';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
@@ -62,7 +63,7 @@ const useAssemble = () => {
 
   const fetchAssembleComing = async (
     data: GetAssembleComingDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+  ): Promise<IPaginationReturnData<ModelAssembleComing>> => {
     const res = await serverApi.post(`/assemble/coming/pagination`, data, {
       parsed: true
     });

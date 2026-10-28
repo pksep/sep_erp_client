@@ -69,8 +69,9 @@ import { onMounted, reactive, ref, toRefs, watch, computed } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { ISelectFromTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { useMaterialStore } from '@/stores/material';
+
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useMaterialTable } from '@/extensions/use-material-table';
 
 const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   title: '',
@@ -83,7 +84,8 @@ const props = withDefaults(defineProps<ISelectFromTableProps>(), {
 });
 
 const emit = defineEmits(['change']);
-const materialStore = useMaterialStore();
+
+const materialTable = useMaterialTable();
 const items = computed(() =>
   props.defaultSelected
     ? [props.defaultSelected]
@@ -110,11 +112,11 @@ const state = reactive({
   typeId: computed(() => props.rootParentId),
   subTypeId: computed(() => props.parentId),
   defaultSelected: computed(() => props.defaultSelected),
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
+  allTypeMaterials: computed(() => materialTable.allTypeMaterials),
+  allSubTypeMaterial: computed(() => materialTable.allSubTypeMaterial),
+  getMaterialTypesCount: computed(() => materialTable.getMaterialTypesCount),
   getSubtypeMaterialsCount: computed(
-    () => materialStore.getSubtypeMaterialsCount
+    () => materialTable.getSubtypeMaterialsCount
   )
 });
 
@@ -170,9 +172,9 @@ const updateData = async () => {
   };
 
   if (type.value === PaginationTableTypes.type) {
-    await materialStore.fetchAllTypeMaterialPagination(params);
+    await materialTable.fetchAllTypeMaterialPagination(params);
   } else if (type.value === PaginationTableTypes.subtype) {
-    await materialStore.fetchAllSubtypeMaterialPagination(params);
+    await materialTable.fetchAllSubtypeMaterialPagination(params);
   }
 };
 

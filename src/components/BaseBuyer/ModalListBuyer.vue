@@ -84,11 +84,12 @@ import { modalListBuyerTour } from './modal-list-buyer.tour';
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 import { reactive, computed, onMounted } from 'vue';
-import { useCompanyStore } from '@/stores/company';
+
 import BuyersTable from './BuyersTable.vue';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
+import { useCompanyTable } from '@/extensions/use-company-table';
 
 const props = withDefaults(
   defineProps<{
@@ -108,13 +109,13 @@ const emit = defineEmits<{
   (e: 'unmount'): void;
 }>();
 
-const companyStore = useCompanyStore();
+const companyTable = useCompanyTable();
 
 const state = reactive({
   openModal: false,
   selectedBuyer: null,
-  allBuyers: computed(() => companyStore.allCompanies),
-  allBuyersCount: computed(() => companyStore.allCompaniesCount),
+  allBuyers: computed(() => companyTable.allCompanies),
+  allBuyersCount: computed(() => companyTable.allCompaniesCount),
   searchData: '',
   currentPage: 0,
   searchString: '',
@@ -157,12 +158,12 @@ const unmountFilterParams = async (params: Record<string, unknown>) => {
 const keySearch = async (key: string) => {
   state.currentPage = 0;
   state.searchString = key;
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
 };
 
 const updateData = async () => {
-  await companyStore.fetchAllCompaniesPagination({
+  await companyTable.fetchAllCompaniesPagination({
     ...state.params,
     page: state.currentPage,
     searchString: state.searchString

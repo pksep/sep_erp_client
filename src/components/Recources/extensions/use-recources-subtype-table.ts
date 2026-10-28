@@ -2,10 +2,7 @@ import {
   IRecourceSubtypeItem,
   TRecourceSubype
 } from '@/components/Recources/interface/interface';
-import { useEquipmentStore } from '@/stores/equipment';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useInventaryStore } from '@/stores/inventary';
-import { useMaterialStore } from '@/stores/material';
+
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { isAbortError, showMessage } from '@/utils';
@@ -15,8 +12,13 @@ import {
   InstansMaterial,
   InstansTypeInstrument
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, toValue, watch } from 'vue';
+import { useMaterialTable } from '@/extensions/use-material-table';
+import { useInventaryTable } from '@/extensions/use-inventary-table';
+import { useInstrumentTable } from '@/extensions/use-instrument-table';
+import { useEquipmentTable } from '@/extensions/use-equipment-table';
+import { toRefs } from 'vue';
 
 const useRecourcesSubtypeTable = (
   filters: {
@@ -26,19 +28,22 @@ const useRecourcesSubtypeTable = (
   },
   options?: IExtenstionOptions
 ) => {
-  const materialStore = useMaterialStore();
-  const instumentStore = useInstrumentStore();
-  const equipmentStore = useEquipmentStore();
-  const inventaryStore = useInventaryStore();
+  const materialTable = useMaterialTable();
+
+  const instrumentTable = useInstrumentTable();
+
+  const equipmentTable = useEquipmentTable();
+
+  const inventaryTable = useInventaryTable();
 
   const { allSubTypeMaterial, getSubtypeMaterialsCount } =
-    storeToRefs(materialStore);
+    toRefs(materialTable);
   const { allSubtypeInstrument, allSubtypeInstrumentCount } =
-    storeToRefs(instumentStore);
+    toRefs(instrumentTable);
   const { allEquipmentSubtype, allEquipmentSubtypeCount } =
-    storeToRefs(equipmentStore);
+    toRefs(equipmentTable);
   const { getSubtypeInventary, getSubtypeInventaryCount } =
-    storeToRefs(inventaryStore);
+    toRefs(inventaryTable);
 
   const state = reactive<{
     isScrolling: boolean;
@@ -96,7 +101,7 @@ const useRecourcesSubtypeTable = (
 
       switch (toValue(filters.type)) {
         case EnumEntityDeliveryItem.material:
-          await materialStore.fetchAllSubtypeMaterialPagination({
+          await materialTable.fetchAllSubtypeMaterialPagination({
             page: state.page,
             instans: toValue(filters.instance),
             searchString: state.searchString,
@@ -107,7 +112,7 @@ const useRecourcesSubtypeTable = (
           break;
 
         case EnumEntityDeliveryItem.equipment:
-          await equipmentStore.fetchEquipmentSubtypePagination({
+          await equipmentTable.fetchEquipmentSubtypePagination({
             page: state.page,
             searchString: state.searchString,
             isFilteredByAttention: false,
@@ -124,7 +129,7 @@ const useRecourcesSubtypeTable = (
             filters.instance
           ) as InstansTypeInstrument;
 
-          await instumentStore.fetchAllSubtypeInstrumentPagination({
+          await instrumentTable.fetchAllSubtypeInstrumentPagination({
             instans,
             page: state.page,
             searchString: state.searchString,
@@ -136,7 +141,7 @@ const useRecourcesSubtypeTable = (
         }
 
         case EnumEntityDeliveryItem.inventary:
-          await inventaryStore.fetchInventarySubypePagination({
+          await inventaryTable.fetchInventarySubypePagination({
             page: state.page,
             searchString: state.searchString,
             typeId: state.selectedTypeId

@@ -41,6 +41,8 @@ import {
 } from '@/extensions/filters/query-filter-utils';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { IOperationResourceSelection } from '../../interfaces/parallel-assignment';
+import { useTableRows } from '@/extensions/use-table-rows';
+import type { TProductionTaskPlanRow } from '@/api/interface/production-task-plan.interface';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -95,20 +97,23 @@ export const useCreateProductionTaskFunctions = (
   });
 
   const productionTaskStore = useProductionTaskStore();
+  const metalworkingPlan = useTableRows<TProductionTaskPlanRow>();
+  const assemblyPlan = useTableRows<TProductionTaskPlanRow>();
+  const productionTaskApi = useProductionTask();
 
   // Храним независимый снимок фильтров, меняющих серверную рекомендацию.
   let quantityRecommendationFilterKey: string | null = null;
 
   const getProductionTask = computed(() =>
     state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMo
-      : productionTaskStore.getProductionTaskAss
+      ? metalworkingPlan.rows.value
+      : assemblyPlan.rows.value
   );
 
   const getProductionTaskCount = computed(() =>
     state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMoCount
-      : productionTaskStore.getProductionTaskAssCount
+      ? metalworkingPlan.count.value
+      : assemblyPlan.count.value
   );
 
   /**
@@ -319,7 +324,7 @@ export const useCreateProductionTaskFunctions = (
 
       state.historySearch = detailSorting;
 
-      const res = await productionTaskStore.fetchPlanForProductionTask(
+      const res = await productionTaskApi.fetchPlanForProductionTask(
         state.filterObject as PlanForProductionTaskDtoZodType
       );
 
@@ -331,6 +336,17 @@ export const useCreateProductionTaskFunctions = (
         state.isErrorFetch = true;
         return;
       }
+
+      // План хранится внутри текущей формы, отдельно для каждого вида работ.
+      const plan =
+        state.productionOperationType === StockOrderType.metall
+          ? metalworkingPlan
+          : assemblyPlan;
+      plan.rows.value = state.filterObject.page
+        ? plan.rows.value.concat(res.rows)
+        : res.rows;
+      // Как и прежде, общее количество фиксируется на первой странице.
+      if (!state.filterObject.page) plan.count.value = res.count;
 
       state.countReadinessToComplectation = res.complect?.length || 0;
       state.readinesstoComplectationIds = res.complect;

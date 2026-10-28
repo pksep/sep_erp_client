@@ -391,8 +391,6 @@ watch(
     stateSelect.selected = null;
     stateSelect.oneProductListCbed = [];
     stateSelect.oneProductListDetal = [];
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
     stateSelect.isDisabled = true;
   }
 );

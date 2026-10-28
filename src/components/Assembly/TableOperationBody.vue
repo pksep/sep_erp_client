@@ -206,7 +206,7 @@ import { useOperationTable } from './extenstions/use-operation-table';
 import { useRouter } from 'vue-router';
 
 import { useAssembleStore } from '@/stores/assemble';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+
 import { useUsersStore } from '@/stores/users';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useShipmentStore } from '@/stores/shipments';
@@ -234,6 +234,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import useMetalloworking from '@/api/metalloworking';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -243,7 +244,7 @@ const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 const { setQueries } = useFilters();
-const metalWorkingStore = useMetalworkingStore();
+const metalworkingApi = useMetalloworking();
 const assembleStore = useAssembleStore();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
@@ -779,7 +780,7 @@ const shapeBid = async (): Promise<void> => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
+  const res = await metalworkingApi.shapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');

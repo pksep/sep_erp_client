@@ -214,7 +214,7 @@ import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintContro
  */
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
 import { computed, reactive, ref, watch } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+
 import {
   IOperationPathHeaderOperation,
   TOperationPathComplectationTable
@@ -247,8 +247,9 @@ import OperationPathAdditionalProcess from '@/components/ProductionTask/Operatio
 import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
+import useMetalloworking from '@/api/metalloworking';
 
-const metalworkingStore = useMetalworkingStore();
+const metalworkingApi = useMetalloworking();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
 
 const {
@@ -508,7 +509,7 @@ const loadMetalworking = async (
     }
 
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const work = await metalworkingStore.fetchMetaloworkingById(
+    const work = await metalworkingApi.fetchById(
       props.metaloworkingId,
       productionTaskId
     );

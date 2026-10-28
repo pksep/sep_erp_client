@@ -105,7 +105,6 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       (state.selected && state.selected?.id === cbed.id) ||
       state.status.cbed === 'active'
     ) {
-      detalStore.clearFilterDetalByProduct();
       state.status.cbed = null;
       state.status.detal = null;
       state.oneProductListDetal = [];
@@ -149,8 +148,6 @@ export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
       state.selected?.id === product.id ||
       state.status.product === 'active'
     ) {
-      cbedStore.clearFilterCbedByProduct();
-      detalStore.clearFilterDetalByProduct();
       state.status.cbed = null;
       state.status.detal = null;
       state.oneProductListCbed = [];

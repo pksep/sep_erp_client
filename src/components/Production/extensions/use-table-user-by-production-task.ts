@@ -6,7 +6,7 @@ import {
 import { ITableUserByProductionTaskItem } from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
-import { useProductionTaskStore } from '@/stores/production-task';
+import useProductionTaskApi from '@/api/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { getTimeFromMinute } from '@/utils/time';
 import {
@@ -14,14 +14,13 @@ import {
   IUnicalUsers,
   StockOrderType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
-  const productionTaskStore = useProductionTaskStore();
+  const productionTaskApi = useProductionTaskApi();
   const { handleSwitch, types: switchTypes } = useSwitch([
     {
       label: 'Сборка',
@@ -38,8 +37,6 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       value: EnumSubdivision.Metaloworking
     }
   ]);
-
-  const { getAllTaskForAllUser } = storeToRefs(productionTaskStore);
 
   const state = reactive<{
     isScrolling: boolean;
@@ -72,7 +69,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetTaskForAllUser(
+      const res = await productionTaskApi.fetchTasksForAllUsers(
         getExportFilters().subdivision
       );
 
@@ -83,7 +80,8 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
         return;
       }
 
-      state.items = getAllTaskForAllUser.value.map(getTableItem);
+      // Ответ подразделения принадлежит только текущей сводной таблице.
+      state.items = res.map(getTableItem);
 
       return res;
     };
@@ -107,7 +105,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
 
   const clearPagination = (): void => {
     const func = (): void => {
-      productionTaskStore.cleanProductionTask();
+      state.items = [];
     };
 
     if (options?.decorators?.clearPagination) {
