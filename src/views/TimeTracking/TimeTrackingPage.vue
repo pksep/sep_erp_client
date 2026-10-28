@@ -89,11 +89,20 @@
               <YTableRow
                 v-for="row in 3"
                 :key="row"
+                aria-hidden="true"
+                class="time-sheet__row"
                 data-testid="TimeTracking-Loading"
               >
-                <YTableTd v-for="column in days.length + 2" :key="column"
-                  ><YSkeleton
-                /></YTableTd>
+                <YTableTd
+                  v-for="column in days.length + 2"
+                  :key="column"
+                  :class="{
+                    'time-sheet__person': column === 1,
+                    'time-sheet__total': column === days.length + 2
+                  }"
+                >
+                  <YSkeleton class="time-sheet__skeleton" />
+                </YTableTd>
               </YTableRow>
             </template>
             <template v-else-if="!error && rows.length">
@@ -660,6 +669,10 @@ onBeforeUnmount(() => {
 }
 .time-sheet__row {
   background-color: var(--table-surface);
+}
+.time-sheet__skeleton {
+  width: 100%;
+  min-height: 1lh;
 }
 .time-sheet__person,
 .time-sheet__total {

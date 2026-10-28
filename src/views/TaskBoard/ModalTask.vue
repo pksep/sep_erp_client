@@ -477,6 +477,7 @@
         placeholder="Описание задачи"
         media-slider
         mentions-enabled
+        resizable-images
         :data-testid="`${props.dataTestid}-Description`"
         :editable="!isArchived && fieldPermissions.canEditDescription"
         :emit-model-sync="false"
