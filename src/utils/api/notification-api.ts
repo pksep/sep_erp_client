@@ -1,5 +1,4 @@
 import { Reqi } from '@pksep/reqi';
-import { withAuthGuard } from '@/utils/api/with-auth-guard';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { isTelemetryEnabled, telemetryError } from '@/telemetry/otel-logs';
 import { installServerApiResponseTiming } from '@/utils/api/server-api-response-timing';
@@ -28,8 +27,6 @@ notificationApi.request.use(request => {
 
   return request;
 });
-
-withAuthGuard(notificationApi);
 
 if (isTelemetryEnabled) {
   // Наблюдаем только запросы этого экземпляра Reqi, без запросов экспортёра.
