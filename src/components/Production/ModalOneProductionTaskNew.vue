@@ -855,14 +855,8 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
     operation => operation[`${operation.type}_id`] === id
   );
 
-  // Исчезнувшую строку или позицию с сохранёнными долями нельзя менять целиком.
-  if (
-    !operationPosition ||
-    operationPosition.operation_positions?.some(
-      operation => operation.assignments?.length
-    )
-  )
-    return;
+  // Строка могла исчезнуть после параллельного обновления данных.
+  if (!operationPosition) return;
 
   // Обновляем payload, который будет отправлен существующим обработчиком сохранения.
   operationPosition.quantity = quantity;
@@ -1228,8 +1222,7 @@ const setCurrentTaskData = (): void => {
     ...item,
     id: `production-task-${task.id}-${item.stockOrderType}-${item.id}`,
     entityPositionId: item.id,
-    isQuantityEditable:
-      task.parent_production_task_id == null && !item.hasParallelAssignments,
+    isQuantityEditable: task.parent_production_task_id == null,
     productionTaskId: task.id,
     parentProductionTaskId: task.parent_production_task_id ?? null,
     subtaskNumber: getProductionTaskSubtaskNumber(task),
@@ -1559,8 +1552,6 @@ const saveChangedPositions = async (): Promise<boolean> => {
   try {
     if (!state.task) return false;
 
-    const draft = state.task;
-    const taskId = props.id;
     const currentOperationOrder = [...state.task.production_operation_pos]
       .sort((a, b) => a.idx - b.idx)
       .map(getEntityIdByOperationPos);
@@ -1633,24 +1624,9 @@ const saveChangedPositions = async (): Promise<boolean> => {
     }
 
     // Endpoint отвечает после постановки в очередь, поэтому ждём commit перед init().
-    const savedTask = await waitForProductionTaskPositionUpdates(
+    await waitForProductionTaskPositionUpdates(
       Array.from(updatedOperationPositionIds)
     );
-
-    // Закрытие или повторное открытие карточки отменяет обработку прежнего сохранения.
-    if (!props.open || props.id !== taskId || state.task !== draft)
-      return false;
-
-    // Успешная постановка в очередь не подтверждает сохранение количества в БД.
-    if (updatedOperationPositionIds.size && !savedTask) {
-      showMessage(
-        '',
-        'Сохранение позиций ещё не подтверждено сервером. Введённые изменения оставлены в карточке. Проверьте данные позднее.',
-        'w'
-      );
-
-      return false;
-    }
 
     state.pendingPositionIds = {};
 
