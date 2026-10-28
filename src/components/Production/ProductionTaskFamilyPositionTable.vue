@@ -268,13 +268,6 @@
               @keyup.enter.stop.prevent="handleRequestSaveByEnter"
               @update:model-value="value => handleInputQuantity(item, value)"
             />
-            <YTooltip
-              v-else-if="item.hasParallelAssignments"
-              hint="Количество позиции с разделёнными операциями нельзя изменить целиком"
-              position="top-center"
-            >
-              {{ item.ownQuantity }}
-            </YTooltip>
             <span
               v-else
               class="production-task-family-position-table__quantity"
@@ -486,9 +479,6 @@ const handleInputQuantity = (
   item: IProductionTaskFamilyPositionRowWithAction,
   value: string | number
 ): void => {
-  // Запоздавшее событие поля не должно менять доли или дочернее ПЗ.
-  if (!item.isQuantityEditable || item.hasParallelAssignments) return;
-
   // Пустое промежуточное значение не отправляем в модель производственного задания.
   if (value === '') return;
 
