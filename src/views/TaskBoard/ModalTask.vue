@@ -481,9 +481,11 @@
         :data-testid="`${props.dataTestid}-Description`"
         :editable="!isArchived && fieldPermissions.canEditDescription"
         :emit-model-sync="false"
+        :max-paste-length="TASK_DESCRIPTION_MAX_LENGTH"
         :mention-participants="mentionParticipants"
         :model-value="state.form.description"
         :upload-fn="uploadTaskContentFile"
+        @paste-rejected="showWarning"
         @update:model-value="handleDescriptionUpdate"
         @uploading-change="handleContentUploading"
       />
@@ -739,6 +741,7 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalTaskTour } from './modal-task.tour';
+import { TASK_DESCRIPTION_MAX_LENGTH } from './utils/task-description';
 import {
   computed,
   defineAsyncComponent,

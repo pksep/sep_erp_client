@@ -27,6 +27,8 @@ export interface ITiptapEditorProps {
   mediaSlider?: boolean;
   /** Компактные фотографии с изменением размера за углы, только для описания задачи. */
   resizableImages?: boolean;
+  /** Проверяет вставку в ограниченное по размеру описание, не меняя другие редакторы. */
+  maxPasteLength?: number;
   /** Список ограничен участниками проекта; включение независимо от его загрузки. */
   mentionParticipants?: IEditorMentionParticipant[];
   mentionsEnabled?: boolean;

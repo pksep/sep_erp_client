@@ -1,4 +1,8 @@
 import boardApi from '@/utils/api/board-api';
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_DESCRIPTION_LENGTH_MESSAGE
+} from '@/views/TaskBoard/utils/task-description';
 import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
@@ -66,6 +70,14 @@ export function ensureBoardPayloadWithinLimit(
   body: Record<string, unknown>,
   entityLabel: string
 ): IBoardActionResult {
+  // Совпадает с серверной валидацией и защищает также восстановленный черновик.
+  if (
+    typeof body.description === 'string' &&
+    Array.from(body.description).length > TASK_DESCRIPTION_MAX_LENGTH
+  ) {
+    return { ok: false, message: TASK_DESCRIPTION_LENGTH_MESSAGE };
+  }
+
   const size = getBoardPayloadSize(body);
 
   if (size <= BOARD_PAYLOAD_LIMIT_BYTES) {
