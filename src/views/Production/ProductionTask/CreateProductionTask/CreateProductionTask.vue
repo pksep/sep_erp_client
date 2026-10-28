@@ -12,7 +12,7 @@
         :disabled-next="stepsDisabled"
         :disabled-prev="isDecomposition && stepsRef?.activeStep === 2"
         :initial-step="isDecomposition ? 2 : 1"
-        :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
+        :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : -20"
         @step-change="unmountStep"
       >
         <template #1>
