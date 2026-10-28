@@ -5,11 +5,14 @@ import ts from 'typescript';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import * as Vue from 'vue';
 import { compile, parse } from '@vue/compiler-dom';
-import { renderToString } from '@vue/server-renderer';
 import { parse as parseSfc } from '@vue/compiler-sfc';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Bun can install another renderer at the root; use the one paired with Vue's runtime.
+const { renderToString } = createRequire(require.resolve('vue'))(
+  '@vue/server-renderer'
+);
 const {
   getProductionTaskCardPositions,
   getProductionTaskCardOperations
@@ -189,6 +192,9 @@ function appendCardFixture(type = 'ass') {
         id: item.id,
         name: item.cbed.name,
         stockOrderType,
+        hasParallelAssignments: operation?.operation_positions?.some(
+          position => position.assignments?.length
+        ),
         myQuantity: item.myQuantity,
         initialMyQuantity: item.myQuantity,
         idx: item.idx
@@ -344,6 +350,272 @@ test('existing quantity/order save waits for matching server values', async () =
   assert.equal(await page.waitForProductionTaskPositionUpdates([1001]), saved);
   assert.equal(page.reads, 2);
 });
+
+/** Runs the complete save flow with the real polling and an isolated worker response. */
+function quantitySaveFixture(type = 'metall') {
+  const task = () => ({
+    id: 937,
+    production_operation_pos: [
+      {
+        id: 10875,
+        production_task_id: 937,
+        type,
+        [`${type}_id`]: 25,
+        quantity: 2,
+        idx: 0,
+        operation_positions: []
+      }
+    ]
+  });
+  const state = reactive({
+    task: task(),
+    pendingPositionIds: { 25: true },
+    initialOperationPositionState: { 25: { quantity: 2, idx: 0 } },
+    initialOperationEntityOrder: [25],
+    loader: false,
+    isShowSaveConfirmModal: true
+  });
+  state.task.production_operation_pos[0].quantity = 4;
+  const props = { id: 937, open: true };
+  const messages = [];
+  const events = [];
+  const writes = [];
+  let reads = 0;
+  let read = task;
+  let write = () => {};
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'saveChangedPositions',
+      'waitForProductionTaskPositionUpdates',
+      'getEntityIdByOperationPos',
+      'buildMoveOperations',
+      'handleRefresh'
+    ],
+    {
+      state,
+      props,
+      fetchUpdateProductionTaskPositions: async payload => {
+        writes.push(payload);
+        write();
+      },
+      fetchProductionTaskById: async () => {
+        reads++;
+        return read();
+      },
+      calculateOperationPosition: () => [],
+      window: { setTimeout: resolve => resolve() },
+      updateProductionTask: async () => true,
+      init: async () => events.push('init'),
+      emit: event => events.push(event),
+      showMessage: (...args) => messages.push(args),
+      isClientError: error => error.isClientError
+    }
+  );
+
+  return {
+    ...handlers,
+    state,
+    props,
+    messages,
+    events,
+    writes,
+    task,
+    get reads() {
+      return reads;
+    },
+    setRead: callback => {
+      read = callback;
+    },
+    setWrite: callback => {
+      write = callback;
+    }
+  };
+}
+
+for (const type of ['ass', 'metall']) {
+  test(`${type}: save confirms matching persisted quantity before showing success`, async () => {
+    const page = quantitySaveFixture(type);
+    page.setRead(() => {
+      const result = page.task();
+      if (page.reads >= 3) result.production_operation_pos[0].quantity = 4;
+      return result;
+    });
+
+    await page.handleRefresh();
+
+    assert.equal(page.reads, 3);
+    assert.equal(page.writes.length, 1);
+    assert.equal(page.writes[0].quantity, 4);
+    assert.deepEqual(page.state.pendingPositionIds, {});
+    assert.deepEqual(page.events, ['init', 'unmount-updated']);
+    assert.deepEqual(page.messages, [['', 'Изменения сохранены', 's']]);
+    assert.equal(page.state.loader, false);
+  });
+
+  test(`${type}: unconfirmed save preserves draft and never reports success`, async () => {
+    const page = quantitySaveFixture(type);
+    const draft = page.state.task;
+
+    await page.handleRefresh();
+
+    assert.equal(page.reads, 9);
+    assert.equal(page.state.task, draft);
+    assert.equal(page.state.task.production_operation_pos[0].quantity, 4);
+    assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+    assert.deepEqual(page.events, []);
+    assert.equal(page.messages.length, 1);
+    assert.equal(page.messages[0][2], 'w');
+    assert.equal(page.state.isShowSaveConfirmModal, true);
+    assert.equal(page.state.loader, false);
+  });
+}
+
+for (const change of ['close', 'switch-task', 'reopen']) {
+  test(`quantity save discards obsolete completion after ${change}`, async () => {
+    const page = quantitySaveFixture();
+    page.setRead(() => {
+      const result = page.task();
+      result.production_operation_pos[0].quantity = 4;
+      if (change === 'close') page.props.open = false;
+      if (change === 'switch-task') page.props.id = 967;
+      if (change === 'reopen') page.state.task = page.task();
+      return result;
+    });
+
+    await page.handleRefresh();
+
+    assert.deepEqual(page.events, []);
+    assert.deepEqual(page.messages, []);
+    assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+  });
+}
+
+test('immediate API conflict preserves the quantity draft without polling or success', async () => {
+  const page = quantitySaveFixture();
+  page.setWrite(() => {
+    throw Object.assign(
+      new Error('Позицию с разделёнными операциями нельзя изменять целиком'),
+      {
+        isClientError: true
+      }
+    );
+  });
+
+  await page.handleRefresh();
+
+  assert.equal(page.reads, 0);
+  assert.equal(page.state.task.production_operation_pos[0].quantity, 4);
+  assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+  assert.deepEqual(page.events, []);
+  assert.equal(page.messages[0][2], 'e');
+  assert.equal(page.state.loader, false);
+});
+
+test('reverting quantity to its initial value succeeds without a worker update', async () => {
+  const page = quantitySaveFixture();
+  page.state.task.production_operation_pos[0].quantity = 2;
+
+  await page.handleRefresh();
+
+  assert.deepEqual(page.writes, []);
+  assert.equal(page.reads, 0);
+  assert.deepEqual(page.state.pendingPositionIds, {});
+  assert.equal(page.messages[0][2], 's');
+});
+
+for (const [assignments, parentId, editable] of [
+  [[], null, true],
+  [[{ id: 35 }, { id: 36 }], null, false],
+  [[], 900, false]
+]) {
+  test(`quantity editing respects assignments=${assignments.length} and parent=${parentId}`, () => {
+    const page = appendCardFixture();
+    page.state.task.parent_production_task_id = parentId;
+    page.state.task.production_operation_pos[0].operation_positions[0].assignments =
+      assignments;
+    page.setCurrentTaskData();
+
+    assert.equal(page.state.familyItems[0].isQuantityEditable, editable);
+
+    const events = [];
+    const { handleInputQuantity } = loadHandlers(
+      'components/Production/ProductionTaskFamilyPositionTable.vue',
+      ['handleInputQuantity'],
+      { emit: (...args) => events.push(args) }
+    );
+    handleInputQuantity(page.state.familyItems[0], 4);
+    assert.equal(events.length, editable ? 1 : 0);
+  });
+}
+
+test('parent handler ignores stale quantity input for a position with saved assignments', () => {
+  const page = quantitySaveFixture();
+  page.state.task.production_operation_pos[0].operation_positions = [
+    { assignments: [{ id: 35 }, { id: 36 }] }
+  ];
+  const { unmountChangeQuantity } = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    ['unmountChangeQuantity'],
+    { state: page.state }
+  );
+  unmountChangeQuantity(25, 48);
+  assert.equal(page.state.task.production_operation_pos[0].quantity, 4);
+});
+
+for (const split of [false, true]) {
+  test(`quantity cell renders ${split ? 'the split reason' : 'the ordinary input'}`, async () => {
+    const source = readFileSync(
+      new URL(
+        '../src/components/Production/ProductionTaskFamilyPositionTable.vue',
+        import.meta.url
+      ),
+      'utf8'
+    );
+    const start = source.indexOf(
+      '<div class="production-task-family-position-table__input-wrapper">'
+    );
+    const cell = source.slice(start, source.indexOf('</div>', start) + 6);
+    const { code } = compile(cell, {
+      mode: 'function',
+      prefixIdentifiers: true
+    });
+    const render = new Function('Vue', code)(Vue);
+    const app = Vue.createSSRApp({
+      render,
+      setup: () => ({
+        item: {
+          isQuantityEditable: !split,
+          hasParallelAssignments: split,
+          ownQuantity: 47
+        },
+        getMaxOrderedQuantity: () => 105,
+        handleRequestSaveByEnter: () => {},
+        handleInputQuantity: () => {}
+      })
+    });
+    app.component('YInputNumber', {
+      render: () => Vue.h('input', { type: 'number' })
+    });
+    app.component('YTooltip', {
+      props: ['hint'],
+      setup:
+        (props, { slots }) =>
+        () =>
+          Vue.h('span', { title: props.hint }, slots.default?.())
+    });
+    const html = await renderToString(app);
+
+    assert.equal(html.includes('type="number"'), !split);
+    assert.equal(
+      html.includes(
+        'Количество позиции с разделёнными операциями нельзя изменить целиком'
+      ),
+      split
+    );
+    if (split) assert.ok(html.includes('47'));
+  });
+}
 
 test('append wrapper forwards added entity IDs after closing the wizard', () => {
   const events = [];
