@@ -1364,7 +1364,6 @@ import { useAssembleScladTable } from '@/views/Assembly/extenstions/use-assembly
 import { useTour } from '@/extensions/use-tour';
 import { assemblyScladTour } from '@/views/Sclad/AssemblySclad/assembly-sclad.tour';
 
-import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 
@@ -1529,10 +1528,10 @@ const ModalShipments = defineAsyncComponent(
 
 const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity } = useCatalogEntityPermissions();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
-const { fetchAssembleScladPagination } = useAssemble();
+const { fetchAssembleScladPagination } = assembleApi;
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 const { signal, createUpdateDataSignal } = useSignal();
@@ -1916,7 +1915,7 @@ const handleBan = async (): Promise<void> => {
 
   state.loader = true;
   for (const assembleId of Array.from(state.checkAss)) {
-    await assembleStore.fetchAssemblyDelete(assembleId);
+    await assembleApi.deleteAssemble(assembleId);
   }
 
   state.checkAss.clear();
@@ -1944,7 +1943,7 @@ const openIzd = (ass: AssembleTableBodyItem): void => {
 const unmountUpdate = async (entityId: number): Promise<void> => {
   const item = state.getAssembles.find(item => item.cbed?.id === entityId);
 
-  const newEntity = (await assembleStore.fetchAssembleByIdLight(
+  const newEntity = (await assembleApi.fetchAssembleByIdLight(
     entityId
   )) as ModelAssemble;
 

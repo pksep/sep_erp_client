@@ -20,6 +20,10 @@ import {
 } from '@pksep/zod-shared';
 import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
 import type { ModelAssembleComing } from '@pksep/zod-shared';
+import type {
+  IAssemblyKitRow,
+  IAssemblyOperationRow
+} from './interface/assemble.interface';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
@@ -175,9 +179,10 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает строки сборочных операций с дополнительными полями таблицы. */
   const fetchAssembleTypeOperationPagination = async (
     data: GetAssembleByOperationPaginationDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+  ): Promise<IPaginationReturnData<IAssemblyOperationRow>> => {
     const res = await serverApi.post(`/assemble/pagination/operation`, data, {
       parsed: true
     });
@@ -202,9 +207,10 @@ const useAssemble = () => {
     return res?.data;
   };
 
+  /** Загружает сборки с наборами через существующий маршрут пагинации. */
   const fetchAssembleKitPagination = async (
     data: AssembleKitPaginateDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssembleKit>> => {
+  ): Promise<IPaginationReturnData<IAssemblyKitRow>> => {
     const res = await serverApi.post(`/assemble/complectkit/getall/`, data, {
       parsed: true
     });
@@ -270,8 +276,9 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Сохраняет набор, поддерживая существующую отправку формы с вложениями. */
   const updateAssembleKit = async (
-    data: UpdateAssembleKitDtoZodType
+    data: UpdateAssembleKitDtoZodType | FormData
   ): Promise<ModelAssembleKit> => {
     const res = await serverApi.put(`/assemble/complectkit/update`, data, {
       parsed: true

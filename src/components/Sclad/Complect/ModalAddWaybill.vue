@@ -2666,7 +2666,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalAddNewWaybillEmits,
@@ -2724,7 +2724,7 @@ const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const { startThisTour } = useTour('modal-add-waybill', modalAddWaybillTour);
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
@@ -3395,7 +3395,7 @@ const createComplectKit = async () => {
 
   state.loader = true;
   try {
-    const res = await assembleStore.fetchCreateAssembleKit(payload);
+    const res = await assembleApi.createAssembleKit(payload);
     if (res) showMessage('', 'Собрано!', 's');
   } catch (error) {
     if (isClientError(error)) {
@@ -3596,7 +3596,7 @@ const getCbedByIds = async (ids: number[]): Promise<ModelCbed[]> => {
  */
 const initByAssembleId = async (): Promise<void> => {
   // Загружаем комплектацию по идентификатору сборки.
-  state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  state.ass = await assembleApi.fetchAssembleWaybill(props.assemblyId);
 
   // Пустой ответ обрабатывается общим загрузчиком основных таблиц.
   if (!state.ass) {

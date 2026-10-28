@@ -942,7 +942,7 @@ import {
 } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import {
   getTimeForRequest,
   getTimeHoursFromMinutes
@@ -952,7 +952,6 @@ import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { isClientError } from '@pksep/reqi';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import useAssemble from '@/api/assemble';
 import useShipments from '@/api/shipments';
 import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
@@ -1006,8 +1005,8 @@ const {
   fetchOneShipment,
   fetchSetWarehouseReadinessDate
 } = useShipments();
-const assembleStore = useAssembleStore();
-const { fetchAssembleByIzdId } = useAssemble();
+const assembleApi = useAssemble();
+const { fetchAssembleByIzdId } = assembleApi;
 
 const { signal, createUpdateDataSignal } = useSignal();
 
@@ -1584,10 +1583,10 @@ const openWaybillModal = async shipments => {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;
   }
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
-    typeIzd: IzdType.product
-  });
+  const assembly = await assembleApi.fetchAssembleByIzdId(
+    productId,
+    IzdType.product
+  );
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;

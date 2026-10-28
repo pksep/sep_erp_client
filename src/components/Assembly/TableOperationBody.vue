@@ -69,6 +69,9 @@
             :tour-id-prefix="
               props.dataTourId ? `${props.dataTourId}-Table` : undefined
             "
+            @mark-added="assemblyTable.addMark"
+            @mark-updated="assemblyTable.updateMark"
+            @process-updated="assemblyTable.updateProcess"
             @unmount-pagination="callPagination"
             @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
@@ -205,7 +208,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useOperationTable } from './extenstions/use-operation-table';
 import { useRouter } from 'vue-router';
 
-import { useAssembleStore } from '@/stores/assemble';
+import { useAssemblyOperationTable } from './extenstions/use-assembly-operation-table';
 
 import { useUsersStore } from '@/stores/users';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -245,7 +248,7 @@ const usersStore = useUsersStore();
 const router = useRouter();
 const { setQueries } = useFilters();
 const metalworkingApi = useMetalloworking();
-const assembleStore = useAssembleStore();
+const assemblyTable = useAssemblyOperationTable();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 
@@ -338,8 +341,8 @@ const state = reactive({
 
   assembly_set: null,
 
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assemblyTable.count.value),
+  getAssembles: computed(() => assemblyTable.rows.value),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
@@ -511,7 +514,7 @@ const updateAssembleTypeOperation = async (): Promise<boolean> => {
   state.isErrorFetch = false;
   try {
     // Запрашиваем текущую страницу сборочных операций.
-    const result = await assembleStore.fetchAllAssembleTypeOperationPagination({
+    const result = await assemblyTable.loadPage({
       ...getAssemblyOperationFilters(),
       page: state.currentPage
     });
@@ -796,7 +799,7 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
  * Сбрасывает пагинацию, сохраняя отображаемые строки до успешного ответа.
  */
 const clearPaginationData = (): void => {
-  assembleStore.clearAssemble();
+  assemblyTable.clear();
   state.currentPage = 0;
 };
 
@@ -859,7 +862,7 @@ onBeforeMount(async () => {
 });
 
 onUnmounted(async () => {
-  assembleStore.clearAssemble();
+  assemblyTable.clear();
 });
 </script>
 

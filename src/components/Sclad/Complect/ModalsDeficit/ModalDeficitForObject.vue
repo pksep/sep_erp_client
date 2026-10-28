@@ -129,7 +129,7 @@ import {
   IModalDeficitForObjectProps
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject.vue';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -155,7 +155,7 @@ defineOptions({
   name: 'ModalDeficitForObject'
 });
 
-const assebleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const {
   setComplectations,
   state: stateComplectation,
@@ -327,7 +327,7 @@ const loadAssembly = async (): Promise<boolean> => {
 
   try {
     // Получаем комплектацию по текущему идентификатору модального окна.
-    const assembly = await assebleStore.fetchAssembleById(props.assembleId);
+    const assembly = await assembleApi.fetchAssembleById(props.assembleId);
 
     // Пустой ответ считаем ошибкой и сохраняем предыдущие данные.
     if (!assembly) {
