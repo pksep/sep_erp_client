@@ -1,14 +1,23 @@
 <template>
   <template v-if="messages.length">
-    <template v-for="(msg, inx) of messages" :key="msg.id">
+    <template
+      v-for="(msg, inx) of messages"
+      :key="
+        msg.id === 'production-recalculation'
+          ? `${msg.id}:${msg.message}`
+          : msg.id
+      "
+    >
       <YPushNotification
         :class="{
+          'push-notification_document': !props.inModal,
           'push-notification_persistent': msg.persistent,
           'push-notification_recalculation':
             msg.id === 'production-recalculation'
         }"
         :description="msg.message"
         :push-key="msg.id"
+        :show-popover="props.inModal ?? false"
         :style="style(inx)"
         :timeout="msg.persistent ? 0 : notificationsStore.getTimeout"
         :title="msg.title"
@@ -29,7 +38,8 @@ const notificationsStore = useNotificationsStore();
 
 const props = withDefaults(defineProps<IPushNotificationProps>(), {});
 
-// Стабильные ключи не переносят таймер закрытого сообщения на постоянный статус.
+// YUI сохраняет текст при создании: смена статуса расчётов требует нового экземпляра.
+// При одинаковом тексте и для обычных сообщений ключи остаются стабильными.
 const messages = computed(() => notificationsStore.getUserActionNotified);
 
 /** Закрывает обычное уведомление и очищает его сохранённую копию. */
@@ -66,13 +76,23 @@ const getMessageType = (type: string): string => {
 </script>
 
 <style scoped>
+/* На странице уведомления ниже шапки (z-index: 10), включая её выпадающее меню. */
+.push-notification-yui-kit.push-notification_document {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  z-index: 9;
+}
+
 /* Синий акцент остаётся у иконки и линии; текст использует основной цвет темы. */
 .push-notification-yui-kit.push-notification_recalculation {
   --text-brand: var(--text-link, #2563eb);
   color: var(--text-primary, #181818);
 }
 
-/* Статус перерасчёта закрывается только после ответа сервера или выхода из раздела. */
+/* Статус расчётов и просьба обновить данные остаются до перезагрузки или выхода. */
 .push-notification_persistent :deep(.notification-yui-kit__exit) {
   display: none;
 }
