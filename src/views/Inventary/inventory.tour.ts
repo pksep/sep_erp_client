@@ -25,14 +25,6 @@ export const inventoryTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Filter-Own"]' },
-    content: {
-      title: 'Мои позиции',
-      description:
-        'Отображает только те позиции, которые были добавлены текущим пользователем.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseInventary-TableType-Search"]' },
     content: {
       title: 'Поиск по типу',

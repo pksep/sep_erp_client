@@ -3,6 +3,7 @@
     v-if="!props.noFilter"
     data-tour-id="MaterialTableList-Filter-Filtr1-1"
     disable-sort-by-own
+    :hide-sort-by-own="route.name === 'basematerial'"
     :data-testid="`${props.dataTestid}-Filter`"
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
