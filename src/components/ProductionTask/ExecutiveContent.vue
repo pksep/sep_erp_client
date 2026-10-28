@@ -112,7 +112,7 @@
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
-          item-key="operationPositionId"
+          :item-key="getPositionKey"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
@@ -503,6 +503,12 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
+
+/** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
+const getPositionKey = (position: IExecutiveContentItem): string => {
+  // Сотрудник может выполнять одну операцию на нескольких станках.
+  return `${position.operationPositionId}-${position.assignmentId ?? 'primary'}`;
+};
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
