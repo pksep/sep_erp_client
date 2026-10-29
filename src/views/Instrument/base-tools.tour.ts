@@ -25,14 +25,6 @@ export const baseToolsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Filter-Own"]' },
-    content: {
-      title: 'Мои инструменты',
-      description:
-        'Отображает только те позиции, которые были добавлены текущим пользователем.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseTools-InstanceSwitch"]' },
     content: {
       title: 'Категория',
