@@ -473,11 +473,15 @@
                         @click.stop="showInformIzdel(ass)"
                       >
                         <TableNameCell
+                          is-show-operations
                           :attention="ass.cbed?.attention"
                           :description="ass?.cbed?.description"
                           :discontinued="ass.cbed?.discontinued"
                           :is-ordered-by-stock-order="
                             ass?.isOrderedByStockOrder
+                          "
+                          @unmount-click-operation="
+                            operationPathAssembleId = ass.id
                           "
                         >
                           {{ ass.cbed?.name }}
@@ -743,6 +747,11 @@
         :open="state.isShowProductModal"
         @unmount-close="unmountCloseModal"
       />
+      <ModalOperationPath
+        :assemble-id="operationPathAssembleId"
+        :open="Boolean(operationPathAssembleId)"
+        @unmount-close="operationPathAssembleId = null"
+      />
       <ModalComplectKit
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
         :open="state.showComplectKitModal"
@@ -848,6 +857,9 @@ const ModalCbed = defineAsyncComponent(
 const ModalProduct = defineAsyncComponent(
   () => import('@/components/BaseProduct/ModalProduct.vue')
 );
+const ModalOperationPath = defineAsyncComponent(
+  () => import('@/components/Assembly/ModalOperationPath.vue')
+);
 const ModalDescription = defineAsyncComponent(
   () => import('@/UI/ModalDescription.vue')
 );
@@ -878,6 +890,10 @@ const { canViewCatalogEntity, getCatalogEntityViewPermission } =
 const route = useRoute();
 const router = useRouter();
 const scrollRef = ref(null);
+
+// Храним ID пути отдельно от выбранного для передачи на сборку набора.
+const operationPathAssembleId = ref<number | null>(null);
+
 const { fetchGetUserById } = useUsers();
 
 const { setQueries } = useFilters();
