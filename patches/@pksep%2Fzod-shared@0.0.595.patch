@@ -19,7 +19,7 @@ index 1b975e7f628b00a5b5e5c6739d136da6440738cd..73d2c8c22be8ae91616f08e78333bb3e
      columns: z.array(z.string().trim().min(1).max(100)).min(1).max(30).optional(),
      filters: z.record(z.string(), z.unknown()).default({})
 diff --git a/dist/excel-export/excel-export.dto.d.ts b/dist/excel-export/excel-export.dto.d.ts
-index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90f8f45dc5 100644
+index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96df72b7706 100644
 --- a/dist/excel-export/excel-export.dto.d.ts
 +++ b/dist/excel-export/excel-export.dto.d.ts
 @@ -2,6 +2,7 @@ import { z } from 'zod';
@@ -252,6 +252,33 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90
  }>;
  export declare const CreateShipmentExcelExportSchema: z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.shipmentList>;
+@@ -2752,7 +2769,7 @@ export declare const CreateProductionTaskUserExcelExportSchema: z.ZodObject<{
+ }>;
+ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject<{
+     reportType: z.ZodLiteral<ExcelExportReportType.productionTaskEquipmentList>;
+-    columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
++    columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
+     filters: z.ZodObject<Omit<{
+         equipmentId: z.ZodNumber;
+         searchString: z.ZodOptional<z.ZodString>;
+@@ -2852,7 +2869,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+         } | null | undefined;
+     };
+     reportType: ExcelExportReportType.productionTaskEquipmentList;
+-    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+ }, {
+     filters: {
+         equipmentId: number;
+@@ -2875,7 +2892,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+         isShowCbed?: boolean | undefined;
+     };
+     reportType: ExcelExportReportType.productionTaskEquipmentList;
+-    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+ }>;
+ export declare const CreateProductionTaskAssemblyOperationExcelExportSchema: z.ZodObject<{
+     reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
 @@ -3133,7 +3150,7 @@ export declare const CreateProductionTaskMetalOperationExcelExportSchema: z.ZodO
  }>;
  export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
@@ -581,6 +608,33 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.shipmentList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate", ...("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]]>, "many">, ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[], ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]>;
+@@ -5634,7 +5747,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+     columns: ("number" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "deficitChildCreateTime" | "remainingByProductionTask" | "timeToProduction" | "productionTaskDueDate" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+ }>, z.ZodObject<{
+     reportType: z.ZodLiteral<ExcelExportReportType.productionTaskEquipmentList>;
+-    columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
++    columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
+     filters: z.ZodObject<Omit<{
+         equipmentId: z.ZodNumber;
+         searchString: z.ZodOptional<z.ZodString>;
+@@ -5734,7 +5847,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         } | null | undefined;
+     };
+     reportType: ExcelExportReportType.productionTaskEquipmentList;
+-    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+ }, {
+     filters: {
+         equipmentId: number;
+@@ -5757,7 +5870,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         isShowCbed?: boolean | undefined;
+     };
+     reportType: ExcelExportReportType.productionTaskEquipmentList;
+-    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+ }>, z.ZodObject<{
+     reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
+     columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
 @@ -6012,7 +6125,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
  }>, z.ZodObject<{
@@ -858,6 +912,33 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.shipmentList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate", ...("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]]>, "many">, ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[], ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]>;
+@@ -8521,7 +8681,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+         columns: ("number" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "deficitChildCreateTime" | "remainingByProductionTask" | "timeToProduction" | "productionTaskDueDate" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+     }>, z.ZodObject<{
+         reportType: z.ZodLiteral<ExcelExportReportType.productionTaskEquipmentList>;
+-        columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
++        columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
+         filters: z.ZodObject<Omit<{
+             equipmentId: z.ZodNumber;
+             searchString: z.ZodOptional<z.ZodString>;
+@@ -8621,7 +8781,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             } | null | undefined;
+         };
+         reportType: ExcelExportReportType.productionTaskEquipmentList;
+-        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+     }, {
+         filters: {
+             equipmentId: number;
+@@ -8644,7 +8804,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             isShowCbed?: boolean | undefined;
+         };
+         reportType: ExcelExportReportType.productionTaskEquipmentList;
+-        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+     }>, z.ZodObject<{
+         reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
+         columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
 @@ -8899,7 +9059,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
      }>, z.ZodObject<{
@@ -991,6 +1072,15 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90
      } | {
          filters: {
              sort: {
+@@ -9970,7 +10131,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             } | null | undefined;
+         };
+         reportType: ExcelExportReportType.productionTaskEquipmentList;
+-        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+     } | {
+         filters: {
+             sort: {
 @@ -10040,7 +10201,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
@@ -1092,6 +1182,15 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c9bd6ffeade7c50cf130daf0f865bf90
      } | {
          filters: {
              status: import("../utils").statusShipment[];
+@@ -10542,7 +10713,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             isShowCbed?: boolean | undefined;
+         };
+         reportType: ExcelExportReportType.productionTaskEquipmentList;
+-        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
++        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
+     } | {
+         filters: {
+             productionOperationType: StockOrderType.ass;
 @@ -10612,7 +10783,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
@@ -1254,10 +1353,21 @@ index 960e5bd7b354755ea7797895fc5aab5577eea2c7..a178dcf436103fd1704f21166a60210e
  __exportStar(require("./complectation-waybill-excel-export"), exports);
 +__exportStar(require("./time-tracking-excel-export"), exports);
 diff --git a/dist/excel-export/production-page-excel-export.d.ts b/dist/excel-export/production-page-excel-export.d.ts
-index 35e895f00179d0eace4fa3f057a044c95993e9b8..162ee72cb1852c2147c6adcd47ba14479cc26ece 100644
+index 35e895f00179d0eace4fa3f057a044c95993e9b8..a68767258cb4fe698387c88f7b85be864565bc70 100644
 --- a/dist/excel-export/production-page-excel-export.d.ts
 +++ b/dist/excel-export/production-page-excel-export.d.ts
-@@ -650,6 +650,10 @@ export declare const OnlineBoardExcelExportColumnDefinitions: {
+@@ -275,6 +275,10 @@ export declare const ProductionTaskUserExcelExportColumnDefinitions: {
+ };
+ /** Оборудование и операции используют те же реквизиты, но свои подписи и поля заготовки. */
+ export declare const ProductionTaskEquipmentExcelExportColumnDefinitions: {
++    readonly responsibleUserName: {
++        readonly header: "Исполнитель";
++        readonly width: 28;
++    };
+     readonly responsibleEquipment: {
+         readonly header: "Оборудование";
+         readonly width: 30;
+@@ -650,6 +654,10 @@ export declare const OnlineBoardExcelExportColumnDefinitions: {
          readonly header: "Заказано на складе";
          readonly width: 22;
      };
@@ -1268,7 +1378,7 @@ index 35e895f00179d0eace4fa3f057a044c95993e9b8..162ee72cb1852c2147c6adcd47ba1447
      readonly calculatedStartTimeDelay: {
          readonly header: "Просрочка расчётного начала работ, ч";
          readonly width: 28;
-@@ -752,6 +756,10 @@ export declare const OnlineBoardProductionExcelExportColumnDefinitions: {
+@@ -752,6 +760,10 @@ export declare const OnlineBoardProductionExcelExportColumnDefinitions: {
          readonly header: "Заказано на складе";
          readonly width: 22;
      };
@@ -1279,7 +1389,7 @@ index 35e895f00179d0eace4fa3f057a044c95993e9b8..162ee72cb1852c2147c6adcd47ba1447
      readonly calculatedStartTimeDelay: {
          readonly header: "Просрочка расчётного начала работ, ч";
          readonly width: 28;
-@@ -830,6 +838,10 @@ export declare const OnlineBoardMetalByAssemblyExcelExportColumnDefinitions: {
+@@ -830,6 +842,10 @@ export declare const OnlineBoardMetalByAssemblyExcelExportColumnDefinitions: {
          readonly header: "Заказано на складе";
          readonly width: 22;
      };
@@ -1291,10 +1401,30 @@ index 35e895f00179d0eace4fa3f057a044c95993e9b8..162ee72cb1852c2147c6adcd47ba1447
          readonly header: "Просрочка расчётного начала работ, ч";
          readonly width: 28;
 diff --git a/dist/excel-export/production-page-excel-export.js b/dist/excel-export/production-page-excel-export.js
-index 5b785eff860e6e04c0c967d509b96a3fd8afc4a9..c1a4ca62b59653614d6a023c3b4250103993c3fb 100644
+index 5b785eff860e6e04c0c967d509b96a3fd8afc4a9..15839409605de1f0bbdb4d9af5d5dae95583023a 100644
 --- a/dist/excel-export/production-page-excel-export.js
 +++ b/dist/excel-export/production-page-excel-export.js
-@@ -171,6 +171,10 @@ exports.OnlineBoardExcelExportColumnDefinitions = {
+@@ -143,15 +143,16 @@ exports.ProductionTaskUserExcelExportColumnDefinitions = {
+ };
+ const { responsibleUserName: userColumn, deficitChildCreateTime: _deficitTime } = exports.ProductionTaskUserExcelExportColumnDefinitions, taskColumns = __rest(exports.ProductionTaskUserExcelExportColumnDefinitions, ["responsibleUserName", "deficitChildCreateTime"]);
+ /** Оборудование и операции используют те же реквизиты, но свои подписи и поля заготовки. */
+-exports.ProductionTaskEquipmentExcelExportColumnDefinitions = Object.assign(Object.assign({}, taskColumns), { responsibleEquipment: { header: 'Оборудование', width: 30 }, material: { header: 'Заготовка', width: 32 }, workpieceParameters: { header: 'Параметры заготовки', width: 30 }, calculateAssembleTime: {
++const productionTaskResourceExcelExportColumnDefinitions = Object.assign(Object.assign({}, taskColumns), { responsibleEquipment: { header: 'Оборудование', width: 30 }, material: { header: 'Заготовка', width: 32 }, workpieceParameters: { header: 'Параметры заготовки', width: 30 }, calculateAssembleTime: {
+         header: 'Расчетное время выполнения ч/мин',
+         width: 28
+     } });
+-exports.ProductionTaskAssemblyOperationExcelExportColumnDefinitions = Object.assign(Object.assign({}, exports.ProductionTaskEquipmentExcelExportColumnDefinitions), { responsibleEquipment: userColumn, calculateAssembleTime: {
++exports.ProductionTaskEquipmentExcelExportColumnDefinitions = Object.assign(Object.assign({}, productionTaskResourceExcelExportColumnDefinitions), { responsibleUserName: userColumn });
++exports.ProductionTaskAssemblyOperationExcelExportColumnDefinitions = Object.assign(Object.assign({}, productionTaskResourceExcelExportColumnDefinitions), { responsibleEquipment: userColumn, calculateAssembleTime: {
+         header: 'Расчётное время выполнения ч/мин',
+         width: 28
+     } });
+-exports.ProductionTaskMetalOperationExcelExportColumnDefinitions = Object.assign(Object.assign({}, exports.ProductionTaskEquipmentExcelExportColumnDefinitions), { calculateAssembleTime: {
++exports.ProductionTaskMetalOperationExcelExportColumnDefinitions = Object.assign(Object.assign({}, productionTaskResourceExcelExportColumnDefinitions), { calculateAssembleTime: {
+         header: 'Расчётное время выполнения ч/мин',
+         width: 28
+     } });
+@@ -171,6 +172,10 @@ exports.OnlineBoardExcelExportColumnDefinitions = {
      },
      deficitByProductionTask: { header: 'Заказано по ПЗ', width: 22 },
      ordered: { header: 'Заказано на складе', width: 22 },
@@ -1305,7 +1435,7 @@ index 5b785eff860e6e04c0c967d509b96a3fd8afc4a9..c1a4ca62b59653614d6a023c3b425010
      calculatedStartTimeDelay: {
          header: 'Просрочка расчётного начала работ, ч',
          width: 28
-diff --git a/dist/excel-export/time-tracking-excel-export.d.ts b/dist/excel-export/time-tracking-excel-export.d.ts
+diff --git a/node_modules/@pksep/zod-shared/dist/excel-export/time-tracking-excel-export.d.ts b/dist/excel-export/time-tracking-excel-export.d.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..17d99fd18b03a28f48b5223eed396468f853055d
 --- /dev/null
@@ -1621,7 +1751,7 @@ index 0000000000000000000000000000000000000000..17d99fd18b03a28f48b5223eed396468
 +    token: string;
 +    expiresAt: number;
 +}>;
-diff --git a/dist/excel-export/time-tracking-excel-export.js b/dist/excel-export/time-tracking-excel-export.js
+diff --git a/node_modules/@pksep/zod-shared/dist/excel-export/time-tracking-excel-export.js b/dist/excel-export/time-tracking-excel-export.js
 new file mode 100644
 index 0000000000000000000000000000000000000000..d41f0e3a0368135c507f51df6c8e97857c37e448
 --- /dev/null
@@ -1792,10 +1922,19 @@ index 0000000000000000000000000000000000000000..d41f0e3a0368135c507f51df6c8e9785
 +    expiresAt: zod_1.z.number().int().positive()
 +});
 diff --git a/dist/production-tasks/interfaces/production-tasks.d.ts b/dist/production-tasks/interfaces/production-tasks.d.ts
-index 64531772837bcc67e7bc2c47cad57262c6646973..05cad3b2c5bab9a0e0f344c2f6ebed24a6381a91 100644
+index 64531772837bcc67e7bc2c47cad57262c6646973..6e9dd7e2a94ba70d55c6b2a7a859b49e9f818228 100644
 --- a/dist/production-tasks/interfaces/production-tasks.d.ts
 +++ b/dist/production-tasks/interfaces/production-tasks.d.ts
-@@ -517,7 +517,7 @@ export interface IWorkloadPositionSchema {
+@@ -358,6 +358,8 @@ export interface IOperationPositionToChangeTime {
+ export interface IGetByEquipment extends IWorkStartReadinessDelay, ICalculatedStartTimeDelay {
+     /** Исполнитель именно этой позиции ПЗ, не ответственный за оборудование. */
+     userId?: number | null;
++    /** Сотрудник выбранной доли операции; null, если исполнитель не назначен. */
++    responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
+     /** Назначение текущего ресурса; отсутствует у неразделённой операции. */
+     assignmentId?: number | null;
+     /** Полное количество позиции ПЗ, независимо от доли текущего ресурса. */
+@@ -517,7 +519,7 @@ export interface IWorkloadPositionSchema {
  export interface IWorkloadPositionByDate {
      workDate: string;
      positions: {
@@ -2290,7 +2429,7 @@ index 2abd9da672b19d483cc68099136cc5936570412d..b1142b46e0225287d9c0aab746a16162
  exports.calculateStartDate = calculateStartDate;
  /**
 diff --git a/dist/utils/tables-config/tables-array.js b/dist/utils/tables-config/tables-array.js
-index 284d437ae4bfffaffddccada69f6354664ae3583..adb15e64f99a61ba19ebf0f8f5cfadd757cab6a7 100644
+index 284d437ae4bfffaffddccada69f6354664ae3583..281defc85c2b24a5fa8fb08531d1c399d206d938 100644
 --- a/dist/utils/tables-config/tables-array.js
 +++ b/dist/utils/tables-config/tables-array.js
 @@ -8,6 +8,7 @@ exports.metalloworkingTableConfig = [
@@ -2333,3 +2472,11 @@ index 284d437ae4bfffaffddccada69f6354664ae3583..adb15e64f99a61ba19ebf0f8f5cfadd7
      enum_1.tablesEnumConfig.calculatedStartTimeDelay,
      enum_1.tablesEnumConfig.operationsLength,
      enum_1.tablesEnumConfig.readyInProcent,
+@@ -174,6 +179,7 @@ exports.productionTaskByEquipmentTableConfig = [
+     enum_1.tablesEnumConfig.number,
+     enum_1.tablesEnumConfig.productionTaskId,
+     enum_1.tablesEnumConfig.responsibleEquipment,
++    enum_1.tablesEnumConfig.responsibleUserName,
+     enum_1.tablesEnumConfig.productionTaskDueDate,
+     enum_1.tablesEnumConfig.description,
+     enum_1.tablesEnumConfig.createMarkLabel,

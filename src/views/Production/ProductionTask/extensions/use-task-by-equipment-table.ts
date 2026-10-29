@@ -45,6 +45,7 @@ import {
 } from '@/views/Production/ProductionTask/interfaces/task-by-equipment-table';
 import { ProductTypeEnum } from '@/utils/enums';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import { useUsersStore } from '@/stores/users';
 
 /**
  * Создает независимую модель таблицы заданий по оборудованию.
@@ -225,7 +226,34 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     };
 
     // Получаем данные только для фильтра расчета текущего accordion.
-    state.data = await fetchGetTaskByEquipment(requestData);
+    const data = await fetchGetTaskByEquipment(requestData);
+
+    // Старые серверы возвращают только userId, в том числе после переназначения.
+    if (
+      data.positions?.some(
+        item => item.responsibleUser === undefined && item.userId != null
+      )
+    ) {
+      // Переиспользуем тот же справочник и кеш, что и селектор исполнителя.
+      const users = await useUsersStore().getAllUsers({
+        light: true,
+        checkedCache: true
+      });
+      const usersById = new Map(
+        users.map(user => [user.id, { id: user.id, login: user.login }])
+      );
+
+      data.positions = data.positions.map(item => ({
+        ...item,
+        // Явный null нового API сохраняем: исполнитель действительно отсутствует.
+        responsibleUser:
+          item.responsibleUser === undefined
+            ? usersById.get(item.userId) ?? null
+            : item.responsibleUser
+      }));
+    }
+
+    state.data = data;
 
     // count приходит с API для остановки бесконечной прокрутки.
     state.itemsCount = state.data.count || 0;
@@ -415,6 +443,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
       idxByCurrentEquipment: item.detalIdx,
       entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
       executerType: ExecutiveTypeEnum.equipment,
+      responsibleUser: item.responsibleUser ?? undefined,
       executerEntity: {
         id: equipment.id,
         label: equipment.name

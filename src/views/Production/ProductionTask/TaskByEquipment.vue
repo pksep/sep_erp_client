@@ -98,47 +98,33 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YTooltip
-                      data-testid="TaskByEquipment-Content-Cbed-DateTooltip"
-                      hint="Установка начала работ"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        class="task-by-equipment__date"
-                        data-testid="TaskByEquipment-Content-Cbed-DatePicter"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-Date"
-                        is-select-time
-                        is-small
-                        :set-date="date"
-                        @change="handleChangeDate"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      class="task-by-equipment__date"
+                      data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                      title="Установка начала работ"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
+                    />
 
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Cbed-Range"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-Range"
-                        is-range
-                        :range="rangeCbed"
-                        @change="handleRangeCbed"
-                      />
-                    </YTooltip>
-                    <YTooltip
-                      hint="Дата требуемой готовности на текущую операцию"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
-                        is-range
-                        :range="requiredReadyRangeCbed"
-                        @change="handleRequiredReadyRangeCbed"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Cbed-Range"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Range"
+                      title="Начало работ по операции"
+                      is-range
+                      :range="rangeCbed"
+                      @change="handleRangeCbed"
+                    />
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
+                      title="Дата требуемой готовности на текущую операцию"
+                      is-range
+                      :range="requiredReadyRangeCbed"
+                      @change="handleRequiredReadyRangeCbed"
+                    />
                     <FilterStartTime
                       v-model="cbedCalcTypeSelection"
                       data-testid="TaskByEquipment-CbedCalcTypeFilter"
@@ -183,6 +169,7 @@
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
+                      @unmount-change-responsible="handleChangeResponsible"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-scroll="callPaginationCbed"
                       @unmount-search="handleSearchCbed"
@@ -259,47 +246,33 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YTooltip
-                      data-testid="TaskByEquipment-Content-Automatic-DateTooltip"
-                      hint="Установка начала работ"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        class="task-by-equipment__date"
-                        data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                        is-select-time
-                        is-small
-                        :set-date="date"
-                        @change="handleChangeDate"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      class="task-by-equipment__date"
+                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                      title="Установка начала работ"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
+                    />
 
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      :data-testid="`TaskByEquipment-Content-Automatic-RangeTooltip`"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Automatic-Range"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-Range"
-                        is-range
-                        :range="rangeAutomatic"
-                        @change="handleRangeAutomatic"
-                      />
-                    </YTooltip>
-                    <YTooltip
-                      hint="Дата требуемой готовности на текущую операцию"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
-                        is-range
-                        :range="requiredReadyRangeAutomatic"
-                        @change="handleRequiredReadyRangeAutomatic"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Automatic-Range"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Range"
+                      title="Начало работ по операции"
+                      is-range
+                      :range="rangeAutomatic"
+                      @change="handleRangeAutomatic"
+                    />
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
+                      title="Дата требуемой готовности на текущую операцию"
+                      is-range
+                      :range="requiredReadyRangeAutomatic"
+                      @change="handleRequiredReadyRangeAutomatic"
+                    />
                     <FilterStartTime
                       v-model="automaticCalcTypeSelection"
                       data-testid="TaskByEquipment-CalcTypeFilter"
@@ -345,6 +318,7 @@
                           )
                       "
                       @unmount-change-idx="unmountChangeIndex"
+                      @unmount-change-responsible="handleChangeResponsible"
                       @unmount-decompose="openDecompositionModal"
                       @unmount-edit-start-time="openManualStartTimeModal"
                       @unmount-scroll="callPaginationAutomatic"
@@ -476,6 +450,7 @@ import { showMessage } from '@/utils';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
+  createCorrectColumnConfig,
   getVisibleExcelColumnDefinitions,
   ProductionTaskEquipmentExcelExportColumnDefinitions,
   ReorderProductionTasksDtoZodType,
@@ -525,6 +500,7 @@ const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
+  fetchSetResponsibleToProductionTaskItem,
   fetchSetStartTimeDetalByEquipmentId
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -567,6 +543,7 @@ const taskByEquipmentDefaultColumnOrder: tablesEnumConfig[] = [
   tablesEnumConfig.number,
   tablesEnumConfig.productionTaskId,
   tablesEnumConfig.responsibleEquipment,
+  tablesEnumConfig.responsibleUserName,
   tablesEnumConfig.productionTaskDueDate,
   tablesEnumConfig.description,
   tablesEnumConfig.createMarkLabel,
@@ -835,100 +812,105 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 2
   },
   {
-    label: 'Дата выполнения',
-    field: tablesEnumConfig.productionTaskDueDate,
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
     position: 3
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 4
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
-  { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
+  { label: 'Заготовка', field: tablesEnumConfig.material, position: 11 },
   {
     label: 'Параметры заготовки',
     field: tablesEnumConfig.workpieceParameters,
-    position: 11
+    position: 12
   },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 12
+    position: 13
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 13
+    position: 14
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 15
+    position: 16
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 16
+    position: 17
   },
   {
     label: 'Требуемое время готовности',
     field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 17
+    position: 18
   },
   {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 18
+    position: 19
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 19
+    position: 20
   },
   {
     label: 'Расчетное время выполнения ч/мин',
     field: tablesEnumConfig.calculateAssembleTime,
-    position: 20
+    position: 21
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
-    position: 21
+    position: 22
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 22
+    position: 23
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 23
+    position: 24
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 24
+    position: 25
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 25
+    position: 26
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 26
+    position: 27
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 27
+    position: 28
   }
 ];
 
@@ -1043,9 +1025,20 @@ const cloneDefaultExportColumns =
  */
 const getTaskByEquipmentConfig = (): ITableConfigItem[] => {
   // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_equipment ?? []).filter(
-    item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  const columns = (
+    configTables.value?.production_task_by_equipment ?? []
+  ).filter(item => !isProductionTaskCompletionColumn(item.columnName));
+
+  if (columns.length === 0) return [];
+
+  // Уже загруженные настройки дополняем исполнителем, сохраняя порядок и скрытие.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns = taskByEquipmentDefaultColumnOrder.filter(
+    field =>
+      field === tablesEnumConfig.responsibleUserName || savedFields.has(field)
+  );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -1197,6 +1190,39 @@ const handleChangeEquipment = async (
 
   // Загрузка оборудования зависит от состава задач оборудования.
   reloadWorkload(Number(route.params.equipmentId));
+};
+
+/** Сохраняет сотрудника выбранной строки через штатный сценарий назначения. */
+const handleChangeResponsible = async (
+  operationPosId: number,
+  userId: number,
+  assignmentId?: number | null
+): Promise<void> => {
+  // Одинаковые позиции разных долей различаем по assignmentId.
+  const task = [...stateAutomatic.tasks, ...stateCbed.tasks].find(
+    item =>
+      item.operationPosId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
+  );
+
+  if (!task || task.responsibleUser?.id === userId) return;
+
+  try {
+    await fetchSetResponsibleToProductionTaskItem(
+      { productionPosId: operationPosId, userId },
+      assignmentId
+    );
+
+    // Смена сотрудника может пересчитать даты и загрузку оборудования.
+    await handleProductionTaskUpdated();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -1803,7 +1829,7 @@ onUnmounted(() => {
   display: flex;
   font-size: 18px;
   gap: 10px;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
 }
 

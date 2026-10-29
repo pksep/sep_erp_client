@@ -11,9 +11,283 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
+  createCorrectColumnConfig,
+  tablesEnumConfig
+} = require('@pksep/zod-shared');
+const {
   getProductionTaskCardPositions,
   getProductionTaskCardOperations
 } = require('../node_modules/@pksep/zod-shared/dist/excel-export/production-task-card.js');
+
+test('equipment: new executor follows equipment in old settings and respects saved hiding', () => {
+  const config = [
+    tablesEnumConfig.name,
+    tablesEnumConfig.responsibleEquipment,
+    tablesEnumConfig.productionTaskDueDate
+  ].map((columnName, position) => ({ columnName, position, isShow: true }));
+  const { orderWorkStartColumns } = loadHandlers(
+    'utils/table/order-work-start-columns.ts',
+    ['workStartColumnOrder', 'orderWorkStartColumns'],
+    { tablesEnumConfig }
+  );
+  // Уже загруженный store может содержать старый конфиг без новой колонки.
+  const configTables = ref({ production_task_by_equipment: config });
+  const page = loadHandlers(
+    'views/Production/ProductionTask/TaskByEquipment.vue',
+    [
+      'taskByEquipmentDefaultColumnOrder',
+      'defaultExportColumns',
+      'cloneDefaultExportColumns',
+      'getTaskByEquipmentConfig',
+      'sortTableConfigByPosition',
+      'createExportColumnsByConfig',
+      'sortedColumns',
+      'visibleColumns'
+    ],
+    {
+      tablesEnumConfig,
+      configTables,
+      computed,
+      createCorrectColumnConfig,
+      orderWorkStartColumns,
+      isProductionTaskCompletionColumn: () => false
+    }
+  );
+  const initialColumns = page.visibleColumns.value;
+  assert.equal(
+    initialColumns.indexOf(tablesEnumConfig.responsibleUserName),
+    initialColumns.indexOf(tablesEnumConfig.responsibleEquipment) + 1
+  );
+  assert.deepEqual(configTables.value.production_task_by_equipment, config);
+
+  const table = loadHandlers(
+    'components/ProductionTask/ExecutiveEquipment.vue',
+    ['visibleColumns'],
+    {
+      tablesEnumConfig,
+      configTables,
+      computed,
+      props: {
+        get sortArr() {
+          return page.visibleColumns.value;
+        }
+      },
+      isProductionTaskCompletionColumn: () => false
+    }
+  );
+  assert.ok(
+    table.visibleColumns.value.includes(tablesEnumConfig.responsibleUserName)
+  );
+
+  configTables.value.production_task_by_equipment = [
+    {
+      columnName: tablesEnumConfig.responsibleUserName,
+      position: 0,
+      isShow: false
+    },
+    ...config.map(item => ({ ...item, position: item.position + 1 }))
+  ];
+  assert.ok(
+    !page.visibleColumns.value.includes(tablesEnumConfig.responsibleUserName)
+  );
+  assert.ok(
+    !table.visibleColumns.value.includes(tablesEnumConfig.responsibleUserName)
+  );
+  assert.equal(
+    page.createExportColumnsByConfig(
+      configTables.value.production_task_by_equipment
+    )[0].field,
+    tablesEnumConfig.responsibleUserName
+  );
+});
+
+for (const tourIdPrefix of [
+  'TaskByEquipment-AutomaticTable',
+  'TaskByEquipment-CbedTable'
+]) {
+  test(`equipment: ${tourIdPrefix} renders the executor from page columns with stale saved settings`, async () => {
+    const props = reactive({
+      dataTestid: tourIdPrefix,
+      isTourEnabled: true,
+      tourIdPrefix,
+      sortArr: [
+        tablesEnumConfig.responsibleEquipment,
+        tablesEnumConfig.responsibleUserName
+      ]
+    });
+    const table = loadHandlers(
+      'components/ProductionTask/ExecutiveEquipment.vue',
+      [
+        'thClassByKey',
+        'renderEquipmentHeaderLabel',
+        'getTourId',
+        'renderEquipmentHeader',
+        'visibleColumns',
+        'visibleItems',
+        'sortedColumnItems'
+      ],
+      {
+        props,
+        tablesEnumConfig,
+        computed,
+        h: Vue.h,
+        configTables: {
+          value: {
+            production_task_by_equipment: [
+              {
+                columnName: tablesEnumConfig.responsibleEquipment,
+                isShow: true
+              }
+            ]
+          }
+        },
+        isProductionTaskCompletionColumn: () => false,
+        markColumns: [],
+        markCountColumn: { value: 0 },
+        renderEquipmentCell: () => {},
+        renderResponsibleUserCell: () => {},
+        TableTh: {
+          setup:
+            (_input, { attrs, slots }) =>
+            () =>
+              Vue.h('th', attrs, slots.default?.())
+        }
+      }
+    );
+    /** Рендерит реальные заголовки таблицы с текущей видимостью страницы. */
+    const renderHeaders = () =>
+      renderToString(
+        Vue.createSSRApp({
+          render: () =>
+            Vue.h(
+              'table',
+              Vue.h(
+                'thead',
+                Vue.h(
+                  'tr',
+                  table.sortedColumnItems.value.map(column =>
+                    column.headerLabel({ key: column.key, selected: false })
+                  )
+                )
+              )
+            )
+        })
+      );
+    const html = await renderHeaders();
+    assert.match(html, /Оборудование<\/th><th[^>]*>Исполнитель<\/th>/);
+    assert.ok(
+      html.includes(`data-tour-id="${tourIdPrefix}-Th-ResponsibleUser"`)
+    );
+
+    // Явное скрытие и пустой выбор колонок также приходят со страницы.
+    props.sortArr = [tablesEnumConfig.responsibleEquipment];
+    assert.doesNotMatch(await renderHeaders(), /Исполнитель/);
+    props.sortArr = [];
+    assert.equal(table.sortedColumnItems.value.length, 0);
+  });
+}
+
+test('equipment: executor selection emits the selected share and opens the permitted employee card', () => {
+  const events = [];
+  const loaded = [];
+  const permissions = { allowed: false };
+  const state = {};
+  const { renderResponsibleUserCell } = loadHandlers(
+    'components/ProductionTask/ExecutiveEquipment.vue',
+    ['renderResponsibleUserCell', 'getExecuterSplitBindings'],
+    {
+      h: Vue.h,
+      withDirectives: vnode => vnode,
+      vPermissionDisabled: {},
+      ProductionTaskExecuterCell: {},
+      Button: {},
+      SizesEnum: { little: 'little' },
+      ButtonTypeEnum: { secondary: 'secondary' },
+      BaseFilter: {},
+      props: { dataTestid: 'Equipment', allowOperationSplit: true },
+      PARALLEL_ASSIGNMENTS_ENABLED: true,
+      PRODUCTION_TASKS_VIEW_PERMISSION: { reason: 'Нет доступа к ПЗ' },
+      stateUsers: { optionsByTypeOperationId: {} },
+      getUserById: id =>
+        id === '19' ? { id: 19, login: 'Новый сотрудник' } : undefined,
+      loadUsersForFilter: id => {
+        loaded.push(id);
+      },
+      emit: (...args) => events.push(args),
+      state,
+      permissionsStore: { canRequirement: () => permissions.allowed },
+      EMPLOYEES_VIEW_PERMISSION: 'employees'
+    }
+  );
+  const row = {
+    item: {
+      id: 2,
+      productionTaskId: 11,
+      operationPosId: 71,
+      assignmentId: 82,
+      currentOperation: { typeOperationId: 91 },
+      responsibleUser: { id: 18, login: 'Назначенный сотрудник' }
+    }
+  };
+  const cell = renderResponsibleUserCell(row);
+  assert.equal(cell.props.splitLabel, 'Разделить операцию');
+  assert.equal(cell.props.splitDisabledReason, 'Нет доступа к ПЗ');
+  cell.props.onSplit();
+  assert.deepEqual(events, []);
+  const filter = cell.children.default();
+  filter.props.onUnmountOpenOnce();
+  assert.deepEqual(loaded, [91]);
+  filter.props.onChange('19');
+  filter.props.onChange('unknown');
+  assert.deepEqual(events, [['unmount-change-responsible', 71, 19, 82]]);
+  const body = filter.children.body({ closeOpenList: () => {} });
+  const label = body.children[0];
+  assert.equal(label.children, 'Назначенный сотрудник');
+  label.props.onClick();
+  assert.equal(state.isShowUserModal, undefined);
+  permissions.allowed = true;
+  label.props.onClick();
+  assert.equal(state.isShowUserModal, true);
+  assert.equal(state.selectedId, 18);
+
+  // Кнопка в колонке сотрудника использует точную операцию той же строки.
+  const allowedCell = renderResponsibleUserCell(row);
+  assert.equal(allowedCell.props.splitDisabledReason, '');
+  allowedCell.props.onSplit();
+  assert.deepEqual(events, [
+    ['unmount-change-responsible', 71, 19, 82],
+    ['unmount-split-operation', 11, 2, 71]
+  ]);
+});
+
+test('equipment: changing an executor uses the canonical endpoint for exactly one share', async () => {
+  const saved = [];
+  let reloads = 0;
+  const { handleChangeResponsible } = loadHandlers(
+    'views/Production/ProductionTask/TaskByEquipment.vue',
+    ['handleChangeResponsible'],
+    {
+      stateAutomatic: {
+        tasks: [
+          { operationPosId: 71, assignmentId: 82, responsibleUser: { id: 18 } },
+          { operationPosId: 71, assignmentId: 83, responsibleUser: { id: 19 } }
+        ]
+      },
+      stateCbed: { tasks: [] },
+      fetchSetResponsibleToProductionTaskItem: async (...args) => {
+        saved.push(args);
+      },
+      handleProductionTaskUpdated: async () => {
+        reloads += 1;
+      }
+    }
+  );
+  await handleChangeResponsible(71, 19, 82);
+  await handleChangeResponsible(71, 19, 83);
+  await handleChangeResponsible(71, 19, 84);
+  assert.deepEqual(saved, [[{ productionPosId: 71, userId: 19 }, 82]]);
+  assert.equal(reloads, 1);
+});
 
 /** Executes production handlers with isolated API and page dependencies. */
 function loadHandlers(

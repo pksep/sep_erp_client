@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const {
   tablesEnumConfig
 } = require('../node_modules/@pksep/zod-shared/dist/utils/tables-config/enum.js');
+const { createCorrectColumnConfig } = require('@pksep/zod-shared');
 
 /** Loads real declarations while replacing only external stores and imports. */
 function loadDeclarations(path, names, dependencies) {
@@ -58,6 +59,11 @@ const { productionTaskCompletionColumns, isProductionTaskCompletionColumn } =
     ['productionTaskCompletionColumns', 'isProductionTaskCompletionColumn'],
     { tablesEnumConfig }
   );
+const { orderWorkStartColumns } = loadDeclarations(
+  'utils/table/order-work-start-columns.ts',
+  ['workStartColumnOrder', 'orderWorkStartColumns'],
+  { tablesEnumConfig }
+);
 const retained = [
   tablesEnumConfig.currentOperation,
   tablesEnumConfig.nextOperation
@@ -132,6 +138,9 @@ for (const [page, getter, configKey] of [
     const handlers = loadDeclarations(
       `views/Production/ProductionTask/${page}.vue`,
       [
+        ...(page === 'TaskByEquipment'
+          ? ['taskByEquipmentDefaultColumnOrder']
+          : []),
         'defaultExportColumns',
         getter,
         'cloneDefaultExportColumns',
@@ -140,6 +149,8 @@ for (const [page, getter, configKey] of [
       ],
       {
         tablesEnumConfig,
+        createCorrectColumnConfig,
+        orderWorkStartColumns,
         isProductionTaskCompletionColumn,
         configTables: { value: { [configKey]: oldConfig } }
       }
@@ -147,7 +158,9 @@ for (const [page, getter, configKey] of [
 
     assert.deepEqual(
       handlers[getter]().map(item => item.columnName),
-      retained
+      page === 'TaskByEquipment'
+        ? [tablesEnumConfig.responsibleUserName, ...retained]
+        : retained
     );
     const settings = handlers.createExportColumnsByConfig(oldConfig);
     assert.equal(

@@ -254,6 +254,8 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
   [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:
@@ -402,6 +404,16 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
         title: 'Оборудование',
         description:
           'Название оборудования. При наведении на плюсик в правом верхнем углу ячейки появляется подсказка «Разделить операцию». Нажатие открывает разделение операции между оборудованием.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]'
+      },
+      content: {
+        title: 'Исполнитель',
+        description:
+          'Сотрудник текущей операции или её доли. Выберите сотрудника из списка; связанные с типом операции отмечены зелёным кружком. Нажатие на имя открывает карточку сотрудника при наличии права просмотра. Кнопка «+» открывает «Разделить операцию» для текущей строки.'
       }
     },
     {

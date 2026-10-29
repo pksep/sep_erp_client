@@ -107,7 +107,7 @@ export interface IExecutiveTableItem {
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
   marks: IExecutiveMark[];
-  responsibleUser?: ModelUser;
+  responsibleUser?: Pick<ModelUser, 'id' | 'login'>;
   requiredTime?: string;
   entityCalculatedCreateTime?: string;
   calculatedTime?: string;
@@ -384,6 +384,12 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
+  (
+    e: 'unmount-change-responsible',
+    operationPosId: number,
+    userId: number,
+    assignmentId?: number | null
+  ): void;
   (
     e: 'unmount-split-operation',
     productionTaskId: number,

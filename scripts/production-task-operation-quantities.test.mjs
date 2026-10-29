@@ -39,6 +39,25 @@ for (const [name, path, mapper] of adapters) {
   });
 }
 
+test('equipment: displays the operation employee independently from the equipment resource', () => {
+  const map = loadAdapter(
+    'extensions/use-task-by-equipment-table.ts',
+    'getTaskByEquipmentItem'
+  );
+  const source = {
+    ...fixture(1),
+    responsibleUser: { id: 18, login: 'Исполнитель операции' }
+  };
+  const mapped = map(source, { id: 25, name: 'Станок' });
+  assert.deepEqual(mapped.responsibleUser, source.responsibleUser);
+  assert.deepEqual(mapped.executerEntity, { id: 25, label: 'Станок' });
+  source.responsibleUser = null;
+  assert.equal(
+    map(source, { id: 25, name: 'Станок' }).responsibleUser,
+    undefined
+  );
+});
+
 /** Loads the actual adapter functions without mounting pages or calling ERP APIs. */
 function loadAdapter(relativePath, mapperName) {
   const source = readFileSync(
