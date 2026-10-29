@@ -5,7 +5,8 @@ import { handleScroll } from '@/utils/pagination';
 import {
   EnumMetalloworkinCominFilter,
   ModelMetaloworkingComing,
-  ParentTypeEnum
+  ParentTypeEnum,
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, toValue, watch } from 'vue';
@@ -21,6 +22,7 @@ const useComingMetalloworkingTable = (
     isScrolling: boolean;
     isRefreshing: boolean;
     hasAvailableComing: boolean;
+    requiredDateSortDesc: boolean | undefined;
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
@@ -30,6 +32,7 @@ const useComingMetalloworkingTable = (
     isScrolling: false,
     isRefreshing: false,
     hasAvailableComing: false,
+    requiredDateSortDesc: undefined,
     page: 0,
     searchString: '',
     parentId: null,
@@ -38,12 +41,21 @@ const useComingMetalloworkingTable = (
   });
 
   watch(
-    [() => state.searchString, () => state.filters],
-    async ([, filter], [, previousFilter]): Promise<void> => {
+    [
+      () => state.searchString,
+      () => state.filters,
+      () => state.requiredDateSortDesc
+    ],
+    async (
+      [, filter, sortDesc],
+      [, previousFilter, previousSortDesc]
+    ): Promise<void> => {
       if (toValue(options.isCanWatch)) {
-        // При переключении фильтра сохраняем подсветку до ответа сервера.
-        clearPagination(filter !== previousFilter);
-        // Поиск и фильтры обновляют только таблицу, без общего loader модалки.
+        // Фильтр и сортировка сохраняют подсветку до ответа сервера.
+        clearPagination(
+          filter !== previousFilter || sortDesc !== previousSortDesc
+        );
+        // Перезагрузка выборки обновляет только таблицу, без общего loader модалки.
         state.isRefreshing = true;
 
         try {
@@ -62,14 +74,24 @@ const useComingMetalloworkingTable = (
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
+        sort:
+          typeof state.requiredDateSortDesc === 'boolean'
+            ? [
+                {
+                  sortField: ProductionPlanSortField.calculatedCreateTime,
+                  sortDesc: state.requiredDateSortDesc
+                }
+              ]
+            : [],
         parentData: {
           parentId: state.parentId,
           parentType: state.parentType
         }
       });
 
-      // Старый сервер или пустой ответ не должны оставлять устаревшую подсветку.
-      state.hasAvailableComing = response?.hasAvailableComing ?? false;
+      // Устаревший ответ не меняет подсветку актуальной выборки.
+      if (response)
+        state.hasAvailableComing = response.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -142,6 +164,7 @@ const useComingMetalloworkingTable = (
   const resetFilter = (): void => {
     state.searchString = '';
     state.filters = EnumMetalloworkinCominFilter.all;
+    state.requiredDateSortDesc = undefined;
   };
 
   return {

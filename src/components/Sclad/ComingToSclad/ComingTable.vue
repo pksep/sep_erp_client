@@ -96,13 +96,16 @@
           Процент готовности
         </YTableTh>
 
-        <YTableTh
+        <TableThSort
           class="coming-table__th coming-table__th_required-date"
           data-tour-id="ComingTable-Column-RequiredDate-11"
           :data-testid="`${dataTestid}-HeadRow-ThRequiredDate`"
+          :disabled="props.isLoading || props.isPaginating"
+          :model-value="props.requiredDateSortDesc"
+          @unmount-change="unmountRequiredDateSort"
         >
           Дата требуемой готовности
-        </YTableTh>
+        </TableThSort>
 
         <YTableTh
           class="coming-table__th coming-table__th_production-delay"
@@ -293,7 +296,7 @@
 
         <!-- Сервер рассчитывает просрочку в минутах; показываем часы. -->
         <YTableTd
-          v-number-colored
+          v-number-colored.isPositive
           class="coming-table__td coming-table__td_center"
           :data-testid="`${dataTestid}-Row${coming.id}-TdProductionDelay`"
         >
@@ -395,6 +398,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
@@ -424,7 +428,8 @@ const isTotalAvailable = computed(() =>
 const props = withDefaults(defineProps<IComingTableProps>(), {
   dataTestid: 'comingTable',
   isLoading: false,
-  isPaginating: false
+  isPaginating: false,
+  requiredDateSortDesc: undefined
 });
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -469,6 +474,11 @@ const state = reactive<{
 
 const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
+};
+
+/** Передаёт выбранное направление для сортировки всей серверной выборки. */
+const unmountRequiredDateSort = (sortDesc: boolean | undefined): void => {
+  emit('unmount-sort', sortDesc);
 };
 
 /** Не запускает пагинацию по старому числу строк во время поиска. */

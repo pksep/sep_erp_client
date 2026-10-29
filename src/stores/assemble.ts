@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia';
-import type { IComingPaginationResponse } from '@/api/interface/coming-pagination.interface';
+import type {
+  IComingPaginationResponse,
+  TComingPaginationRequest
+} from '@/api/interface/coming-pagination.interface';
 
 import {
   ActionEntityTypes,
@@ -30,7 +33,8 @@ export const useAssembleStore = defineStore('assemble', {
     _filterAssembl: [],
     _filterAssReadiness: [],
     _assembleCount: 0,
-    _complectIds: []
+    _complectIds: [],
+    _comingRequestRevision: 0
   }),
   getters: {
     getAssembles: state => state._assembles,
@@ -54,18 +58,27 @@ export const useAssembleStore = defineStore('assemble', {
 
     /** Сохраняет строки прихода и возвращает общий признак доступности. */
     async fetchAssembleComing(
-      data: GetAssembleComingDtoZodType
+      data: TComingPaginationRequest<GetAssembleComingDtoZodType>
     ): Promise<IComingPaginationResponse<ModelAssemble> | null> {
+      // Каждая первая страница заменяет выборку вместе с её порядком сортировки.
+      if (data.page === 0) this._comingRequestRevision++;
+
+      const revision = this._comingRequestRevision;
       const res = await useAssemble().fetchAssembleComing(data);
-      if (!res) return null;
+      if (!res || revision !== this._comingRequestRevision) return null;
+
+      if (data.page === 0) this._assembles = [];
 
       this.allAssemblePagination(res);
 
-      this._assembles = sortProductionItems<ModelAssemble>({
-        itemToSort: this._assembles,
-        shipmentPath: [['shipment']],
-        entityPath: []
-      });
+      // Не заменяем серверную сортировку по сроку прежним порядком отгрузок.
+      if (!data.sort?.length) {
+        this._assembles = sortProductionItems<ModelAssemble>({
+          itemToSort: this._assembles,
+          shipmentPath: [['shipment']],
+          entityPath: []
+        });
+      }
 
       // Composable использует метаданные ответа для подсветки фильтра.
       return res;
@@ -303,7 +316,9 @@ export const useAssembleStore = defineStore('assemble', {
       return await useAssemble().fetchKitsByParents(entityId, entityType);
     },
 
-    clearAssemble() {
+    /** Очищает строки и исключает ответы прихода от предыдущей выборки. */
+    clearAssemble(): void {
+      this._comingRequestRevision++;
       this._assembles = [];
       this._assembleCount = 0;
     },

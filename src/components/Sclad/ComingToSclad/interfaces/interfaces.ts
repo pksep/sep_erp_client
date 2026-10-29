@@ -166,10 +166,12 @@ export interface IComingTableProps extends IDataTestidProp {
   hideIds?: number[];
   isLoading?: boolean;
   isPaginating?: boolean;
+  requiredDateSortDesc?: boolean;
   type: WaybilTypeComingEnums.metal | WaybilTypeComingEnums.cbed;
 }
 
 export interface IComingTableEmit extends ITableEmit {
+  (e: 'unmount-sort', sortDesc: boolean | undefined): void;
   (e: 'unmount-select', coming: IComing[]): void;
   (e: 'unmount-select-kits', id: number): void;
 }

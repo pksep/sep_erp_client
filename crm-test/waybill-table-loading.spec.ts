@@ -1,9 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { EntityTypes, WaybilTypeComingEnums } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  ProductionPlanSortField,
+  WaybilTypeComingEnums
+} from '@pksep/zod-shared';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
 import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
+import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-assemble-table';
+import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
+import { useAssembleStore } from '@/stores/assemble';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 
 const requests = vi.hoisted(() => ({ metal: vi.fn(), assembly: vi.fn() }));
 
@@ -17,10 +25,184 @@ vi.mock('@/api/metalloworking', () => ({
 
 enableAutoUnmount(afterEach);
 
+afterEach((): void => {
+  vi.useRealTimers();
+});
+
 describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
   'индикаторы загрузки прихода: %s',
   type => {
+    it.each([0, 1])(
+      'не смешивает даты из запоздавшей страницы %s с новой сортировкой',
+      async (oldPage): Promise<void> => {
+        const request =
+          type === WaybilTypeComingEnums.metal
+            ? requests.metal
+            : requests.assembly;
+        request.mockReset();
+
+        const table =
+          type === WaybilTypeComingEnums.metal
+            ? useComingMetalloworkingTable({ isCanWatch: () => false })
+            : useComingAssembleTable({ isCanWach: () => false });
+        const load =
+          'fetchAssembleComing' in table
+            ? table.fetchAssembleComing
+            : table.fetchMetaloworkingComing;
+        const rows =
+          'getAssembles' in table
+            ? table.getAssembles
+            : table.getMetaloworkings;
+        const oldResponse = {
+          rows: [
+            { id: 1, calculatedCreateTime: null },
+            { id: 2, calculatedCreateTime: '2026-11-03T09:00:00Z' }
+          ],
+          count: 4,
+          hasAvailableComing: false
+        };
+        const sortedResponse = {
+          ...oldResponse,
+          rows: [
+            { id: 3, calculatedCreateTime: '2026-11-01T09:00:00Z' },
+            { id: 4, calculatedCreateTime: '2026-11-02T09:00:00Z' }
+          ],
+          hasAvailableComing: true
+        };
+        const pending = Promise.withResolvers<typeof oldResponse>();
+        request.mockReturnValueOnce(pending.promise);
+        table.state.page = oldPage;
+        const oldLoad = load();
+
+        table.clearPagination(true);
+        table.state.requiredDateSortDesc = false;
+        request.mockResolvedValueOnce(sortedResponse);
+        await load();
+        pending.resolve(oldResponse);
+        await oldLoad;
+
+        expect(rows.value.map(row => row.id)).toEqual([3, 4]);
+        expect(table.state.hasAvailableComing).toBe(true);
+
+        // Следующая страница дополняет актуальную сортировку, пустые даты идут в конце.
+        table.state.page = 1;
+        request.mockResolvedValueOnce({
+          ...sortedResponse,
+          rows: [{ id: 5, calculatedCreateTime: null }]
+        });
+        await load();
+        expect(rows.value.map(row => row.id)).toEqual([3, 4, 5]);
+      }
+    );
+
+    it('заменяет первую страницу и не восстанавливает строки после закрытия', async (): Promise<void> => {
+      const request =
+        type === WaybilTypeComingEnums.metal
+          ? requests.metal
+          : requests.assembly;
+      request.mockReset();
+
+      const store =
+        type === WaybilTypeComingEnums.metal
+          ? useMetalworkingStore()
+          : useAssembleStore();
+      const table =
+        type === WaybilTypeComingEnums.metal
+          ? useComingMetalloworkingTable({ isCanWatch: () => false })
+          : useComingAssembleTable({ isCanWach: () => false });
+      const load =
+        'fetchAssembleComing' in table
+          ? table.fetchAssembleComing
+          : table.fetchMetaloworkingComing;
+      const rows =
+        'getAssembles' in table ? table.getAssembles : table.getMetaloworkings;
+      const response = {
+        rows: [{ id: 1, calculatedCreateTime: null }],
+        count: 2,
+        hasAvailableComing: true
+      };
+
+      request.mockResolvedValueOnce(response);
+      await load();
+      request.mockResolvedValueOnce({ ...response, rows: [{ id: 2 }] });
+      await load();
+      expect(rows.value.map(row => row.id)).toEqual([2]);
+
+      const pending = Promise.withResolvers<typeof response>();
+      request.mockReturnValueOnce(pending.promise);
+      table.state.page = 1;
+      const closingLoad = load();
+      table.clearPagination();
+      pending.resolve(response);
+      await closingLoad;
+
+      expect(rows.value).toEqual([]);
+      expect(table.state.hasAvailableComing).toBe(false);
+      expect(
+        'getMetaloworkingsCount' in store
+          ? store.getMetaloworkingsCount
+          : store.getAssemblesCount
+      ).toBe(0);
+    });
+
+    it('сохраняет серверный порядок между страницами и прежнюю сортировку после сброса', async (): Promise<void> => {
+      const request =
+        type === WaybilTypeComingEnums.metal
+          ? requests.metal
+          : requests.assembly;
+      request.mockReset();
+      const table =
+        type === WaybilTypeComingEnums.metal
+          ? useComingMetalloworkingTable({ isCanWatch: () => false })
+          : useComingAssembleTable({ isCanWach: () => false });
+      const load =
+        'fetchAssembleComing' in table
+          ? table.fetchAssembleComing
+          : table.fetchMetaloworkingComing;
+      const rows =
+        'getAssembles' in table ? table.getAssembles : table.getMetaloworkings;
+      const response = {
+        rows: [
+          { id: 2, shipment: { date_shipments: '2026-12-01' } },
+          { id: 1, shipment: { date_shipments: '2026-10-01' } }
+        ],
+        count: 3,
+        hasAvailableComing: true
+      };
+
+      table.state.requiredDateSortDesc = false;
+      request.mockResolvedValueOnce(response);
+      await load();
+      expect(rows.value.map(row => row.id)).toEqual([2, 1]);
+
+      table.state.page = 1;
+      request.mockResolvedValueOnce({
+        ...response,
+        rows: [{ id: 3, shipment: { date_shipments: '2026-09-01' } }]
+      });
+      await load();
+      expect(rows.value.map(row => row.id)).toEqual([2, 1, 3]);
+      expect(request.mock.lastCall?.[0]).toMatchObject({
+        page: 1,
+        sort: [
+          {
+            sortField: ProductionPlanSortField.calculatedCreateTime,
+            sortDesc: false
+          }
+        ]
+      });
+
+      table.clearPagination();
+      table.state.requiredDateSortDesc = undefined;
+      request.mockResolvedValueOnce(response);
+      await load();
+      expect(rows.value.map(row => row.id)).toEqual([1, 2]);
+      expect(request.mock.lastCall?.[0]).toMatchObject({ page: 0, sort: [] });
+    });
+
     it('оставляет loader для открытия, а поиск, фильтры и скролл загружают только таблицу', async (): Promise<void> => {
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+
       const response = {
         rows: [
           {
@@ -62,8 +244,8 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
             ContrastBlock: { template: '<div><slot/></div>' },
             ComingTable: {
               name: 'ComingTable',
-              props: ['isLoading', 'isPaginating'],
-              emits: ['unmount-search', 'unmount-scroll'],
+              props: ['isLoading', 'isPaginating', 'requiredDateSortDesc'],
+              emits: ['unmount-search', 'unmount-scroll', 'unmount-sort'],
               template: `<div class="coming-table">
                 <div class="scroll-wrapper__slot" @scroll="$emit('unmount-scroll', $event)"/>
               </div>`
@@ -111,6 +293,7 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
 
       pagination.resolve(response);
       await flushPromises();
+      vi.advanceTimersByTime(300);
       expect(table.props('isPaginating')).toBe(false);
       expect(modal.props('loader')).toBe(false);
 
@@ -155,6 +338,38 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
       await flushPromises();
       expect(availableChip.props('variant')).toBe('default');
       expect(table.props('isLoading')).toBe(false);
+
+      // Смена направления и сброс сортировки обновляют первую страницу в таблице.
+      for (const sortDesc of [true, false, undefined]) {
+        const sorted = Promise.withResolvers<typeof response>();
+        const sort =
+          typeof sortDesc === 'boolean'
+            ? [
+                {
+                  sortField: ProductionPlanSortField.calculatedCreateTime,
+                  sortDesc
+                }
+              ]
+            : [];
+        request.mockReturnValueOnce(sorted.promise);
+        table.vm.$emit('unmount-sort', sortDesc);
+        await nextTick();
+        expect(request.mock.lastCall?.[0]).toMatchObject({ page: 0, sort });
+        expect(table.props('requiredDateSortDesc')).toBe(sortDesc);
+        expect(table.props('isLoading')).toBe(true);
+        expect(modal.props('loader')).toBe(false);
+
+        sorted.resolve(response);
+        await flushPromises();
+        expect(table.props('isLoading')).toBe(false);
+
+        if (sortDesc === true) {
+          request.mockResolvedValueOnce(response);
+          await scroll.trigger('scroll');
+          await flushPromises();
+          expect(request.mock.lastCall?.[0]).toMatchObject({ page: 1, sort });
+        }
+      }
     });
 
     it('сохраняет поиск при скелетонах и отличает замену строк от догрузки', async (): Promise<void> => {
@@ -165,6 +380,7 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
           directives: { 'permission-disabled': {}, 'number-colored': {} },
           stubs: {
             YTableRow: { template: '<div><slot/></div>' },
+            YHeadTableRow: { template: '<div><slot/></div>' },
             YTableTd: { template: '<div><slot/></div>' },
             YTable: {
               name: 'YTable',
@@ -176,6 +392,9 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
       });
       const columns = type === WaybilTypeComingEnums.cbed ? 12 : 11;
       const searchInstance = wrapper.getComponent({ name: 'YSearch' }).vm;
+      const sortHeader = wrapper.getComponent({ name: 'TableThSort' });
+      expect(sortHeader.props('modelValue')).toBeUndefined();
+      expect(sortHeader.props('disabled')).toBe(true);
 
       expect(
         wrapper.findAll('[data-testid^="comingTable-SkeletonRow"]')
@@ -189,6 +408,7 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
       expect(wrapper.emitted('unmount-scroll')).toBeUndefined();
 
       await wrapper.setProps({ isLoading: false, isPaginating: true });
+      expect(sortHeader.props('disabled')).toBe(true);
       expect(wrapper.getComponent({ name: 'YSearch' }).vm).toBe(searchInstance);
       expect(
         wrapper.findAll('[data-testid="comingTable-PaginationRow"]')
@@ -197,6 +417,9 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
 
       await wrapper.setProps({ isPaginating: false });
       expect(wrapper.findAll('.coming-table__skeleton')).toHaveLength(0);
+      expect(sortHeader.props('disabled')).toBe(false);
+      sortHeader.vm.$emit('unmount-change', false);
+      expect(wrapper.emitted('unmount-sort')).toEqual([[false]]);
     });
   }
 );

@@ -128,7 +128,7 @@
 
         <!-- Сервер возвращает минуты; часы и подсветка совпадают с таблицей выбора. -->
         <YTableTd
-          v-number-colored
+          v-number-colored.isPositive
           class="coming-selected-table__td coming-selected-table__td_center"
           :data-testid="`${dataTestid}-Row${coming.id}-TdProductionDelay`"
         >

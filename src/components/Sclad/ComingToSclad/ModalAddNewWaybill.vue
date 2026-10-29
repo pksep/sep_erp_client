@@ -149,11 +149,17 @@
               :hide-ids="choosedIdsComing"
               :is-loading="state.tableRefreshCount > 0"
               :is-paginating="state.isPaginating"
+              :required-date-sort-desc="
+                props.type === WaybilTypeComingEnums.metal
+                  ? stateMetalloworking.requiredDateSortDesc
+                  : stateAssemble.requiredDateSortDesc
+              "
               :type="props.type"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectComing"
               @unmount-select-kits="unmountSelecteKits"
+              @unmount-sort="unmountRequiredDateSort"
             />
 
             <template v-else>
@@ -690,6 +696,15 @@ const unmountSearch = async (value: string): Promise<void> => {
 
     default:
       break;
+  }
+};
+
+/** Меняет сортировку только основной таблицы, сохраняя выбранные позиции. */
+const unmountRequiredDateSort = (sortDesc: boolean | undefined): void => {
+  if (props.type === WaybilTypeComingEnums.metal) {
+    stateMetalloworking.requiredDateSortDesc = sortDesc;
+  } else if (props.type === WaybilTypeComingEnums.cbed) {
+    stateAssemble.requiredDateSortDesc = sortDesc;
   }
 };
 
