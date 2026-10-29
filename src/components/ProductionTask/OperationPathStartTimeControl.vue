@@ -5,10 +5,11 @@
       :key="target.assignmentId ?? 'operation'"
       class="operation-path-start-time__target"
       :class="{
-        'operation-path-start-time__target_assignment': target.assignmentId
+        'operation-path-start-time__target_assignment':
+          target.assignmentId && target.label
       }"
     >
-      <template v-if="target.assignmentId">
+      <template v-if="target.label">
         <span class="operation-path-start-time__assignment">{{
           target.label
         }}</span>
@@ -115,7 +116,7 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
   // Без позиции показываем только индикатор типа расчёта, без календаря.
   return [
     {
-      assignmentId: null,
+      assignmentId: props.assignmentId ?? null,
       startTime: props.operation.startTime ?? null,
       isManualStartTime: Boolean(props.operation.isManualStartTime),
       isRelevant: Boolean(props.operation.isRelevance),

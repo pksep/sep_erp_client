@@ -30,115 +30,111 @@
           <YTableTh>Дата создания</YTableTh>
           <YTableTh>Требуемое время готовности</YTableTh>
           <YTableTh>Кол-во на заказ</YTableTh>
-          <YTableTh>Сделано<br />в ПЗ</YTableTh>
+          <YTableTh>Статус</YTableTh>
         </YHeadTableRow>
       </template>
-      <template #body>
-        <YTableRow
-          class="operation-path-tasks__stock-row"
-          :class="{ 'selected-tr': !productionTaskId }"
-          @click="emit('unmount-select', null)"
-        >
-          <YTableTd class="operation-path-tasks__control" @click.stop>
-            <YCheckbox
-              aria-label="Выбрать ЗАКАЗАНО НА СКЛАД"
-              size="small"
-              :model-value="!productionTaskId"
-              @change="emit('unmount-select', null)"
-            />
-          </YTableTd>
-          <YTableTd colspan="7">
-            <button
-              class="operation-path-tasks__stock"
-              data-testid="OperationPathTasks-Stock"
-              type="button"
-              :aria-pressed="!productionTaskId"
-              @click="emit('unmount-select', null)"
-            >
-              Заказано на склад ({{ warehouseQuantity }})
-            </button>
-          </YTableTd>
-        </YTableRow>
-        <YTableRow v-if="state.error">
-          <YTableTd class="center" colspan="8">
-            <YButton size="little" type="outline" @click="loadTasks">
-              Повторить загрузку ПЗ
-            </YButton>
-          </YTableTd>
-        </YTableRow>
-        <YTableRow
-          v-for="task of state.tasks"
-          :key="task.id"
-          class="operation-path-tasks__task-row"
-          :class="{ 'selected-tr': task.id === productionTaskId }"
-          :data-testid="`OperationPathTasks-Task-${task.id}`"
-          @click="emit('unmount-select', task)"
-        >
-          <YTableTd class="operation-path-tasks__control" @click.stop>
-            <YCheckbox
-              size="small"
-              :aria-label="`Выбрать ПЗ ${task.id}`"
-              :model-value="task.id === productionTaskId"
-              @change="emit('unmount-select', task)"
-            />
-          </YTableTd>
-          <YTableTd
-            class="operation-path-tasks__control operation-path-tasks__drag"
-            :draggable="!task.ban && !state.reordering"
-            @click.stop
-            @dragend="state.draggedId = null"
-            @dragover.prevent
-            @dragstart="state.draggedId = task.id"
-            @drop.prevent.stop="reorderTask(task)"
+      <template #body-group>
+        <tbody>
+          <YTableRow class="operation-path-tasks__group-row">
+            <YTableTd colspan="8">Производственные задания</YTableTd>
+          </YTableRow>
+          <YTableRow v-if="state.error">
+            <YTableTd class="center" colspan="8">
+              <YButton size="little" type="outline" @click="loadTasks">
+                Повторить загрузку ПЗ
+              </YButton>
+            </YTableTd>
+          </YTableRow>
+          <YTableRow
+            v-for="task of state.tasks"
+            :key="task.id"
+            class="operation-path-tasks__task-row"
+            :class="{ 'selected-tr': task.id === productionTaskId }"
+            :data-testid="`OperationPathTasks-Task-${task.id}`"
+            @click="emit('unmount-select', task)"
           >
-            <YIcon
-              v-if="!task.ban"
-              color="var(--text-light-color)"
-              name="move"
-            />
-          </YTableTd>
-          <YTableTd
-            class="operation-path-tasks__control"
-            @click.stop="
-              state.menuId = state.menuId === task.id ? null : task.id
-            "
-          >
-            <YPopover
-              v-if="!task.parent_production_task_id"
-              tooltip="Разделить ПЗ"
-              :is-show="state.menuId === task.id"
-              :options="[
-                {
-                  value: 'Разделить ПЗ',
-                  disabled:
-                    !task.entityPositionId || task.transferableQuantity <= 0,
-                  disabledReason: 'Нет доступного количества для разделения',
-                  function: () => openTask(task, true)
-                }
-              ]"
-              @close="state.menuId = null"
-            />
-          </YTableTd>
-          <YTableTd>
-            <button
-              class="operation-path-tasks__number"
-              type="button"
-              :aria-label="`Открыть ПЗ ${task.id}`"
-              @click.stop="openTask(task)"
+            <YTableTd class="operation-path-tasks__control" @click.stop>
+              <YCheckbox
+                size="small"
+                :aria-label="`Выбрать ПЗ ${task.id}`"
+                :model-value="task.id === productionTaskId"
+                @change="emit('unmount-select', task)"
+              />
+            </YTableTd>
+            <YTableTd
+              class="operation-path-tasks__control operation-path-tasks__drag"
+              :draggable="!task.ban && !state.reordering"
+              @click.stop
+              @dragend="state.draggedId = null"
+              @dragover.prevent
+              @dragstart="state.draggedId = task.id"
+              @drop.prevent.stop="reorderTask(task)"
             >
-              <ProductionTaskNumber :production-task-id="task.id" />
-            </button>
-          </YTableTd>
-          <YTableTd>{{ getLocalDate(task.due_data) }}</YTableTd>
-          <YTableTd>{{
-            getLocalDateAndTime(
-              task.last_operation_plan_ready_time || undefined,
-              true
-            )
-          }}</YTableTd>
-          <YTableTd>{{ task.quantity }}</YTableTd>
-          <YTableTd>{{ task.countCreated }}</YTableTd>
-        </YTableRow>
+              <YIcon
+                v-if="!task.ban"
+                color="var(--text-light-color)"
+                name="move"
+              />
+            </YTableTd>
+            <YTableTd
+              class="operation-path-tasks__control"
+              @click.stop="
+                state.menuId = state.menuId === task.id ? null : task.id
+              "
+            >
+              <YPopover
+                v-if="!task.parent_production_task_id"
+                tooltip="Разделить ПЗ"
+                :is-show="state.menuId === task.id"
+                :options="[
+                  {
+                    value: 'Разделить ПЗ',
+                    disabled:
+                      !task.entityPositionId || task.transferableQuantity <= 0,
+                    disabledReason: 'Нет доступного количества для разделения',
+                    function: () => openTask(task, true)
+                  }
+                ]"
+                @close="state.menuId = null"
+              />
+            </YTableTd>
+            <YTableTd>
+              <button
+                class="operation-path-tasks__number"
+                type="button"
+                :aria-label="`Открыть ПЗ ${task.id}`"
+                @click.stop="openTask(task)"
+              >
+                <ProductionTaskNumber :production-task-id="task.id" />
+              </button>
+            </YTableTd>
+            <YTableTd>{{ getLocalDate(task.due_data) }}</YTableTd>
+            <YTableTd>{{
+              getLocalDateAndTime(
+                task.last_operation_plan_ready_time || undefined,
+                true
+              )
+            }}</YTableTd>
+            <YTableTd>{{ task.quantity }}</YTableTd>
+            <YTableTd
+              ><span
+                class="operation-path-tasks__status"
+                :class="
+                  task.isReady
+                    ? 'operation-path-tasks__status--ready'
+                    : 'operation-path-tasks__status--not-ready'
+                "
+                >{{ task.isReady ? 'Готово' : 'Не готово' }}</span
+              ></YTableTd
+            >
+          </YTableRow>
+        </tbody>
+        <OperationPathOrders
+          ref="orders"
+          :entity-id="entityId"
+          :entity-type="entityType"
+          @unmount-refresh="refreshTasks"
+        />
       </template>
     </YTable>
     <!-- Скрытая таблица сохраняет высоту и прокрутку на время пересчёта. -->
@@ -168,6 +164,7 @@ import {
   defineAsyncComponent,
   onBeforeUnmount,
   reactive,
+  ref,
   watch
 } from 'vue';
 import useProductionTask from '@/api/production-task';
@@ -179,6 +176,7 @@ import type {
   IOperationPathTasksState
 } from './interface/operation-path-tasks';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
+import OperationPathOrders from './OperationPathOrders.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
@@ -192,6 +190,7 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 const props = defineProps<IOperationPathTasksProps>();
 const emit = defineEmits<IOperationPathTasksEmit>();
 const permissions = usePermissionsStore();
+const orders = ref<InstanceType<typeof OperationPathOrders> | null>(null);
 const { fetchProductionTasksByEntity, fetchReorderProductionTasks } =
   useProductionTask();
 const state = reactive<IOperationPathTasksState>({
@@ -210,7 +209,7 @@ let loadController: AbortController | null = null;
 
 /** Загружает тот же список ПЗ, что используется в «Списке заказов». */
 const loadTasks = async (): Promise<void> => {
-  // Права совпадают с существующей таблицей ПЗ; складская строка доступна всегда.
+  // Права совпадают с существующей таблицей ПЗ.
   const version = ++state.requestVersion;
   loadController?.abort();
   loadController = null;
@@ -236,7 +235,8 @@ const loadTasks = async (): Promise<void> => {
     const selected = state.tasks.find(
       task => task.id === props.productionTaskId
     );
-    emit('unmount-select', selected || null);
+    // Все точки входа открывают путь по ПЗ, сохраняя серверный порядок очереди.
+    emit('unmount-select', selected || state.tasks[0] || null);
   } catch (error) {
     if (version !== state.requestVersion || isAbortError(error)) return;
     state.error = true;
@@ -264,6 +264,7 @@ const refreshTasks = async (): Promise<void> => {
   // Даты и количества обновляются из канонического API после мутации.
   const version = state.requestVersion + 1;
   await loadTasks();
+  await orders.value?.refresh();
   if (version === state.requestVersion && !state.error) emit('unmount-refresh');
 };
 
@@ -274,7 +275,7 @@ const reorderTask = async (target: IProductionTaskByEntity): Promise<void> => {
   );
   const targetIndex = state.tasks.findIndex(task => task.id === target.id);
   const source = state.tasks[sourceIndex];
-  // Складскую строку, архивные и совпавшие ПЗ перемещать нельзя.
+  // Архивные и совпавшие ПЗ перемещать нельзя.
   if (
     !source ||
     source.ban ||
@@ -350,13 +351,20 @@ onBeforeUnmount(() => {
 /** Позволяет пути отличать ожидаемый ответ списка ПЗ от ошибки загрузки. */
 const isLoading = computed<boolean>(() => state.loading);
 
-defineExpose({ refresh: loadTasks, isLoading });
+/** Перечитывает ПЗ и фактическую готовность заказов после изменения пути. */
+const refresh = async (): Promise<void> => {
+  await Promise.all([loadTasks(), orders.value?.refresh()]);
+};
+
+defineExpose({ refresh, isLoading });
 </script>
 
 <style scoped>
 .operation-path-tasks {
   position: relative;
-  width: 610px;
+  width: 100%;
+  max-height: 356px;
+  overflow-y: auto;
   border-radius: 15px;
 }
 
@@ -375,9 +383,10 @@ defineExpose({ refresh: loadTasks, isLoading });
 }
 
 .operation-path-tasks :deep(.scroll-wrapper__slot) {
-  max-height: 296px;
-  overflow-x: hidden;
-  overflow-y: auto;
+  max-height: none;
+  /* clip не создаёт вложенный scroll-контейнер, мешающий sticky-заголовку. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 /* YTable автоматически создаёт трек при переполнении даже при false в prop. */
@@ -433,19 +442,39 @@ defineExpose({ refresh: loadTasks, isLoading });
   background: var(--table-surface-hover);
 }
 
+/* У связанных заказов действия строки отключены; доступна только ссылка номера. */
+.operation-path-tasks :deep(.operation-path-orders__row:hover) {
+  background: var(--table-surface);
+}
+
 .operation-path-tasks :deep(.table-row.selected-tr),
 .operation-path-tasks :deep(.table-row.selected-tr:hover) {
   background: var(--table-surface-pressed);
 }
 
-.operation-path-tasks__stock-row :deep(td) {
+.operation-path-tasks :deep(.operation-path-tasks__group-row td) {
   height: 30px;
+  color: var(--text-brand);
+  font-weight: 700;
 }
 
-.operation-path-tasks__stock-row {
-  position: sticky;
-  top: 64px;
-  z-index: 1;
+.operation-path-tasks :deep(.operation-path-tasks__status) {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.operation-path-tasks :deep(.operation-path-tasks__status--ready) {
+  color: var(--status-success);
+  background: var(--tag-green-bg);
+}
+
+.operation-path-tasks :deep(.operation-path-tasks__status--not-ready) {
+  color: var(--status-error);
+  background: var(--tag-redLight-bg);
 }
 
 .operation-path-tasks :deep(.operation-path-tasks__control) {
@@ -453,16 +482,31 @@ defineExpose({ refresh: loadTasks, isLoading });
   vertical-align: middle;
 }
 
-.operation-path-tasks__control :deep(.label-checkbox) {
+.operation-path-tasks :deep(.operation-path-tasks__control > .icon-yui-kit) {
   display: block;
   margin: auto;
 }
 
-.operation-path-tasks__control :deep(.label-checkbox:not(:has(input:checked))) {
+.operation-path-tasks :deep(.operation-path-tasks__control > .tooltip-yui-kit) {
+  display: flex;
+  width: fit-content;
+  margin: auto;
+}
+
+.operation-path-tasks :deep(.operation-path-tasks__control .label-checkbox) {
+  display: block;
+  margin: auto;
+}
+
+.operation-path-tasks
+  :deep(
+    .operation-path-tasks__control .label-checkbox:not(:has(input:checked))
+  ) {
   border-color: var(--border-table);
 }
 
-.operation-path-tasks__control :deep(input:focus-visible) {
+.operation-path-tasks
+  :deep(.operation-path-tasks__control input:focus-visible) {
   outline: 2px solid var(--text-brand);
   outline-offset: 2px;
 }
@@ -476,12 +520,6 @@ defineExpose({ refresh: loadTasks, isLoading });
   background: transparent;
   font: inherit;
   cursor: pointer;
-}
-
-.operation-path-tasks__stock {
-  width: 100%;
-  color: var(--text-brand);
-  font-weight: 700 !important;
 }
 
 .operation-path-tasks__number {

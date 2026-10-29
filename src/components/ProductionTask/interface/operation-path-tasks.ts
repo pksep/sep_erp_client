@@ -4,7 +4,6 @@ import type { IProductionTaskByEntity } from '@/api/interface/production-task-by
 export interface IOperationPathTasksProps {
   entityId: number;
   entityType: EntityTypes;
-  warehouseQuantity: number;
   productionTaskId?: number | null;
 }
 

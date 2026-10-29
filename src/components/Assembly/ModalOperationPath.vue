@@ -2,13 +2,13 @@
   <ModalRight
     class="operation-path-modal"
     data-tour-id="ModalOperationPath-Main"
+    width="1935px"
     display-close-btn
     :data-testid="props.dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedAssemble"
     :on-unmount-support="showProductionPathHelp"
     :open="props.open"
-    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
     @unmount-support="startThisTour"
@@ -27,7 +27,7 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template #production-tasks="{ warehouseQuantity }">
+        <template #production-tasks>
           <OperationPathTasks
             v-if="productionTaskEntityType"
             ref="productionTasks"
@@ -37,7 +37,6 @@
             "
             :entity-type="productionTaskEntityType"
             :production-task-id="state.selectedProductionTaskId"
-            :warehouse-quantity="warehouseQuantity"
             @unmount-refresh="handleHeaderExecuterRefresh"
             @unmount-select="handleSelectProductionTask"
           />
@@ -60,8 +59,7 @@
           role="status"
         >
           Для отображения данных выбранного ПЗ необходимо загрузить список ПЗ.
-          При ошибке нажмите «Повторить загрузку ПЗ» или выберите «ЗАКАЗАНО НА
-          СКЛАД».
+          При ошибке нажмите «Повторить загрузку ПЗ».
         </p>
         <OperationTable
           v-else-if="state.fetchedAssembleTechProcess"
@@ -75,9 +73,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="
-            handleHeaderExecuterRefresh(state.selectedProductionTaskId, true)
-          "
+          @unmount-refresh="handleHeaderExecuterRefresh()"
         />
         <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса
@@ -109,6 +105,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
@@ -126,6 +123,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
@@ -145,6 +143,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="materialItems"
           :type="IzdType.material"
@@ -302,12 +301,6 @@ const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 
-/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
-const isProductionTaskView = computed<boolean>(() => {
-  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
-  return Boolean(props.productionTaskId);
-});
-
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.assembly,
@@ -356,7 +349,7 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
-/** Переключает производственный путь между складским количеством и выбранным ПЗ. */
+/** Обновляет путь по выбранному ПЗ; null означает отсутствие доступных заданий. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {
@@ -464,8 +457,7 @@ const unmountChangeOperations = async (
 ): Promise<void> => {
   emits('unmount-change-options', newOperations);
   // Общий запрос техпроцесса не содержит обогащения выбранного ПЗ.
-  await initialize();
-  await productionTasks.value?.refresh();
+  await handleHeaderExecuterRefresh();
 };
 
 const unmountSelectMark = mark => {
@@ -475,15 +467,9 @@ const unmountSelectMark = mark => {
   state.markSelected = mark;
 };
 
+/** Обновляет все отображаемые блоки без сброса выбранного ПЗ. */
 const handleClickRefresh = async (): Promise<void> => {
-  await productionTasks.value?.refresh();
-  // Сначала повторяем загрузку основной сущности модального окна.
-  await initialize();
-
-  if (Object.values(state.openedTables).some(Boolean)) {
-    // Раскрытую комплектацию обновляем и после предыдущей ошибки загрузки.
-    await loadComplectation();
-  }
+  await handleHeaderExecuterRefresh();
 };
 
 /**
@@ -533,6 +519,7 @@ const printPage = async (
         * {
           overflow: visible !important;
           height: auto !important;
+          max-height: none !important;
           max-width: 100% !important;
         }
         body {
@@ -702,39 +689,22 @@ const initialize = async (
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
- * @param productionTaskId ПЗ из события изменения назначения.
- * @param preserveTaskSelection Сохранить явный выбор склада/ПЗ после изменения начала работ.
  */
-const handleHeaderExecuterRefresh = async (
-  productionTaskId?: number | null,
-  preserveTaskSelection = false
-): Promise<void> => {
-  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
-  await loadAssemble(
-    preserveTaskSelection
-      ? state.selectedProductionTaskId
-      : productionTaskId ??
-          (props.productionTaskId
-            ? state.selectedProductionTaskId
-            : state.activeProductionTaskId || props.productionTaskId)
-  );
-
-  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+const handleHeaderExecuterRefresh = async (): Promise<void> => {
+  // Список может изменить количество выбранного ПЗ или убрать удалённое задание.
+  await productionTasks.value?.refresh();
+  await loadAssemble(state.selectedProductionTaskId);
   await additionalProcess.value?.refreshIfOpen();
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
-/**
- * Перечитывает шапку после того, как таблица уже обновила свои данные.
- * @param productionTaskId ПЗ, таблица которого уже обновлена.
- */
-const handleAdditionalProcessExecuterRefresh = async (
-  productionTaskId: number | null
-): Promise<void> => {
-  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
-  await loadAssemble(
-    productionTaskId ??
-      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
-  );
+/** Перечитывает все связанные блоки после локального обновления операций. */
+const handleAdditionalProcessExecuterRefresh = async (): Promise<void> => {
+  await productionTasks.value?.refresh();
+  await loadAssemble(state.selectedProductionTaskId);
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
 /**

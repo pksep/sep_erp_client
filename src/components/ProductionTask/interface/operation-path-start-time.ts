@@ -9,10 +9,16 @@ export interface IOperationPathStartTimeAssignment {
   isRelevant: boolean;
   userLogin: string | null;
   equipmentName: string | null;
+  userId?: number | null;
+  equipmentId?: number | null;
 }
 
 /** Поля существующей позиции ПЗ, добавленные обогащением производственного пути. */
 export interface IOperationPathStartTimeOperation extends ModelOperation {
+  userLogin?: string | null;
+  equipmentName?: string | null;
+  userId?: number | null;
+  equipmentId?: number | null;
   operationPositionId?: number | null;
   isRelevance?: boolean;
   isManualStartTime?: boolean;
@@ -29,7 +35,15 @@ export interface IOperationPathStartTimeTarget {
 }
 
 export interface IOperationPathStartTimeControlProps {
-  operation: IOperationPathStartTimeOperation;
+  assignmentId?: number | null;
+  operation: Pick<
+    IOperationPathStartTimeOperation,
+    | 'operationPositionId'
+    | 'isRelevance'
+    | 'isManualStartTime'
+    | 'startTimeAssignments'
+    | 'startTime'
+  > & { workStartCalcType?: string | null };
 }
 
 export interface IOperationPathStartTimeControlEmit {

@@ -20,7 +20,10 @@
         <col style="width: 40px" />
 
         <!-- Операции -->
-        <col style="width: clamp(200px, 350px, 100%)" />
+        <col style="width: 220px" />
+
+        <col style="width: 201px" />
+        <col style="width: 201px" />
 
         <!-- Начало работ по операции -->
         <col style="width: 90px" />
@@ -77,7 +80,7 @@
           style="height: 30px"
         >
           <YTableTh
-            colspan="14"
+            colspan="16"
             data-testid="OperationPathInfo-TableHead-Operations"
           >
             Производственный путь
@@ -97,12 +100,17 @@
           </YTableTh>
 
           <YTableTh
+            class="operation-path-info__operation-name"
             data-testid="OperationPathInfo-Thead-Operation"
             data-tour-id="OperationPathInfo-Column-Operacii-4"
           >
             Операции
           </YTableTh>
 
+          <YTableTh data-tour-id="OperationPathInfo-User">Исполнитель</YTableTh>
+          <YTableTh data-tour-id="OperationPathInfo-Equipment"
+            >Оборудование</YTableTh
+          >
           <YTableTh
             data-testid="OperationPathInfo-Thead-StartTime"
             data-tour-id="OperationPathInfo-Column-NachaloRabotPoOperacii-5"
@@ -215,15 +223,6 @@
             <YTableRow
               class="operation-path-info__operation-row"
               :class="{
-                'operation-path-info__row_automatic':
-                  obj.operation.workStartCalcType ===
-                    WorkStartCalcType.automatic &&
-                  !obj.operation.isManualStartTime,
-                'operation-path-info__row_nonautomatic':
-                  hasNonAutomaticWorkStart(
-                    obj.operation.workStartCalcType,
-                    obj.operation.isManualStartTime
-                  ),
                 'operation-path-info__row_ban': obj.brak,
                 'selected-tr': state.selectedOperationId === obj.operation.id
               }"
@@ -240,17 +239,48 @@
 
               <!-- Операции -->
               <YTableTd
+                class="operation-path-info__operation-name"
                 data-testid="OperationPathInfo-Tbody-FullName"
                 :rowspan="obj.operation.rowSpan"
               >
                 {{ obj.operation.full_name }}
               </YTableTd>
 
+              <YTableTd
+                class="operation-path-info__resource"
+                :rowspan="obj.operation.rowSpan"
+              >
+                <OperationPathResource
+                  :entity-id="izdeles.id"
+                  :operation="obj.operation"
+                  :production-task-id="productionTaskId"
+                  @unmount-refresh="emit('unmount-refresh')"
+                />
+              </YTableTd>
+              <YTableTd
+                class="operation-path-info__resource"
+                :rowspan="obj.operation.rowSpan"
+              >
+                <OperationPathResource
+                  equipment
+                  :entity-id="izdeles.id"
+                  :operation="obj.operation"
+                  :production-task-id="productionTaskId"
+                  @unmount-refresh="emit('unmount-refresh')"
+                />
+              </YTableTd>
+
               <!-- Начало работ по операции -->
               <YTableTd
                 class="center operation-path-info__start-time"
                 data-testid="OperationPathInfo-Tbody-FullName"
-                :class="getPathOperationStartAlert(obj.operation).className"
+                :class="[
+                  getPathOperationStartAlert(obj.operation).className,
+                  getOperationPathWorkStartBorderClass(
+                    obj.operation.workStartCalcType,
+                    obj.operation.isManualStartTime
+                  )
+                ]"
                 :rowspan="obj.operation.rowSpan"
               >
                 <template v-if="obj.operation.startTime">
@@ -463,15 +493,6 @@
               :key="`${obj.operation.id}-${mark.id}`"
               class="operation-path-info__mark-row"
               :class="{
-                'operation-path-info__row_automatic':
-                  obj.operation.workStartCalcType ===
-                    WorkStartCalcType.automatic &&
-                  !obj.operation.isManualStartTime,
-                'operation-path-info__row_nonautomatic':
-                  hasNonAutomaticWorkStart(
-                    obj.operation.workStartCalcType,
-                    obj.operation.isManualStartTime
-                  ),
                 'operation-path-info__row_ban': obj.brak,
                 'selected-tr': state.selectedMarkId === mark.id
               }"
@@ -581,8 +602,7 @@ import {
   leftToDoByMarks,
   ModelOperation,
   ModelMarks,
-  ModelTechProcess,
-  WorkStartCalcType
+  ModelTechProcess
 } from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { isAbortError, showMessage } from '@/utils';
@@ -613,7 +633,9 @@ import type {
 } from '@/utils/date/interface/operation-date-alert';
 import { isClientError } from '@pksep/reqi';
 import OperationPathStartTimeControl from '@/components/ProductionTask/OperationPathStartTimeControl.vue';
-import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
+import OperationPathResource from '@/components/ProductionTask/OperationPathResource.vue';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import '@/components/ProductionTask/operation-path-work-start.css';
 
 const markStore = useMarkStore();
 const techProcessStore = useTechProcess();
@@ -1199,17 +1221,6 @@ defineExpose({
   background-color: var(--table-surface-hover);
 }
 
-/* Цвет распространяется и на строки отметок той же операции, как в макете. */
-tr.operation-path-info__row_automatic,
-tr.operation-path-info__row_automatic:hover {
-  background-color: var(--taskboard-orangeLight-bg);
-}
-
-tr.operation-path-info__row_nonautomatic,
-tr.operation-path-info__row_nonautomatic:hover {
-  background-color: var(--table-surface-ava);
-}
-
 /* Выбор строки остаётся видимым поверх цвета типа расчёта. */
 .selected-tr {
   box-shadow: inset 3px 0 var(--text-link);
@@ -1222,6 +1233,10 @@ tr.operation-path-info__row_ban:hover {
 
 .operation-path-info__table td {
   height: 40px;
+}
+
+.operation-path-info__operation-name {
+  min-width: 200px;
 }
 
 /* Дата по центру, предупреждение слева снизу и календарь справа снизу — как в ПЗ. */

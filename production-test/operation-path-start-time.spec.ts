@@ -153,6 +153,25 @@ describe('Начало работ в производственном пути',
     });
   });
 
+  it('сохраняет точную долю из компактной строки остального техпроцесса', async (): Promise<void> => {
+    const wrapper = mount(OperationPathStartTimeControl, {
+      props: { operation: operation(), assignmentId: 82 },
+      global: { stubs: { teleport: true } }
+    });
+    await wrapper
+      .get('[data-testid="OperationPathStartTime-Edit"]')
+      .trigger('click');
+    const date = new Date('2026-10-30T09:00:00Z');
+    wrapper.getComponent(ManualStartTimeModal).vm.$emit('unmount-submit', date);
+    await flushPromises();
+    expect(api.save).toHaveBeenCalledWith({
+      operationPositionId: 71,
+      assignmentId: 82,
+      time: date
+    });
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+  });
+
   it.each([
     { workStartCalcType: WorkStartCalcType.byStockOrderDate },
     { operationPositionId: null },
