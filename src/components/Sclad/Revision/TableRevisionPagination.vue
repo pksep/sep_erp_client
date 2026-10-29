@@ -454,6 +454,7 @@ defineExpose({
   background-color: var(--surface-overlay);
   padding: 12px;
   gap: 10px;
+  border-radius: 15px;
 
   & h4 {
     color: var(--text-brand);

@@ -32,6 +32,7 @@
       <TableRevisionPagination
         :key="state.typeObject"
         ref="tableRevision"
+        class="modal-revision__table-revision-pagination"
         data-testid="ModalRevision-Table"
         :is-loading="state.isLoading || state.isSaving"
         :is-paginating="state.isPaginating"
@@ -55,6 +56,19 @@
         @unmount-close="closeEntityModal"
       />
     </div>
+
+    <template #bottom>
+      <div class="modal-revision__bottom">
+        <YButton
+          data-testid="ModalRevision-CloseButton"
+          data-tour-id="ModalRevision-CloseButton"
+          type="outline"
+          @click="closeModal"
+        >
+          Закрыть
+        </YButton>
+      </div>
+    </template>
   </ModalRight>
 </template>
 
@@ -347,6 +361,11 @@ watch(
 </script>
 
 <style scoped>
+.modal-revision__bottom {
+  display: flex;
+  justify-content: center;
+}
+
 .modal-revision__content {
   display: grid;
   gap: 15px;
@@ -367,5 +386,10 @@ watch(
 .modal-revision__message {
   margin: 0;
   font-size: 14px;
+}
+
+.modal-revision__table-revision-pagination :deep(.revision__table-pagination) {
+  height: auto;
+  max-height: calc(100vh - 410px);
 }
 </style>
