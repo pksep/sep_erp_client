@@ -1265,14 +1265,14 @@ const { startThisTour } = useTour(
 
 <style scoped>
 .modal-add-new-waybill_assemble {
-  width: 1050px;
+  width: 1200px;
 }
 .modal-add-new-waybill_provider {
   width: 940px;
 }
 
 .modal-add-new-waybill_metalloworking {
-  width: 985px;
+  width: 1140px;
 }
 
 .modal-add-new-waybill__main,

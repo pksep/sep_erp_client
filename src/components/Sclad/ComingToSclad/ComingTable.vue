@@ -97,11 +97,20 @@
         </YTableTh>
 
         <YTableTh
-          class="coming-table__th coming-table__th_plane"
-          data-tour-id="ComingTable-Column-PlanDataPrihoda-11"
-          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
+          class="coming-table__th coming-table__th_required-date"
+          data-tour-id="ComingTable-Column-RequiredDate-11"
+          :data-testid="`${dataTestid}-HeadRow-ThRequiredDate`"
         >
-          План. дата прихода
+          Дата требуемой готовности
+        </YTableTh>
+
+        <YTableTh
+          class="coming-table__th coming-table__th_production-delay"
+          data-tour-id="ComingTable-Column-ProductionDelay-12"
+          hint="Просрочка изготовления, ч"
+          :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
+        >
+          Просрочка изготовления
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -274,12 +283,25 @@
           <TableProgressCell :percent="+precentWorksAsOperation(coming)" />
         </YTableTd>
 
-        <!-- План. дата прихода -->
+        <!-- Требуемая дата последней производственной операции со временем. -->
         <YTableTd
-          class="coming-table__td"
-          :data-testid="`${dataTestid}-Row${coming.id}-TdPlanDate`"
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdRequiredDate`"
         >
-          {{ compareShipmentWorkingDate(coming) }}
+          {{ getLocalDateAndTime(coming.calculatedCreateTime, true) }}
+        </YTableTd>
+
+        <!-- Сервер рассчитывает просрочку в минутах; показываем часы. -->
+        <YTableTd
+          v-number-colored
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdProductionDelay`"
+        >
+          {{
+            typeof coming.productionDelay === 'number'
+              ? getTimeHoursFromMinutes(coming.productionDelay)
+              : '-'
+          }}
         </YTableTd>
       </YTableRow>
 
@@ -289,7 +311,7 @@
         :data-testid="`${dataTestid}-PaginationRow`"
       >
         <YTableTd
-          v-for="column in isCbed ? 11 : 10"
+          v-for="column in isCbed ? 12 : 11"
           :key="column"
           class="coming-table__td"
         >
@@ -368,8 +390,9 @@ import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import {
-  compareShipmentWorkingDate,
   ModelCbed,
   ModelDetal,
   ModelProduct,
@@ -645,7 +668,11 @@ th.coming-table__th {
 .coming-table__th_counts {
   width: 80px;
 }
-.coming-table__th_plane {
+.coming-table__th_required-date {
+  width: 105px;
+}
+
+.coming-table__th_production-delay {
   width: 90px;
 }
 

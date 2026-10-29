@@ -141,6 +141,9 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
 }
 
 export interface IComing extends Omit<ModelAssembleComing, 'type'> {
+  // Поля ответа прихода, пока они не вошли в опубликованную версию DTO.
+  calculatedCreateTime?: string | Date | null;
+  productionDelay?: number | null;
   isSelected: boolean;
   countParish: number;
   type: EntityTypes;

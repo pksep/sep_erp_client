@@ -430,11 +430,22 @@ export const modalAddNewWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComingTable-Column-PlanDataPrihoda-11"]'
+      element: '[data-tour-id="ComingTable-Column-RequiredDate-11"]'
     },
     content: {
-      title: 'План. дата прихода',
-      description: 'План. дата прихода для текущей записи.'
+      title: 'Дата требуемой готовности',
+      description:
+        'Дата и время требуемой готовности последней производственной операции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComingTable-Column-ProductionDelay-12"]'
+    },
+    content: {
+      title: 'Просрочка изготовления',
+      description:
+        'Просрочка изготовления в часах. Отрицательные значения выделены красным.'
     }
   },
   {
