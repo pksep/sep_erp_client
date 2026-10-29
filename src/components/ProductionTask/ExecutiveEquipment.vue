@@ -396,6 +396,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
@@ -545,10 +546,22 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   // Защищаем emit от строк без допустимой позиции операции.
   if (!canManageManualStartTime(item) || !item.operationPosId) return;
 
+  // Берём фактический порядок таблицы, учитывая долю разделённой операции.
+  const positionIndex = state.positions.findIndex(
+    position =>
+      position.operationPosId === item.operationPosId &&
+      (position.assignmentId ?? null) === (item.assignmentId ?? null)
+  );
+  const startTime = getManualStartTimeEditorValue(
+    item.startTimeValue,
+    Boolean(item.isManualStartTime),
+    state.positions[positionIndex - 1]?.calculatedTime
+  );
+
   emit(
     'unmount-edit-start-time',
     item.operationPosId,
-    item.startTimeValue || null,
+    startTime,
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null
   );

@@ -228,7 +228,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию. Для автоматического расчёта календарь и пункт меню позволяют задать или сбросить ручное начало. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо.'
     }
   },
   {

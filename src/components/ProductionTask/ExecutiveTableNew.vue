@@ -153,7 +153,8 @@
                         openModalPTByParents(position);
                       }
                     },
-                    ...getDecompositionOptions(position)
+                    ...getDecompositionOptions(position),
+                    ...getManualStartTimeOptions(position)
                   ]"
                   @click.stop="togglePopover(position.operationPosId, $event)"
                   @close="closePopover(position.operationPosId)"
@@ -238,6 +239,14 @@
       </template>
 
       <Teleport to="body">
+        <ManualStartTimeModal
+          :is-manual-start-time="manualStartTimeModal.isManualStartTime"
+          :open="manualStartTimeModal.isOpen"
+          :start-time="manualStartTimeModal.startTime"
+          @unmount-close="closeManualStartTimeModal"
+          @unmount-submit="submitManualStartTime"
+        />
+
         <ModalOneProductionTaskNew
           :id="decompositionModal.productionTaskId"
           :decomposition-only="!decompositionModal.operationSplitOnly"
@@ -350,6 +359,14 @@ import {
 } from '@/utils/production-task-completion-columns';
 import { ORDERS_LIST_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
+import ManualStartTimeModal from './ManualStartTimeModal.vue';
+import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
+import type { IManualStartTimeEditorState } from './interface/manual-start-time-modal';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
+import useProductionTask from '@/api/production-task';
+import { isClientError } from '@pksep/reqi';
+import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
@@ -381,6 +398,7 @@ import {
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
+  WorkStartCalcType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
@@ -499,10 +517,174 @@ defineOptions({
 
 const props = withDefaults(defineProps<IExecutiveTableNewProps>(), {
   dataTestid: 'ExecutiveTable',
+  manageManualStartTime: false,
   searchValue: '',
   sortArr: () => productionTaskByOperationTableConfig
 });
 const emit = defineEmits<IExecutiveTableEmit>();
+
+const { fetchSetOperationPositionStartTime } = useProductionTask();
+const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
+  isOpen: false,
+  operationPositionId: null,
+  assignmentId: null,
+  startTime: null,
+  isManualStartTime: false
+});
+
+/** Проверяет прежнее серверное ограничение ручного начала на automatic-операции. */
+const canManageManualStartTime = (
+  position: IExecutiveTableItemNew
+): boolean => {
+  // Явное включение редактора защищает других потребителей общей таблицы.
+  return Boolean(
+    props.manageManualStartTime &&
+      position.operationPosId &&
+      position.workStartCalcType === WorkStartCalcType.automatic
+  );
+};
+
+/** Открывает существующий редактор с датой предыдущей строки для ручного начала. */
+const openManualStartTimeEditor = (position: IExecutiveTableItemNew): void => {
+  // Календарь и пункт меню используют одинаковые ограничения доступа.
+  if (
+    !canManageManualStartTime(position) ||
+    !permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)
+  )
+    return;
+
+  // Ищем долю в отображаемом порядке, а не по индексу техпроцесса.
+  const positionIndex = state.positons.findIndex(
+    item =>
+      item.operationPosId === position.operationPosId &&
+      (item.assignmentId ?? null) === (position.assignmentId ?? null)
+  );
+  manualStartTimeModal.startTime = getManualStartTimeEditorValue(
+    position.startTimeValue,
+    Boolean(position.isManualStartTime),
+    state.positons[positionIndex - 1]?.calculatedCreateTime
+  );
+  manualStartTimeModal.operationPositionId = position.operationPosId;
+  manualStartTimeModal.assignmentId = position.assignmentId ?? null;
+  manualStartTimeModal.isManualStartTime = Boolean(position.isManualStartTime);
+  manualStartTimeModal.isOpen = true;
+};
+
+/** Закрывает редактор без сохранения и очищает выбранную операцию. */
+const closeManualStartTimeModal = (): void => {
+  // Повторное открытие не должно использовать контекст предыдущей строки.
+  manualStartTimeModal.isOpen = false;
+  manualStartTimeModal.operationPositionId = null;
+  manualStartTimeModal.assignmentId = null;
+  manualStartTimeModal.startTime = null;
+  manualStartTimeModal.isManualStartTime = false;
+};
+
+/** Сохраняет или сбрасывает ручное начало через общий endpoint с пересчётом очереди. */
+const submitManualStartTime = async (time: Date | null): Promise<void> => {
+  // Без выбранной позиции запрос нельзя связать с операцией.
+  if (!manualStartTimeModal.operationPositionId) return;
+
+  try {
+    await fetchSetOperationPositionStartTime({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      ...(manualStartTimeModal.assignmentId
+        ? { assignmentId: manualStartTimeModal.assignmentId }
+        : {}),
+      time
+    });
+
+    // Страница перечитывает строки и загрузку ресурса своим штатным обработчиком.
+    closeManualStartTimeModal();
+    emit('unmount-updated');
+  } catch (error) {
+    // Ошибка сохранения оставляет форму открытой с выбранной пользователем датой.
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
+};
+
+/** Возвращает пункт меню ручного начала с прежней политикой прав. */
+const getManualStartTimeOptions = (
+  position: IExecutiveTableItemNew
+): ITableItemPopoverOption[] => {
+  // Неавтоматические типы продолжают рассчитываться сервером.
+  if (!canManageManualStartTime(position)) return [];
+
+  return [
+    {
+      value: position.isManualStartTime
+        ? 'Изменить или сбросить начало работ'
+        : 'Изменить начало работ',
+      permission: PRODUCTION_TASK_START_TIME_UPDATE_POLICY,
+      function: (): void => {
+        // Пункт меню и календарь открывают одну и ту же форму.
+        openManualStartTimeEditor(position);
+      }
+    }
+  ];
+};
+
+/** Рендерит существующие индикатор расчёта и кнопку календаря начала работ. */
+const renderStartTimeControl = (
+  position: IExecutiveTableItemNew
+): VNodeChild => {
+  const indicator = h(WorkStartCalcTypeIcon, {
+    workStartCalcType: position.workStartCalcType,
+    isManualStartTime: position.isManualStartTime,
+    dataTestid: `${props.dataTestid}-Row${position.operationPosId}-WorkStartCalcType`
+  });
+
+  // Редактор доступен только для поддерживаемых сервером операций.
+  if (!canManageManualStartTime(position)) return indicator;
+
+  const canUpdate = permissionsStore.canRequirement(
+    PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+  );
+  const actionLabel = position.isManualStartTime
+    ? 'Изменить или сбросить начало работ'
+    : 'Изменить начало работ';
+
+  return [
+    indicator,
+    h(
+      YTooltip,
+      {
+        class: 'executive-table__start-time-tooltip',
+        dataTestid: `${props.dataTestid}-Row${position.operationPosId}-EditStartTimeTooltip`,
+        hint: canUpdate
+          ? actionLabel
+          : PRODUCTION_TASK_START_TIME_UPDATE_POLICY.reason,
+        position: 'top-center',
+        size: 'small'
+      },
+      {
+        default: (): VNodeChild =>
+          h(
+            Button,
+            {
+              class: 'executive-table__start-time-button',
+              dataTestid: `${props.dataTestid}-Row${position.operationPosId}-EditStartTime`,
+              disabled: !canUpdate,
+              size: SizesEnum.little,
+              type: ButtonTypeEnum.ghost,
+              'aria-label': actionLabel,
+              onClick: (event: MouseEvent | KeyboardEvent): void => {
+                // Календарь не должен запускать обработчики строки таблицы.
+                event.stopPropagation();
+                openManualStartTimeEditor(position);
+              }
+            },
+            { default: (): VNodeChild => h(ManualStartTimeCalendarIcon) }
+          )
+      }
+    )
+  ];
+};
 
 const decompositionModal = reactive({
   operationPositionId: null as number | null,
@@ -1341,7 +1523,8 @@ const renderStartTimeCell = (data: {
             class: 'executive-table__icon_time',
             tooltip: alert.tooltip
           })
-        : ''
+        : '',
+      renderStartTimeControl(data.position)
     ]
   );
 };
@@ -2688,6 +2871,20 @@ defineExpose({ excelColumnDefinitions, refreshPositions });
 </script>
 
 <style scoped>
+.executive-table__start-time-tooltip {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+}
+
+button.executive-table__start-time-button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  color: var(--text-brand);
+}
+
 .executive-table__col_draggable {
   width: 32px;
 }

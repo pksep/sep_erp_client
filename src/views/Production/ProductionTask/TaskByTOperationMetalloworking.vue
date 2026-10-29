@@ -117,6 +117,7 @@
                 ref="table"
                 class="task-by-operation__table"
                 data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+                manage-manual-start-time
                 :executer-options="stateEquipments.options"
                 :is-loading="state.isLoading"
                 :is-paginating="state.isPaginating"
@@ -812,6 +813,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
     startTimeValue: item.startTime,
+    isManualStartTime: item.isManualStartTime,
+    workStartCalcType: item.workStartCalcType,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,

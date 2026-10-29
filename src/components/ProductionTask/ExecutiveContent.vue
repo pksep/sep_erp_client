@@ -412,6 +412,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
@@ -525,10 +526,23 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки с неподдерживаемым типом расчёта.
   if (!canManageManualStartTime(position)) return;
 
+  // Порядок на экране может отличаться от исходного массива после перетаскивания.
+  const positionIndex = state.positions.findIndex(
+    item =>
+      item.operationPositionId === position.operationPositionId &&
+      (item.assignmentId ?? null) === (position.assignmentId ?? null)
+  );
+  const startTime = getManualStartTimeEditorValue(
+    position.startTimeValue,
+    Boolean(position.isManualStartTime),
+    // В модели пользователя requiredTime хранит расчётную дату изготовления.
+    state.positions[positionIndex - 1]?.requiredTime
+  );
+
   emit(
     'unmount-edit-start-time',
     position.operationPositionId,
-    position.startTimeValue || null,
+    startTime,
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null
   );

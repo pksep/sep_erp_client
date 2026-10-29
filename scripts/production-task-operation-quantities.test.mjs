@@ -23,12 +23,17 @@ const adapters = [
   ]
 ];
 
-for (const [name, path, mapper] of adapters.slice(0, 2)) {
+for (const [name, path, mapper] of adapters) {
   test(`${name}: maps assignment identity for independent manual start editing`, () => {
     const map = loadAdapter(path, mapper);
     const source = fixture(1);
     source.assignmentId = 82;
-    assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, 82);
+    source.isManualStartTime = true;
+    source.workStartCalcType = 'automatic';
+    const mapped = map(source, { id: 1, name: 'Станок' });
+    assert.equal(mapped.assignmentId, 82);
+    assert.equal(mapped.isManualStartTime, true);
+    assert.equal(mapped.workStartCalcType, 'automatic');
     delete source.assignmentId;
     assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, null);
   });

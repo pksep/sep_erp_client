@@ -98,6 +98,12 @@ function loadHandlers(
   )(...Object.values(dependencies));
 }
 
+const { getManualStartTimeEditorValue } = loadHandlers(
+  'utils/date/get-manual-start-time-editor-value.ts',
+  ['getManualStartTimeEditorValue'],
+  {}
+);
+
 /** Runs the real card refresh and row builders against delayed worker responses. */
 function appendCardFixture(type = 'ass') {
   const position = (id, quantity = 2, idx = id) => ({
@@ -1864,6 +1870,7 @@ for (const [component, idKey] of [
       {
         props,
         WorkStartCalcType: { automatic: 'automatic' },
+        getManualStartTimeEditorValue,
         WorkStartCalcTypeIcon: 'calculation-type-icon',
         h: (component, props, slots) => ({ component, props, slots }),
         permissionsStore: { canRequirement: () => false },
@@ -1919,7 +1926,9 @@ for (const [component, idKey] of [
       ['canManageManualStartTime', 'openManualStartTimeEditor'],
       {
         props: { manageManualStartTime: true },
+        state: { positions: [] },
         WorkStartCalcType: { automatic: 'automatic' },
+        getManualStartTimeEditorValue,
         emit: (...args) => events.push(args)
       }
     );
@@ -1936,6 +1945,370 @@ for (const [component, idKey] of [
     ]);
   });
 }
+
+for (const [component, idKey, dateKey] of [
+  ['ExecutiveEquipment', 'operationPosId', 'calculatedTime'],
+  ['ExecutiveContent', 'operationPositionId', 'requiredTime']
+]) {
+  test(`${component}: editing a manual start prefills the completion of the row directly above in displayed order`, () => {
+    const events = [];
+    const previous = {
+      [idKey]: 72,
+      calculatedTime: '2026-10-30T10:00:00Z',
+      [dateKey]: '2026-10-29T16:45:00+05:00'
+    };
+    const current = {
+      [idKey]: 71,
+      workStartCalcType: 'automatic',
+      startTimeValue: '2026-10-29T08:00:00Z',
+      isManualStartTime: true,
+      prevOperation: { dateExecute: '2026-10-28T08:00:00Z' }
+    };
+    const state = { positions: [previous, current] };
+    const { openManualStartTimeEditor } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      {
+        // Исходный порядок отличается от отображаемого после перестановки строк.
+        props: { manageManualStartTime: true, items: [current, previous] },
+        state,
+        WorkStartCalcType: { automatic: 'automatic' },
+        getManualStartTimeEditorValue,
+        emit: (...args) => events.push(args)
+      }
+    );
+
+    // Обработчик получает копию строки: совпадение по ссылке не гарантируется.
+    openManualStartTimeEditor({ ...current });
+    assert.deepEqual(events, [
+      ['unmount-edit-start-time', 71, previous[dateKey], true, null]
+    ]);
+    assert.equal(current.startTimeValue, '2026-10-29T08:00:00Z');
+
+    // Новое открытие учитывает новый порядок и не переносит дату из прошлой формы.
+    state.positions = [current, previous];
+    openManualStartTimeEditor({ ...current });
+    assert.deepEqual(events[1], [
+      'unmount-edit-start-time',
+      71,
+      current.startTimeValue,
+      true,
+      null
+    ]);
+  });
+
+  test(`${component}: manual start prefill identifies the selected share of a split operation`, () => {
+    const events = [];
+    const firstShare = {
+      [idKey]: 71,
+      assignmentId: 81,
+      [dateKey]: '2026-10-29T09:30:00Z'
+    };
+    const selectedShare = {
+      [idKey]: 71,
+      assignmentId: 82,
+      workStartCalcType: 'automatic',
+      startTimeValue: '2026-10-29T08:00:00Z',
+      isManualStartTime: true
+    };
+    const { openManualStartTimeEditor } = loadHandlers(
+      `components/ProductionTask/${component}.vue`,
+      ['canManageManualStartTime', 'openManualStartTimeEditor'],
+      {
+        props: { manageManualStartTime: true },
+        state: { positions: [firstShare, selectedShare] },
+        WorkStartCalcType: { automatic: 'automatic' },
+        getManualStartTimeEditorValue,
+        emit: (...args) => events.push(args)
+      }
+    );
+
+    // Дата берётся у строки выше, но сохранение остаётся привязанным к выбранной доле.
+    openManualStartTimeEditor({ ...selectedShare });
+    assert.deepEqual(events, [
+      ['unmount-edit-start-time', 71, firstShare[dateKey], true, 82]
+    ]);
+  });
+
+  for (const {
+    name,
+    previous,
+    isManualStartTime,
+    includeCurrent,
+    startTime
+  } of [
+    { name: 'first row', previous: null },
+    { name: 'missing completion date', previous: {} },
+    { name: 'invalid completion date', previous: { [dateKey]: 'invalid' } },
+    {
+      name: 'automatic calculation without a manual start',
+      previous: { [dateKey]: '2026-10-29T09:30:00Z' },
+      isManualStartTime: false
+    },
+    {
+      name: 'selected row no longer present',
+      previous: { [dateKey]: '2026-10-29T09:30:00Z' },
+      includeCurrent: false
+    },
+    { name: 'missing current start', previous: {}, startTime: null }
+  ]) {
+    test(`${component}: manual start prefill preserves the existing value for ${name}`, () => {
+      const events = [];
+      const current = {
+        [idKey]: 71,
+        workStartCalcType: 'automatic',
+        startTimeValue: startTime === null ? null : '2026-10-29T08:00:00Z',
+        isManualStartTime: isManualStartTime ?? true
+      };
+      const positions = previous
+        ? [
+            // Не пропускаем строку без даты ради более ранней заполненной строки.
+            { [idKey]: 73, [dateKey]: '2026-10-29T07:00:00Z' },
+            { [idKey]: 72, ...previous }
+          ]
+        : [];
+
+      if (includeCurrent !== false) positions.push(current);
+
+      const { openManualStartTimeEditor } = loadHandlers(
+        `components/ProductionTask/${component}.vue`,
+        ['canManageManualStartTime', 'openManualStartTimeEditor'],
+        {
+          props: { manageManualStartTime: true },
+          state: { positions },
+          WorkStartCalcType: { automatic: 'automatic' },
+          getManualStartTimeEditorValue,
+          emit: (...args) => events.push(args)
+        }
+      );
+
+      // Отсутствующие даты и строки не должны менять прежний контракт редактора.
+      openManualStartTimeEditor({ ...current });
+      assert.deepEqual(events, [
+        [
+          'unmount-edit-start-time',
+          71,
+          current.startTimeValue,
+          current.isManualStartTime,
+          null
+        ]
+      ]);
+    });
+  }
+}
+
+/** Loads the real operation-table editor with isolated permissions and transport. */
+function operationManualStartFixture() {
+  const props = { manageManualStartTime: true, dataTestid: 'OperationTasks' };
+  const state = { positons: [] };
+  const manualStartTimeModal = {};
+  const requests = [];
+  const events = [];
+  const messages = [];
+  let canUpdate = true;
+  let saveError;
+  const handlers = loadHandlers(
+    'components/ProductionTask/ExecutiveTableNew.vue',
+    [
+      'canManageManualStartTime',
+      'openManualStartTimeEditor',
+      'closeManualStartTimeModal',
+      'submitManualStartTime',
+      'getManualStartTimeOptions',
+      'renderStartTimeControl'
+    ],
+    {
+      props,
+      state,
+      manualStartTimeModal,
+      getManualStartTimeEditorValue,
+      WorkStartCalcType: { automatic: 'automatic' },
+      permissionsStore: { canRequirement: () => canUpdate },
+      PRODUCTION_TASK_START_TIME_UPDATE_POLICY: { reason: 'Нет доступа' },
+      fetchSetOperationPositionStartTime: async request => {
+        requests.push(request);
+        if (saveError) throw saveError;
+      },
+      emit: (...args) => events.push(args),
+      isClientError: error => error === saveError,
+      showMessage: (...args) => messages.push(args),
+      WorkStartCalcTypeIcon: 'calculation-type-icon',
+      ManualStartTimeCalendarIcon: 'calendar-icon',
+      h: (component, props, slots) => ({ component, props, slots }),
+      YTooltip: 'tooltip',
+      Button: 'button',
+      SizesEnum: { little: 'little' },
+      ButtonTypeEnum: { ghost: 'ghost' }
+    }
+  );
+
+  return {
+    ...handlers,
+    props,
+    state,
+    manualStartTimeModal,
+    requests,
+    events,
+    messages,
+    setPermission: value => {
+      canUpdate = value;
+    },
+    failSave: error => {
+      saveError = error;
+    }
+  };
+}
+
+test('ExecutiveTableNew: menu and calendar prefill the preceding row date for the selected share without saving', () => {
+  const editor = operationManualStartFixture();
+  const row = {
+    operationPosId: 71,
+    assignmentId: 82,
+    workStartCalcType: 'automatic',
+    isManualStartTime: true,
+    startTimeValue: '2026-10-29T08:00:00Z'
+  };
+  const previous = {
+    operationPosId: 71,
+    assignmentId: 81,
+    calculatedCreateTime: '2026-10-29T16:45:00+05:00',
+    planReadyTime: '2026-10-30T10:00:00Z'
+  };
+  editor.state.positons = [previous, row];
+  editor.getManualStartTimeOptions(row)[0].function();
+  assert.deepEqual(editor.manualStartTimeModal, {
+    isOpen: true,
+    operationPositionId: 71,
+    assignmentId: 82,
+    isManualStartTime: true,
+    startTime: previous.calculatedCreateTime
+  });
+  editor.closeManualStartTimeModal();
+  assert.equal(editor.manualStartTimeModal.startTime, null);
+  assert.equal(editor.manualStartTimeModal.assignmentId, null);
+
+  // Кнопка календаря использует тот же редактор и не запускает действие строки.
+  let propagationStopped = false;
+  const control = editor.renderStartTimeControl(row);
+  const button = control[1].slots.default();
+  button.props.onClick({
+    stopPropagation: () => {
+      propagationStopped = true;
+    }
+  });
+  assert.equal(propagationStopped, true);
+  assert.equal(
+    editor.manualStartTimeModal.startTime,
+    previous.calculatedCreateTime
+  );
+  assert.deepEqual(editor.requests, []);
+  assert.equal(row.startTimeValue, '2026-10-29T08:00:00Z');
+
+  // Переоткрытие первой строки и строки без даты сохраняет текущее начало.
+  for (const calculatedCreateTime of [undefined, null, 'invalid']) {
+    editor.state.positons = [{ ...previous, calculatedCreateTime }, row];
+    editor.openManualStartTimeEditor(row);
+    assert.equal(editor.manualStartTimeModal.startTime, row.startTimeValue);
+  }
+  editor.state.positons = [row, previous];
+  editor.openManualStartTimeEditor(row);
+  assert.equal(editor.manualStartTimeModal.startTime, row.startTimeValue);
+});
+
+test('ExecutiveTableNew: saving and resetting a manual start use the canonical API and refresh the parent page', async () => {
+  const editor = operationManualStartFixture();
+  const row = {
+    operationPosId: 71,
+    assignmentId: 82,
+    workStartCalcType: 'automatic',
+    isManualStartTime: true,
+    startTimeValue: '2026-10-29T08:00:00Z'
+  };
+  editor.state.positons = [row];
+  const date = new Date('2026-10-29T09:30:00Z');
+
+  for (const time of [date, null]) {
+    editor.openManualStartTimeEditor(row);
+    await editor.submitManualStartTime(time);
+    assert.deepEqual(editor.requests.at(-1), {
+      operationPositionId: 71,
+      assignmentId: 82,
+      time
+    });
+    assert.equal(editor.manualStartTimeModal.isOpen, false);
+    assert.equal(editor.manualStartTimeModal.operationPositionId, null);
+    assert.equal(editor.manualStartTimeModal.assignmentId, null);
+  }
+  assert.deepEqual(editor.events, [['unmount-updated'], ['unmount-updated']]);
+
+  // Неразделённая операция сохраняется без идентификатора назначения.
+  editor.openManualStartTimeEditor({ ...row, assignmentId: null });
+  await editor.submitManualStartTime(date);
+  assert.deepEqual(editor.requests.at(-1), {
+    operationPositionId: 71,
+    time: date
+  });
+});
+
+test('ExecutiveTableNew: failed saving preserves the form and does not refresh the page', async () => {
+  const editor = operationManualStartFixture();
+  editor.openManualStartTimeEditor({
+    operationPosId: 71,
+    workStartCalcType: 'automatic',
+    isManualStartTime: true,
+    startTimeValue: '2026-10-29T08:00:00Z'
+  });
+  editor.failSave(new Error('Операция изменилась'));
+  await editor.submitManualStartTime(new Date('2026-10-29T09:30:00Z'));
+  assert.equal(editor.manualStartTimeModal.isOpen, true);
+  assert.equal(editor.manualStartTimeModal.operationPositionId, 71);
+  assert.deepEqual(editor.events, []);
+  assert.deepEqual(editor.messages, [['', 'Операция изменилась', 'e']]);
+});
+
+test('ExecutiveTableNew: permissions and automatic-only editing remain enforced', () => {
+  const editor = operationManualStartFixture();
+  const row = {
+    operationPosId: 71,
+    workStartCalcType: 'automatic',
+    startTimeValue: '2026-10-29T08:00:00Z'
+  };
+  editor.state.positons = [
+    { operationPosId: 72, calculatedCreateTime: '2026-10-29T09:30:00Z' },
+    row
+  ];
+  // Обычный automatic сохраняет своё начало, даже если строка выше имеет дату.
+  editor.openManualStartTimeEditor(row);
+  assert.equal(editor.manualStartTimeModal.startTime, row.startTimeValue);
+  editor.closeManualStartTimeModal();
+  editor.setPermission(false);
+  editor.openManualStartTimeEditor(row);
+  assert.equal(editor.manualStartTimeModal.isOpen, false);
+  const control = editor.renderStartTimeControl(row);
+  assert.equal(control[1].props.hint, 'Нет доступа');
+  assert.equal(control[1].slots.default().props.disabled, true);
+
+  editor.setPermission(true);
+  for (const workStartCalcType of [
+    'prevOperationReadinessDate',
+    'nextOperationWorkStart',
+    'byStockOrderDate',
+    'byDeficitChildren',
+    undefined
+  ]) {
+    const unsupported = { ...row, workStartCalcType };
+    editor.openManualStartTimeEditor(unsupported);
+    assert.equal(editor.manualStartTimeModal.isOpen, false);
+    assert.deepEqual(editor.getManualStartTimeOptions(unsupported), []);
+    assert.equal(
+      editor.renderStartTimeControl(unsupported).component,
+      'calculation-type-icon'
+    );
+  }
+  editor.props.manageManualStartTime = false;
+  editor.openManualStartTimeEditor(row);
+  assert.equal(editor.manualStartTimeModal.isOpen, false);
+});
 
 for (const [page, routeParam] of [
   ['TaskByUser', 'userId'],

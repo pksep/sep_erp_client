@@ -144,6 +144,8 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   timeToPrepareDeficit: string;
   startTime: string;
   startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   quantityByPt: number;
   remaining: number;
   parentProductionTaskId: number | null;
@@ -202,6 +204,7 @@ export interface IExecutiveTableNewProps
   totalInfo?: IExecutiveBodyTotalProps;
   executerOptions?: IOption<string>[];
   productType: StockOrderType;
+  manageManualStartTime?: boolean;
 }
 
 export interface IExecuterEmit {
