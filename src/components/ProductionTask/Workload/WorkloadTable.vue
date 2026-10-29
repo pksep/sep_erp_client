@@ -337,23 +337,13 @@ const itemsPrepared = computed(() => {
   });
 });
 
+/** Открывает все ПЗ операции независимо от режима таблицы загрузки. */
 const handleClickOnOperation = (id: number): void => {
-  let route: RouteLocationResolved;
-  if (props.type === StockOrderType.metall) {
-    route = router.resolve({
-      name: 'task-by-toperation-metalloworking',
-      query: {
-        tOperationId: id
-      }
-    });
-  } else {
-    route = router.resolve({
-      name: 'production-task-by-toperation',
-      query: {
-        tOperationId: id
-      }
-    });
-  }
+  // Режим ресурса не ограничивает тип производства на странице операции.
+  const route = router.resolve({
+    name: 'production-task-by-toperation',
+    query: { tOperationId: id }
+  });
 
   openInNewTab(route.fullPath);
 };

@@ -321,7 +321,6 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const props = defineProps<{
-  productionOperationType?: StockOrderType;
   tOperationId?: string;
   productionTaskIds?: string | string[];
   equipmentIdsFilter?: string | string;
@@ -812,6 +811,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entity: item.entity,
+    material: item.entity?.mat_za_obj,
     // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
     workpieceCharacteristics:
       type === IzdType.detal
@@ -983,7 +983,8 @@ const getTableFilters = (): Omit<
 > => ({
   operationTypeId: Number(props.tOperationId),
   taskId: Number(props.productionTaskIds) || null,
-  productionOperationType: props.productionOperationType ?? StockOrderType.ass,
+  // Тип ресурса исходной ссылки не делит список операции на сборку и МО.
+  productionOperationType: null,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
   requiredReadyRange: requiredReadyRange.value,
