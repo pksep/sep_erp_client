@@ -12,7 +12,7 @@ import TaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation
 import taskRoute from '@/router/routes/multy-use/task-by-toperation';
 import oldMetalRoute from '@/router/routes/multy-use/task-by-toperation-metalloworking';
 
-const api = vi.hoisted(() => ({ fetch: vi.fn() }));
+const api = vi.hoisted(() => ({ fetch: vi.fn(), workload: vi.fn() }));
 vi.mock('@/api/production-task', () => ({
   default: () => ({ fetchProductionTaskByTOperation: api.fetch })
 }));
@@ -28,7 +28,9 @@ vi.mock('@/extensions/equipments/use-equipments-filter', async () => {
 });
 vi.mock(
   '@/components/ProductionTask/Workload/extension/use-workload-executer-table',
-  () => ({ default: () => ({ state: { items: [] }, fetchWorkload: vi.fn() }) })
+  () => ({
+    default: () => ({ state: { items: [] }, fetchWorkload: api.workload })
+  })
 );
 vi.mock('@/extensions/use-tour', () => ({
   useTour: () => ({ startThisTour: vi.fn() })
@@ -181,5 +183,22 @@ describe('Общая страница ПЗ по операции', () => {
       exportControl.props('createRequest')(['name']).filters
         .productionOperationType
     ).toBeNull();
+
+    expect(api.workload).toHaveBeenLastCalledWith(StockOrderType.ass, {
+      typeOperationId: 45
+    });
+    const taskRequestCount = api.fetch.mock.calls.length;
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      index: 1,
+      value: 'По оборудованию'
+    });
+    await flushPromises();
+    expect(api.workload).toHaveBeenLastCalledWith(StockOrderType.metall, {
+      typeOperationId: 45
+    });
+    expect(
+      wrapper.findComponent({ name: 'WorkloadExecuterTable' }).props('type')
+    ).toBe(StockOrderType.metall);
+    expect(api.fetch).toHaveBeenCalledTimes(taskRequestCount);
   });
 });
