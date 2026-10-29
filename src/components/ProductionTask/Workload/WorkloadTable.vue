@@ -82,6 +82,23 @@
       </YHeadTableRow>
     </template>
 
+    <template #search>
+      <YSearch
+        class="workload-table__search"
+        data-tour-id="WorkloadTable-Search"
+        show-history
+        :data-testid="`${dataTestid}-Search`"
+        :model-value="props.searchValue"
+        :placeholder="
+          type === StockOrderType.metall
+            ? 'Поиск по наименованию оборудования'
+            : 'Поиск по исполнителю'
+        "
+        @choosed="unmountSearch"
+        @enter="unmountSearch"
+      />
+    </template>
+
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="i in 5" :key="i" class="workload-table__row">
@@ -270,6 +287,7 @@
 <script setup lang="ts">
 import {
   IWorkloadDay,
+  IWorkloadItem,
   IWorkloadTableEmit,
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
@@ -291,6 +309,7 @@ const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
+  searchValue: '',
   isFetchError: false
 });
 const emit = defineEmits<IWorkloadTableEmit>();
@@ -301,6 +320,12 @@ const emit = defineEmits<IWorkloadTableEmit>();
 const unmountRefresh = (): void => {
   // Composable повторяет запрос с текущими типом и подразделением.
   emit('unmount-refresh');
+};
+
+/** Применяет поиск по Enter, выбору из истории или очистке поля. */
+const unmountSearch = (value: string): void => {
+  // Сохраняем запрос в родителе для текущего и следующего режима загрузки.
+  emit('unmount-search', value.trim());
 };
 
 const executerLabel = computed(() => {
@@ -323,8 +348,16 @@ const datesArray = computed(() => {
 
 const today = computed(() => getLocalDate(new Date()));
 
-const itemsPrepared = computed(() => {
-  return props.items.map(executer => {
+/** Фильтрует группы по названию, сохраняя полный набор дат в заголовке. */
+const itemsPrepared = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
+  const query = props.searchValue.trim().toLocaleLowerCase('ru');
+
+  // label содержит название оборудования либо имя исполнителя выбранного типа.
+  const filteredItems = props.items.filter(item =>
+    item.executer.label.toLocaleLowerCase('ru').includes(query)
+  );
+
+  return filteredItems.map(executer => {
     const daysMap: Record<string, IWorkloadDay> = {};
     for (const day of executer.days) {
       daysMap[day.workDate] = day;
@@ -427,6 +460,10 @@ const handleClickOnExecuter = (
 <style scoped>
 .workload-table :deep(table) {
   table-layout: auto;
+}
+
+.workload-table__search {
+  max-width: 580px;
 }
 
 .workload-table__td_date {

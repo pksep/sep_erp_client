@@ -36,11 +36,13 @@ export interface IWorkloadItem {
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
   type: StockOrderType;
+  searchValue?: string;
   isFetchError?: boolean;
 }
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
+  (e: 'unmount-search', value: string): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {

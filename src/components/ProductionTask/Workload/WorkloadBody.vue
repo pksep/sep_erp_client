@@ -27,8 +27,10 @@
       :is-fetch-error="stateTable.isFetchError"
       :is-loading="state.loader"
       :items="sortedItems"
+      :search-value="searchValue"
       :type="state.type"
       @unmount-refresh="refreshWorkload"
+      @unmount-search="searchValue = $event"
     />
   </div>
 </template>
@@ -42,7 +44,7 @@ import useSwitch from '@/extensions/use-switch';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 defineOptions({
   name: 'WorkloadBody'
@@ -84,6 +86,8 @@ const state = reactive<{
   subdivision: EnumSubdivision | null;
   loader: boolean;
 }>({ type: StockOrderType.metall, loader: true, subdivision: null });
+
+const searchValue = ref('');
 
 /** Сортирует оборудование и исполнителей по видимому названию. */
 const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {

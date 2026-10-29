@@ -87,6 +87,14 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="WorkloadTable-Search"]' },
+    content: {
+      title: 'Поиск оборудования или исполнителя',
+      description:
+        'Введите часть названия оборудования или имени исполнителя в зависимости от выбранного режима и нажмите Enter. Можно выбрать запрос из истории. Очистите поле, чтобы показать все строки с учётом подразделения.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="WorkloadTable-Th-Equipment"]' },
     content: {
       title: 'Оборудование',
