@@ -26,11 +26,16 @@ Object.defineProperty(globalThis, 'window', {
 });
 
 const erpResponses: Record<string, unknown> = {};
+let refreshRequests = 0;
 
 mock.module('../src/utils/api/server-api', () => ({
   default: {
     get: async (path: string): Promise<unknown> => erpResponses[path],
-    post: async (path: string): Promise<unknown> => erpResponses[path]
+    post: async (path: string): Promise<unknown> => {
+      if (path === '/auth/refresh') refreshRequests++;
+
+      return erpResponses[path];
+    }
   }
 }));
 
@@ -407,6 +412,37 @@ await check(
     assert.equal(useAuthStore().getAuth, null);
     assert.equal(notifications.getUserActionNotified.length, 0);
     assert.equal(storage.getItem(SHOW_MESSAGE_STORAGE_KEY), null);
+  }
+);
+
+await check(
+  'parallel consumers share one refresh in the real auth store',
+  async (): Promise<void> => {
+    const pending = deferred<Record<string, unknown>>();
+    erpResponses['/auth/refresh'] = pending.promise;
+    refreshRequests = 0;
+    const auth = useAuthStore();
+    const first = auth.refreshAuth();
+    const second = auth.refreshAuth();
+    assert.equal(refreshRequests, 1);
+    pending.resolve({ id: 1, role: 'reader', token: 'renewed' });
+    await Promise.all([first, second]);
+    assert.equal(auth.getAuth.token, 'renewed');
+    assert.equal(refreshRequests, 1);
+  }
+);
+
+await check(
+  'a failed refresh releases the shared promise for the next attempt',
+  async (): Promise<void> => {
+    erpResponses['/auth/refresh'] = Promise.reject(
+      new Error('temporary auth failure')
+    );
+    const auth = useAuthStore();
+    await assert.rejects(auth.refreshAuth(), /temporary auth failure/);
+    erpResponses['/auth/refresh'] = { id: 1, role: 'reader', token: 'renewed' };
+    await auth.refreshAuth();
+    assert.equal(auth.getAuth.token, 'renewed');
   }
 );
 

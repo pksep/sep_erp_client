@@ -1,6 +1,7 @@
 import useTablesStore from '@/stores/tables';
 import serverApi from '@/utils/api/server-api';
 import { acceptHMRUpdate, defineStore } from 'pinia';
+import { isUnauthorizedError } from '@pksep/reqi';
 import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
@@ -8,6 +9,7 @@ import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
+import { withBrowserLoginAttempts } from '@/utils/api/browser-login-attempts';
 import { resumeTelemetryAfterLogin } from '@/telemetry/otel-logs';
 import {
   assessGeoVpnForUser,
@@ -19,6 +21,8 @@ import {
 } from '@/utils/api/local-development-login';
 
 let localDevelopmentLoginPromise: Promise<void> | null = null;
+let refreshAuthPromise: Promise<void> | null = null;
+let refreshAuthRevision: number | null = null;
 
 interface ILoginAuthData {
   tabel: string;
@@ -55,11 +59,12 @@ export const useAuthStore = defineStore('auth', {
       data: ILoginAuthData,
       localDevelopment = false
     ): Promise<void> {
-      const res = localDevelopment
-        ? await requestLocalDevelopmentLogin()
-        : await serverApi.post(`/auth/login`, data, {
-            parsed: true
-          });
+      // Обычный вход, сохранённый аккаунт и автовход используют один лимит браузера.
+      const res = await withBrowserLoginAttempts(() =>
+        localDevelopment
+          ? requestLocalDevelopmentLogin()
+          : serverApi.post(`/auth/login`, data, { parsed: true })
+      );
 
       const auth = res;
 
@@ -142,16 +147,48 @@ export const useAuthStore = defineStore('auth', {
      */
     async refreshAuth(): Promise<void> {
       const sessionRevision = this._sessionRevision;
-      try {
+
+      // Все API-клиенты и вкладка профиля используют одно обновление этой сессии.
+      if (refreshAuthPromise && refreshAuthRevision === sessionRevision) {
+        return refreshAuthPromise;
+      }
+
+      /** Применяет ответ только к аккаунту, который начал обновление. */
+      const refresh = async (): Promise<void> => {
         const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
+
         if (sessionRevision !== this._sessionRevision) return;
+
         if (!res?.id) {
           throw new Error('Ошибка обновления токена');
         }
+
         this.updateAuth({ auth: res });
+      };
+
+      const pending = refresh();
+      refreshAuthPromise = pending;
+      refreshAuthRevision = sessionRevision;
+
+      try {
+        await pending;
       } catch (error) {
-        console.error('Ошибка обновления токена:', error);
+        // Единственная точка завершения сессии при отказе refresh, включая
+        // ручное обновление. Временный сбой auth оставляет аккаунт активным.
+        if (
+          isUnauthorizedError(error) &&
+          sessionRevision === this._sessionRevision
+        ) {
+          this.handleUnauthorized();
+        }
+
         throw error;
+      } finally {
+        // Позднее завершение старого аккаунта не сбрасывает refresh нового.
+        if (refreshAuthPromise === pending) {
+          refreshAuthPromise = null;
+          refreshAuthRevision = null;
+        }
       }
     },
     async logout(): Promise<void> {

@@ -1,6 +1,6 @@
 <template>
   <Teleport :to="target || 'body'">
-    <PushNotification v-bind="props" />
+    <PushNotification v-bind="props" :in-modal="Boolean(target)" />
   </Teleport>
 </template>
 
@@ -18,13 +18,17 @@ const updateTarget = async (): Promise<void> => {
   const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog:modal');
   const active = dialogs.item(dialogs.length - 1);
   if (target.value === active) return;
+
   target.value = active;
   await nextTick();
-  // Перенос в DOM закрывает native popover; восстановление не создаёт нового сообщения.
+  // В dialog восстанавливаем top layer; на странице возвращаем обычный CSS-слой.
   (active || document.body)
     .querySelectorAll<HTMLElement>('.push-notification-yui-kit')
     .forEach(notification => {
-      if (!notification.matches(':popover-open')) notification.showPopover();
+      const isOpen = notification.matches(':popover-open');
+
+      if (active && !isOpen) notification.showPopover();
+      if (!active && isOpen) notification.hidePopover();
     });
 };
 
