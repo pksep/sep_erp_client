@@ -57,30 +57,21 @@
             class="task-by-operation__label"
             data-testid="TaskByOperation-Content-Label"
           >
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              :data-testid="`TaskByOperation-Content-LabelDateTime-Tooltip`"
-            >
-              <YCalendar
-                data-tour-id="TaskByTOperation-DateRange"
-                is-range
-                :range
-                @change="handleChange"
-              />
-            </YTooltip>
-            <YTooltip
-              hint="Дата требуемой готовности на текущую операцию"
-              position="top-center"
-            >
-              <YCalendar
-                data-testid="TaskByTOperation-ReadyRange"
-                data-tour-id="TaskByTOperation-ReadyDateRange"
-                is-range
-                :range="requiredReadyRange"
-                @change="handleRequiredReadyRange"
-              />
-            </YTooltip>
+            <YCalendar
+              data-tour-id="TaskByTOperation-DateRange"
+              title="Начало работ по операции"
+              is-range
+              :range
+              @change="handleChange"
+            />
+            <YCalendar
+              data-testid="TaskByTOperation-ReadyRange"
+              data-tour-id="TaskByTOperation-ReadyDateRange"
+              title="Дата требуемой готовности на операцию"
+              is-range
+              :range="requiredReadyRange"
+              @change="handleRequiredReadyRange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -1254,6 +1245,10 @@ onMounted(async () => {
 .task-by-operation__row {
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.task-by-operation__row > .task-by-operation__label {
+  align-items: flex-end;
 }
 
 .task-by-operation__select {

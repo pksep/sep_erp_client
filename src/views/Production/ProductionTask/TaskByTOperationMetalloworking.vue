@@ -57,31 +57,22 @@
             class="task-by-operation__label"
             data-testid="TaskByOperationMetalloworking-Content-Row-Label"
           >
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              :data-testid="`TaskByOperationMetalloworking-Content-LabelDateTime-Tooltip`"
-            >
-              <YCalendar
-                data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
-                data-tour-id="TaskByTOperation-DateRange"
-                is-range
-                :range
-                @change="handleChange"
-              />
-            </YTooltip>
-            <YTooltip
-              hint="Дата требуемой готовности на текущую операцию"
-              position="top-center"
-            >
-              <YCalendar
-                data-testid="TaskByTOperationMetalloworking-ReadyRange"
-                data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
-                is-range
-                :range="requiredReadyRange"
-                @change="handleRequiredReadyRange"
-              />
-            </YTooltip>
+            <YCalendar
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+              data-tour-id="TaskByTOperation-DateRange"
+              title="Начало работ по операции"
+              is-range
+              :range
+              @change="handleChange"
+            />
+            <YCalendar
+              data-testid="TaskByTOperationMetalloworking-ReadyRange"
+              data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
+              title="Дата требуемой готовности на операцию"
+              is-range
+              :range="requiredReadyRange"
+              @change="handleRequiredReadyRange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -1243,6 +1234,10 @@ onMounted(async () => {
 .task-by-operation__row {
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.task-by-operation__row > .task-by-operation__label {
+  align-items: flex-end;
 }
 
 .task-by-operation__select {

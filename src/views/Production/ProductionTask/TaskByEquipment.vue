@@ -120,7 +120,7 @@
                     <YCalendar
                       data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
                       data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
-                      title="Дата требуемой готовности на текущую операцию"
+                      title="Дата требуемой готовности на операцию"
                       is-range
                       :range="requiredReadyRangeCbed"
                       @change="handleRequiredReadyRangeCbed"
@@ -268,7 +268,7 @@
                     <YCalendar
                       data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
                       data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
-                      title="Дата требуемой готовности на текущую операцию"
+                      title="Дата требуемой готовности на операцию"
                       is-range
                       :range="requiredReadyRangeAutomatic"
                       @change="handleRequiredReadyRangeAutomatic"
