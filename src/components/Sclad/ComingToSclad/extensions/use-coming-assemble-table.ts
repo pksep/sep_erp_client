@@ -37,7 +37,7 @@ const useComingAssembleTable = (
     isScrolling: false,
     isRefreshing: false,
     hasAvailableComing: false,
-    requiredDateSortDesc: undefined,
+    requiredDateSortDesc: false,
     page: 0,
     searchString: '',
     parentType: null,
@@ -168,10 +168,11 @@ const useComingAssembleTable = (
     return result;
   };
 
+  /** Возвращает начальные фильтры и сортировку по требуемой дате по возрастанию. */
   const resetFilter = (): void => {
     state.searchString = '';
     state.filters = EnumAssembleCominFilter.all;
-    state.requiredDateSortDesc = undefined;
+    state.requiredDateSortDesc = false;
   };
 
   /**

@@ -145,7 +145,7 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
       ).toBe(0);
     });
 
-    it('сохраняет серверный порядок между страницами и прежнюю сортировку после сброса', async (): Promise<void> => {
+    it('применяет возрастание по умолчанию и после сброса фильтров, сохраняя ручное отключение', async (): Promise<void> => {
       const request =
         type === WaybilTypeComingEnums.metal
           ? requests.metal
@@ -170,10 +170,19 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
         hasAvailableComing: true
       };
 
-      table.state.requiredDateSortDesc = false;
+      expect(table.state.requiredDateSortDesc).toBe(false);
       request.mockResolvedValueOnce(response);
       await load();
       expect(rows.value.map(row => row.id)).toEqual([2, 1]);
+      expect(request.mock.lastCall?.[0]).toMatchObject({
+        page: 0,
+        sort: [
+          {
+            sortField: ProductionPlanSortField.calculatedCreateTime,
+            sortDesc: false
+          }
+        ]
+      });
 
       table.state.page = 1;
       request.mockResolvedValueOnce({
@@ -198,6 +207,22 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
       await load();
       expect(rows.value.map(row => row.id)).toEqual([1, 2]);
       expect(request.mock.lastCall?.[0]).toMatchObject({ page: 0, sort: [] });
+
+      table.clearPagination();
+      table.resetFilter();
+      request.mockResolvedValueOnce(response);
+      await load();
+      expect(table.state.requiredDateSortDesc).toBe(false);
+      expect(rows.value.map(row => row.id)).toEqual([2, 1]);
+      expect(request.mock.lastCall?.[0]).toMatchObject({
+        page: 0,
+        sort: [
+          {
+            sortField: ProductionPlanSortField.calculatedCreateTime,
+            sortDesc: false
+          }
+        ]
+      });
     });
 
     it('оставляет loader для открытия, а поиск, фильтры и скролл загружают только таблицу', async (): Promise<void> => {
@@ -262,6 +287,16 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
 
       const table = wrapper.getComponent({ name: 'ComingTable' });
       const tableInstance = table.vm;
+      expect(table.props('requiredDateSortDesc')).toBe(false);
+      expect(request.mock.calls[0][0]).toMatchObject({
+        page: 0,
+        sort: [
+          {
+            sortField: ProductionPlanSortField.calculatedCreateTime,
+            sortDesc: false
+          }
+        ]
+      });
       request.mockReturnValueOnce(search.promise);
       table.vm.$emit('unmount-search', ' новая позиция ');
       await nextTick();
@@ -370,6 +405,22 @@ describe.each([WaybilTypeComingEnums.metal, WaybilTypeComingEnums.cbed])(
           expect(request.mock.lastCall?.[0]).toMatchObject({ page: 1, sort });
         }
       }
+
+      // Повторное открытие возвращает возрастание после ручного изменения сортировки.
+      await wrapper.setProps({ open: false });
+      request.mockResolvedValueOnce(response);
+      await wrapper.setProps({ open: true });
+      await flushPromises();
+      expect(table.props('requiredDateSortDesc')).toBe(false);
+      expect(request.mock.lastCall?.[0]).toMatchObject({
+        page: 0,
+        sort: [
+          {
+            sortField: ProductionPlanSortField.calculatedCreateTime,
+            sortDesc: false
+          }
+        ]
+      });
     });
 
     it('сохраняет поиск при скелетонах и отличает замену строк от догрузки', async (): Promise<void> => {
