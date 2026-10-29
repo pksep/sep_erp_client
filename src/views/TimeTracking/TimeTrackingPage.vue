@@ -7,6 +7,16 @@
     <template #title>Учёт времени</template>
     <section class="time-sheet">
       <div class="time-sheet__filters" data-tour-id="TimeTracking-Filters">
+        <YButton
+          class="time-sheet__today-button"
+          data-testid="TimeTracking-Today"
+          data-tour-id="TimeTracking-Today"
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.outline"
+          @click="goToday"
+        >
+          Сегодня
+        </YButton>
         <YCalendar
           data-testid="TimeTracking-Calendar"
           data-tour-id="TimeTracking-Period"
@@ -29,7 +39,7 @@
         Время результатов работ недоступно для вашей роли
       </p>
 
-      <div class="time-sheet__table-wrapper">
+      <div ref="tableWrapper" class="time-sheet__table-wrapper">
         <YTable
           class="time-sheet__table"
           data-testid="TimeTracking-Table"
@@ -76,6 +86,7 @@
                 v-for="day in days"
                 :key="day.key"
                 scope="col"
+                :aria-current="day.key === todayKey ? 'date' : undefined"
                 :class="dayClass(day)"
                 :data-excel-column="`day:${day.key}`"
               >
@@ -283,11 +294,14 @@
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -322,6 +336,7 @@ import {
   timeDateKey
 } from './time-tracking';
 import { timeTrackingTour } from './time-tracking.tour';
+import { scrollTimeDayIntoView } from './time-table-navigation';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
@@ -345,6 +360,8 @@ const { range, handleChange } = useCalendar({
 });
 const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
 const sourceMode = ref('Все записи');
+const tableWrapper = ref<HTMLElement | null>(null);
+const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
@@ -571,9 +588,33 @@ function formatEntryDate(date: string): string {
 function dayClass(day: ITimeDay): Record<string, boolean> {
   return {
     'time-sheet__weekend': day.weekend,
-    'time-sheet__today': day.key === timeDateKey(new Date())
+    'time-sheet__today': day.key === todayKey.value
   };
 }
+
+/** Возвращает текущий месяц при необходимости и плавно показывает сегодняшний день. */
+async function goToday(): Promise<void> {
+  const today = new Date();
+  todayKey.value = timeDateKey(today);
+
+  // Внутри выбранного периода меняется только прокрутка, без повторной загрузки отчёта.
+  if (
+    !period.value ||
+    today < period.value.start ||
+    today >= period.value.end
+  ) {
+    handleChange(getTimeMonthRange(today));
+  }
+
+  await nextTick();
+  scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'smooth');
+}
+
+onMounted(async (): Promise<void> => {
+  // Заголовок доступен уже во время загрузки строк; повторные загрузки не сбивают прокрутку.
+  await nextTick();
+  scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'instant');
+});
 
 /** Запускает подсказки для экрана учёта времени. */
 function startTour(): void {
@@ -636,6 +677,21 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+/* Та же стандартная кнопка и размеры, что в CalendarToolbar. */
+.time-sheet__today-button {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 80px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--text-primary);
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
 }
 .time-sheet__access-note {
   margin: 0;

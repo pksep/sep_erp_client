@@ -42,7 +42,7 @@ function fixture(
   });
   const scope = effectScope();
   const code = ts.transpileModule(
-    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord });`,
+    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord, goToday });`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
@@ -53,6 +53,7 @@ function fixture(
       computed,
       ref,
       watch,
+      nextTick,
       PROJECTS_PERMISSIONS,
       TIME_TRACKING_VIEW_PERMISSION,
       WORK_RESULTS_VIEW_PERMISSION,
@@ -70,10 +71,18 @@ function fixture(
       useOnboardingStore: (): Record<string, never> => ({}),
       useCalendar: ({
         defaultRange
-      }: ITimeHarnessCalendarOptions): ITimeHarnessCalendar => ({
-        range: ref(defaultRange),
-        handleChange: (): void => {}
-      }),
+      }: ITimeHarnessCalendarOptions): ITimeHarnessCalendar => {
+        const range = ref(defaultRange);
+
+        return {
+          range,
+          handleChange: value => {
+            range.value = value;
+          }
+        };
+      },
+      onMounted: (): void => {},
+      scrollTimeDayIntoView: (): void => {},
       onBeforeUnmount: (): void => {},
       loadWorkTime: (): Promise<ITimeEntry[]> => {
         calls.work += 1;
@@ -90,6 +99,45 @@ function fixture(
 }
 
 describe('time tracking role access', () => {
+  it('Today keeps an existing period and does not reload either source', async (): Promise<void> => {
+    const state = fixture([
+      'general.time-tracking:view',
+      'general.work-results:view',
+      'general.projects:view'
+    ]);
+    await state.page.load();
+    const periodBefore = state.page.range.value;
+    const callsBefore = { ...state.calls };
+
+    await state.page.goToday();
+    expect(state.page.range.value).toBe(periodBefore);
+    expect(state.calls).toEqual(callsBefore);
+    state.scope.stop();
+  });
+
+  it('Today returns from a past period to the current month without widening access', async (): Promise<void> => {
+    const state = fixture([
+      'general.time-tracking:view',
+      'general.projects:view'
+    ]);
+    state.page.range.value = {
+      start: new Date(2000, 0, 1),
+      end: new Date(2000, 0, 31)
+    };
+    await nextTick();
+    const callsBefore = { ...state.calls };
+
+    await state.page.goToday();
+    const month = time.getTimeMonthRange();
+    expect(state.page.range.value.start?.getTime()).toBe(
+      month.start?.getTime()
+    );
+    expect(state.page.range.value.end?.getTime()).toBe(month.end?.getTime());
+    expect(state.calls.task).toBe(callsBefore.task + 1);
+    expect(state.calls.work).toBe(0);
+    state.scope.stop();
+  });
+
   it('opens the employees full period with both comments and respects the source filter', async (): Promise<void> => {
     const state = fixture([
       'general.time-tracking:view',
