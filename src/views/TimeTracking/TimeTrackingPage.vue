@@ -7,16 +7,6 @@
     <template #title>Учёт времени</template>
     <section class="time-sheet">
       <div class="time-sheet__filters" data-tour-id="TimeTracking-Filters">
-        <YButton
-          class="time-sheet__today-button"
-          data-testid="TimeTracking-Today"
-          data-tour-id="TimeTracking-Today"
-          :size="SizesEnum.little"
-          :type="ButtonTypeEnum.outline"
-          @click="goToday"
-        >
-          Сегодня
-        </YButton>
         <YCalendar
           data-testid="TimeTracking-Calendar"
           data-tour-id="TimeTracking-Period"
@@ -24,6 +14,15 @@
           :range="range"
           @change="handleChange"
         />
+        <YButton
+          data-testid="TimeTracking-Today"
+          data-tour-id="TimeTracking-Today"
+          size="small"
+          type="primary"
+          @click="goToday"
+        >
+          Сегодня
+        </YButton>
         <YSwitch
           data-testid="TimeTracking-Source"
           theme="default"
@@ -301,7 +300,6 @@ import {
   watch
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ButtonTypeEnum, SizesEnum } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -678,21 +676,6 @@ onBeforeUnmount(() => {
   gap: 10px;
   flex-wrap: wrap;
 }
-/* Та же стандартная кнопка и размеры, что в CalendarToolbar. */
-.time-sheet__today-button {
-  flex-shrink: 0;
-  justify-content: center;
-  width: 80px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  color: var(--text-primary);
-  border-radius: 5px;
-  box-shadow: none;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 17px;
-}
 .time-sheet__access-note {
   margin: 0;
   color: var(--text-secondary);
@@ -774,7 +757,12 @@ td.time-sheet__total {
   background-color: var(--table-surface-accent);
 }
 .time-sheet__today {
-  background-color: var(--surface-brand);
+  background-color: var(--table-surface-card-blue);
+}
+/* Контрастная пара календаря остаётся заметной в обеих темах. */
+th.time-sheet__today {
+  color: var(--text-on-brand);
+  background-color: var(--action-primary-bg);
 }
 .time-sheet__summary {
   position: sticky;
