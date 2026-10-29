@@ -88,6 +88,167 @@
             <div class="task-by-equipment__excel-layout">
               <Accordion
                 class="task-by-equipment__accordion-table"
+                title="Сборочные единицы и Изделия"
+                :open="accordionOpenState.cbed"
+                :type="AccordionTypeEnum.white"
+                @unmount-toggle="handleCbedAccordionToggle"
+              >
+                <div
+                  id="task-by-equipment-cbed-print-content"
+                  class="task-by-equipment__print-content"
+                >
+                  <div class="task-by-equipment__table-filter">
+                    <YTooltip
+                      data-testid="TaskByEquipment-Content-Cbed-DateTooltip"
+                      hint="Установка начала работ"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Cbed-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
+
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Cbed-Range"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-Range"
+                        is-range
+                        :range="rangeCbed"
+                        @change="handleRangeCbed"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на текущую операцию"
+                      position="top-center"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeCbed"
+                        @change="handleRequiredReadyRangeCbed"
+                      />
+                    </YTooltip>
+                    <FilterStartTime
+                      v-model="cbedCalcTypeSelection"
+                      data-testid="TaskByEquipment-CbedCalcTypeFilter"
+                      data-tour-id="TaskByEquipment-Filter-CbedCalcType"
+                      :disabled="stateCbed.loader"
+                    />
+
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Cbed-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Cbed-Settings"
+                    />
+                  </div>
+
+                  <div class="task-by-equipment__table-layout">
+                    <ExecutiveEquipment
+                      ref="cbedExecutiveEquipment"
+                      class="task-by-equipment__table"
+                      data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
+                      tour-id-prefix="TaskByEquipment-CbedTable"
+                      allow-operation-split
+                      :items="stateCbed.tasks"
+                      :search-value="stateCbed.searchString"
+                      :selected-columns="
+                        isOpen
+                          ? settingsState.selectedColumns
+                          : printSelectionVisible.cbed
+                            ? printSelection.cbed
+                            : excelSelection.cbed
+                      "
+                      :sort-arr="visibleColumns"
+                      :total-info="stateCbed.totalInfo"
+                      @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-executer="
+                        (operationPosId, equipmentId, _label, assignmentId) =>
+                          handleChangeEquipment(
+                            changeEquipmentCbed,
+                            operationPosId,
+                            equipmentId,
+                            assignmentId
+                          )
+                      "
+                      @unmount-change-idx="unmountChangeIndex"
+                      @unmount-decompose="openDecompositionModal"
+                      @unmount-scroll="callPaginationCbed"
+                      @unmount-search="handleSearchCbed"
+                      @unmount-sort="handleSortCbed"
+                      @unmount-split-operation="openOperationSplitModal"
+                    />
+                    <div class="task-by-equipment__export-actions no-print">
+                      <TableExcelExportControl
+                        id="task-by-equipment-print-cbed"
+                        ref="cbedPrintControl"
+                        button-icon="printer"
+                        button-label="Печать"
+                        class="task-by-equipment__button"
+                        data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
+                        data-tour-id="TaskByEquipment-Cbed-Print"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:3"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        submit-label="Печать"
+                        side-panel
+                        :column-definitions="cbedPrintColumnDefinitions"
+                        :disabled="stateCbed.loader || isOpen || isSending"
+                        :submit-selection="
+                          columns =>
+                            handlePrint(
+                              'task-by-equipment-cbed-print-content',
+                              columns
+                            )
+                        "
+                        @selection-change="
+                          printSelection.cbed = $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          printSelectionVisible.cbed = $event;
+                          $event && cbedExcelExport?.closeColumnSelection();
+                        "
+                      />
+
+                      <TableExcelExportControl
+                        ref="cbedExcelExport"
+                        data-testid="TaskByEquipment-cbed-ExcelExport"
+                        data-tour-id="TaskByEquipment-cbed-ExcelExport"
+                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
+                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:3"
+                        side-panel-container=".task-by-equipment__excel-layout"
+                        side-panel
+                        :column-definitions="
+                          cbedExecutiveEquipment?.excelColumnDefinitions ?? {}
+                        "
+                        :create-request="createCbedExcelExportRequest"
+                        :disabled="stateCbed.loader || isOpen"
+                        @selection-change="
+                          excelSelection.cbed = $event as Set<tablesEnumConfig>
+                        "
+                        @selection-visibility-change="
+                          $event && cbedPrintControl?.closeColumnSelection()
+                        "
+                      />
+                    </div>
+                  </div>
+                </div>
+              </Accordion>
+            </div>
+
+            <div class="task-by-equipment__excel-layout">
+              <Accordion
+                class="task-by-equipment__accordion-table"
                 title="Производственные задания"
                 :open="accordionOpenState.automatic"
                 :type="AccordionTypeEnum.white"
@@ -245,167 +406,6 @@
                         @selection-visibility-change="
                           $event &&
                             automaticPrintControl?.closeColumnSelection()
-                        "
-                      />
-                    </div>
-                  </div>
-                </div>
-              </Accordion>
-            </div>
-
-            <div class="task-by-equipment__excel-layout">
-              <Accordion
-                class="task-by-equipment__accordion-table"
-                title="Сборочные единицы и Изделия"
-                :open="accordionOpenState.cbed"
-                :type="AccordionTypeEnum.white"
-                @unmount-toggle="handleCbedAccordionToggle"
-              >
-                <div
-                  id="task-by-equipment-cbed-print-content"
-                  class="task-by-equipment__print-content"
-                >
-                  <div class="task-by-equipment__table-filter">
-                    <YTooltip
-                      data-testid="TaskByEquipment-Content-Cbed-DateTooltip"
-                      hint="Установка начала работ"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        class="task-by-equipment__date"
-                        data-testid="TaskByEquipment-Content-Cbed-DatePicter"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-Date"
-                        is-select-time
-                        is-small
-                        :set-date="date"
-                        @change="handleChangeDate"
-                      />
-                    </YTooltip>
-
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      :data-testid="`TaskByEquipment-Content-Cbed-RangeTooltip`"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Cbed-Range"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-Range"
-                        is-range
-                        :range="rangeCbed"
-                        @change="handleRangeCbed"
-                      />
-                    </YTooltip>
-                    <YTooltip
-                      hint="Дата требуемой готовности на текущую операцию"
-                      position="top-center"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Cbed-ReadyRange"
-                        data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"
-                        is-range
-                        :range="requiredReadyRangeCbed"
-                        @change="handleRequiredReadyRangeCbed"
-                      />
-                    </YTooltip>
-                    <FilterStartTime
-                      v-model="cbedCalcTypeSelection"
-                      data-testid="TaskByEquipment-CbedCalcTypeFilter"
-                      data-tour-id="TaskByEquipment-Filter-CbedCalcType"
-                      :disabled="stateCbed.loader"
-                    />
-
-                    <SettingsChip
-                      v-model="isOpen"
-                      class="task-by-equipment__settings no-print"
-                      data-testid="TaskByEquipment-Content-Cbed-Settings"
-                      data-tour-id="TaskByEquipment-Filter-Cbed-Settings"
-                    />
-                  </div>
-
-                  <div class="task-by-equipment__table-layout">
-                    <ExecutiveEquipment
-                      ref="cbedExecutiveEquipment"
-                      class="task-by-equipment__table"
-                      data-testid="TaskByEquipment-Content-List-CbedExecutiveEquipment"
-                      tour-id-prefix="TaskByEquipment-CbedTable"
-                      allow-operation-split
-                      :items="stateCbed.tasks"
-                      :search-value="stateCbed.searchString"
-                      :selected-columns="
-                        isOpen
-                          ? settingsState.selectedColumns
-                          : printSelectionVisible.cbed
-                            ? printSelection.cbed
-                            : excelSelection.cbed
-                      "
-                      :sort-arr="visibleColumns"
-                      :total-info="stateCbed.totalInfo"
-                      @reorder-production-tasks="handleReorderProductionTasks"
-                      @unmount-change-executer="
-                        (operationPosId, equipmentId, _label, assignmentId) =>
-                          handleChangeEquipment(
-                            changeEquipmentCbed,
-                            operationPosId,
-                            equipmentId,
-                            assignmentId
-                          )
-                      "
-                      @unmount-change-idx="unmountChangeIndex"
-                      @unmount-decompose="openDecompositionModal"
-                      @unmount-scroll="callPaginationCbed"
-                      @unmount-search="handleSearchCbed"
-                      @unmount-sort="handleSortCbed"
-                      @unmount-split-operation="openOperationSplitModal"
-                    />
-                    <div class="task-by-equipment__export-actions no-print">
-                      <TableExcelExportControl
-                        id="task-by-equipment-print-cbed"
-                        ref="cbedPrintControl"
-                        button-icon="printer"
-                        button-label="Печать"
-                        class="task-by-equipment__button"
-                        data-testid="TaskByEquipment-Content-Cbed-ButtonPrint"
-                        data-tour-id="TaskByEquipment-Cbed-Print"
-                        selection-key="views/Production/ProductionTask/TaskByEquipment:print:3"
-                        side-panel-container=".task-by-equipment__excel-layout"
-                        submit-label="Печать"
-                        side-panel
-                        :column-definitions="cbedPrintColumnDefinitions"
-                        :disabled="stateCbed.loader || isOpen || isSending"
-                        :submit-selection="
-                          columns =>
-                            handlePrint(
-                              'task-by-equipment-cbed-print-content',
-                              columns
-                            )
-                        "
-                        @selection-change="
-                          printSelection.cbed = $event as Set<tablesEnumConfig>
-                        "
-                        @selection-visibility-change="
-                          printSelectionVisible.cbed = $event;
-                          $event && cbedExcelExport?.closeColumnSelection();
-                        "
-                      />
-
-                      <TableExcelExportControl
-                        ref="cbedExcelExport"
-                        data-testid="TaskByEquipment-cbed-ExcelExport"
-                        data-tour-id="TaskByEquipment-cbed-ExcelExport"
-                        disabled-reason="Дождитесь загрузки таблицы и закройте настройки видимости"
-                        selection-key="views/Production/ProductionTask/TaskByEquipment:excel:3"
-                        side-panel-container=".task-by-equipment__excel-layout"
-                        side-panel
-                        :column-definitions="
-                          cbedExecutiveEquipment?.excelColumnDefinitions ?? {}
-                        "
-                        :create-request="createCbedExcelExportRequest"
-                        :disabled="stateCbed.loader || isOpen"
-                        @selection-change="
-                          excelSelection.cbed = $event as Set<tablesEnumConfig>
-                        "
-                        @selection-visibility-change="
-                          $event && cbedPrintControl?.closeColumnSelection()
                         "
                       />
                     </div>
