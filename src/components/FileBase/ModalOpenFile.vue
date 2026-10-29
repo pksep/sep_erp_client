@@ -371,6 +371,7 @@
       :items="[{ path: state.urlImg, name: state.name }]"
       :open="state.isShowSliderModal"
       @close="unmountCloseModal"
+      @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
     />
   </ModalRight>
 </template>
