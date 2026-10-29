@@ -473,12 +473,14 @@
                         @click.stop="showInformIzdel(ass)"
                       >
                         <TableNameCell
-                          is-show-operations
                           :attention="ass.cbed?.attention"
                           :description="ass?.cbed?.description"
                           :discontinued="ass.cbed?.discontinued"
                           :is-ordered-by-stock-order="
                             ass?.isOrderedByStockOrder
+                          "
+                          :operations="
+                            ass.cbed?.techProcesses?.operations?.length ?? 0
                           "
                           @unmount-click-operation="
                             operationPathAssembleId = ass.id

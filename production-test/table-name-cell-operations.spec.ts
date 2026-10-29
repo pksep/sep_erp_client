@@ -48,7 +48,7 @@ describe.each([
   );
 
   it('открывает путь без счётчика и не передаёт клик в строку', async (): Promise<void> => {
-    // Воспроизводим режим списка наборов, где API не возвращает число операций.
+    // Проверяем поддерживаемый режим без загруженного счётчика операций.
     const wrapper = mount(component, {
       ...mountOptions,
       props: { isShowOperations: true, isShowReadness: false }
