@@ -4,7 +4,12 @@ import type { ModelOperation } from '@pksep/zod-shared';
 export interface IOperationPathStartTimeAssignment {
   id: number;
   quantity: number;
+  countCreated?: number;
   startTime: Date | string | null;
+  calculatedStartTime?: Date | string | null;
+  calculateNeedsTime?: Date | string | null;
+  workStartReadinessDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
   isManualStartTime: boolean;
   isRelevant: boolean;
   userLogin: string | null;

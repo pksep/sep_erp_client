@@ -94,22 +94,26 @@ const canUpdate = computed((): boolean =>
   permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)
 );
 
-/** Разделённое начало всегда адресуется конкретной доле, обычное — позиции операции. */
+/** Адресует начало назначению даже после отмены разделения, скрывая оформление единственной доли. */
 const targets = computed((): IOperationPathStartTimeTarget[] => {
   // Сохраняем все доли: завершённые остаются видимыми, но недоступными для записи.
   if (props.operation.startTimeAssignments?.length) {
+    const isSplit = props.operation.startTimeAssignments.length > 1;
+
     return props.operation.startTimeAssignments.map((assignment, index) => ({
       assignmentId: assignment.id,
       startTime: assignment.startTime,
       isManualStartTime: assignment.isManualStartTime,
       isRelevant: assignment.isRelevant,
-      label: [
-        `Доля ${index + 1}: ${assignment.quantity} шт.`,
-        assignment.userLogin,
-        assignment.equipmentName
-      ]
-        .filter(Boolean)
-        .join(' · ')
+      label: isSplit
+        ? [
+            `Доля ${index + 1}: ${assignment.quantity} шт.`,
+            assignment.userLogin,
+            assignment.equipmentName
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : ''
     }));
   }
 

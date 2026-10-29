@@ -172,6 +172,57 @@ describe('Начало работ в производственном пути',
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
   });
 
+  it('после отмены разделения скрывает оформление доли, сохраняя её дату и адрес записи', async (): Promise<void> => {
+    const primary = {
+      id: 81,
+      quantity: 2,
+      startTime: '2026-10-30T10:00:00Z',
+      isManualStartTime: true,
+      isRelevant: true,
+      userLogin: 'Первый',
+      equipmentName: 'Станок'
+    };
+    const value = {
+      ...operation(),
+      startTimeAssignments: [primary, { ...primary, id: 82, quantity: 3 }]
+    };
+    const wrapper = mountControl(value);
+    expect(
+      wrapper.findAll('.operation-path-start-time__target_assignment')
+    ).toHaveLength(2);
+    expect(wrapper.text()).toContain('Доля 1: 2 шт.');
+
+    await wrapper.setProps({
+      operation: {
+        ...value,
+        startTimeAssignments: [{ ...primary, quantity: 5 }]
+      }
+    });
+    expect(
+      wrapper.find('.operation-path-start-time__assignment').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('.operation-path-start-time__target_assignment').exists()
+    ).toBe(false);
+    expect(
+      wrapper.findAll('[data-testid="OperationPathStartTime-Edit"]')
+    ).toHaveLength(1);
+    await wrapper
+      .get('[data-testid="OperationPathStartTime-Edit"]')
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+    expect(modal.props('startTime')).toBe(primary.startTime);
+    expect(modal.props('isManualStartTime')).toBe(true);
+    modal.vm.$emit('unmount-submit', null);
+    await flushPromises();
+    expect(api.save).toHaveBeenCalledWith({
+      operationPositionId: 71,
+      assignmentId: 81,
+      time: null
+    });
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+  });
+
   it.each([
     { workStartCalcType: WorkStartCalcType.byStockOrderDate },
     { operationPositionId: null },

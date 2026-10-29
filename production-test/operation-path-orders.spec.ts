@@ -53,6 +53,57 @@ beforeEach((): void => {
 });
 
 describe('Заказы в производственном пути', () => {
+  it('суммирует только видимые ЗС и обновляет сумму после перечитывания', async (): Promise<void> => {
+    api.stock.mockResolvedValue([
+      { id: 1, count_shipments: 5, count_create: 0, stock_order: { id: 31 } },
+      { id: 2, count_shipments: 12, count_create: 12, stock_order: { id: 32 } },
+      {
+        id: 3,
+        count_shipments: 99,
+        count_create: 0,
+        stock_order: { ban: true }
+      }
+    ]);
+    api.shipments.mockResolvedValue([
+      { id: 4, needForOrder: 50, deficitForOrder: -50 }
+    ]);
+    const wrapper = mountOrders();
+    await flushPromises();
+    expect(wrapper.text()).toContain('Заказы склада (17)');
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
+    ).toBe('17');
+    expect(
+      wrapper.find('[data-testid="OperationPathOrders-Stock-3"]').exists()
+    ).toBe(false);
+    api.stock.mockResolvedValue([
+      { id: 1, count_shipments: 8, count_create: 0, stock_order: { id: 31 } }
+    ]);
+    await wrapper.vm.refresh();
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
+    ).toBe('8');
+    await wrapper.setProps({ entityId: 99 });
+    api.stock.mockResolvedValue([]);
+    await wrapper.vm.refresh();
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
+    ).toBe('0');
+  });
+
+  it('выбирает общий контекст флажком заголовка, не открывая карточки заказов', async (): Promise<void> => {
+    const wrapper = mountOrders();
+    await flushPromises();
+    const selector = '[data-testid="OperationPathOrders-Stock-Select"]';
+    expect(wrapper.get(selector).element).toHaveProperty('checked', true);
+    await wrapper.setProps({ productionTaskId: 91 });
+    expect(wrapper.get(selector).element).toHaveProperty('checked', false);
+    await wrapper.get(selector).trigger('click');
+    expect(wrapper.emitted('unmount-select-stock')).toEqual([[]]);
+    expect(wrapper.findComponent({ name: 'ModalWorker' }).exists()).toBe(false);
+    expect(wrapper.findAll('input')).toHaveLength(1);
+  });
+
   it('показывает фактическую готовность, не выводя её из плановой даты', async (): Promise<void> => {
     api.stock.mockResolvedValue([
       {
@@ -72,7 +123,7 @@ describe('Заказы в производственном пути', () => {
     ]);
     api.shipments.mockResolvedValue([
       { id: 3, shipmentNumber: 'ОТ1', needForOrder: 5, deficitForOrder: 0 },
-      { id: 4, shipmentNumber: 'ОТ2', needForOrder: 5, deficitForOrder: 1 }
+      { id: 4, shipmentNumber: 'ОТ2', needForOrder: 5, deficitForOrder: -1 }
     ]);
     const wrapper = mountOrders();
     await flushPromises();
@@ -101,6 +152,83 @@ describe('Заказы в производственном пути', () => {
     expect(
       wrapper.get('[data-testid="OperationPathOrders-Shipment-4"]').text()
     ).toContain('Не готово');
+  });
+
+  it('сохраняет дефицит ЗП детали 111.01-19.01.01 и перечитывает готовность', async (): Promise<void> => {
+    api.shipments.mockResolvedValue([
+      {
+        id: 5015,
+        shipmentNumber: '26-5015/0',
+        needForOrder: 10,
+        deficitForOrder: 0
+      },
+      {
+        id: 5040,
+        shipmentNumber: '26-5040/0',
+        needForOrder: 2,
+        deficitForOrder: 0
+      },
+      {
+        id: 5056,
+        shipmentNumber: '26-5056/0',
+        needForOrder: 4,
+        deficitForOrder: 0
+      },
+      {
+        id: 50754,
+        shipmentNumber: '26-5075/4',
+        needForOrder: 16,
+        deficitForOrder: -16
+      },
+      {
+        id: 50752,
+        shipmentNumber: '26-5075/2',
+        needForOrder: 8,
+        deficitForOrder: -8
+      }
+    ]);
+    const wrapper = mountOrders();
+    await wrapper.setProps({ entityType: EntityTypes.detal });
+    await flushPromises();
+
+    // Покрытые заказы остаются готовыми, отрицательный остаток означает дефицит.
+    for (const id of [5015, 5040, 5056]) {
+      expect(
+        wrapper
+          .get(
+            `[data-testid="OperationPathOrders-Shipment-${id}"] .operation-path-tasks__status`
+          )
+          .text()
+      ).toBe('Готово');
+    }
+    for (const id of [50754, 50752]) {
+      expect(
+        wrapper
+          .get(
+            `[data-testid="OperationPathOrders-Shipment-${id}"] .operation-path-tasks__status`
+          )
+          .text()
+      ).toBe('Не готово');
+    }
+
+    // Повторное чтение после изменения заказа должно обновить статус строки.
+    api.shipments.mockResolvedValue([
+      {
+        id: 50754,
+        shipmentNumber: '26-5075/4',
+        needForOrder: 16,
+        deficitForOrder: 0
+      }
+    ]);
+    await wrapper.vm.refresh();
+    await flushPromises();
+    expect(
+      wrapper
+        .get(
+          '[data-testid="OperationPathOrders-Shipment-50754"] .operation-path-tasks__status'
+        )
+        .text()
+    ).toBe('Готово');
   });
 
   it('игнорирует ответ предыдущей сущности', async (): Promise<void> => {

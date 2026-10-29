@@ -3,6 +3,7 @@ import type { EntityTypes } from '@pksep/zod-shared';
 export interface IOperationPathOrdersProps {
   entityId: number;
   entityType: EntityTypes;
+  productionTaskId?: number | null;
 }
 
 export interface IOperationPathOrderRow {
@@ -25,4 +26,5 @@ export interface IOperationPathOrderGroup {
 
 export interface IOperationPathOrdersEmit {
   (event: 'unmount-refresh'): void;
+  (event: 'unmount-select-stock'): void;
 }

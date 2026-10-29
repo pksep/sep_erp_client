@@ -312,7 +312,7 @@ const additionalProcess = ref<InstanceType<
   typeof OperationPathAdditionalProcess
 > | null>(null);
 
-/** Обновляет путь по выбранному ПЗ; null означает отсутствие доступных заданий. */
+/** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {

@@ -187,9 +187,12 @@
           </YTableTd>
 
           <!-- Исполнитель и оборудование редактируются независимо в соседних ячейках. -->
-          <YTableTd
+          <component
+            :is="operationPath ? ProductionTaskExecuterCell : TableTd"
             class="operation-by-pt-table__td"
             :data-testid="`${dataTestid}-${operation.rowKey}-User`"
+            v-bind="operationPath ? { splitLabel: 'Разделить операцию' } : {}"
+            @split="handleOpenSplit(pt, operation)"
           >
             <YBaseFilter
               class="operation-by-pt-table__equipment-filter"
@@ -229,7 +232,11 @@
                       getOperationResource(operation, ExecutiveTypeEnum.user)
                         ?.label
                     }}
-                    <span v-if="operation.assignment">
+                    <span
+                      v-if="
+                        operation.operationRowspan > 1 && operation.assignment
+                      "
+                    >
                       ({{ operation.assignment.quantity }}/{{
                         operation.assignment.countCreated
                       }})
@@ -276,7 +283,7 @@
                 </div>
               </template>
             </YBaseFilter>
-          </YTableTd>
+          </component>
           <ProductionTaskExecuterCell
             class="operation-by-pt-table__td"
             :data-testid="
@@ -335,7 +342,11 @@
                         ExecutiveTypeEnum.equipment
                       )?.label
                     }}
-                    <span v-if="operation.assignment">
+                    <span
+                      v-if="
+                        operation.operationRowspan > 1 && operation.assignment
+                      "
+                    >
                       ({{ operation.assignment.quantity }}/{{
                         operation.assignment.countCreated
                       }})
@@ -574,6 +585,7 @@
 </template>
 
 <script setup lang="ts">
+import { TableTd } from '@pksep/yui';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import OperationPathStartTimeControl from './OperationPathStartTimeControl.vue';
 import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';

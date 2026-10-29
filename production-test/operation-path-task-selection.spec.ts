@@ -15,8 +15,16 @@ vi.mock('@/stores/permissions', () => ({
   })
 }));
 
-vi.mock('@/components/ProductionTask/OperationPathOrders.vue', () => ({
-  default: { template: '<tbody />' }
+vi.mock('@/api/stock-order', () => ({
+  default: (): object => ({
+    fetchStockOrdersByObjectId: async (): Promise<object[]> => []
+  })
+}));
+
+vi.mock('@/api/shipments', () => ({
+  default: (): object => ({
+    fetchGetShipmentItemsByEntity: async (): Promise<object[]> => []
+  })
 }));
 
 enableAutoUnmount(afterEach);
@@ -40,12 +48,16 @@ beforeEach((): void => {
 });
 
 describe('Единый контекст ПЗ при открытии производственного пути', () => {
-  it('без входного ПЗ выбирает первое задание с позицией сущности', async (): Promise<void> => {
+  it('без входного ПЗ выбирает общий контекст заказов склада', async (): Promise<void> => {
     const wrapper = mountTasks();
     await flushPromises();
-    expect(wrapper.emitted('unmount-select')?.[0]).toEqual([
-      expect.objectContaining({ id: 91, quantity: 5 })
-    ]);
+    expect(wrapper.emitted('unmount-select')?.[0]).toEqual([null]);
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Select"]').element
+    ).toHaveProperty('checked', true);
+    await wrapper.vm.refresh();
+    expect(wrapper.emitted('unmount-select')?.at(-1)).toEqual([null]);
   });
 
   it('сохраняет переданное ПЗ при повторной загрузке', async (): Promise<void> => {
@@ -59,10 +71,55 @@ describe('Единый контекст ПЗ при открытии произ�
     ]);
   });
 
-  it('вместо недоступного ПЗ выбирает первое доступное', async (): Promise<void> => {
+  it('вместо недоступного ПЗ оставляет общий контекст', async (): Promise<void> => {
     const wrapper = mountTasks(999);
     await flushPromises();
-    expect(wrapper.emitted('unmount-select')?.[0]).toEqual([
+    expect(wrapper.emitted('unmount-select')?.[0]).toEqual([null]);
+  });
+
+  it('переключает единственный флажок между конкретным ПЗ и заказами склада', async (): Promise<void> => {
+    const wrapper = mountTasks(92);
+    await flushPromises();
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="OperationPathTasks-Task-92"] input').element
+    ).toHaveProperty('checked', true);
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Select"]').element
+    ).toHaveProperty('checked', false);
+
+    await wrapper
+      .get('[data-testid="OperationPathOrders-Stock-Select"]')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-select')?.at(-1)).toEqual([null]);
+    await wrapper.setProps({ productionTaskId: null });
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="OperationPathOrders-Stock-Select"]').element
+    ).toHaveProperty('checked', true);
+
+    await wrapper
+      .get('[data-testid="OperationPathOrders-Stock-Select"]')
+      .trigger('click');
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+
+    await wrapper
+      .get('[data-testid="OperationPathTasks-Task-91"] input')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-select')?.at(-1)).toEqual([
+      expect.objectContaining({ id: 91 })
+    ]);
+    await wrapper.setProps({ productionTaskId: 91 });
+    await wrapper.vm.refresh();
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+    expect(
+      wrapper.get('[data-testid="OperationPathTasks-Task-91"] input').element
+    ).toHaveProperty('checked', true);
+    await wrapper
+      .get('[data-testid="OperationPathTasks-Task-91"] input')
+      .trigger('click');
+    expect(wrapper.findAll('input:checked')).toHaveLength(1);
+    expect(wrapper.emitted('unmount-select')?.at(-1)).toEqual([
       expect.objectContaining({ id: 91 })
     ]);
   });

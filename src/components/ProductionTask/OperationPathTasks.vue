@@ -58,7 +58,7 @@
                 size="small"
                 :aria-label="`Выбрать ПЗ ${task.id}`"
                 :model-value="task.id === productionTaskId"
-                @change="emit('unmount-select', task)"
+                @click.prevent="emit('unmount-select', task)"
               />
             </YTableTd>
             <YTableTd
@@ -133,7 +133,9 @@
           ref="orders"
           :entity-id="entityId"
           :entity-type="entityType"
+          :production-task-id="productionTaskId"
           @unmount-refresh="refreshTasks"
+          @unmount-select-stock="emit('unmount-select', null)"
         />
       </template>
     </YTable>
@@ -235,8 +237,8 @@ const loadTasks = async (): Promise<void> => {
     const selected = state.tasks.find(
       task => task.id === props.productionTaskId
     );
-    // Все точки входа открывают путь по ПЗ, сохраняя серверный порядок очереди.
-    emit('unmount-select', selected || state.tasks[0] || null);
+    // Без конкретного ПЗ сохраняем общий контекст заказов склада при обновлениях.
+    emit('unmount-select', selected || null);
   } catch (error) {
     if (version !== state.requestVersion || isAbortError(error)) return;
     state.error = true;

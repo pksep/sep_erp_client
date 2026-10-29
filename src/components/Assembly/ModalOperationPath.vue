@@ -349,7 +349,7 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
-/** Обновляет путь по выбранному ПЗ; null означает отсутствие доступных заданий. */
+/** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {

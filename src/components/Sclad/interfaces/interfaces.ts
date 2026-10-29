@@ -236,8 +236,22 @@ export type OperationWithDelay = ModelOperation &
 export interface IOperationPathTaskOperation
   extends IOperationPathStartTimeOperation {
   countCreated?: number;
+  /** Количество конкретного назначения для показателей его строки. */
+  assignmentQuantity?: number;
   /** Проекция исходных отметок на сохранённое выполненное количество выбранного ПЗ. */
   productionTaskMarks?: ModelMarks[];
+}
+
+/** Строка назначения с общими ячейками номера и названия операции. */
+export interface IOperationPathDisplayRow {
+  rowKey: string;
+  operation: IOperationPathTaskOperation & { rowSpan: number };
+  sourceOperation: IOperationPathTaskOperation;
+  operationRowspan: number;
+  isFirstOperationRow: boolean;
+  isSplit: boolean;
+  marks: Array<ModelMarks & { idx?: number }>;
+  brak?: boolean;
 }
 
 export type OperationPathQuantitySource = Pick<

@@ -2,7 +2,24 @@
   <tbody data-tour-id="OperationPathOrders-Orders">
     <template v-for="group in groups" :key="group.key">
       <YTableRow class="operation-path-tasks__group-row">
-        <YTableTd colspan="8">{{ group.title }}</YTableTd>
+        <template v-if="group.key === 'stock'">
+          <YTableTd class="operation-path-tasks__control">
+            <YCheckbox
+              aria-label="Общий производственный путь по заказам склада"
+              data-testid="OperationPathOrders-Stock-Select"
+              size="small"
+              :model-value="!productionTaskId"
+              @click.prevent="emit('unmount-select-stock')"
+            />
+          </YTableTd>
+          <YTableTd colspan="7">
+            {{ group.title }} (<span
+              data-testid="OperationPathOrders-Stock-Total"
+              >{{ stockQuantity }}</span
+            >)
+          </YTableTd>
+        </template>
+        <YTableTd v-else colspan="8">{{ group.title }}</YTableTd>
       </YTableRow>
       <YTableRow
         v-for="row in group.rows"
@@ -162,6 +179,14 @@ const groups = computed<IOperationPathOrderGroup[]>(() =>
     }))
 );
 
+/** Суммирует заказанное количество только видимых, не удалённых заказов склада. */
+const stockQuantity = computed<number>(() =>
+  rows.value.reduce(
+    (total, row) => total + (row.group === 'stock' ? row.quantity : 0),
+    0
+  )
+);
+
 /** Читает фактическую готовность теми же запросами, что вкладки списка заказов. */
 const refresh = async (): Promise<void> => {
   const version = ++requestVersion;
@@ -212,7 +237,7 @@ const refresh = async (): Promise<void> => {
   }
   if (shipments.status === 'fulfilled') {
     for (const [index, item] of shipments.value.entries()) {
-      // Дефицит учитывает фактический свободный остаток; плановые даты не означают готовность.
+      // API возвращает нехватку отрицательным числом, как в карточке заказов.
       nextRows.push({
         key: `OperationPathOrders-Shipment-${item.id ?? index}`,
         orderId: typeof item.id === 'number' ? item.id : null,
@@ -221,7 +246,7 @@ const refresh = async (): Promise<void> => {
         createdAt: item.shipmentOrderDate,
         date: item.requiredReadinessTime,
         quantity: item.needForOrder,
-        ready: item.deficitForOrder <= 0
+        ready: item.deficitForOrder >= 0
       });
     }
   }
