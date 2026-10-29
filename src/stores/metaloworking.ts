@@ -1,4 +1,5 @@
 import useMetalloworkingApi from '@/api/metalloworking';
+import type { IComingPaginationResponse } from '@/api/interface/coming-pagination.interface';
 import { defineStore } from 'pinia';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import {
@@ -107,9 +108,10 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
+    /** Сохраняет строки прихода и возвращает общий признак доступности. */
     async fetchMetaloworkingComing(
       data: GetMetaloworkingComingDtoZodType
-    ): Promise<void | any> {
+    ): Promise<IComingPaginationResponse<ModelMetaloworking> | null> {
       const res = await useMetalloworkingApi().fetchComingPagination(data);
       if (!res) return null;
 

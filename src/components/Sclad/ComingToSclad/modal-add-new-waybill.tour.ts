@@ -24,6 +24,16 @@ export const modalAddNewWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalAddNewWaybill-Filter-AvailableComing"]'
+    },
+    content: {
+      title: 'Доступные на приход',
+      description:
+        'Показывает позиции с доступным количеством на приход. Красная рамка означает, что такие позиции есть во всей текущей выборке, включая другие страницы. При переключении между «Все» и «Доступные на приход» подсветка сохраняется до ответа сервера.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalAddNewWaybill-Button-Dobavit-1"]'
     },
     content: {
@@ -333,11 +343,22 @@ export const modalAddNewWaybillTour: TourStep[] = [
   },
   {
     attachTo: {
-      element: '[data-tour-id="ComingSelectedTable-Column-PlanDataPrihoda-5"]'
+      element: '[data-tour-id="ComingSelectedTable-Column-RequiredDate-5"]'
     },
     content: {
-      title: 'План. дата прихода',
-      description: 'План. дата прихода для текущей записи.'
+      title: 'Дата требуемой готовности',
+      description:
+        'Дата и время требуемой готовности последней производственной операции выбранной позиции.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ComingSelectedTable-Column-ProductionDelay-6"]'
+    },
+    content: {
+      title: 'Просрочка изготовления',
+      description:
+        'Просрочка изготовления выбранной позиции в часах. Отрицательные значения выделены красным.'
     }
   },
   {
@@ -456,7 +477,7 @@ export const modalAddNewWaybillTour: TourStep[] = [
     content: {
       title: 'Поиск по обозначению и наименованию',
       description:
-        'Фильтрация данных по значению «Поиск по обозначению и наименованию».'
+        'Фильтрует позиции по обозначению и наименованию. Во время поиска скелетоны заменяют строки таблицы, остальные поля окна остаются доступны.'
     }
   },
   {

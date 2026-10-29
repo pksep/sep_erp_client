@@ -164,6 +164,7 @@ export interface IComingWithPopover extends IComing {
 export interface IComingTableProps extends IDataTestidProp {
   comings: IComing[];
   hideIds?: number[];
+  isLoading?: boolean;
   isPaginating?: boolean;
   type: WaybilTypeComingEnums.metal | WaybilTypeComingEnums.cbed;
 }

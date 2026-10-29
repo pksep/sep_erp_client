@@ -19,7 +19,7 @@
               class="coming-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
-              :disabled="!isTotalAvailable"
+              :disabled="props.isLoading || !isTotalAvailable"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -129,7 +129,7 @@
 
     <template #body>
       <YTableRow
-        v-for="coming in state.comings"
+        v-for="coming in props.isLoading ? [] : state.comings"
         :key="coming.id"
         class="coming-table__row"
         :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
@@ -305,22 +305,29 @@
         </YTableTd>
       </YTableRow>
 
-      <YTableRow
-        v-if="props.isPaginating"
-        class="coming-table__row"
-        :data-testid="`${dataTestid}-PaginationRow`"
-      >
-        <YTableTd
-          v-for="column in isCbed ? 12 : 11"
-          :key="column"
-          class="coming-table__td"
+      <template v-if="props.isLoading || props.isPaginating">
+        <YTableRow
+          v-for="row in props.isLoading ? 5 : 1"
+          :key="`skeleton-${row}`"
+          class="coming-table__row"
+          :data-testid="
+            props.isLoading
+              ? `${dataTestid}-SkeletonRow${row}`
+              : `${dataTestid}-PaginationRow`
+          "
         >
-          <YSkeleton
-            class="coming-table__skeleton"
-            :class="{ 'coming-table__skeleton_image': column === 4 }"
-          />
-        </YTableTd>
-      </YTableRow>
+          <YTableTd
+            v-for="column in isCbed ? 12 : 11"
+            :key="column"
+            class="coming-table__td"
+          >
+            <YSkeleton
+              class="coming-table__skeleton"
+              :class="{ 'coming-table__skeleton_image': column === 4 }"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalShipmentsToIzed
@@ -416,6 +423,7 @@ const isTotalAvailable = computed(() =>
 
 const props = withDefaults(defineProps<IComingTableProps>(), {
   dataTestid: 'comingTable',
+  isLoading: false,
   isPaginating: false
 });
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
@@ -463,7 +471,10 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
+/** Не запускает пагинацию по старому числу строк во время поиска. */
 const unmountScroll = (event: Event): void => {
+  if (props.isLoading) return;
+
   emit('unmount-scroll', event);
 };
 

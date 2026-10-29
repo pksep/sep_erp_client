@@ -19,6 +19,8 @@ const useComingMetalloworkingTable = (
 
   const state = reactive<{
     isScrolling: boolean;
+    isRefreshing: boolean;
+    hasAvailableComing: boolean;
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
@@ -26,6 +28,8 @@ const useComingMetalloworkingTable = (
     filters: EnumMetalloworkinCominFilter;
   }>({
     isScrolling: false,
+    isRefreshing: false,
+    hasAvailableComing: false,
     page: 0,
     searchString: '',
     parentId: null,
@@ -33,16 +37,28 @@ const useComingMetalloworkingTable = (
     filters: EnumMetalloworkinCominFilter.all
   });
 
-  watch([() => state.searchString, () => state.filters], async () => {
-    if (toValue(options.isCanWatch)) {
-      clearPagination();
-      await fetchMetaloworkingComing();
-    }
-  });
+  watch(
+    [() => state.searchString, () => state.filters],
+    async ([, filter], [, previousFilter]): Promise<void> => {
+      if (toValue(options.isCanWatch)) {
+        // При переключении фильтра сохраняем подсветку до ответа сервера.
+        clearPagination(filter !== previousFilter);
+        // Поиск и фильтры обновляют только таблицу, без общего loader модалки.
+        state.isRefreshing = true;
 
+        try {
+          await fetchMetaloworkingComing();
+        } finally {
+          state.isRefreshing = false;
+        }
+      }
+    }
+  );
+
+  /** Обновляет страницу и признак доступности, рассчитанный сервером до пагинации. */
   const fetchMetaloworkingComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      await metalWorkingStore.fetchMetaloworkingComing({
+      const response = await metalWorkingStore.fetchMetaloworkingComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
@@ -51,6 +67,9 @@ const useComingMetalloworkingTable = (
           parentType: state.parentType
         }
       });
+
+      // Старый сервер или пустой ответ не должны оставлять устаревшую подсветку.
+      state.hasAvailableComing = response?.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -79,9 +98,14 @@ const useComingMetalloworkingTable = (
     });
   };
 
-  const clearPagination = (): void => {
-    const func = () => {
+  /**
+   * Сбрасывает строки при новой выборке или закрытии окна.
+   * @param preserveAvailability Сохраняет подсветку Chip до ответа сервера.
+   */
+  const clearPagination = (preserveAvailability = false): void => {
+    const func = (): void => {
       state.page = 0;
+      if (!preserveAvailability) state.hasAvailableComing = false;
       metalWorkingStore.clearMetallworking();
     };
 

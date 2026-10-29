@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import type { IComingPaginationResponse } from '@/api/interface/coming-pagination.interface';
 
 import {
   ActionEntityTypes,
@@ -51,9 +52,10 @@ export const useAssembleStore = defineStore('assemble', {
       return await useAssemble().fetchAssembleKitById(id);
     },
 
+    /** Сохраняет строки прихода и возвращает общий признак доступности. */
     async fetchAssembleComing(
       data: GetAssembleComingDtoZodType
-    ): Promise<IPaginationReturnData<ModelAssemble> | void | null> {
+    ): Promise<IComingPaginationResponse<ModelAssemble> | null> {
       const res = await useAssemble().fetchAssembleComing(data);
       if (!res) return null;
 
@@ -64,6 +66,9 @@ export const useAssembleStore = defineStore('assemble', {
         shipmentPath: [['shipment']],
         entityPath: []
       });
+
+      // Composable использует метаданные ответа для подсветки фильтра.
+      return res;
     },
 
     async fetchAssemblePagination(

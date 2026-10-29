@@ -24,6 +24,8 @@ const useComingAssembleTable = (
 
   const state = reactive<{
     isScrolling: boolean;
+    isRefreshing: boolean;
+    hasAvailableComing: boolean;
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
@@ -31,6 +33,8 @@ const useComingAssembleTable = (
     parentId: number | null;
   }>({
     isScrolling: false,
+    isRefreshing: false,
+    hasAvailableComing: false,
     page: 0,
     searchString: '',
     parentType: null,
@@ -38,16 +42,28 @@ const useComingAssembleTable = (
     filters: EnumAssembleCominFilter.all
   });
 
-  watch([() => state.searchString, () => state.filters], async () => {
-    if (toValue(options.isCanWach)) {
-      clearPagination();
-      await fetchAssembleComing();
-    }
-  });
+  watch(
+    [() => state.searchString, () => state.filters],
+    async ([, filter], [, previousFilter]): Promise<void> => {
+      if (toValue(options.isCanWach)) {
+        // При переключении фильтра сохраняем подсветку до ответа сервера.
+        clearPagination(filter !== previousFilter);
+        // Поиск и фильтры обновляют только таблицу, без общего loader модалки.
+        state.isRefreshing = true;
 
+        try {
+          await fetchAssembleComing();
+        } finally {
+          state.isRefreshing = false;
+        }
+      }
+    }
+  );
+
+  /** Обновляет страницу и признак доступности, рассчитанный сервером до пагинации. */
   const fetchAssembleComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      await assembleStore.fetchAssembleComing({
+      const response = await assembleStore.fetchAssembleComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
@@ -56,6 +72,9 @@ const useComingAssembleTable = (
           parentType: state.parentType
         }
       });
+
+      // Старый сервер или пустой ответ не должны оставлять устаревшую подсветку.
+      state.hasAvailableComing = response?.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -84,9 +103,14 @@ const useComingAssembleTable = (
     });
   };
 
-  const clearPagination = (): void => {
-    const func = () => {
+  /**
+   * Сбрасывает строки при новой выборке или закрытии окна.
+   * @param preserveAvailability Сохраняет подсветку Chip до ответа сервера.
+   */
+  const clearPagination = (preserveAvailability = false): void => {
+    const func = (): void => {
       state.page = 0;
+      if (!preserveAvailability) state.hasAvailableComing = false;
       assembleStore.clearAssemble();
     };
 
