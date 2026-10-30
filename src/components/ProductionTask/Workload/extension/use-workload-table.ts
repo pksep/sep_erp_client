@@ -1,8 +1,10 @@
 import useProductionTask from '@/api/production-task';
 import {
+  IUseWorkloadTableReturn,
   IWorkloadDay,
   IWorkloadItem,
-  IWorkloadOperation
+  IWorkloadOperation,
+  IWorkloadTableState
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -16,21 +18,24 @@ import { reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 
-const useWorkloadTable = (options?: IExtenstionOptions) => {
+/** Загружает и подготавливает таблицу через существующий API загрузки ресурсов. */
+const useWorkloadTable = (
+  options?: IExtenstionOptions
+): IUseWorkloadTableReturn => {
+  // Используем общую точку входа без изменения серверных расчётов.
   const { fetchWorkloadByEntity } = useProductionTask();
 
-  const state = reactive<{
-    items: IWorkloadItem[];
-    isFetchError: boolean;
-  }>({
+  const state = reactive<IWorkloadTableState>({
     items: [],
     isFetchError: false
   });
 
+  /** Запрашивает загрузку с совместимыми фильтрами подразделения и операции. */
   const fetchWorkload = async (
     type: StockOrderType,
-    subdivision?: EnumSubdivision
-  ) => {
+    subdivision?: EnumSubdivision | null,
+    typeOperationId?: number | null
+  ): Promise<void> => {
     // Скрываем ошибку только таблицы загрузки перед новой попыткой.
     state.isFetchError = false;
 
@@ -51,7 +56,9 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
           start: getFormatedDate(range.start),
           end: getFormatedDate(range.end)
         },
-        subdivision
+        subdivision,
+        // API отбирает связанные ресурсы, сохраняя их полную загрузку.
+        typeOperationId
       });
 
       if (!res) {

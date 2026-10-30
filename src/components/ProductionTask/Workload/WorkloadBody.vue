@@ -19,6 +19,15 @@
         :disabled="isDisabledSubdivision"
         @change="handleChangeSubdivision"
       />
+
+      <FilterTypeOperation
+        v-model="state.typeOperationId"
+        class="workload-body__filter"
+        data-tour-id="Workload-TypeOperation"
+        :data-testid="`${dataTestid}-TypeOperation`"
+        :disabled="state.loader"
+        @change="refreshWorkload"
+      />
     </div>
 
     <WorkloadTable
@@ -37,11 +46,15 @@
 
 <script setup lang="ts">
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
-import { IWorkloadItem } from '@/components/ProductionTask/Workload/interface';
+import {
+  IWorkloadBodyState,
+  IWorkloadItem
+} from '@/components/ProductionTask/Workload/interface';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
+import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -81,11 +94,12 @@ const { types, handleSwitch: getType } = useSwitch([
   }
 ]);
 
-const state = reactive<{
-  type: StockOrderType;
-  subdivision: EnumSubdivision | null;
-  loader: boolean;
-}>({ type: StockOrderType.metall, loader: true, subdivision: null });
+const state = reactive<IWorkloadBodyState>({
+  type: StockOrderType.metall,
+  loader: true,
+  subdivision: null,
+  typeOperationId: ''
+});
 
 const searchValue = ref('');
 
@@ -101,41 +115,47 @@ const isDisabledSubdivision = computed(
   () => state.type === StockOrderType.metall || state.loader
 );
 
-const handleSwitch = (value: ISwitchEmitItem<StockOrderType>) => {
+/** Переключает режим загрузки оборудования и исполнителей. */
+const handleSwitch = (value: ISwitchEmitItem<StockOrderType>): void => {
+  // Сброс фильтров и запрос выполняются общим наблюдателем режима.
   state.type = getType(value);
 };
 
-const handleChangeSubdivision = (value: EnumSubdivision | '') => {
+/** Применяет подразделение вместе с текущим типом операции. */
+const handleChangeSubdivision = async (
+  value: EnumSubdivision | ''
+): Promise<void> => {
+  // Пустой выбор по-прежнему снимает ограничение подразделения на сервере.
   if (value === '') {
     state.subdivision = null;
   }
 
-  fetchWorkload(state.type, state.subdivision);
+  await refreshWorkload();
 };
 
 /**
- * Повторяет запрос таблицы загрузки с текущими типом и подразделением.
+ * Повторяет запрос таблицы загрузки со всеми текущими фильтрами.
  */
 const refreshWorkload = async (): Promise<void> => {
   // Используем сохраненные значения фильтров только этой таблицы.
-  await fetchWorkload(state.type, state.subdivision);
+  await fetchWorkload(
+    state.type,
+    state.subdivision,
+    state.typeOperationId === '' ? null : Number(state.typeOperationId)
+  );
 };
 
 watch(
   () => state.type,
   () => {
+    // При смене режима начинаем с полной выборки ресурсов нового режима.
     state.subdivision = null;
-    fetchWorkload(state.type, state.subdivision);
+    state.typeOperationId = '';
+    void refreshWorkload();
   }
 );
 
-const init = async (): Promise<void> => {
-  fetchWorkload(state.type, state.subdivision);
-};
-
-onMounted(() => {
-  init();
-});
+onMounted(refreshWorkload);
 </script>
 
 <style scoped>

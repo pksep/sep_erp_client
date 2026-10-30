@@ -1,7 +1,28 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
+import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+
+export interface IWorkloadBodyState {
+  type: StockOrderType;
+  subdivision: EnumSubdivision | null;
+  typeOperationId: string;
+  loader: boolean;
+}
+
+export interface IWorkloadTableState {
+  items: IWorkloadItem[];
+  isFetchError: boolean;
+}
+
+export interface IUseWorkloadTableReturn {
+  state: IWorkloadTableState;
+  fetchWorkload: (
+    type: StockOrderType,
+    subdivision?: EnumSubdivision | null,
+    typeOperationId?: number | null
+  ) => Promise<void>;
+}
 
 export interface IWorkloadDay {
   workDate: string;
