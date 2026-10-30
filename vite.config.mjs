@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 import { localDevelopmentLogin } from './scripts/local-development-login';
+import { createDevelopmentLogger } from './scripts/development-logger';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -41,6 +42,7 @@ export default defineConfig(({ mode }) => {
   });
 
   return {
+    customLogger: createDevelopmentLogger(mode),
     build: {
       outDir: 'build',
       commonjsOptions: {
