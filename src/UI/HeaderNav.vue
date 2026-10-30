@@ -93,7 +93,15 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
+import {
+  computed,
+  reactive,
+  ref,
+  toRef,
+  watch,
+  onMounted,
+  onUnmounted
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNotificationStore } from '@/stores/erp-notifications';
 import { useThemeStore } from '@/stores/theme';
@@ -114,6 +122,7 @@ import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
 import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
+import type { IQrLoginCodeResponse } from './QrAuth/interfaces/interfaces';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -167,8 +176,140 @@ const state = reactive({
   avatarUrl: DEFAULT_AVATAR
 });
 
-/** URL для QR-кода — обновляется при открытии модалки */
-const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
+/** В QR передаём только одноразовый код; обычная кнопка чата сохраняет свой URL. */
+const qrChatUrl = ref('');
+
+let qrRefreshTimer: ReturnType<typeof setTimeout> | undefined;
+let qrRequestRevision = 0;
+let isQrOpening = false;
+let isQrDisposed = false;
+
+/** Отменяет обновление QR после закрытия окна или смены страницы. */
+const cancelQrRefresh = (): void => {
+  // Поздний ответ не должен вернуть QR или запустить таймер закрытого окна.
+  qrRequestRevision += 1;
+  clearTimeout(qrRefreshTimer);
+  qrRefreshTimer = undefined;
+};
+
+/** Получает новый короткий код и планирует его замену до истечения срока. */
+const loadQrLoginCode = async (): Promise<boolean> => {
+  // Обновление сессии могло завершиться уже после ухода со страницы.
+  if (isQrDisposed) return false;
+
+  cancelQrRefresh();
+
+  const revision = qrRequestRevision;
+  const organization = CHAT_SERVER_URL
+    ? new URL(CHAT_SERVER_URL)
+        .toString()
+        .replace(/\/+$/, '')
+        .replace(/\/api$/, '')
+    : '';
+
+  if (!organization) throw new Error('Не настроен адрес сервера чата');
+
+  // Сервер чата проверяет уже существующий ERP-токен своим штатным guard.
+  const token: unknown = authStore.getAuth?.token;
+
+  if (typeof token !== 'string' || !token)
+    throw new Error('Нет действующей сессии');
+
+  let result: IQrLoginCodeResponse;
+
+  try {
+    const response = await fetch(`${organization}/api/v2/auth/qr`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10_000)
+    });
+
+    if (!response.ok) throw new Error('Не удалось создать QR-код');
+
+    const data: unknown = await response.json();
+
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('code' in data) ||
+      typeof data.code !== 'string' ||
+      !('expires_at' in data) ||
+      typeof data.expires_at !== 'string'
+    )
+      throw new Error('Некорректный ответ выдачи QR-кода');
+
+    result = { code: data.code, expires_at: data.expires_at };
+  } catch (error) {
+    // Ошибка отменённого запроса не должна закрывать уже заново открытый QR.
+    if (revision !== qrRequestRevision) return false;
+
+    throw error;
+  }
+
+  if (revision !== qrRequestRevision) return false;
+
+  const expiresAt = Date.parse(result.expires_at);
+
+  if (
+    !/^[A-Za-z0-9_-]{22}$/.test(result.code) ||
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= Date.now() + 10_000
+  ) {
+    throw new Error('Не удалось получить действующий QR-код');
+  }
+
+  const url = new URL(`${organization}/api/v2/q`);
+
+  // Fragment не попадает в HTTP-журналы и сохраняется при переходе к веб-чату.
+  url.hash = `qr=${result.code}`;
+  qrChatUrl.value = url.toString();
+  qrRefreshTimer = setTimeout(
+    refreshQrLoginCode,
+    expiresAt - Date.now() - 10_000
+  );
+
+  return true;
+};
+
+/** Обновляет открытый QR; при сбое убирает код, который скоро станет недействительным. */
+const refreshQrLoginCode = async (): Promise<void> => {
+  if (isQrDisposed || !state.authQrModalOpen) return;
+
+  const revision = qrRequestRevision;
+
+  try {
+    // Таймер QR может пережить срок access-токена ERP, поэтому обновляем его штатно.
+    try {
+      await authStore.refreshAuth();
+    } catch (error) {
+      if (revision !== qrRequestRevision) return;
+
+      throw error;
+    }
+
+    // Закрытие или повторное открытие окна отменяет незавершённое обновление.
+    if (
+      isQrDisposed ||
+      !state.authQrModalOpen ||
+      revision !== qrRequestRevision
+    )
+      return;
+
+    await loadQrLoginCode();
+  } catch {
+    if (isQrDisposed || !state.authQrModalOpen) return;
+
+    state.authQrModalOpen = false;
+    showMessage('', 'Не удалось обновить QR-код. Откройте его ещё раз.', 'e');
+  }
+};
+
+/** Не сохраняет таймер закрытого окна авторизации. */
+const handleQrModalVisibility = (isOpen: boolean): void => {
+  if (!isOpen) cancelQrRefresh();
+};
+
+watch(toRef(state, 'authQrModalOpen'), handleQrModalVisibility);
 
 /**
  * Переход в чат с проверкой и обновлением токена
@@ -289,14 +430,31 @@ const themeChange = (isDarkTheme: boolean): void => {
  * Открытие QR-модалки с проверкой и обновлением токена
  */
 const unmountQrAuth = async (): Promise<void> => {
+  if (isQrOpening) return;
+
+  isQrOpening = true;
+
   try {
-    await authStore.refreshAuth();
-    const freshToken = authStore.getAuth?.token;
-    qrChatUrl.value = buildChatUrl(freshToken);
-    state.authQrModalOpen = true;
-  } catch (error) {
-    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
-    authStore.unAuth();
+    try {
+      // Сохраняем прежнюю обработку истёкшей ERP-сессии до выдачи QR.
+      await authStore.refreshAuth();
+    } catch {
+      if (isQrDisposed) return;
+
+      showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
+      authStore.unAuth();
+
+      return;
+    }
+
+    // Ошибка выдачи QR не должна завершать действующий сеанс ERP.
+    if (await loadQrLoginCode()) state.authQrModalOpen = true;
+  } catch {
+    if (isQrDisposed) return;
+
+    showMessage('', 'Не удалось создать QR-код. Повторите попытку.', 'e');
+  } finally {
+    isQrOpening = false;
   }
 };
 
@@ -434,6 +592,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  isQrDisposed = true;
+  cancelQrRefresh();
   downloads.setUser(null);
   hideNotificationPush();
   notificationStore.cleanupWebSockets();
