@@ -146,13 +146,14 @@
         />
       </template>
     </YTable>
-    <ModalOneProductionTaskNew
-      v-if="state.modalId"
+    <component
+      :is="taskModalComponent"
+      v-if="state.modalId && taskModalComponent"
       :id="state.modalId"
       decomposition-only
       :initial-split-entity-id="state.splitEntityId"
-      :open="Boolean(state.modalId)"
-      @unmount-close="state.modalId = null"
+      :open="taskModalOpen"
+      @unmount-close="closeTask"
       @unmount-updated="refreshTasks"
     />
   </div>
@@ -161,12 +162,14 @@
 <script setup lang="ts">
 import {
   computed,
-  defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
   reactive,
   ref,
+  shallowRef,
   watch
 } from 'vue';
+import type { Component } from 'vue';
 import useProductionTask from '@/api/production-task';
 import { waitForProductionRecalculation } from '@/api/production-recalculation';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
@@ -184,13 +187,12 @@ import { isAbortError, showMessage } from '@/utils';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { isClientError } from '@pksep/reqi';
 
-const ModalOneProductionTaskNew = defineAsyncComponent(
-  () => import('@/components/Production/ModalOneProductionTaskNew.vue')
-);
 const props = defineProps<IOperationPathTasksProps>();
 const emit = defineEmits<IOperationPathTasksEmit>();
 const permissions = usePermissionsStore();
 const orders = ref<InstanceType<typeof OperationPathOrders> | null>(null);
+const taskModalComponent = shallowRef<Component | null>(null);
+const taskModalOpen = ref(false);
 const skeletonTaskCount = ref(2);
 const { fetchProductionTasksByEntity, fetchReorderProductionTasks } =
   useProductionTask();
@@ -207,6 +209,7 @@ const state = reactive<IOperationPathTasksState>({
 });
 let reorderController: AbortController | null = null;
 let loadController: AbortController | null = null;
+let taskModalRequestVersion = 0;
 
 /** Загружает тот же список ПЗ, что используется в «Списке заказов». */
 const loadTasks = async (): Promise<void> => {
@@ -250,7 +253,10 @@ const loadTasks = async (): Promise<void> => {
 };
 
 /** Открывает карточку или штатный мастер разделения выбранной позиции. */
-const openTask = (task: IProductionTaskByEntity, split = false): void => {
+const openTask = async (
+  task: IProductionTaskByEntity,
+  split = false
+): Promise<void> => {
   // Повторяем ограничение остатка из существующего списка заказов.
   state.menuId = null;
   if (!permissions.canRequirement(PRODUCTION_TASKS_VIEW_PERMISSION)) return;
@@ -258,6 +264,23 @@ const openTask = (task: IProductionTaskByEntity, split = false): void => {
     return;
   state.splitEntityId = split ? task.entityPositionId : null;
   state.modalId = task.id;
+  const version = ++taskModalRequestVersion;
+  const component = (
+    await import('@/components/Production/ModalOneProductionTaskNew.vue')
+  ).default;
+  if (version !== taskModalRequestVersion) return;
+  taskModalComponent.value = component;
+  // YModal запускает выезд при смене open у уже смонтированной закрытой карточки.
+  await nextTick();
+  if (version === taskModalRequestVersion) taskModalOpen.value = true;
+};
+
+/** Отменяет позднее открытие карточки при закрытии пути или смене сущности. */
+const closeTask = (): void => {
+  taskModalRequestVersion += 1;
+  taskModalOpen.value = false;
+  state.modalId = null;
+  taskModalComponent.value = null;
 };
 
 /** Перечитывает список и выбранное количество после серверного изменения ПЗ. */
@@ -335,6 +358,7 @@ const cancelReordering = (): void => {
 watch(
   () => [props.entityId, props.entityType],
   (): Promise<void> => {
+    closeTask();
     cancelReordering();
     return loadTasks();
   },
@@ -345,6 +369,7 @@ onBeforeUnmount(() => {
   // Поздний ответ не должен менять контекст закрытого производственного пути.
   state.requestVersion += 1;
   loadController?.abort();
+  closeTask();
   cancelReordering();
 });
 

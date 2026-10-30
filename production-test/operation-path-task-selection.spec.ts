@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   tasks: vi.fn(),
   stock: vi.fn(),
   shipments: vi.fn(),
+  modalMounts: [] as boolean[],
   allowed: true
 }));
 
@@ -33,6 +34,18 @@ vi.mock('@/api/shipments', () => ({
   })
 }));
 
+vi.mock('@/components/Production/ModalOneProductionTaskNew.vue', () => ({
+  default: {
+    name: 'ModalOneProductionTaskNew',
+    props: ['id', 'open', 'decompositionOnly', 'initialSplitEntityId'],
+    emits: ['unmount-close', 'unmount-updated'],
+    mounted(this: { open: boolean }): void {
+      api.modalMounts.push(this.open);
+    },
+    template: '<div data-testid="ProductionTaskCard" />'
+  }
+}));
+
 enableAutoUnmount(afterEach);
 
 /** Монтирует общий список обеих модалок с изолированным API. */
@@ -46,6 +59,7 @@ const mountTasks = (
 
 beforeEach((): void => {
   api.allowed = true;
+  api.modalMounts.length = 0;
   api.stock.mockReset().mockResolvedValue([]);
   api.shipments.mockReset().mockResolvedValue([]);
   api.tasks.mockReset().mockResolvedValue([
@@ -56,6 +70,47 @@ beforeEach((): void => {
 });
 
 describe('Единый контекст ПЗ при открытии производственного пути', () => {
+  it('сначала монтирует закрытую карточку ПЗ, затем запускает выезд при каждом открытии', async (): Promise<void> => {
+    const wrapper = mountTasks(92);
+    await flushPromises();
+    for (const taskId of [91, 92]) {
+      await wrapper
+        .get(`[data-testid="OperationPathTasks-Task-${taskId}"] button`)
+        .trigger('click');
+      await flushPromises();
+      const card = wrapper.getComponent({ name: 'ModalOneProductionTaskNew' });
+      expect(api.modalMounts.at(-1)).toBe(false);
+      expect(card.props()).toMatchObject({
+        id: taskId,
+        open: true,
+        initialSplitEntityId: null
+      });
+      // Ссылка открывает карточку, сохраняя прежний выбор контекста пути.
+      expect(
+        wrapper.get('[data-testid="OperationPathTasks-Task-92"] input').element
+      ).toHaveProperty('checked', true);
+      card.vm.$emit('unmount-close');
+      await flushPromises();
+      expect(
+        wrapper.findComponent({ name: 'ModalOneProductionTaskNew' }).exists()
+      ).toBe(false);
+    }
+    expect(api.modalMounts).toEqual([false, false]);
+  });
+
+  it('не открывает карточку прежней сущности после перехода к другому пути', async (): Promise<void> => {
+    const wrapper = mountTasks(92);
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="OperationPathTasks-Task-91"] button')
+      .trigger('click');
+    await wrapper.setProps({ entityId: 13 });
+    await flushPromises();
+    expect(
+      wrapper.findComponent({ name: 'ModalOneProductionTaskNew' }).exists()
+    ).toBe(false);
+  });
+
   it.each(['tasks', 'stock', 'shipments'] as const)(
     'показывает все разделы вместе, даже если последним ответил %s',
     async (slowRequest): Promise<void> => {
