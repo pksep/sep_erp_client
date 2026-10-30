@@ -13,11 +13,12 @@ export type IWorkloadFilters = Pick<
   'entityType' | 'subdivision' | 'typeOperationId'
 >;
 
-/** Последнее расположение успешно созданной из таблицы задачи. */
+/** Последнее расположение задачи; в старых записях колонка отсутствует. */
 export type IWorkloadTaskLocation = Pick<
   ITaskLocation,
   'projectId' | 'boardId'
->;
+> &
+  Partial<Pick<ITaskLocation, 'columnId'>>;
 
 export interface IWorkloadBodyState {
   type: StockOrderType;

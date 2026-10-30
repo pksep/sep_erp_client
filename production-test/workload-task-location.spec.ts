@@ -184,6 +184,60 @@ describe('Подстановка расположения задачи из та
     expect(api.fetchProjectBoards).toHaveBeenLastCalledWith(11);
   });
 
+  it('подставляет сохранённую колонку и обновляет её при следующем открытии', async (): Promise<void> => {
+    api.fetchBoard.mockResolvedValue({
+      ok: true,
+      data: {
+        columns: [
+          { id: 30, title: 'К выполнению' },
+          { id: 31, title: 'В работе' }
+        ]
+      }
+    });
+    const wrapper = await mountTask({
+      initialLocation: { projectId: 10, boardId: 20, columnId: 30 }
+    });
+    const picker = wrapper.getComponent({ name: 'TaskLocationPicker' });
+
+    expect(picker.props('columnId')).toBe('30');
+    expect(picker.props('columnDisabled')).toBe(false);
+
+    // Смена только колонки должна обновить подстановку в том же экземпляре окна.
+    await wrapper.setProps({
+      initialLocation: { projectId: 10, boardId: 20, columnId: 31 }
+    });
+    await flushPromises();
+    expect(picker.props('columnId')).toBe('31');
+
+    picker.vm.$emit('update:boardId', '20');
+    picker.vm.$emit('select-board', '20');
+    await flushPromises();
+    expect(picker.props('columnId')).toBe('');
+  });
+
+  it('оставляет проект и доску без недоступной колонки и не отправляет её при сохранении', async (): Promise<void> => {
+    const wrapper = await mountTask({
+      initialLocation: { projectId: 10, boardId: 20, columnId: 999 }
+    });
+    const picker = wrapper.getComponent({ name: 'TaskLocationPicker' });
+
+    expect(picker.props('projectId')).toBe('10');
+    expect(picker.props('boardId')).toBe('20');
+    expect(picker.props('columnId')).toBe('');
+    await wrapper
+      .get('[data-testid="ModalTask-TitleInput"]')
+      .setValue('Задача без удалённой колонки');
+    const saveButton = wrapper
+      .findAllComponents({ name: 'YButton' })
+      .find(button => button.props('dataTestid') === 'ModalTask-SaveBtn');
+    if (!saveButton) throw new Error('Кнопка создания задачи не найдена');
+
+    await saveButton.trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      location: { projectId: 10, boardId: 20, columnId: 0 }
+    });
+  });
+
   it('без явной подстановки не читает настройку таблицы и сохраняет фиксированное расположение проекта', async (): Promise<void> => {
     localStorage.setItem(
       'production-workload-task-location:executer:41',
@@ -222,24 +276,26 @@ describe('Подстановка расположения задачи из та
 
   it('сбрасывает недоступный проект и позволяет выбрать другой', async (): Promise<void> => {
     const wrapper = await mountTask({
-      initialLocation: { projectId: 999, boardId: 20 }
+      initialLocation: { projectId: 999, boardId: 20, columnId: 30 }
     });
     const picker = wrapper.getComponent({ name: 'TaskLocationPicker' });
 
     expect(picker.props('projectId')).toBe('');
     expect(picker.props('boardId')).toBe('');
+    expect(picker.props('columnId')).toBe('');
     expect(api.fetchProjectBoards).not.toHaveBeenCalled();
     expect(api.fetchBoard).not.toHaveBeenCalled();
   });
 
   it('оставляет доступный проект, если сохранённой доски в нём больше нет', async (): Promise<void> => {
     const wrapper = await mountTask({
-      initialLocation: { projectId: 10, boardId: 999 }
+      initialLocation: { projectId: 10, boardId: 999, columnId: 30 }
     });
     const picker = wrapper.getComponent({ name: 'TaskLocationPicker' });
 
     expect(picker.props('projectId')).toBe('10');
     expect(picker.props('boardId')).toBe('');
+    expect(picker.props('columnId')).toBe('');
     expect(api.fetchProjectBoards).toHaveBeenCalledWith(10);
     expect(api.fetchBoard).not.toHaveBeenCalled();
   });

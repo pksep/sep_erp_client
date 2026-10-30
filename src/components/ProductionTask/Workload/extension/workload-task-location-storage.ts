@@ -30,14 +30,29 @@ export function readWorkloadTaskLocation(
     )
       return null;
 
-    return { projectId: stored.projectId, boardId: stored.boardId };
+    const location: IWorkloadTaskLocation = {
+      projectId: stored.projectId,
+      boardId: stored.boardId
+    };
+
+    // Старые записи и некорректная колонка сохраняют доступный выбор проекта и доски.
+    if (
+      'columnId' in stored &&
+      typeof stored.columnId === 'number' &&
+      Number.isSafeInteger(stored.columnId) &&
+      stored.columnId > 0
+    ) {
+      location.columnId = stored.columnId;
+    }
+
+    return location;
   } catch {
     // Настройки браузера и ошибка JSON не блокируют создание задачи.
     return null;
   }
 }
 
-/** Запоминает проект и доску успешного создания только в таблице загрузки. */
+/** Запоминает проект, доску и колонку успешного создания из таблицы загрузки. */
 export function rememberWorkloadTaskLocation(
   executerId: number | null | undefined,
   location: IWorkloadTaskLocation
@@ -51,7 +66,8 @@ export function rememberWorkloadTaskLocation(
       `${STORAGE_KEY_PREFIX}:${executerId}`,
       JSON.stringify({
         projectId: location.projectId,
-        boardId: location.boardId
+        boardId: location.boardId,
+        columnId: location.columnId
       })
     );
   } catch {

@@ -324,7 +324,7 @@ describe('Задача из таблицы загрузки', () => {
     expect(createTask).not.toHaveBeenCalled();
   });
 
-  it('запоминает проект и доску после успеха и восстанавливает их при повторном открытии и пересоздании страницы', async (): Promise<void> => {
+  it('запоминает проект, доску и колонку после успеха и восстанавливает их при повторном открытии и пересоздании страницы', async (): Promise<void> => {
     vi.spyOn(useTaskBoardStore(), 'createTask').mockResolvedValue({
       ok: true,
       message: ''
@@ -342,12 +342,14 @@ describe('Задача из таблицы загрузки', () => {
       )
     ).toEqual({
       projectId: 10,
-      boardId: 20
+      boardId: 20,
+      columnId: 30
     });
     await openModal(wrapper);
     expect(modal.props('initialLocation')).toEqual({
       projectId: 10,
-      boardId: 20
+      boardId: 20,
+      columnId: 30
     });
     wrapper.unmount();
 
@@ -356,7 +358,8 @@ describe('Задача из таблицы загрузки', () => {
     const restoredModal = await openModal(reloadedPage);
     expect(restoredModal.props('initialLocation')).toEqual({
       projectId: 10,
-      boardId: 20
+      boardId: 20,
+      columnId: 30
     });
 
     restoredModal.vm.$emit('unmount-save', {
@@ -367,14 +370,32 @@ describe('Задача из таблицы загрузки', () => {
     await openModal(reloadedPage);
     expect(restoredModal.props('initialLocation')).toEqual({
       projectId: 11,
-      boardId: 22
+      boardId: 22,
+      columnId: 33
     });
   });
+
+  it.each([undefined, null, 0, -1, 1.5, '30', Number.MAX_SAFE_INTEGER + 1])(
+    'сохраняет проект и доску старой записи или записи с некорректной колонкой %s',
+    async (columnId): Promise<void> => {
+      // Отсутствующее поле соответствует записи до добавления сохранения колонки.
+      localStorage.setItem(
+        'production-workload-task-location:executer:41',
+        JSON.stringify({ projectId: 1, boardId: 2, columnId })
+      );
+      const modal = await openModal(mountWorkload());
+
+      expect(modal.props('initialLocation')).toEqual({
+        projectId: 1,
+        boardId: 2
+      });
+    }
+  );
 
   it('хранит выбор отдельно для исполнителей и не меняет его после отмены или ошибки сохранения', async (): Promise<void> => {
     localStorage.setItem(
       'production-workload-task-location:executer:41',
-      JSON.stringify({ projectId: 1, boardId: 2 })
+      JSON.stringify({ projectId: 1, boardId: 2, columnId: 3 })
     );
     const createTask = vi
       .spyOn(useTaskBoardStore(), 'createTask')
@@ -388,7 +409,8 @@ describe('Задача из таблицы загрузки', () => {
     await openModal(wrapper);
     expect(modal.props('initialLocation')).toEqual({
       projectId: 1,
-      boardId: 2
+      boardId: 2,
+      columnId: 3
     });
 
     modal.vm.$emit('unmount-close');
@@ -402,14 +424,15 @@ describe('Задача из таблицы загрузки', () => {
     await openModal(wrapper);
     expect(modal.props('initialLocation')).toEqual({
       projectId: 1,
-      boardId: 2
+      boardId: 2,
+      columnId: 3
     });
     expect(
       JSON.parse(
         localStorage.getItem('production-workload-task-location:executer:42') ||
           'null'
       )
-    ).toEqual({ projectId: 10, boardId: 20 });
+    ).toEqual({ projectId: 10, boardId: 20, columnId: 30 });
   });
 
   it('восстанавливает выбор исполнителя при смене аккаунта и игнорирует прежние настройки аккаунтов', async (): Promise<void> => {
@@ -432,7 +455,8 @@ describe('Задача из таблицы загрузки', () => {
     await openModal(wrapper);
     expect(modal.props('initialLocation')).toEqual({
       projectId: 10,
-      boardId: 20
+      boardId: 20,
+      columnId: 30
     });
   });
 

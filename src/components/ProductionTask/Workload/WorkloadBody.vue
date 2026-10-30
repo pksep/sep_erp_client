@@ -257,7 +257,7 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
     }
 
     // Запоминаем только подтверждённый сервером выбор, не отменённую форму.
-    rememberWorkloadTaskLocation(executerId, { projectId, boardId });
+    rememberWorkloadTaskLocation(executerId, { projectId, boardId, columnId });
     isTaskModalOpen.value = false;
     // Закрытая форма больше не записывает черновик после его удаления.
     await nextTick();

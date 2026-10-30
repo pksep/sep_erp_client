@@ -857,7 +857,7 @@ export interface IModalTaskProps {
   columnId?: number | null;
   projectId?: number | null;
   boardId?: number | null;
-  /** Подстановка без блокировки проекта и доски, задаваемая только вызывающим экраном. */
+  /** Подстановка расположения без блокировки выбора, задаваемая вызывающим экраном. */
   initialLocation?: ITaskModalLocationContext | null;
   /** Исполнители новой задачи, явно заданные экраном открытия. */
   initialAssigneeIds?: string[];
@@ -1392,6 +1392,7 @@ const mentionParticipants = computed((): IEditorMentionParticipant[] => {
 });
 
 let locationRequestId = 0;
+const suggestedColumnId = ref(0);
 
 /** Возвращает исходное расположение, включая открытие вне страницы проекта. */
 const getInitialLocation = (): ITaskLocation => {
@@ -1402,7 +1403,10 @@ const getInitialLocation = (): ITaskLocation => {
     projectId:
       Number(props.projectId || route.params.id || suggested?.projectId) || 0,
     boardId: Number(props.boardId || suggested?.boardId) || 0,
-    columnId: Number(props.task?.columnId ?? props.columnId)
+    // Сохранённую колонку используем только после проверки её наличия на доске.
+    columnId: Number(
+      props.task?.columnId ?? props.columnId ?? suggestedColumnId.value
+    )
   };
 };
 
@@ -1457,6 +1461,8 @@ const loadLocationBoards = async (
 /** Загружает расположение и проверяет доступность необязательной подстановки. */
 const hydrateLocation = async (): Promise<void> => {
   const requestId = ++locationRequestId;
+  // Колонка прошлого открытия не должна попадать в новую подстановку.
+  suggestedColumnId.value = 0;
   const initial = getInitialLocation();
   const hasSuggestedLocation = Boolean(
     props.initialLocation && !props.task && !props.projectId && !props.boardId
@@ -1510,6 +1516,18 @@ const hydrateLocation = async (): Promise<void> => {
 
     if (initial.boardId && requestId === locationRequestId) {
       await loadLocationColumns(initial.boardId, requestId);
+    }
+    if (requestId !== locationRequestId) return;
+
+    // Удалённая или перемещённая колонка остаётся пустой для ручного выбора.
+    const columnId = props.initialLocation?.columnId;
+    if (
+      hasSuggestedLocation &&
+      columnId &&
+      locationState.columns.some(column => column.key === String(columnId))
+    ) {
+      suggestedColumnId.value = columnId;
+      locationState.columnId = String(initial.columnId || columnId);
     }
   } catch {
     if (requestId === locationRequestId) {
@@ -2344,6 +2362,7 @@ watch(
     props.task ? null : props.boardId,
     props.task ? null : props.initialLocation?.projectId,
     props.task ? null : props.initialLocation?.boardId,
+    props.task ? null : props.initialLocation?.columnId,
     props.task ? null : props.initialAssigneeIds,
     props.task ? null : props.columnId,
     props.task ? null : props.draftParentTaskId
