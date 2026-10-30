@@ -25,6 +25,14 @@
         </YTableTh>
 
         <YTableTh
+          class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_date"
+          data-tour-id="StockChoosedOrderSupplyTable-Column-WarehouseReadinessDate"
+          :data-testid="`${props.dataTestid}-HeadRow-ThWarehouseReadinessDate`"
+        >
+          Дата требуемой готовности склада
+        </YTableTh>
+
+        <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_count-by-ordere-company"
           data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"
           :data-testid="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
@@ -77,6 +85,17 @@
           @click="handleClickName(item.id)"
         >
           {{ item.name }}
+        </YTableTd>
+
+        <YTableTd
+          class="stock-choosed-order-supply-table__td center"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdWarehouseReadinessDate`"
+        >
+          <YCalendar
+            is-select-time
+            :set-date="item.requiredDate"
+            @change="value => handleChangePositionDate(value, item)"
+          />
         </YTableTd>
 
         <YTableTd
@@ -212,14 +231,26 @@ const handleClickDelete = (id: number): void => {
   emit('unmount-delete-item', id);
 };
 
+/** Передаёт количество и дату вместе, сохраняя остальные поля строки. */
 const handleChangeItem = (id: number): void => {
   const item = state.items.find(item => item.id === id);
 
   if (item)
     emit('unmount-change-item', {
       id: item.id,
-      myQuantity: Number(item.myQuantity)
+      myQuantity: Number(item.myQuantity),
+      requiredDate: item.requiredDate
     });
+};
+
+/** Сохраняет выбранную или очищенную дату в родительской форме заказа. */
+const handleChangePositionDate = (
+  value: Date | null,
+  item: IStockOrderSupplyChoosedItem
+): void => {
+  // Используем существующее событие изменения строки для синхронизации формы.
+  item.requiredDate = value;
+  handleChangeItem(item.id);
 };
 
 /**
@@ -270,6 +301,11 @@ th.stock-choosed-order-supply-table__th {
 
 .stock-choosed-order-supply-table__th_name {
   width: clamp(200px, 422px, 100%);
+}
+
+.stock-choosed-order-supply-table__th_date {
+  width: 240px;
+  min-width: 240px;
 }
 
 .stock-choosed-order-supply-table__th_count-by-ordere-company {
