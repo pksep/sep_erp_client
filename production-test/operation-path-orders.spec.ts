@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   stock: vi.fn(),
   one: vi.fn(),
   shipments: vi.fn(),
+  mountedOpens: [] as boolean[],
   allowed: true
 }));
 vi.mock('@/api/stock-order', () => ({
@@ -31,7 +32,10 @@ vi.mock('@/UI/ModalRight.vue', () => ({
   default: {
     name: 'ModalRight',
     props: ['open'],
-    emits: ['unmount-close'],
+    emits: ['unmount-close', 'unmount-end-animation'],
+    mounted(this: { open: boolean }): void {
+      api.mountedOpens.push(this.open);
+    },
     template:
       '<div v-if="open"><slot name="title" /><slot /><slot name="bottom" /></div>'
   }
@@ -41,7 +45,10 @@ vi.mock('@/components/IssueShipment/ModalShipments.vue', () => ({
   default: {
     name: 'ModalShipments',
     props: ['idShipments', 'open'],
-    emits: ['unmount-close'],
+    emits: ['unmount-close', 'unmount-end-animation'],
+    mounted(this: { open: boolean }): void {
+      api.mountedOpens.push(this.open);
+    },
     template: '<div />'
   }
 }));
@@ -58,13 +65,14 @@ const mountOrders = (): ReturnType<typeof mount> =>
   mount(OperationPathOrders, {
     props: { entityId: 12, entityType: EntityTypes.cbed },
     global: {
-      stubs: { ...cardStubs, MiniLoader: true, teleport: true },
+      stubs: { ...cardStubs, MiniLoader: true, teleport: false },
       directives: { 'permission-disabled': vPermissionDisabled }
     }
   });
 
 beforeEach((): void => {
   api.allowed = true;
+  api.mountedOpens.length = 0;
   api.stock.mockReset().mockResolvedValue([]);
   api.one.mockReset().mockResolvedValue({
     id: 31,
@@ -323,6 +331,8 @@ describe('Заказы в производственном пути', () => {
       .trigger('click');
     await flushPromises();
     const stock = wrapper.getComponent({ name: 'ModalWorker' });
+    expect(api.mountedOpens[0]).toBe(false);
+    expect(stock.props('open')).toBe(true);
     expect(stock.props('stockOrderId')).toBe(31);
     expect(api.one).toHaveBeenCalledTimes(1);
     expect(api.one).toHaveBeenCalledWith({
@@ -345,7 +355,15 @@ describe('Заказы в производственном пути', () => {
       .get('[data-testid="ModalWorker-Buttons-ButtonCancel"]')
       .trigger('click');
     await flushPromises();
+    // Закрытие сохраняет карточку до конца выезда и не перезагружает фон.
+    expect(stock.props('open')).toBe(false);
+    expect(wrapper.emitted('unmount-refresh')).toBeUndefined();
+    stock
+      .getComponent({ name: 'ModalRight' })
+      .vm.$emit('unmount-end-animation');
+    await flushPromises();
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+    expect(wrapper.findComponent({ name: 'ModalWorker' }).exists()).toBe(false);
     await wrapper
       .get('[data-testid="OperationPathOrders-Shipment-41"] button')
       .trigger('click');
@@ -353,10 +371,55 @@ describe('Заказы в производственном пути', () => {
     expect(
       wrapper.getComponent({ name: 'ModalShipments' }).props('idShipments')
     ).toBe(41);
+    expect(api.mountedOpens.at(-1)).toBe(false);
+    const shipment = wrapper.getComponent({ name: 'ModalShipments' });
+    shipment.vm.$emit('unmount-close');
+    await flushPromises();
+    expect(shipment.props('open')).toBe(false);
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+    shipment.vm.$emit('unmount-end-animation');
+    await flushPromises();
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(2);
+    await wrapper
+      .get('[data-testid="OperationPathOrders-Shipment-41"] button')
+      .trigger('click');
+    await flushPromises();
     await wrapper.setProps({ entityId: 99 });
     expect(wrapper.findComponent({ name: 'ModalShipments' }).exists()).toBe(
       false
     );
+  });
+
+  it('заменяет строки скелетоном с тем же числом ячеек при обновлении заказов', async (): Promise<void> => {
+    api.stock.mockResolvedValue([
+      { id: 1, count_shipments: 4, count_create: 0, stock_order: { id: 31 } }
+    ]);
+    const wrapper = mountOrders();
+    expect(
+      wrapper.findAll('[data-testid="OperationPathOrders-SkeletonRow"]')
+    ).toHaveLength(4);
+    await flushPromises();
+    expect(
+      wrapper.findAll('[data-testid="OperationPathOrders-SkeletonRow"]')
+    ).toHaveLength(0);
+    const rowCount = wrapper.findAll('tr').length;
+    api.stock.mockReturnValueOnce(new Promise((): void => {}));
+    void wrapper.vm.refresh();
+    await flushPromises();
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+    expect(wrapper.findAll('tr')).toHaveLength(rowCount);
+    expect(
+      wrapper.find('[data-testid="OperationPathOrders-Stock-1"]').exists()
+    ).toBe(false);
+    const skeletonRows = wrapper.findAll(
+      '[data-testid="OperationPathOrders-SkeletonRow"]'
+    );
+    expect(skeletonRows).toHaveLength(2);
+    for (const row of skeletonRows) expect(row.findAll('td')).toHaveLength(8);
+    expect(wrapper.find('button.operation-path-orders__number').exists()).toBe(
+      false
+    );
+    expect(wrapper.findComponent({ name: 'MiniLoader' }).exists()).toBe(false);
   });
 
   it('сохраняет загрузку при обычном открытии и повторном открытии карточки', async (): Promise<void> => {

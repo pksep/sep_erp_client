@@ -37,7 +37,7 @@
             "
             :entity-type="productionTaskEntityType"
             :production-task-id="state.selectedProductionTaskId"
-            @unmount-refresh="handleHeaderExecuterRefresh"
+            @unmount-refresh="handleHeaderExecuterRefresh(false)"
             @unmount-select="handleSelectProductionTask"
           />
         </template>
@@ -690,9 +690,12 @@ const initialize = async (
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
  */
-const handleHeaderExecuterRefresh = async (): Promise<void> => {
+const handleHeaderExecuterRefresh = async (
+  refreshProductionTasks = true
+): Promise<void> => {
   // Список может изменить количество выбранного ПЗ или убрать удалённое задание.
-  await productionTasks.value?.refresh();
+  // После события самой таблицы её данные уже актуальны: повторный скелетон не нужен.
+  if (refreshProductionTasks) await productionTasks.value?.refresh();
   await loadAssemble(state.selectedProductionTaskId);
   await additionalProcess.value?.refreshIfOpen();
   if (Object.values(state.openedTables).some(Boolean))

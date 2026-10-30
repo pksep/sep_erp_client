@@ -37,6 +37,7 @@ export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
 
 export interface IModalShipmentsEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-end-animation'): void;
 }
 
 export interface IModalShipmentsListProps

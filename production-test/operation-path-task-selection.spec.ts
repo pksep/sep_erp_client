@@ -2,8 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { EntityTypes } from '@pksep/zod-shared';
 import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
+import OperationPathOrders from '@/components/ProductionTask/OperationPathOrders.vue';
 
-const api = vi.hoisted(() => ({ tasks: vi.fn(), allowed: true }));
+const api = vi.hoisted(() => ({
+  tasks: vi.fn(),
+  stock: vi.fn(),
+  shipments: vi.fn(),
+  allowed: true
+}));
 
 vi.mock('@/api/production-task', () => ({
   default: (): object => ({ fetchProductionTasksByEntity: api.tasks })
@@ -17,13 +23,13 @@ vi.mock('@/stores/permissions', () => ({
 
 vi.mock('@/api/stock-order', () => ({
   default: (): object => ({
-    fetchStockOrdersByObjectId: async (): Promise<object[]> => []
+    fetchStockOrdersByObjectId: api.stock
   })
 }));
 
 vi.mock('@/api/shipments', () => ({
   default: (): object => ({
-    fetchGetShipmentItemsByEntity: async (): Promise<object[]> => []
+    fetchGetShipmentItemsByEntity: api.shipments
   })
 }));
 
@@ -40,6 +46,8 @@ const mountTasks = (
 
 beforeEach((): void => {
   api.allowed = true;
+  api.stock.mockReset().mockResolvedValue([]);
+  api.shipments.mockReset().mockResolvedValue([]);
   api.tasks.mockReset().mockResolvedValue([
     { id: 10, productionOperationPosId: null, quantity: 99 },
     { id: 91, productionOperationPosId: 71, quantity: 5 },
@@ -48,9 +56,110 @@ beforeEach((): void => {
 });
 
 describe('Единый контекст ПЗ при открытии производственного пути', () => {
+  it.each(['tasks', 'stock', 'shipments'] as const)(
+    'показывает все разделы вместе, даже если последним ответил %s',
+    async (slowRequest): Promise<void> => {
+      const responses = {
+        tasks: [{ id: 91, productionOperationPosId: 71, quantity: 5 }],
+        stock: [
+          {
+            id: 1,
+            count_shipments: 4,
+            count_create: 0,
+            stock_order: { id: 31 }
+          }
+        ],
+        shipments: [
+          {
+            id: 41,
+            shipmentNumber: 'ЗП-41',
+            needForOrder: 5,
+            deficitForOrder: 0
+          }
+        ]
+      };
+      api.tasks.mockResolvedValue(responses.tasks);
+      api.stock.mockResolvedValue(responses.stock);
+      api.shipments.mockResolvedValue(responses.shipments);
+      let finishRequest!: (rows: object[]) => void;
+      api[slowRequest].mockReturnValueOnce(
+        new Promise<object[]>(resolve => {
+          finishRequest = resolve;
+        })
+      );
+      const wrapper = mountTasks(91);
+      await flushPromises();
+      expect(wrapper.attributes('aria-busy')).toBe('true');
+      expect(
+        wrapper.findAll('[data-testid="OperationPathOrders-SkeletonRow"]')
+      ).toHaveLength(6);
+      expect(
+        wrapper.find('[data-testid="OperationPathTasks-Task-91"]').exists()
+      ).toBe(false);
+      expect(wrapper.find('.operation-path-orders__number').exists()).toBe(
+        false
+      );
+      expect(
+        wrapper.find('[data-testid="OperationPathOrders-Stock-Total"]').exists()
+      ).toBe(false);
+
+      finishRequest(responses[slowRequest]);
+      await flushPromises();
+      expect(wrapper.attributes('aria-busy')).toBe('false');
+      expect(
+        wrapper.find('[data-testid="OperationPathTasks-Task-91"]').exists()
+      ).toBe(true);
+      expect(
+        wrapper.find('[data-testid="OperationPathOrders-Stock-1"]').exists()
+      ).toBe(true);
+      expect(
+        wrapper.find('[data-testid="OperationPathOrders-Shipment-41"]').exists()
+      ).toBe(true);
+      expect(
+        wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
+      ).toBe('4');
+    }
+  );
+
+  it('после изменения заказа запускает запросы вместе и уведомляет путь после всех ответов', async (): Promise<void> => {
+    const wrapper = mountTasks(91);
+    await flushPromises();
+    let finishStock!: (rows: object[]) => void;
+    api.stock.mockReturnValueOnce(
+      new Promise<object[]>(resolve => {
+        finishStock = resolve;
+      })
+    );
+    wrapper.getComponent(OperationPathOrders).vm.$emit('unmount-refresh');
+    // Запросы должны стартовать до ответа ПЗ, без промежуточного показа разделов.
+    expect(api.tasks).toHaveBeenCalledTimes(2);
+    expect(api.stock).toHaveBeenCalledTimes(2);
+    expect(api.shipments).toHaveBeenCalledTimes(2);
+    await flushPromises();
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+    expect(
+      wrapper.find('[data-testid="OperationPathTasks-Task-91"]').exists()
+    ).toBe(false);
+    expect(wrapper.emitted('unmount-refresh')).toBeUndefined();
+    finishStock([]);
+    await flushPromises();
+    expect(wrapper.attributes('aria-busy')).toBe('false');
+    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+    expect(wrapper.emitted('unmount-select')?.at(-1)).toEqual([
+      expect.objectContaining({ id: 91 })
+    ]);
+  });
+
   it('без входного ПЗ выбирает общий контекст заказов склада', async (): Promise<void> => {
     const wrapper = mountTasks();
+    expect(wrapper.attributes('aria-busy')).toBe('true');
+    expect(
+      wrapper.findAll('[data-testid="OperationPathOrders-SkeletonRow"]')
+    ).toHaveLength(6);
     await flushPromises();
+    expect(
+      wrapper.findAll('[data-testid="OperationPathOrders-SkeletonRow"]')
+    ).toHaveLength(0);
     expect(wrapper.emitted('unmount-select')?.[0]).toEqual([null]);
     expect(wrapper.findAll('input:checked')).toHaveLength(1);
     expect(

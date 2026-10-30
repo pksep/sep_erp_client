@@ -35,7 +35,7 @@
             :entity-id="state.fetchedMetaloworking.detal.id"
             :entity-type="EntityTypes.detal"
             :production-task-id="state.selectedProductionTaskId"
-            @unmount-refresh="handleHeaderExecuterRefresh"
+            @unmount-refresh="handleHeaderExecuterRefresh(false)"
             @unmount-select="handleSelectProductionTask"
           />
         </template>
@@ -650,9 +650,12 @@ const initialize = async (
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
  */
-const handleHeaderExecuterRefresh = async (): Promise<void> => {
+const handleHeaderExecuterRefresh = async (
+  refreshProductionTasks = true
+): Promise<void> => {
   // Сохраняем выбранный контекст и перечитываем даты после серверных пересчётов.
-  await productionTasks.value?.refresh();
+  // Таблица уведомляет после собственного обновления; не запускаем второй цикл загрузки.
+  if (refreshProductionTasks) await productionTasks.value?.refresh();
   await loadMetalworking(state.selectedProductionTaskId);
   await additionalProcess.value?.refreshIfOpen();
   if (Object.values(state.openedTables).some(Boolean))

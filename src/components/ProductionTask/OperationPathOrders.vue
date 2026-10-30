@@ -1,5 +1,5 @@
 <template>
-  <tbody data-tour-id="OperationPathOrders-Orders">
+  <tbody data-tour-id="OperationPathOrders-Orders" :aria-busy="isBusy">
     <template v-for="group in groups" :key="group.key">
       <YTableRow class="operation-path-tasks__group-row">
         <template v-if="group.key === 'stock'">
@@ -13,87 +13,97 @@
             />
           </YTableTd>
           <YTableTd colspan="7">
-            {{ group.title }} (<span
-              data-testid="OperationPathOrders-Stock-Total"
-              >{{ stockQuantity }}</span
+            {{ group.title }} (<YSkeleton
+              v-if="isBusy"
+              class="operation-path-orders__total-skeleton"
+            /><span v-else data-testid="OperationPathOrders-Stock-Total">{{
+              stockQuantity
+            }}</span
             >)
           </YTableTd>
         </template>
         <YTableTd v-else colspan="8">{{ group.title }}</YTableTd>
       </YTableRow>
-      <YTableRow
-        v-for="row in group.rows"
-        :key="row.key"
-        class="operation-path-orders__row"
-        :data-testid="row.key"
-      >
-        <YTableTd
-          aria-disabled="true"
-          class="operation-path-tasks__control operation-path-orders__disabled"
-          ><YCheckbox size="small" disabled :aria-label="row.label"
-        /></YTableTd>
-        <YTableTd
-          aria-disabled="true"
-          class="operation-path-tasks__control operation-path-orders__disabled"
-          ><YIcon aria-hidden="true" name="move"
-        /></YTableTd>
-        <YTableTd
-          aria-disabled="true"
-          class="operation-path-tasks__control operation-path-orders__disabled"
-          ><YIcon aria-hidden="true" height="16" name="moreVertical" width="16"
-        /></YTableTd>
-        <YTableTd>
-          <button
-            v-if="row.orderId"
-            class="operation-path-orders__number link"
-            type="button"
-            @click.stop="openOrder(row)"
-          >
-            {{ row.label }}
-          </button>
-          <template v-else>{{ row.label }}</template>
-        </YTableTd>
-        <YTableTd>{{ getLocalDate(row.createdAt) }}</YTableTd>
-        <YTableTd>{{ getLocalDateAndTime(row.date, true) }}</YTableTd>
-        <YTableTd>{{ row.quantity }}</YTableTd>
-        <YTableTd
-          ><span
-            class="operation-path-tasks__status"
-            :class="
-              row.ready
-                ? 'operation-path-tasks__status--ready'
-                : 'operation-path-tasks__status--not-ready'
-            "
-            >{{ row.ready ? 'Готово' : 'Не готово' }}</span
-          ></YTableTd
+      <OperationPathOrdersSkeleton
+        v-if="isBusy"
+        :count="skeletonCounts[group.key]"
+      />
+      <template v-else>
+        <YTableRow
+          v-for="row in group.rows"
+          :key="row.key"
+          class="operation-path-orders__row"
+          :data-testid="row.key"
         >
-      </YTableRow>
-      <YTableRow v-if="!group.rows.length && !loading && !error"
-        ><YTableTd colspan="8">Нет связанных заказов</YTableTd></YTableRow
-      >
+          <YTableTd
+            aria-disabled="true"
+            class="operation-path-tasks__control operation-path-orders__disabled"
+            ><YCheckbox size="small" disabled :aria-label="row.label"
+          /></YTableTd>
+          <YTableTd
+            aria-disabled="true"
+            class="operation-path-tasks__control operation-path-orders__disabled"
+            ><YIcon aria-hidden="true" name="move"
+          /></YTableTd>
+          <YTableTd
+            aria-disabled="true"
+            class="operation-path-tasks__control operation-path-orders__disabled"
+            ><YIcon
+              aria-hidden="true"
+              height="16"
+              name="moreVertical"
+              width="16"
+          /></YTableTd>
+          <YTableTd>
+            <button
+              v-if="row.orderId"
+              class="operation-path-orders__number link"
+              type="button"
+              @click.stop="openOrder(row)"
+            >
+              {{ row.label }}
+            </button>
+            <template v-else>{{ row.label }}</template>
+          </YTableTd>
+          <YTableTd>{{ getLocalDate(row.createdAt) }}</YTableTd>
+          <YTableTd>{{ getLocalDateAndTime(row.date, true) }}</YTableTd>
+          <YTableTd>{{ row.quantity }}</YTableTd>
+          <YTableTd
+            ><span
+              class="operation-path-tasks__status"
+              :class="
+                row.ready
+                  ? 'operation-path-tasks__status--ready'
+                  : 'operation-path-tasks__status--not-ready'
+              "
+              >{{ row.ready ? 'Готово' : 'Не готово' }}</span
+            ></YTableTd
+          >
+        </YTableRow>
+        <YTableRow v-if="!group.rows.length && hasLoaded && !error"
+          ><YTableTd colspan="8">Нет связанных заказов</YTableTd></YTableRow
+        >
+      </template>
     </template>
-    <YTableRow v-if="error"
+    <YTableRow v-if="error && !isBusy"
       ><YTableTd colspan="8"
         ><YButton size="little" type="outline" @click="refresh"
           >Повторить загрузку заказов</YButton
         ></YTableTd
       ></YTableRow
     >
-    <YTableRow v-if="loading"
-      ><YTableTd colspan="8"><MiniLoader /></YTableTd
-    ></YTableRow>
     <Teleport to="body">
-      <ModalWorker
-        v-if="selectedOrder?.group === 'stock'"
-        open
-        :stock-order-id="selectedOrder.orderId"
+      <component
+        :is="orderComponent"
+        v-if="selectedOrder && orderComponent"
+        v-bind="
+          selectedOrder.group === 'stock'
+            ? { stockOrderId: selectedOrder.orderId }
+            : { idShipments: selectedOrder.orderId }
+        "
+        :open="orderOpen"
         @unmount-close="closeOrder"
-      />
-      <ModalShipments
-        v-if="selectedOrder?.group === 'shipment'"
-        open
-        :id-shipments="selectedOrder.orderId"
-        @unmount-close="closeOrder"
+        @unmount-end-animation="finishOrderClose"
       />
     </Teleport>
   </tbody>
@@ -102,15 +112,17 @@
 <script setup lang="ts">
 import {
   computed,
-  defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
   ref,
+  shallowRef,
   watch
 } from 'vue';
+import type { Component } from 'vue';
 import { EntityTypes, IzdType } from '@pksep/zod-shared';
 import useStockOrder from '@/api/stock-order';
 import useShipments from '@/api/shipments';
-import MiniLoader from '@/UI/MiniLoader.vue';
+import OperationPathOrdersSkeleton from './OperationPathOrdersSkeleton.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import {
   WAREHOUSE_STOCK_ORDERS_VIEW_POLICY,
@@ -127,34 +139,61 @@ import type {
 const props = defineProps<IOperationPathOrdersProps>();
 const emit = defineEmits<IOperationPathOrdersEmit>();
 const selectedOrder = ref<IOperationPathOrderRow | null>(null);
-const ModalWorker = defineAsyncComponent(
-  () => import('@/components/Sclad/ModalWorker.vue')
-);
-const ModalShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/ModalShipments.vue')
-);
+const orderOpen = ref(false);
+const orderComponent = shallowRef<Component | null>(null);
 const { fetchStockOrdersByObjectId } = useStockOrder();
 const { fetchGetShipmentItemsByEntity } = useShipments();
 const permissions = usePermissionsStore();
 const rows = ref<IOperationPathOrderRow[]>([]);
 const error = ref(false);
 const loading = ref(false);
+const hasLoaded = ref(false);
+const skeletonCounts = ref<Record<IOperationPathOrderGroup['key'], number>>({
+  stock: 2,
+  shipment: 2
+});
+
+/** Обновление ПЗ и связанных заказов использует единое состояние скелетона. */
+const isBusy = computed<boolean>(() => loading.value || Boolean(props.loading));
 let requestVersion = 0;
 
 /** Открывает штатную карточку заказа, сохраняя выбранный контекст ПЗ. */
-const openOrder = (row: IOperationPathOrderRow): void => {
+const openOrder = async (row: IOperationPathOrderRow): Promise<void> => {
   const policy =
     row.group === 'stock'
       ? WAREHOUSE_STOCK_ORDERS_VIEW_POLICY
       : SHIPMENT_ORDERS_VIEW_POLICY;
-  if (!row.orderId || !permissions.canRequirement(policy)) return;
+  if (
+    selectedOrder.value ||
+    !row.orderId ||
+    !permissions.canRequirement(policy)
+  )
+    return;
 
   selectedOrder.value = row;
+  const selection = selectedOrder.value;
+  const component =
+    row.group === 'stock'
+      ? (await import('@/components/Sclad/ModalWorker.vue')).default
+      : (await import('@/components/IssueShipment/ModalShipments.vue')).default;
+  // Поздняя загрузка модуля не открывает карточку предыдущей сущности.
+  if (selectedOrder.value !== selection) return;
+  orderComponent.value = component;
+  // YModal должен сначала смонтироваться закрытым для штатной анимации выезда.
+  await nextTick();
+  if (selectedOrder.value === selection) orderOpen.value = true;
 };
 
-/** После закрытия карточки перечитывает связанные данные пути через владельца таблицы. */
+/** Сохраняет карточку в DOM до окончания штатной анимации закрытия. */
 const closeOrder = (): void => {
+  orderOpen.value = false;
+};
+
+/** Обновляет путь один раз после выезда карточки, сохраняя контекст ПЗ. */
+const finishOrderClose = (): void => {
+  if (orderOpen.value || !selectedOrder.value) return;
   selectedOrder.value = null;
+  orderComponent.value = null;
   emit('unmount-refresh');
 };
 
@@ -177,6 +216,20 @@ const groups = computed<IOperationPathOrderGroup[]>(() =>
       ...group,
       rows: rows.value.filter(row => row.group === group.key)
     }))
+);
+
+watch(
+  isBusy,
+  (busy): void => {
+    if (!busy) return;
+    // Сохраняем размеры обоих разделов до ответа любого из трёх запросов таблицы.
+    for (const group of groups.value) {
+      skeletonCounts.value[group.key] = hasLoaded.value
+        ? Math.max(group.rows.length, 1)
+        : 2;
+    }
+  },
+  { immediate: true, flush: 'sync' }
 );
 
 /** Суммирует заказанное количество только видимых, не удалённых заказов склада. */
@@ -252,6 +305,7 @@ const refresh = async (): Promise<void> => {
   }
 
   rows.value = nextRows;
+  hasLoaded.value = true;
   error.value = results.some(result => result.status === 'rejected');
   loading.value = false;
 };
@@ -260,7 +314,10 @@ watch(
   () => [props.entityId, props.entityType],
   (): void => {
     rows.value = [];
+    hasLoaded.value = false;
+    orderOpen.value = false;
     selectedOrder.value = null;
+    orderComponent.value = null;
     void refresh();
   },
   { immediate: true }
@@ -268,8 +325,9 @@ watch(
 
 onBeforeUnmount((): void => {
   requestVersion += 1;
+  selectedOrder.value = null;
 });
-defineExpose({ refresh });
+defineExpose({ refresh, isLoading: loading });
 </script>
 
 <style scoped>
@@ -293,5 +351,12 @@ defineExpose({ refresh });
   border: 0;
   background: transparent;
   font: inherit;
+}
+
+.operation-path-orders__total-skeleton {
+  display: inline-block;
+  width: 24px;
+  height: 14px;
+  vertical-align: middle;
 }
 </style>

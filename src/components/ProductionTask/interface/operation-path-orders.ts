@@ -4,6 +4,12 @@ export interface IOperationPathOrdersProps {
   entityId: number;
   entityType: EntityTypes;
   productionTaskId?: number | null;
+  loading?: boolean;
+}
+
+/** Количество строк, занимающих место загружаемого раздела таблицы ПП. */
+export interface IOperationPathOrdersSkeletonProps {
+  count: number;
 }
 
 export interface IOperationPathOrderRow {

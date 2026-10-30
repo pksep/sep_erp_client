@@ -2,12 +2,10 @@
   <div
     class="operation-path-tasks"
     data-tour-id="OperationPathTasks-Selection"
-    :aria-busy="state.loading || state.reordering"
-    :class="{
-      'operation-path-tasks--busy': state.loading || state.reordering
-    }"
+    :aria-busy="isLoading"
   >
     <YTable
+      class="operation-path-tasks__table"
       data-testid="OperationPathTasks-Table"
       :is-show-horizontal-scroll="false"
     >
@@ -38,116 +36,116 @@
           <YTableRow class="operation-path-tasks__group-row">
             <YTableTd colspan="8">Производственные задания</YTableTd>
           </YTableRow>
-          <YTableRow v-if="state.error">
+          <YTableRow v-if="state.error && !isLoading">
             <YTableTd class="center" colspan="8">
               <YButton size="little" type="outline" @click="loadTasks">
                 Повторить загрузку ПЗ
               </YButton>
             </YTableTd>
           </YTableRow>
-          <YTableRow
-            v-for="task of state.tasks"
-            :key="task.id"
-            class="operation-path-tasks__task-row"
-            :class="{ 'selected-tr': task.id === productionTaskId }"
-            :data-testid="`OperationPathTasks-Task-${task.id}`"
-            @click="emit('unmount-select', task)"
-          >
-            <YTableTd class="operation-path-tasks__control" @click.stop>
-              <YCheckbox
-                size="small"
-                :aria-label="`Выбрать ПЗ ${task.id}`"
-                :model-value="task.id === productionTaskId"
-                @click.prevent="emit('unmount-select', task)"
-              />
-            </YTableTd>
-            <YTableTd
-              class="operation-path-tasks__control operation-path-tasks__drag"
-              :draggable="!task.ban && !state.reordering"
-              @click.stop
-              @dragend="state.draggedId = null"
-              @dragover.prevent
-              @dragstart="state.draggedId = task.id"
-              @drop.prevent.stop="reorderTask(task)"
+          <OperationPathOrdersSkeleton
+            v-if="isLoading"
+            :count="skeletonTaskCount"
+          />
+          <template v-else>
+            <YTableRow
+              v-for="task of state.tasks"
+              :key="task.id"
+              class="operation-path-tasks__task-row"
+              :class="{ 'selected-tr': task.id === productionTaskId }"
+              :data-testid="`OperationPathTasks-Task-${task.id}`"
+              @click="emit('unmount-select', task)"
             >
-              <YIcon
-                v-if="!task.ban"
-                color="var(--text-light-color)"
-                name="move"
-              />
-            </YTableTd>
-            <YTableTd
-              class="operation-path-tasks__control"
-              @click.stop="
-                state.menuId = state.menuId === task.id ? null : task.id
-              "
-            >
-              <YPopover
-                v-if="!task.parent_production_task_id"
-                tooltip="Разделить ПЗ"
-                :is-show="state.menuId === task.id"
-                :options="[
-                  {
-                    value: 'Разделить ПЗ',
-                    disabled:
-                      !task.entityPositionId || task.transferableQuantity <= 0,
-                    disabledReason: 'Нет доступного количества для разделения',
-                    function: () => openTask(task, true)
-                  }
-                ]"
-                @close="state.menuId = null"
-              />
-            </YTableTd>
-            <YTableTd>
-              <button
-                class="operation-path-tasks__number link"
-                type="button"
-                :aria-label="`Открыть ПЗ ${task.id}`"
-                @click.stop="openTask(task)"
+              <YTableTd class="operation-path-tasks__control" @click.stop>
+                <YCheckbox
+                  size="small"
+                  :aria-label="`Выбрать ПЗ ${task.id}`"
+                  :model-value="task.id === productionTaskId"
+                  @click.prevent="emit('unmount-select', task)"
+                />
+              </YTableTd>
+              <YTableTd
+                class="operation-path-tasks__control operation-path-tasks__drag"
+                :draggable="!task.ban && !state.reordering"
+                @click.stop
+                @dragend="state.draggedId = null"
+                @dragover.prevent
+                @dragstart="state.draggedId = task.id"
+                @drop.prevent.stop="reorderTask(task)"
               >
-                <ProductionTaskNumber :production-task-id="task.id" />
-              </button>
-            </YTableTd>
-            <YTableTd>{{ getLocalDate(task.due_data) }}</YTableTd>
-            <YTableTd>{{
-              getLocalDateAndTime(
-                task.last_operation_plan_ready_time || undefined,
-                true
-              )
-            }}</YTableTd>
-            <YTableTd>{{ task.quantity }}</YTableTd>
-            <YTableTd
-              ><span
-                class="operation-path-tasks__status"
-                :class="
-                  task.isReady
-                    ? 'operation-path-tasks__status--ready'
-                    : 'operation-path-tasks__status--not-ready'
+                <YIcon
+                  v-if="!task.ban"
+                  color="var(--text-light-color)"
+                  name="move"
+                />
+              </YTableTd>
+              <YTableTd
+                class="operation-path-tasks__control"
+                @click.stop="
+                  state.menuId = state.menuId === task.id ? null : task.id
                 "
-                >{{ task.isReady ? 'Готово' : 'Не готово' }}</span
-              ></YTableTd
-            >
-          </YTableRow>
+              >
+                <YPopover
+                  v-if="!task.parent_production_task_id"
+                  tooltip="Разделить ПЗ"
+                  :is-show="state.menuId === task.id"
+                  :options="[
+                    {
+                      value: 'Разделить ПЗ',
+                      disabled:
+                        !task.entityPositionId ||
+                        task.transferableQuantity <= 0,
+                      disabledReason:
+                        'Нет доступного количества для разделения',
+                      function: () => openTask(task, true)
+                    }
+                  ]"
+                  @close="state.menuId = null"
+                />
+              </YTableTd>
+              <YTableTd>
+                <button
+                  class="operation-path-tasks__number link"
+                  type="button"
+                  :aria-label="`Открыть ПЗ ${task.id}`"
+                  @click.stop="openTask(task)"
+                >
+                  <ProductionTaskNumber :production-task-id="task.id" />
+                </button>
+              </YTableTd>
+              <YTableTd>{{ getLocalDate(task.due_data) }}</YTableTd>
+              <YTableTd>{{
+                getLocalDateAndTime(
+                  task.last_operation_plan_ready_time || undefined,
+                  true
+                )
+              }}</YTableTd>
+              <YTableTd>{{ task.quantity }}</YTableTd>
+              <YTableTd
+                ><span
+                  class="operation-path-tasks__status"
+                  :class="
+                    task.isReady
+                      ? 'operation-path-tasks__status--ready'
+                      : 'operation-path-tasks__status--not-ready'
+                  "
+                  >{{ task.isReady ? 'Готово' : 'Не готово' }}</span
+                ></YTableTd
+              >
+            </YTableRow>
+          </template>
         </tbody>
         <OperationPathOrders
           ref="orders"
           :entity-id="entityId"
           :entity-type="entityType"
+          :loading="isLoading"
           :production-task-id="productionTaskId"
           @unmount-refresh="refreshTasks"
           @unmount-select-stock="emit('unmount-select', null)"
         />
       </template>
     </YTable>
-    <!-- Скрытая таблица сохраняет высоту и прокрутку на время пересчёта. -->
-    <div
-      v-if="state.loading || state.reordering"
-      aria-label="Загрузка производственных заданий"
-      class="operation-path-tasks__loader"
-      role="status"
-    >
-      <MiniLoader />
-    </div>
     <ModalOneProductionTaskNew
       v-if="state.modalId"
       :id="state.modalId"
@@ -179,7 +177,7 @@ import type {
 } from './interface/operation-path-tasks';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import OperationPathOrders from './OperationPathOrders.vue';
-import MiniLoader from '@/UI/MiniLoader.vue';
+import OperationPathOrdersSkeleton from './OperationPathOrdersSkeleton.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { isAbortError, showMessage } from '@/utils';
@@ -193,6 +191,7 @@ const props = defineProps<IOperationPathTasksProps>();
 const emit = defineEmits<IOperationPathTasksEmit>();
 const permissions = usePermissionsStore();
 const orders = ref<InstanceType<typeof OperationPathOrders> | null>(null);
+const skeletonTaskCount = ref(2);
 const { fetchProductionTasksByEntity, fetchReorderProductionTasks } =
   useProductionTask();
 const state = reactive<IOperationPathTasksState>({
@@ -265,8 +264,7 @@ const openTask = (task: IProductionTaskByEntity, split = false): void => {
 const refreshTasks = async (): Promise<void> => {
   // Даты и количества обновляются из канонического API после мутации.
   const version = state.requestVersion + 1;
-  await loadTasks();
-  await orders.value?.refresh();
+  await refresh();
   if (version === state.requestVersion && !state.error) emit('unmount-refresh');
 };
 
@@ -350,8 +348,19 @@ onBeforeUnmount(() => {
   cancelReordering();
 });
 
-/** Позволяет пути отличать ожидаемый ответ списка ПЗ от ошибки загрузки. */
-const isLoading = computed<boolean>(() => state.loading);
+/** Показывает все разделы одним кадром после завершения самого медленного запроса. */
+const isLoading = computed<boolean>(
+  () => state.loading || state.reordering || Boolean(orders.value?.isLoading)
+);
+
+watch(
+  isLoading,
+  (loading): void => {
+    // Быстрый ответ ПЗ не меняет геометрию скелетона, пока ждём остальные разделы.
+    if (loading) skeletonTaskCount.value = state.tasks.length || 2;
+  },
+  { immediate: true, flush: 'sync' }
+);
 
 /** Перечитывает ПЗ и фактическую готовность заказов после изменения пути. */
 const refresh = async (): Promise<void> => {
@@ -364,27 +373,22 @@ defineExpose({ refresh, isLoading });
 <style scoped>
 .operation-path-tasks {
   /* Штатный scroll-контейнер YTable скругляет рамку и содержимое вместе. */
-  --scroll-wrapper-max-height: 356px;
+  --operation-path-orders-height: 356px;
   position: relative;
   width: 100%;
 }
 
-/* Не добавляем строку загрузки: геометрия таблицы остаётся прежней. */
-.operation-path-tasks--busy :deep(.scroll-wrapper),
-.operation-path-tasks--busy :deep(.scroll-wrapper *) {
-  visibility: hidden;
+.operation-path-tasks__table {
+  height: var(--operation-path-orders-height);
+  max-height: var(--operation-path-orders-height);
 }
 
-.operation-path-tasks__loader {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.operation-path-tasks :deep(.scroll-wrapper__slot) {
+.operation-path-tasks__table :deep(.scroll-wrapper__slot) {
   box-sizing: border-box;
+  /* Одинаковая высота до ответа API, после загрузки и при обновлениях. */
+  height: var(--operation-path-orders-height);
+  min-height: var(--operation-path-orders-height);
+  max-height: var(--operation-path-orders-height);
 }
 
 /* YTable автоматически создаёт трек при переполнении даже при false в prop. */

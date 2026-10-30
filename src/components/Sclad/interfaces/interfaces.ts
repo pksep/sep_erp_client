@@ -191,6 +191,7 @@ export interface IModalStockOrderSubEmit {
 
 export interface IModalStockOrderEmit extends IModalStockOrderSubEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-end-animation'): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
