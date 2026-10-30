@@ -145,9 +145,17 @@ export const taskByUserTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
+      title: 'Оборудование',
+      description:
+        'Оборудование текущей операции или её доли. Можно выбрать другой станок из справочника операции; название открывает карточку оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]' },
+    content: {
       title: 'Исполнитель',
       description:
-        'ФИО исполнителя, который назначен на выполнение операции. Можно изменить на другого исполнителя, который доступен для выполнения данной операции. При наведении на плюсик в правом верхнем углу ячейки появляется подсказка «Разделить операцию». Нажатие открывает разделение операции между исполнителями.'
+        'Сотрудник текущей операции или её доли. Выбор исполнителя не меняет оборудование. Название открывает карточку сотрудника с учётом прав просмотра; плюс открывает разделение операции.'
     }
   },
   {
@@ -375,8 +383,10 @@ export const taskByUserColumnTourSelectors: Partial<
   [tablesEnumConfig.number]: '[data-tour-id="ExecutiveTable-Th-Number"]',
   [tablesEnumConfig.productionTaskId]:
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
-  [tablesEnumConfig.responsibleUserName]:
+  [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:

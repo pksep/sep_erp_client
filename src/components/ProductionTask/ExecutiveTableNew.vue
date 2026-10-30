@@ -380,6 +380,7 @@ import {
   IExecutiveTableEmit,
   IExecutiveMark,
   IExecutiveTableItemNew,
+  IExecutiveTableItemAbstact,
   IExecutiveTableNewProps
 } from '@/components/ProductionTask/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
@@ -962,9 +963,9 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     column => !savedColumnFields.has(column)
   );
 
-  // Сохраненная видимость пользователя остается основной.
+  // Сохранённые настройки не возвращают колонки, исключённые текущей страницей.
   const visibleSavedColumns = savedColumns
-    .filter(item => item.isShow)
+    .filter(item => item.isShow && defaultColumns.includes(item.columnName))
     .map(item => item.columnName as tablesEnumConfig);
 
   // Старый пользовательский порядок не трогаем, новые поля добавляем в конец.
@@ -1281,9 +1282,10 @@ const handleLoadOptionsEquipment = (position: IExecutiveTableItemNew): void => {
  * @returns Опции пользователей или оборудования.
  */
 const getExecuterFilterOptions = (
-  position: IExecutiveTableItemNew
+  position: IExecutiveTableItemNew,
+  executerType: ExecutiveTypeEnum = props.type
 ): IOption<string>[] => {
-  if (isUserExecuterType()) {
+  if (executerType === ExecutiveTypeEnum.user) {
     // Для пользователя опции всегда берем из user-фильтра по типу операции.
     return (
       stateUsers.optionsByTypeOperationId[
@@ -1307,13 +1309,18 @@ const isEquipmentOptionDisabled = (
   equipmentId: number
 ): boolean => {
   // Для пользователей, сборок и изделий правило блокировки оборудования не применяется.
-  if (isUserExecuterType() || position.type !== IzdType.detal) return false;
+  if (position.type !== IzdType.detal) return false;
 
   // Без списка занятых станков блокировать нечего.
   if (!position.usedEquipmentsId?.length) return false;
 
   // Текущий станок этой операции должен оставаться доступным в списке.
-  if (position.executerEntity?.id === equipmentId) return false;
+  if (
+    position.responsibleEquipment?.id === equipmentId ||
+    (position.executerType === ExecutiveTypeEnum.equipment &&
+      position.executerEntity?.id === equipmentId)
+  )
+    return false;
 
   // Блокируем станок, если он уже используется в другой операции этой детали.
   return position.usedEquipmentsId.some(id => +id === equipmentId);
@@ -1361,14 +1368,46 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
   );
 };
 
+/** Возвращает ресурс выбранной колонки, сохраняя совместимость прежних строк. */
+const getExecuterEntity = (
+  position: IExecutiveTableItemNew,
+  executerType: ExecutiveTypeEnum
+): IExecutiveTableItemAbstact | null => {
+  // Явные поля различают пользователя и оборудование одной операции.
+  if (
+    executerType === ExecutiveTypeEnum.equipment &&
+    position.responsibleEquipment
+  ) {
+    return {
+      id: position.responsibleEquipment.id,
+      label: position.responsibleEquipment.name
+    };
+  }
+
+  if (executerType === ExecutiveTypeEnum.user && position.responsibleUser) {
+    return {
+      id: position.responsibleUser.id,
+      label: position.responsibleUser.login
+    };
+  }
+
+  // Старые потребители передают только основной ресурс.
+  return position.executerType === executerType
+    ? position.executerEntity ?? null
+    : null;
+};
+
 /**
  * Рендерит ячейку выбора исполнителя.
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки исполнителя.
  */
-const renderExecuterCell = (data: {
-  position: IExecutiveTableItemNew;
-}): VNodeChild => {
+const renderExecuterCell = (
+  data: { position: IExecutiveTableItemNew },
+  executerType: ExecutiveTypeEnum = props.type
+): VNodeChild => {
+  const executerEntity = getExecuterEntity(data.position, executerType);
+  const isUser = executerType === ExecutiveTypeEnum.user;
   return h(
     ProductionTaskExecuterCell,
     getExecuterSplitBindings(data.position),
@@ -1382,35 +1421,37 @@ const renderExecuterCell = (data: {
             isSearch: true,
             isUseAnchor: true,
             title: '',
-            options: getExecuterFilterOptions(data.position),
+            options: getExecuterFilterOptions(data.position, executerType),
             onChange: (id: string) =>
               handleChangeExecuter(
                 data.position.operationPosId,
                 id,
-                data.position.assignmentId
+                data.position.assignmentId,
+                executerType
               ),
-            onUnmountOpenOnce: isUserExecuterType()
+            onUnmountOpenOnce: isUser
               ? () => handleLoadOptionsUsers(data.position)
               : () => handleLoadOptionsEquipment(data.position),
-            onUnmountPagination: isUserExecuterType() ? undefined : paginate,
-            onDisabledClick: isUserExecuterType()
+            onUnmountPagination: isUser ? undefined : paginate,
+            onDisabledClick: isUser
               ? undefined
               : handleDisabledEquipmentOptionClick
           },
           {
             body: (slotBodyProps: { closeOpenList: () => void }) =>
-              data.position.executerEntity
+              executerEntity
                 ? h('div', { class: 'executive-table__executer-wrapper' }, [
                     withDirectives(
                       h(
                         'div',
                         {
                           class: 'executive-table__executer link',
-                          onClick: () => handleClickOnExecuter(data.position)
+                          onClick: () =>
+                            handleClickOnExecuter(data.position, executerType)
                         },
-                        data.position.executerEntity.label
+                        executerEntity.label
                       ),
-                      data.position.executerType === ExecutiveTypeEnum.user
+                      isUser
                         ? [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
                         : []
                     ),
@@ -1422,7 +1463,7 @@ const renderExecuterCell = (data: {
                         type: ButtonTypeEnum.secondary,
                         onClick: () => {
                           // Пользовательский reset только закрывает фильтр.
-                          if (!isUserExecuterType()) {
+                          if (!isUser && executerType === props.type) {
                             handleResetExecuter(data.position.operationPosId);
                           }
 
@@ -1753,15 +1794,29 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
           headerLabel: data =>
             renderExecutiveHeader(
               data,
-              props.type === ExecutiveTypeEnum.user
-                ? 'Исполнитель'
-                : 'Оборудование',
+              'Оборудование',
               'ExecutiveTable-Th-Equipment',
               false
             ),
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Equipment',
-          render: renderExecuterCell
+          render: data => renderExecuterCell(data, ExecutiveTypeEnum.equipment)
+        });
+        break;
+
+      case tablesEnumConfig.responsibleUserName:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveHeader(
+              data,
+              'Исполнитель',
+              'ExecutiveTable-Th-ResponsibleUser',
+              false
+            ),
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-ResponsibleUser',
+          render: data => renderExecuterCell(data, ExecutiveTypeEnum.user)
         });
         break;
 
@@ -2715,16 +2770,21 @@ const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
  * Открывает модально окно исполнителя (пользователя / оборудования)
  * @param position
  */
-const handleClickOnExecuter = (position: IExecutiveTableItemNew): void => {
-  if (!position.executerEntity) return;
+const handleClickOnExecuter = (
+  position: IExecutiveTableItemNew,
+  executerType: ExecutiveTypeEnum = position.executerType
+): void => {
+  const entity = getExecuterEntity(position, executerType);
 
-  state.selectedId = position.executerEntity.id;
+  if (!entity) return;
 
-  if (position.executerType === ExecutiveTypeEnum.user) {
+  state.selectedId = entity.id;
+
+  if (executerType === ExecutiveTypeEnum.user) {
     state.isShowUserModal = true;
   }
 
-  if (position.executerType === ExecutiveTypeEnum.equipment) {
+  if (executerType === ExecutiveTypeEnum.equipment) {
     state.isShowEquipmentModal = true;
   }
 };
@@ -2742,7 +2802,8 @@ const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
 const handleChangeExecuter = (
   operationPosId: number,
   executerId: string,
-  assignmentId?: number | null
+  assignmentId?: number | null,
+  executerType: ExecutiveTypeEnum = props.type
 ): void => {
   // Находим строку, чтобы проверить ограничения выбора оборудования.
   const position = state.positons.find(
@@ -2751,7 +2812,11 @@ const handleChangeExecuter = (
       (item.assignmentId ?? null) === (assignmentId ?? null)
   );
 
-  if (position && isEquipmentOptionDisabled(position, +executerId)) {
+  if (
+    executerType === ExecutiveTypeEnum.equipment &&
+    position &&
+    isEquipmentOptionDisabled(position, +executerId)
+  ) {
     // Не позволяем сохранить станок, занятый другой операцией детали.
     handleDisabledEquipmentOptionClick(executerId);
 
@@ -2759,10 +2824,23 @@ const handleChangeExecuter = (
   }
 
   // Подпись зависит от текущего типа исполнителя таблицы.
-  const executerLabel = getExecuterLabel(executerId);
+  const executerLabel = getExecuterLabel(executerId, executerType);
 
   if (!executerLabel) {
     showMessage('', 'Не возможно найти исполнителя', 'e');
+    return;
+  }
+
+  // Дополнительная колонка передаёт тип ресурса без изменения старого события.
+  if (executerType !== props.type) {
+    emit(
+      'unmount-change-resource',
+      operationPosId,
+      +executerId,
+      executerLabel,
+      assignmentId,
+      executerType
+    );
     return;
   }
 
@@ -2780,8 +2858,11 @@ const handleChangeExecuter = (
  * @param executerId - Id выбранного пользователя или оборудования.
  * @returns Логин пользователя, название оборудования или undefined.
  */
-const getExecuterLabel = (executerId: string): string | undefined => {
-  if (isUserExecuterType()) {
+const getExecuterLabel = (
+  executerId: string,
+  executerType: ExecutiveTypeEnum = props.type
+): string | undefined => {
+  if (executerType === ExecutiveTypeEnum.user) {
     // Для пользователя отображаем login из загруженного списка пользователей.
     return getUserById(executerId)?.login;
   }

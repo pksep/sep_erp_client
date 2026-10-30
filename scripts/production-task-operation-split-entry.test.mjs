@@ -288,6 +288,121 @@ test('equipment: changing an executor uses the canonical endpoint for exactly on
   assert.equal(reloads, 1);
 });
 
+for (const [page, primaryType] of [
+  ['TaskByTOperation', 'user'],
+  ['TaskByTOperationMetalloworking', 'equipment']
+]) {
+  test(`${page}: each resource column calls its canonical endpoint for the selected share`, async () => {
+    const calls = [];
+    const position = {
+      operationPosId: 71,
+      assignmentId: 82,
+      executerType: primaryType,
+      responsibleEquipment: { id: 18, name: 'Станок' },
+      responsibleUser: { id: 31, login: 'Сотрудник' }
+    };
+    const handlers = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['unmountChangeExecuter', 'saveExecuterInPosition'],
+      {
+        state: { positions: [position] },
+        ExecutiveTypeEnum: { equipment: 'equipment', user: 'user' },
+        fetchSetEquipmentToProductionTaskItem: async (...args) =>
+          calls.push(['equipment', ...args]),
+        fetchSetResponsibleToProductionTaskItem: async (...args) =>
+          calls.push(['user', ...args]),
+        reloadOperation: async () => {},
+        isClientError: () => false,
+        showMessage: () => assert.fail('Unexpected resource error')
+      }
+    );
+
+    await handlers.unmountChangeExecuter(
+      71,
+      42,
+      'Новый станок',
+      82,
+      'equipment'
+    );
+    await handlers.unmountChangeExecuter(71, 42, 'Новый сотрудник', 82, 'user');
+    await handlers.unmountChangeExecuter(71, 42, 'Чужая доля', 83, 'user');
+    assert.deepEqual(calls, [
+      ['equipment', 71, 42, 82],
+      ['user', { productionPosId: 71, userId: 42 }, 82]
+    ]);
+    assert.equal(position.responsibleEquipment.id, 18);
+    assert.equal(position.responsibleUser.id, 31);
+  });
+}
+
+test('operation table resolves both resources and sends the secondary resource type', () => {
+  const events = [];
+  const position = {
+    operationPosId: 71,
+    assignmentId: 82,
+    executerType: 'user',
+    executerEntity: { id: 99, label: 'Legacy' },
+    responsibleEquipment: { id: 18, name: 'Станок' },
+    responsibleUser: { id: 31, login: 'Сотрудник' }
+  };
+  const handlers = loadHandlers(
+    'components/ProductionTask/ExecutiveTableNew.vue',
+    ['getExecuterEntity', 'getExecuterLabel', 'handleChangeExecuter'],
+    {
+      props: { type: 'user' },
+      state: { positons: [position] },
+      ExecutiveTypeEnum: { equipment: 'equipment', user: 'user' },
+      getEquipmentById: () => ({ name: 'Новый станок' }),
+      getUserById: () => ({ login: 'Новый сотрудник' }),
+      isEquipmentOptionDisabled: () => false,
+      emit: (...args) => events.push(args)
+    }
+  );
+
+  assert.deepEqual(handlers.getExecuterEntity(position, 'equipment'), {
+    id: 18,
+    label: 'Станок'
+  });
+  assert.deepEqual(handlers.getExecuterEntity(position, 'user'), {
+    id: 31,
+    label: 'Сотрудник'
+  });
+  handlers.handleChangeExecuter(71, '42', 82, 'equipment');
+  handlers.handleChangeExecuter(71, '43', 82, 'user');
+  assert.deepEqual(events, [
+    ['unmount-change-resource', 71, 42, 'Новый станок', 82, 'equipment'],
+    ['unmount-change-executer', 71, 43, 'Новый сотрудник', 82]
+  ]);
+});
+
+test('employee table equipment selector preserves the employee and targets the selected share', () => {
+  const events = [];
+  const position = {
+    id: 1,
+    operationPositionId: 71,
+    assignmentId: 82,
+    responsibleUser: { id: 31, login: 'Сотрудник' }
+  };
+  const { renderEquipmentCell } = loadHandlers(
+    'components/ProductionTask/ExecutiveContent.vue',
+    ['renderEquipmentCell'],
+    {
+      h: Vue.h,
+      props: { dataTestid: 'Employee' },
+      ProductionTaskExecuterCell: {},
+      BaseFilter: {},
+      getExecuterSplitBindings: () => ({}),
+      stateEquipment: { optionsByTypeOperationId: {} },
+      getEquipmentById: () => ({ id: 42, name: 'Новый станок' }),
+      emit: (...args) => events.push(args)
+    }
+  );
+  const cell = renderEquipmentCell({ position });
+  cell.children.default().props.onChange('42');
+  assert.deepEqual(events, [['unmount-change-equipment', 71, 42, 82]]);
+  assert.equal(position.responsibleUser.id, 31);
+});
+
 /** Executes production handlers with isolated API and page dependencies. */
 function loadHandlers(
   path,
@@ -1368,6 +1483,7 @@ test('operation table assigns machines outside the page filter and keeps occupie
       props,
       stateEquipment,
       isUserExecuterType: () => false,
+      ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
       IzdType: { detal: 'detal' },
       loadEquipmentForFilter: async typeId => {
         loaded.push(typeId);
@@ -1383,6 +1499,7 @@ test('operation table assigns machines outside the page filter and keeps occupie
     type: 'detal',
     currentOperation: { typeOperationId: 71 },
     usedEquipmentsId: [12],
+    executerType: 'equipment',
     executerEntity: { id: 10 }
   };
 
@@ -2855,6 +2972,7 @@ for (const component of [
       `components/ProductionTask/${component}.vue`,
       [handler],
       {
+        props: { type: 'equipment' },
         state: { positions: [selected], positons: [selected] },
         ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' },
         emit: (...args) => events.push(args),

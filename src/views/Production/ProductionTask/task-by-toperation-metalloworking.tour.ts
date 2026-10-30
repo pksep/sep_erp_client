@@ -143,7 +143,15 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Название оборудования, которое назначено на выполнение операции. Можно изменить на другое оборудование, которое доступно для выполнения данной операции. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между оборудованием.'
+        'Оборудование текущей операции или её доли. Можно выбрать другой станок из справочника операции; название открывает карточку оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]' },
+    content: {
+      title: 'Исполнитель',
+      description:
+        'Сотрудник текущей операции или её доли. Выбор исполнителя не меняет оборудование. Название открывает карточку сотрудника с учётом прав просмотра; плюс открывает разделение операции.'
     }
   },
   {
@@ -374,6 +382,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
   [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:

@@ -135,12 +135,17 @@ for (const [page, getter, configKey] of [
   ]
 ]) {
   test(`${page}: settings keep operation columns and reject deleted mark columns`, () => {
+    const configTables = { value: { [configKey]: oldConfig } };
     const handlers = loadDeclarations(
       `views/Production/ProductionTask/${page}.vue`,
       [
-        ...(page === 'TaskByEquipment'
-          ? ['taskByEquipmentDefaultColumnOrder']
-          : []),
+        {
+          TaskByEquipment: 'taskByEquipmentDefaultColumnOrder',
+          TaskByUser: 'taskByUserDefaultColumnOrder',
+          TaskByTOperation: 'taskByOperationDefaultColumnOrder',
+          TaskByTOperationMetalloworking:
+            'taskByOperationMetalloworkingDefaultColumnOrder'
+        }[page],
         'defaultExportColumns',
         getter,
         'cloneDefaultExportColumns',
@@ -152,15 +157,18 @@ for (const [page, getter, configKey] of [
         createCorrectColumnConfig,
         orderWorkStartColumns,
         isProductionTaskCompletionColumn,
-        configTables: { value: { [configKey]: oldConfig } }
+        configTables
       }
     );
 
     assert.deepEqual(
       handlers[getter]().map(item => item.columnName),
-      page === 'TaskByEquipment'
-        ? [tablesEnumConfig.responsibleUserName, ...retained]
-        : retained
+      [
+        page === 'TaskByUser'
+          ? tablesEnumConfig.responsibleEquipment
+          : tablesEnumConfig.responsibleUserName,
+        ...retained
+      ]
     );
     const settings = handlers.createExportColumnsByConfig(oldConfig);
     assert.equal(
@@ -175,5 +183,54 @@ for (const [page, getter, configKey] of [
       settings.some(item => item.field === tablesEnumConfig.nextOperation),
       true
     );
+
+    for (const field of [
+      tablesEnumConfig.responsibleEquipment,
+      tablesEnumConfig.responsibleUserName
+    ]) {
+      assert.ok(
+        handlers.cloneDefaultExportColumns().some(item => item.field === field),
+        `${page}: default settings include ${field}`
+      );
+    }
+
+    const addedResource =
+      page === 'TaskByUser'
+        ? tablesEnumConfig.responsibleEquipment
+        : tablesEnumConfig.responsibleUserName;
+    const savedResource =
+      page === 'TaskByUser'
+        ? tablesEnumConfig.responsibleUserName
+        : tablesEnumConfig.responsibleEquipment;
+    const savedSettings = [
+      { columnName: retained[1], isShow: true, position: 0 },
+      { columnName: savedResource, isShow: false, position: 1 },
+      { columnName: retained[0], isShow: true, position: 2 }
+    ];
+    const snapshot = structuredClone(savedSettings);
+    configTables.value[configKey] = savedSettings;
+
+    const augmentedSettings = handlers[getter]();
+    const resourceOrder =
+      page === 'TaskByUser'
+        ? [addedResource, savedResource]
+        : [savedResource, addedResource];
+
+    assert.deepEqual(
+      augmentedSettings.map(item => item.columnName),
+      [retained[1], ...resourceOrder, retained[0]],
+      'Adding the adjacent resource preserves the saved order'
+    );
+    assert.equal(
+      augmentedSettings.find(item => item.columnName === savedResource).isShow,
+      false,
+      'The existing resource stays hidden'
+    );
+    assert.equal(
+      augmentedSettings.find(item => item.columnName === addedResource).isShow,
+      true,
+      'The new resource is visible before settings are saved again'
+    );
+    assert.deepEqual(savedSettings, snapshot);
   });
 }

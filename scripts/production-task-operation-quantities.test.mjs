@@ -24,6 +24,23 @@ const adapters = [
 ];
 
 for (const [name, path, mapper] of adapters) {
+  if (name !== 'equipment') {
+    test(`${name}: keeps equipment and employee independent in a resource share`, () => {
+      const map = loadAdapter(path, mapper);
+      const source = {
+        ...fixture(1),
+        assignmentId: 82,
+        mainEquipment: { id: 18, name: 'Станок доли' },
+        responsibleUser: { id: 31, login: 'Исполнитель доли' }
+      };
+      const mapped = map(source);
+
+      assert.deepEqual(mapped.responsibleEquipment, source.mainEquipment);
+      assert.deepEqual(mapped.responsibleUser, source.responsibleUser);
+      assert.equal(mapped.assignmentId, 82);
+    });
+  }
+
   test(`${name}: maps assignment identity for independent manual start editing`, () => {
     const map = loadAdapter(path, mapper);
     const source = fixture(1);

@@ -22,6 +22,7 @@ import {
   ITaskByOperations,
   IzdType,
   ModelOperation,
+  ModelEquipment,
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
@@ -124,6 +125,8 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
+  responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
   assignmentId?: number | null;
   id: number;
   idx: number;
@@ -224,11 +227,20 @@ export interface IExecutiveTableEmit
     ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
+  (
+    e: 'unmount-change-resource',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string,
+    assignmentId: number | null | undefined,
+    executerType: ExecutiveTypeEnum
+  ): void;
 }
 
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
+  responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   id: number;
   numberTask: string;
   dateExecution: string;
@@ -322,6 +334,12 @@ export interface IExecutiveContentEmit
     operationPositionId: number
   ): void;
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-change-equipment',
+    operationPosId: number,
+    equipmentId: number,
+    assignmentId?: number | null
+  ): void;
   (
     e: 'unmount-edit-start-time',
     operationPositionId: number,

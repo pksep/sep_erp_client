@@ -158,6 +158,7 @@
                       :sort-arr="visibleColumns"
                       :total-info="automaticTable.state.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-equipment="handleChangeEquipment"
                       @unmount-change-executer="
                         (operationPosId, userId, _label, assignmentId) =>
                           handleChangeResponsible(
@@ -319,6 +320,7 @@ import {
   type IWorkloadByOperationData,
   type WorkStartCalcTypeFilter,
   StockOrderType,
+  createCorrectColumnConfig,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import useCalendar from '@/extensions/use-calendar';
@@ -363,6 +365,7 @@ const route = useRoute();
 const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
+  fetchSetEquipmentToProductionTaskItem,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
   fetchSetStartTimeByUserId
@@ -556,99 +559,104 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
   { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
   {
+    label: 'Оборудование',
+    field: tablesEnumConfig.responsibleEquipment,
+    position: 2
+  },
+  {
     label: 'Исполнитель',
     field: tablesEnumConfig.responsibleUserName,
-    position: 2
+    position: 3
   },
   {
     label: 'Дата выполнения',
     field: tablesEnumConfig.productionTaskDueDate,
-    position: 3
+    position: 4
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
   {
     label: 'Время изг. дефицитных Д/СБ',
     field: tablesEnumConfig.deficitChildCreateTime,
-    position: 10
+    position: 11
   },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 11
+    position: 12
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 12
+    position: 13
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 14
+    position: 15
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 15
+    position: 16
   },
   {
     label: 'Требуемое время готовности',
     field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 16
+    position: 17
   },
   {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 17
+    position: 18
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 18
+    position: 19
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
-    position: 19
+    position: 20
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 20
+    position: 21
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 21
+    position: 22
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 22
+    position: 23
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 23
+    position: 24
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 24
+    position: 25
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 25
+    position: 26
   }
 ];
 
@@ -720,10 +728,20 @@ const cloneDefaultExportColumns =
  * @returns Конфиг таблицы производственных заданий по пользователю.
  */
 const getTaskByUserConfig = (): ITableConfigItem[] => {
-  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_user ?? []).filter(
+  const columns = (configTables.value?.production_task_by_user ?? []).filter(
     item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  );
+
+  if (columns.length === 0) return [];
+
+  // Новая колонка появляется рядом с исполнителем, не сбрасывая сохранённую видимость.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns = taskByUserDefaultColumnOrder.filter(
+    field =>
+      field === tablesEnumConfig.responsibleEquipment || savedFields.has(field)
+  );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -965,6 +983,38 @@ const handleChangeDate = (newDate: Date): void => {
 
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
+};
+
+/** Сохраняет оборудование выбранной операции через штатный API назначения. */
+const handleChangeEquipment = async (
+  operationPosId: number,
+  equipmentId: number,
+  assignmentId?: number | null
+): Promise<void> => {
+  const position = automaticTable.state.positions.find(
+    item =>
+      item.operationPositionId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
+  );
+
+  if (!position || position.responsibleEquipment?.id === equipmentId) return;
+
+  try {
+    // Передаём assignmentId, чтобы менять только выбранную долю операции.
+    await fetchSetEquipmentToProductionTaskItem(
+      operationPosId,
+      equipmentId,
+      assignmentId
+    );
+    await handleProductionTaskUpdated();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**

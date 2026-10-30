@@ -122,6 +122,7 @@
                 :type="ExecutiveTypeEnum.user"
                 @unmount-change-executer="unmountChangeExecuter"
                 @unmount-change-idx="unmountChangePosition"
+                @unmount-change-resource="unmountChangeExecuter"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-sort="handleSort"
@@ -213,6 +214,7 @@ import {
   ModelOperation,
   ProductionPlanSortField,
   StockOrderType,
+  createCorrectColumnConfig,
   tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
@@ -345,34 +347,39 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
   { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
   {
-    label: 'Исполнитель',
+    label: 'Оборудование',
     field: tablesEnumConfig.responsibleEquipment,
     position: 2
   },
   {
-    label: 'Дата выполнения',
-    field: tablesEnumConfig.productionTaskDueDate,
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
     position: 3
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 4
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 10
+    position: 11
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 11
+    position: 12
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
@@ -380,33 +387,33 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
-    position: 14
-  },
-  {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 15
-  },
-  {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 16
-  },
-  {
-    label: 'Дельта по времени',
-    field: tablesEnumConfig.deltaTime,
-    position: 17
-  },
-  {
-    label: 'Расчетное время выполнения ч/мин',
-    field: tablesEnumConfig.calculateAssembleTime,
-    position: 18
+    position: 14
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
+    position: 15
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    position: 17
+  },
+  {
+    label: 'Дельта по времени',
+    field: tablesEnumConfig.deltaTime,
+    position: 18
+  },
+  {
+    label: 'Расчетное время выполнения ч/мин',
+    field: tablesEnumConfig.calculateAssembleTime,
     position: 19
   },
   {
@@ -530,10 +537,20 @@ const { startThisTour: startTour } = useTour(
  * @returns Конфиг таблицы производственных заданий по операции.
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
-  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ?? []).filter(
-    item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  const columns = (
+    configTables.value?.production_task_by_operation ?? []
+  ).filter(item => !isProductionTaskCompletionColumn(item.columnName));
+
+  if (columns.length === 0) return [];
+
+  // Добавляем новую колонку рядом с ресурсом, сохраняя скрытие и порядок старых полей.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns = taskByOperationDefaultColumnOrder.filter(
+    field =>
+      field === tablesEnumConfig.responsibleUserName || savedFields.has(field)
+  );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -676,7 +693,8 @@ const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
   executerLabel: string,
-  assignmentId?: number | null
+  assignmentId?: number | null,
+  executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user
 ): Promise<void> => {
   const task = state.positions.find(
     item =>
@@ -688,9 +706,19 @@ const unmountChangeExecuter = async (
   if (!task) return;
 
   // Повторный выбор текущего исполнителя не отправляем на сервер.
-  if (task?.executerEntity?.id === executerId) return;
+  const currentResourceId =
+    executerType === ExecutiveTypeEnum.user
+      ? task.responsibleUser?.id
+      : task.responsibleEquipment?.id;
 
-  await saveExecuterInPosition(task, executerId);
+  if (
+    (currentResourceId ??
+      (executerType === task.executerType ? task.executerEntity?.id : null)) ===
+    executerId
+  )
+    return;
+
+  await saveExecuterInPosition(task, executerId, executerType);
   await reloadOperation();
 };
 
@@ -760,13 +788,14 @@ const handleOpenSelectedVisible = (): void => {
  */
 const saveExecuterInPosition = async (
   task: IExecutiveTableItemNew,
-  executerId: number
+  executerId: number,
+  executerType: ExecutiveTypeEnum = task.executerType
 ): Promise<void> => {
   try {
     // Показываем загрузчик на время сохранения исполнителя.
     state.loader = true;
 
-    if (task.executerType === ExecutiveTypeEnum.equipment) {
+    if (executerType === ExecutiveTypeEnum.equipment) {
       // Для оборудования используем  API назначения оборудования.
       await fetchSetEquipmentToProductionTaskItem(
         task.operationPosId,
@@ -861,6 +890,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
     assembleId: item.assembleId,
+    responsibleEquipment: item.mainEquipment ?? null,
+    responsibleUser: item.responsibleUser ?? null,
     executerEntity: item.responsibleUser
       ? {
           id: item.responsibleUser.id,
