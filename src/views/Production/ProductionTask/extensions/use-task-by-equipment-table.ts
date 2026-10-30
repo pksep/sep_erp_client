@@ -197,7 +197,8 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     searchString: state.searchString,
     sort: state.sort.length ? state.sort : undefined,
     workStartCalcTypeFilter: options.filters.workStartCalcTypeFilter,
-    isShowCbed: options.filters.isShowCbed
+    isShowCbed: options.filters.isShowCbed,
+    includeAllEntityTypes: options.filters.includeAllEntityTypes
   });
 
   /** Выгружает все страницы текущего раздела, не только уже показанные строки. */

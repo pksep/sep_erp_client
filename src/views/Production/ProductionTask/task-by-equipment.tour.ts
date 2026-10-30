@@ -16,21 +16,11 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-CbedCalcType"]'
-    },
-    content: {
-      title: 'Тип расчёта сборок и изделий',
-      description:
-        'Независимый фильтр типа расчёта для таблицы сборок и изделий, её итогов и экспорта Excel.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',
       description:
-        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Сборочные единицы и изделия показаны отдельно.'
+        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Детали, сборочные единицы и изделия показаны в одной таблице.'
     }
   },
   {
@@ -51,9 +41,9 @@ export const taskByEquipmentTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
-      title: 'Конфигурация таблиц',
+      title: 'Конфигурация таблицы',
       description:
-        'Кнопка справа от календарей открывает общую настройку видимости и позиций колонок обеих таблиц.'
+        'Кнопка справа от календарей открывает настройку видимости и позиций колонок единой таблицы.'
     }
   },
   // Workload Accordion
@@ -142,70 +132,13 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Печать производственных заданий',
       description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
+        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор не меняет настройки видимости таблицы.'
     }
   },
   {
     attachTo: {
       element: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]'
     },
-    content: {
-      title: 'Экспорт в Excel',
-      description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]'
-    },
-    content: {
-      title: 'Дата сборок и изделий',
-      description:
-        'Дата начала планирования для таблицы сборочных единиц и изделий.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
-    },
-    content: {
-      title: 'Диапазон сборок и изделий',
-      description:
-        'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
-    },
-    content: {
-      title: 'Требуемая готовность текущей операции',
-      description:
-        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
-    },
-    content: {
-      title: 'Конфигурация таблиц',
-      description:
-        'Настройки столбцов также доступны рядом с фильтрами сборочных единиц и изделий. Обе кнопки открывают одну панель с общими настройками.'
-    }
-  },
-  ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
-    content: {
-      title: 'Печать сборок и изделий',
-      description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
       description:
@@ -226,17 +159,6 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-AutomaticTable'
-    },
-    {
-      calendarSelectors: [
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
-      ],
-      printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
-      exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
-      tourIdPrefix: 'TaskByEquipment-CbedTable'
     }
   ];
 

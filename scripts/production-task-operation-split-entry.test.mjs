@@ -273,7 +273,6 @@ test('equipment: changing an executor uses the canonical endpoint for exactly on
           { operationPosId: 71, assignmentId: 83, responsibleUser: { id: 19 } }
         ]
       },
-      stateCbed: { tasks: [] },
       fetchSetResponsibleToProductionTaskItem: async (...args) => {
         saved.push(args);
       },
@@ -998,7 +997,7 @@ for (const [page, type] of [
 
 for (const [page, routeParam, tableCount] of [
   ['TaskByUser', 'userId', 1],
-  ['TaskByEquipment', 'equipmentId', 2]
+  ['TaskByEquipment', 'equipmentId', 1]
 ]) {
   test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
     const decompositionModal = {};
@@ -1054,7 +1053,6 @@ for (const [page, routeParam, tableCount] of [
       dependencies.automaticTable = { reload: reload('automatic') };
     } else {
       dependencies.reloadAutomatic = reload('automatic');
-      dependencies.reloadCbed = reload('cbed');
     }
 
     const { handleProductionTaskUpdated } = loadHandlers(

@@ -1,3 +1,6 @@
+diff --git a/node_modules/@pksep/zod-shared/.bun-tag-24621b114cdf096c b/.bun-tag-24621b114cdf096c
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/dist/ai-mcp/schemas/ai-mcp.schema.js b/dist/ai-mcp/schemas/ai-mcp.schema.js
 index 1b975e7f628b00a5b5e5c6739d136da6440738cd..73d2c8c22be8ae91616f08e78333bb3ed9d16fb5 100644
 --- a/dist/ai-mcp/schemas/ai-mcp.schema.js
@@ -19,7 +22,7 @@ index 1b975e7f628b00a5b5e5c6739d136da6440738cd..73d2c8c22be8ae91616f08e78333bb3e
      columns: z.array(z.string().trim().min(1).max(100)).min(1).max(30).optional(),
      filters: z.record(z.string(), z.unknown()).default({})
 diff --git a/dist/excel-export/excel-export.dto.d.ts b/dist/excel-export/excel-export.dto.d.ts
-index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96df72b7706 100644
+index 00e5cd6737d810d968492888bc5a149697289b7b..0ceb10a48b1e57f1ecf307c2835db385134f1d19 100644
 --- a/dist/excel-export/excel-export.dto.d.ts
 +++ b/dist/excel-export/excel-export.dto.d.ts
 @@ -2,6 +2,7 @@ import { z } from 'zod';
@@ -261,7 +264,39 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          equipmentId: z.ZodNumber;
          searchString: z.ZodOptional<z.ZodString>;
-@@ -2852,7 +2869,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+@@ -2780,6 +2797,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+         }>>>;
+         onlyTOperation: z.ZodOptional<z.ZodNumber>;
+         isShowCbed: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++        includeAllEntityTypes: z.ZodOptional<z.ZodBoolean>;
+         workStartCalcTypeFilter: z.ZodOptional<z.ZodArray<z.ZodNativeEnum<typeof import("..").WorkStartCalcTypeFilter>, "many">>;
+         sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+             sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../utils").ProductionPlanSortField>>>;
+@@ -2798,6 +2816,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+         }[];
+         equipmentId: number;
+         isShowCbed: boolean;
++        includeAllEntityTypes?: boolean | undefined;
+         searchString?: string | undefined;
+         range?: {
+             start?: any;
+@@ -2829,6 +2848,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+             end?: any;
+         } | null | undefined;
+         isShowCbed?: boolean | undefined;
++        includeAllEntityTypes?: boolean | undefined;
+     }>;
+ }, "strip", z.ZodTypeAny, {
+     filters: {
+@@ -2838,6 +2858,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+         }[];
+         equipmentId: number;
+         isShowCbed: boolean;
++        includeAllEntityTypes?: boolean | undefined;
+         searchString?: string | undefined;
+         range?: {
+             start?: any;
+@@ -2852,7 +2873,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
          } | null | undefined;
      };
      reportType: ExcelExportReportType.productionTaskEquipmentList;
@@ -270,8 +305,11 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          equipmentId: number;
-@@ -2875,7 +2892,7 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+@@ -2873,9 +2894,10 @@ export declare const CreateProductionTaskEquipmentExcelExportSchema: z.ZodObject
+             end?: any;
+         } | null | undefined;
          isShowCbed?: boolean | undefined;
++        includeAllEntityTypes?: boolean | undefined;
      };
      reportType: ExcelExportReportType.productionTaskEquipmentList;
 -    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
@@ -279,7 +317,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>;
  export declare const CreateProductionTaskAssemblyOperationExcelExportSchema: z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
-@@ -3133,7 +3150,7 @@ export declare const CreateProductionTaskMetalOperationExcelExportSchema: z.ZodO
+@@ -3133,7 +3155,7 @@ export declare const CreateProductionTaskMetalOperationExcelExportSchema: z.ZodO
  }>;
  export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.onlineBoard>;
@@ -288,7 +326,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -3232,7 +3249,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+@@ -3232,7 +3254,7 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoard;
@@ -297,7 +335,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          workingType: StockOrderType;
-@@ -3256,11 +3273,11 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
+@@ -3256,11 +3278,11 @@ export declare const CreateOnlineBoardExcelExportSchema: z.ZodObject<{
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoard;
@@ -311,7 +349,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -3359,7 +3376,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+@@ -3359,7 +3381,7 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardProduction;
@@ -320,7 +358,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          workingType: StockOrderType;
-@@ -3383,11 +3400,11 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
+@@ -3383,11 +3405,11 @@ export declare const CreateOnlineBoardProductionExcelExportSchema: z.ZodObject<{
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardProduction;
@@ -334,7 +372,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          typeOperationIds: z.ZodDefault<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodNumber, "many">>>>;
-@@ -3470,7 +3487,7 @@ export declare const CreateOnlineBoardMetalByAssemblyExcelExportSchema: z.ZodObj
+@@ -3470,7 +3492,7 @@ export declare const CreateOnlineBoardMetalByAssemblyExcelExportSchema: z.ZodObj
          childrenByProductionTaskIds?: number[] | null | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -343,7 +381,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          sort?: {
-@@ -3490,7 +3507,7 @@ export declare const CreateOnlineBoardMetalByAssemblyExcelExportSchema: z.ZodObj
+@@ -3490,7 +3512,7 @@ export declare const CreateOnlineBoardMetalByAssemblyExcelExportSchema: z.ZodObj
          assembleIds?: number[] | null | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -352,7 +390,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>;
  export type CreateProductionResultSummaryExcelExport = z.infer<typeof CreateProductionResultSummaryExcelExportSchema>;
  export type CreateProductionUserSummaryExcelExport = z.infer<typeof CreateProductionUserSummaryExcelExportSchema>;
-@@ -3864,7 +3881,103 @@ export declare const CreateCrmLeadsExcelExportSchema: z.ZodObject<{
+@@ -3864,7 +3886,103 @@ export declare const CreateCrmLeadsExcelExportSchema: z.ZodObject<{
      columns: ("company" | "title" | "phone" | "email" | "website" | "owner")[];
  }>;
  export type CreateCrmExcelExport = z.infer<typeof CreateCrmDealsExcelExportSchema> | z.infer<typeof CreateCrmLeadsExcelExportSchema>;
@@ -456,7 +494,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      reportType: z.ZodLiteral<ExcelExportReportType.crmDeals>;
      columns: z.ZodArray<z.ZodEnum<["title", "contact", "stage", "amount", "owner", "company", "invoiceNumber"]>, "many">;
      filters: z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean]>>;
-@@ -4262,7 +4375,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4262,7 +4380,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("type" | "designation" | "description" | "name" | "quantity" | "sum" | "unit")[];
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.assemblyList>;
@@ -465,7 +503,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodNumber;
          searchString: z.ZodString;
-@@ -4330,7 +4443,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4330,7 +4448,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          notOrderedByProductionTask?: boolean | null | undefined;
      };
      reportType: ExcelExportReportType.assemblyList;
@@ -474,7 +512,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          searchString: string;
-@@ -4348,7 +4461,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4348,7 +4466,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          sortReadines?: import("../utils").SortReadinesEnum | undefined;
      };
      reportType: ExcelExportReportType.assemblyList;
@@ -483,7 +521,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.assemblyOperationList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor", ...("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[]]>, "many">, ("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[], ("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[]>;
-@@ -4447,7 +4560,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4447,7 +4565,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns?: ("number" | "operation" | "startTime" | "calculatedStartTimeDelay" | "workStartReadinessDelay" | "totalTime" | "calculatedTime" | "remainder" | "unitTime" | "maked" | "dateExecution" | "countOfComplete" | "executor" | "requiredTime" | "remainingTime" | "completionPercent")[] | undefined;
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.assemblyStockOrderList>;
@@ -492,7 +530,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodNumber;
          searchString: z.ZodString;
-@@ -4507,7 +4620,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4507,7 +4625,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
      };
      reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -501,7 +539,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          searchString: string;
-@@ -4523,10 +4636,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4523,10 +4641,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
      };
      reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -514,7 +552,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodNumber;
          responsibleUserId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -4594,7 +4707,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4594,7 +4712,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          metalloworkingID?: number | null | undefined;
      };
      reportType: ExcelExportReportType.metalloworkingList;
@@ -523,7 +561,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          searchString: string;
-@@ -4612,7 +4725,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4612,7 +4730,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          metalloworkingID?: number | null | undefined;
      };
      reportType: ExcelExportReportType.metalloworkingList;
@@ -532,7 +570,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.metalloworkingOperationList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked", ...("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[]]>, "many">, ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[], ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[]>;
-@@ -4753,7 +4866,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4753,7 +4871,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[];
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.metalloworkingStockOrderList>;
@@ -541,7 +579,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodNumber;
          responsibleUserId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -4821,7 +4934,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4821,7 +4939,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          metalloworkingID?: number | null | undefined;
      };
      reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -550,7 +588,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          searchString: string;
-@@ -4839,10 +4952,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4839,10 +4957,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          metalloworkingID?: number | null | undefined;
      };
      reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -563,7 +601,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodNumber;
          responsibleUserIds: z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>;
-@@ -4886,7 +4999,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4886,7 +5004,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          } | null | undefined;
      };
      reportType: ExcelExportReportType.resultWorkList;
@@ -572,7 +610,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          responsibleUserIds?: number[] | undefined;
-@@ -4898,7 +5011,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -4898,7 +5016,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          } | null | undefined;
      };
      reportType: ExcelExportReportType.resultWorkList;
@@ -581,7 +619,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.productDeficitList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining", ...("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[]]>, "many">, ("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[], ("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[]>;
-@@ -5202,7 +5315,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5202,7 +5320,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("number" | "status" | "name" | "deficit" | "plannedDeliveryDate" | "minRemaining" | "ordered" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "realRemaining" | "inKit" | "measurement" | "deficitWithIncoming")[];
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.warehouseShipmentList>;
@@ -590,7 +628,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          offset: z.ZodNumber;
          parentId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -5277,7 +5390,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5277,7 +5395,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          companyId?: number | null | undefined;
      };
      reportType: ExcelExportReportType.warehouseShipmentList;
@@ -599,7 +637,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          status: import("../utils").statusShipment[];
-@@ -5295,7 +5408,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5295,7 +5413,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          companyId?: number | null | undefined;
      };
      reportType: ExcelExportReportType.warehouseShipmentList;
@@ -608,7 +646,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.shipmentList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate", ...("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]]>, "many">, ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[], ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]>;
-@@ -5634,7 +5747,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5634,7 +5752,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("number" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "deficitChildCreateTime" | "remainingByProductionTask" | "timeToProduction" | "productionTaskDueDate" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.productionTaskEquipmentList>;
@@ -617,7 +655,39 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          equipmentId: z.ZodNumber;
          searchString: z.ZodOptional<z.ZodString>;
-@@ -5734,7 +5847,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5662,6 +5780,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         }>>>;
+         onlyTOperation: z.ZodOptional<z.ZodNumber>;
+         isShowCbed: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++        includeAllEntityTypes: z.ZodOptional<z.ZodBoolean>;
+         workStartCalcTypeFilter: z.ZodOptional<z.ZodArray<z.ZodNativeEnum<typeof import("..").WorkStartCalcTypeFilter>, "many">>;
+         sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+             sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../utils").ProductionPlanSortField>>>;
+@@ -5680,6 +5799,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         }[];
+         equipmentId: number;
+         isShowCbed: boolean;
++        includeAllEntityTypes?: boolean | undefined;
+         searchString?: string | undefined;
+         range?: {
+             start?: any;
+@@ -5711,6 +5831,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             end?: any;
+         } | null | undefined;
+         isShowCbed?: boolean | undefined;
++        includeAllEntityTypes?: boolean | undefined;
+     }>;
+ }, "strip", z.ZodTypeAny, {
+     filters: {
+@@ -5720,6 +5841,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+         }[];
+         equipmentId: number;
+         isShowCbed: boolean;
++        includeAllEntityTypes?: boolean | undefined;
+         searchString?: string | undefined;
+         range?: {
+             start?: any;
+@@ -5734,7 +5856,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          } | null | undefined;
      };
      reportType: ExcelExportReportType.productionTaskEquipmentList;
@@ -626,8 +696,11 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          equipmentId: number;
-@@ -5757,7 +5870,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -5755,9 +5877,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+             end?: any;
+         } | null | undefined;
          isShowCbed?: boolean | undefined;
++        includeAllEntityTypes?: boolean | undefined;
      };
      reportType: ExcelExportReportType.productionTaskEquipmentList;
 -    columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
@@ -635,7 +708,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
-@@ -6012,7 +6125,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6012,7 +6135,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
      columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.onlineBoard>;
@@ -644,7 +717,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -6111,7 +6224,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6111,7 +6234,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoard;
@@ -653,7 +726,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          workingType: StockOrderType;
-@@ -6135,10 +6248,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6135,10 +6258,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoard;
@@ -666,7 +739,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -6237,7 +6350,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6237,7 +6360,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardProduction;
@@ -675,7 +748,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          workingType: StockOrderType;
-@@ -6261,10 +6374,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6261,10 +6384,10 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          readyToComplectOnly?: boolean | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardProduction;
@@ -688,7 +761,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      filters: z.ZodObject<Omit<{
          page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
          typeOperationIds: z.ZodDefault<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodNumber, "many">>>>;
-@@ -6347,7 +6460,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6347,7 +6470,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          childrenByProductionTaskIds?: number[] | null | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -697,7 +770,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      filters: {
          sort?: {
-@@ -6367,7 +6480,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
+@@ -6367,7 +6490,7 @@ export declare const CreateExcelExportRequestSchema: z.ZodDiscriminatedUnion<"re
          assembleIds?: number[] | null | undefined;
      };
      reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -706,7 +779,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }>, z.ZodObject<{
      reportType: z.ZodLiteral<ExcelExportReportType.shippedOrderList>;
      columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "buyer" | "shipment" | "name" | "date" | "order" | "article", ...("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[]]>, "many">, ("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[], ("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[]>;
-@@ -6752,6 +6865,53 @@ export declare const ExcelExportTimeZoneSchema: z.ZodEffects<z.ZodString, string
+@@ -6752,6 +6875,53 @@ export declare const ExcelExportTimeZoneSchema: z.ZodEffects<z.ZodString, string
  export declare const ExcelExportJobDataSchema: z.ZodObject<{
      userId: z.ZodNumber;
      request: z.ZodDiscriminatedUnion<"reportType", [z.ZodObject<{
@@ -760,7 +833,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          reportType: z.ZodLiteral<ExcelExportReportType.crmDeals>;
          columns: z.ZodArray<z.ZodEnum<["title", "contact", "stage", "amount", "owner", "company", "invoiceNumber"]>, "many">;
          filters: z.ZodRecord<z.ZodString, z.ZodUnion<[z.ZodString, z.ZodNumber, z.ZodBoolean]>>;
-@@ -7149,7 +7309,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7149,7 +7319,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("type" | "designation" | "description" | "name" | "quantity" | "sum" | "unit")[];
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.assemblyList>;
@@ -769,7 +842,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodNumber;
              searchString: z.ZodString;
-@@ -7217,7 +7377,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7217,7 +7387,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              notOrderedByProductionTask?: boolean | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyList;
@@ -778,7 +851,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              searchString: string;
-@@ -7235,7 +7395,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7235,7 +7405,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              sortReadines?: import("../utils").SortReadinesEnum | undefined;
          };
          reportType: ExcelExportReportType.assemblyList;
@@ -787,7 +860,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.assemblyOperationList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor", ...("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[]]>, "many">, ("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[], ("number" | "type" | "status" | "designation" | "name" | "preTime" | "mainTime" | "image" | "count" | "remainder" | "maked" | "auxTime" | "dateExecution" | "countOfComplete" | "executor")[]>;
-@@ -7334,7 +7494,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7334,7 +7504,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns?: ("number" | "operation" | "startTime" | "calculatedStartTimeDelay" | "workStartReadinessDelay" | "totalTime" | "calculatedTime" | "remainder" | "unitTime" | "maked" | "dateExecution" | "countOfComplete" | "executor" | "requiredTime" | "remainingTime" | "completionPercent")[] | undefined;
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.assemblyStockOrderList>;
@@ -796,7 +869,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodNumber;
              searchString: z.ZodString;
-@@ -7394,7 +7554,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7394,7 +7564,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -805,7 +878,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              searchString: string;
-@@ -7410,10 +7570,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7410,10 +7580,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -818,7 +891,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodNumber;
              responsibleUserId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -7481,7 +7641,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7481,7 +7651,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingList;
@@ -827,7 +900,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              searchString: string;
-@@ -7499,7 +7659,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7499,7 +7669,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingList;
@@ -836,7 +909,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.metalloworkingOperationList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked", ...("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[]]>, "many">, ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[], ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[]>;
-@@ -7640,7 +7800,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7640,7 +7810,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("number" | "status" | "designation" | "name" | "image" | "parametrs" | "count" | "calculateNeedsTime" | "calculatedCreateTime" | "orderedByProduction" | "prevOperation" | "nextOperation" | "childrenCalculateNeedsTime" | "workpiece" | "complited" | "remaining" | "standartTime" | "dataExecution" | "executer" | "worked")[];
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.metalloworkingStockOrderList>;
@@ -845,7 +918,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodNumber;
              responsibleUserId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -7708,7 +7868,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7708,7 +7878,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -854,7 +927,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              searchString: string;
-@@ -7726,10 +7886,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7726,10 +7896,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -867,7 +940,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodNumber;
              responsibleUserIds: z.ZodOptional<z.ZodArray<z.ZodNumber, "many">>;
-@@ -7773,7 +7933,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7773,7 +7943,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.resultWorkList;
@@ -876,7 +949,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              responsibleUserIds?: number[] | undefined;
-@@ -7785,7 +7945,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -7785,7 +7955,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.resultWorkList;
@@ -885,7 +958,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.productDeficitList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining", ...("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[]]>, "many">, ("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[], ("number" | "status" | "designation" | "name" | "deficit" | "minRemaining" | "ordered" | "warehouseReadinessDate" | "article" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "timeNorm" | "realRemaining")[]>;
-@@ -8089,7 +8249,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8089,7 +8259,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("number" | "status" | "name" | "deficit" | "plannedDeliveryDate" | "minRemaining" | "ordered" | "shipmentDate" | "ownQuantity" | "remaining" | "orderDemand" | "recommendedRemaining" | "realRemaining" | "inKit" | "measurement" | "deficitWithIncoming")[];
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.warehouseShipmentList>;
@@ -894,7 +967,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              offset: z.ZodNumber;
              parentId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-@@ -8164,7 +8324,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8164,7 +8334,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              companyId?: number | null | undefined;
          };
          reportType: ExcelExportReportType.warehouseShipmentList;
@@ -903,7 +976,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              status: import("../utils").statusShipment[];
-@@ -8182,7 +8342,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8182,7 +8352,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              companyId?: number | null | undefined;
          };
          reportType: ExcelExportReportType.warehouseShipmentList;
@@ -912,7 +985,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.shipmentList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate", ...("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]]>, "many">, ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[], ("number" | "status" | "buyer" | "name" | "quantity" | "base" | "order" | "article" | "days" | "remainingDays" | "completion" | "warehouseDate" | "shipmentDate" | "actualDate")[]>;
-@@ -8521,7 +8681,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8521,7 +8691,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("number" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "deficitChildCreateTime" | "remainingByProductionTask" | "timeToProduction" | "productionTaskDueDate" | "responsibleUserName" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.productionTaskEquipmentList>;
@@ -921,7 +994,39 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              equipmentId: z.ZodNumber;
              searchString: z.ZodOptional<z.ZodString>;
-@@ -8621,7 +8781,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8549,6 +8719,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             }>>>;
+             onlyTOperation: z.ZodOptional<z.ZodNumber>;
+             isShowCbed: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++            includeAllEntityTypes: z.ZodOptional<z.ZodBoolean>;
+             workStartCalcTypeFilter: z.ZodOptional<z.ZodArray<z.ZodNativeEnum<typeof import("..").WorkStartCalcTypeFilter>, "many">>;
+             sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+                 sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../utils").ProductionPlanSortField>>>;
+@@ -8567,6 +8738,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             }[];
+             equipmentId: number;
+             isShowCbed: boolean;
++            includeAllEntityTypes?: boolean | undefined;
+             searchString?: string | undefined;
+             range?: {
+                 start?: any;
+@@ -8598,6 +8770,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 end?: any;
+             } | null | undefined;
+             isShowCbed?: boolean | undefined;
++            includeAllEntityTypes?: boolean | undefined;
+         }>;
+     }, "strip", z.ZodTypeAny, {
+         filters: {
+@@ -8607,6 +8780,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             }[];
+             equipmentId: number;
+             isShowCbed: boolean;
++            includeAllEntityTypes?: boolean | undefined;
+             searchString?: string | undefined;
+             range?: {
+                 start?: any;
+@@ -8621,7 +8795,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.productionTaskEquipmentList;
@@ -930,8 +1035,11 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              equipmentId: number;
-@@ -8644,7 +8804,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8642,9 +8816,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 end?: any;
+             } | null | undefined;
              isShowCbed?: boolean | undefined;
++            includeAllEntityTypes?: boolean | undefined;
          };
          reportType: ExcelExportReportType.productionTaskEquipmentList;
 -        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
@@ -939,7 +1047,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.productionTaskAssemblyOperationList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn", ...("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]]>, "many">, ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[], ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[]>;
-@@ -8899,7 +9059,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8899,7 +9074,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.onlineBoard>;
@@ -948,7 +1056,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
              workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -8998,7 +9158,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -8998,7 +9173,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoard;
@@ -957,7 +1065,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              workingType: StockOrderType;
-@@ -9022,10 +9182,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9022,10 +9197,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoard;
@@ -970,7 +1078,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
              workingType: z.ZodNativeEnum<typeof StockOrderType>;
-@@ -9124,7 +9284,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9124,7 +9299,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardProduction;
@@ -979,7 +1087,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              workingType: StockOrderType;
-@@ -9148,10 +9308,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9148,10 +9323,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardProduction;
@@ -992,7 +1100,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
          filters: z.ZodObject<Omit<{
              page: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
              typeOperationIds: z.ZodDefault<z.ZodOptional<z.ZodNullable<z.ZodArray<z.ZodNumber, "many">>>>;
-@@ -9234,7 +9394,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9234,7 +9409,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              childrenByProductionTaskIds?: number[] | null | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -1001,7 +1109,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }, {
          filters: {
              sort?: {
-@@ -9254,7 +9414,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9254,7 +9429,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              assembleIds?: number[] | null | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -1010,7 +1118,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      }>, z.ZodObject<{
          reportType: z.ZodLiteral<ExcelExportReportType.shippedOrderList>;
          columns: z.ZodEffects<z.ZodArray<z.ZodEnum<["number" | "buyer" | "shipment" | "name" | "date" | "order" | "article", ...("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[]]>, "many">, ("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[], ("number" | "buyer" | "shipment" | "name" | "date" | "order" | "article")[]>;
-@@ -9583,6 +9743,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9583,6 +9758,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
      timeZone: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
      /** Серверный контекст CRM; не входит в HTTP DTO и историю загрузок. */
      crmAuthorization: z.ZodOptional<z.ZodString>;
@@ -1018,7 +1126,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, "strip", z.ZodTypeAny, {
      userId: number;
      request: {
-@@ -9602,7 +9763,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9602,7 +9778,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              notOrderedByProductionTask?: boolean | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyList;
@@ -1027,7 +1135,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              shipmentIds: number[];
-@@ -9704,7 +9865,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9704,7 +9880,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingList;
@@ -1036,7 +1144,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -9750,7 +9911,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9750,7 +9926,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -1045,7 +1153,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              responsibleUserIds?: number[] | undefined;
-@@ -9762,7 +9923,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9762,7 +9938,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.resultWorkList;
@@ -1054,7 +1162,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -9799,7 +9960,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9799,7 +9975,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -1063,7 +1171,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -9878,7 +10039,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9878,7 +10054,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              companyId?: number | null | undefined;
          };
          reportType: ExcelExportReportType.warehouseShipmentList;
@@ -1072,7 +1180,15 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -9970,7 +10131,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -9956,6 +10132,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+             }[];
+             equipmentId: number;
+             isShowCbed: boolean;
++            includeAllEntityTypes?: boolean | undefined;
+             searchString?: string | undefined;
+             range?: {
+                 start?: any;
+@@ -9970,7 +10147,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.productionTaskEquipmentList;
@@ -1081,7 +1197,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -10040,7 +10201,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10040,7 +10217,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoard;
@@ -1090,7 +1206,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -10064,7 +10225,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10064,7 +10241,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardProduction;
@@ -1099,7 +1215,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort: {
-@@ -10084,7 +10245,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10084,7 +10261,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              childrenByProductionTaskIds?: number[] | null | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -1108,7 +1224,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              dateRange: {
-@@ -10152,9 +10313,19 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10152,9 +10329,19 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          filters: Record<string, string | number | boolean>;
          reportType: ExcelExportReportType.crmLeads;
          columns: ("company" | "title" | "phone" | "email" | "website" | "owner")[];
@@ -1128,7 +1244,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
  }, {
      userId: number;
      request: {
-@@ -10174,7 +10345,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10174,7 +10361,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              sortReadines?: import("../utils").SortReadinesEnum | undefined;
          };
          reportType: ExcelExportReportType.assemblyList;
@@ -1137,7 +1253,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              shipmentIds: number[];
-@@ -10276,7 +10447,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10276,7 +10463,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingList;
@@ -1146,7 +1262,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              status: import("../utils").MetalloworkingStatus;
-@@ -10322,7 +10493,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10322,7 +10509,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              metalloworkingID?: number | null | undefined;
          };
          reportType: ExcelExportReportType.metalloworkingStockOrderList;
@@ -1155,7 +1271,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              responsibleUserIds?: number[] | undefined;
-@@ -10334,7 +10505,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10334,7 +10521,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              } | null | undefined;
          };
          reportType: ExcelExportReportType.resultWorkList;
@@ -1164,7 +1280,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              status: import("../utils").AssembleStatus;
-@@ -10371,7 +10542,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10371,7 +10558,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              byOrder?: import("../production-tasks").IFiltersByByOrder | null | undefined;
          };
          reportType: ExcelExportReportType.assemblyStockOrderList;
@@ -1173,7 +1289,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              searchString: string;
-@@ -10450,7 +10621,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10450,7 +10637,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              companyId?: number | null | undefined;
          };
          reportType: ExcelExportReportType.warehouseShipmentList;
@@ -1182,8 +1298,11 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              status: import("../utils").statusShipment[];
-@@ -10542,7 +10713,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10540,9 +10727,10 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+                 end?: any;
+             } | null | undefined;
              isShowCbed?: boolean | undefined;
++            includeAllEntityTypes?: boolean | undefined;
          };
          reportType: ExcelExportReportType.productionTaskEquipmentList;
 -        columns: ("number" | "material" | "designation" | "description" | "name" | "image" | "startTime" | "calculateNeedsTime" | "workStartReadinessDelay" | "calculatedCreateTime" | "orderedByProduction" | "calculateAssembleTime" | "remainingByProductionTask" | "workpieceParameters" | "timeToProduction" | "productionTaskDueDate" | "responsibleEquipment" | "entityType" | "totalTimePerItem" | "totalTime" | "productionTaskId" | "totalRemainingTime" | "prevOperation" | "currentOperation" | "nextOperation" | "deltaTime" | "entityCalculatedCreateTimeColumn")[];
@@ -1191,7 +1310,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              productionOperationType: StockOrderType.ass;
-@@ -10612,7 +10783,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10612,7 +10800,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoard;
@@ -1200,7 +1319,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              workingType: StockOrderType;
-@@ -10636,7 +10807,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10636,7 +10824,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              readyToComplectOnly?: boolean | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardProduction;
@@ -1209,7 +1328,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              sort?: {
-@@ -10656,7 +10827,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10656,7 +10844,7 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
              assembleIds?: number[] | null | undefined;
          };
          reportType: ExcelExportReportType.onlineBoardMetalByAssembly;
@@ -1218,7 +1337,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..b55050d2c794a7d6728ba232694ef96d
      } | {
          filters: {
              dateRange: {
-@@ -10724,9 +10895,19 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
+@@ -10724,9 +10912,19 @@ export declare const ExcelExportJobDataSchema: z.ZodObject<{
          filters: Record<string, string | number | boolean>;
          reportType: ExcelExportReportType.crmLeads;
          columns: ("company" | "title" | "phone" | "email" | "website" | "owner")[];
@@ -1921,6 +2040,46 @@ index 0000000000000000000000000000000000000000..d41f0e3a0368135c507f51df6c8e9785
 +    token: zod_1.z.string().min(1),
 +    expiresAt: zod_1.z.number().int().positive()
 +});
+diff --git a/dist/production-tasks/dto/get-production-task-by-equipment.dto.d.ts b/dist/production-tasks/dto/get-production-task-by-equipment.dto.d.ts
+index 50c699f07e6cc387b2902fdf4e2a39edefc96da0..860b2c60c981d22d6d4c71ed22d3d28efabcc005 100644
+--- a/dist/production-tasks/dto/get-production-task-by-equipment.dto.d.ts
++++ b/dist/production-tasks/dto/get-production-task-by-equipment.dto.d.ts
+@@ -27,6 +27,7 @@ export declare const GetProductionTaskByEquipmentDtoZod: z.ZodObject<{
+     }>>>;
+     onlyTOperation: z.ZodOptional<z.ZodNumber>;
+     isShowCbed: z.ZodDefault<z.ZodOptional<z.ZodBoolean>>;
++    includeAllEntityTypes: z.ZodOptional<z.ZodBoolean>;
+     workStartCalcTypeFilter: z.ZodOptional<z.ZodArray<z.ZodNativeEnum<typeof WorkStartCalcTypeFilter>, "many">>;
+     sort: z.ZodDefault<z.ZodOptional<z.ZodArray<z.ZodObject<{
+         sortField: z.ZodOptional<z.ZodNullable<z.ZodNativeEnum<typeof import("../../utils").ProductionPlanSortField>>>;
+@@ -46,6 +47,7 @@ export declare const GetProductionTaskByEquipmentDtoZod: z.ZodObject<{
+     page: number;
+     equipmentId: number;
+     isShowCbed: boolean;
++    includeAllEntityTypes?: boolean | undefined;
+     searchString?: string | undefined;
+     range?: {
+         start?: any;
+@@ -78,5 +80,6 @@ export declare const GetProductionTaskByEquipmentDtoZod: z.ZodObject<{
+         end?: any;
+     } | null | undefined;
+     isShowCbed?: boolean | undefined;
++    includeAllEntityTypes?: boolean | undefined;
+ }>;
+ export type GetProductionTaskByEquipmentDtoZodType = z.infer<typeof GetProductionTaskByEquipmentDtoZod>;
+diff --git a/dist/production-tasks/dto/get-production-task-by-equipment.dto.js b/dist/production-tasks/dto/get-production-task-by-equipment.dto.js
+index 4766020001be4470cf8dd35c6449c83d8a7c767a..e755e352e1d4b2388b2da14274bbf45d9db89d3a 100644
+--- a/dist/production-tasks/dto/get-production-task-by-equipment.dto.js
++++ b/dist/production-tasks/dto/get-production-task-by-equipment.dto.js
+@@ -26,6 +26,8 @@ exports.GetProductionTaskByEquipmentDtoZod = zod_1.z.object({
+         .optional(),
+     onlyTOperation: zod_1.z.number().int().optional(),
+     isShowCbed: zod_1.z.boolean().optional().default(false),
++    // Единая таблица оборудования включает детали, сборочные единицы и изделия.
++    includeAllEntityTypes: zod_1.z.boolean().optional(),
+     workStartCalcTypeFilter: zod_1.z
+         .array(zod_1.z.nativeEnum(enums_1.WorkStartCalcTypeFilter))
+         .optional(),
 diff --git a/dist/production-tasks/interfaces/production-tasks.d.ts b/dist/production-tasks/interfaces/production-tasks.d.ts
 index 64531772837bcc67e7bc2c47cad57262c6646973..6e9dd7e2a94ba70d55c6b2a7a859b49e9f818228 100644
 --- a/dist/production-tasks/interfaces/production-tasks.d.ts
