@@ -518,7 +518,7 @@ const reset = (): void => {
 
 watch(
   () => props.open,
-  async () => {
+  async (): Promise<void> => {
     if (props.open) {
       // При открытии загружаем основной складской заказ.
       await loadStockOrder();
@@ -526,7 +526,9 @@ watch(
       reset();
       state.isFetchError = false;
     }
-  }
+  },
+  // ПП создаёт карточку по клику сразу открытой, без отдельной смены open.
+  { immediate: true }
 );
 
 const { startThisTour } = useTour('modal-worker-tour', modalWorkerTour);

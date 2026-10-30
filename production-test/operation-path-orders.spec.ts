@@ -1,31 +1,39 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { EntityTypes } from '@pksep/zod-shared';
+import { EntityTypes, StockOrderType } from '@pksep/zod-shared';
 import OperationPathOrders from '@/components/ProductionTask/OperationPathOrders.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 
 const api = vi.hoisted(() => ({
   stock: vi.fn(),
+  one: vi.fn(),
   shipments: vi.fn(),
   allowed: true
 }));
 vi.mock('@/api/stock-order', () => ({
-  default: (): object => ({ fetchStockOrdersByObjectId: api.stock })
+  default: (): object => ({
+    fetchStockOrdersByObjectId: api.stock,
+    fetchOneStockOrder: api.one
+  })
 }));
 vi.mock('@/api/shipments', () => ({
   default: (): object => ({ fetchGetShipmentItemsByEntity: api.shipments })
 }));
 vi.mock('@/stores/permissions', () => ({
   usePermissionsStore: (): object => ({
-    canRequirement: (): boolean => api.allowed
+    canRequirement: (): boolean => api.allowed,
+    $subscribe: (): (() => void) => (): void => {}
   })
 }));
-vi.mock('@/components/Sclad/ModalWorker.vue', () => ({
-  __esModule: true,
+// Карточка и её загрузка настоящие; оболочка не требует браузерного dialog в jsdom.
+vi.mock('@/UI/ModalRight.vue', () => ({
   default: {
-    name: 'ModalWorker',
-    props: ['stockOrderId', 'open'],
+    name: 'ModalRight',
+    props: ['open'],
     emits: ['unmount-close'],
-    template: '<div />'
+    template:
+      '<div v-if="open"><slot name="title" /><slot /><slot name="bottom" /></div>'
   }
 }));
 vi.mock('@/components/IssueShipment/ModalShipments.vue', () => ({
@@ -39,16 +47,33 @@ vi.mock('@/components/IssueShipment/ModalShipments.vue', () => ({
 }));
 enableAutoUnmount(afterEach);
 
+const cardStubs = {
+  TableStockOrderItems: true,
+  ModalConfirm: true,
+  CopyIcon: true
+};
+
 /** Монтирует настоящий блок заказов без записи в ERP. */
 const mountOrders = (): ReturnType<typeof mount> =>
   mount(OperationPathOrders, {
     props: { entityId: 12, entityType: EntityTypes.cbed },
-    global: { stubs: { MiniLoader: true, teleport: true } }
+    global: {
+      stubs: { ...cardStubs, MiniLoader: true, teleport: true },
+      directives: { 'permission-disabled': vPermissionDisabled }
+    }
   });
 
 beforeEach((): void => {
   api.allowed = true;
   api.stock.mockReset().mockResolvedValue([]);
+  api.one.mockReset().mockResolvedValue({
+    id: 31,
+    number_order: '26-9398',
+    date_order: '2026-10-16',
+    type: StockOrderType.metall,
+    description: 'Проверочный заказ склада',
+    items: [{ id: 301, count_shipments: 4, count_create: 0, ban: false }]
+  });
   api.shipments.mockReset().mockResolvedValue([]);
 });
 
@@ -285,7 +310,7 @@ describe('Заказы в производственном пути', () => {
         id: 1,
         count_shipments: 5,
         count_create: 0,
-        stock_order: { id: 31, number_order: 'ЗС-31' }
+        stock_order: { id: 31, number_order: '26-9398' }
       }
     ]);
     api.shipments.mockResolvedValue([
@@ -299,7 +324,26 @@ describe('Заказы в производственном пути', () => {
     await flushPromises();
     const stock = wrapper.getComponent({ name: 'ModalWorker' });
     expect(stock.props('stockOrderId')).toBe(31);
-    stock.vm.$emit('unmount-close');
+    expect(api.one).toHaveBeenCalledTimes(1);
+    expect(api.one).toHaveBeenCalledWith({
+      id: 31,
+      itemsSearchString: '',
+      light: false
+    });
+    expect(
+      stock
+        .get('[data-testid="ModalWorker-Content-Headers-LabelOrder-Span"]')
+        .text()
+    ).toBe('26-9398');
+    expect(
+      stock.get('[data-testid="ModalWorker-Content-Headers-Label-Span"]').text()
+    ).toBe('16.10.2026');
+    expect(
+      stock.getComponent({ name: 'TableStockOrderItems' }).props('items')
+    ).toEqual([expect.objectContaining({ id: 301, count_shipments: 4 })]);
+    await stock
+      .get('[data-testid="ModalWorker-Buttons-ButtonCancel"]')
+      .trigger('click');
     await flushPromises();
     expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
     await wrapper
@@ -313,5 +357,28 @@ describe('Заказы в производственном пути', () => {
     expect(wrapper.findComponent({ name: 'ModalShipments' }).exists()).toBe(
       false
     );
+  });
+
+  it('сохраняет загрузку при обычном открытии и повторном открытии карточки', async (): Promise<void> => {
+    const wrapper = mount(ModalWorker, {
+      props: { open: false, stockOrderId: 31 },
+      global: {
+        stubs: cardStubs,
+        directives: { 'permission-disabled': vPermissionDisabled }
+      }
+    });
+    await flushPromises();
+    expect(api.one).not.toHaveBeenCalled();
+
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    expect(api.one).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('26-9398');
+
+    await wrapper.setProps({ open: false });
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    expect(api.one).toHaveBeenCalledTimes(2);
+    expect(wrapper.text()).toContain('26-9398');
   });
 });

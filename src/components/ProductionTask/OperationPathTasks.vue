@@ -100,7 +100,7 @@
             </YTableTd>
             <YTableTd>
               <button
-                class="operation-path-tasks__number"
+                class="operation-path-tasks__number link"
                 type="button"
                 :aria-label="`Открыть ПЗ ${task.id}`"
                 @click.stop="openTask(task)"
@@ -363,11 +363,10 @@ defineExpose({ refresh, isLoading });
 
 <style scoped>
 .operation-path-tasks {
+  /* Штатный scroll-контейнер YTable скругляет рамку и содержимое вместе. */
+  --scroll-wrapper-max-height: 356px;
   position: relative;
   width: 100%;
-  max-height: 356px;
-  overflow-y: auto;
-  border-radius: 15px;
 }
 
 /* Не добавляем строку загрузки: геометрия таблицы остаётся прежней. */
@@ -385,30 +384,12 @@ defineExpose({ refresh, isLoading });
 }
 
 .operation-path-tasks :deep(.scroll-wrapper__slot) {
-  max-height: none;
-  /* clip не создаёт вложенный scroll-контейнер, мешающий sticky-заголовку. */
-  overflow-x: clip;
-  overflow-y: visible;
+  box-sizing: border-box;
 }
 
 /* YTable автоматически создаёт трек при переполнении даже при false в prop. */
 .operation-path-tasks :deep(.scroll-wrapper__track_horizont) {
   display: none;
-}
-
-.operation-path-tasks :deep(.scroll-wrapper) {
-  position: relative;
-}
-
-.operation-path-tasks :deep(.scroll-wrapper__track_vertical) {
-  position: absolute;
-  top: 64px;
-  right: 3px;
-  bottom: 3px;
-  z-index: 2;
-  height: auto;
-  margin: 0;
-  opacity: 1;
 }
 
 .operation-path-tasks :deep(thead) {
@@ -526,12 +507,6 @@ defineExpose({ refresh, isLoading });
 
 .operation-path-tasks__number {
   max-width: 100%;
-  color: var(--text-primary);
   overflow-wrap: anywhere;
-}
-
-.operation-path-tasks__number:hover {
-  color: var(--text-brand);
-  text-decoration: underline;
 }
 </style>
