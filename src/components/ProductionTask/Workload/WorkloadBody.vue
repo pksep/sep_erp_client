@@ -348,5 +348,6 @@ onMounted(refreshWorkload);
 
 .workload-body__filter {
   --filter-padding: 7px 10px;
+  --width: auto;
 }
 </style>

@@ -156,24 +156,29 @@
             >
               {{ executer.executer.label }}
 
-              <button
+              <YTooltip
                 v-if="type === StockOrderType.ass"
-                v-permission-disabled="PROJECTS_PERMISSIONS.create"
-                aria-label="Создать задачу"
-                class="workload-table__executer-plus"
-                data-tour-id="WorkloadTable-CreateTask"
-                title="Создать задачу"
-                type="button"
-                :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
-                @click.stop="unmountCreateTask(executer.executer)"
+                class="workload-table__executer-plus-tooltip"
+                hint="Создать задачу для исполнителя"
+                position="top-center"
               >
-                <YIcon
-                  aria-hidden="true"
-                  name="plus-cycle"
-                  :height="16"
-                  :width="16"
-                />
-              </button>
+                <button
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
+                  aria-label="Создать задачу для исполнителя"
+                  class="workload-table__executer-plus"
+                  data-tour-id="WorkloadTable-CreateTask"
+                  type="button"
+                  :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+                  @click.stop="unmountCreateTask(executer.executer)"
+                >
+                  <YIcon
+                    aria-hidden="true"
+                    name="plus-cycle"
+                    :height="16"
+                    :width="16"
+                  />
+                </button>
+              </YTooltip>
             </YTableTd>
 
             <YTableTd
@@ -644,10 +649,14 @@ th.workload-table__th {
 }
 
 /* Закреплённая ячейка служит опорой для иконки в её правом верхнем углу. */
-.workload-table__executer-plus {
+.workload-table__td .workload-table__executer-plus-tooltip {
   position: absolute;
   top: 5px;
   right: 5px;
+  display: inline-flex;
+}
+
+.workload-table__executer-plus {
   display: inline-flex;
   padding: 0;
   border: none;
