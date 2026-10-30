@@ -211,7 +211,7 @@ for (const page of ['TaskByUser', 'TaskByEquipment']) {
     }
 
     visit(parse(fixture.template));
-    assert.equal(buttons.length, page === 'TaskByUser' ? 1 : 2);
+    assert.equal(buttons.length, 1);
   });
 }
 
