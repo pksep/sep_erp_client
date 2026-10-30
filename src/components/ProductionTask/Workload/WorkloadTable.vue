@@ -552,6 +552,9 @@ const handleClickOnExecuter = (
 }
 
 .workload-table__search {
+  /* YSearch задаёт position инлайн: закрепляем только поле этой таблицы. */
+  position: sticky !important;
+  left: 2px;
   max-width: 580px;
 }
 
