@@ -7,6 +7,10 @@ import {
 } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import type {
+  IWorkloadByEntityResponse,
+  WorkloadByEntityDtoZodType
+} from '@pksep/zod-shared';
 import WorkloadBody from '@/components/ProductionTask/Workload/WorkloadBody.vue';
 import type { IWorkloadItem } from '@/components/ProductionTask/Workload/interface';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
@@ -284,5 +288,223 @@ describe('Фильтр типа операции в загрузке', () => {
 
     expect(api.getAllTypeOperations).toHaveBeenCalledTimes(2);
     expect(filter.props('options')).toHaveLength(2);
+  });
+});
+
+/** Возвращает значения на границах запрошенного диапазона, как сервер загрузки. */
+const getPageResponse = (
+  dto: WorkloadByEntityDtoZodType
+): IWorkloadByEntityResponse[] => {
+  // Задолженность следующих страниц намеренно отличается от исходной.
+  return [
+    {
+      responsibleInfo: { id: 1, name: 'Станок' },
+      deltaByDate: [],
+      operationWorkload: [
+        {
+          typeOperationId: 7,
+          operationName: 'Токарная',
+          debt: dto.range.start.slice(0, 10) !== '2026-10-30',
+          positionsByDate: [dto.range.start, dto.range.end].map(date => ({
+            workDate: date.slice(0, 10),
+            positions: {
+              normHours: 60,
+              startWorkloadMinutes: 480,
+              deltaTime: 0,
+              datesToCheck: []
+            }
+          }))
+        }
+      ]
+    }
+  ];
+};
+
+describe('Пагинация дней загрузки', () => {
+  beforeEach((): void => {
+    // Проверяем переход месяца при работающих настоящих промисах и таймерах.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 30, 12));
+    api.fetchWorkloadByEntity.mockImplementation(
+      async (
+        dto: WorkloadByEntityDtoZodType
+      ): Promise<IWorkloadByEntityResponse[]> => getPageResponse(dto)
+    );
+  });
+
+  afterEach((): void => {
+    vi.useRealTimers();
+  });
+
+  it('запрашивает первые 14 дней и добавляет непересекающиеся партии с сохранением часов и задолженности', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        range: {
+          start: '2026-10-30 00:00:00',
+          end: '2026-11-12 23:59:59'
+        }
+      })
+    );
+    expect(table.props('dates')).toHaveLength(14);
+    const firstItems: IWorkloadItem[] = table.props('items');
+
+    table.vm.$emit('unmount-paginate');
+    await flushPromises();
+
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        range: {
+          start: '2026-11-13 00:00:00',
+          end: '2026-11-26 23:59:59'
+        }
+      })
+    );
+    const items: IWorkloadItem[] = table.props('items');
+    expect(table.props('dates')).toHaveLength(28);
+    expect(items[0].days.slice(0, 2)).toEqual(firstItems[0].days);
+    expect(items[0].days).toHaveLength(4);
+    expect(items[0].operations[0].isDebt).toBe(false);
+
+    table.vm.$emit('unmount-paginate');
+    await flushPromises();
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        range: {
+          start: '2026-11-27 00:00:00',
+          end: '2026-12-10 23:59:59'
+        }
+      })
+    );
+    expect(table.props('dates')).toHaveLength(42);
+  });
+
+  it('не дублирует запросы observer и сохраняет фильтры и строки во время подгрузки', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
+    await selectFilter(
+      wrapper
+        .getComponent(FilterSubdivision)
+        .getComponent({ name: 'YBaseFilter' }),
+      EnumSubdivision.Assemble
+    );
+    await selectFilter(
+      wrapper
+        .getComponent(FilterTypeOperation)
+        .getComponent({ name: 'YBaseFilter' }),
+      '7'
+    );
+
+    let resolvePage: (value: IWorkloadByEntityResponse[]) => void;
+    api.fetchWorkloadByEntity.mockImplementationOnce(
+      () =>
+        new Promise<IWorkloadByEntityResponse[]>(resolve => {
+          resolvePage = resolve;
+        })
+    );
+    api.fetchWorkloadByEntity.mockClear();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    const previousItems = table.props('items');
+    table.vm.$emit('unmount-search', 'станок');
+    table.vm.$emit('unmount-paginate');
+    table.vm.$emit('unmount-paginate');
+    await nextTick();
+
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
+    expect(table.props('isLoading')).toBe(false);
+    expect(table.props('isPaginating')).toBe(true);
+    expect(table.props('pendingDates')).toHaveLength(14);
+    expect(table.props('items')).toEqual(previousItems);
+    expect(table.props('searchValue')).toBe('станок');
+    const dto: WorkloadByEntityDtoZodType =
+      api.fetchWorkloadByEntity.mock.calls[0][0];
+    expect(dto).toMatchObject({
+      entityType: StockOrderType.ass,
+      subdivision: EnumSubdivision.Assemble,
+      typeOperationId: 7
+    });
+
+    resolvePage(getPageResponse(dto));
+    await flushPromises();
+    expect(table.props('isPaginating')).toBe(false);
+    expect(table.props('pendingDates')).toEqual([]);
+  });
+
+  it('повторяет неудавшуюся страницу без пропуска дат и без ошибки всей таблицы', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    const previousItems = table.props('items');
+    api.fetchWorkloadByEntity.mockRejectedValueOnce(new Error('Сбой сети'));
+    table.vm.$emit('unmount-paginate');
+    await flushPromises();
+
+    const failedRequest = api.fetchWorkloadByEntity.mock.lastCall[0];
+    expect(table.props('isFetchError')).toBe(false);
+    expect(table.props('isPaginationError')).toBe(true);
+    expect(table.props('items')).toEqual(previousItems);
+    expect(table.props('dates')).toHaveLength(14);
+    expect(table.props('pendingDates')).toEqual([]);
+
+    table.vm.$emit('unmount-paginate');
+    await flushPromises();
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(failedRequest);
+    expect(table.props('isPaginationError')).toBe(false);
+    expect(table.props('dates')).toHaveLength(28);
+  });
+
+  it('сбрасывает диапазон при смене фильтра и игнорирует ответ старой страницы', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    let resolvePage: (value: IWorkloadByEntityResponse[]) => void;
+    api.fetchWorkloadByEntity.mockImplementationOnce(
+      () =>
+        new Promise<IWorkloadByEntityResponse[]>(resolve => {
+          resolvePage = resolve;
+        })
+    );
+    table.vm.$emit('unmount-paginate');
+    const oldRequest = api.fetchWorkloadByEntity.mock.lastCall[0];
+    await selectFilter(
+      wrapper
+        .getComponent(FilterTypeOperation)
+        .getComponent({ name: 'YBaseFilter' }),
+      '7'
+    );
+
+    resolvePage(getPageResponse(oldRequest));
+    await flushPromises();
+    expect(table.props('dates')).toHaveLength(14);
+    expect(table.props('isPaginating')).toBe(false);
+    expect(table.props('pendingDates')).toEqual([]);
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        typeOperationId: 7,
+        range: {
+          start: '2026-10-30 00:00:00',
+          end: '2026-11-12 23:59:59'
+        }
+      })
+    );
+  });
+
+  it('не запрашивает следующие дни для пустой выборки', async (): Promise<void> => {
+    api.fetchWorkloadByEntity.mockResolvedValue([]);
+    const wrapper = mountWorkload();
+    await flushPromises();
+    wrapper
+      .getComponent({ name: 'WorkloadTable' })
+      .vm.$emit('unmount-paginate');
+    await flushPromises();
+
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
   });
 });

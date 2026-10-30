@@ -79,6 +79,31 @@
             (сегодня)
           </template>
         </YTableTh>
+
+        <YTableTh
+          v-if="canPaginate"
+          class="workload-table__th workload-table__th_pagination"
+          data-tour-id="WorkloadTable-Pagination"
+          :data-testid="`${dataTestid}-Pagination`"
+        >
+          <div
+            v-if="!isPaginating && !isPaginationError"
+            ref="paginationSentinel"
+            aria-hidden="true"
+            class="workload-table__pagination-sentinel"
+            :data-testid="`${dataTestid}-PaginationSentinel`"
+          ></div>
+
+          <YButton
+            v-if="isPaginationError"
+            size="small"
+            title="Не удалось загрузить следующие дни"
+            :data-testid="`${dataTestid}-RetryPagination`"
+            @click="unmountPaginate"
+          >
+            Повторить
+          </YButton>
+        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -102,47 +127,11 @@
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="i in 5" :key="i" class="workload-table__row">
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
+          <YTableTd
+            v-for="column in 4 + datesArray.length"
+            :key="column"
+            class="workload-table__td"
+          >
             <YSkeleton class="workload-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -236,8 +225,14 @@
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
               :title="`Открыть задания на ${getLocalDate(date)}`"
             >
+              <YSkeleton
+                v-if="pendingDateSet.has(date)"
+                class="workload-table__skeleton"
+                :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
+              />
+
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
-              <span class="workload-table__day-values">
+              <span v-else class="workload-table__day-values">
                 <span
                   class="workload-table__timing"
                   title="Время / дельта, ч"
@@ -277,6 +272,8 @@
                 />
               </span>
             </YTableTd>
+
+            <YTableTd v-if="canPaginate" class="workload-table__td" />
           </YTableRow>
         </template>
       </template>
@@ -296,7 +293,7 @@ import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 
@@ -310,15 +307,19 @@ const permissionsStore = usePermissionsStore();
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
   searchValue: '',
-  isFetchError: false
+  pendingDates: () => [],
+  isFetchError: false,
+  isPaginationError: false
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+const paginationSentinel = ref<HTMLElement | null>(null);
+let paginationObserver: IntersectionObserver | null = null;
 
 /**
  * Передает запрос повторной загрузки владельцу данных таблицы загрузки.
  */
 const unmountRefresh = (): void => {
-  // Composable повторяет запрос с текущими типом и подразделением.
+  // Родитель повторяет запрос со всеми текущими фильтрами.
   emit('unmount-refresh');
 };
 
@@ -338,14 +339,19 @@ const executerPermission = computed(() =>
   props.type === StockOrderType.ass ? EMPLOYEES_VIEW_PERMISSION : undefined
 );
 
-const datesArray = computed(() => {
-  const dates = Array.from(
-    new Set(props.items.flatMap(i => i.days).map(d => d?.workDate))
-  ).sort();
+/** Показывает даты запроса даже для дней без операций и во время загрузки. */
+const datesArray = computed<string[]>((): string[] => {
+  // При первом запросе заголовки соответствуют тем же дням, что и скелетоны.
+  if (props.isLoading && props.pendingDates.length) return props.pendingDates;
 
-  return dates;
+  const dates =
+    props.dates ??
+    props.items.flatMap(item => item.days.map(day => day.workDate));
+
+  return [...new Set([...dates, ...props.pendingDates])].sort();
 });
 
+const pendingDateSet = computed<Set<string>>(() => new Set(props.pendingDates));
 const today = computed(() => getLocalDate(new Date()));
 
 /** Фильтрует группы по названию, сохраняя полный набор дат в заголовке. */
@@ -368,6 +374,54 @@ const itemsPrepared = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
       daysMap
     };
   });
+});
+
+/** Не запускает календарную пагинацию для пустой или перезагружаемой таблицы. */
+const canPaginate = computed<boolean>(
+  () =>
+    !props.isLoading && !props.isFetchError && itemsPrepared.value.length > 0
+);
+
+/** Запрашивает следующую партию либо повторяет её после ошибки. */
+const unmountPaginate = (): void => {
+  // Повторные уведомления observer во время запроса игнорируются.
+  if (!canPaginate.value || props.isPaginating) return;
+
+  emit('unmount-paginate');
+};
+
+/** Следит за правым краем внутри собственного прокручиваемого контейнера YTable. */
+const observePagination = (element: HTMLElement | null): void => {
+  // После добавления дат и при смене фильтров отслеживаем актуальный элемент.
+  paginationObserver?.disconnect();
+  paginationObserver = null;
+
+  if (!element) return;
+
+  paginationObserver = new IntersectionObserver(
+    entries => {
+      // Уже отсоединённый элемент не должен повторять неудавшийся запрос.
+      if (
+        entries.some(
+          entry =>
+            entry.target === paginationSentinel.value && entry.isIntersecting
+        )
+      )
+        unmountPaginate();
+    },
+    {
+      root: element.closest('.scroll-wrapper__slot'),
+      rootMargin: '0px 100px 0px 0px'
+    }
+  );
+  paginationObserver.observe(element);
+};
+
+watch(paginationSentinel, observePagination, { flush: 'post' });
+
+onUnmounted(() => {
+  // Наблюдатель не должен отправлять запросы после закрытия блока.
+  paginationObserver?.disconnect();
 });
 
 const handleClickOnOperation = (id: number): void => {
@@ -503,9 +557,15 @@ th.workload-table__th {
 }
 
 .workload-table__th_debt,
-.workload-table__th_date {
+.workload-table__th_date,
+.workload-table__th_pagination {
   width: 122px;
   min-width: 122px;
+}
+
+.workload-table__pagination-sentinel {
+  width: 100%;
+  height: 40px;
 }
 
 .workload-table__th_debt {

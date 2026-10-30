@@ -33,11 +33,16 @@
     <WorkloadTable
       class="workload-body__table"
       :data-testid="`${dataTestid}-WorkloadTable`"
+      :dates="stateTable.dates"
       :is-fetch-error="stateTable.isFetchError"
       :is-loading="state.loader"
+      :is-paginating="stateTable.isPaginating"
+      :is-pagination-error="stateTable.isPaginationError"
       :items="sortedItems"
+      :pending-dates="stateTable.pendingDates"
       :search-value="searchValue"
       :type="state.type"
+      @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
       @unmount-search="searchValue = $event"
     />
@@ -67,7 +72,11 @@ withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'WorkloadBody'
 });
 
-const { fetchWorkload, state: stateTable } = useWorkloadTable({
+const {
+  fetchWorkload,
+  fetchNextDays,
+  state: stateTable
+} = useWorkloadTable({
   decorators: {
     fetch: calle => {
       return async () => {

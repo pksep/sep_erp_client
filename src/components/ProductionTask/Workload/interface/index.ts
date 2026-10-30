@@ -1,7 +1,16 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import {
+  EnumSubdivision,
+  StockOrderType,
+  WorkloadByEntityDtoZodType
+} from '@pksep/zod-shared';
+
+export type IWorkloadFilters = Pick<
+  WorkloadByEntityDtoZodType,
+  'entityType' | 'subdivision' | 'typeOperationId'
+>;
 
 export interface IWorkloadBodyState {
   type: StockOrderType;
@@ -12,7 +21,11 @@ export interface IWorkloadBodyState {
 
 export interface IWorkloadTableState {
   items: IWorkloadItem[];
+  dates: string[];
+  pendingDates: string[];
   isFetchError: boolean;
+  isPaginating: boolean;
+  isPaginationError: boolean;
 }
 
 export interface IUseWorkloadTableReturn {
@@ -22,6 +35,7 @@ export interface IUseWorkloadTableReturn {
     subdivision?: EnumSubdivision | null,
     typeOperationId?: number | null
   ) => Promise<void>;
+  fetchNextDays: () => Promise<void>;
 }
 
 export interface IWorkloadDay {
@@ -56,14 +70,18 @@ export interface IWorkloadItem {
 
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
+  dates?: string[];
+  pendingDates?: string[];
   type: StockOrderType;
   searchValue?: string;
   isFetchError?: boolean;
+  isPaginationError?: boolean;
 }
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
   (e: 'unmount-search', value: string): void;
+  (e: 'unmount-paginate'): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
