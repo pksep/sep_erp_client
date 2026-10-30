@@ -127,6 +127,14 @@ export const productionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="WorkloadTable-CreateTask"]' },
+    content: {
+      title: 'Создание задачи',
+      description:
+        'В режиме «По исполнителю» нажмите плюсик в ячейке сотрудника, чтобы открыть форму создания задачи. Выберите проект, доску, колонку и исполнителей, заполните задачу и сохраните. Действие доступно при наличии права создания задач в проектах.'
+    }
+  },
+  {
     attachTo: {
       element: '[data-tour-id="WorkloadTable-Th-EquipmentNumber"]'
     },

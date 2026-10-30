@@ -1387,8 +1387,10 @@ const mentionParticipants = computed((): IEditorMentionParticipant[] => {
 
 let locationRequestId = 0;
 
+/** Возвращает исходное расположение, включая открытие вне страницы проекта. */
 const getInitialLocation = (): ITaskLocation => ({
-  projectId: Number(props.projectId || route.params.id),
+  // Нулевой контекст означает новую задачу без заранее выбранного проекта.
+  projectId: Number(props.projectId || route.params.id) || 0,
   boardId: Number(props.boardId),
   columnId: Number(props.task?.columnId ?? props.columnId)
 });
@@ -1757,7 +1759,7 @@ watch(
 );
 
 const getDraftContext = (): ITaskDraftContext => ({
-  projectId: props.projectId ?? Number(route.params.id),
+  projectId: getInitialLocation().projectId,
   columnId: props.columnId ?? props.task?.columnId ?? null,
   taskId: props.task?.id ?? null,
   parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,

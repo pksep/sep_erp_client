@@ -147,10 +147,33 @@
             <YTableTd
               v-permission-disabled="executerPermission"
               class="workload-table__td link"
+              :class="{
+                'workload-table__td_with-executer-icon':
+                  type === StockOrderType.ass
+              }"
               :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
               @click="handleClickOnExecuter(executer.executer.id)"
             >
               {{ executer.executer.label }}
+
+              <button
+                v-if="type === StockOrderType.ass"
+                v-permission-disabled="PROJECTS_PERMISSIONS.create"
+                aria-label="Создать задачу"
+                class="workload-table__executer-plus"
+                data-tour-id="WorkloadTable-CreateTask"
+                title="Создать задачу"
+                type="button"
+                :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+                @click.stop="unmountCreateTask"
+              >
+                <YIcon
+                  aria-hidden="true"
+                  name="plus-cycle"
+                  :height="16"
+                  :width="16"
+                />
+              </button>
             </YTableTd>
 
             <YTableTd
@@ -291,7 +314,10 @@ import {
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
@@ -327,6 +353,14 @@ const unmountRefresh = (): void => {
 const unmountSearch = (value: string): void => {
   // Сохраняем запрос в родителе для текущего и следующего режима загрузки.
   emit('unmount-search', value.trim());
+};
+
+/** Открывает форму задачи, не вызывая переход по ячейке исполнителя. */
+const unmountCreateTask = (): void => {
+  // Программный вызов соблюдает те же права, что и кнопка.
+  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.create)) return;
+
+  emit('unmount-create-task');
 };
 
 const executerLabel = computed(() => {
@@ -599,6 +633,29 @@ th.workload-table__th {
 
 .workload-table__td {
   transition: all 0.2s ease;
+}
+
+.workload-table__td_with-executer-icon {
+  padding-right: 26px;
+}
+
+/* Закреплённая ячейка служит опорой для иконки в её правом верхнем углу. */
+.workload-table__executer-plus {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-link);
+  cursor: pointer;
+}
+
+.workload-table__executer-plus:focus-visible {
+  outline: 2px solid var(--text-link);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .workload-table__td_green {

@@ -9,6 +9,11 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { StockOrderType } from '@pksep/zod-shared';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import type { IWorkloadItem } from '@/components/ProductionTask/Workload/interface';
+import { usePermissionsStore } from '@/stores/permissions';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 
 const initialDates = Array.from({ length: 14 }, (_, index) =>
   new Date(Date.UTC(2026, 9, 30 + index)).toISOString().slice(0, 10)
@@ -72,7 +77,14 @@ const mountTable = (): VueWrapper => {
       plugins: [
         createRouter({
           history: createMemoryHistory(),
-          routes: [{ path: '/', component: { template: '<div />' } }]
+          routes: [
+            { path: '/', component: { template: '<div />' } },
+            {
+              path: '/users/:userId/tasks/:taskId',
+              name: 'task-by-user',
+              component: { template: '<div />' }
+            }
+          ]
         })
       ],
       directives: { 'permission-disabled': (): void => {} },
@@ -110,6 +122,46 @@ const notifyIntersection = (
 };
 
 describe('Горизонтальная пагинация таблицы загрузки', () => {
+  it('открывает создание по плюсику и сохраняет переход по имени исполнителя', async (): Promise<void> => {
+    usePermissionsStore().$patch({
+      _available: true,
+      _permissionKeys: [
+        `${PROJECTS_PERMISSIONS.create.resource}:create`,
+        `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
+      ]
+    });
+    const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
+    const wrapper = mountTable();
+    expect(
+      wrapper.find('[data-tour-id="WorkloadTable-CreateTask"]').exists()
+    ).toBe(false);
+
+    await wrapper.setProps({ type: StockOrderType.ass });
+    const button = wrapper.get('[data-testid="WorkloadTable-ExecuterPlus-1"]');
+    expect(button.element.tagName).toBe('BUTTON');
+    expect(button.attributes('aria-label')).toBe('Создать задачу');
+    await button.trigger('click');
+    expect(wrapper.emitted('unmount-create-task')).toHaveLength(1);
+    expect(openTab).not.toHaveBeenCalled();
+
+    await wrapper
+      .get('[data-testid="WorkloadTable-TableRowOperation-1-OperationName"]')
+      .trigger('click');
+    expect(openTab).toHaveBeenCalledWith('/users/1/tasks/null', '_blank');
+    expect(wrapper.emitted('unmount-create-task')).toHaveLength(1);
+  });
+
+  it('не открывает создание без права на создание задач проектов', async (): Promise<void> => {
+    usePermissionsStore().$patch({ _available: true, _permissionKeys: [] });
+    const wrapper = mountTable();
+    await wrapper.setProps({ type: StockOrderType.ass });
+    await wrapper
+      .get('[data-testid="WorkloadTable-ExecuterPlus-1"]')
+      .trigger('click');
+
+    expect(wrapper.emitted('unmount-create-task')).toBeUndefined();
+  });
+
   it('наблюдает правый край в контейнере таблицы и показывает скелетоны только новых дней', async (): Promise<void> => {
     const wrapper = mountTable();
     await flushPromises();

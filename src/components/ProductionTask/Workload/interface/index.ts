@@ -82,6 +82,7 @@ export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate'): void;
+  (e: 'unmount-create-task'): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {

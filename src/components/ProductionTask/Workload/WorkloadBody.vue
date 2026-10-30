@@ -42,9 +42,21 @@
       :pending-dates="stateTable.pendingDates"
       :search-value="searchValue"
       :type="state.type"
+      @unmount-create-task="openTaskModal"
       @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
       @unmount-search="searchValue = $event"
+    />
+
+    <ModalTask
+      v-if="hasOpenedTaskModal"
+      draft-kind="task"
+      :data-testid="`${dataTestid}-CreateTaskModal`"
+      :is-saving="isTaskSaving"
+      :open="isTaskModalOpen"
+      :users="taskBoardStore.usersOptions"
+      @unmount-close="closeTaskModal"
+      @unmount-save="createTask"
     />
   </div>
 </template>
@@ -61,8 +73,26 @@ import useSwitch from '@/extensions/use-switch';
 import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
+import { usePermissionsStore } from '@/stores/permissions';
+import { useTaskBoardStore } from '@/stores/task-board';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
+import type { ITaskSavePayload } from '@/views/TaskBoard/ModalTask.vue';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  reactive,
+  ref,
+  watch
+} from 'vue';
+
+const ModalTask = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ModalTask.vue')
+);
 
 defineOptions({
   name: 'WorkloadBody'
@@ -111,6 +141,100 @@ const state = reactive<IWorkloadBodyState>({
 });
 
 const searchValue = ref('');
+const taskBoardStore = useTaskBoardStore();
+const permissionsStore = usePermissionsStore();
+const { showError, showSuccess } = useBoardNotifications();
+const hasOpenedTaskModal = ref(false);
+const isTaskModalOpen = ref(false);
+const isTaskModalOpening = ref(false);
+const isTaskSaving = ref(false);
+
+/** Загружает пользователей Board и открывает штатную форму создания задачи. */
+const openTaskModal = async (): Promise<void> => {
+  // Повторный клик во время загрузки не запускает второй запрос.
+  if (
+    isTaskModalOpening.value ||
+    isTaskModalOpen.value ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.create)
+  )
+    return;
+
+  isTaskModalOpening.value = true;
+
+  try {
+    const result = await taskBoardStore.loadUsers();
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    // Окно само загружает проекты, доски и колонки выбранного расположения.
+    hasOpenedTaskModal.value = true;
+    isTaskModalOpen.value = true;
+  } finally {
+    isTaskModalOpening.value = false;
+  }
+};
+
+/** Закрывает форму, сохраняя её штатное восстановление черновика. */
+const closeTaskModal = (): void => {
+  // Сохранение нельзя прерывать повторным закрытием.
+  if (isTaskSaving.value) return;
+
+  isTaskModalOpen.value = false;
+};
+
+/** Создаёт задачу через тот же store action, который использует страница проекта. */
+const createTask = async (payload: ITaskSavePayload): Promise<void> => {
+  // Права и защита от повторного сохранения действуют и для событий компонента.
+  if (
+    isTaskSaving.value ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.create)
+  )
+    return;
+
+  const { projectId, boardId, columnId } = payload.location;
+  if (!projectId || !boardId || !columnId) {
+    showError('Выберите проект, доску и колонку задачи');
+    return;
+  }
+
+  isTaskSaving.value = true;
+
+  try {
+    const result = await taskBoardStore.createTask(columnId, {
+      title: payload.title,
+      description: payload.description,
+      linkedEntity: payload.linkedEntity,
+      controllerIds: payload.controllerIds,
+      assigneeIds: payload.assigneeIds,
+      priority: payload.priority,
+      approvalStatus: payload.approvalStatus,
+      dueDate: payload.dueDate,
+      startDate: payload.startDate,
+      customAttributeValues: payload.customAttributeValues,
+      tags: payload.tags
+    });
+    if (!result.ok) {
+      showError(result.message);
+      return;
+    }
+
+    isTaskModalOpen.value = false;
+    // Закрытая форма больше не записывает черновик после его удаления.
+    await nextTick();
+    await deleteTaskDraft({
+      projectId: 0,
+      columnId: null,
+      modalKind: 'task'
+    }).catch((): void => {
+      // Ошибка локального хранилища не отменяет уже созданную на сервере задачу.
+    });
+    showSuccess('Задача создана');
+  } finally {
+    isTaskSaving.value = false;
+  }
+};
 
 /** Сортирует оборудование и исполнителей по видимому названию. */
 const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
