@@ -142,6 +142,9 @@ describe('Горизонтальная пагинация таблицы заг�
     expect(button.attributes('aria-label')).toBe('Создать задачу');
     await button.trigger('click');
     expect(wrapper.emitted('unmount-create-task')).toHaveLength(1);
+    expect(wrapper.emitted('unmount-create-task')?.[0]).toEqual([
+      items[0].executer
+    ]);
     expect(openTab).not.toHaveBeenCalled();
 
     await wrapper

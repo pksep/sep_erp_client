@@ -1,6 +1,7 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import {
   EnumSubdivision,
   StockOrderType,
@@ -10,6 +11,12 @@ import {
 export type IWorkloadFilters = Pick<
   WorkloadByEntityDtoZodType,
   'entityType' | 'subdivision' | 'typeOperationId'
+>;
+
+/** Последнее расположение успешно созданной из таблицы задачи. */
+export type IWorkloadTaskLocation = Pick<
+  ITaskLocation,
+  'projectId' | 'boardId'
 >;
 
 export interface IWorkloadBodyState {
@@ -61,8 +68,13 @@ export interface IWorkloadOperation {
   isDebt: boolean;
 }
 
+/** Ресурс таблицы; табель связывает исполнителя ERP с пользователем проектов. */
+export interface IWorkloadResource extends IExecutiveTableItemAbstact {
+  tabel?: string;
+}
+
 export interface IWorkloadItem {
-  executer: IExecutiveTableItemAbstact;
+  executer: IWorkloadResource;
   operations: IWorkloadOperation[];
   days: IWorkloadDay[];
   daysMap?: Record<string, IWorkloadDay>;
@@ -82,7 +94,7 @@ export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate'): void;
-  (e: 'unmount-create-task'): void;
+  (e: 'unmount-create-task', executer: IWorkloadResource): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {

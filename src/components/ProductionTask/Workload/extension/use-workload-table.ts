@@ -248,7 +248,11 @@ const useWorkloadTable = (
     return {
       executer: {
         id: item.responsibleInfo.id,
-        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name,
+        // ID ERP не совпадает с Board ID: сохраняем табель для штатного сопоставления.
+        ...(typeof item.responsibleInfo?.tabel === 'string'
+          ? { tabel: item.responsibleInfo.tabel }
+          : {})
       },
       operations: item.operationWorkload.map(getOperation),
       days: Object.values(aggregateDays)

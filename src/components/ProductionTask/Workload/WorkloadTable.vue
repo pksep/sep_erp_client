@@ -165,7 +165,7 @@
                 title="Создать задачу"
                 type="button"
                 :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
-                @click.stop="unmountCreateTask"
+                @click.stop="unmountCreateTask(executer.executer)"
               >
                 <YIcon
                   aria-hidden="true"
@@ -308,6 +308,7 @@
 import {
   IWorkloadDay,
   IWorkloadItem,
+  IWorkloadResource,
   IWorkloadTableEmit,
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
@@ -356,11 +357,11 @@ const unmountSearch = (value: string): void => {
 };
 
 /** Открывает форму задачи, не вызывая переход по ячейке исполнителя. */
-const unmountCreateTask = (): void => {
+const unmountCreateTask = (executer: IWorkloadResource): void => {
   // Программный вызов соблюдает те же права, что и кнопка.
   if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.create)) return;
 
-  emit('unmount-create-task');
+  emit('unmount-create-task', executer);
 };
 
 const executerLabel = computed(() => {
@@ -741,6 +742,7 @@ td.workload-table__td_cells {
 .workload-table__cell_debt {
   justify-content: center;
   flex: 0.26 0 122px;
+  border-right: 0.5px solid var(--border-table);
 }
 
 .workload-table__skeleton {

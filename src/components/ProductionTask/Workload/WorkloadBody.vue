@@ -52,6 +52,8 @@
       v-if="hasOpenedTaskModal"
       draft-kind="task"
       :data-testid="`${dataTestid}-CreateTaskModal`"
+      :initial-assignee-ids="initialAssigneeIds"
+      :initial-location="initialTaskLocation"
       :is-saving="isTaskSaving"
       :open="isTaskModalOpen"
       :users="taskBoardStore.usersOptions"
@@ -64,8 +66,14 @@
 <script setup lang="ts">
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
 import {
+  readWorkloadTaskLocation,
+  rememberWorkloadTaskLocation
+} from '@/components/ProductionTask/Workload/extension/workload-task-location-storage';
+import {
   IWorkloadBodyState,
-  IWorkloadItem
+  IWorkloadItem,
+  IWorkloadResource,
+  IWorkloadTaskLocation
 } from '@/components/ProductionTask/Workload/interface';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
@@ -74,11 +82,13 @@ import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import FilterTypeOperation from '@/UI/Filters/FilterTypeOperation.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import type { ITaskSavePayload } from '@/views/TaskBoard/ModalTask.vue';
+import { getGanttSelfUser } from '@/views/TaskBoard/utils/projects-gantt';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
 import {
   computed,
@@ -142,15 +152,19 @@ const state = reactive<IWorkloadBodyState>({
 
 const searchValue = ref('');
 const taskBoardStore = useTaskBoardStore();
+const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
-const { showError, showSuccess } = useBoardNotifications();
+const { showError, showSuccess, showWarning } = useBoardNotifications();
 const hasOpenedTaskModal = ref(false);
 const isTaskModalOpen = ref(false);
 const isTaskModalOpening = ref(false);
 const isTaskSaving = ref(false);
+const initialTaskLocation = ref<IWorkloadTaskLocation | null>(null);
+const initialAssigneeIds = ref<string[]>([]);
+const taskExecuterId = ref<number | null>(null);
 
 /** Загружает пользователей Board и открывает штатную форму создания задачи. */
-const openTaskModal = async (): Promise<void> => {
+const openTaskModal = async (executer: IWorkloadResource): Promise<void> => {
   // Повторный клик во время загрузки не запускает второй запрос.
   if (
     isTaskModalOpening.value ||
@@ -160,14 +174,34 @@ const openTaskModal = async (): Promise<void> => {
     return;
 
   isTaskModalOpening.value = true;
+  const userId = authStore.getAuth?.id;
 
   try {
     const result = await taskBoardStore.loadUsers();
+    // Поздний ответ прежней сессии не открывает окно для другого аккаунта.
+    if (authStore.getAuth?.id !== userId) return;
+
     if (!result.ok) {
       showError(result.message);
       return;
     }
 
+    // Сопоставляем по табелю без подстановки чужого пользователя с совпавшим ID.
+    const assignee = getGanttSelfUser(
+      result.data ?? taskBoardStore.usersOptions,
+      executer.tabel
+    );
+    initialAssigneeIds.value = assignee ? [assignee.key] : [];
+    if (!assignee) {
+      showWarning(
+        'Не удалось подставить исполнителя. Выберите его в поле «Исполнители».'
+      );
+    }
+
+    // Запоминаем контекст строки отдельно от ID пользователя программы и Board ID.
+    taskExecuterId.value = executer.id;
+    // Читаем при каждом открытии, в том числе после обновления страницы.
+    initialTaskLocation.value = readWorkloadTaskLocation(executer.id);
     // Окно само загружает проекты, доски и колонки выбранного расположения.
     hasOpenedTaskModal.value = true;
     isTaskModalOpen.value = true;
@@ -200,6 +234,8 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
   }
 
   isTaskSaving.value = true;
+  // Фиксируем исполнителя строки до асинхронного создания задачи.
+  const executerId = taskExecuterId.value;
 
   try {
     const result = await taskBoardStore.createTask(columnId, {
@@ -220,6 +256,8 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
       return;
     }
 
+    // Запоминаем только подтверждённый сервером выбор, не отменённую форму.
+    rememberWorkloadTaskLocation(executerId, { projectId, boardId });
     isTaskModalOpen.value = false;
     // Закрытая форма больше не записывает черновик после его удаления.
     await nextTick();

@@ -77,6 +77,29 @@ beforeEach((): void => {
 });
 
 describe('Фильтр типа операции в загрузке', () => {
+  it('сохраняет табель исполнителя из ответа для подстановки в задачу проектов', async (): Promise<void> => {
+    api.fetchWorkloadByEntity.mockResolvedValue([
+      {
+        responsibleInfo: { id: 41, login: 'Иванов', tabel: '0007' },
+        operationWorkload: []
+      }
+    ]);
+    const wrapper = mountWorkload();
+    await flushPromises();
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
+
+    expect(
+      wrapper.getComponent({ name: 'WorkloadTable' }).props('items')[0].executer
+    ).toEqual({
+      id: 41,
+      label: 'Иванов',
+      tabel: '0007'
+    });
+  });
+
   it('загружает справочник, передаёт числовой id и снимает ограничение при очистке', async (): Promise<void> => {
     const wrapper = mountWorkload();
     await flushPromises();
