@@ -27,6 +27,8 @@ describe('Сохранение нормы через реальный API-ада
   it.each([
     [StockOrderType.ass, 0, 0, 0],
     [StockOrderType.ass, 7, 40, 460],
+    [StockOrderType.ass, 16, 3, 960],
+    [StockOrderType.metall, 16, 59, 960],
     [StockOrderType.metall, 0, 0, 0]
   ])(
     'отправляет %s, %i ч %i мин и обрабатывает ответ',

@@ -275,6 +275,12 @@
 
   <!-- Modals -->
   <Teleport to="body">
+    <ModalInformation
+      :id="state.selectedId"
+      :open="state.isShowEquipmentModal"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalCbed
       :id="state.selectedId"
       :data-testid="`${dataTestid}-ModalCbed`"
@@ -359,6 +365,11 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  TaskDelaySortField,
+  ExecutiveHeaderItem,
+  ExecutiveResultRowCell
+} from './interface/executive-content-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
@@ -412,6 +423,7 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
 import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
@@ -425,6 +437,8 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
@@ -472,6 +486,13 @@ const { configTables } = storeToRefs(tableStore);
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
+const {
+  loadEquipmentForFilter,
+  state: stateEquipment,
+  getEquipmentById,
+  paginate
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
+
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
   manageManualStartTime: false,
@@ -479,6 +500,7 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   sortArr: () => [
     tablesEnumConfig.number,
     tablesEnumConfig.productionTaskId,
+    tablesEnumConfig.responsibleEquipment,
     tablesEnumConfig.responsibleUserName,
     tablesEnumConfig.productionTaskDueDate,
     tablesEnumConfig.description,
@@ -525,10 +547,23 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки с неподдерживаемым типом расчёта.
   if (!canManageManualStartTime(position)) return;
 
+  // Порядок на экране может отличаться от исходного массива после перетаскивания.
+  const positionIndex = state.positions.findIndex(
+    item =>
+      item.operationPositionId === position.operationPositionId &&
+      (item.assignmentId ?? null) === (position.assignmentId ?? null)
+  );
+  const startTime = getManualStartTimeEditorValue(
+    position.startTimeValue,
+    Boolean(position.isManualStartTime),
+    // В модели пользователя requiredTime хранит расчётную дату изготовления.
+    state.positions[positionIndex - 1]?.requiredTime
+  );
+
   emit(
     'unmount-edit-start-time',
     position.operationPositionId,
-    position.startTimeValue || null,
+    startTime,
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null
   );
@@ -688,10 +723,6 @@ const getExecuterSplitBindings = (
   };
 };
 
-type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
-
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
@@ -709,6 +740,7 @@ const state = reactive({
   isShowAssembleOperationModal: false,
   isShowPTByParentModal: false,
   isShowUserModal: false,
+  isShowEquipmentModal: false,
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
@@ -729,25 +761,6 @@ const state = reactive({
     ITableSortThItemWithNumber<TaskDelaySortField>
   >
 });
-
-type ExecutiveHeaderItem =
-  | {
-      column: ITableSortItem<tablesEnumConfig>;
-      key: tablesEnumConfig;
-      type: 'column';
-      dataTestid?: string;
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
-
-type ExecutiveResultRowCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
 
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
@@ -1103,7 +1116,7 @@ const renderMarkCell = (
   key: tablesEnumConfig,
   data: { position: IExecutiveContentItem; pIdx: number },
   mark?: IExecutiveMark
-) => {
+): VNodeChild => {
   // Для заполненной отметки test-id содержит id отметки.
   const markTestId = mark
     ? `Mark${mark.id}-${getMarkCellTestSuffix(key)}`
@@ -1119,13 +1132,100 @@ const renderMarkCell = (
   );
 };
 
+/** Рендерит независимый выбор оборудования текущей операции или её доли. */
+const renderEquipmentCell = (data: {
+  position: IExecutiveContentItem;
+}): VNodeChild => {
+  const typeOperationId = data.position.currentOperation?.typeOperationId ?? 0;
+
+  return h(
+    ProductionTaskExecuterCell,
+    getExecuterSplitBindings(data.position),
+    {
+      default: () =>
+        h(
+          BaseFilter,
+          {
+            class: 'executive-table__equipment-filter',
+            isSearch: true,
+            isUseAnchor: true,
+            title: '',
+            dataTestid: `${props.dataTestid}-Row${data.position.id}-Equipment-Filter`,
+            options:
+              stateEquipment.optionsByTypeOperationId[typeOperationId] || [],
+            onUnmountOpenOnce: (): void => {
+              if (
+                !stateEquipment.optionsByTypeOperationId[typeOperationId]
+                  ?.length
+              ) {
+                void loadEquipmentForFilter(typeOperationId);
+              }
+            },
+            onUnmountPagination: (): void => {
+              void paginate(typeOperationId);
+            },
+            onChange: (id: string): void => {
+              const equipment = getEquipmentById(id);
+
+              if (!equipment) return;
+
+              // Сохраняем ресурс той же доли, которую показывает строка.
+              emit(
+                'unmount-change-equipment',
+                data.position.operationPositionId,
+                equipment.id,
+                data.position.assignmentId
+              );
+            }
+          },
+          {
+            body: slotProps =>
+              h('div', { class: 'executive-table__executer-wrapper' }, [
+                data.position.responsibleEquipment
+                  ? h(
+                      'div',
+                      {
+                        class: 'executive-table__executer link',
+                        onClick: (): void => {
+                          state.selectedId =
+                            data.position.responsibleEquipment.id;
+                          state.isShowEquipmentModal = true;
+                        }
+                      },
+                      data.position.responsibleEquipment.name
+                    )
+                  : null,
+                h(
+                  Button,
+                  {
+                    class: 'executive-table__executer-button',
+                    size: SizesEnum.little,
+                    type: ButtonTypeEnum.secondary,
+                    onClick: slotProps.closeOpenList
+                  },
+                  () =>
+                    data.position.responsibleEquipment
+                      ? h(Icon, {
+                          name: IconNameEnum.reset,
+                          width: 16,
+                          height: 16
+                        })
+                      : 'Выбрать'
+                )
+              ])
+          }
+        )
+    }
+  );
+};
+
 const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
   const visibleItems: ITableSortItem<tablesEnumConfig>[] = [];
 
   const marksRender = (data: {
     position: IExecutiveContentItem;
     pIdx: number;
-  }) =>
+  }): VNodeChild =>
     h(
       TableTd,
       {
@@ -1187,6 +1287,22 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 
   for (const item of visibleColumns.value) {
     switch (item) {
+      case tablesEnumConfig.responsibleEquipment:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Оборудование',
+              'ExecutiveTable-Th-Equipment',
+              false
+            ),
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-Equipment',
+          render: renderEquipmentCell
+        });
+        break;
+
       case tablesEnumConfig.responsibleUserName:
         {
           visibleItems.push({
@@ -1195,11 +1311,11 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               renderExecutiveContentHeader(
                 data,
                 'Исполнитель',
-                'ExecutiveTable-Th-Equipment',
+                'ExecutiveTable-Th-ResponsibleUser',
                 false
               ),
             width: 140,
-            dataTestId: 'ExecutiveTable-Th-Equipment',
+            dataTestId: 'ExecutiveTable-Th-ResponsibleUser',
             render: (data: { position: IExecutiveContentItem }) =>
               h(
                 ProductionTaskExecuterCell,
@@ -2449,7 +2565,7 @@ const unmountChangeUser = (
   );
 };
 
-const unmountCloseModal = () => {
+const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
@@ -2459,6 +2575,7 @@ const unmountCloseModal = () => {
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
   state.isShowUserModal = false;
+  state.isShowEquipmentModal = false;
   state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
@@ -2480,7 +2597,7 @@ watch(
   }
 );
 
-const handleClickName = (item: IExecutiveContentItem) => {
+const handleClickName = (item: IExecutiveContentItem): void => {
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {
@@ -2496,7 +2613,7 @@ const handleClickName = (item: IExecutiveContentItem) => {
   }
 };
 
-const handleClickOperation = (item: IExecutiveContentItem) => {
+const handleClickOperation = (item: IExecutiveContentItem): void => {
   state.selectedId = item.id;
   // Сохраняем контекст задания при открытии из таблицы пользователя.
   state.selectProductionTaskId = item.productionTaskId;
@@ -2536,7 +2653,7 @@ const handleSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
-const handleClickCreateMark = (item: IExecutiveContentItem) => {
+const handleClickCreateMark = (item: IExecutiveContentItem): void => {
   if (item.type !== IzdType.detal && item.currentOperation?.idx === 1) {
     showMessage('', 'Невозможно создать отметку для данной операции', 'w');
     return;
@@ -2546,7 +2663,10 @@ const handleClickCreateMark = (item: IExecutiveContentItem) => {
   state.isShowMarkModal = true;
 };
 
-const handleClickMark = (item: IExecutiveContentItem, mark: IExecutiveMark) => {
+const handleClickMark = (
+  item: IExecutiveContentItem,
+  mark: IExecutiveMark
+): void => {
   state.selectedMarkId = mark.id;
   handleClickCreateMark(item);
 };

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { compile } from '@vue/compiler-dom';
 import * as Vue from 'vue';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 
 for (const [file, start, processField, entityField] of [
   ['components/Assembly/ModalOperationPath.vue', '<div data-testid="ModalOperationPath-OperationTable-Wrapper">', 'fetchedAssembleTechProcess', 'fetchedAssemble'],

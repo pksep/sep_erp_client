@@ -30,11 +30,18 @@ const requests: {
   page: number;
   resolve: (value: unknown) => void;
 }[] = [];
-mock.module('../src/utils/req', () => ({
-  Reqi: (url: string, options: { query: { page: number } }): Promise<unknown> =>
-    new Promise(resolve => {
-      requests.push({ url, page: options.query.page, resolve });
-    })
+mock.module('../src/utils/api/server-api', () => ({
+  default: {
+    get: (url: string): Promise<unknown> =>
+      new Promise(resolve => {
+        const request = new URL(url, 'http://comments.test');
+        requests.push({
+          url: request.pathname,
+          page: Number(request.searchParams.get('page')),
+          resolve
+        });
+      })
+  }
 }));
 const { useCommentEntityStore } = await import('../src/stores/comment-entity');
 setActivePinia(createPinia());

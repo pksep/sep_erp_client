@@ -130,9 +130,17 @@ export const taskByTOperationTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Equipment"]' },
     content: {
+      title: 'Оборудование',
+      description:
+        'Оборудование текущей операции или её доли. Можно выбрать другой станок из справочника операции; название открывает карточку оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]' },
+    content: {
       title: 'Исполнитель',
       description:
-        'Исполнитель или оборудование, назначенное на операцию. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между исполнителями.'
+        'Сотрудник текущей операции или её доли. Выбор исполнителя не меняет оборудование. Название открывает карточку сотрудника с учётом прав просмотра; плюс открывает разделение операции.'
     }
   },
   {
@@ -198,7 +206,8 @@ export const taskByTOperationTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ExecutiveTable-Th-StartTime"]' },
     content: {
       title: 'Начало работ',
-      description: 'Дата начала работ по операции.'
+      description:
+        'Дата начала работ по операции. Для автоматического расчёта календарь и пункт меню позволяют задать или сбросить ручное начало. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо.'
     }
   },
   {
@@ -342,6 +351,8 @@ export const taskByTOperationColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
   [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:

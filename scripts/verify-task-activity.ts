@@ -5,7 +5,7 @@ import { mock } from 'bun:test';
 import { createPinia, defineStore, setActivePinia } from 'pinia';
 import * as vue from 'vue';
 import { compileScript, parse, registerTS } from '@vue/compiler-sfc';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 import ts from 'typescript';
 import type {
   ITaskActivityEvent,

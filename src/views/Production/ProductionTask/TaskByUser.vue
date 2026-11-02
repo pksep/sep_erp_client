@@ -100,9 +100,9 @@
                 >
                   <div class="task-by-user__table-filter">
                     <YTooltip
-                      data-testid="TaskByUser-Content-Automatic-DateTooltip"
                       hint="Установка начала работ"
                       position="top-center"
+                      type="black"
                     >
                       <YCalendar
                         class="task-by-user__date"
@@ -118,7 +118,7 @@
                     <YTooltip
                       hint="Начало работ по операции"
                       position="top-center"
-                      :data-testid="`TaskByUser-Content-Automatic-RangeTooltip`"
+                      type="black"
                     >
                       <YCalendar
                         data-testid="TaskByUser-Content-Automatic-Range"
@@ -129,8 +129,9 @@
                       />
                     </YTooltip>
                     <YTooltip
-                      hint="Дата требуемой готовности на текущую операцию"
+                      hint="Дата требуемой готовности на операцию"
                       position="top-center"
+                      type="black"
                     >
                       <YCalendar
                         data-testid="TaskByUser-Content-Automatic-ReadyRange"
@@ -173,6 +174,7 @@
                       :sort-arr="visibleColumns"
                       :total-info="automaticTable.state.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
+                      @unmount-change-equipment="handleChangeEquipment"
                       @unmount-change-executer="
                         (operationPosId, userId, _label, assignmentId) =>
                           handleChangeResponsible(
@@ -309,6 +311,9 @@
 </template>
 
 <script setup lang="ts">
+import type { TaskByUserTable } from './interfaces/task-by-user-table';
+import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -333,6 +338,7 @@ import {
   type IWorkloadByOperationData,
   type WorkStartCalcTypeFilter,
   StockOrderType,
+  createCorrectColumnConfig,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import useCalendar from '@/extensions/use-calendar';
@@ -367,7 +373,6 @@ import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
 import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
-type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
@@ -377,6 +382,7 @@ const route = useRoute();
 const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
+  fetchSetEquipmentToProductionTaskItem,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
   fetchSetStartTimeByUserId
@@ -435,7 +441,6 @@ const handlePrint = async (
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
-const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
   automatic: true
 });
@@ -446,52 +451,31 @@ const decompositionModal = reactive({
   isOpen: false,
   productionTaskId: null as number | null
 });
-const manualStartTimeModal = reactive({
-  assignmentId: null as number | null,
+const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
+  assignmentId: null,
   isManualStartTime: false,
   isOpen: false,
-  operationPositionId: null as number | null,
-  startTime: null as Date | string | null
+  operationPositionId: null,
+  startTime: null
 });
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
-const props = withDefaults(
-  defineProps<{
-    automaticEndDate?: string | null;
-    automaticStartDate?: string | null;
-    endDate?: string | null;
-    readyStartDate?: string | null;
-    readyEndDate?: string | null;
-    automaticReadyStartDate?: string | null;
-    automaticReadyEndDate?: string | null;
-    operationsReadyStartDate?: string | null;
-    operationsReadyEndDate?: string | null;
-    operationsEndDate?: string | null;
-    operationsStartDate?: string | null;
-    q?: string;
-    qAutomatic?: string;
-    qOperations?: string;
-    startDate?: string | null;
-    taskId: string | null;
-    userId: string | null;
-  }>(),
-  {
-    automaticEndDate: null,
-    automaticStartDate: null,
-    endDate: null,
-    operationsEndDate: null,
-    operationsStartDate: null,
-    q: '',
-    qAutomatic: '',
-    qOperations: '',
-    startDate: null,
-    taskId: null,
-    userId: null
-  }
-);
+const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
+  automaticEndDate: null,
+  automaticStartDate: null,
+  endDate: null,
+  operationsEndDate: null,
+  operationsStartDate: null,
+  q: '',
+  qAutomatic: '',
+  qOperations: '',
+  startDate: null,
+  taskId: null,
+  userId: null
+});
 
 const { selection: calcTypeSelection, filters: calcTypeFilters } =
   useWorkStartCalcFilter('workStartCalcType', true);
@@ -566,99 +550,104 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
   { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
   {
+    label: 'Оборудование',
+    field: tablesEnumConfig.responsibleEquipment,
+    position: 2
+  },
+  {
     label: 'Исполнитель',
     field: tablesEnumConfig.responsibleUserName,
-    position: 2
+    position: 3
   },
   {
     label: 'Дата выполнения',
     field: tablesEnumConfig.productionTaskDueDate,
-    position: 3
+    position: 4
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
   {
     label: 'Время изг. дефицитных Д/СБ',
     field: tablesEnumConfig.deficitChildCreateTime,
-    position: 10
+    position: 11
   },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 11
+    position: 12
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 12
+    position: 13
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
     field: tablesEnumConfig.calculatedStartTimeDelay,
-    position: 14
+    position: 15
   },
   {
     label: 'Дата требуемой готовности на операцию',
     field: tablesEnumConfig.calculatedCreateTime,
-    position: 15
+    position: 16
   },
   {
     label: 'Требуемое время готовности',
     field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 16
+    position: 17
   },
   {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 17
+    position: 18
   },
   {
     label: 'Дельта по времени',
     field: tablesEnumConfig.deltaTime,
-    position: 18
+    position: 19
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
-    position: 19
+    position: 20
   },
   {
     label: 'Кол-во заказанное по ПЗ',
     field: tablesEnumConfig.orderedByProduction,
-    position: 20
+    position: 21
   },
   {
     label: 'Осталось сделать',
     field: tablesEnumConfig.remainingByProductionTask,
-    position: 21
+    position: 22
   },
   {
     label: 'Время на изготовление ч/мин',
     field: tablesEnumConfig.timeToProduction,
-    position: 22
+    position: 23
   },
   {
     label: 'Предыдущая операция',
     field: tablesEnumConfig.prevOperation,
-    position: 23
+    position: 24
   },
   {
     label: 'Текущая операция',
     field: tablesEnumConfig.currentOperation,
-    position: 24
+    position: 25
   },
   {
     label: 'Следующая операция',
     field: tablesEnumConfig.nextOperation,
-    position: 25
+    position: 26
   }
 ];
 
@@ -730,10 +719,20 @@ const cloneDefaultExportColumns =
  * @returns Конфиг таблицы производственных заданий по пользователю.
  */
 const getTaskByUserConfig = (): ITableConfigItem[] => {
-  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_user ?? []).filter(
+  const columns = (configTables.value?.production_task_by_user ?? []).filter(
     item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  );
+
+  if (columns.length === 0) return [];
+
+  // Новая колонка появляется рядом с исполнителем, не сбрасывая сохранённую видимость.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns = taskByUserDefaultColumnOrder.filter(
+    field =>
+      field === tablesEnumConfig.responsibleEquipment || savedFields.has(field)
+  );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -954,7 +953,7 @@ const handleOpenSelectedVisible = (): void => {
  * Обновляет дату и время начала работ.
  * @param newDate - Новая дата из календаря.
  */
-const handleChangeDate = (newDate: Date): void => {
+const handleChangeDate = async (newDate: Date): Promise<void> => {
   // Пустое значение сбрасывает дату в calendar composable.
   if (!newDate) {
     handleChange(null);
@@ -976,8 +975,50 @@ const handleChangeDate = (newDate: Date): void => {
     minutes
   );
 
+  // Повторный выбор той же минуты не требует пересчёта очереди.
+  if (date.value?.getTime() === formattedDate.getTime()) return;
+
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
+
+  // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
+  await setTime();
+  await Promise.all([
+    reloadWorkload(Number(route.params.userId)),
+    reloadTables(Number(route.params.userId))
+  ]);
+};
+
+/** Сохраняет оборудование выбранной операции через штатный API назначения. */
+const handleChangeEquipment = async (
+  operationPosId: number,
+  equipmentId: number,
+  assignmentId?: number | null
+): Promise<void> => {
+  const position = automaticTable.state.positions.find(
+    item =>
+      item.operationPositionId === operationPosId &&
+      (item.assignmentId ?? null) === (assignmentId ?? null)
+  );
+
+  if (!position || position.responsibleEquipment?.id === equipmentId) return;
+
+  try {
+    // Передаём assignmentId, чтобы менять только выбранную долю операции.
+    await fetchSetEquipmentToProductionTaskItem(
+      operationPosId,
+      equipmentId,
+      assignmentId
+    );
+    await handleProductionTaskUpdated();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    throw error;
+  }
 };
 
 /**
@@ -1018,11 +1059,25 @@ const reloadWorkload = async (userId: number): Promise<void> => {
   });
 };
 
+/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+const reloadStartTime = async (userId: number): Promise<void> => {
+  const res = await fetchGetStartTimeByUserID(userId);
+
+  // Не применяем ответ старого пользователя после перехода на другую страницу.
+  if (Number(route.params.userId) !== userId) return;
+
+  date.value = new Date(res?.time || Date.now());
+};
+
 /** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
 const refreshAfterWorkdayChange = async (): Promise<void> => {
   // Обновляем обе таблицы для текущего пользователя, сохраняя фильтры страницы.
   const userId = Number(route.params.userId);
-  await Promise.all([reloadWorkload(userId), reloadTables(userId)]);
+  await Promise.all([
+    reloadStartTime(userId),
+    reloadWorkload(userId),
+    reloadTables(userId)
+  ]);
 };
 
 /**
@@ -1365,26 +1420,6 @@ watch(isOpen, () => {
   handleCloseSelectColumns();
 });
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    // Первичная установка времени из API не должна сохраняться обратно.
-    if (!isStartTimeInitialized.value) return;
-
-    // Если дата не изменилась, ничего не делаем.
-    if (oldVal && newVal.toString() === oldVal.toString()) return;
-
-    // Сохраняем новое время пользователя.
-    await setTime();
-
-    // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
-    reloadWorkload(Number(route.params.userId));
-
-    // Изменение времени влияет на общую таблицу.
-    await reloadTables(Number(route.params.userId));
-  }
-);
-
 onBeforeRouteUpdate(async (to, from) => {
   const userId = Number(to.params.userId);
 
@@ -1415,19 +1450,13 @@ onMounted(async () => {
   }
 
   // Получаем сохраненное время начала работ.
-  const res = await fetchGetStartTimeByUserID(userId);
-
-  // Устанавливаем время в календарь первого accordion.
-  date.value = new Date(res?.time || Date.now());
+  await reloadStartTime(userId);
 
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
   reloadWorkload(userId);
 
   // Сразу загружаем общую таблицу страницы.
   await reloadTables(userId);
-
-  // После первичной загрузки пользовательские изменения времени можно сохранять.
-  isStartTimeInitialized.value = true;
 });
 
 onUnmounted(() => {
@@ -1462,7 +1491,7 @@ onUnmounted(() => {
   display: flex;
   font-size: 18px;
   gap: 10px;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .task-by-user__table-filter {

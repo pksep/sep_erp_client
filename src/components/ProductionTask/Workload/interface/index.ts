@@ -1,7 +1,12 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
+import type {
+  EnumSubdivision,
+  IWorkloadByEntityResponse,
+  StockOrderType,
+  WorkloadByEntityDtoZodType
+} from '@pksep/zod-shared';
 
 export interface IWorkloadDay {
   workDate: string;
@@ -68,4 +73,35 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+}
+
+export type IWorkloadResourceFilter = Pick<
+  WorkloadByEntityDtoZodType,
+  'userId' | 'equipmentId' | 'typeOperationId'
+>;
+
+export interface IWorkloadExecuterState {
+  data: IWorkloadByEntityResponse[];
+  items: IWorkloadExecuter[];
+}
+
+export interface IUseWorkloadExecuterTable {
+  state: IWorkloadExecuterState;
+  fetchWorkload: (
+    type: StockOrderType,
+    entity?: IWorkloadResourceFilter
+  ) => Promise<void>;
+}
+
+export interface IWorkloadTableState {
+  items: IWorkloadItem[];
+  isFetchError: boolean;
+}
+
+export interface IUseWorkloadTable {
+  state: IWorkloadTableState;
+  fetchWorkload: (
+    type: StockOrderType,
+    subdivision?: EnumSubdivision
+  ) => Promise<void>;
 }

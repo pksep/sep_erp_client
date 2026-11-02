@@ -1,0 +1,301 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import {
+  GetProductionTaskByEquipmentDtoZod,
+  IzdType,
+  StockOrderType,
+  tablesEnumConfig,
+  UserTableConfigSchema
+} from '@pksep/zod-shared';
+import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
+import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
+import useTablesStore from '@/stores/tables';
+
+enableAutoUnmount(afterEach);
+
+afterEach((): void => {
+  vi.restoreAllMocks();
+});
+
+const users = [
+  { id: 18, login: 'Прежний исполнитель', ban: false },
+  { id: 19, login: 'Новый исполнитель', ban: false }
+];
+
+const stubs = {
+  BasePage: { template: '<main><slot/></main>' },
+  BaseImage: true,
+  Accordion: { template: '<section><slot/></section>' },
+  SectionBlock: true,
+  WorkloadExecuterTable: true,
+  YCalendar: true,
+  FilterStartTime: true,
+  SettingsChip: true,
+  TableExcelExportControl: true,
+  YTable: { template: '<table><slot name="body-group"/></table>' },
+  YTableRow: { template: '<tr><slot/></tr>' },
+  draggableComponent: {
+    props: ['modelValue'],
+    template:
+      '<tbody><template v-for="(item, index) in modelValue"><slot name="item" :element="item" :index="index"/></template></tbody>'
+  },
+  ActionPopover: true,
+  ManualStartTimeModal: true,
+  ModalCbed: true,
+  ModalShipmentsToIzed: true,
+  ModalInformation: true,
+  ModalUserInfo: true,
+  ModalProduct: true,
+  ModalDetal: true,
+  ModalMaterialInformation: true,
+  ModalOperationPathMetaloworking: true,
+  ModalOperationPath: true,
+  ModalMark: true,
+  ModalOperationByPt: true,
+  ModalProductionTaskByParents: true,
+  teleport: true
+};
+
+describe('Оборудование: назначение исполнителя из ячейки до повторного чтения API', () => {
+  it.each(
+    [
+      { assignmentId: null, isShowCbed: false, format: 'legacy' },
+      { assignmentId: 82, isShowCbed: false, format: 'legacy' },
+      { assignmentId: null, isShowCbed: true, format: 'legacy' },
+      { assignmentId: 82, isShowCbed: true, format: 'legacy' },
+      { assignmentId: null, isShowCbed: false, format: 'current' },
+      { assignmentId: 82, isShowCbed: true, format: 'current' },
+      {
+        assignmentId: null,
+        isShowCbed: false,
+        format: 'legacy',
+        initialUserId: null
+      },
+      {
+        assignmentId: 82,
+        isShowCbed: true,
+        format: 'current',
+        initialUserId: null
+      }
+    ].map(testCase => ({ initialUserId: 18, ...testCase }))
+  )(
+    'сохраняет и показывает сотрудника: $format, cbed=$isShowCbed, доля=$assignmentId, прежний=$initialUserId',
+    async ({
+      assignmentId,
+      isShowCbed,
+      format,
+      initialUserId
+    }): Promise<void> => {
+      const assignedUsers = new Map<number | null, number | null>([
+        [assignmentId, initialUserId],
+        [83, 18]
+      ]);
+      const savedRequests: string[] = [];
+      const readRequests: string[] = [];
+
+      // Подменяем только HTTP: страница, API-клиент, mapper и селектор настоящие.
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        async (input: RequestInfo | URL): Promise<Response> => {
+          const request = input instanceof Request ? input : new Request(input);
+          const url = new URL(request.url);
+          readRequests.push(url.pathname);
+
+          if (url.pathname === '/api/users/list/true/false') {
+            return Response.json(users);
+          }
+
+          if (url.pathname === '/api/users/by-type-operation/91') {
+            return Response.json(users);
+          }
+
+          if (url.pathname === '/api/production-task/workload-by-entity') {
+            return Response.json([]);
+          }
+
+          if (url.pathname === '/api/production-task/display-numbers') {
+            return Response.json([]);
+          }
+
+          if (url.pathname === '/api/production-task/get/start/time/detal/25') {
+            return Response.json({ time: '2026-10-29T05:00:00Z' });
+          }
+
+          if (url.pathname === '/api/production-task/set/responsible/71/19') {
+            expect(request.method).toBe('PUT');
+            const target = url.searchParams.has('assignmentId')
+              ? Number(url.searchParams.get('assignmentId'))
+              : null;
+            assignedUsers.set(target, 19);
+            savedRequests.push(url.pathname + url.search);
+
+            return Response.json(true);
+          }
+
+          if (url.pathname === '/api/production-task/by-equipment') {
+            const filters = GetProductionTaskByEquipmentDtoZod.parse(
+              await request.json()
+            );
+            expect(filters.includeAllEntityTypes).toBe(true);
+            const positions =
+              filters.includeAllEntityTypes || filters.isShowCbed === isShowCbed
+                ? (assignmentId === null ? [null] : [assignmentId, 83]).map(
+                    shareId => ({
+                      productionEntityId: 42,
+                      mainEntity: { id: 3, name: 'Деталь', designation: 'А-2' },
+                      entityType: isShowCbed ? IzdType.cbed : IzdType.detal,
+                      operationPosType: isShowCbed
+                        ? StockOrderType.ass
+                        : StockOrderType.metall,
+                      productionTaskId: 11,
+                      operationPostionsId: 71,
+                      assignmentId: shareId,
+                      userId: assignedUsers.get(shareId),
+                      ...(format === 'current'
+                        ? {
+                            responsibleUser:
+                              users.find(
+                                user => user.id === assignedUsers.get(shareId)
+                              ) ?? null
+                          }
+                        : {}),
+                      orderedByCurrentTask: 2,
+                      remainingByProductionTask: 2,
+                      timeToPrepare: 2,
+                      mainOperation: {
+                        id: 7,
+                        idx: 1,
+                        name: 91,
+                        fullName: 'Операция',
+                        preTime: 0,
+                        mainTime: 1,
+                        helperTime: 0
+                      }
+                    })
+                  )
+                : [];
+
+            return Response.json({
+              positions,
+              equipment: { id: 25, name: 'Станок' },
+              count: positions.length,
+              totalData: {}
+            });
+          }
+
+          throw new Error(
+            `Неожиданный запрос: ${request.method} ${url.pathname}`
+          );
+        }
+      );
+
+      useTablesStore().configTables = UserTableConfigSchema.parse({
+        id: 1,
+        user_id: 17,
+        metalworking: [],
+        metalworking_deficit_by_assemble: [],
+        online_board_production: [],
+        online_board: [],
+        assemble: [],
+        production_task_by_user: [],
+        production_task_by_operation: [],
+        production_task_by_equipment: [
+          { columnName: tablesEnumConfig.responsibleUserName }
+        ]
+      });
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          {
+            path: '/equipment/:equipmentId',
+            name: 'equipment',
+            component: TaskByEquipment
+          }
+        ]
+      });
+      await router.push('/equipment/25');
+      await router.isReady();
+
+      const wrapper = mount(
+        {
+          components: { TaskByEquipment },
+          /** Позволяет повторно открыть настоящую страницу с тем же ответом API. */
+          data(): { showPage: boolean } {
+            return { showPage: true };
+          },
+          template:
+            '<TaskByEquipment v-if="showPage" equipment-id="25" task-id="11" />'
+        },
+        {
+          global: {
+            plugins: [router],
+            renderStubDefaultSlot: true,
+            stubs
+          }
+        }
+      );
+      await flushPromises();
+
+      const table = wrapper
+        .findAllComponents(ExecutiveEquipment)
+        .find(component => component.props('items').length > 0)!;
+      expect(table).toBeDefined();
+
+      if (initialUserId !== null) {
+        expect(table.text()).toContain('Прежний исполнитель');
+      } else {
+        expect(table.props('items')[0].responsibleUser).toBeUndefined();
+      }
+
+      const usersLoadedBeforeSelection = readRequests.filter(
+        path => path === '/api/users/list/true/false'
+      ).length;
+      expect(usersLoadedBeforeSelection).toBe(
+        format === 'legacy' && initialUserId !== null ? 1 : 0
+      );
+
+      await table
+        .get(
+          `[data-testid$="-ResponsibleUser-${initialUserId === null ? 'Choose' : 'Reset'}"]`
+        )
+        .trigger('click');
+      await flushPromises();
+      const option = table
+        .findAll('li')
+        .find(element => element.text() === 'Новый исполнитель')!;
+      expect(option).toBeDefined();
+      await option.trigger('click');
+      await flushPromises();
+
+      expect(savedRequests).toEqual([
+        `/api/production-task/set/responsible/71/19${assignmentId === null ? '' : `?assignmentId=${assignmentId}`}`
+      ]);
+      expect(table.props('items')[0].responsibleUser).toMatchObject({
+        id: 19,
+        login: users[1].login
+      });
+      expect(table.text()).toContain('Новый исполнитель');
+      expect(assignedUsers.get(83)).toBe(18);
+
+      if (assignmentId !== null) {
+        expect(table.props('items')[1].responsibleUser).toMatchObject({
+          id: 18,
+          login: users[0].login
+        });
+      }
+
+      // Повторный вход на страницу заново читает назначение, без локального обновления строки.
+      await wrapper.setData({ showPage: false });
+      await flushPromises();
+      await wrapper.setData({ showPage: true });
+      await flushPromises();
+
+      const refreshedTable = wrapper
+        .findAllComponents(ExecutiveEquipment)
+        .find(component => component.props('items').length > 0)!;
+      expect(refreshedTable.props('items')[0].responsibleUser?.id).toBe(19);
+      expect(refreshedTable.text()).toContain('Новый исполнитель');
+      expect(savedRequests).toHaveLength(1);
+    }
+  );
+});

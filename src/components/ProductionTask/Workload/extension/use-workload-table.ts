@@ -2,7 +2,9 @@ import useProductionTask from '@/api/production-task';
 import {
   IWorkloadDay,
   IWorkloadItem,
-  IWorkloadOperation
+  IWorkloadOperation,
+  IWorkloadTableState,
+  IUseWorkloadTable
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -17,21 +19,20 @@ import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 
-const useWorkloadTable = (options?: IExtenstionOptions) => {
+/** Загружает большую таблицу через один штатный запрос загрузки ресурсов. */
+const useWorkloadTable = (options?: IExtenstionOptions): IUseWorkloadTable => {
   const { fetchWorkloadByEntity } = useProductionTask();
 
-  const state = reactive<{
-    items: IWorkloadItem[];
-    isFetchError: boolean;
-  }>({
+  const state = reactive<IWorkloadTableState>({
     items: [],
     isFetchError: false
   });
 
+  /** Перечитывает диапазон без запросов для отдельных ячеек или операций. */
   const fetchWorkload = async (
     type: StockOrderType,
     subdivision?: EnumSubdivision
-  ) => {
+  ): Promise<void> => {
     // Скрываем ошибку только таблицы загрузки перед новой попыткой.
     state.isFetchError = false;
 
@@ -80,6 +81,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  /** Выбирает подпись операции без изменения её серверного идентификатора. */
   const getOperation = (item: IWorkloadByOperationData): IWorkloadOperation => {
     return {
       typeOperationId: +item.typeOperationId,
@@ -88,6 +90,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     };
   };
 
+  /** Агрегирует операции по ключу даты, сохраняя отдельную норму ресурса. */
   const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
     const aggregateDays: Record<string, IWorkloadDay> = {};
 

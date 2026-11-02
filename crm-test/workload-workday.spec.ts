@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { StockOrderType } from '@pksep/zod-shared';
+import type { IWorkloadByEntityResponse } from '@pksep/zod-shared';
 import WorkloadWorkdayEditor from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue';
 import { mergeWorkloadWorkdays } from '@/components/ProductionTask/Workload/extension/merge-workload-workdays';
 import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
@@ -180,8 +181,7 @@ describe('Дневная норма загрузки', () => {
     ['', '0'],
     ['7', ''],
     ['7', '1.5'],
-    ['6.5', '0'],
-    ['16', '1']
+    ['6.5', '0']
   ])(
     'не отправляет недопустимое значение %s ч %s мин',
     async (hours, minutes) => {
@@ -194,6 +194,9 @@ describe('Дневная норма загрузки', () => {
 
   it.each([
     ['17', '0', 960],
+    ['16', '1', 960],
+    ['16', '3', 960],
+    ['16', '59', 960],
     ['7', '60', 479]
   ])(
     'использует границы штатного YInputNumber: %s ч %s мин',
@@ -202,6 +205,78 @@ describe('Дневная норма загрузки', () => {
       await submitDuration(hours, minutes);
       expect(saveWorkday).toHaveBeenCalledWith(
         expect.objectContaining({ minutes: expectedMinutes })
+      );
+    }
+  );
+
+  it.each([StockOrderType.ass, StockOrderType.metall])(
+    'сразу сбрасывает минуты до нуля при 16 часах для %s',
+    async (entityType): Promise<void> => {
+      await openEditor(960, entityType);
+      const input = form().querySelector<HTMLInputElement>(
+        '[data-testid="Workday-Minutes-Input"]'
+      );
+
+      // Повторный ввод не должен оставлять лишние минуты даже при прежней норме 16:00.
+      for (const value of ['3', '59', '111111']) {
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flushPromises();
+        expect(input.value).toBe('0');
+        expect(saveWorkday).not.toHaveBeenCalled();
+      }
+
+      expect(
+        form().querySelector<HTMLButtonElement>(
+          '[data-testid="Workday-Minutes-UpButton"]'
+        ).disabled
+      ).toBe(true);
+      await submitDuration('16', '3');
+      expect(saveWorkday).toHaveBeenCalledWith(
+        expect.objectContaining({ entityType, minutes: 960 })
+      );
+    }
+  );
+
+  it.each(['input', 'step'])(
+    'сбрасывает минуты при переходе с 15:59 на 16:00 через %s и возвращает диапазон после уменьшения часов',
+    async (method): Promise<void> => {
+      await openEditor(959);
+      const hoursInput = form().querySelector<HTMLInputElement>(
+        '[data-testid="Workday-Hours-Input"]'
+      );
+      const minutesInput = form().querySelector<HTMLInputElement>(
+        '[data-testid="Workday-Minutes-Input"]'
+      );
+
+      if (method === 'input') {
+        hoursInput.value = '16';
+        hoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        form()
+          .querySelector<HTMLButtonElement>(
+            '[data-testid="Workday-Hours-UpButton"]'
+          )
+          .dispatchEvent(
+            new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+          );
+      }
+      await flushPromises();
+      expect(hoursInput.value).toBe('16');
+      expect(minutesInput.value).toBe('0');
+
+      // Уменьшение часов вновь разрешает минутную точность без восстановления старого значения.
+      hoursInput.value = '15';
+      hoursInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await flushPromises();
+      minutesInput.value = '59';
+      minutesInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await flushPromises();
+      expect(minutesInput.value).toBe('59');
+      expect(saveWorkday).not.toHaveBeenCalled();
+      await submitDuration('15', '59');
+      expect(saveWorkday).toHaveBeenCalledWith(
+        expect.objectContaining({ minutes: 959 })
       );
     }
   );
@@ -479,5 +554,63 @@ describe('Дневная норма загрузки', () => {
       normHours: 100,
       startWorkloadMinutes: 150
     });
+  });
+
+  it('объединяет повторные ресурсы и новые даты без потери загрузки и дневной нормы', (): void => {
+    /** Создаёт ответ отдельной операции, а не копию алгоритма агрегации. */
+    const response = (
+      id: number,
+      workDate: string,
+      minutes: number
+    ): IWorkloadByEntityResponse => ({
+      responsibleInfo: { id, login: `Исполнитель ${id}` },
+      workdays: [{ workDate, minutes: 240 }],
+      deltaByDate: [{ workDate, delta: -5 }],
+      operationWorkload: [
+        {
+          typeOperationId: 1,
+          operationName: 'Сборка',
+          debt: true,
+          positionsByDate: [
+            {
+              workDate,
+              positions: {
+                startWorkloadMinutes: minutes,
+                normHours: minutes / 60,
+                deltaTime: 99,
+                datesToCheck: []
+              }
+            }
+          ]
+        }
+      ]
+    });
+
+    const result = getWorkloadExecuters([
+      response(7, '2026-11-02', 60),
+      response(8, '2026-11-02', 120),
+      response(7, '2026-11-02', 30),
+      response(7, '2026-11-03', 15)
+    ]);
+
+    expect(result.map(item => item.executer.id)).toEqual([7, 8]);
+    expect(result[0].isDebt).toBe(true);
+    expect(result[0].days).toMatchObject([
+      {
+        workDate: '2026-11-02',
+        startWorkloadMinutes: 90,
+        normHours: 1.5,
+        workdayMinutes: 240,
+        deltaTime: -5
+      },
+      {
+        workDate: '2026-11-03',
+        startWorkloadMinutes: 15,
+        normHours: 0.25,
+        workdayMinutes: 240,
+        deltaTime: -5
+      }
+    ]);
+    expect(result[1].days[0].startWorkloadMinutes).toBe(120);
   });
 });

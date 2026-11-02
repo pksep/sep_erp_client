@@ -63,7 +63,7 @@
               input-message=""
               required
               :disabled="isSaving"
-              :max="59"
+              :max="Number(hours) >= 16 ? 0 : 59"
               :min="0"
               :model-value="minutes === '' ? undefined : Number(minutes)"
               @click.prevent
@@ -136,6 +136,17 @@ const canEdit = computed<boolean>(() =>
 );
 const durationMinutes = computed<number>(
   () => Number(hours.value) * 60 + Number(minutes.value)
+);
+
+watch(
+  [hours, minutes],
+  (): void => {
+    // Ограничиваем всю смену до 16:00 до валидации и отправки формы.
+    if (Number(hours.value) >= 16 && Number(minutes.value) > 0) {
+      minutes.value = 0;
+    }
+  },
+  { flush: 'sync' }
 );
 
 const isValidDuration = computed<boolean>(
