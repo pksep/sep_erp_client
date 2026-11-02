@@ -8,7 +8,7 @@ import type {
   IzdType,
   StockOrderType
 } from '@pksep/zod-shared';
-import type { IExecutiveTableItem, IExecutiveTableItemNew } from './index';
+import type { IExecutiveTableItemNew } from './index';
 
 export type TaskDelaySortField =
   | ProductionPlanSortField.productionDelay

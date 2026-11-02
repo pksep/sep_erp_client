@@ -323,7 +323,6 @@ import {
   onMounted,
   onUnmounted,
   reactive,
-  ref,
   useTemplateRef,
   watch
 } from 'vue';

@@ -439,7 +439,6 @@ import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
   ITableItemPopoverOption,
-  ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
