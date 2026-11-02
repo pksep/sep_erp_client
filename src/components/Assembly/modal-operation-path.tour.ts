@@ -14,6 +14,40 @@ export const modalOperationPathTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="Information-Operation"]' },
+    content: {
+      title: 'Операция',
+      description:
+        'Операция, из которой открыт производственный путь; при открытии без указания операции показана первая операция технологического процесса. Если операция отсутствует, показан прочерк.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Information-Executer"]' },
+    content: {
+      title: 'Исполнитель',
+      description:
+        'Исполнитель отображаемой операции. Когда изменение доступно, можно выбрать другого исполнителя из списка.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="Information-Ordered"]' },
+    content: {
+      title: 'Заказано',
+      description:
+        'Остаток заказа склада: заказанное количество минус изготовленное, не ниже нуля. Выбор ПЗ не меняет это значение.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="Information-OrderedByProductionTask"]'
+    },
+    content: {
+      title: 'Заказано по ПЗ',
+      description:
+        'Количество по выбранному производственному заданию. Без выбранного ПЗ показано общее количество по связанным ПЗ. Если данные отсутствуют, показано «—».'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OperationPathTasks-Selection"]' },
     content: {
       title: 'Таблица заказов',
@@ -22,18 +56,41 @@ export const modalOperationPathTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Checkbox"]' },
+    content: {
+      title: 'Выбор заказа',
+      description:
+        'Флажок выбирает одно ПЗ или строку «Заказано на склад». Выбор определяет количество и отметки в производственном пути.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Drag"]' },
+    content: {
+      title: 'Перетаскивание',
+      description:
+        'Перетащите ПЗ за значок в этой колонке, чтобы изменить порядок в общей производственной очереди. Порядок сохраняется на сервере; после пересчёта обновляются даты. Складскую строку и архивные ПЗ перемещать нельзя.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OperationPathTasks-Popover"]' },
+    content: {
+      title: 'Меню действий',
+      description:
+        'При клике по троеточию доступно открытие модального окна «Разделить ПЗ».'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OperationPathTasks-OrderNumber"]' },
     content: {
       title: '№ заказа',
-      description:
-        'Номер производственного задания; нажмите, чтобы открыть его карточку.'
+      description: 'Номер производственного задания.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationPathTasks-CreationDate"]' },
     content: {
       title: 'Дата создания',
-      description: 'Дата ПЗ, показанная в списке заказов.'
+      description: 'Дата создания производственного задания.'
     }
   },
   {
@@ -52,7 +109,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Кол-во на заказ',
-      description: 'Количество текущей сущности, заказанное по ПЗ.'
+      description: 'Необходимое количество сущностей на заказ.'
     }
   },
   {
@@ -61,7 +118,8 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Сделано в ПЗ',
-      description: 'Изготовленное количество по ПЗ для текущей сущности.'
+      description:
+        'Сколько единиц уже изготовлено по данному производственному заданию. Позволяет отслеживать прогресс выполнения.'
     }
   },
   {
@@ -76,7 +134,7 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Information-Designation"]' },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение производственной сущности из серверного ответа.'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -84,7 +142,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Наименование',
       description:
-        'Наименование производственной сущности из серверного ответа.'
+        'Наименование сущности. Нажмите на название, чтобы открыть карточку сборочной единицы или изделия.'
     }
   },
   {
@@ -106,6 +164,14 @@ export const modalOperationPathTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="Information-Media"]' },
+    content: {
+      title: 'Медиа',
+      description:
+        'Изображения, документы и другие вложения, связанные с сущностью.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="OperationPathInfo-Table"]' },
     content: {
       title: 'Производственный путь',
@@ -117,22 +183,21 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationPathInfo-OperationsGroup"]' },
     content: {
       title: 'Операции',
-      description:
-        'В этой части таблицы показаны сроки, нормы времени и готовность операций.'
+      description: 'Операции технологического процесса сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationPathInfo-Number"]' },
     content: {
       title: '№',
-      description: 'Порядковый номер операции в технологическом процессе.'
+      description: 'Порядковый номер в списке.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationPathInfo-Operation"]' },
     content: {
       title: 'Операции',
-      description: 'Название операции активного технологического процесса.'
+      description: 'Операции технологического процесса сущности.'
     }
   },
   {
@@ -140,7 +205,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала работ по операции: определяется <a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        'Дата начала работ по операции: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
     }
   },
   {
@@ -150,7 +215,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Начало работ - Расчётная дата изготовления предыдущей операции'
+        'Для первой операции сборки: начало работ минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации.<br /><br />Для первой операции металлообработки: начало работ минус самая поздняя планируемая дата незакрытой поставки материала заготовки или материала из спецификации детали.<br /><br />Для второй и последующих операций: начало работ предыдущей операции минус расчётная дата изготовления на текущую операцию.'
     }
   },
   {
@@ -160,7 +225,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
     }
   },
   {
@@ -178,7 +243,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности на операцию',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
     }
   },
   {
@@ -223,8 +288,7 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationPathInfo-Completed"]' },
     content: {
       title: 'Сделано, шт',
-      description:
-        'Изготовленное количество по операции; для выбранного ПЗ сервер возвращает countCreated.'
+      description: 'Количество выполненных отметок по текущей операции.'
     }
   },
   {
@@ -256,7 +320,7 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationPathInfo-MarkDate"]' },
     content: {
       title: 'Дата исполнения',
-      description: 'Дата выполнения отметки по операции.'
+      description: 'Фактическая дата отметки.'
     }
   },
   {
@@ -270,7 +334,7 @@ export const modalOperationPathTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OperationPathInfo-MarkExecutor"]' },
     content: {
       title: 'Исполнитель',
-      description: 'Исполнитель, указанный в отметке.'
+      description: 'ФИО исполнителя.'
     }
   },
   {
@@ -280,7 +344,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Остальной технологический процесс',
       description:
-        'Раздел с операциями по связанным ПЗ; при запуске тура раскрывается и загружается с сервера.'
+        'Таблица операций по производственным заданиям текущей производственной позиции.'
     }
   },
   {
@@ -295,19 +359,10 @@ export const modalOperationPathTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OperationByPTTable-Table"]' },
-    content: {
-      title: 'Остальной технологический процесс',
-      description:
-        'Таблица операций по производственным заданиям текущей производственной позиции.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="OperationByPTTable-Column-Pz-1"]' },
     content: {
       title: '№ ПЗ',
-      description:
-        'Номер производственного задания; открывает его карточку при наличии доступа.'
+      description: 'Номер производственного задания.'
     }
   },
   {
@@ -324,14 +379,15 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Наименование операции',
-      description: 'Операция технологического процесса, связанная с ПЗ.'
+      description: 'Наименование операции для текущей записи.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OperationByPTTable-Column-User"]' },
     content: {
       title: 'Исполнитель',
-      description: 'Назначенный исполнитель операции или её доли.'
+      description:
+        'Исполнитель операции или её доли. Можно выбрать любого сотрудника; привязанные к типу операции отмечены зелёным кружком.'
     }
   },
   {
@@ -340,7 +396,8 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Оборудование',
-      description: 'Назначенное оборудование операции или её доли.'
+      description:
+        'Оборудование операции или её доли. Столбец расположен рядом с исполнителем у МО и сборок. Можно выбрать любое оборудование; привязанное к типу операции отмечено зелёным кружком.'
     }
   },
   {
@@ -382,7 +439,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Начало работ по операции',
       description:
-        'Дата начала операции в ПЗ: определяется <a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
+        'Дата начала операции в ПЗ: определяется <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">очередностью</a> выполнения или задаётся вручную. При отсутствии даты показан прочерк.'
     }
   },
   {
@@ -390,7 +447,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Начало работ - Расчётная дата изготовления предыдущей операции'
+        'Для первой операции сборки: начало работ минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации.<br /><br />Для первой операции металлообработки: начало работ минус самая поздняя планируемая дата незакрытой поставки материала заготовки или материала из спецификации детали.<br /><br />Для второй и последующих операций: начало работ предыдущей операции минус расчётная дата изготовления на текущую операцию.'
     }
   },
   {
@@ -400,7 +457,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки относительно расчётного начала работ.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
     }
   },
   {
@@ -408,7 +465,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности на операцию',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculated-create-time-by-operation" target="_blank" class="link">Дата</a>, к которой сущность по операции должна быть готова.'
     }
   },
   {
@@ -439,7 +496,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Выбор исполнителя',
       description:
-        'Позволяет назначить или заменить исполнителя операции либо её доли.'
+        'Выберите сотрудника для этой операции или доли. Повторный сотрудник в долях одной сборочной операции недоступен.'
     }
   },
   {
@@ -449,7 +506,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Выбор оборудования',
       description:
-        'Позволяет назначить или заменить оборудование операции либо её доли.'
+        'Выберите оборудование для этой операции или доли. Занятое в другой операции МО оборудование недоступно.'
     }
   },
   {
@@ -467,7 +524,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Превью позиции комплектации.'
+      description: 'Превью сборки.'
     }
   },
   {
@@ -477,7 +534,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции комплектации.'
+      description: 'Обозначение сборки.'
     }
   },
   {
@@ -487,7 +544,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции комплектации.'
+      description: 'Наименование сборки.'
     }
   },
   {
@@ -558,7 +615,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Свободное кол-во',
-      description: 'Доступное количество компонента на складе.'
+      description: '"Кол-во на складе" - "в наборах"'
     }
   },
   {
@@ -628,7 +685,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Превью позиции комплектации.'
+      description: 'Превью детали.'
     }
   },
   {
@@ -638,7 +695,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции комплектации.'
+      description: 'Обозначение детали.'
     }
   },
   {
@@ -648,7 +705,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции комплектации.'
+      description: 'Наименование детали.'
     }
   },
   {
@@ -709,7 +766,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Свободное кол-во',
-      description: 'Доступное количество компонента на складе.'
+      description: '"Кол-во на складе" - "в наборах"'
     }
   },
   {
@@ -779,7 +836,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Превью позиции комплектации.'
+      description: 'Превью материала.'
     }
   },
   {
@@ -789,7 +846,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: 'Обозначение позиции комплектации.'
+      description: 'Обозначение материала.'
     }
   },
   {
@@ -799,7 +856,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование позиции комплектации.'
+      description: 'Наименование материала.'
     }
   },
   {
@@ -819,7 +876,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Планируемая дата прихода',
-      description: 'Планируемое поступление материала.'
+      description: 'Самая ранняя планируемая дата прихода материала.'
     }
   },
   {
@@ -839,7 +896,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Свободное кол-во',
-      description: 'Доступное количество компонента на складе.'
+      description: '"Кол-во на складе" - "в наборах"'
     }
   },
   {
@@ -895,10 +952,17 @@ export const modalOperationPathTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="ModalOperationPath-Cancel"]' },
+    content: {
+      title: 'Отменить',
+      description: 'Закрытие окна.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="ModalOperationPath-Refresh"]' },
     content: {
       title: 'Обновить',
-      description: 'Повторно загружает производственный путь с сервера.'
+      description: 'Выполняет действие «Обновить».'
     }
   },
   {
@@ -906,21 +970,22 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Печать',
       description:
-        'Открывает выбор столбцов для печати текущего производственного пути.'
+        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalOperationPath-Export"]' },
     content: {
       title: 'Экспорт в EXCEL',
-      description: 'Выгружает производственный путь в файл Excel.'
+      description:
+        'Кнопка предназначена для выгрузки списка операций в Excel, когда действие доступно.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="ModalOperationPath-History"]' },
     content: {
       title: 'История изменений',
-      description: 'Открывает историю изменений текущей сущности.'
+      description: 'Выполняет действие «История изменений».'
     }
   },
   {

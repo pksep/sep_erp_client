@@ -168,6 +168,7 @@
         <div class="action-buttons__block">
           <YButton
             data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPath-Cancel"
             type="outline"
             @click="closeModal"
           >
@@ -443,18 +444,6 @@ const materialItems = computed(() => [
   ...stateComplectTable.pokMaterials,
   ...stateComplectTable.materials
 ]);
-
-/**
- * Показывает краткую подсказку для заголовка производственного пути.
- */
-const showProductionPathHelp = (): void => {
-  // Иконка поддержки в заголовке соответствует состоянию из макета.
-  showMessage(
-    '',
-    'Здесь отображаются операции, отметки и комплектация производственной позиции',
-    'i'
-  );
-};
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -789,9 +778,6 @@ const { startThisTour } = useTour(
 
 /** Дожидается серверных данных обеих таблиц перед запуском тура. */
 const startProductionPathTour = async (): Promise<void> => {
-  // Сохраняем прежнюю краткую подсказку значка помощи.
-  showProductionPathHelp();
-
   if (state.loader) {
     // Основной производственный путь может ещё загружаться.
     await new Promise<void>(resolve => {

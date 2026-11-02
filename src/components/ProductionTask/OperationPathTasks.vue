@@ -23,9 +23,9 @@
       </template>
       <template #head>
         <YHeadTableRow>
-          <YTableTh />
-          <YTableTh />
-          <YTableTh />
+          <YTableTh data-tour-id="OperationPathTasks-Checkbox" />
+          <YTableTh data-tour-id="OperationPathTasks-Drag" />
+          <YTableTh data-tour-id="OperationPathTasks-Popover" />
           <YTableTh data-tour-id="OperationPathTasks-OrderNumber">
             № заказа
           </YTableTh>
