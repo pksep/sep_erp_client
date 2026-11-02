@@ -400,7 +400,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
+        'Для отдельной операции. Разница между расчётным началом работ и началом работ той же операции, выраженная в рабочих часах. Показывает смещение расчётного начала относительно заданного начала этой операции.<br /><br /><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>'
     }
   },
   {
@@ -696,7 +696,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка расчётного начала работ, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
+        'Для отдельной операции. Разница между расчётным началом работ и началом работ той же операции, выраженная в рабочих часах. Показывает смещение расчётного начала относительно заданного начала этой операции.<br /><br /><a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>'
     }
   },
   {
@@ -729,7 +729,7 @@ export const modalOperationPathTour: TourStep[] = [
     content: {
       title: 'Просрочка изготовления, ч',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Количество часов</a> просрочки изготовления.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-production" target="_blank" rel="noopener noreferrer">Требуемая дата готовности – Расчётная дата изготовления</a>'
     }
   },
   {
@@ -819,7 +819,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Просрочка изготовления сборки в часах.'
+      description: 'Требуемая дата готовности – Расчётная дата изготовления'
     }
   },
   {
@@ -969,7 +969,7 @@ export const modalOperationPathTour: TourStep[] = [
     },
     content: {
       title: 'Просрочка изготовления, ч',
-      description: 'Просрочка изготовления детали в часах.'
+      description: 'Требуемая дата готовности – Расчётная дата изготовления'
     }
   },
   {
