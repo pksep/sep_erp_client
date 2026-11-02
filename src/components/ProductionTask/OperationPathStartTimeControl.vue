@@ -34,6 +34,7 @@
           <YButton
             class="operation-path-start-time__calendar"
             data-testid="OperationPathStartTime-Edit"
+            data-tour-id="OperationPathStartTimeControl-Edit"
             :aria-label="`Изменить или сбросить начало работ${target.label ? `: ${target.label}` : ''}`"
             :disabled="!canUpdate || submitting"
             :size="SizesEnum.little"

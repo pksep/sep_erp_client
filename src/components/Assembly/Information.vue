@@ -28,6 +28,7 @@
           <YBaseFilter
             v-if="canChangeExecuter"
             class="information__executer-filter"
+            data-tour-id="Information-ExecuterFilter"
             is-search
             is-use-anchor
             :data-testid="`${props.dataTestid}-OperationExecuter-Filter`"

@@ -9,6 +9,11 @@
         :key="`${productionTaskId}-${operation.operationPositionId}-${resource.assignmentId}`"
         is-search
         is-use-anchor
+        :data-tour-id="
+          equipment
+            ? 'OperationPathResource-EquipmentFilter'
+            : 'OperationPathResource-UserFilter'
+        "
         :disabled="!canAssign || submitting"
         :options="getOptions(resource)"
         @change="changeResource($event, resource)"
@@ -56,6 +61,7 @@
     </div>
     <YButton
       class="operation-path-resource__edit no-print"
+      data-tour-id="OperationPathResource-Split"
       size="little"
       type="ghost"
       :aria-label="
