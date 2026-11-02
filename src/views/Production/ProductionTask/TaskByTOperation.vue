@@ -40,11 +40,21 @@
           <template #title>Загрузка оборудования</template>
 
           <template #default>
+            <YSwitch
+              class="task-by-operation__workload-switch"
+              data-testid="TaskByOperation-WorkloadSwitch"
+              theme="contrast"
+              :disabled="isWorkloadLoading"
+              :items="workloadTypes"
+              @change="handleWorkloadTypeChange"
+            />
+            <YLoader v-if="isWorkloadLoading" />
             <WorkloadExecuterTable
+              v-else
               class="task-by-operation__workload-table"
               data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
-              :type="StockOrderType.ass"
+              :type="workloadType"
             />
           </template>
         </SectionBlock>
@@ -57,30 +67,21 @@
             class="task-by-operation__label"
             data-testid="TaskByOperation-Content-Label"
           >
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              :data-testid="`TaskByOperation-Content-LabelDateTime-Tooltip`"
-            >
-              <YCalendar
-                data-tour-id="TaskByTOperation-DateRange"
-                is-range
-                :range
-                @change="handleChange"
-              />
-            </YTooltip>
-            <YTooltip
-              hint="Дата требуемой готовности на текущую операцию"
-              position="top-center"
-            >
-              <YCalendar
-                data-testid="TaskByTOperation-ReadyRange"
-                data-tour-id="TaskByTOperation-ReadyDateRange"
-                is-range
-                :range="requiredReadyRange"
-                @change="handleRequiredReadyRange"
-              />
-            </YTooltip>
+            <YCalendar
+              data-tour-id="TaskByTOperation-DateRange"
+              title="Начало работ по операции"
+              is-range
+              :range
+              @change="handleChange"
+            />
+            <YCalendar
+              data-testid="TaskByTOperation-ReadyRange"
+              data-tour-id="TaskByTOperation-ReadyDateRange"
+              title="Дата требуемой готовности на операцию"
+              is-range
+              :range="requiredReadyRange"
+              @change="handleRequiredReadyRange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -116,6 +117,7 @@
                 ref="table"
                 class="task-by-operation__table"
                 data-testid="TaskByOperation-Content-RowTable-List-Table"
+                manage-manual-start-time
                 :executer-options="stateEquipments.options"
                 :is-loading="state.isLoading"
                 :is-paginating="state.isPaginating"
@@ -130,6 +132,7 @@
                 :type="ExecutiveTypeEnum.user"
                 @unmount-change-executer="unmountChangeExecuter"
                 @unmount-change-idx="unmountChangePosition"
+                @unmount-change-resource="unmountChangeExecuter"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-sort="handleSort"
@@ -195,6 +198,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
@@ -220,6 +224,7 @@ import {
   ModelOperation,
   ProductionPlanSortField,
   StockOrderType,
+  createCorrectColumnConfig,
   tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
@@ -232,6 +237,8 @@ import useProductionTask from '@/api/production-task';
 import type { IGetProductionTaskByOperationPayload } from '@/api/interface/interface';
 import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
@@ -320,7 +327,6 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const props = defineProps<{
-  productionOperationType?: StockOrderType;
   tOperationId?: string;
   productionTaskIds?: string | string[];
   equipmentIdsFilter?: string | string;
@@ -352,34 +358,39 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   { label: '№', field: tablesEnumConfig.number, position: 0 },
   { label: '№ ПЗ', field: tablesEnumConfig.productionTaskId, position: 1 },
   {
-    label: 'Исполнитель',
+    label: 'Оборудование',
     field: tablesEnumConfig.responsibleEquipment,
     position: 2
   },
   {
-    label: 'Дата выполнения',
-    field: tablesEnumConfig.productionTaskDueDate,
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
     position: 3
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 4
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 10
+    position: 11
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 11
+    position: 12
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
@@ -387,33 +398,33 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 13
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
-    position: 14
-  },
-  {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 15
-  },
-  {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 16
-  },
-  {
-    label: 'Дельта по времени',
-    field: tablesEnumConfig.deltaTime,
-    position: 17
-  },
-  {
-    label: 'Расчетное время выполнения ч/мин',
-    field: tablesEnumConfig.calculateAssembleTime,
-    position: 18
+    position: 14
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
+    position: 15
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 16
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    position: 17
+  },
+  {
+    label: 'Дельта по времени',
+    field: tablesEnumConfig.deltaTime,
+    position: 18
+  },
+  {
+    label: 'Расчетное время выполнения ч/мин',
+    field: tablesEnumConfig.calculateAssembleTime,
     position: 19
   },
   {
@@ -477,6 +488,41 @@ const {
   }
 );
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
+const workloadType = ref<StockOrderType>(StockOrderType.ass);
+const isWorkloadLoading = ref(false);
+const { types: workloadTypes, handleSwitch: getWorkloadType } = useSwitch([
+  { label: 'По исполнителю', value: StockOrderType.ass },
+  { label: 'По оборудованию', value: StockOrderType.metall }
+]);
+
+/** Загружает мини-таблицу ресурсов именно выбранной операции. */
+const loadOperationWorkload = async (): Promise<void> => {
+  // Блокируем повторное переключение до получения актуальных строк.
+  isWorkloadLoading.value = true;
+  // Старые строки не должны вести на другой вид ресурса при ошибке запроса.
+  stateWorkload.items = [];
+
+  try {
+    await fetchWorkload(workloadType.value, {
+      typeOperationId: Number(props.tOperationId)
+    });
+  } finally {
+    isWorkloadLoading.value = false;
+  }
+};
+
+/** Меняет вид ресурсов, сохраняя общий список ПЗ и его фильтры. */
+const handleWorkloadTypeChange = async (
+  value: ISwitchEmitItem<StockOrderType>
+): Promise<void> => {
+  // Переключатель влияет только на сводку загрузки над основной таблицей.
+  const type = getWorkloadType(value);
+
+  if (!type || type === workloadType.value) return;
+
+  workloadType.value = type;
+  await loadOperationWorkload();
+};
 
 const state = reactive<{
   loader: boolean;
@@ -537,10 +583,20 @@ const { startThisTour: startTour } = useTour(
  * @returns Конфиг таблицы производственных заданий по операции.
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
-  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ?? []).filter(
-    item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  const columns = (
+    configTables.value?.production_task_by_operation ?? []
+  ).filter(item => !isProductionTaskCompletionColumn(item.columnName));
+
+  if (columns.length === 0) return [];
+
+  // Добавляем новую колонку рядом с ресурсом, сохраняя скрытие и порядок старых полей.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns = taskByOperationDefaultColumnOrder.filter(
+    field =>
+      field === tablesEnumConfig.responsibleUserName || savedFields.has(field)
+  );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -613,7 +669,10 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return [...configColumns, ...missedColumns].map((column, index) => ({
+  return orderWorkStartColumns(
+    [...configColumns, ...missedColumns],
+    column => column.field
+  ).map((column, index) => ({
     ...column,
     position: index
   }));
@@ -644,23 +703,17 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByOperationDefaultColumnOrder;
   }
 
-  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
-  const savedColumnFields = new Set(
-    sortedColumns.value.map(item => item.columnName)
+  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
+  const columnVisibility = new Map(
+    sortedColumns.value.map(item => [item.columnName, item.isShow])
   );
 
-  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
-  const missedDefaultColumns = taskByOperationDefaultColumnOrder.filter(
-    column => !savedColumnFields.has(column)
+  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
+  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
+    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
+      ? [column.field]
+      : []
   );
-
-  // Отображаем только включенные пользователем колонки.
-  const visibleSavedColumns = sortedColumns.value
-    .filter(item => item.isShow)
-    .map(item => item.columnName);
-
-  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
-  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -686,7 +739,8 @@ const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
   executerLabel: string,
-  assignmentId?: number | null
+  assignmentId?: number | null,
+  executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.user
 ): Promise<void> => {
   const task = state.positions.find(
     item =>
@@ -698,9 +752,19 @@ const unmountChangeExecuter = async (
   if (!task) return;
 
   // Повторный выбор текущего исполнителя не отправляем на сервер.
-  if (task?.executerEntity?.id === executerId) return;
+  const currentResourceId =
+    executerType === ExecutiveTypeEnum.user
+      ? task.responsibleUser?.id
+      : task.responsibleEquipment?.id;
 
-  await saveExecuterInPosition(task, executerId);
+  if (
+    (currentResourceId ??
+      (executerType === task.executerType ? task.executerEntity?.id : null)) ===
+    executerId
+  )
+    return;
+
+  await saveExecuterInPosition(task, executerId, executerType);
   await reloadOperation();
 };
 
@@ -770,13 +834,14 @@ const handleOpenSelectedVisible = (): void => {
  */
 const saveExecuterInPosition = async (
   task: IExecutiveTableItemNew,
-  executerId: number
+  executerId: number,
+  executerType: ExecutiveTypeEnum = task.executerType
 ): Promise<void> => {
   try {
     // Показываем загрузчик на время сохранения исполнителя.
     state.loader = true;
 
-    if (task.executerType === ExecutiveTypeEnum.equipment) {
+    if (executerType === ExecutiveTypeEnum.equipment) {
       // Для оборудования используем  API назначения оборудования.
       await fetchSetEquipmentToProductionTaskItem(
         task.operationPosId,
@@ -814,6 +879,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entity: item.entity,
+    material: item.entity?.mat_za_obj,
     // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
     workpieceCharacteristics:
       type === IzdType.detal
@@ -827,6 +893,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
     startTimeValue: item.startTime,
+    isManualStartTime: item.isManualStartTime,
+    workStartCalcType: item.workStartCalcType,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,
@@ -869,6 +937,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     deltaTime: getTimeHoursFromMinutes(item.deltaTime),
     entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),
     assembleId: item.assembleId,
+    responsibleEquipment: item.mainEquipment ?? null,
+    responsibleUser: item.responsibleUser ?? null,
     executerEntity: item.responsibleUser
       ? {
           id: item.responsibleUser.id,
@@ -985,7 +1055,8 @@ const getTableFilters = (): Omit<
 > => ({
   operationTypeId: Number(props.tOperationId),
   taskId: Number(props.productionTaskIds) || null,
-  productionOperationType: props.productionOperationType ?? StockOrderType.ass,
+  // Тип ресурса исходной ссылки не делит список операции на сборку и МО.
+  productionOperationType: null,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
   requiredReadyRange: requiredReadyRange.value,
@@ -1165,9 +1236,7 @@ const init = async (): Promise<void> => {
   await Promise.all([
     loadEquipmentForFilter(),
     reloadOperation(),
-    fetchWorkload(StockOrderType.ass, {
-      typeOperationId: tOperationId
-    })
+    loadOperationWorkload()
   ]);
 };
 
@@ -1186,6 +1255,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.task-by-operation__workload-switch {
+  width: max-content;
+  margin-bottom: 10px;
+}
+
 .task-by-operation__content {
   display: flex;
   flex-direction: column;
@@ -1253,6 +1327,10 @@ onMounted(async () => {
 .task-by-operation__row {
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.task-by-operation__row > .task-by-operation__label {
+  align-items: flex-end;
 }
 
 .task-by-operation__select {

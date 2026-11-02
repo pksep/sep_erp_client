@@ -291,6 +291,8 @@ export interface ISelectObjectProps extends IDataTestidProp {
 
 export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
+  /** Временно скрывает кнопку без изменения параметров фильтрации. */
+  hideSortByOwn?: boolean;
   label?: string;
   addFilterByDiscontinued?: boolean;
   isVisibleInboundSupplier?: boolean;
@@ -304,6 +306,8 @@ export interface IFilterProps extends IDataTestidProp {
 
 export interface IPushNotificationProps {
   isNotApp?: boolean;
+  /** Только внутри модального dialog уведомление использует верхний слой браузера. */
+  inModal?: boolean;
 }
 
 export interface IFilterOrders extends IDataTestidProp {

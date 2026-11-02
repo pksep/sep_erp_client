@@ -24,6 +24,7 @@
           />
 
           <span
+            v-if="hasOperationsCount"
             class="table-name-footer-status__value table-name-footer-status__value_link"
           >
             {{ props.operations }}
@@ -99,6 +100,7 @@ defineOptions({
 const props = withDefaults(defineProps<ITableNameFooterStatusProps>(), {
   dataTestid: 'TableNameFooterStatus',
   isOrderedByStockOrder: false,
+  isShowOperations: undefined,
   isShowReadness: true,
   operationsTooltip: 'Операции',
   storageTooltip: 'Заказано на склад',
@@ -109,8 +111,13 @@ const emit = defineEmits<ITableNameFooterStatusEmit>();
 
 const normalizedReadness = computed(() => Number(props.readness || 0));
 
-const isShowOperations = computed(
+const hasOperationsCount = computed(
   () => typeof props.operations === 'number' && !Number.isNaN(props.operations)
+);
+
+// Без явного флага сохраняем прежний показ иконки только с числом операций.
+const isShowOperations = computed(
+  () => props.isShowOperations ?? hasOperationsCount.value
 );
 </script>
 

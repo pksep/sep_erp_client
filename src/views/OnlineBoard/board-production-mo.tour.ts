@@ -12,7 +12,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Онлайн табло',
       description:
-        'Раздел отображает текущее состояние производственных заданий по металлообработке в рамках ПЗ сборки.'
+        'Раздел отображает детали по родительским ПЗ сборки из сводной таблицы детали. Для разных ПЗ детали выводятся отдельные строки со своими датами, количествами и операциями.'
     }
   },
   {
@@ -101,7 +101,8 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'ПЗ сборки',
-      description: 'Номер производственного задания сборки.'
+      description:
+        'Родительское производственное задание сборки из сводной таблицы детали.'
     }
   },
   {
@@ -183,8 +184,19 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thStartDate"]'
     },
     content: {
-      title: 'Начало работ',
+      title: 'Начало работ сборки',
       description: 'Дата начала работ по производственному заданию сборки.'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OperationTableProductionMO-thWorkStartReadinessDelay"]'
+    },
+    content: {
+      title: 'Просрочка готовности начала работ, ч',
+      description:
+        'Начало работ первой операции минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Без исходных дат отображается прочерк.'
     }
   },
   {
@@ -214,7 +226,8 @@ export const boardProductionMOTour: TourStep[] = [
     },
     content: {
       title: 'Дефицит',
-      description: '"Кол-во" - "Минимальный остаток" + "Потребность по ЗО".'
+      description:
+        'Готовое значение дефицита родительского ПЗ из сводной таблицы детали. Складской остаток и обеспечение повторно не вычитаются.'
     }
   },
   {
@@ -225,7 +238,7 @@ export const boardProductionMOTour: TourStep[] = [
     content: {
       title: 'Заказано по ПЗ МО',
       description:
-        'Сумма всех значений «Потребность по ПЗ» для конкретной сущности.'
+        'Количество, заказанное в ПЗ металлообработки текущей строки.'
     }
   },
   {
@@ -233,8 +246,9 @@ export const boardProductionMOTour: TourStep[] = [
       element: '[data-tour-id="OperationTableProductionMO-thOrdered"]'
     },
     content: {
-      title: 'Заказано',
-      description: 'Заказанное количество на склад у производства.'
+      title: 'Заказано на производстве',
+      description:
+        'Незакрытое количество по заказам склада детали. Выполнение операций ПЗ само по себе не уменьшает этот объём.'
     }
   },
   {
@@ -336,6 +350,8 @@ export const boardProductionMOColumnTourSelectors: ColumnTourSelectors<tablesEnu
       '[data-tour-id="OperationTableProductionMO-thPlanDate"]',
     [tablesEnumConfig.startTime]:
       '[data-tour-id="OperationTableProductionMO-thStartDate"]',
+    [tablesEnumConfig.workStartReadinessDelay]:
+      '[data-tour-id="OperationTableProductionMO-thWorkStartReadinessDelay"]',
     [tablesEnumConfig.calculatedStartTimeDelay]:
       '[data-tour-id="OperationTableProductionMO-thCalculatedStartTimeDelay"]',
     [tablesEnumConfig.productionDelay]:

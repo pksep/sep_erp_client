@@ -1,7 +1,50 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
+import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
+import {
+  EnumSubdivision,
+  StockOrderType,
+  WorkloadByEntityDtoZodType
+} from '@pksep/zod-shared';
+
+export type IWorkloadFilters = Pick<
+  WorkloadByEntityDtoZodType,
+  'entityType' | 'subdivision' | 'typeOperationId'
+>;
+
+/** Последнее расположение задачи; в старых записях колонка отсутствует. */
+export type IWorkloadTaskLocation = Pick<
+  ITaskLocation,
+  'projectId' | 'boardId'
+> &
+  Partial<Pick<ITaskLocation, 'columnId'>>;
+
+export interface IWorkloadBodyState {
+  type: StockOrderType;
+  subdivision: EnumSubdivision | null;
+  typeOperationId: string;
+  loader: boolean;
+}
+
+export interface IWorkloadTableState {
+  items: IWorkloadItem[];
+  dates: string[];
+  pendingDates: string[];
+  isFetchError: boolean;
+  isPaginating: boolean;
+  isPaginationError: boolean;
+}
+
+export interface IUseWorkloadTableReturn {
+  state: IWorkloadTableState;
+  fetchWorkload: (
+    type: StockOrderType,
+    subdivision?: EnumSubdivision | null,
+    typeOperationId?: number | null
+  ) => Promise<void>;
+  fetchNextDays: () => Promise<void>;
+}
 
 export interface IWorkloadDay {
   workDate: string;
@@ -26,8 +69,13 @@ export interface IWorkloadOperation {
   isDebt: boolean;
 }
 
+/** Ресурс таблицы; табель связывает исполнителя ERP с пользователем проектов. */
+export interface IWorkloadResource extends IExecutiveTableItemAbstact {
+  tabel?: string;
+}
+
 export interface IWorkloadItem {
-  executer: IExecutiveTableItemAbstact;
+  executer: IWorkloadResource;
   operations: IWorkloadOperation[];
   days: IWorkloadDay[];
   daysMap?: Record<string, IWorkloadDay>;
@@ -35,12 +83,19 @@ export interface IWorkloadItem {
 
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
+  dates?: string[];
+  pendingDates?: string[];
   type: StockOrderType;
+  searchValue?: string;
   isFetchError?: boolean;
+  isPaginationError?: boolean;
 }
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-paginate'): void;
+  (e: 'unmount-create-task', executer: IWorkloadResource): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {

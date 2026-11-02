@@ -126,15 +126,6 @@
           <YTableRow
             class="executive-table__row"
             is-observed
-            :class="{
-              'executive-table__row_automatic':
-                item.workStartCalcType === WorkStartCalcType.automatic &&
-                !item.isManualStartTime,
-              'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
-                item.workStartCalcType,
-                item.isManualStartTime
-              )
-            }"
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
@@ -292,6 +283,12 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalUserInfo
+          :id="state.selectedId"
+          :open="state.isShowUserModal"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalProduct
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalProduct`"
@@ -370,6 +367,7 @@ import {
   productionTaskCompletionColumns as markColumns
 } from '@/utils/production-task-completion-columns';
 import {
+  EMPLOYEES_VIEW_PERMISSION,
   ORDERS_LIST_VIEW_POLICY,
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
@@ -389,6 +387,8 @@ import {
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
+import useUsersFilter from '@/extensions/users/use-users-filter';
+import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -396,8 +396,10 @@ import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumb
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -431,8 +433,6 @@ import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
-import useTablesStore from '@/stores/tables';
-import { storeToRefs } from 'pinia';
 import {
   Badges,
   BadgesTypeEnum,
@@ -545,10 +545,22 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   // Защищаем emit от строк без допустимой позиции операции.
   if (!canManageManualStartTime(item) || !item.operationPosId) return;
 
+  // Берём фактический порядок таблицы, учитывая долю разделённой операции.
+  const positionIndex = state.positions.findIndex(
+    position =>
+      position.operationPosId === item.operationPosId &&
+      (position.assignmentId ?? null) === (item.assignmentId ?? null)
+  );
+  const startTime = getManualStartTimeEditorValue(
+    item.startTimeValue,
+    Boolean(item.isManualStartTime),
+    state.positions[positionIndex - 1]?.calculatedTime
+  );
+
   emit(
     'unmount-edit-start-time',
     item.operationPosId,
-    item.startTimeValue || null,
+    startTime,
     Boolean(item.isManualStartTime),
     item.assignmentId ?? null
   );
@@ -715,8 +727,7 @@ const {
   getEquipmentById
 } = useEquipemntesFilter(undefined, { includeAllEquipment: true });
 
-const tableStore = useTablesStore();
-const { configTables } = storeToRefs(tableStore);
+const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
@@ -735,6 +746,7 @@ const state = reactive<{
   isShowPTByParentModal: boolean;
   isShowOrdersModal: boolean;
   isShowEquipmentModal: boolean;
+  isShowUserModal: boolean;
   isShowMaterialModal: boolean;
   isShowMarkModal: boolean;
   isShowOperationByPtModal: boolean;
@@ -757,6 +769,7 @@ const state = reactive<{
   isShowPTByParentModal: false,
   isShowOrdersModal: false,
   isShowEquipmentModal: false,
+  isShowUserModal: false,
   isShowMaterialModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
@@ -792,6 +805,7 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.number]: 'executive-table__th_number',
   [tablesEnumConfig.productionTaskId]: 'executive-table__th_pt',
   [tablesEnumConfig.responsibleEquipment]: 'executive-table__th_equipment',
+  [tablesEnumConfig.responsibleUserName]: 'executive-table__th_equipment',
   [tablesEnumConfig.productionTaskDueDate]: 'executive-table__th_date-execute',
   [tablesEnumConfig.description]: 'executive-table__th_description',
   [tablesEnumConfig.createMarkLabel]: 'executive-table__th_mark',
@@ -991,13 +1005,10 @@ const dynamicCountColumn = computed<number>(() => {
 });
 
 const visibleColumns = computed<tablesEnumConfig[]>(() => {
-  const columns =
-    configTables.value?.production_task_by_equipment
-      ?.filter(item => item.isShow)
-      ?.map(item => item.columnName) || productionTaskByEquipmentTableConfig;
-
-  // Старые настройки не должны возвращать удалённый блок истории отметок.
-  return columns.filter(column => !isProductionTaskCompletionColumn(column));
+  // Страница уже применила видимость и добавила новые колонки в старые настройки.
+  return props.sortArr.filter(
+    column => !isProductionTaskCompletionColumn(column)
+  );
 });
 
 /**
@@ -1108,6 +1119,123 @@ const renderEquipmentCell = (
                     },
                     () => 'Выбрать'
                   )
+                )
+        }
+      )
+  );
+};
+
+/** Рендерит выбор сотрудника и его карточку по образцу таблицы пользователя. */
+const renderResponsibleUserCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
+  const typeOperationId = data.item.currentOperation?.typeOperationId ?? 0;
+
+  return h(
+    ProductionTaskExecuterCell,
+    {
+      class: 'executive-table__td',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser`,
+      // Обе ресурсные ячейки открывают штатное разделение текущей операции.
+      ...getExecuterSplitBindings(data.item)
+    },
+    () =>
+      h(
+        BaseFilter,
+        {
+          class: 'executive-table__equipment-filter',
+          dataTestid: `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Filter`,
+          title: '',
+          isSearch: true,
+          isUseAnchor: true,
+          options: stateUsers.optionsByTypeOperationId[typeOperationId] || [],
+          onChange: (id: string): void => {
+            const user = getUserById(id);
+
+            if (!user || !data.item.operationPosId) return;
+
+            // Передаём долю, чтобы смена сотрудника не затронула соседнее назначение.
+            emit(
+              'unmount-change-responsible',
+              data.item.operationPosId,
+              user.id,
+              data.item.assignmentId
+            );
+          },
+          onUnmountOpenOnce: (): void => {
+            if (!stateUsers.optionsByTypeOperationId[typeOperationId]?.length) {
+              void loadUsersForFilter(typeOperationId);
+            }
+          }
+        },
+        {
+          body: slotBodyProps =>
+            data.item.responsibleUser?.login
+              ? h(
+                  'div',
+                  {
+                    class:
+                      'executive-table__executer-wrapper executive-table__executer-wrapper_responsible',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Wrapper`
+                  },
+                  [
+                    withDirectives(
+                      h(
+                        'div',
+                        {
+                          class: 'executive-table__executer link',
+                          'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Label`,
+                          onClick: (): void => {
+                            // Карточка сотрудника сохраняет проверку права просмотра.
+                            if (
+                              !data.item.responsibleUser ||
+                              !permissionsStore.canRequirement(
+                                EMPLOYEES_VIEW_PERMISSION
+                              )
+                            )
+                              return;
+
+                            state.selectedId = data.item.responsibleUser.id;
+                            state.isShowUserModal = true;
+                          }
+                        },
+                        data.item.responsibleUser.login
+                      ),
+                      [[vPermissionDisabled, EMPLOYEES_VIEW_PERMISSION]]
+                    ),
+                    h(
+                      Button,
+                      {
+                        class: 'executive-table__executer-button',
+                        size: SizesEnum.little,
+                        type: ButtonTypeEnum.secondary,
+                        'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Reset`,
+                        onClick: slotBodyProps.closeOpenList
+                      },
+                      () =>
+                        h(Icon, {
+                          class: 'executive-table__executer-icon',
+                          height: 16,
+                          name: IconNameEnum.reset,
+                          width: 16
+                        })
+                    )
+                  ]
+                )
+              : h(
+                  'div',
+                  {
+                    class: 'executive-table__responsible-user-empty',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Empty`
+                  },
+                  h(Button, {
+                    class: 'executive-table__executer-button',
+                    size: SizesEnum.little,
+                    type: ButtonTypeEnum.secondary,
+                    'aria-label': 'Выбрать исполнителя',
+                    'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Choose`,
+                    onClick: slotBodyProps.closeOpenList
+                  })
                 )
         }
       )
@@ -1357,7 +1485,14 @@ const renderStartTimeCell = (
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alert.className],
+      class: [
+        'executive-table__td center',
+        alert.className,
+        getOperationPathWorkStartBorderClass(
+          data.item.workStartCalcType,
+          data.item.isManualStartTime
+        )
+      ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
@@ -1660,6 +1795,22 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
           width: 140,
           dataTestId: 'ExecutiveTable-Th-Equipment',
           render: renderEquipmentCell
+        });
+        break;
+
+      case tablesEnumConfig.responsibleUserName:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderEquipmentHeader(
+              data,
+              'Исполнитель',
+              'ExecutiveTable-Th-ResponsibleUser',
+              false
+            ),
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-ResponsibleUser',
+          render: renderResponsibleUserCell
         });
         break;
 
@@ -2556,6 +2707,7 @@ const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowOrdersModal = false;
   state.isShowEquipmentModal = false;
+  state.isShowUserModal = false;
   state.isShowMaterialModal = false;
   state.isShowMarkModal = false;
   state.isShowOperationByPtModal = false;
@@ -3031,6 +3183,14 @@ button.executive-table__button {
   align-items: center;
   gap: 5px;
 }
+
+/* Исполнитель повторяет расположение имени и кнопки в ExecutiveContent. */
+.executive-table__executer-wrapper_responsible {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
+}
+
 .executive-table__executer-empty {
   display: flex;
   justify-content: center;

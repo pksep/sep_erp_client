@@ -1,6 +1,28 @@
 import { WorkStartCalcType, WorkStartCalcTypeFilter } from '@pksep/zod-shared';
 import type { WorkStartCalcTypeSelection } from '@/UI/Filters/interface';
 
+/** Выбирает обводку единственной ячейки начала работ в ПП по легенде Figma. */
+export const getOperationPathWorkStartBorderClass = (
+  workStartCalcType?: string | null,
+  isManualStartTime = false
+): string => {
+  // Закреплённая вручную дата остаётся в существующей группе «Остальные».
+  if (isManualStartTime) return 'operation-path-work-start--other';
+
+  switch (workStartCalcType) {
+    case WorkStartCalcType.automatic:
+      return 'operation-path-work-start--automatic';
+    case WorkStartCalcType.byStockOrderDate:
+    case WorkStartCalcType.byDeficitChildren:
+    case WorkStartCalcType.prevOperationReadinessDate:
+    case WorkStartCalcType.nextOperationWorkStart:
+      return 'operation-path-work-start--other';
+    default:
+      // Отсутствующий или неизвестный тип не подменяем автоматическим расчётом.
+      return '';
+  }
+};
+
 /** Подсвечивает неавтоматический расчёт или вручную закреплённое начало строки. */
 export const hasNonAutomaticWorkStart = (
   workStartCalcType?: string | null,
