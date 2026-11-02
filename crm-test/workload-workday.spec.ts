@@ -345,6 +345,52 @@ describe('Дневная норма загрузки', () => {
     expect(saveWorkday).not.toHaveBeenCalled();
   });
 
+  it.each([false, true])(
+    'закрывается по внешнему клику без сохранения, stopPropagation=%s',
+    async stopPropagation => {
+      const wrapper = await openEditor();
+      const input = form().querySelector<HTMLInputElement>(
+        '[data-testid="Workday-Hours-Input"]'
+      );
+      input.click();
+      await flushPromises();
+      expect(wrapper.get('button').attributes('aria-expanded')).toBe('true');
+
+      const outside = document.createElement('button');
+      if (stopPropagation) {
+        outside.addEventListener('click', event => event.stopPropagation());
+      }
+      document.body.append(outside);
+      outside.click();
+      await flushPromises();
+
+      expect(wrapper.get('button').attributes('aria-expanded')).toBe('false');
+      expect(saveWorkday).not.toHaveBeenCalled();
+    }
+  );
+
+  it('закрывается снаружи во время сохранения, не отменяя запрос и обновление таблицы', async () => {
+    let resolveSave: () => void;
+    saveWorkday.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          resolveSave = resolve;
+        })
+    );
+    const wrapper = await openEditor();
+    await submitDuration('7', '40');
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.click();
+    await flushPromises();
+    expect(wrapper.get('button').attributes('aria-expanded')).toBe('false');
+    expect(wrapper.emitted('saved')).toBeUndefined();
+    resolveSave();
+    await flushPromises();
+    expect(saveWorkday).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+  });
+
   it.each(['large', 'mini'])(
     'обновляет %s таблицу после сохранения и не открывает задания по иконке',
     async size => {

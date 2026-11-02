@@ -10,6 +10,7 @@
           :is-can-show="!isOpen"
         >
           <button
+            ref="triggerElement"
             class="workload-workday-editor__trigger"
             type="button"
             :aria-label="`Продолжительность рабочего дня на ${dateLabel}`"
@@ -28,6 +29,7 @@
       </template>
 
       <form
+        ref="formElement"
         class="workload-workday-editor__form"
         :aria-busy="isSaving"
         @click.stop
@@ -101,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { getWorkDayIntervals, ResourceWorkdaySchema } from '@pksep/zod-shared';
 import useProductionTask from '@/api/production-task';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -121,6 +123,8 @@ const isSaving = ref(false);
 const hours = ref<number | string>(8);
 const minutes = ref<number | string>(0);
 const durationFields = ref<HTMLDivElement | null>(null);
+const triggerElement = ref<HTMLButtonElement | null>(null);
+const formElement = ref<HTMLFormElement | null>(null);
 const error = ref('');
 // Дата нормы — календарный ключ МСК; не преобразуем её в часовой пояс браузера.
 const dateLabel = computed<string>(() =>
@@ -173,6 +177,32 @@ const close = (): void => {
   // Во время запроса сохраняем форму, чтобы не потерять результат операции.
   if (!isSaving.value) isOpen.value = false;
 };
+
+/** Закрывает редактор снаружи, даже если таблица останавливает всплытие клика. */
+const handleOutsideClick = (event: MouseEvent): void => {
+  const path = event.composedPath();
+  // Форма портируется в body, поэтому проверяем её отдельно от кнопки открытия.
+  if (
+    path.some(
+      target => target === triggerElement.value || target === formElement.value
+    )
+  )
+    return;
+
+  // Закрытие не отменяет запущенное сохранение и последующее обновление таблицы.
+  isOpen.value = false;
+};
+
+watch(isOpen, (isShown): void => {
+  // Слушатель нужен только открытому редактору, а не каждой ячейке таблицы.
+  if (isShown) document.addEventListener('click', handleOutsideClick, true);
+  else document.removeEventListener('click', handleOutsideClick, true);
+});
+
+onBeforeUnmount((): void => {
+  // Удаляем обработчик и при уходе со страницы с открытой формой.
+  document.removeEventListener('click', handleOutsideClick, true);
+});
 
 /** Сохраняет минуты выбранного ресурса и сообщает таблице о завершённом пересчёте. */
 const save = async (): Promise<void> => {
