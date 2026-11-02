@@ -540,7 +540,7 @@
           </KanbanColumn>
 
           <!-- Плашка добавления колонки -->
-          <div
+          <KanbanColumn
             v-if="
               !state.isBoardLoading &&
               selectedBoardId &&
@@ -577,7 +577,7 @@
               />
               <span>Добавить колонку</span>
             </button>
-          </div>
+          </KanbanColumn>
         </div>
       </div>
     </template>
@@ -3635,11 +3635,11 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 /* Ареа колонок */
 .project-page__columns {
   flex: 1;
+  min-width: 0;
   display: flex;
   gap: 12px;
   align-items: flex-start;
   height: 100%;
-  margin-inline-end: -25px;
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 4px;
@@ -4055,6 +4055,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   font-weight: 700;
   font-size: 14px;
   color: var(--text-disabled);
+  white-space: nowrap;
   transition:
     background 0.15s,
     border-color 0.15s,
