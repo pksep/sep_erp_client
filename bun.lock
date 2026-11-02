@@ -16,7 +16,7 @@
         "@pksep/crm-contracts": "file:vendor/crm-contracts-76a1f2a92ddff89a.tgz",
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
-        "@pksep/yui": "0.1.356",
+        "@pksep/yui": "0.1.357",
         "@pksep/zod-shared": "0.0.595",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
@@ -1654,7 +1654,7 @@
     ],
 
     "@pksep/yui": [
-      "@pksep/yui@0.1.356",
+      "@pksep/yui@0.1.357",
       "",
       {
         "dependencies": {
@@ -1681,7 +1681,7 @@
           "vue3-perfect-scrollbar": "^2.0.0"
         }
       },
-      "sha512-+zcrGdj1J9oUccc9dOikp9jAc8CUY3OGEspOB6s1WdyirLHnHunaZVExq4cEjv/ZrMUB7DKMEN90N7J2LPewNg=="
+      "sha512-gy9FCXT2lCJ3lXpXA5gwET+mJCihGXUOe4khUVYDMFPJqAeADf9zckgDB9JiQw57YfIOkFJxFzPtvrQNZhPyvw=="
     ],
 
     "@pksep/zod-shared": [
