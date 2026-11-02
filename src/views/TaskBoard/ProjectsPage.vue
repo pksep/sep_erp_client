@@ -966,8 +966,8 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 /* Подсказка телепортируется в body; только здесь сохраняем чёрный фон в обеих темах. */
 :global(
-  .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid='ProjectsPage-CreatorAvatar']
-) {
+    .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid='ProjectsPage-CreatorAvatar']
+  ) {
   --tooltip-background-color: var(--text-black);
   --tooltip-color: var(--text-white);
 }
