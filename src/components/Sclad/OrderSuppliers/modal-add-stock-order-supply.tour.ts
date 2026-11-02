@@ -55,17 +55,6 @@ export const modalAddStockOrderSupplyTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="StockChoosedOrderSupplyTable-Column-WarehouseReadinessDate"]'
-    },
-    content: {
-      title: 'Дата требуемой готовности склада',
-      description:
-        'Обязательная дата готовности склада для каждой позиции с количеством от 1. Без даты создание заказа сопровождается уведомлением и не выполняется.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="StockChoosedOrderSupplyTable-Column-KolVoPoZakazamPokupatelya-3"]'
     },
     content: {

@@ -19,6 +19,7 @@ export interface ITaskByEquipmentTableOptions {
     queryReadyStartDateKey: string;
     queryReadyEndDateKey: string;
     isShowCbed: boolean;
+    includeAllEntityTypes?: boolean;
     q?: string;
     queryEndDateKey: string;
     querySearchKey: string;

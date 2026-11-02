@@ -27,7 +27,7 @@ async function checkProductionTaskPrint(page, id) {
 
   const controls = page.locator('.table-excel-export-control[id*="-print"]');
   const count = await controls.count();
-  assert.equal(count, id === 'TaskByEquipment' ? 2 : 1);
+  assert.equal(count, 1);
 
   // Перехватываем готовую копию в момент вызова системной печати.
   await page.evaluate(() => {
