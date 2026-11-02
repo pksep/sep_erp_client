@@ -176,6 +176,9 @@ const useOperationByPtTable = (options?: IExtenstionOptions) => {
 
     return {
       id: item.operationId,
+      workStartCalcType: item.workStartCalcType,
+      isManualStartTime: item.isManualStartTime,
+      isRelevant: item.isRelevant,
       assignments: item.assignments,
       operationPosId: item.operationPositionId,
       complited: +item.countCreated,

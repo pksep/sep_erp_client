@@ -43,7 +43,7 @@
           @click="handleDownload(state.fileName)"
         >
           <template v-slot:left-icon>
-            <YIcon height="16" name="upload-cloud" width="16" />
+            <YIcon height="16" name="download" width="16" />
           </template>
           Скачать
         </YButton>
@@ -371,6 +371,7 @@
       :items="[{ path: state.urlImg, name: state.name }]"
       :open="state.isShowSliderModal"
       @close="unmountCloseModal"
+      @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
     />
   </ModalRight>
 </template>

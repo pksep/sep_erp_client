@@ -1596,7 +1596,7 @@ index 00e5cd6737d810d968492888bc5a149697289b7b..c5b8fcf8995746bae041eaf6b8446a39
  export declare const ExcelExportResultSchema: z.ZodObject<{
      objectName: z.ZodString;
 diff --git a/dist/excel-export/excel-export.dto.js b/dist/excel-export/excel-export.dto.js
-index 3f9595e8b5c3009a41ff9377195125f538f6d559..b5759386af20a6495e65b69f2a5e5a4ec99753af 100644
+index 3f9595e..714eff0 100644
 --- a/dist/excel-export/excel-export.dto.js
 +++ b/dist/excel-export/excel-export.dto.js
 @@ -1,7 +1,8 @@
@@ -1661,7 +1661,17 @@ index 3f9595e8b5c3009a41ff9377195125f538f6d559..b5759386af20a6495e65b69f2a5e5a4e
      number: { header: '№', width: 8 },
      image: { header: 'Изображение', width: 20 },
      type: { header: 'Тип', width: 10 },
-@@ -862,7 +880,19 @@ exports.CreateCrmLeadsExcelExportSchema = zod_1.z
+@@ -765,7 +783,8 @@ exports.CreateProductionTaskAssemblyOperationExcelExportSchema = zod_1.z.object(
+     reportType: zod_1.z.literal(ExcelExportReportType.productionTaskAssemblyOperationList),
+     columns: createUniqueColumnsSchema(zod_1.z.enum(getColumnDefinitionKeys(production_page_excel_export_1.ProductionTaskAssemblyOperationExcelExportColumnDefinitions))),
+     filters: production_tasks_1.GetProductionTaskByOperationDtoZod.omit({ page: true }).extend({
+-        productionOperationType: zod_1.z.literal(utils_1.StockOrderType.ass)
++        // Без типа экспорт повторяет общий список ПЗ выбранной операции.
++        productionOperationType: zod_1.z.literal(utils_1.StockOrderType.ass).nullish()
+     })
+ });
+ exports.CreateProductionTaskMetalOperationExcelExportSchema = zod_1.z.object({
+@@ -862,7 +881,19 @@ exports.CreateCrmLeadsExcelExportSchema = zod_1.z
      filters: crm_table_excel_export_1.CrmExcelFiltersSchema
  })
      .strict();
@@ -1681,7 +1691,7 @@ index 3f9595e8b5c3009a41ff9377195125f538f6d559..b5759386af20a6495e65b69f2a5e5a4e
      exports.CreateCrmDealsExcelExportSchema,
      exports.CreateCrmLeadsExcelExportSchema,
      exports.CreateTechProcessExcelExportSchema,
-@@ -951,7 +981,8 @@ exports.ExcelExportJobDataSchema = zod_1.z.object({
+@@ -951,7 +982,8 @@ exports.ExcelExportJobDataSchema = zod_1.z.object({
      request: exports.CreateExcelExportRequestSchema,
      timeZone: exports.ExcelExportTimeZoneSchema.optional(),
      /** Серверный контекст CRM; не входит в HTTP DTO и историю загрузок. */

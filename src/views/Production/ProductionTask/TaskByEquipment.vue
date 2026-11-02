@@ -45,7 +45,7 @@
               :key="`${operation.typeOperationId}-${operation.operationName}`"
               class="task-by-equipment__operation"
               :to="{
-                name: 'task-by-toperation-metalloworking',
+                name: 'production-task-by-toperation',
                 query: { tOperationId: operation.typeOperationId }
               }"
             >
