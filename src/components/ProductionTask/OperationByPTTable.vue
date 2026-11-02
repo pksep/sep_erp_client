@@ -1042,21 +1042,7 @@ const handleClickOnName = (item: IOperationTableByPtOperation): void => {
     return;
   }
 
-  // Для металлообработки используется отдельное представление ПЗ по операции.
-  if (item.type === StockOrderType.metall) {
-    const route = router.resolve({
-      name: 'task-by-toperation-metalloworking',
-      query: {
-        tOperationId: item.typeOperationId
-      }
-    });
-
-    // Сохраняем привычное открытие связанной страницы в новой вкладке.
-    openInNewTab(route.fullPath);
-    return;
-  }
-
-  // Для сборочных операций открываем общую страницу ПЗ по операции.
+  // Все типы производства используют общую страницу ПЗ по операции.
   const route = router.resolve({
     name: 'production-task-by-toperation',
     query: {
