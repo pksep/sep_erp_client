@@ -126,15 +126,6 @@
           <YTableRow
             class="executive-table__row"
             is-observed
-            :class="{
-              'executive-table__row_automatic':
-                item.workStartCalcType === WorkStartCalcType.automatic &&
-                !item.isManualStartTime,
-              'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
-                item.workStartCalcType,
-                item.isManualStartTime
-              )
-            }"
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
@@ -397,7 +388,8 @@ import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -1357,7 +1349,14 @@ const renderStartTimeCell = (
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alert.className],
+      class: [
+        'executive-table__td center',
+        alert.className,
+        getOperationPathWorkStartBorderClass(
+          data.item.workStartCalcType,
+          data.item.isManualStartTime
+        )
+      ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
