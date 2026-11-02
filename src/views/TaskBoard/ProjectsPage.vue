@@ -180,7 +180,7 @@
                       data-testid="ProjectsPage-CreatorAvatar"
                       position="bottom-right"
                       size="small"
-                      type="blue"
+                      type="black"
                       :hint="
                         projectCreators.get(project.createdById)?.value ||
                         `Пользователь №${project.createdById}`
@@ -962,6 +962,14 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 .project-card:hover .project-card__creator {
   opacity: 1;
   visibility: visible;
+}
+
+/* Подсказка телепортируется в body; только здесь сохраняем чёрный фон в обеих темах. */
+:global(
+  .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid='ProjectsPage-CreatorAvatar']
+) {
+  --tooltip-background-color: var(--text-black);
+  --tooltip-color: var(--text-white);
 }
 
 /* Центральный блок */
