@@ -57,31 +57,22 @@
             class="task-by-operation__label"
             data-testid="TaskByOperationMetalloworking-Content-Row-Label"
           >
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              :data-testid="`TaskByOperationMetalloworking-Content-LabelDateTime-Tooltip`"
-            >
-              <YCalendar
-                data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
-                data-tour-id="TaskByTOperation-DateRange"
-                is-range
-                :range
-                @change="handleChange"
-              />
-            </YTooltip>
-            <YTooltip
-              hint="Дата требуемой готовности на текущую операцию"
-              position="top-center"
-            >
-              <YCalendar
-                data-testid="TaskByTOperationMetalloworking-ReadyRange"
-                data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
-                is-range
-                :range="requiredReadyRange"
-                @change="handleRequiredReadyRange"
-              />
-            </YTooltip>
+            <YCalendar
+              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+              data-tour-id="TaskByTOperation-DateRange"
+              title="Начало работ по операции"
+              is-range
+              :range
+              @change="handleChange"
+            />
+            <YCalendar
+              data-testid="TaskByTOperationMetalloworking-ReadyRange"
+              data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
+              title="Дата требуемой готовности на операцию"
+              is-range
+              :range="requiredReadyRange"
+              @change="handleRequiredReadyRange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -117,6 +108,7 @@
                 ref="table"
                 class="task-by-operation__table"
                 data-testid="TaskByOperationMetalloworking-Content-RowTable-List-Table"
+                manage-manual-start-time
                 :executer-options="stateEquipments.options"
                 :is-loading="state.isLoading"
                 :is-paginating="state.isPaginating"
@@ -131,6 +123,7 @@
                 :type="ExecutiveTypeEnum.equipment"
                 @unmount-change-executer="unmountChangeExecuter"
                 @unmount-change-idx="unmountChangePosition"
+                @unmount-change-resource="unmountChangeExecuter"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-sort="handleSort"
@@ -223,6 +216,7 @@ import {
   ModelOperation,
   ProductionPlanSortField,
   StockOrderType,
+  createCorrectColumnConfig,
   tablesEnumConfig,
   worksHors
 } from '@pksep/zod-shared';
@@ -267,7 +261,8 @@ import SectionBlock from '@/UI/Block/SectionBlock.vue';
 const router = useRouter();
 const {
   fetchProductionTaskByTOperation,
-  fetchSetEquipmentToProductionTaskItem
+  fetchSetEquipmentToProductionTaskItem,
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
@@ -361,35 +356,40 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 2
   },
   {
-    label: 'Дата выполнения',
-    field: tablesEnumConfig.productionTaskDueDate,
+    label: 'Исполнитель',
+    field: tablesEnumConfig.responsibleUserName,
     position: 3
   },
-  { label: 'Описание', field: tablesEnumConfig.description, position: 4 },
+  {
+    label: 'Дата выполнения',
+    field: tablesEnumConfig.productionTaskDueDate,
+    position: 4
+  },
+  { label: 'Описание', field: tablesEnumConfig.description, position: 5 },
   {
     label: 'Создать отметку',
     field: tablesEnumConfig.createMarkLabel,
-    position: 5
+    position: 6
   },
-  { label: 'Тип', field: tablesEnumConfig.entityType, position: 6 },
-  { label: 'Изображение', field: tablesEnumConfig.image, position: 7 },
-  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 8 },
-  { label: 'Наименование', field: tablesEnumConfig.name, position: 9 },
-  { label: 'Заготовка', field: tablesEnumConfig.material, position: 10 },
+  { label: 'Тип', field: tablesEnumConfig.entityType, position: 7 },
+  { label: 'Изображение', field: tablesEnumConfig.image, position: 8 },
+  { label: 'Обозначение', field: tablesEnumConfig.designation, position: 9 },
+  { label: 'Наименование', field: tablesEnumConfig.name, position: 10 },
   {
     label: 'Параметры заготовки',
     field: tablesEnumConfig.workpieceParameters,
     position: 11
   },
+  { label: 'Заготовка', field: tablesEnumConfig.material, position: 12 },
   {
     label: 'Начало работ по операции',
     field: tablesEnumConfig.startTime,
-    position: 12
+    position: 13
   },
   {
     label: 'Просрочка готовности начала работ, ч',
     field: tablesEnumConfig.workStartReadinessDelay,
-    position: 13
+    position: 14
   },
   {
     label: 'Просрочка расчетного начала работ, ч',
@@ -397,33 +397,33 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     position: 15
   },
   {
-    label: 'Дата требуемой готовности на операцию',
-    field: tablesEnumConfig.calculatedCreateTime,
-    position: 16
-  },
-  {
-    label: 'Требуемое время готовности',
-    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
-    position: 17
-  },
-  {
     label: 'Дата изготовления на операцию',
     field: tablesEnumConfig.calculateNeedsTime,
-    position: 18
-  },
-  {
-    label: 'Дельта по времени',
-    field: tablesEnumConfig.deltaTime,
-    position: 19
-  },
-  {
-    label: 'Расчетное время выполнения ч/мин',
-    field: tablesEnumConfig.calculateAssembleTime,
-    position: 20
+    position: 16
   },
   {
     label: 'Просрочка изготовления, ч',
     field: tablesEnumConfig.productionDelay,
+    position: 17
+  },
+  {
+    label: 'Дата требуемой готовности на операцию',
+    field: tablesEnumConfig.calculatedCreateTime,
+    position: 18
+  },
+  {
+    label: 'Требуемое время готовности',
+    field: tablesEnumConfig.entityCalculatedCreateTimeColumn,
+    position: 19
+  },
+  {
+    label: 'Дельта по времени',
+    field: tablesEnumConfig.deltaTime,
+    position: 20
+  },
+  {
+    label: 'Расчетное время выполнения ч/мин',
+    field: tablesEnumConfig.calculateAssembleTime,
     position: 21
   },
   {
@@ -546,10 +546,21 @@ const { startThisTour: startTour } = useTour(
  * @returns Конфиг таблицы производственных заданий по операции.
  */
 const getTaskByOperationConfig = (): ITableConfigItem[] => {
-  // Конфиг может быть еще не загружен, поэтому используем пустой массив.
-  return (configTables.value?.production_task_by_operation ?? []).filter(
-    item => !isProductionTaskCompletionColumn(item.columnName)
-  ) as ITableConfigItem[];
+  const columns = (
+    configTables.value?.production_task_by_operation ?? []
+  ).filter(item => !isProductionTaskCompletionColumn(item.columnName));
+
+  if (columns.length === 0) return [];
+
+  // Добавляем новую колонку рядом с ресурсом, сохраняя скрытие и порядок старых полей.
+  const savedFields = new Set(columns.map(column => column.columnName));
+  const referenceColumns =
+    taskByOperationMetalloworkingDefaultColumnOrder.filter(
+      field =>
+        field === tablesEnumConfig.responsibleUserName || savedFields.has(field)
+    );
+
+  return createCorrectColumnConfig(columns, referenceColumns);
 };
 
 /**
@@ -701,14 +712,14 @@ const handleSort = async (
 /**
  * Обрабатывает событие выбора из таблицы
  *
- * Заменяет значение исполнителя (оборудование) в задаче
- * @param idTask
+ * Сохраняет оборудование или исполнителя выбранной доли задачи.
  */
 const unmountChangeExecuter = async (
   operationPosId: number,
   executerId: number,
   executerLabel: string,
-  assignmentId?: number | null
+  assignmentId?: number | null,
+  executerType: ExecutiveTypeEnum = ExecutiveTypeEnum.equipment
 ): Promise<void> => {
   const task = state.positions.find(
     item =>
@@ -718,13 +729,19 @@ const unmountChangeExecuter = async (
 
   if (!task) return;
 
-  if (task?.executerEntity?.id === executerId) return;
+  const currentResourceId =
+    executerType === ExecutiveTypeEnum.user
+      ? task.responsibleUser?.id
+      : task.responsibleEquipment?.id;
 
-  await changeEquipmentInPosition(
-    task.operationPosId,
-    executerId,
-    assignmentId
-  );
+  if (
+    (currentResourceId ??
+      (executerType === task.executerType ? task.executerEntity?.id : null)) ===
+    executerId
+  )
+    return;
+
+  await saveExecuterInPosition(task, executerId, executerType);
   await reloadOperation();
 };
 
@@ -770,21 +787,36 @@ const handleOpenSelectedVisible = (): void => {
 };
 
 /**
- * Изменяет оборудование в позиции задачи
- * @param operationPosId
- * @param equipmentId
+ * Сохраняет ресурс выбранного типа через штатный API назначения.
+ * @param task - Строка производственного задания.
+ * @param executerId - Id выбранного пользователя или оборудования.
+ * @param executerType - Тип ресурса изменяемой колонки.
  */
-const changeEquipmentInPosition = async (
-  operationPosId: number,
-  equipmentId: number | null,
-  assignmentId?: number | null
+const saveExecuterInPosition = async (
+  task: IExecutiveTableItemNew,
+  executerId: number,
+  executerType: ExecutiveTypeEnum = task.executerType
 ): Promise<void> => {
   try {
     state.loader = true;
-    await fetchSetEquipmentToProductionTaskItem(
-      operationPosId,
-      equipmentId,
-      assignmentId
+
+    // Назначение оборудования не меняет ответственного пользователя доли.
+    if (executerType === ExecutiveTypeEnum.equipment) {
+      await fetchSetEquipmentToProductionTaskItem(
+        task.operationPosId,
+        executerId,
+        task.assignmentId
+      );
+      return;
+    }
+
+    // Назначение пользователя сохраняет выбранное оборудование доли.
+    await fetchSetResponsibleToProductionTaskItem(
+      {
+        productionPosId: task.operationPosId,
+        userId: executerId
+      },
+      task.assignmentId
     );
   } catch (error) {
     if (isClientError(error)) {
@@ -812,6 +844,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     startTime: item.startTime ? getLocalDateAndTime(item.startTime, true) : '-',
     // Исходная дата нужна для сравнения; локализованная строка остаётся для вывода.
     startTimeValue: item.startTime,
+    isManualStartTime: item.isManualStartTime,
+    workStartCalcType: item.workStartCalcType,
 
     type,
     calculatedCreateTime: item.calculatedCreateTime,
@@ -856,6 +890,8 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     material: item?.entity?.mat_za_obj,
     // Параметры заготовки принадлежат детали и совпадают с данными краткой карточки.
     workpieceCharacteristics: item.entity.workpiece_characterization ?? null,
+    responsibleEquipment: item.mainEquipment ?? null,
+    responsibleUser: item.responsibleUser ?? null,
     executerEntity: item.mainEquipment
       ? {
           id: item.mainEquipment.id,
@@ -1240,6 +1276,10 @@ onMounted(async () => {
 .task-by-operation__row {
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.task-by-operation__row > .task-by-operation__label {
+  align-items: flex-end;
 }
 
 .task-by-operation__select {
