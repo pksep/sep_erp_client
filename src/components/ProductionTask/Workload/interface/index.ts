@@ -6,6 +6,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 export interface IWorkloadDay {
   workDate: string;
   startWorkloadMinutes?: number;
+  workdayMinutes?: number;
   normHours: number;
   deltaTime: number;
   datesToCheck: {
@@ -41,6 +42,22 @@ export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
+  (e: 'workday-updated'): void;
+}
+
+export interface IWorkloadWorkdayEditorProps {
+  resourceId: number;
+  entityType: StockOrderType;
+  workDate: string;
+  workdayMinutes?: number;
+}
+
+export interface IWorkloadWorkdayEditorEmit {
+  (e: 'saved'): void;
+}
+
+export interface IWorkloadExecuterTableEmit {
+  (e: 'workday-updated'): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {

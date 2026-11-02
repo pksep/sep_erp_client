@@ -258,6 +258,13 @@
                     handleClickOnExecuter(executer.executer.id, date, true)
                   "
                 />
+                <WorkloadWorkdayEditor
+                  :resource-id="executer.executer.id"
+                  :entity-type="type"
+                  :work-date="date"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @saved="emit('workday-updated')"
+                />
               </span>
             </YTableTd>
           </YTableRow>
@@ -281,6 +288,7 @@ import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
+import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
 
 defineOptions({
   name: 'WorkloadTable'

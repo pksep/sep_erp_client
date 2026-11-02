@@ -15,6 +15,7 @@ import {
 import { reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 
 const useWorkloadTable = (options?: IExtenstionOptions) => {
   const { fetchWorkloadByEntity } = useProductionTask();
@@ -128,7 +129,7 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
         label: item.responsibleInfo?.login || item.responsibleInfo?.name
       },
       operations: item.operationWorkload.map(getOperation),
-      days: Object.values(aggregateDays)
+      days: mergeWorkloadWorkdays(Object.values(aggregateDays), item.workdays)
     };
   };
 

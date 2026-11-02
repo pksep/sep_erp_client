@@ -47,6 +47,7 @@ import {
   IUnicalUsers,
   ModelStartTime
 } from '@pksep/zod-shared';
+import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -77,6 +78,22 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Сохраняет норму одного дня через штатный пересчёт календаря ресурса. */
+  const fetchSetResourceWorkday = async (
+    data: ResourceWorkday
+  ): Promise<ResourceWorkday> => {
+    // Сервер связывает норму с типом ресурса, его ID и конкретной датой.
+    const result = await serverApi.post<ResourceWorkday>(
+      '/production-task/resource-workday',
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return ResourceWorkdaySchema.parse(result);
+  };
+
   /**
    * Возвращает пользовательские номера ПЗ для пачки внутренних id.
    * @param data - Внутренние идентификаторы производственных заданий.
@@ -858,6 +875,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchSetResourceWorkday,
     fetchCreateProductionTask,
     fetchProductionTasksWithOperations,
     fetchUpdateProductionTaskDueDate,

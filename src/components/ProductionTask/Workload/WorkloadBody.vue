@@ -29,6 +29,7 @@
       :items="stateTable.items"
       :type="state.type"
       @unmount-refresh="refreshWorkload"
+      @workday-updated="refreshWorkload"
     />
   </div>
 </template>

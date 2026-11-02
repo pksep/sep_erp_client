@@ -70,6 +70,7 @@
               show-start-workload
               :executers="stateWorkload.items"
               :type="StockOrderType.metall"
+              @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
         </SectionBlock>
@@ -1337,6 +1338,13 @@ const reloadWorkload = async (equipmentId: number): Promise<void> => {
   await fetchWorkload(StockOrderType.metall, {
     equipmentId
   });
+};
+
+/** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
+const refreshAfterWorkdayChange = async (): Promise<void> => {
+  // Оба раздела операций используют пересчитанный график текущего оборудования.
+  const equipmentId = Number(route.params.equipmentId);
+  await Promise.all([reloadWorkload(equipmentId), reloadTables(equipmentId)]);
 };
 
 /**

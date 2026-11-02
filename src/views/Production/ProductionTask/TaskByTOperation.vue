@@ -45,6 +45,7 @@
               data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
               :type="StockOrderType.ass"
+              @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
         </SectionBlock>
@@ -1151,6 +1152,17 @@ watch(
     deep: true
   }
 );
+
+/** Перечитывает загрузку исполнителей и позиции текущей операции после смены нормы. */
+const refreshAfterWorkdayChange = async (): Promise<void> => {
+  // Сохраняем фильтр типа операции для обеих таблиц.
+  await Promise.all([
+    reloadOperation(),
+    fetchWorkload(StockOrderType.ass, {
+      typeOperationId: Number(props.tOperationId)
+    })
+  ]);
+};
 
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);

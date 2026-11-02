@@ -7,6 +7,7 @@ import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 
 /**
  * Собирает строки детальной загрузки и суммирует показатели операций по дням.
@@ -98,6 +99,12 @@ export const getWorkloadExecuters = (
 
       assigned[item.responsibleInfo.id].days = Object.values(days);
     }
+
+    // Сохраняем норму отдельно от суммы трудоёмкости всех операций ресурса.
+    assigned[item.responsibleInfo.id].days = mergeWorkloadWorkdays(
+      assigned[item.responsibleInfo.id].days,
+      item.workdays
+    );
   }
 
   return Object.values(assigned);

@@ -1,0 +1,437 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { StockOrderType } from '@pksep/zod-shared';
+import WorkloadWorkdayEditor from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue';
+import { mergeWorkloadWorkdays } from '@/components/ProductionTask/Workload/extension/merge-workload-workdays';
+import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/extension/use-workload-executer-table';
+import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
+import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
+import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import permissionDisabled from '@/utils/directives/v-permission-disabled';
+import editorSource from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue?raw';
+import { compileStyle, parse } from '@vue/compiler-sfc';
+import postcss from 'postcss';
+
+const { saveWorkday, canEdit, fetchWorkload } = vi.hoisted(() => ({
+  saveWorkday: vi.fn(),
+  canEdit: vi.fn(() => true),
+  fetchWorkload: vi.fn()
+}));
+
+vi.mock('@/api/production-task', () => ({
+  default: () => ({
+    fetchSetResourceWorkday: saveWorkday,
+    fetchWorkloadByEntity: fetchWorkload
+  })
+}));
+vi.mock('@/stores/permissions', () => ({
+  usePermissionsStore: () => ({
+    canRequirement: canEdit,
+    $subscribe: vi.fn(() => vi.fn())
+  })
+}));
+
+/** Возвращает настоящую форму из портала штатного YPopover. */
+const form = (): HTMLFormElement => {
+  const element = document.querySelector<HTMLFormElement>(
+    '.workload-workday-editor__form'
+  );
+  if (!element) throw new Error('Редактор рабочего дня не открылся');
+
+  return element;
+};
+
+/** Меняет часы и минуты и отправляет форму тем же событием, что Enter пользователя. */
+const submitDuration = async (hours: string, minutes = '0'): Promise<void> => {
+  for (const [name, value] of [
+    ['hours', hours],
+    ['minutes', minutes]
+  ]) {
+    const input = form().querySelector<HTMLInputElement>(
+      `input[data-testid="Workday-${name === 'hours' ? 'Hours' : 'Minutes'}-Input"]`
+    );
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  form().dispatchEvent(
+    new Event('submit', { bubbles: true, cancelable: true })
+  );
+  await flushPromises();
+};
+
+describe('Дневная норма загрузки', () => {
+  const wrappers: ReturnType<typeof mount>[] = [];
+
+  it('после компиляции scoped CSS наведение на ячейку показывает кнопку часов', () => {
+    const { descriptor } = parse(editorSource);
+    const compiled = compileStyle({
+      source: descriptor.styles[0].content,
+      filename: 'WorkloadWorkdayEditor.vue',
+      id: 'data-v-workday-hover-test',
+      scoped: true
+    });
+    const css = postcss.parse(compiled.code);
+    const table = document.createElement('table');
+    table.innerHTML =
+      '<tbody><tr><td class="test-hover"><span class="workload-workday-editor" data-v-workday-hover-test><button class="workload-workday-editor__trigger" data-v-workday-hover-test></button></span></td></tr></tbody>';
+    document.body.append(table);
+    const matched: Element[] = [];
+
+    // Проверяем результат настоящего Vue-компилятора: прозрачность должна меняться у кнопки.
+    css.walkRules(rule => {
+      if (!rule.selectors.some(selector => selector.includes('td:hover')))
+        return;
+
+      rule.walkDecls('opacity', declaration => {
+        if (declaration.value !== '1') return;
+
+        for (const selector of rule.selectors.filter(value =>
+          value.includes('td:hover')
+        )) {
+          matched.push(
+            ...table.querySelectorAll(
+              selector.replaceAll(':hover', '.test-hover')
+            )
+          );
+        }
+      });
+    });
+    expect(matched).toEqual([table.querySelector('button')]);
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    canEdit.mockReturnValue(true);
+    saveWorkday.mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    // Снимаем обработчики и порталы реального YPopover между сценариями.
+    wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+    document.body.innerHTML = '';
+  });
+
+  /** Открывает редактор с нормой из ответа API. */
+  const openEditor = async (
+    minutes = 480,
+    entityType = StockOrderType.ass
+  ): Promise<ReturnType<typeof mount>> => {
+    const wrapper = mount(WorkloadWorkdayEditor, {
+      attachTo: document.body,
+      props: {
+        resourceId: 7,
+        entityType,
+        workDate: '2026-11-07',
+        workdayMinutes: minutes
+      }
+    });
+    wrappers.push(wrapper);
+    await wrapper.get('button').trigger('click');
+    await flushPromises();
+
+    return wrapper;
+  };
+
+  it.each([0, 480, 460, 449, 960])(
+    'читает норму %i минут, включая выходной',
+    async minutes => {
+      await openEditor(minutes);
+      expect(
+        form().querySelector<HTMLInputElement>(
+          'input[data-testid="Workday-Hours-Input"]'
+        ).value
+      ).toBe(String(Math.floor(minutes / 60)));
+      expect(
+        form().querySelector<HTMLInputElement>(
+          'input[data-testid="Workday-Minutes-Input"]'
+        ).value
+      ).toBe(String(minutes % 60));
+      expect(form().textContent).toContain('07.11.2026');
+      expect(saveWorkday).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    [StockOrderType.ass, '0', '0', 0],
+    [StockOrderType.ass, '7', '40', 460],
+    [StockOrderType.ass, '0', '1', 1],
+    [StockOrderType.metall, '6', '30', 390],
+    [StockOrderType.metall, '15', '59', 959],
+    [StockOrderType.metall, '16', '0', 960]
+  ])(
+    'сохраняет %s на выбранную дату, %s ч %s мин',
+    async (entityType, hours, minutes, expectedMinutes) => {
+      const wrapper = await openEditor(480, entityType);
+      await submitDuration(hours, minutes);
+
+      expect(saveWorkday).toHaveBeenCalledTimes(1);
+      expect(saveWorkday).toHaveBeenCalledWith({
+        entityType,
+        resourceId: 7,
+        workDate: '2026-11-07',
+        minutes: expectedMinutes
+      });
+      expect(wrapper.emitted('saved')).toHaveLength(1);
+    }
+  );
+
+  it.each([
+    ['', '0'],
+    ['7', ''],
+    ['7', '1.5'],
+    ['6.5', '0'],
+    ['16', '1']
+  ])(
+    'не отправляет недопустимое значение %s ч %s мин',
+    async (hours, minutes) => {
+      const wrapper = await openEditor();
+      await submitDuration(hours, minutes);
+      expect(saveWorkday).not.toHaveBeenCalled();
+      expect(wrapper.emitted('saved')).toBeUndefined();
+    }
+  );
+
+  it.each([
+    ['17', '0', 960],
+    ['7', '60', 479]
+  ])(
+    'использует границы штатного YInputNumber: %s ч %s мин',
+    async (hours, minutes, expectedMinutes) => {
+      await openEditor();
+      await submitDuration(hours, minutes);
+      expect(saveWorkday).toHaveBeenCalledWith(
+        expect.objectContaining({ minutes: expectedMinutes })
+      );
+    }
+  );
+
+  it.each([
+    ['Hours', 960, '16'],
+    ['Minutes', 479, '59']
+  ])(
+    'сразу исправляет лишние цифры в %s, даже когда поле уже на максимуме',
+    async (field, initialMinutes, maximum) => {
+      await openEditor(initialMinutes);
+      const input = form().querySelector<HTMLInputElement>(
+        `[data-testid="Workday-${field}-Input"]`
+      );
+
+      // Проверяем повторный ввод и вставку без потери фокуса и без сохранения.
+      input.focus();
+      for (const [value, inputType] of [
+        [`${maximum}1`, 'insertText'],
+        ['111111', 'insertFromPaste'],
+        ['9999999999999', 'insertFromPaste']
+      ]) {
+        input.value = value;
+        input.dispatchEvent(
+          new InputEvent('input', {
+            bubbles: true,
+            inputType,
+            data: value
+          })
+        );
+        await flushPromises();
+        expect(input.value).toBe(maximum);
+        expect(document.activeElement).toBe(input);
+        expect(saveWorkday).not.toHaveBeenCalled();
+      }
+
+      form().dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true })
+      );
+      await flushPromises();
+      expect(saveWorkday).toHaveBeenCalledWith(
+        expect.objectContaining({ minutes: initialMinutes })
+      );
+    }
+  );
+
+  it('стрелки меняют минуты, не отправляя форму, и останавливаются на границах', async () => {
+    await openEditor(0);
+    const down = form().querySelector<HTMLButtonElement>(
+      '[data-testid="Workday-Minutes-DownButton"]'
+    );
+    const up = form().querySelector<HTMLButtonElement>(
+      '[data-testid="Workday-Minutes-UpButton"]'
+    );
+    expect(down.disabled).toBe(true);
+    up.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    );
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    up.dispatchEvent(click);
+    await flushPromises();
+    expect(click.defaultPrevented).toBe(true);
+    expect(
+      form().querySelector<HTMLInputElement>(
+        '[data-testid="Workday-Minutes-Input"]'
+      ).value
+    ).toBe('1');
+    expect(saveWorkday).not.toHaveBeenCalled();
+    await submitDuration('16', '0');
+    expect(saveWorkday).toHaveBeenCalledWith(
+      expect.objectContaining({ minutes: 960 })
+    );
+  });
+
+  it('сохраняет форму при ошибке и позволяет повторить запрос', async () => {
+    saveWorkday.mockRejectedValueOnce(new Error('Network error'));
+    const wrapper = await openEditor();
+    await submitDuration('7', '40');
+    expect(form().querySelector('[role="alert"]').textContent).toContain(
+      'Не удалось сохранить'
+    );
+    expect(wrapper.emitted('saved')).toBeUndefined();
+    expect(
+      form().querySelector<HTMLInputElement>(
+        'input[data-testid="Workday-Hours-Input"]'
+      ).value
+    ).toBe('7');
+    expect(
+      form().querySelector<HTMLInputElement>(
+        'input[data-testid="Workday-Minutes-Input"]'
+      ).value
+    ).toBe('40');
+
+    await submitDuration('7', '40');
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+  });
+
+  it('не запускает повторный запрос во время сохранения', async () => {
+    let resolveSave: () => void;
+    saveWorkday.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          resolveSave = resolve;
+        })
+    );
+    const wrapper = await openEditor();
+    await submitDuration('12');
+    await submitDuration('12');
+    expect(saveWorkday).toHaveBeenCalledTimes(1);
+    expect(form().getAttribute('aria-busy')).toBe('true');
+    resolveSave();
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+  });
+
+  it('скрывает изменение нормы без права production.tasks:update', async () => {
+    canEdit.mockReturnValue(false);
+    const wrapper = mount(WorkloadWorkdayEditor, {
+      attachTo: document.body,
+      props: {
+        resourceId: 7,
+        entityType: StockOrderType.ass,
+        workDate: '2026-11-07',
+        workdayMinutes: 480
+      }
+    });
+    wrappers.push(wrapper);
+    expect(
+      document.querySelector('.workload-workday-editor__trigger')
+    ).toBeNull();
+    expect(saveWorkday).not.toHaveBeenCalled();
+  });
+
+  it('закрывается по Escape без сохранения', async () => {
+    const wrapper = await openEditor();
+    form().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    await flushPromises();
+    expect(wrapper.get('button').attributes('aria-expanded')).toBe('false');
+    expect(saveWorkday).not.toHaveBeenCalled();
+  });
+
+  it.each(['large', 'mini'])(
+    'обновляет %s таблицу после сохранения и не открывает задания по иконке',
+    async size => {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', component: { render: (): null => null } }]
+      });
+      const items = [
+        {
+          executer: { id: 7, label: 'Исполнитель' },
+          operations: [],
+          isDebt: false,
+          days: [
+            {
+              workDate: '2026-11-07',
+              normHours: 0,
+              deltaTime: 0,
+              datesToCheck: [],
+              workdayMinutes: 0
+            }
+          ]
+        }
+      ];
+      const wrapper =
+        size === 'large'
+          ? mount(WorkloadTable, {
+              attachTo: document.body,
+              props: { items, type: StockOrderType.ass, isLoading: false },
+              global: { plugins: [router], directives: { permissionDisabled } }
+            })
+          : mount(WorkloadExecuterTable, {
+              attachTo: document.body,
+              props: {
+                executers: items,
+                type: StockOrderType.ass,
+                showStartWorkload: true
+              },
+              global: { plugins: [router], directives: { permissionDisabled } }
+            });
+      wrappers.push(wrapper);
+      const opened = vi.spyOn(window, 'open').mockImplementation(() => null);
+
+      try {
+        await wrapper.get('.workload-workday-editor__trigger').trigger('click');
+        await flushPromises();
+        expect(form().querySelector('input').value).toBe('0');
+        await submitDuration('7', '40');
+        expect(wrapper.emitted('workday-updated')).toHaveLength(1);
+        expect(opened).not.toHaveBeenCalled();
+      } finally {
+        opened.mockRestore();
+      }
+    }
+  );
+
+  it('сохраняет рабочие дни без операций и не суммирует норму с загрузкой', async () => {
+    const workdays = [
+      { workDate: '2026-11-07', minutes: 240 },
+      { workDate: '2026-11-08', minutes: 0 }
+    ];
+    const data = [
+      {
+        responsibleInfo: { id: 7, login: 'Исполнитель' },
+        workdays,
+        operationWorkload: [],
+        deltaByDate: []
+      }
+    ];
+    const days = mergeWorkloadWorkdays([], workdays);
+    expect(days.map(day => [day.workDate, day.workdayMinutes])).toEqual([
+      ['2026-11-07', 240],
+      ['2026-11-08', 0]
+    ]);
+    expect(getWorkloadExecuters(data)[0].days).toEqual(days);
+    fetchWorkload.mockResolvedValue(data);
+    const table = useWorkloadTable();
+    await table.fetchWorkload(StockOrderType.ass);
+    expect(table.state.items[0].days).toEqual(days);
+    expect(
+      mergeWorkloadWorkdays(
+        [{ ...days[0], normHours: 100, startWorkloadMinutes: 150 }],
+        workdays
+      )[0]
+    ).toMatchObject({
+      workdayMinutes: 240,
+      normHours: 100,
+      startWorkloadMinutes: 150
+    });
+  });
+});
