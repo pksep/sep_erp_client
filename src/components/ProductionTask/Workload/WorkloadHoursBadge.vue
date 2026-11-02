@@ -1,13 +1,15 @@
 <template>
-  <span
+  <YTooltip
     class="workload-hours-badge"
-    title="Загрузка по дате начала, ч"
+    hint="Загрузка по дате начала, ч"
+    position="top-center"
+    title=""
     :class="{
       'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES
     }"
   >
     {{ formatWorkloadHours(totalMinutes) }}
-  </span>
+  </YTooltip>
 </template>
 
 <script setup lang="ts">

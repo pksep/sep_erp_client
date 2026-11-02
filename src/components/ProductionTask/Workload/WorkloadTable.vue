@@ -259,8 +259,8 @@
                   "
                 />
                 <WorkloadWorkdayEditor
-                  :resource-id="executer.executer.id"
                   :entity-type="type"
+                  :resource-id="executer.executer.id"
                   :work-date="date"
                   :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                   @saved="emit('workday-updated')"

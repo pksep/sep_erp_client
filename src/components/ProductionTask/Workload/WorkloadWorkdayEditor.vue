@@ -4,25 +4,25 @@
       <template #trigger>
         <YTooltip
           class="workload-workday-editor__tooltip"
+          hint="Установка рабочих часов"
           position="top-center"
           title=""
-          hint="Установка рабочих часов"
           :is-can-show="!isOpen"
         >
           <button
             ref="triggerElement"
             class="workload-workday-editor__trigger"
             type="button"
-            :aria-label="`Продолжительность рабочего дня на ${dateLabel}`"
             :aria-expanded="isOpen"
+            :aria-label="`Продолжительность рабочего дня на ${dateLabel}`"
             @click.stop="open"
           >
-            <YIcon name="time" :width="16" :height="16" />
+            <YIcon name="time" :height="16" :width="16" />
             <YIcon
               class="workload-workday-editor__plus"
               name="plus-small"
-              :width="8"
               :height="8"
+              :width="8"
             />
           </button>
         </YTooltip>
@@ -33,8 +33,8 @@
         class="workload-workday-editor__form"
         :aria-busy="isSaving"
         @click.stop
-        @submit.prevent="save"
         @keydown.esc.stop.prevent="close"
+        @submit.prevent="save"
       >
         <h3 class="workload-workday-editor__title">
           Установка рабочих часов<br />{{ dateLabel }}
@@ -43,31 +43,31 @@
           <label class="workload-workday-editor__field">
             Часы
             <YInputNumber
-              :model-value="hours === '' ? undefined : Number(hours)"
               class="workload-workday-editor__number"
-              input-message=""
               data-testid="Workday-Hours"
-              :min="0"
-              :max="16"
+              input-message=""
               required
               :disabled="isSaving"
-              @update:model-value="hours = $event"
+              :max="16"
+              :min="0"
+              :model-value="hours === '' ? undefined : Number(hours)"
               @click.prevent
+              @update:model-value="hours = $event"
             />
           </label>
           <label class="workload-workday-editor__field">
             Минуты
             <YInputNumber
-              :model-value="minutes === '' ? undefined : Number(minutes)"
               class="workload-workday-editor__number"
-              input-message=""
               data-testid="Workday-Minutes"
-              :min="0"
-              :max="59"
+              input-message=""
               required
               :disabled="isSaving"
-              @update:model-value="minutes = $event"
+              :max="59"
+              :min="0"
+              :model-value="minutes === '' ? undefined : Number(minutes)"
               @click.prevent
+              @update:model-value="minutes = $event"
             />
           </label>
         </div>
@@ -83,8 +83,8 @@
         >
         <div class="workload-workday-editor__actions">
           <YButton
-            type="outline"
             size="small"
+            type="outline"
             :disabled="isSaving"
             @click.prevent="close"
             >Отменить</YButton
