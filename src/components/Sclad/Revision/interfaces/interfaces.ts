@@ -35,6 +35,7 @@ export interface ITableRevisionPaginationProps
   searchStringPlaceholder: string;
   initialSearchString?: string;
   queryKey?: string;
+  syncQuery?: boolean;
 }
 
 export interface IRevisionEmits extends ITableEmit {

@@ -139,7 +139,9 @@ describe('Горизонтальная пагинация таблицы заг�
     await wrapper.setProps({ type: StockOrderType.ass });
     const button = wrapper.get('[data-testid="WorkloadTable-ExecuterPlus-1"]');
     expect(button.element.tagName).toBe('BUTTON');
-    expect(button.attributes('aria-label')).toBe('Создать задачу');
+    expect(button.attributes('aria-label')).toBe(
+      'Создать задачу для исполнителя'
+    );
     await button.trigger('click');
     expect(wrapper.emitted('unmount-create-task')).toHaveLength(1);
     expect(wrapper.emitted('unmount-create-task')?.[0]).toEqual([
