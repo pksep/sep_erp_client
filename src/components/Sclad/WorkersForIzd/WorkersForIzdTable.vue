@@ -136,7 +136,7 @@
           @mousedown.stop
         >
           <div class="workers-for-izd-table__wrapper">
-            <ProductionReadinessCalendar
+            <YCalendar
               v-permission-disabled="props.updatePermission"
               is-select-time
               :set-date="order.wearehouseReadinessDate"
@@ -177,7 +177,6 @@
 </template>
 
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import {
   IWorkersForIzdTableEmits,
   IWorkersForIzdTableProps,

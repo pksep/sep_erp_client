@@ -25,8 +25,6 @@ export interface ITiptapEditorProps {
   lazyImages?: boolean;
   collaboration?: ITiptapCollaborationOptions | null;
   mediaSlider?: boolean;
-  /** Компактные фотографии с изменением размера за углы, только для описания задачи. */
-  resizableImages?: boolean;
   /** Список ограничен участниками проекта; включение независимо от его загрузки. */
   mentionParticipants?: IEditorMentionParticipant[];
   mentionsEnabled?: boolean;

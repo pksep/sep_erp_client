@@ -5,7 +5,6 @@
     ref="sliderRef"
     :data-testid="props.dataTestid"
     :items="state.files"
-    @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
   />
 </template>
 <script setup lang="ts">
@@ -18,7 +17,6 @@ import type {
 } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@pksep/zod-shared';
 import useFile from '@/extensions/file/use-file';
-import { showMessage } from '@/utils/helpers/show-message';
 
 const { getLoadFile } = useFile();
 

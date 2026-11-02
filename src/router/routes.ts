@@ -20,7 +20,6 @@ import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 import Health from '@/views/UI/Health.vue';
 import crmRoutes from '@/router/routes/crm/crm';
-import { TIME_TRACKING_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 
 /**
  * Объект со всеми роутами
@@ -122,7 +121,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/TimeTracking/TimeTrackingPage.vue'),
         meta: {
           title: 'Учёт времени',
-          permission: TIME_TRACKING_VIEW_PERMISSION
+          permission: { resource: 'general.work-results', action: 'view' }
         }
       },
 

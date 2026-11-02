@@ -139,13 +139,7 @@
             <WorkloadHoursBadge
               v-if="showStartWorkload"
               :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-              :available-minutes="executer.daysMap[date]?.availableMinutes"
-              :resource-id="executer.executer.id"
-              :work-date="date"
-              :type="type"
-              @open-workload="
-                handleClickOnExecuter(executer.executer.id, date, true)
-              "
+              @click="handleClickOnExecuter(executer.executer.id, date, true)"
             />
           </span>
         </YTableTd>
@@ -280,14 +274,13 @@ const handleClickOnExecuter = (
 </script>
 
 <style scoped>
-/* Минимальная ширина дня сохраняет читаемость показателей и плашки часов. */
+/* Таблица целиком вписывается в блок и растёт по числу строк без прокрутки. */
 table.workload-executer-table {
   --td-vertical-padding: 3px;
   --td-horizontal-padding: clamp(2px, 0.6vw, 5px);
 
   width: 100%;
-  min-width: 980px;
-  table-layout: auto;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -315,26 +308,17 @@ th.workload-executer-table__th {
   border-bottom-right-radius: 14px;
 }
 
-.workload-executer-table__th_date,
-.workload-executer-table__td_date {
-  width: 150px;
-  min-width: 150px;
-}
-
 .workload-executer-table__th_number {
-  width: 40px;
-  min-width: 40px;
+  width: max(24px, 4.21%);
 }
 
 .workload-executer-table__th_executer {
-  width: 220px;
-  min-width: 220px;
+  width: 16.84%;
   border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
-  width: 120px;
-  min-width: 120px;
+  width: 10.53%;
 }
 
 .workload-executer-table__th_past {
@@ -383,10 +367,10 @@ th.workload-executer-table__th {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 3px 5px;
   max-width: 100%;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .workload-executer-table__timing {

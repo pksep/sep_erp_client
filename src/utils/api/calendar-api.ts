@@ -76,6 +76,9 @@ async function calendarApiFetch<T = unknown>(
   }
 
   if (res.status === 401) {
+    const { useAuthStore } = await import('@/stores/auth');
+    const authStore = useAuthStore();
+    authStore.handleUnauthorized();
     return { ok: false, status: 401, data: null as T };
   }
 

@@ -97,7 +97,9 @@
                       'project-card--dragging':
                         state.draggedProjectId === project.id,
                       'project-card--drag-over':
-                        state.projectDropTargetId === project.id
+                        state.projectDropTargetId === project.id,
+                      'project-card--has-activity':
+                        !!activityStore.counts.projects[project.id]
                     }"
                     :data-testid="
                       section.id === 'Favorites'
@@ -110,6 +112,11 @@
                     @dragstart.stop="onProjectDragStart(project, $event)"
                     @drop.prevent.stop="onProjectDrop(project)"
                   >
+                    <ActivityCounter
+                      class="project-card__counter"
+                      large
+                      :count="activityStore.counts.projects[project.id] || 0"
+                    />
                     <button
                       v-permission-disabled="{
                         resource: 'general.projects',
@@ -264,6 +271,7 @@ import ProjectPage from '@/views/TaskBoard/ProjectPage.vue';
 import ProjectsActivity from '@/views/TaskBoard/ProjectsActivity.vue';
 import ProjectsTasksSection from './ProjectsTasksSection.vue';
 import type { IPersonalTaskItem } from './interface/personal-task';
+import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import type {
   ITaskActivityEvent,
@@ -757,6 +765,22 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
   gap: 20px;
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
+}
+
+.project-card__counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  transform: translate(50%, -50%);
+}
+
+.project-card--has-activity .project-card__edit {
+  right: 52px;
+}
+
+.project-card--has-activity .project-card__center {
+  padding-top: 20px;
 }
 
 @media (max-width: 1100px) {

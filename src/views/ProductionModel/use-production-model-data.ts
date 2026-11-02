@@ -3,7 +3,6 @@ import useEquipment from '@/api/equipment';
 import useUsers from '@/api/users';
 import useOperation from '@/api/operation';
 import useProductionTask from '@/api/production-task';
-import { showMessage } from '@/utils/helpers/show-message';
 import type { IGetByUser, ModelEquipment, ModelUser } from '@pksep/zod-shared';
 import { equipmentPosition } from './equipment-activity';
 import type {
@@ -66,14 +65,7 @@ export const useProductionModelData = (
 
       [equipment.value, users.value, operations.value] = result;
     } catch {
-      if (disposed) return;
-
       catalogsError.value = true;
-      showMessage(
-        '',
-        'Справочники не загрузились. Показанная планировка сохранена. Повторите загрузку справочников.',
-        'e'
-      );
     } finally {
       catalogsLoading.value = false;
     }

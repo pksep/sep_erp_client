@@ -36,7 +36,7 @@ const entry = (overrides: Partial<ITimeEntry> = {}): ITimeEntry => ({
   title: 'Задача',
   context: '',
   comment: '',
-  record: { kind: 'task', projectId: 1, taskId: 1 },
+  href: '/',
   ...overrides
 });
 
@@ -79,7 +79,7 @@ describe('time tracking aggregation', () => {
     ).toBe(1);
     expect(formatTrackedTime(90)).toBe('1ч 30м');
     expect(formatTrackedTime(60)).toBe('1ч');
-    expect(formatTrackedTime(0)).toBe('0');
+    expect(formatTrackedTime(0)).toBe('·');
   });
 
   it('defaults to the full calendar month, including leap February and December', (): void => {
@@ -139,11 +139,6 @@ describe('time tracking reads', () => {
     user_id: 42,
     date_build: '2026-10-19T10:00:00Z',
     execution_time: 20,
-    description: 'Комментарий отметки\nВторая строка',
-    operation: {
-      full_name: 'Операция',
-      description: 'Описание операции не является комментарием'
-    },
     user: { id: 42, login: 'Иванов', tabel: '042' },
     kol: 12
   };
@@ -155,14 +150,6 @@ describe('time tracking reads', () => {
       .mockResolvedValueOnce({ count: 2, rows: [{ ...mark, id: 2 }] });
     const result = await loadWorkTime(start, end, () => true);
     expect(result.map(item => item.minutes)).toEqual([20, 20]);
-    expect(result.map(item => item.record)).toEqual([
-      { kind: 'work', markId: 1 },
-      { kind: 'work', markId: 2 }
-    ]);
-    expect(result.map(item => item.comment)).toEqual([
-      mark.description,
-      mark.description
-    ]);
     expect(fetchMarks.mock.calls.map(call => call[0].page)).toEqual([0, 1]);
     expect(fetchMarks.mock.calls[0][0].dateRange).toEqual({
       start: start.toISOString(),
@@ -194,7 +181,7 @@ describe('time tracking reads', () => {
       employee: 'Сотрудник не указан',
       minutes: 20
     });
-    expect(result[1].record).toEqual({ kind: 'work', markId: 2 });
+    expect(result[1].href).not.toContain('responsibleUserIds');
   });
 
   it('ignores a response from a previous period', async (): Promise<void> => {
@@ -240,8 +227,7 @@ describe('time tracking reads', () => {
     expect(result[0]).toMatchObject({
       employeeKey: 'erp:42',
       minutes: 40,
-      comment: 'Тест',
-      record: { kind: 'task', projectId: 2, taskId: 12 }
+      href: '/projects/2?task=12'
     });
     expect(fetchReport.mock.calls.map(call => call[2])).toEqual([null, 3]);
   });

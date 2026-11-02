@@ -20,7 +20,6 @@
 
     <OperationByPTTable
       v-else-if="localState.isLoaded || processState.isFetchError"
-      operation-path
       :data-testid="`${dataTestid}-Table`"
       :entity-id="entityId"
       :is-fetch-error="processState.isFetchError"
@@ -28,7 +27,7 @@
       :production-task-id="localState.activeProductionTaskId || undefined"
       :type="entityType"
       @unmount-change-executer="handleChangeExecuter"
-      @unmount-refresh="handleProcessUpdated"
+      @unmount-refresh="loadProcess(true)"
     />
   </Accordion>
 </template>
@@ -227,22 +226,12 @@ const handleToggle = (isOpen: boolean): void => {
   }
 };
 
-/** Обновляет связанные блоки после сохранения долей или начала работ. */
-const handleProcessUpdated = async (): Promise<void> => {
-  await loadProcess(true);
-  emit('unmount-refresh', localState.activeProductionTaskId);
-};
-
 /**
  * Повторно загружает таблицу только тогда, когда пользователь её раскрыл.
  */
 const refreshIfOpen = async (): Promise<void> => {
   // Закрытый аккордеон сохраняет ленивое поведение без лишнего запроса.
-  if (!localState.isOpen) {
-    // Изменённые даты нельзя повторно показать из кеша при следующем раскрытии.
-    localState.isLoaded = false;
-    return;
-  }
+  if (!localState.isOpen) return;
 
   await loadProcess(true);
 };

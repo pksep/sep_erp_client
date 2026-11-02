@@ -104,44 +104,16 @@ export const printTableSafely = async (
     });
   });
 
-  let printDocument = printable;
-
-  // Берём заголовки из текущей страницы, сохраняя подписи и scoped-стили.
-  // Они добавляются после фильтрации, поэтому не сдвигают индексы столбцов.
-  if (configuration.contextSelectors?.length) {
-    const context = document.createElement('header');
-    context.className = 'print-table-context';
-
-    configuration.contextSelectors.forEach(selector => {
-      // Один селектор может описывать несколько строк: ресурс и его операции.
-      document.querySelectorAll<HTMLElement>(selector).forEach(source => {
-        if (source.closest('.no-print')) return;
-
-        const clone = source.cloneNode(true) as HTMLElement;
-        clone
-          .querySelectorAll('.no-print')
-          .forEach(element => element.remove());
-        context.append(clone);
-      });
-    });
-
-    if (context.childElementCount) {
-      // Обёртка сохраняет валидную разметку, даже если исходный элемент сам table.
-      printDocument = document.createElement('div');
-      printDocument.append(context, printable);
-    }
-  }
-
   // Копия ещё не подключена к странице: lazy-loading не должен задержать выбранные картинки.
-  printDocument.querySelectorAll('img').forEach(image => {
+  printable.querySelectorAll('img').forEach(image => {
     image.loading = 'eager';
   });
   configuration.onLoadingStart?.();
 
-  await waitForPrintImages(printDocument);
+  await waitForPrintImages(printable);
 
   printElementInPage({
-    printable: printDocument,
+    printable,
     documentTitle: configuration.documentTitle ?? document.title,
     style: `@media print {
         @page { size: A4 landscape; margin: 8mm; }
@@ -152,7 +124,6 @@ export const printTableSafely = async (
         #in-page-print-host table { border-collapse: collapse; width: 100% !important; max-width: 100% !important; }
         #in-page-print-host th, #in-page-print-host td { white-space: normal !important; overflow-wrap: anywhere; }
         #in-page-print-host th { background: transparent !important; color: #000 !important; }
-        #in-page-print-host .print-table-context { display: flex; flex-direction: column; gap: 15px; margin-bottom: 15px; break-inside: avoid; break-after: avoid; }
       }\n${configuration.style ?? ''}`,
     onLoadingEnd: configuration.onLoadingEnd,
     onPrintDialogClose: configuration.onPrintDialogClose,

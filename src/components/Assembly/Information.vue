@@ -738,10 +738,9 @@ h3 {
 }
 
 .header-waybill_with-tasks {
-  /* Пропорции верхнего блока ПП из макета 47280:60415. */
-  grid-template-columns: 778px 667px 400px;
+  grid-template-columns: 550px 610px 400px;
   grid-template-rows: 1fr auto;
-  min-height: 356px;
+  min-height: 296px;
 }
 
 .header-waybill_with-tasks .information__entity :deep(table col:nth-child(1)) {
@@ -760,11 +759,6 @@ h3 {
 .header-waybill_with-tasks .information__entity {
   grid-column: 1;
   grid-row: 2;
-  width: 590px;
-}
-
-.header-waybill_with-tasks .information__entity :deep(tbody td) {
-  height: 48px !important;
 }
 
 .information__tasks {

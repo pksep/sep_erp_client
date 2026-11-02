@@ -33,7 +33,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
         <SectionBlock
-          class="task-by-operation__accordion no-print"
+          class="task-by-operation__accordion"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByTOperation-Accordion-Workload"
         >
@@ -197,7 +197,6 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
@@ -206,15 +205,7 @@ import {
   type CreateProductionTaskMetalOperationExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import {
-  computed,
-  onMounted,
-  onUnmounted,
-  reactive,
-  ref,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { printTableSafely } from '@/utils/print/print-html-safely';
@@ -296,11 +287,8 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
-    contextSelectors: [
-      '.task-by-operation .base-page__title .base-title__title'
-    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: 'Производственная задание',
     ignoreElements: [
       'task-by-operation-print',
       'executive-table__th_mark',
@@ -630,10 +618,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -664,17 +649,24 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByOperationMetalloworkingDefaultColumnOrder;
   }
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
-  );
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns =
+    taskByOperationMetalloworkingDefaultColumnOrder.filter(
+      column => !savedColumnFields.has(column)
+    );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -835,7 +827,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     idx: item.operationPosId,
     operationPosId: item.operationPosId,
     assignmentId: item.assignmentId ?? null,
-    workStartReadinessDelayValue: item.workStartReadinessDelay,
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'
@@ -1180,29 +1171,6 @@ const setTotalTime = (): void => {
 onMounted(async () => {
   init();
 });
-/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
-const refreshResourceWorkday = async (): Promise<void> => {
-  // Используем действующие фильтры и штатную загрузку страницы.
-  await Promise.all([
-    reloadOperation(),
-    fetchWorkload(StockOrderType.metall, {
-      typeOperationId: Number(props.tOperationId)
-    })
-  ]);
-};
-
-onMounted((): void =>
-  window.addEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
-onUnmounted((): void =>
-  window.removeEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
 </script>
 
 <style scoped>

@@ -57,7 +57,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам таблицы. -->
         <SectionBlock
-          class="task-by-user__accordion no-print"
+          class="task-by-user__accordion"
           data-testid="TaskByUser-Content-Accordion"
           data-tour-id="TaskByUser-Accordion-Workload"
         >
@@ -103,8 +103,7 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <ProductionReadinessCalendar
-                        lunch-only
+                      <YCalendar
                         class="task-by-user__date"
                         data-testid="TaskByUser-Content-Automatic-DatePicter"
                         data-tour-id="TaskByUser-Filter-Date"
@@ -309,8 +308,6 @@
 </template>
 
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -407,12 +404,8 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: printTargetId,
-    contextSelectors: [
-      '.task-by-user .base-page__title .base-title__title',
-      '.task-by-user__content > .task-by-user__label'
-    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: 'Производственная задание',
     ignoreElements: [
       'task-by-user-print-automatic',
       'executive-table__th_mark',
@@ -812,10 +805,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -844,17 +834,23 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) return taskByUserDefaultColumnOrder;
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByUserDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
   );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1430,27 +1426,6 @@ onUnmounted(() => {
   // Сбрасываем данные таблиц при уходе со страницы.
   reset();
 });
-/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
-const refreshResourceWorkday = async (): Promise<void> => {
-  // Используем действующие фильтры и штатную загрузку страницы.
-  await Promise.all([
-    reloadWorkload(Number(props.userId)),
-    reloadTables(Number(props.userId))
-  ]);
-};
-
-onMounted((): void =>
-  window.addEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
-onUnmounted((): void =>
-  window.removeEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
 </script>
 
 <style scoped>

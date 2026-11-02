@@ -497,7 +497,6 @@
               >
                 <TaskCard
                   draggable="false"
-                  :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
                   :tag-options="tagOptions"

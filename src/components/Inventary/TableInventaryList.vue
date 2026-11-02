@@ -3,7 +3,6 @@
     v-if="props.isFilter"
     data-tour-id="TableInventaryList-Filter-Filtr1-1"
     disable-sort-by-own
-    :hide-sort-by-own="route.name === 'inventary'"
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />

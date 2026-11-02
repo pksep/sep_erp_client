@@ -690,7 +690,6 @@
                   >
                     <PlannedDateLink
                       :date="shipments.warehouse_readiness_date"
-                      standard-work-time
                       @change="
                         value =>
                           handleChangeWarehouseReadinessDate(shipments, value)

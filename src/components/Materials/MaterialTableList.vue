@@ -4,7 +4,6 @@
     data-tour-id="MaterialTableList-Filter-Filtr1-1"
     disable-sort-by-own
     :data-testid="`${props.dataTestid}-Filter`"
-    :hide-sort-by-own="route.name === 'basematerial'"
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />

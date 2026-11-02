@@ -89,8 +89,6 @@ export interface ITableOrderCountObject {
 
 export interface ITableNameCellProps extends ITableItemState, IDataTestidProp {
   operations?: number;
-  /** Показывает встроенную иконку операций, даже если их число не загружено. */
-  isShowOperations?: boolean;
   readness?: number | string;
   isShowReadness?: boolean;
   operationsTooltip?: string;
@@ -105,8 +103,6 @@ export interface ITableNameCellEmit {
 
 export interface ITableNameFooterStatusProps extends IDataTestidProp {
   operations?: number;
-  /** Показывает встроенную иконку операций, даже если их число не загружено. */
-  isShowOperations?: boolean;
   readness?: number | string;
   isOrderedByStockOrder?: boolean;
   isShowReadness?: boolean;

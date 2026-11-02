@@ -1,8 +1,4 @@
 import serverApi from '@/utils/api/server-api';
-import type {
-  IComingPaginationResponse,
-  TComingPaginationRequest
-} from './interface/coming-pagination.interface';
 import {
   ActionEntityTypes,
   AssembleKitPaginateDtoZodType,
@@ -64,11 +60,9 @@ const useAssemble = () => {
     return res;
   };
 
-  /** Загружает страницу прихода и доступность по всей выборке сборок. */
   const fetchAssembleComing = async (
-    data: TComingPaginationRequest<GetAssembleComingDtoZodType>
-  ): Promise<IComingPaginationResponse<ModelAssemble>> => {
-    // Признак доступности приходит с сервера независимо от текущей страницы.
+    data: GetAssembleComingDtoZodType
+  ): Promise<IPaginationReturnData<ModelAssemble>> => {
     const res = await serverApi.post(`/assemble/coming/pagination`, data, {
       parsed: true
     });

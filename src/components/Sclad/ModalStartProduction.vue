@@ -157,7 +157,7 @@
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   <div class="modal-start-production__wrapper">
-                    <ProductionReadinessCalendar
+                    <YCalendar
                       is-select-time
                       :set-date="izd.requiredDate"
                       @change="value => handleChangePositionDate(value, izd)"
@@ -259,7 +259,6 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalStartProductionTour } from './modal-start-production.tour';
 /**
@@ -592,23 +591,6 @@ const start = async (): Promise<void> => {
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
-  // Даты обязательны только для позиций, которые войдут в заказ.
-  if (
-    state.komplect.some(
-      row =>
-        row.myQuantity >= 1 &&
-        (!row.requiredDate || !Number.isFinite(row.requiredDate.getTime()))
-    )
-  ) {
-    showMessage(
-      '',
-      'Укажите дату требуемой готовности склада для каждой позиции с количеством от 1.',
-      'w'
-    );
-
-    return;
-  }
-
   state.loader = true;
   const requestId = openRequestId;
 
@@ -647,7 +629,7 @@ const start = async (): Promise<void> => {
 
       data['my_kolvo'] = Number(komplect.myQuantity);
       data['shipments_kolvo'] = komplect.shipments_kolvo;
-      data['warehouseReadinessDate'] = komplect.requiredDate?.toISOString();
+      data['warehouseReadinessDate'] = komplect.requiredDate;
 
       working.push({
         ...data,

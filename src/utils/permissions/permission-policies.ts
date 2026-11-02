@@ -91,12 +91,6 @@ export const WORK_RESULTS_VIEW_PERMISSION = {
     'Раздел заблокирован: у текущей роли нет разрешения на просмотр результатов работы'
 } as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
-/** Отдельное разрешение на страницу учёта времени. */
-export const TIME_TRACKING_VIEW_PERMISSION = {
-  resource: 'general.time-tracking',
-  action: 'view'
-} as const satisfies IPermissionRequirement;
-
 /** Разрешение на просмотр истории изменений. */
 export const ACTION_HISTORY_VIEW_PERMISSION = {
   resource: 'control.actions',

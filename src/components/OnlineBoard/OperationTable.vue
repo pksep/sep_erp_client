@@ -207,7 +207,6 @@
           :id="state.entityIdForShipment"
           :key="state.shipmentKey"
           :type="state.entityTypeForShipment"
-          @unmount-close="state.shipmentKey = null"
         />
 
         <ModalOperationPath
@@ -879,8 +878,7 @@ const renderStartTimeCell = (data: OperationRenderData): VNodeChild => {
   // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
   const alert = getOperationSequenceStartAlert(
     data.item.startTime,
-    data.item.entity?.techProcesses?.operations || [],
-    data.item.workStartReadinessDelay
+    data.item.entity?.techProcesses?.operations || []
   );
 
   return h(
@@ -1005,22 +1003,11 @@ const renderChildrenCalculateNeedsTimeCell = (
     getLocalDateAndTime(data.item.childrenCalculateNeedsTime, true) || '-'
   );
 
-/** Показывает просрочку первой операции полного задания; пустое значение остаётся прочерком. */
-const renderWorkStartReadinessDelayCell = (
-  data: OperationRenderData
-): VNodeChild => {
-  const workStartReadinessDelay = data.item.workStartReadinessDelay;
-  const isNumberDelay = typeof workStartReadinessDelay === 'number';
-
-  // Директиву применяем только для фактически полученного числового значения.
-  return renderTextCellWithNumberDirective(
-    'center',
-    'OperationTable-tdWorkStartReadinessDelay',
-    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
-    isNumberDelay
-  );
-};
-
+/**
+ * Рендерит фактическую или расчётную просрочку начала работ.
+ * @param data - Данные строки таблицы.
+ * @returns VNode ячейки просрочки расчётного начала работ.
+ */
 const renderCalculatedStartTimeDelayCell = (
   data: OperationRenderData
 ): VNodeChild => {
@@ -1319,22 +1306,6 @@ const visibleItems = computed<OperationColumn[]>(() => {
               getTimeHoursFromMinutes(data.item.productionDelay),
               true
             )
-        });
-        break;
-
-      case tablesEnumConfig.workStartReadinessDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderOperationHeader(
-              data,
-              'Просрочка готовности начала работ, ч',
-              'OperationTable-thWorkStartReadinessDelay',
-              'OperationTable-thWorkStartReadinessDelay',
-              false
-            ),
-          width: 100,
-          render: data => renderWorkStartReadinessDelayCell(data)
         });
         break;
 

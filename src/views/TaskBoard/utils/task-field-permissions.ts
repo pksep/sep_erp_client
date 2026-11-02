@@ -3,16 +3,14 @@ import type {
   ITaskFieldPermissions
 } from '../interface/task-field-permissions';
 
-/** Настройка проекта открывает значения атрибутов, не передавая права контроллера. */
+/** Описание доступно всем с доступом к задаче; остальные поля сохраняют свои правила. */
 export function getTaskFieldPermissions(
   task: ITaskFieldIdentity | null | undefined,
-  userId: string | null,
-  attributesOwnerOnly = true
+  userId: string | null
 ): ITaskFieldPermissions {
   if (!task?.id) {
     return {
       canEditFields: true,
-      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
@@ -31,13 +29,11 @@ export function getTaskFieldPermissions(
       ? creator
       : !!userId && task.controllerIds.includes(userId);
   const assignee = !!userId && task.assigneeIds.includes(userId);
-  const attributes = controller || (attributesOwnerOnly === false && !!userId);
 
   return {
     canEditFields: controller,
-    canEditAttributes: attributes,
     canEditDescription: true,
-    canEditDueDate: attributes,
-    canEditStartDate: attributes || assignee
+    canEditDueDate: controller,
+    canEditStartDate: controller || assignee
   };
 }

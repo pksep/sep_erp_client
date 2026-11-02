@@ -482,9 +482,6 @@ type MetalloworkingColumn = ITableSortItem<tablesEnumConfig>;
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.startTime]: 'metalloworking-table__th_start-time',
-  // В фиксированной таблице ширина нужна и для добавленного в старый конфиг поля.
-  [tablesEnumConfig.workStartReadinessDelay]:
-    'metalloworking-table__th_production-delay',
   [tablesEnumConfig.calculatedStartTimeDelay]:
     'metalloworking-table__th_production-delay',
   [tablesEnumConfig.number]: 'metalloworking-table__th_number',
@@ -1034,32 +1031,9 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             ),
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              `metalloworking-table__td center ${typeof data.item.workStartReadinessDelay === 'number' && data.item.workStartReadinessDelay < 0 ? 'color_red' : ''}`,
+              'metalloworking-table__td center',
               `${props.dataTestid}-Row${data.idx}-StartTime`,
               getLocalDateAndTime(data.item.startTime || undefined, true)
-            )
-        });
-        break;
-
-      case tablesEnumConfig.workStartReadinessDelay:
-        items.push({
-          key: item,
-          headerLabel: data =>
-            renderMetalloworkingHeader(
-              data,
-              'Просрочка готовности начала работ, ч',
-              `${props.dataTestid}-HeadRow-WorkStartReadinessDelay`,
-              'MetalloworkingTable-HeadRow-WorkStartReadinessDelay',
-              false
-            ),
-          render: (data: MetalloworkingTableRenderData) =>
-            renderSimpleCellWithNumberDirective(
-              'metalloworking-table__td  center',
-              `${props.dataTestid}-Row${data.idx}-WorkStartReadinessDelay`,
-              typeof data.item.workStartReadinessDelay === 'number'
-                ? getTimeHoursFromMinutes(data.item.workStartReadinessDelay)
-                : '-',
-              true
             )
         });
         break;

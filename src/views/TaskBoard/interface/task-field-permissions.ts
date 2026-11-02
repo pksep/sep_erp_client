@@ -7,7 +7,6 @@ export interface ITaskFieldIdentity {
 
 export interface ITaskFieldPermissions {
   canEditFields: boolean;
-  canEditAttributes: boolean;
   canEditDescription: boolean;
   canEditDueDate: boolean;
   canEditStartDate: boolean;

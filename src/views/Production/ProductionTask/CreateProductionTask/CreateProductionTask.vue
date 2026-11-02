@@ -12,7 +12,7 @@
         :disabled-next="stepsDisabled"
         :disabled-prev="isDecomposition && stepsRef?.activeStep === 2"
         :initial-step="isDecomposition ? 2 : 1"
-        :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : -20"
+        :translate-x="state.inModal ? -20 : isCollapsedMenu ? 40 : 220"
         @step-change="unmountStep"
       >
         <template #1>
@@ -110,12 +110,10 @@
                   <span data-testid="CreateProductionTask-DateLabel"
                     >Дата выполнения ПЗ:
                   </span>
-                  <ProductionReadinessCalendar
-                    lunch-only
+                  <YCalendar
                     v-model="state.dueDate"
                     class="create-production-task__content__calendar"
                     data-testid="CreateProductionTask-DatePicter"
-                    data-tour-id="CreateProductionTask-DueDate"
                     size="small"
                     from-today-time
                     is-small
@@ -193,7 +191,6 @@
 </template>
 
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { useTour } from '@/extensions/use-tour';
 import { createProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';

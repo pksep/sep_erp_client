@@ -45,7 +45,7 @@
               :key="`${operation.typeOperationId}-${operation.operationName}`"
               class="task-by-equipment__operation"
               :to="{
-                name: 'production-task-by-toperation',
+                name: 'task-by-toperation-metalloworking',
                 query: { tOperationId: operation.typeOperationId }
               }"
             >
@@ -57,7 +57,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам таблиц. -->
         <SectionBlock
-          class="task-by-equipment__accordion no-print"
+          class="task-by-equipment__accordion"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByEquipment-Accordion-Workload"
         >
@@ -103,8 +103,7 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <ProductionReadinessCalendar
-                        lunch-only
+                      <YCalendar
                         class="task-by-equipment__date"
                         data-testid="TaskByEquipment-Content-Automatic-DatePicter"
                         data-tour-id="TaskByEquipment-Filter-Automatic-Date"
@@ -272,8 +271,7 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <ProductionReadinessCalendar
-                        lunch-only
+                      <YCalendar
                         class="task-by-equipment__date"
                         data-testid="TaskByEquipment-Content-Cbed-DatePicter"
                         data-tour-id="TaskByEquipment-Filter-Cbed-Date"
@@ -461,8 +459,6 @@
 </template>
 
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -627,10 +623,6 @@ const handlePrint = async (
   await printTableSafely({
     type: 'html',
     printable: printTargetId,
-    contextSelectors: [
-      '.task-by-equipment .base-page__title .base-title__title',
-      '.task-by-equipment__content > .task-by-equipment__label'
-    ],
     columnSelection: new Set(columns),
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
@@ -1121,10 +1113,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -1155,17 +1144,23 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByEquipmentDefaultColumnOrder;
   }
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByEquipmentDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
   );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1766,27 +1761,6 @@ onUnmounted(() => {
   // Сбрасываем данные таблиц при уходе со страницы.
   reset();
 });
-/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
-const refreshResourceWorkday = async (): Promise<void> => {
-  // Используем действующие фильтры и штатную загрузку страницы.
-  await Promise.all([
-    reloadWorkload(Number(props.equipmentId)),
-    reloadTables(Number(props.equipmentId))
-  ]);
-};
-
-onMounted((): void =>
-  window.addEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
-onUnmounted((): void =>
-  window.removeEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
 </script>
 
 <style scoped>

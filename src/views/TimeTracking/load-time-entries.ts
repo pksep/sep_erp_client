@@ -50,7 +50,7 @@ export const loadWorkTime = async (
           .filter(Boolean)
           .join(' '),
         comment: mark.description ?? '',
-        record: { kind: 'work', markId: mark.id }
+        href: `/resultworks?startDate=${date}&endDate=${date}${employeeId ? `&responsibleUserIds=${employeeId}` : ''}`
       });
     }
     loaded += result.rows.length;
@@ -102,11 +102,7 @@ export const loadTaskTime = async (
           title: `${entry.projectPrefix}-${entry.taskNumber} ${entry.taskTitle}`,
           context: entry.projectTitle,
           comment: entry.comment ?? '',
-          record: {
-            kind: 'task',
-            projectId: entry.projectId,
-            taskId: entry.taskId
-          }
+          href: `/projects/${entry.projectId}?task=${entry.taskId}`
         });
       }
       if (!result.nextCursor) break;

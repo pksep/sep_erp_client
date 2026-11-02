@@ -2,7 +2,6 @@ import { ExcelExportReportType } from '@pksep/zod-shared';
 
 /** Download-history labels; generated filenames are not translated. */
 const reportTitles: Record<ExcelExportReportType, string> = {
-  [ExcelExportReportType.timeTracking]: 'Time tracking',
   [ExcelExportReportType.techProcessOperations]: 'Technological process',
   [ExcelExportReportType.operationCard]: 'Technological process operation',
   [ExcelExportReportType.companyCard]: 'Company details',

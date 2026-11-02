@@ -33,28 +33,18 @@
 
         <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
         <SectionBlock
-          class="task-by-operation__accordion no-print"
+          class="task-by-operation__accordion"
           data-testid="TaskByOperation-Content-Accordion"
           data-tour-id="TaskByTOperation-Accordion-Workload"
         >
           <template #title>Загрузка оборудования</template>
 
           <template #default>
-            <YSwitch
-              class="task-by-operation__workload-switch"
-              data-testid="TaskByOperation-WorkloadSwitch"
-              theme="contrast"
-              :disabled="isWorkloadLoading"
-              :items="workloadTypes"
-              @change="handleWorkloadTypeChange"
-            />
-            <YLoader v-if="isWorkloadLoading" />
             <WorkloadExecuterTable
-              v-else
               class="task-by-operation__workload-table"
               data-testid="TaskByOperation-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
-              :type="workloadType"
+              :type="StockOrderType.ass"
             />
           </template>
         </SectionBlock>
@@ -205,7 +195,6 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
@@ -214,15 +203,7 @@ import {
   type CreateProductionTaskAssemblyOperationExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import {
-  computed,
-  onMounted,
-  onUnmounted,
-  reactive,
-  ref,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { printTableSafely } from '@/utils/print/print-html-safely';
@@ -251,8 +232,6 @@ import useProductionTask from '@/api/production-task';
 import type { IGetProductionTaskByOperationPayload } from '@/api/interface/interface';
 import { isClientError } from '@pksep/reqi';
 import useCalendar from '@/extensions/use-calendar';
-import useSwitch from '@/extensions/use-switch';
-import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import Loader from '@/UI/Loader.vue';
 import { IRangeForDatePicker } from '@/utils/interface';
@@ -307,11 +286,8 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
-    contextSelectors: [
-      '.task-by-operation .base-page__title .base-title__title'
-    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: 'Производственная задание',
     ignoreElements: [
       'task-by-operation-print',
       'executive-table__th_mark',
@@ -341,6 +317,7 @@ const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 
 const props = defineProps<{
+  productionOperationType?: StockOrderType;
   tOperationId?: string;
   productionTaskIds?: string | string[];
   equipmentIdsFilter?: string | string;
@@ -497,41 +474,6 @@ const {
   }
 );
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
-const workloadType = ref<StockOrderType>(StockOrderType.ass);
-const isWorkloadLoading = ref(false);
-const { types: workloadTypes, handleSwitch: getWorkloadType } = useSwitch([
-  { label: 'По исполнителю', value: StockOrderType.ass },
-  { label: 'По оборудованию', value: StockOrderType.metall }
-]);
-
-/** Загружает мини-таблицу ресурсов именно выбранной операции. */
-const loadOperationWorkload = async (): Promise<void> => {
-  // Блокируем повторное переключение до получения актуальных строк.
-  isWorkloadLoading.value = true;
-  // Старые строки не должны вести на другой вид ресурса при ошибке запроса.
-  stateWorkload.items = [];
-
-  try {
-    await fetchWorkload(workloadType.value, {
-      typeOperationId: Number(props.tOperationId)
-    });
-  } finally {
-    isWorkloadLoading.value = false;
-  }
-};
-
-/** Меняет вид ресурсов, сохраняя общий список ПЗ и его фильтры. */
-const handleWorkloadTypeChange = async (
-  value: ISwitchEmitItem<StockOrderType>
-): Promise<void> => {
-  // Переключатель влияет только на сводку загрузки над основной таблицей.
-  const type = getWorkloadType(value);
-
-  if (!type || type === workloadType.value) return;
-
-  workloadType.value = type;
-  await loadOperationWorkload();
-};
 
 const state = reactive<{
   loader: boolean;
@@ -668,10 +610,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -702,17 +641,23 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByOperationDefaultColumnOrder;
   }
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByOperationDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
   );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -866,7 +811,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     typeLabel,
     designation: item.entity.designation,
     entity: item.entity,
-    material: item.entity?.mat_za_obj,
     // Если в таблице есть деталь, выводим параметры её заготовки из карточки.
     workpieceCharacteristics:
       type === IzdType.detal
@@ -903,7 +847,6 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     operations: item.operationsLength || 0,
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
-    workStartReadinessDelayValue: item.workStartReadinessDelay,
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'
@@ -1039,8 +982,7 @@ const getTableFilters = (): Omit<
 > => ({
   operationTypeId: Number(props.tOperationId),
   taskId: Number(props.productionTaskIds) || null,
-  // Тип ресурса исходной ссылки не делит список операции на сборку и МО.
-  productionOperationType: null,
+  productionOperationType: props.productionOperationType ?? StockOrderType.ass,
   equipmentIds: stateEquipments.equipmentIds.map(Number),
   range: range.value,
   requiredReadyRange: requiredReadyRange.value,
@@ -1220,7 +1162,9 @@ const init = async (): Promise<void> => {
   await Promise.all([
     loadEquipmentForFilter(),
     reloadOperation(),
-    loadOperationWorkload()
+    fetchWorkload(StockOrderType.ass, {
+      typeOperationId: tOperationId
+    })
   ]);
 };
 
@@ -1236,37 +1180,9 @@ const setTotalTime = (): void => {
 onMounted(async () => {
   init();
 });
-/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
-const refreshResourceWorkday = async (): Promise<void> => {
-  // Используем действующие фильтры и штатную загрузку страницы.
-  await Promise.all([
-    reloadOperation(),
-    fetchWorkload(StockOrderType.ass, {
-      typeOperationId: Number(props.tOperationId)
-    })
-  ]);
-};
-
-onMounted((): void =>
-  window.addEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
-onUnmounted((): void =>
-  window.removeEventListener(
-    'production-resource-workday-updated',
-    refreshResourceWorkday
-  )
-);
 </script>
 
 <style scoped>
-.task-by-operation__workload-switch {
-  width: max-content;
-  margin-bottom: 10px;
-}
-
 .task-by-operation__content {
   display: flex;
   flex-direction: column;

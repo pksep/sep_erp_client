@@ -1,10 +1,5 @@
 <template>
-  <ProductionReadinessCalendar
-    lunch-only
-    is-small
-    :set-date="state.date"
-    @change="openModalUrgency"
-  />
+  <YCalendar is-small :set-date="state.date" @change="openModalUrgency" />
 
   <YDialog
     class="dialog-change-urgency"
@@ -41,26 +36,27 @@
   </YDialog>
 </template>
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { reactive, watch } from 'vue';
-import {
-  DateMethods,
-  dateToFormat,
-  normalizeWorkBreak
-} from '@pksep/zod-shared';
+import { DateMethods, dateToFormat } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
-import type {
-  DueCalendarState,
-  IDueCalendarProps
-} from './interface/due-calendar';
+
+export interface IDueCalendarProps {
+  date: string | null;
+  productionTaskId: number;
+}
 
 const productionTaskStore = useProductionTaskStore();
 const dateMethods = new DateMethods();
 
 const props = withDefaults(defineProps<IDueCalendarProps>(), {});
 
-const state = reactive<DueCalendarState>({
+const state = reactive<{
+  date: Date | null;
+  prevDate: Date | null;
+  changedValue: string | Date | null;
+  showModal: boolean;
+}>({
   date: new Date(props.date),
   prevDate: new Date(props.date),
   changedValue: null,
@@ -69,14 +65,13 @@ const state = reactive<DueCalendarState>({
 
 watch(
   () => props.date,
-  (): void => {
-    state.date = props.date ? new Date(props.date) : null;
+  () => {
+    state.date = props.date;
   }
 );
 
-/** Показывает подтверждение уже нормализованного срока без сохранения даты в обед. */
-const openModalUrgency = (newVal: Date | null): void => {
-  state.changedValue = newVal ? normalizeWorkBreak(new Date(newVal)) : null;
+const openModalUrgency = (newVal: string | Date): void => {
+  state.changedValue = newVal;
   state.prevDate = state.date;
   if (newVal) state.showModal = true;
 

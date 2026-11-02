@@ -5,9 +5,8 @@ const assert = require('node:assert/strict');
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
-  let page;
   try {
-    page = await browser.newPage({
+    const page = await browser.newPage({
       timezoneId: process.env.ERP_TEST_TIMEZONE || 'Europe/Warsaw',
       viewport: { width: 1600, height: 900 }
     });
@@ -93,24 +92,16 @@ async function main() {
         await nextTick();
       };
 
-      /** Включает право изменения нормы дня для проверки редактора. @returns {Promise<void>} */
-      window.enableHoursEditing = async () => {
-        permissions._permissionKeys.push('production.tasks:update');
-        await nextTick();
-      };
-
       /** Читает маршрут и диапазон через существующие props и утилиту API. @returns {object|null} */
       window.takeOpenedTask = () => {
         const opened = openedTasks.shift();
         if (!opened) return null;
         const route = router.resolve(opened.url);
         const props = route.matched.at(-1).props.default(route);
-        const startDate = props.readyStartDate ?? props.automaticStartDate;
-        const endDate = props.readyEndDate ?? props.automaticEndDate;
-        const range = startDate
+        const range = props.readyStartDate
           ? getOptionalTimeForRequest({
-              start: new Date(startDate),
-              end: new Date(endDate)
+              start: new Date(props.readyStartDate),
+              end: new Date(props.readyEndDate)
             })
           : undefined;
 
@@ -122,8 +113,8 @@ async function main() {
           range: range
             ? { start: range.start.toISOString(), end: range.end.toISOString() }
             : null,
-          localDay: startDate
-            ? new Date(startDate).toLocaleDateString('sv-SE')
+          localDay: props.readyStartDate
+            ? new Date(props.readyStartDate).toLocaleDateString('sv-SE')
             : null
         };
       };
@@ -157,7 +148,7 @@ async function main() {
             { startWorkloadMinutes: 480, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 481, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 720, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 239, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 10, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 59.6, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 },
@@ -259,7 +250,7 @@ async function main() {
       '8:00 ч',
       '8:01 ч',
       '7:59 ч',
-      '12:00 ч',
+      '3:59 ч',
       '0:10 ч',
       '1:00 ч',
       '25:30 ч',
@@ -283,17 +274,6 @@ async function main() {
         assert.equal(
           await cells.locator('.workload-hours-badge_full').count(),
           1
-        );
-        assert.equal(
-          await cells.locator('.workload-hours-badge_overloaded').count(),
-          4
-        );
-        assert.equal(
-          await cells
-            .nth(8)
-            .locator('.workload-hours-badge')
-            .getAttribute('title'),
-          'Назначено: 12:00 ч. Норма: 8:00 ч. Открыть задания'
         );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
@@ -359,7 +339,6 @@ async function main() {
           return {
             neutral: resolveColor('--text-primary'),
             full: resolveColor('--status-success'),
-            overloaded: resolveColor('--status-errorDark'),
             debt: resolveColor('--table-surface-banActive'),
             noDebt: resolveColor('--table-surface-green')
           };
@@ -372,11 +351,7 @@ async function main() {
           );
           assert.equal(
             badge.color,
-            index === 5
-              ? semanticColors.full
-              : [6, 8, 11, 12].includes(index)
-                ? semanticColors.overloaded
-                : semanticColors.neutral
+            index === 5 ? semanticColors.full : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -429,10 +404,6 @@ async function main() {
         assert.equal(
           await detailCells.locator('.workload-hours-badge_full').count(),
           1
-        );
-        assert.equal(
-          await detailCells.locator('.workload-hours-badge_overloaded').count(),
-          4
         );
         assert.equal(
           await detailCells
@@ -537,15 +508,12 @@ async function main() {
         }
 
         // Оба компонента открывают текущий ресурс с фильтром ровно на один день.
-        for (const [dayCell, selectedDay, isStartWorkload] of [
+        for (const [dayCell, selectedDay] of [
           [cells.first(), '2099-01-01'],
           [detailCells.first(), '2099-01-01'],
           [cells.nth(1), '2099-01-02'],
           [detailCells.nth(1), '2099-01-02']
-        ].flatMap(([cell, day]) => [
-          [cell.locator('[class$="__timing"]'), day, false],
-          [cell.locator('.workload-hours-badge'), day, true]
-        ])) {
+        ]) {
           await dayCell.click();
           const opened = await page.evaluate(() => window.takeOpenedTask());
           assert.equal(opened.target, '_blank');
@@ -557,21 +525,10 @@ async function main() {
             taskId: 'null',
             [mode === 'metall' ? 'equipmentId' : 'userId']: '1'
           });
-          const date = `${selectedDay}T00:00:00`;
-          assert.deepEqual(
-            opened.query,
-            isStartWorkload
-              ? {
-                  automaticStartDate: date,
-                  automaticEndDate: date,
-                  operationsStartDate: date,
-                  operationsEndDate: date,
-                  ...(mode === 'metall'
-                    ? { cbedStartDate: date, cbedEndDate: date }
-                    : {})
-                }
-              : { readyStartDate: date, readyEndDate: date }
-          );
+          assert.deepEqual(opened.query, {
+            readyStartDate: `${selectedDay}T00:00:00`,
+            readyEndDate: `${selectedDay}T00:00:00`
+          });
           assert.equal(opened.localDay, selectedDay);
           // Ожидаем полный локальный день, как при выборе в календаре.
           const expectedRange = await page.evaluate(day => {
@@ -611,16 +568,11 @@ async function main() {
           await page.evaluate(() => window.setWorkloadPermission(false));
           for (const dayCell of [cells.first(), detailCells.first()]) {
             assert.equal(await dayCell.getAttribute('aria-disabled'), 'true');
-            for (const target of [
-              dayCell.locator('[class$="__timing"]'),
-              dayCell.locator('.workload-hours-badge')
-            ]) {
-              await target.dispatchEvent('click');
-              assert.equal(
-                await page.evaluate(() => window.takeOpenedTask()),
-                null
-              );
-            }
+            await dayCell.dispatchEvent('click');
+            assert.equal(
+              await page.evaluate(() => window.takeOpenedTask()),
+              null
+            );
           }
           await page.evaluate(() => window.setWorkloadPermission(true));
         }
@@ -635,48 +587,11 @@ async function main() {
           fullPage: true
         });
     }
-    const savedWorkdays = [];
-    await page.route('**/production-task/resource-workday', async route => {
-      const dto = route.request().postDataJSON();
-      savedWorkdays.push(dto);
-      await route.fulfill({ json: dto });
-    });
-    await page.evaluate(() => window.enableHoursEditing());
-    for (const selector of [
-      '#check .workload-hours-badge',
-      '#detail-check .workload-hours-badge'
-    ]) {
-      const badge = page.locator(selector).first();
-      await badge.hover();
-      await badge.click();
-      const form = page.locator('.workload-hours-badge__form');
-      await form.locator('input').fill('16');
-      await form.getByText('Сохранить', { exact: true }).click();
-      await form.waitFor({ state: 'detached' });
-      assert.match(await badge.getAttribute('title'), /Норма: 16:00 ч/);
-    }
-    assert.equal(savedWorkdays.length, 2);
-    assert.ok(
-      savedWorkdays.every(day => day.minutes === 960 && day.resourceId === 1)
-    );
-    await page.locator('#check .workload-hours-badge').first().click();
-    if (process.env.ERP_TEST_SCREENSHOT)
-      await page.screenshot({
-        path: process.env.ERP_TEST_SCREENSHOT.replace(/\.png$/, '-editor.png'),
-        fullPage: true
-      });
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day links and employee permissions are preserved; both tables save 16 hours through the mocked API; no unexpected API requests or page errors.'
+      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
     );
-  } catch (error) {
-    if (page && process.env.ERP_TEST_SCREENSHOT)
-      await page.screenshot({
-        path: process.env.ERP_TEST_SCREENSHOT.replace(/\.png$/, '-failure.png'),
-        fullPage: true
-      });
-    throw error;
   } finally {
     await browser.close();
   }

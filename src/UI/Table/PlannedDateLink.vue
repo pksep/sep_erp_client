@@ -4,8 +4,7 @@
       {{ getLocalDate(props.date, '-') }}
     </span>
 
-    <component
-      :is="props.standardWorkTime ? ProductionReadinessCalendar : Calendar"
+    <YCalendar
       :key="calendarKey"
       class="delivery-planned-date-link__calendar"
       :data-testid="props.dataTestid"
@@ -17,9 +16,6 @@
 </template>
 
 <script setup lang="ts">
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
-import type { PlannedDateLinkProps } from './interface/planned-date-link';
-import { Calendar } from '@pksep/yui';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { isDate } from 'lodash';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
@@ -28,9 +24,15 @@ defineOptions({
   name: 'PlannedDateLink'
 });
 
-const props = withDefaults(defineProps<PlannedDateLinkProps>(), {
-  dataTestid: 'DeliveryPlannedDateLink'
-});
+const props = withDefaults(
+  defineProps<{
+    date: Date | null | string;
+    dataTestid?: string;
+  }>(),
+  {
+    dataTestid: 'DeliveryPlannedDateLink'
+  }
+);
 
 const emit = defineEmits<{
   (e: 'change', value: Date): void;

@@ -1,8 +1,4 @@
 import useMetalloworkingApi from '@/api/metalloworking';
-import type {
-  IComingPaginationResponse,
-  TComingPaginationRequest
-} from '@/api/interface/coming-pagination.interface';
 import { defineStore } from 'pinia';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import {
@@ -25,8 +21,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     _middlewareStatus: [],
     _middlewareZag: [],
     _middlewareDate: [],
-    _metaloworkingsCount: 0,
-    _comingRequestRevision: 0
+    _metaloworkingsCount: 0
   }),
   getters: {
     getMetaloworkings: state => state._metaloworkings,
@@ -112,42 +107,28 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
-    /** Сохраняет строки прихода и возвращает общий признак доступности. */
     async fetchMetaloworkingComing(
-      data: TComingPaginationRequest<GetMetaloworkingComingDtoZodType>
-    ): Promise<IComingPaginationResponse<ModelMetaloworking> | null> {
-      // Первая страница начинает новую выборку и отменяет применение старых ответов.
-      if (data.page === 0) this._comingRequestRevision++;
-
-      const revision = this._comingRequestRevision;
+      data: GetMetaloworkingComingDtoZodType
+    ): Promise<void | any> {
       const res = await useMetalloworkingApi().fetchComingPagination(data);
-      if (!res || revision !== this._comingRequestRevision) return null;
-
-      if (data.page === 0) this._metaloworkings = [];
+      if (!res) return null;
 
       this.addMetallworkingPagination(res);
 
-      // Активная сортировка уже выполнена сервером до пагинации.
-      if (!data.sort?.length) {
-        this._metaloworkings = sortProductionItems<ModelMetaloworking>({
-          itemToSort: this._metaloworkings,
-          shipmentPath: [['shipment']],
-          entityPath: [['detal']]
-        });
-      }
+      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
+        itemToSort: this._metaloworkings,
+        shipmentPath: [['shipment']],
+        entityPath: [['detal']]
+      });
 
       return res;
     },
 
-    /** Очищает строки и запрещает запоздавшим ответам прихода вернуть старую выборку. */
-    clearMetallworking(): void {
-      this._comingRequestRevision++;
+    clearMetallworking() {
       this._metaloworkings = [];
       this._metaloworkingsCount = 0;
     },
-    /** Сбрасывает таблицу и связанные фильтры, включая ожидающие ответы прихода. */
-    clearAllMetallworkingData(): void {
-      this._comingRequestRevision++;
+    clearAllMetallworkingData() {
       this._metaloworkings = [];
       this._filterMetal = [];
       this._middleware = [];

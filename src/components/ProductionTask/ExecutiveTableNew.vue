@@ -319,11 +319,7 @@
           :t-operation-id="
             state.selectedMarkItem?.currentOperation?.typeOperationId
           "
-          :type-izd="
-            state.selectedMarkItem?.type === IzdType.detal
-              ? ProductionOperationType.metalworking
-              : ProductionOperationType.assembly
-          "
+          :type-izd="assigneTypeItem[props.productType]"
           @close="unmountCloseModal"
         />
 
@@ -620,6 +616,11 @@ const getExecuterSplitBindings = (
 };
 
 const route = useRoute();
+
+const assigneTypeItem = {
+  [StockOrderType.ass]: ProductionOperationType.assembly,
+  [StockOrderType.metall]: ProductionOperationType.metalworking
+};
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
@@ -1325,9 +1326,7 @@ const renderStartTimeCell = (data: {
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(
     data.position.startTimeValue,
-    data.position.prevOperation?.dateExecute,
-    false,
-    data.position.workStartReadinessDelayValue
+    data.position.prevOperation?.dateExecute
   );
 
   return h(

@@ -1,13 +1,13 @@
 <template>
   <ModalRight
     class="operation-path-modal"
-    width="1935px"
     display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedMetaloworking"
     :on-unmount-support="showProductionPathHelp"
     :open
+    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
   >
@@ -29,13 +29,17 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template #production-tasks>
+        <template
+          v-if="isProductionTaskView"
+          #production-tasks="{ warehouseQuantity }"
+        >
           <OperationPathTasks
             ref="productionTasks"
             :entity-id="state.fetchedMetaloworking.detal.id"
             :entity-type="EntityTypes.detal"
             :production-task-id="state.selectedProductionTaskId"
-            @unmount-refresh="handleHeaderExecuterRefresh(false)"
+            :warehouse-quantity="warehouseQuantity"
+            @unmount-refresh="handleHeaderExecuterRefresh"
             @unmount-select="handleSelectProductionTask"
           />
         </template>
@@ -61,7 +65,8 @@
           role="status"
         >
           Для отображения данных выбранного ПЗ необходимо загрузить список ПЗ.
-          При ошибке нажмите «Повторить загрузку ПЗ».
+          При ошибке нажмите «Повторить загрузку ПЗ» или выберите «ЗАКАЗАНО НА
+          СКЛАД».
         </p>
         <OperationPathInfo
           v-else-if="
@@ -78,7 +83,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="handleHeaderExecuterRefresh()"
+          @unmount-refresh="initialize()"
         />
         <h3
           v-else
@@ -113,7 +118,6 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
-          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -261,6 +265,12 @@ const props = withDefaults(
   {}
 );
 
+/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
+const isProductionTaskView = computed<boolean>(() => {
+  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
+  return Boolean(props.productionTaskId);
+});
+
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.metalworking,
@@ -312,7 +322,7 @@ const additionalProcess = ref<InstanceType<
   typeof OperationPathAdditionalProcess
 > | null>(null);
 
-/** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
+/** Переключает производственный путь между складским количеством и выбранным ПЗ. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {
@@ -409,7 +419,8 @@ const unmountChangeOperations = async (
 ): Promise<void> => {
   emit('unmount-change-operations', opreations);
   // Общий запрос техпроцесса не содержит обогащения выбранного ПЗ.
-  await handleHeaderExecuterRefresh();
+  await initialize();
+  await productionTasks.value?.refresh();
 };
 
 const addMarkChild = () => {
@@ -461,7 +472,6 @@ const printPage = async (
         * {
           overflow: visible !important;
           height: auto !important;
-          max-height: none !important;
           max-width: 100% !important;
         }
         body {
@@ -649,30 +659,49 @@ const initialize = async (
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
+ * @param productionTaskId ПЗ из события изменения назначения.
  */
 const handleHeaderExecuterRefresh = async (
-  refreshProductionTasks = true
+  productionTaskId?: number | null
 ): Promise<void> => {
-  // Сохраняем выбранный контекст и перечитываем даты после серверных пересчётов.
-  // Таблица уведомляет после собственного обновления; не запускаем второй цикл загрузки.
-  if (refreshProductionTasks) await productionTasks.value?.refresh();
-  await loadMetalworking(state.selectedProductionTaskId);
+  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
+  await loadMetalworking(
+    productionTaskId ??
+      (props.productionTaskId
+        ? state.selectedProductionTaskId
+        : state.activeProductionTaskId || props.productionTaskId)
+  );
+
+  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
   await additionalProcess.value?.refreshIfOpen();
-  if (Object.values(state.openedTables).some(Boolean))
-    await loadComplectation();
 };
 
-/** Обновляет связанные блоки после локального изменения остальных операций. */
-const handleAdditionalProcessExecuterRefresh = async (): Promise<void> => {
-  await productionTasks.value?.refresh();
-  await loadMetalworking(state.selectedProductionTaskId);
-  if (Object.values(state.openedTables).some(Boolean))
-    await loadComplectation();
+/**
+ * Перечитывает шапку после того, как таблица уже обновила свои данные.
+ * @param productionTaskId ПЗ, таблица которого уже обновлена.
+ */
+const handleAdditionalProcessExecuterRefresh = async (
+  productionTaskId: number | null
+): Promise<void> => {
+  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
+  await loadMetalworking(
+    productionTaskId ??
+      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
+  );
 };
 
-/** Обновляет все отображаемые блоки без сброса выбранного ПЗ. */
+/**
+ * Повторяет основную загрузку и уже раскрытую таблицу материалов.
+ */
 const handleClickRefresh = async (): Promise<void> => {
-  await handleHeaderExecuterRefresh();
+  await productionTasks.value?.refresh();
+  // Обновляем основную сущность прежним запросом модального окна.
+  await initialize();
+
+  if (Object.values(state.openedTables).some(Boolean)) {
+    // Раскрытые материалы обновляем и после предыдущей ошибки загрузки.
+    await loadComplectation();
+  }
 };
 
 /**

@@ -47,9 +47,7 @@
         <template v-if="hasPersistedTask" #before-share>
           <YTooltip
             v-if="
-              canDetachSubtask &&
-              !isArchived &&
-              fieldPermissions.canEditAttributes
+              canDetachSubtask && !isArchived && fieldPermissions.canEditFields
             "
             hint="Открепить"
             position="bottom-center"
@@ -172,7 +170,7 @@
               type="ghost"
               :data-testid="`${props.dataTestid}-EntitySelect`"
               :disabled="
-                !state.form.linkedEntity && !fieldPermissions.canEditAttributes
+                !state.form.linkedEntity && !fieldPermissions.canEditFields
               "
               :title="taskEntityLabel(state.form.linkedEntity)"
               @click="handleEntityClick"
@@ -181,7 +179,7 @@
                 disabled
                 :choosed="
                   Boolean(state.form.linkedEntity) &&
-                  fieldPermissions.canEditAttributes &&
+                  fieldPermissions.canEditFields &&
                   !isArchived
                 "
                 :text="
@@ -199,7 +197,7 @@
         <div
           class="task-modal__creator-fields"
           data-tour-id="ModalTask-CreatorFields"
-          :inert="!fieldPermissions.canEditAttributes || undefined"
+          :inert="!fieldPermissions.canEditFields || undefined"
         >
           <TaskAttributeRow class="task-modal__attr-row">
             <template #label
@@ -221,11 +219,7 @@
             </div>
           </TaskAttributeRow>
 
-          <TaskAttributeRow
-            v-if="canChangeParent"
-            class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditAttributes || undefined"
-          >
+          <TaskAttributeRow v-if="canChangeParent" class="task-modal__attr-row">
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -293,10 +287,7 @@
             />
           </TaskAttributeRow>
 
-          <TaskAttributeRow
-            class="task-modal__attr-row"
-            :inert="!fieldPermissions.canEditFields || undefined"
-          >
+          <TaskAttributeRow class="task-modal__attr-row">
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -477,7 +468,6 @@
         placeholder="Описание задачи"
         media-slider
         mentions-enabled
-        resizable-images
         :data-testid="`${props.dataTestid}-Description`"
         :editable="!isArchived && fieldPermissions.canEditDescription"
         :emit-model-sync="false"
@@ -564,9 +554,8 @@
                   :inert="
                     !getTaskFieldPermissions(
                       sub,
-                      projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
-                    ).canEditAttributes || undefined
+                      projectsStore.currentBoardUserId
+                    ).canEditFields || undefined
                   "
                 >
                   <TaskPrioritySelect
@@ -586,9 +575,8 @@
                   :inert="
                     !getTaskFieldPermissions(
                       sub,
-                      projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
-                    ).canEditAttributes || undefined
+                      projectsStore.currentBoardUserId
+                    ).canEditFields || undefined
                   "
                 >
                   <TaskTagsSelect
@@ -609,8 +597,7 @@
                   :inert="
                     !getTaskFieldPermissions(
                       sub,
-                      projectsStore.currentBoardUserId,
-                      props.attributesOwnerOnly
+                      projectsStore.currentBoardUserId
                     ).canEditDueDate || undefined
                   "
                   @click="handleCalendarOpen"
@@ -782,7 +769,6 @@ import type {
 } from '@/views/TaskBoard/interface/task-location';
 import type {
   ISubtaskGroup,
-  ITaskModalLocationContext,
   ITaskParentOption
 } from '@/views/TaskBoard/interface/task-modal';
 import {
@@ -857,10 +843,6 @@ export interface IModalTaskProps {
   columnId?: number | null;
   projectId?: number | null;
   boardId?: number | null;
-  /** Подстановка расположения без блокировки выбора, задаваемая вызывающим экраном. */
-  initialLocation?: ITaskModalLocationContext | null;
-  /** Исполнители новой задачи, явно заданные экраном открытия. */
-  initialAssigneeIds?: string[];
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
@@ -898,7 +880,6 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   columnId: null,
   projectId: null,
   boardId: null,
-  initialLocation: null,
   draftKind: 'task',
   draftParentTaskId: null,
   prefix: '',
@@ -959,14 +940,12 @@ const handleControllersChange = (ids: string[]): void => {
 };
 
 const fieldPermissions = computed(() =>
-  getTaskFieldPermissions(
-    props.task,
-    projectsStore.currentBoardUserId,
-    props.attributesOwnerOnly
-  )
+  getTaskFieldPermissions(props.task, projectsStore.currentBoardUserId)
 );
 const canEditCustomAttributes = computed(
-  (): boolean => fieldPermissions.value.canEditAttributes
+  (): boolean =>
+    fieldPermissions.value.canEditFields ||
+    (props.attributesOwnerOnly === false && !!projectsStore.currentBoardUserId)
 );
 
 const hasPersistedTask = computed(() => Boolean(props.task?.id));
@@ -1190,13 +1169,9 @@ const entityPickerOpen = ref(false);
 const entityInfo = ref<ITaskEntity | null>(null);
 const entityInfoOpen = ref(false);
 
-/** Открывает штатную базу продукции при разрешении менять атрибуты активной задачи. */
+/** Открывает штатную базу продукции только для создателя активной задачи. */
 const openEntityPicker = (): void => {
-  if (
-    !fieldPermissions.value.canEditAttributes ||
-    isArchived.value ||
-    !props.open
-  )
+  if (!fieldPermissions.value.canEditFields || isArchived.value || !props.open)
     return;
 
   // Текущая связь сохраняется, пока пользователь не подтвердит замену.
@@ -1227,11 +1202,7 @@ const handleEntityClick = (event?: MouseEvent): void => {
 
 /** Сохраняет одну выбранную ссылку, не затрагивая состав изделия или сборки. */
 const selectEntity = (items: unknown[]): void => {
-  if (
-    !fieldPermissions.value.canEditAttributes ||
-    isArchived.value ||
-    !props.open
-  )
+  if (!fieldPermissions.value.canEditFields || isArchived.value || !props.open)
     return;
   if (!Array.isArray(items) || items.length !== 1) return;
   const selected = normalizeTaskEntity(items[0]);
@@ -1392,23 +1363,12 @@ const mentionParticipants = computed((): IEditorMentionParticipant[] => {
 });
 
 let locationRequestId = 0;
-const suggestedColumnId = ref(0);
 
-/** Возвращает исходное расположение, включая открытие вне страницы проекта. */
-const getInitialLocation = (): ITaskLocation => {
-  // Подстановка применяется только к новой задаче и не меняет фиксированный контекст.
-  const suggested = props.task ? null : props.initialLocation;
-
-  return {
-    projectId:
-      Number(props.projectId || route.params.id || suggested?.projectId) || 0,
-    boardId: Number(props.boardId || suggested?.boardId) || 0,
-    // Сохранённую колонку используем только после проверки её наличия на доске.
-    columnId: Number(
-      props.task?.columnId ?? props.columnId ?? suggestedColumnId.value
-    )
-  };
-};
+const getInitialLocation = (): ITaskLocation => ({
+  projectId: Number(props.projectId || route.params.id),
+  boardId: Number(props.boardId),
+  columnId: Number(props.task?.columnId ?? props.columnId)
+});
 
 const mapLocationOptions = (items: any[]): ITaskLocationOption[] =>
   items.map(item => ({
@@ -1458,15 +1418,9 @@ const loadLocationBoards = async (
   }
 };
 
-/** Загружает расположение и проверяет доступность необязательной подстановки. */
 const hydrateLocation = async (): Promise<void> => {
   const requestId = ++locationRequestId;
-  // Колонка прошлого открытия не должна попадать в новую подстановку.
-  suggestedColumnId.value = 0;
   const initial = getInitialLocation();
-  const hasSuggestedLocation = Boolean(
-    props.initialLocation && !props.task && !props.projectId && !props.boardId
-  );
   locationState.projectId = initial.projectId ? String(initial.projectId) : '';
   locationState.boardId = initial.boardId ? String(initial.boardId) : '';
   locationState.columnId = initial.columnId ? String(initial.columnId) : '';
@@ -1488,46 +1442,11 @@ const hydrateLocation = async (): Promise<void> => {
         }))
       : [];
 
-    // Удалённый или недоступный проект не мешает выбрать другое расположение.
-    if (
-      hasSuggestedLocation &&
-      !locationState.projects.some(
-        project => project.key === String(initial.projectId)
-      )
-    ) {
-      locationState.projectId = '';
-      locationState.boardId = '';
-      return;
-    }
-
     if (initial.projectId) {
       await loadLocationBoards(initial.projectId, requestId);
     }
-    if (requestId !== locationRequestId) return;
-
-    // Доска могла быть удалена или перемещена в другой проект после сохранения.
-    if (
-      hasSuggestedLocation &&
-      !locationState.boards.some(board => board.key === String(initial.boardId))
-    ) {
-      locationState.boardId = '';
-      return;
-    }
-
     if (initial.boardId && requestId === locationRequestId) {
       await loadLocationColumns(initial.boardId, requestId);
-    }
-    if (requestId !== locationRequestId) return;
-
-    // Удалённая или перемещённая колонка остаётся пустой для ручного выбора.
-    const columnId = props.initialLocation?.columnId;
-    if (
-      hasSuggestedLocation &&
-      columnId &&
-      locationState.columns.some(column => column.key === String(columnId))
-    ) {
-      suggestedColumnId.value = columnId;
-      locationState.columnId = String(initial.columnId || columnId);
     }
   } catch {
     if (requestId === locationRequestId) {
@@ -1814,17 +1733,15 @@ watch(
   { immediate: true }
 );
 
-/** Подстановка расположения не переносит черновик в контекст другого экрана. */
 const getDraftContext = (): ITaskDraftContext => ({
-  projectId: Number(props.projectId || route.params.id) || 0,
+  projectId: props.projectId ?? Number(route.params.id),
   columnId: props.columnId ?? props.task?.columnId ?? null,
   taskId: props.task?.id ?? null,
   parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
   modalKind: props.draftKind
 });
 
-/** Восстанавливает задачу либо исходные значения новой формы из контекста открытия. */
-const applyBaseFormState = (): void => {
+const applyBaseFormState = () => {
   if (props.task) {
     state.form.linkedEntity = normalizeTaskEntity(props.task.linkedEntity);
     state.form.title = props.task.title;
@@ -1853,7 +1770,7 @@ const applyBaseFormState = (): void => {
   state.form.controllerIds = projectsStore.currentBoardUserId
     ? [projectsStore.currentBoardUserId]
     : [];
-  state.form.assigneeIds = [...(props.initialAssigneeIds ?? [])];
+  state.form.assigneeIds = [];
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
   state.form.customAttributeValues = {};
@@ -1896,8 +1813,7 @@ const mergeRemoteTaskIntoForm = async (
         controllerIds: nextSnapshot.controllerIds,
         assigneeIds: nextSnapshot.assigneeIds
       },
-      projectsStore.currentBoardUserId,
-      props.attributesOwnerOnly
+      projectsStore.currentBoardUserId
     );
     if (
       JSON.stringify(state.form.linkedEntity) ===
@@ -1918,13 +1834,13 @@ const mergeRemoteTaskIntoForm = async (
     // Отзыв полномочий не оставляет в закрытых полях неподтверждённые правки.
     if (!nextPermissions.canEditFields) {
       state.form.title = nextSnapshot.title;
-    }
-    if (!nextPermissions.canEditAttributes) {
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
       state.form.assigneeIds = [...nextSnapshot.assigneeIds];
       state.form.priority = nextSnapshot.priority;
       state.form.tags = [...nextSnapshot.tags];
       state.form.approvalStatus = nextSnapshot.approvalStatus;
+    }
+    if (!nextPermissions.canEditFields && props.attributesOwnerOnly !== false) {
       state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
         nextSnapshot.customAttributeValues
       );
@@ -2035,18 +1951,7 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
       !fieldPermissions.value.canEditFields &&
       !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
       !(field === 'description' && fieldPermissions.value.canEditDescription) &&
-      !(
-        fieldPermissions.value.canEditAttributes &&
-        [
-          'linkedEntity',
-          'dueDate',
-          'priority',
-          'approvalStatus',
-          'assigneeIds',
-          'tags',
-          'customAttributeValues'
-        ].includes(field)
-      )
+      !(field === 'customAttributeValues' && canEditCustomAttributes.value)
     )
       continue;
     if (
@@ -2360,10 +2265,6 @@ watch(
     props.task?.id,
     props.task ? null : props.projectId,
     props.task ? null : props.boardId,
-    props.task ? null : props.initialLocation?.projectId,
-    props.task ? null : props.initialLocation?.boardId,
-    props.task ? null : props.initialLocation?.columnId,
-    props.task ? null : props.initialAssigneeIds,
     props.task ? null : props.columnId,
     props.task ? null : props.draftParentTaskId
   ],
@@ -2406,10 +2307,7 @@ watch(
             ? draft.controllerIds
             : state.form.controllerIds)
         ];
-        // Явный исполнитель строки важнее состава исполнителей прежнего черновика.
-        state.form.assigneeIds = [
-          ...(props.initialAssigneeIds ?? draft.assigneeIds)
-        ];
+        state.form.assigneeIds = [...draft.assigneeIds];
         state.form.dueDate = draft.dueDate
           ? new Date(draft.dueDate)
           : createDefaultTaskDate();
@@ -3021,12 +2919,6 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .task-modal__due-date
   :deep(.date-picker-yui-kit__header-btn > .icon-yui-kit:first-child) {
   display: none;
-}
-
-/* Текстовые и числовые атрибуты используют тот же фон, что поля проекта. */
-.task-modal__custom-input.input-yui-kit,
-.task-modal__custom-number.input-yui-kit {
-  background-color: var(--table-surface-header);
 }
 
 .task-modal__custom-input {

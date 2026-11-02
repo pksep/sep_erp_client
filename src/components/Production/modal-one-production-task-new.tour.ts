@@ -6,14 +6,6 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const modalOneProductionTaskNewTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="ModalOneProductionTaskNew-DueDate"]' },
-    content: {
-      title: 'Дата выполнения',
-      description:
-        'Выбранное время с 13:00 до 13:30 МСК переносится на 13:30: в этот интервал действует обеденный перерыв.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="ModalOneProductionTaskNew-Main"]' },
     content: {
       title: 'Производственное задание',

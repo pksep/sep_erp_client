@@ -4,8 +4,7 @@
     class="tiptap-editor"
     :class="{
       'tiptap-editor--readonly': !editable,
-      'tiptap-editor--media-slider': props.mediaSlider,
-      'tiptap-editor--resizable-images': props.resizableImages
+      'tiptap-editor--media-slider': props.mediaSlider
     }"
     :data-testid="dataTestid"
     @click="handleEditorMediaClick"
@@ -137,7 +136,6 @@
         :items="mediaSliderItems"
         :open="isMediaSliderOpen"
         @close="closeMediaSlider"
-        @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
       />
     </Teleport>
   </div>
@@ -173,10 +171,8 @@ import {
 import { MentionNode } from './MentionNode';
 import { useTiptapMentions } from './composables/useTiptapMentions';
 import './styles/editor-mentions.css';
-import { showMessage } from '@/utils/helpers/show-message';
 
 import Image from '@tiptap/extension-image';
-import TaskImage from './TaskImage';
 import FileAttachment from './FileAttachmentNode';
 import type {
   ITiptapEditorProps,
@@ -195,7 +191,6 @@ const props = withDefaults(defineProps<ITiptapEditorProps>(), {
   lazyImages: false,
   collaboration: null,
   mediaSlider: false,
-  resizableImages: false,
   mentionsEnabled: false,
   mentionParticipants: () => []
 });
@@ -981,23 +976,9 @@ const editor = useEditor({
       }
     }),
     Placeholder.configure({ placeholder: props.placeholder }),
-    (props.resizableImages ? TaskImage : Image).configure({
+    Image.configure({
       allowBase64: true,
       inline: false,
-      resize: props.resizableImages
-        ? {
-            enabled: true,
-            directions: [
-              'top-left',
-              'top-right',
-              'bottom-left',
-              'bottom-right'
-            ],
-            minWidth: 32,
-            minHeight: 32,
-            alwaysPreserveAspectRatio: true
-          }
-        : false,
       // Опциональный режим не меняет существующие экраны, пока владелец редактора явно его не включит.
       HTMLAttributes: props.lazyImages
         ? { loading: 'lazy', decoding: 'async' }
@@ -1339,54 +1320,6 @@ onBeforeUnmount(() => {
 
 .tiptap-editor--media-slider .tiptap-editor__content :deep(.tiptap img) {
   cursor: pointer;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-container]) {
-  max-width: 100%;
-  margin: 8px 0;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-wrapper]) {
-  max-width: 100%;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-wrapper] img) {
-  display: block;
-  /* При сужении окна фотография сохраняет пропорции и помещается в описание. */
-  height: auto !important;
-  margin: 0;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-handle]) {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--primary-active, #548cf6);
-  border-radius: 3px;
-  background: var(--surface-overlay);
-  opacity: 0;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-handle='top-left']),
-.tiptap-editor--resizable-images :deep([data-resize-handle='bottom-right']) {
-  cursor: nwse-resize;
-}
-
-.tiptap-editor--resizable-images :deep([data-resize-handle='top-right']),
-.tiptap-editor--resizable-images :deep([data-resize-handle='bottom-left']) {
-  cursor: nesw-resize;
-}
-
-.tiptap-editor--resizable-images
-  :deep([data-resize-wrapper]:hover [data-resize-handle]),
-.tiptap-editor--resizable-images
-  :deep(.ProseMirror-selectednode [data-resize-handle]),
-.tiptap-editor--resizable-images
-  :deep([data-resize-state='true'] [data-resize-handle]) {
-  opacity: 1;
-}
-
-.tiptap-editor--readonly :deep([data-resize-handle]) {
-  display: none;
 }
 
 .tiptap-editor__content :deep(.tiptap hr) {

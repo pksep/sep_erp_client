@@ -1,43 +1,4 @@
 import serverApi from '@/utils/api/server-api';
-import type { IProductionRecalculationStatus } from './interface/production-recalculation';
-
-/** Читает сохранённую активность очередей, не зависящую от длительности задания. */
-export const fetchProductionRecalculationStatus = async (
-  signal: AbortSignal
-): Promise<IProductionRecalculationStatus> => {
-  const response: unknown = await serverApi.get(
-    '/production-recalculation/status',
-    { parsed: true, request: { signal, cache: 'no-store' } }
-  );
-
-  // Повреждённый ответ не должен сбрасывать уже обнаруженную неактуальность.
-  if (
-    !response ||
-    typeof response !== 'object' ||
-    !('pending' in response) ||
-    typeof response.pending !== 'boolean' ||
-    !('revision' in response) ||
-    typeof response.revision !== 'string' ||
-    !response.revision ||
-    !('lastActivityAt' in response) ||
-    typeof response.lastActivityAt !== 'number' ||
-    !Number.isSafeInteger(response.lastActivityAt) ||
-    response.lastActivityAt < 0 ||
-    !('checkedAt' in response) ||
-    typeof response.checkedAt !== 'number' ||
-    !Number.isSafeInteger(response.checkedAt) ||
-    response.checkedAt < 0
-  ) {
-    throw new Error('Некорректный статус перерасчёта производственных заданий');
-  }
-
-  return {
-    pending: response.pending,
-    revision: response.revision,
-    lastActivityAt: response.lastActivityAt,
-    checkedAt: response.checkedAt
-  };
-};
 
 /** Читает общий статус очередей производства, не запуская перерасчёт. */
 export const fetchProductionRecalculationPending = async (

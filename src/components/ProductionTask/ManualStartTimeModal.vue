@@ -23,8 +23,7 @@
         Укажите дату и время вручную
       </p>
 
-      <ProductionReadinessCalendar
-        lunch-only
+      <YCalendar
         data-testid="ManualStartTimeModal-Calendar"
         is-select-time
         :set-date="state.selectedDate"
@@ -71,12 +70,11 @@ import type {
 import {
   Button as YButton,
   ButtonTypeEnum,
+  Calendar as YCalendar,
   Modal as YModal,
   SizesEnum
 } from '@pksep/yui';
 import { reactive, watch } from 'vue';
-import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
-import { normalizeWorkBreak } from '@pksep/zod-shared';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -102,7 +100,7 @@ const closeModal = (): void => {
  */
 const handleDateChange = (value: Date | null): void => {
   // Клонирование не позволяет календарю изменить объект состояния по ссылке.
-  state.selectedDate = value ? normalizeWorkBreak(value) : null;
+  state.selectedDate = value ? new Date(value) : null;
 };
 
 /** Передаёт выбранное ручное время родительской странице. */
@@ -111,7 +109,7 @@ const saveStartTime = (): void => {
   if (!state.selectedDate) return;
 
   // Сервер дополнительно нормализует дату по производственному календарю.
-  emit('unmount-submit', normalizeWorkBreak(state.selectedDate));
+  emit('unmount-submit', new Date(state.selectedDate));
 };
 
 /** Возвращает операцию в automatic-очередь. */

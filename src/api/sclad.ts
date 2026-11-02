@@ -14,8 +14,7 @@ import {
   IResponseRowsPagination,
   IzdType,
   ModelRemain,
-  ModelRevision,
-  RevisionUpdateDtoZodType
+  ModelRevision
 } from '@pksep/zod-shared';
 
 /**
@@ -27,7 +26,7 @@ const useSclad = () => {
    * @param data параметры обновления складского остатка
    */
   const putRemains = async (
-    data: RevisionUpdateDtoZodType
+    data: GetRemainsDtoZodType
   ): Promise<IResponseRowsPagination<ModelRevision> | null> => {
     // Отправляем PUT-запрос в API склада с параметрами обновляемого остатка.
     const res = await serverApi.put(`/sclad/remains`, data, {

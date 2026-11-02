@@ -13,10 +13,11 @@
           data-testid="TOperationList-OperationItem"
           data-tour-id="ProductionTask-TOperation-Item"
           :to="{
-            name: 'production-task-by-toperation',
+            name: nameRoute,
             query: {
               tOperationId: item.tOperationId,
-              productionTaskIds: props.selectProductionTaskId
+              productionTaskIds: props.selectProductionTaskId,
+              productionOperationType: props.productionType
             }
           }"
           @click="selectTypeOperation(item.tOperationId)"
@@ -33,13 +34,22 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
 import { ITOperationListProps } from './interfaces/toperation-list';
+import { StockOrderType } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITOperationListProps>(), {});
 const emits = defineEmits(['click']);
 
-/** Передаёт выбранную операцию родительскому списку. */
-const selectTypeOperation = (tOperationId: number): void => {
-  // Контекст выбранного ПЗ сохраняется в ссылке, тип производства не нужен.
+const nameRoute = computed(() => {
+  let name = 'production-task-by-toperation';
+
+  if (props.productionType === StockOrderType.metall) {
+    name = 'task-by-toperation-metalloworking';
+  }
+
+  return name;
+});
+
+const selectTypeOperation = (tOperationId: number) => {
   emits('click', tOperationId);
 };
 

@@ -255,7 +255,6 @@ const getProductionTaskProps = (
     workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),
     requiredTime: String(position.calculatedCreateTime || ''),
-    workStartReadinessDelayValue: position.workStartReadinessDelay,
     workStartReadinessDelay:
       position.workStartReadinessDelay == null
         ? '-'

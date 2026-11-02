@@ -9,7 +9,6 @@ export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null | undefined;
   decompositionOnly?: boolean;
   operationSplitOnly?: boolean;
-  allowTaskSplitFromOperation?: boolean;
   initialSplitEntityId?: number | null;
   initialSplitOperationPositionId?: number | null;
 }

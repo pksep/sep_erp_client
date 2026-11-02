@@ -67,13 +67,6 @@
     </div>
     <template #bottom>
       <div class="modal-split-operation__actions">
-        <YButton
-          v-if="allowTaskSplit"
-          type="outline"
-          :disabled="saving || disabled || hasDrafts"
-          @click="emit('unmount-split-task')"
-          >Разделить ПЗ</YButton
-        >
         <YButton type="outline" :disabled="saving" @click="closeModal"
           >Отменить</YButton
         >

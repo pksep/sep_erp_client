@@ -61,13 +61,6 @@
       <col
         style="width: 100px"
         :class="{
-          'no-print': !props.selectedColumns.has('workStartReadinessDelay')
-        }"
-        :data-testid="`${props.dataTestid}-Table-workStartReadinessDelay`"
-      />
-      <col
-        style="width: 100px"
-        :class="{
           'no-print': !props.selectedColumns.has('calculatedStartTimeDelay')
         }"
         :data-testid="`${props.dataTestid}-Table-calculatedStartTimeDelay`"
@@ -230,16 +223,6 @@
         >
           Наименование
         </YTableTh>
-
-        <YTableTh
-          class="metalloworking-sclad-table__th"
-          data-testid="MetalloworkingScladTable-TableHead-WorkStartReadinessDelay"
-          data-tour-id="MetalloworkingScladTable-HeadRow-WorkStartReadinessDelay"
-          :class="{
-            'no-print': !props.selectedColumns.has('workStartReadinessDelay')
-          }"
-          >Просрочка готовности начала работ, ч</YTableTh
-        >
 
         <TableThSort
           v-model="
@@ -577,23 +560,6 @@
             >
               {{ item.name }}
             </TableNameCell>
-          </YTableTd>
-
-          <YTableTd
-            v-number-colored.isPositive
-            class="metalloworking-sclad-table__td center"
-            :class="{
-              'metalloworking-sclad-table__td_selected':
-                props.selectedColumns.has('workStartReadinessDelay'),
-              'no-print': !props.selectedColumns.has('workStartReadinessDelay')
-            }"
-            :data-testid="`${props.dataTestid}-Row${idx}-WorkStartReadinessDelay`"
-          >
-            {{
-              typeof item.workStartReadinessDelay === 'number'
-                ? getTimeHoursFromMinutes(item.workStartReadinessDelay)
-                : '-'
-            }}
           </YTableTd>
 
           <YTableTd

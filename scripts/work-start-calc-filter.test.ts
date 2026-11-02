@@ -3,14 +3,12 @@ import { reactive } from 'vue';
 import {
   CreateProductionTaskUserExcelExportSchema,
   ExcelExportReportType,
-  GetProductionTaskByUserDtoZod,
   WorkStartCalcType,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
 import type { LocationQueryRaw } from 'vue-router';
 import {
   hasNonAutomaticWorkStart,
-  getWorkStartCalcTypeFilters,
   includesBoardTasksByCalcType,
   parseWorkStartCalcTypeSelection
 } from '../src/utils/work-start-calc-filter';
@@ -41,43 +39,6 @@ const { useWorkStartCalcFilter } = await import(
 );
 
 describe('calculation filters in production tables', () => {
-  it.each([
-    { selection: undefined },
-    { selection: null },
-    { selection: '' },
-    { selection: ['invalid'] }
-  ])(
-    'sends a valid all filter when the URL selection is absent or unsupported: %j',
-    ({ selection }): void => {
-      // Проверяем JSON запроса: undefined внутри массива превращается в null.
-      const payload = JSON.parse(
-        JSON.stringify({
-          userId: 60,
-          taskId: null,
-          workStartCalcTypeFilter: getWorkStartCalcTypeFilters(
-            parseWorkStartCalcTypeSelection(selection)
-          )
-        })
-      );
-
-      expect(payload.workStartCalcTypeFilter).toEqual(['all']);
-      expect(
-        GetProductionTaskByUserDtoZod.parse(payload).workStartCalcTypeFilter
-      ).toEqual(['all']);
-    }
-  );
-
-  it('ships the grouped filter in the installed shared contract', (): void => {
-    // Сравниваем с wire-значением, чтобы отсутствующий enum не маскировался undefined.
-    expect(WorkStartCalcTypeFilter.other).toBe('other');
-    expect(
-      GetProductionTaskByUserDtoZod.parse({
-        userId: 60,
-        workStartCalcTypeFilter: ['other']
-      }).workStartCalcTypeFilter
-    ).toEqual(['other']);
-  });
-
   it('highlights nonautomatic operations and manual starts without guessing missing types', (): void => {
     for (const calcType of Object.values(WorkStartCalcType)) {
       expect(hasNonAutomaticWorkStart(calcType)).toBe(

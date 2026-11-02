@@ -112,16 +112,25 @@
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
+          item-key="operationPositionId"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
-          :item-key="getPositionKey"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
             <YTableRow
               class="executive-table__row"
               is-observed
+              :class="{
+                'executive-table__row_automatic':
+                  position.workStartCalcType === WorkStartCalcType.automatic &&
+                  !position.isManualStartTime,
+                'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                  position.workStartCalcType,
+                  position.isManualStartTime
+                )
+              }"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
@@ -404,8 +413,7 @@ import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
-import './operation-path-work-start.css';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -495,12 +503,6 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
-
-/** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
-const getPositionKey = (position: IExecutiveContentItem): string => {
-  // Сотрудник может выполнять одну операцию на нескольких станках.
-  return `${position.operationPositionId}-${position.assignmentId ?? 'primary'}`;
-};
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
@@ -1416,23 +1418,12 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             // Проверяем исходную дату и окончание предыдущей операции этого ПЗ.
             const alert = getOperationStartAlert(
               data.position.startTimeValue,
-              data.position.prevOperation?.dateExecute,
-              false,
-              data.position.workStartReadinessDelayValue
+              data.position.prevOperation?.dateExecute
             );
 
             return h(
               TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  alert.className,
-                  getOperationPathWorkStartBorderClass(
-                    data.position.workStartCalcType,
-                    data.position.isManualStartTime
-                  )
-                ]
-              },
+              { class: ['executive-table__td center', alert.className] },
               () => [
                 data.position.startTime,
                 alert.tooltip

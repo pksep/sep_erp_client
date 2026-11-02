@@ -1,10 +1,5 @@
 export type TimeSource = 'task' | 'work';
 
-/** Адресует исходную сущность, не смешивая ID задачи, записи времени и отметки. */
-export type ITimeRecord =
-  | { kind: 'task'; taskId: number; projectId: number }
-  | { kind: 'work'; markId: number };
-
 export interface ITimeEntry {
   key: string;
   employeeKey: string;
@@ -16,7 +11,7 @@ export interface ITimeEntry {
   title: string;
   context: string;
   comment: string;
-  record: ITimeRecord;
+  href: string;
 }
 
 export interface ITimeRow {
@@ -47,5 +42,6 @@ export interface ITimePeriod {
 
 export interface ITimeSelection {
   employeeKey: string;
+  date: string;
   employee: string;
 }
