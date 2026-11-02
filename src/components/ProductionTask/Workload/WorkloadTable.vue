@@ -294,7 +294,11 @@
                 </span>
                 <WorkloadHoursBadge
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-                  @click="
+                  :available-minutes="executer.daysMap[date]?.availableMinutes"
+                  :resource-id="executer.executer.id"
+                  :work-date="date"
+                  :type="type"
+                  @open-workload="
                     handleClickOnExecuter(executer.executer.id, date, true)
                   "
                 />

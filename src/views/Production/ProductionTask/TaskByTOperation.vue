@@ -204,7 +204,15 @@ import {
   type CreateProductionTaskAssemblyOperationExcelExport
 } from '@pksep/zod-shared';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
-import { computed, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { printTableSafely } from '@/utils/print/print-html-safely';
@@ -848,6 +856,7 @@ const getTaskByEquipmentItem = (item: any): IExecutiveTableItemNew => {
     operations: item.operationsLength || 0,
     quantityByPt: item.myQuantity,
     timeToPrepareDeficit: getTimeFromMinute(timeToPrepareDeficit),
+    workStartReadinessDelayValue: item.workStartReadinessDelay,
     workStartReadinessDelay:
       item.workStartReadinessDelay == null
         ? '-'
@@ -1181,6 +1190,29 @@ const setTotalTime = (): void => {
 onMounted(async () => {
   init();
 });
+/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
+const refreshResourceWorkday = async (): Promise<void> => {
+  // Используем действующие фильтры и штатную загрузку страницы.
+  await Promise.all([
+    reloadOperation(),
+    fetchWorkload(StockOrderType.ass, {
+      typeOperationId: Number(props.tOperationId)
+    })
+  ]);
+};
+
+onMounted((): void =>
+  window.addEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
+onUnmounted((): void =>
+  window.removeEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
 </script>
 
 <style scoped>

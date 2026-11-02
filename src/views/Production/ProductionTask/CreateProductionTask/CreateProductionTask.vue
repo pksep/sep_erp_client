@@ -110,10 +110,12 @@
                   <span data-testid="CreateProductionTask-DateLabel"
                     >Дата выполнения ПЗ:
                   </span>
-                  <YCalendar
+                  <ProductionReadinessCalendar
+                    lunch-only
                     v-model="state.dueDate"
                     class="create-production-task__content__calendar"
                     data-testid="CreateProductionTask-DatePicter"
+                    data-tour-id="CreateProductionTask-DueDate"
                     size="small"
                     from-today-time
                     is-small
@@ -191,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { useTour } from '@/extensions/use-tour';
 import { createProductionTaskTour } from './create-production-task.tour';
 import { useTemplateRef, computed, ref, watch } from 'vue';

@@ -1410,7 +1410,9 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
             // Проверяем исходную дату и окончание предыдущей операции этого ПЗ.
             const alert = getOperationStartAlert(
               data.position.startTimeValue,
-              data.position.prevOperation?.dateExecute
+              data.position.prevOperation?.dateExecute,
+              false,
+              data.position.workStartReadinessDelayValue
             );
 
             return h(

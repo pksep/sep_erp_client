@@ -43,6 +43,7 @@ export enum ItemTypeEnum {
 }
 
 export enum DateAlertMessage {
+  workStartReadinessDelay = 'Есть просрочка готовности начала работ',
   latePlaned = 'Расчётная дата изготовления позже даты требуемой готовности',
   latePrepare = 'Расчетная дата изготовления позже чем дата требуемой готовности',
   lateNextOperation = 'Расчётная дата изготовления позже даты начала следующей операции',

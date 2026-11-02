@@ -891,7 +891,9 @@ const getPathOperationStartAlert = (
 
   return getOperationStartAlert(
     operation.startTime,
-    previous?.calculateNeedsTime
+    previous?.calculateNeedsTime,
+    false,
+    operation.workStartReadinessDelay
   );
 };
 

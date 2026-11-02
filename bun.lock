@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.355",
-        "@pksep/zod-shared": "0.0.595",
+        "@pksep/zod-shared": "0.0.596",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -121,9 +121,6 @@
         "vue": "^3.5.0",
       },
     },
-  },
-  "patchedDependencies": {
-    "@pksep/zod-shared@0.0.595": "patches/@pksep%2Fzod-shared@0.0.595.patch",
   },
   "overrides": {
     "prosemirror-model": "1.25.11",

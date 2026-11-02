@@ -103,7 +103,8 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <YCalendar
+                      <ProductionReadinessCalendar
+                        lunch-only
                         class="task-by-equipment__date"
                         data-testid="TaskByEquipment-Content-Automatic-DatePicter"
                         data-tour-id="TaskByEquipment-Filter-Automatic-Date"
@@ -271,7 +272,8 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <YCalendar
+                      <ProductionReadinessCalendar
+                        lunch-only
                         class="task-by-equipment__date"
                         data-testid="TaskByEquipment-Content-Cbed-DatePicter"
                         data-tour-id="TaskByEquipment-Filter-Cbed-Date"
@@ -459,6 +461,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -1763,6 +1766,27 @@ onUnmounted(() => {
   // Сбрасываем данные таблиц при уходе со страницы.
   reset();
 });
+/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
+const refreshResourceWorkday = async (): Promise<void> => {
+  // Используем действующие фильтры и штатную загрузку страницы.
+  await Promise.all([
+    reloadWorkload(Number(props.equipmentId)),
+    reloadTables(Number(props.equipmentId))
+  ]);
+};
+
+onMounted((): void =>
+  window.addEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
+onUnmounted((): void =>
+  window.removeEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
 </script>
 
 <style scoped>

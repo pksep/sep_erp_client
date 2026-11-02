@@ -1343,7 +1343,9 @@ const renderStartTimeCell = (
   // Для сравнений используем дату API, для вывода — прежнюю локализованную строку.
   const alert = getOperationStartAlert(
     data.item.startTimeValue,
-    data.item.prevOperation?.dateExecute
+    data.item.prevOperation?.dateExecute,
+    false,
+    data.item.workStartReadinessDelayValue
   );
 
   return h(

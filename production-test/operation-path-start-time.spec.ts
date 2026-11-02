@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import OperationPathStartTimeControl from '@/components/ProductionTask/OperationPathStartTimeControl.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
 
 const api = vi.hoisted(() => ({ save: vi.fn(), canUpdate: true }));
@@ -61,6 +62,23 @@ beforeEach((): void => {
 });
 
 describe('Начало работ в производственном пути', () => {
+  it('переносит выбранное начало 13:03 МСК на 13:30 до сохранения', async (): Promise<void> => {
+    const wrapper = mount(ManualStartTimeModal, {
+      props: { open: true, startTime: '2026-11-02T13:03:00+03:00' },
+      global: { stubs: { teleport: true } }
+    });
+    const calendar = wrapper.getComponent(ProductionReadinessCalendar);
+    calendar.vm.$emit('change', new Date('2026-11-02T13:03:00+03:00'));
+    await flushPromises();
+    await wrapper
+      .findAll('.manual-start-time-modal__actions button')
+      .find(button => button.text() === 'Сохранить')!
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')?.[0]).toEqual([
+      new Date('2026-11-02T13:30:00+03:00')
+    ]);
+  });
+
   it('сохраняет и сбрасывает дату той же позиции, затем запрашивает обновление пути', async (): Promise<void> => {
     const wrapper = mountControl();
     const date = new Date('2026-10-30T09:00:00Z');

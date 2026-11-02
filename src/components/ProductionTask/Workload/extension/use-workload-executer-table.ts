@@ -56,6 +56,9 @@ export const getWorkloadExecuters = (
           .flatMap(op => op.positionsByDate)
           .map(day => ({
             workDate: day.workDate,
+            availableMinutes: item.workdays?.find(
+              workday => workday.workDate === day.workDate
+            )?.minutes,
             startWorkloadMinutes: day.positions.startWorkloadMinutes || 0,
             deltaTime: 0,
             normHours: day.positions.normHours,
@@ -72,6 +75,9 @@ export const getWorkloadExecuters = (
         if (!days[day.workDate]) {
           days[day.workDate] = {
             workDate: day.workDate,
+            availableMinutes: item.workdays?.find(
+              workday => workday.workDate === day.workDate
+            )?.minutes,
             startWorkloadMinutes: 0,
             deltaTime: 0,
             normHours: 0,

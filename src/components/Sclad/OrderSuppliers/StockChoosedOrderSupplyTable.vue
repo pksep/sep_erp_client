@@ -91,7 +91,7 @@
           class="stock-choosed-order-supply-table__td center"
           :data-testid="`${props.dataTestid}-Row${item.id}-TdWarehouseReadinessDate`"
         >
-          <YCalendar
+          <ProductionReadinessCalendar
             is-select-time
             :set-date="item.requiredDate"
             @change="value => handleChangePositionDate(value, item)"
@@ -173,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';

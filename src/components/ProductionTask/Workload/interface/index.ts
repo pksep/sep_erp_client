@@ -47,6 +47,7 @@ export interface IUseWorkloadTableReturn {
 }
 
 export interface IWorkloadDay {
+  availableMinutes?: number;
   workDate: string;
   startWorkloadMinutes?: number;
   normHours: number;
@@ -106,4 +107,8 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  availableMinutes?: number;
+  resourceId?: number;
+  workDate?: string;
+  type?: StockOrderType;
 }

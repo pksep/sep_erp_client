@@ -24,8 +24,10 @@
             Дата выполнения:
           </div>
 
-          <YCalendar
+          <ProductionReadinessCalendar
+            lunch-only
             class="modal-one-product-task__calendar"
+            data-tour-id="ModalOneProductionTaskNew-DueDate"
             :set-date="date"
             @change="handleChagneDate"
           />
@@ -282,6 +284,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalOneProductionTaskNewTour } from './modal-one-production-task-new.tour';
 import useProductionTask from '@/api/production-task';

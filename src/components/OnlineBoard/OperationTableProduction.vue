@@ -961,7 +961,8 @@ const renderStartTimeCell = (
   // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
   const alert = getOperationSequenceStartAlert(
     data.productionItem.startTime,
-    data.productionItem.operations || []
+    data.productionItem.operations || [],
+    data.productionItem.workStartReadinessDelay
   );
 
   return h(

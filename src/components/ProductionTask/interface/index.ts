@@ -89,6 +89,7 @@ export interface IExecutiveTableItem {
   idxByCurrentEquipment?: number;
   remainingByProductionTask?: number;
   timeToPrepare: string;
+  workStartReadinessDelayValue?: number | null;
   workStartReadinessDelay?: string;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
@@ -149,6 +150,7 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   parentProductionTaskId: number | null;
   transferableQuantity: number;
   timeToPrepare: string;
+  workStartReadinessDelayValue?: number | null;
   workStartReadinessDelay?: string;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;
@@ -255,6 +257,7 @@ export interface IExecutiveContentItem
   isManualStartTime?: boolean;
   assignmentId?: number | null;
   workStartCalcType?: string;
+  workStartReadinessDelayValue?: number | null;
   workStartReadinessDelay?: string;
   startTimeDelay?: string;
   calculatedStartTimeDelay?: string;

@@ -103,7 +103,8 @@
                       hint="Установка начала работ"
                       position="top-center"
                     >
-                      <YCalendar
+                      <ProductionReadinessCalendar
+                        lunch-only
                         class="task-by-user__date"
                         data-testid="TaskByUser-Content-Automatic-DatePicter"
                         data-tour-id="TaskByUser-Filter-Date"
@@ -308,6 +309,7 @@
 </template>
 
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
@@ -1428,6 +1430,27 @@ onUnmounted(() => {
   // Сбрасываем данные таблиц при уходе со страницы.
   reset();
 });
+/** Обновляет расписание и сущности ПЗ после сохранения индивидуальной нормы. */
+const refreshResourceWorkday = async (): Promise<void> => {
+  // Используем действующие фильтры и штатную загрузку страницы.
+  await Promise.all([
+    reloadWorkload(Number(props.userId)),
+    reloadTables(Number(props.userId))
+  ]);
+};
+
+onMounted((): void =>
+  window.addEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
+onUnmounted((): void =>
+  window.removeEventListener(
+    'production-resource-workday-updated',
+    refreshResourceWorkday
+  )
+);
 </script>
 
 <style scoped>

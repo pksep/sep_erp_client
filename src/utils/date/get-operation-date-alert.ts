@@ -55,7 +55,8 @@ export const getOperationDateNeighbours = <
 export const getOperationStartAlert = (
   startTime: OperationDateValue,
   previousOperationEndTime?: OperationDateValue,
-  hasSequenceOverlap = false
+  hasSequenceOverlap = false,
+  workStartReadinessDelay?: number | null
 ): IOperationDateAlert => {
   // Не разбираем отображаемую дату: все потребители передают исходное значение API.
   const isLate = getCheckLateStartTime(startTime);
@@ -65,6 +66,11 @@ export const getOperationStartAlert = (
   );
   const tooltip = getDateTooltip([
     [isLate, DateAlertMessage.earlyStartTime],
+    [
+      typeof workStartReadinessDelay === 'number' &&
+        workStartReadinessDelay < 0,
+      DateAlertMessage.workStartReadinessDelay
+    ],
     [isOverlay, DateAlertMessage.overlappingPreviousOperation],
     [hasSequenceOverlap, DateAlertMessage.earlyStartTimeOperation]
   ]);
@@ -75,7 +81,8 @@ export const getOperationStartAlert = (
 /** Проверяет пересечения всей цепочки, не сравнивая первую операцию с самой собой. */
 export const getOperationSequenceStartAlert = (
   startTime: OperationDateValue,
-  operations: readonly IOperationDateSequenceItem[]
+  operations: readonly IOperationDateSequenceItem[],
+  workStartReadinessDelay?: number | null
 ): IOperationDateAlert => {
   const hasOverlap = operations.some(operation => {
     // Даты соседнего ПЗ и архивных операций не участвуют в текущей цепочке.
@@ -90,7 +97,12 @@ export const getOperationSequenceStartAlert = (
     );
   });
 
-  return getOperationStartAlert(startTime, null, hasOverlap);
+  return getOperationStartAlert(
+    startTime,
+    null,
+    hasOverlap,
+    workStartReadinessDelay
+  );
 };
 
 /** Объясняет нарушения даты окончания, используя реальные даты соседних операций. */

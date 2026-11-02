@@ -7,6 +7,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const taskByTOperationTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="WorkloadHoursBadge-Edit"]' },
+    content: {
+      title: 'Время загрузки на день',
+      description:
+        'Плашка показывает назначенную трудоёмкость. Нажмите, чтобы задать норму сотрудника или оборудования от 0 до 16 часов. По умолчанию в рабочий день 8 часов, в выходной — 0. Начало дня — 08:00 МСК, обед 13:00–13:30. Назначенные часы выходного учитываются в расписании ПЗ. Для изменения требуется право редактирования ПЗ; список заданий доступен из формы.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по операции',

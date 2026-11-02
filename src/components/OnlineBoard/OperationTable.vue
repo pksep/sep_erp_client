@@ -879,7 +879,8 @@ const renderStartTimeCell = (data: OperationRenderData): VNodeChild => {
   // Вся цепочка проверяется по соседним операциям, а первая — только относительно сейчас.
   const alert = getOperationSequenceStartAlert(
     data.item.startTime,
-    data.item.entity?.techProcesses?.operations || []
+    data.item.entity?.techProcesses?.operations || [],
+    data.item.workStartReadinessDelay
   );
 
   return h(

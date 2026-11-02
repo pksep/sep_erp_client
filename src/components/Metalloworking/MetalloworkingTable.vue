@@ -1034,7 +1034,7 @@ const visibleItems = computed<MetalloworkingColumn[]>(() => {
             ),
           render: (data: MetalloworkingTableRenderData) =>
             renderSimpleCell(
-              'metalloworking-table__td center',
+              `metalloworking-table__td center ${typeof data.item.workStartReadinessDelay === 'number' && data.item.workStartReadinessDelay < 0 ? 'color_red' : ''}`,
               `${props.dataTestid}-Row${data.idx}-StartTime`,
               getLocalDateAndTime(data.item.startTime || undefined, true)
             )

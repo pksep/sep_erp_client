@@ -663,7 +663,12 @@
                       class="center assembly-template__td"
                       data-testid="OperationTable-tdStartTime"
                       :class="[
-                        { 'no-print': !state.checkColumns.has('startTime') },
+                        {
+                          'no-print': !state.checkColumns.has('startTime'),
+                          color_red:
+                            typeof assemble.workStartReadinessDelay ===
+                              'number' && assemble.workStartReadinessDelay < 0
+                        },
                         getStartTimeClass(
                           assemble.startTime,
                           assemble.firstPlanReadyDate

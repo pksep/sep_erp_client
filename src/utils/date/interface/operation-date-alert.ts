@@ -3,6 +3,7 @@ export type OperationDateValue = Date | string | null | undefined;
 
 /** Уже рассчитанные сервером даты операции выбранного ПЗ. */
 export interface IOperationDateSequenceItem {
+  workStartReadinessDelay?: number | null;
   idx?: number;
   productionTaskId?: number;
   ban?: boolean;

@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
+  let page;
   try {
-    const page = await browser.newPage({
+    page = await browser.newPage({
       timezoneId: process.env.ERP_TEST_TIMEZONE || 'Europe/Warsaw',
       viewport: { width: 1600, height: 900 }
     });
@@ -89,6 +90,12 @@ async function main() {
         permissions._permissionKeys = granted
           ? ['settings.employees:view']
           : [];
+        await nextTick();
+      };
+
+      /** Включает право изменения нормы дня для проверки редактора. @returns {Promise<void>} */
+      window.enableHoursEditing = async () => {
+        permissions._permissionKeys.push('production.tasks:update');
         await nextTick();
       };
 
@@ -286,7 +293,7 @@ async function main() {
             .nth(8)
             .locator('.workload-hours-badge')
             .getAttribute('title'),
-          'Назначено по дате начала. Норма: 8:00 ч. Перегрузка: 4:00 ч'
+          'Назначено: 12:00 ч. Норма: 8:00 ч. Открыть задания'
         );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
@@ -628,11 +635,48 @@ async function main() {
           fullPage: true
         });
     }
+    const savedWorkdays = [];
+    await page.route('**/production-task/resource-workday', async route => {
+      const dto = route.request().postDataJSON();
+      savedWorkdays.push(dto);
+      await route.fulfill({ json: dto });
+    });
+    await page.evaluate(() => window.enableHoursEditing());
+    for (const selector of [
+      '#check .workload-hours-badge',
+      '#detail-check .workload-hours-badge'
+    ]) {
+      const badge = page.locator(selector).first();
+      await badge.hover();
+      await badge.click();
+      const form = page.locator('.workload-hours-badge__form');
+      await form.locator('input').fill('16');
+      await form.getByText('Сохранить', { exact: true }).click();
+      await form.waitFor({ state: 'detached' });
+      assert.match(await badge.getAttribute('title'), /Норма: 16:00 ч/);
+    }
+    assert.equal(savedWorkdays.length, 2);
+    assert.ok(
+      savedWorkdays.every(day => day.minutes === 960 && day.resourceId === 1)
+    );
+    await page.locator('#check .workload-hours-badge').first().click();
+    if (process.env.ERP_TEST_SCREENSHOT)
+      await page.screenshot({
+        path: process.env.ERP_TEST_SCREENSHOT.replace(/\.png$/, '-editor.png'),
+        fullPage: true
+      });
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
+      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day links and employee permissions are preserved; both tables save 16 hours through the mocked API; no unexpected API requests or page errors.'
     );
+  } catch (error) {
+    if (page && process.env.ERP_TEST_SCREENSHOT)
+      await page.screenshot({
+        path: process.env.ERP_TEST_SCREENSHOT.replace(/\.png$/, '-failure.png'),
+        fullPage: true
+      });
+    throw error;
   } finally {
     await browser.close();
   }

@@ -157,7 +157,7 @@
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   <div class="modal-start-production__wrapper">
-                    <YCalendar
+                    <ProductionReadinessCalendar
                       is-select-time
                       :set-date="izd.requiredDate"
                       @change="value => handleChangePositionDate(value, izd)"
@@ -259,6 +259,7 @@
   </ModalRight>
 </template>
 <script setup lang="ts">
+import ProductionReadinessCalendar from '@/UI/ProductionReadinessCalendar.vue';
 import { useTour } from '@/extensions/use-tour';
 import { modalStartProductionTour } from './modal-start-production.tour';
 /**

@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const createProductionTaskTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="CreateProductionTask-DueDate"]' },
+    content: {
+      title: 'Дата выполнения ПЗ',
+      description:
+        'Обед 13:00–13:30 МСК не входит в рабочее время. Выбранный срок внутри обеда переносится на 13:30; индивидуальная продолжительность смены задаётся отдельно на конкретный день.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="CreateProductionTask-Main"]' },
     content: {
       title: 'Создание производственного задания',

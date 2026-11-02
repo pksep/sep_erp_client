@@ -1,4 +1,6 @@
 import {
+  ResourceWorkday,
+  ResourceWorkdaySchema,
   GetProductionTaskByEquipmentDtoZodType,
   IGetByOperation,
   ModelEquipment,
@@ -633,6 +635,20 @@ const useProductionTask = () => {
     return response;
   };
 
+  /** Сохраняет норму через серверный пересчёт очереди ПЗ. */
+  const setResourceWorkday = async (
+    data: ResourceWorkday
+  ): Promise<ResourceWorkday> => {
+    // Сервер возвращает значение после commit.
+    const response = await serverApi.post<ResourceWorkday>(
+      '/production-task/resource-workday',
+      data,
+      { parsed: true }
+    );
+
+    return ResourceWorkdaySchema.parse(response);
+  };
+
   /**
    * Обновляет позицию по операции
    * @param data
@@ -895,6 +911,7 @@ const useProductionTask = () => {
     fetchAddingProductionTaskPosition,
     fetchOrdersSummaryByEntity,
     fetchWorkloadByEntity,
+    setResourceWorkday,
     fetchUpdateProductionTaskPositions,
     fetchOnlineBoard,
     fetchOnlineBoardProduction,

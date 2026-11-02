@@ -425,7 +425,9 @@
             :class="[
               getOperationStartAlert(
                 operation.startTime,
-                operation.previousOperationEndTime
+                operation.previousOperationEndTime,
+                false,
+                operation.workStartReadinessDelay
               ).className,
               getCalculationBorder(operation)
             ]"
@@ -453,14 +455,18 @@
               v-if="
                 getOperationStartAlert(
                   operation.startTime,
-                  operation.previousOperationEndTime
+                  operation.previousOperationEndTime,
+                  false,
+                  operation.workStartReadinessDelay
                 ).tooltip
               "
               class="operation-by-pt-table__icon_time"
               :tooltip="
                 getOperationStartAlert(
                   operation.startTime,
-                  operation.previousOperationEndTime
+                  operation.previousOperationEndTime,
+                  false,
+                  operation.workStartReadinessDelay
                 ).tooltip
               "
             />

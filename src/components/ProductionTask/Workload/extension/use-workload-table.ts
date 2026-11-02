@@ -234,6 +234,9 @@ const useWorkloadTable = (
       } else {
         aggregateDays[day.workDate] = {
           workDate: day.workDate,
+          availableMinutes: item.workdays?.find(
+            workday => workday.workDate === day.workDate
+          )?.minutes,
           startWorkloadMinutes: day.positions.startWorkloadMinutes || 0,
           normHours: day.positions.normHours,
           deltaTime: day.positions.deltaTime,
@@ -258,6 +261,34 @@ const useWorkloadTable = (
       days: Object.values(aggregateDays)
     };
   };
+
+  /** Обновляет все видимые дни после сохранения нормы, сохраняя пагинацию. */
+  const refreshWorkdays = async (): Promise<void> => {
+    if (!filters || !state.dates.length) return;
+
+    const revision = ++requestRevision;
+    state.isPaginating = false;
+    state.pendingDates = [];
+    const response = await fetchWorkloadByEntity({
+      ...filters,
+      range: { start: state.dates[0], end: state.dates[state.dates.length - 1] }
+    }).catch(() => null);
+
+    // Поздний ответ не перезаписывает переключённый фильтр.
+    if (revision === requestRevision && response)
+      state.items = response.map(getTableItem);
+  };
+
+  window.addEventListener(
+    'production-resource-workday-updated',
+    refreshWorkdays
+  );
+  onScopeDispose(() =>
+    window.removeEventListener(
+      'production-resource-workday-updated',
+      refreshWorkdays
+    )
+  );
 
   onScopeDispose(() => {
     // Ответы запросов размонтированного блока больше не применяются.
