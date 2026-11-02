@@ -119,6 +119,7 @@ export interface IStockOrderSupplyTableItem
 
 export interface IStockOrderSupplyChoosedItem extends IStockOrderSupplyItem {
   myQuantity: number;
+  requiredDate: Date | null;
 }
 
 export interface IStockOrderSupplyTableProps extends IDataTestidProp {
@@ -138,7 +139,13 @@ export interface IStockChoosedOrderSupplyTableProps extends IDataTestidProp {
 
 export interface IStockChoosedOrderSupplyTableEmit {
   (e: 'unmount-delete-item', id: number): void;
-  (e: 'unmount-change-item', data: { id: number; myQuantity: number }): void;
+  (
+    e: 'unmount-change-item',
+    data: Pick<
+      IStockOrderSupplyChoosedItem,
+      'id' | 'myQuantity' | 'requiredDate'
+    >
+  ): void;
 }
 
 export interface IModelAddProviderOrderSupplyEmit extends IYModalEmit {

@@ -273,15 +273,19 @@ const unmountDeleteChoosedItem = (id: number): void => {
 };
 
 /**
- * Обрабатывает изменеие СВОЕ кол-ва
+ * Сохраняет количество и дату готовности выбранной позиции.
  * @param data
  */
-const unmountChangeChoosedItem = (data: {
-  id: number;
-  myQuantity: number;
-}): void => {
+const unmountChangeChoosedItem = (
+  data: Pick<IStockOrderSupplyChoosedItem, 'id' | 'myQuantity' | 'requiredDate'>
+): void => {
   const item = state.choosedItems.find(item => item.id === data.id);
-  if (item) item.myQuantity = data.myQuantity;
+
+  // Поля формы остаются согласованными при изменении календаря и количества.
+  if (item) {
+    item.myQuantity = data.myQuantity;
+    item.requiredDate = data.requiredDate;
+  }
 };
 
 /**
@@ -324,7 +328,8 @@ const handleClickChoose = (): void => {
       .filter(item => state.selectedItemsId.includes(item.id))
       .map(item => ({
         ...item,
-        myQuantity: 0
+        myQuantity: 0,
+        requiredDate: null
       }))
   );
 };
