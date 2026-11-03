@@ -7,7 +7,6 @@ import {
   IParentDeficitComplectation,
   IRelativeActualShipmentSource
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
-import { useAssembleStore } from '@/stores/assemble';
 import useAssemble from '@/api/assemble';
 import {
   getShortDeficitValues,
@@ -34,8 +33,7 @@ import { isNumber } from 'lodash';
 import { reactive } from 'vue';
 
 const useDeficitComplectation = () => {
-  const { fetchDeficitComplectation } = useAssemble();
-  const assembleStore = useAssembleStore();
+  const { fetchDeficitComplectation, fetchDeepDeficit } = useAssemble();
 
   const state = reactive<IDeficitComplectationState>({
     assembly: null,
@@ -542,7 +540,7 @@ const useDeficitComplectation = () => {
 
     setLeftToDo(assembly);
 
-    const res = await assembleStore.fethcGetDeepDeficit({
+    const res = await fetchDeepDeficit({
       id: assembly.id,
       entityId: assembly.cbed.id,
       assembleType: IzdType[assembly.type_izd]

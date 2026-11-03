@@ -90,10 +90,11 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { rackTour } from './rack.tour';
-import { useRackStore } from '@/stores/rack';
+import { useRackTable } from './composables/use-rack-table';
+import type { IRackListItem } from '@/api/interface/rack.interface';
 import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
-import { ModelRack, openInNewTab } from '@pksep/zod-shared';
+import { openInNewTab } from '@pksep/zod-shared';
 import { reactive, computed, ref } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -101,7 +102,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useRouter } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
 
-const rackStore = useRackStore();
+const rackTable = useRackTable();
 const router = useRouter();
 const { setQueries } = useFilters();
 
@@ -114,8 +115,8 @@ const state = reactive({
   banDialogOpen: false,
   selectedRackId: null,
   selectedRackName: null,
-  allRacks: computed(() => rackStore.allRacks),
-  allRacksCount: computed(() => rackStore.allRacksCount)
+  allRacks: computed(() => rackTable.allRacks),
+  allRacksCount: computed(() => rackTable.allRacksCount)
 });
 const tableRackRef = ref(null);
 
@@ -129,6 +130,7 @@ const syncQueries = (searchString?: string): void => {
   });
 };
 
+/** Загружает страницу стеллажей с текущим поиском. */
 const unmountPaginationFetch = async (data: {
   page: number;
   searchString?: string;
@@ -136,7 +138,7 @@ const unmountPaginationFetch = async (data: {
   try {
     state.loader = true;
     syncQueries(data.searchString);
-    await rackStore.getAllRacks({
+    await rackTable.getAllRacks({
       page: data.page,
       searchString: data.searchString?.trim() || ''
     });
@@ -145,11 +147,14 @@ const unmountPaginationFetch = async (data: {
   }
 };
 
+/** Очищает локальный список перед новой выборкой. */
 const clearAllRacks = (): void => {
-  rackStore.clearRacks();
+  // Сброс не затрагивает другие открытые таблицы.
+  rackTable.clearRacks();
 };
 
-const clickItem = async (rack: ModelRack): Promise<void> => {
+/** Выбирает строку списка для редактирования и архивирования. */
+const clickItem = async (rack: IRackListItem): Promise<void> => {
   if (!rack?.id) {
     state.selectedRackId = null;
     return;
@@ -167,12 +172,13 @@ const createRack = (): void => {
   openInNewTab(route.fullPath);
 };
 
+/** Архивирует выбранный стеллаж и снимает выбор. */
 const banned = async (): Promise<void> => {
   if (!state.selectedRackId) {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
   }
-  await rackStore.banRack(state.selectedRackId);
+  await rackTable.banRack(state.selectedRackId);
   state.selectedRackId = null;
 };
 

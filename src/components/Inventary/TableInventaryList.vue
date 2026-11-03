@@ -102,12 +102,14 @@ import {
   setQueryBoolean,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import { useInventaryTable } from '@/extensions/use-inventary-table';
 
 const ModalInformation = defineAsyncComponent(
   () => import('@/components/Inventary/ModalInformation.vue')
 );
 
 const inventaryStore = useInventaryStore();
+const inventaryTable = useInventaryTable();
 const route = useRoute();
 const { setQueries } = useFilters();
 
@@ -122,18 +124,18 @@ const canSaveFilters = computed(() => shouldUseSavedFilters);
 const state = reactive({
   showModal: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getTypeInventary: computed(() => inventaryStore.getTypeInventary),
-  getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
+  getTypeInventary: computed(() => inventaryTable.getTypeInventary),
+  getSubtypeInventary: computed(() => inventaryTable.getSubtypeInventary),
   getInventary: computed(() =>
-    inventaryStore.getInventary.filter(
+    inventaryTable.getInventary.filter(
       item => !props.hiddenIds.includes(item.id)
     )
   ),
-  getTypeInventaryCount: computed(() => inventaryStore.getTypeInventaryCount),
+  getTypeInventaryCount: computed(() => inventaryTable.getTypeInventaryCount),
   getSubtypeInventaryCount: computed(
-    () => inventaryStore.getSubtypeInventaryCount
+    () => inventaryTable.getSubtypeInventaryCount
   ),
-  getInventaryCount: computed(() => inventaryStore.getInventaryCount),
+  getInventaryCount: computed(() => inventaryTable.getInventaryCount),
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   filterParams: {
     isSortedByAttention:
@@ -217,13 +219,13 @@ const dblClickItem = async (id: number): Promise<void> => {
 };
 
 const clearInventaryType = () => {
-  inventaryStore.clearInventaryType();
+  inventaryTable.clearInventaryType();
 };
 const clearInventarySubtype = () => {
-  inventaryStore.clearInventarySubtype();
+  inventaryTable.clearInventarySubtype();
 };
 const clearInventary = () => {
-  inventaryStore.clearInventary();
+  inventaryTable.clearInventary();
 };
 
 const updateDataFetch = async (data, fn) =>
@@ -320,17 +322,17 @@ const updateFunction = {
   type: type =>
     updateTableData('type', type, {
       fetch: async parametrs =>
-        await inventaryStore.fetchInventaryTypePagination(parametrs)
+        await inventaryTable.fetchInventaryTypePagination(parametrs)
     }),
   subType: subType =>
     updateTableData('subType', subType, {
       fetch: async parametrs =>
-        await inventaryStore.fetchInventarySubypePagination(parametrs)
+        await inventaryTable.fetchInventarySubypePagination(parametrs)
     }),
   inventary: inventary =>
     updateTableData('inventary', inventary, {
       fetch: async parametrs =>
-        await inventaryStore.fetchInventaryPagination(parametrs)
+        await inventaryTable.fetchInventaryPagination(parametrs)
     })
 };
 
@@ -398,7 +400,7 @@ const paginationFunction = {
 };
 
 onMounted(async () => {
-  inventaryStore.clearCacheInventary();
+  inventaryTable.clearCacheInventary();
 });
 </script>
 

@@ -5,6 +5,16 @@ import type {
   ModelMaterial,
   ModelProduct
 } from '@pksep/zod-shared';
+import type { ModelRevision } from '@pksep/zod-shared';
+
+/** Дополнительные отображаемые признаки могут отсутствовать в истории. */
+export interface IRevisionHistoryRow extends Omit<ModelRevision, 'entity'> {
+  entity?: ModelRevision['entity'] & {
+    attention?: boolean;
+    description?: string;
+  };
+  discontinued?: boolean;
+}
 
 /** Сервер может вернуть только выбранные поля складской сущности. */
 export type TScladEntitySelection<T extends { id?: number | null }> = {

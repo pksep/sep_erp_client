@@ -126,7 +126,7 @@ import {
   saveProductionModel
 } from '@/api/production-model';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useProductionTaskStore } from '@/stores/production-task';
+
 import { showMessage } from '@/utils/helpers/show-message';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
@@ -142,9 +142,10 @@ import { useProductionModelData } from './use-production-model-data';
 import { getStationActivity } from './equipment-activity';
 import type { GridPoint } from './interface';
 import { resolveEquipmentPreview } from '@/components/Equipment/equipment-preview';
+import useProductionTaskApi from '@/api/production-task';
 
 const permissions = usePermissionsStore();
-const productionTasks = useProductionTaskStore();
+const productionTasks = useProductionTaskApi();
 const canEdit = computed(() => permissions.can('production.tasks', 'update'));
 const canViewTasks = computed(() =>
   permissions.can('production.tasks', 'view')
@@ -318,7 +319,7 @@ const autoPlaceEquipment = async (): Promise<void> => {
 
   try {
     // Тот же источник, что у «ПЗ по оборудованию»: без фильтра операции или текущей даты.
-    const response = await productionTasks.fetchGetTaskForAllEquipment();
+    const response = await productionTasks.fetchTasksForAllEquipment();
 
     if (
       disposed ||

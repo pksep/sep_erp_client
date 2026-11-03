@@ -152,7 +152,6 @@
 <script setup lang="ts">
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { computed, reactive, ref } from 'vue';
-import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
 import { useBanItem } from '@/extensions/use-ban-item';
@@ -161,7 +160,6 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useGlobalStore } from '@/stores/global';
 import type { IPermissionRequirement } from '@/stores/interfaces/permissions/interface';
 
-const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
 const router = useRouter();
 const route = useRoute();
@@ -216,9 +214,10 @@ const state = reactive({
   isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
 
+/** Возвращает пользователя на прежний маршрут выхода из редактора. */
 const exit = (): void => {
+  // Маршрут по-прежнему задаётся публичным свойством компонента.
   router.push({ name: props.exitPath });
-  navigationStore.delitPathNavigate(route.path);
 };
 
 const openBan = (): void => {

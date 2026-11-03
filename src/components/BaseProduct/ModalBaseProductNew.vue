@@ -230,7 +230,6 @@ const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
         state.selected.id === cbed.id) ||
       state.status.cbed === 'active'
     ) {
-      detalStore.clearFilterDetalByProduct();
       state.status.cbed = null;
       if (state.status.detal === 'active') {
         state.status.detal = null;
@@ -282,8 +281,6 @@ const setProduct = async (product: ModelProduct): Promise<void | false> => {
         state.selected.id === product.id) ||
       state.status.product === 'active'
     ) {
-      cbedStore.clearFilterCbedByProduct();
-      detalStore.clearFilterDetalByProduct();
       if (state.status.detal === 'active') {
         state.status.detal = null;
       }

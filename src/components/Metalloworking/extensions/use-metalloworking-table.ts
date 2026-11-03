@@ -4,22 +4,19 @@ import {
   IMetalloworkingTableItem,
   IMetalloworkingTableOptions
 } from '@/components/Metalloworking/interfaces/interfaces';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import numword from '@/utils/word/numword';
 import {
-  ModelMetaloworking,
-  ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
   precentWorksAsOperation,
   IFiltersByParents,
   EntityTypes,
   ExcelExportReportType,
-  ModelDetal,
   tablesEnumConfig,
   ProductionPlanSortField,
   GetMetaloworkingPaginationDtoZodType
@@ -45,19 +42,13 @@ import useFilters from '@/extensions/filters/use-filter';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import getInitialByParents from '@/utils/filters/get-initial-by-parents';
 import useUsers from '@/api/users';
+import type { TMetalworkingPlanRow as MetalloworkingTableSourceItem } from '@/api/interface/metalworking-table.interface';
+import { useMetalworkingTable } from '@/extensions/use-metalworking-table';
+import useMetalloworking from '@/api/metalloworking';
+import { ModelProductionOperationPos } from '@pksep/zod-shared';
 
 const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
-  type MetalloworkingTableSourceItem = ModelMetaloworking & {
-    startTime?: string | Date | null;
-    calculatedStartTimeDelay?: number | null;
-    calculateNeedsTime: string;
-    calculatedCreateTime: string;
-    precentCreated: string;
-    production_operation_pos?: ModelDetal[];
-    tech_process?: ModelTechProcess;
-  };
-
-  const metalWorkingStore = useMetalworkingStore();
+  const metalworkingTable = useMetalworkingTable();
   const tablesStore = useTablesStore();
   const { configTables, isSending } = storeToRefs(tablesStore);
   const { exportDisabledReason, isExporting, startExcelExport } =
@@ -102,8 +93,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     handleOpen: handleOpenSelectTableVisible
   } = useExportTable();
 
-  const { getMetaloworkings, getMetaloworkingsCount } =
-    storeToRefs(metalWorkingStore);
+  const { getMetaloworkings, getMetaloworkingsCount } = metalworkingTable;
   const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     {
       label: '№',
@@ -525,7 +515,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
     const item = state.items.find(item => item.entityId === detalId);
 
     const newMetalloworking =
-      await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
+      await useMetalloworking().fetchMetalloworkingByDetalIdLight(detalId);
 
     const newItemWithAdditionalData: MetalloworkingTableSourceItem = {
       ...newMetalloworking,
@@ -700,7 +690,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
           state.isLoading = true;
         }
 
-        const res = await metalWorkingStore.fetchMetaloworkingPagination({
+        const res = await metalworkingTable.fetchMetaloworkingPagination({
           ...getMetalloworkingFilters(),
           page: state.page
         });
@@ -745,7 +735,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      metalWorkingStore.clearMetallworking();
+      metalworkingTable.clearMetallworking();
     };
 
     if (options?.decorators?.clearPagination) {
@@ -777,7 +767,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   ): IMetalloworkingExtensionTableItem => {
     const orderedByProduction =
       item?.production_operation_pos?.reduce(
-        (sum: number, item: ModelDetal) => sum + item.quantity,
+        (sum: number, item: ModelProductionOperationPos) => sum + item.quantity,
         0
       ) ?? 0;
 
@@ -920,7 +910,7 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
 
       for (const id of metalloworkingIds) {
         const func = async (): Promise<number> => {
-          const res = await metalWorkingStore.fetchMetalloworkingDelete(id);
+          const res = await metalworkingTable.fetchMetalloworkingDelete(id);
 
           return res.id;
         };

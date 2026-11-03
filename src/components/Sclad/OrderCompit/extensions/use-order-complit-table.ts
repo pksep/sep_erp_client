@@ -1,15 +1,17 @@
 import useCalendar from '@/extensions/use-calendar';
-import { useShipmentStore } from '@/stores/shipments';
+
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelShComplit } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useFilters from '@/extensions/filters/use-filter';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import useShipmentsApi from '@/api/shipments';
+import { useTableRows } from '@/extensions/use-table-rows';
 
 const useOrderComplitTable = (
   options?: IExtenstionOptions & {
@@ -19,7 +21,7 @@ const useOrderComplitTable = (
     };
   }
 ) => {
-  const shipmentsStore = useShipmentStore();
+  const shipmentsApi = useShipmentsApi();
   const { setQueries } = useFilters();
 
   const { range, handleChange: handleRange } = useCalendar({
@@ -27,7 +29,11 @@ const useOrderComplitTable = (
     defaultRange: options?.filters?.range
   });
 
-  const { getShComplits, getShComplitsCount } = storeToRefs(shipmentsStore);
+  const {
+    rows: getShComplits,
+    count: getShComplitsCount,
+    clear: clearShipments
+  } = useTableRows<ModelShComplit>();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -81,7 +87,7 @@ const useOrderComplitTable = (
       syncQueries();
       const date = getTimeForRequest(range.value);
 
-      const res = await shipmentsStore.fetchShComplitPagination({
+      const res = await shipmentsApi.fetchShComplitPagination({
         page: state.page,
         searchString: state.searchString,
         dateRange: date
@@ -93,6 +99,9 @@ const useOrderComplitTable = (
         return null;
       }
 
+      // Каждая таблица накапливает только собственные страницы.
+      getShComplits.value = getShComplits.value.concat(res.rows);
+      getShComplitsCount.value = res.rows.length ? res.count : 0;
       state.items = getShComplits.value;
       return res;
     };
@@ -135,7 +144,7 @@ const useOrderComplitTable = (
 
   const clearPagination = (): void => {
     const func = (): void => {
-      shipmentsStore.clearShipmentsComplit();
+      clearShipments();
     };
 
     if (options.decorators?.clearPagination) {
@@ -186,8 +195,33 @@ const useOrderComplitTable = (
     state.searchString = value;
   };
 
+  /** Применяет сохранение формы к строке только текущей таблицы. */
+  const updateShipment = (shipment: ModelShComplit): void => {
+    // Поля соответствуют прежнему обновлению завершённой отгрузки в store.
+    getShComplits.value = getShComplits.value.map(item =>
+      item.id === shipment.id
+        ? {
+            ...item,
+            description: shipment.description,
+            documents: shipment.documents,
+            number_complit: shipment.number_complit,
+            date_shipments_fakt: shipment.date_shipments_fakt,
+            shipped_shipments: shipment.shipped_shipments,
+            company_id: shipment.company_id
+          }
+        : item
+    );
+  };
+
+  /** Убирает отменённую отгрузку после успешного ответа формы. */
+  const removeShipment = (id: number): void => {
+    getShComplits.value = getShComplits.value.filter(item => item.id !== id);
+  };
+
   return {
     state,
+    updateShipment,
+    removeShipment,
     fetchShComplitPagination,
     paginationFetch,
     clearPagination,

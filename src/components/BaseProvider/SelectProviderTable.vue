@@ -97,12 +97,13 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { useCompanyStore } from '@/stores/company';
+
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 import { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
+import { useCompanyTable } from '@/extensions/use-company-table';
 
-const companyStore = useCompanyStore();
+const companyTable = useCompanyTable();
 
 const emit = defineEmits(['select']);
 const props = withDefaults(defineProps<ITableProviderProps>(), {
@@ -119,8 +120,8 @@ const state = reactive({
   isSortedByDate: false,
   isScrolling: false,
   materialProvidersFromProps: [],
-  allProvider: computed(() => companyStore.allCompanies),
-  allProviderCount: computed(() => companyStore.allCompaniesCount),
+  allProvider: computed(() => companyTable.allCompanies),
+  allProviderCount: computed(() => companyTable.allCompaniesCount),
   checkedProviders: [],
   selectedProviders: []
 });
@@ -178,7 +179,7 @@ const updateData = async () => {
   // const materialProvidersIds = state.materialProvidersFromProps.map(
   //   currentProvider => currentProvider.id
   // );
-  await companyStore.fetchAllCompaniesPagination({
+  await companyTable.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,

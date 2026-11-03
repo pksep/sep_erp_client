@@ -267,7 +267,7 @@ import { modalOperationPathTour } from './modal-operation-path.tour';
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import {
   IModalOperationPathEmit,
   IModalOperationPathProps,
@@ -297,7 +297,7 @@ import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.v
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
 
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const {
   initComplectationTable,
   state: stateComplectTable,
@@ -575,7 +575,7 @@ const loadAssemble = async (
 
   try {
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const assemble = await assembleStore.fetchAssembleById(
+    const assemble = await assembleApi.fetchAssembleById(
       props.assembleId,
       productionTaskId
     );

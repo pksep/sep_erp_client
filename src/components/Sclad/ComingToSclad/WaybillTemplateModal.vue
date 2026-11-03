@@ -70,7 +70,7 @@ import {
   IWaybillTamplateModalEmit,
   IWaybillTemplateModalProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { useWaybillsStore } from '@/stores/waybills';
+import useWaybill from '@/api/waybill';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ModelDocuments, ModelWaybill } from '@pksep/zod-shared';
@@ -80,7 +80,7 @@ defineOptions({
   name: 'WaybillTemplateModal'
 });
 
-const waybillStore = useWaybillsStore();
+const { fetchLastWaybill } = useWaybill();
 
 const placeholder = computed(() =>
   props.isEdit ? 'Введите описание/примечание' : 'Отсутствует'
@@ -149,8 +149,7 @@ watch(
       state.documents = props.documents;
 
       // получаем последнию накладную при отсутствие переданного title
-      if (!slots.title)
-        state.lastWaybill = await waybillStore.fetchGetLastWaybill();
+      if (!slots.title) state.lastWaybill = await fetchLastWaybill();
     }
   },
   {

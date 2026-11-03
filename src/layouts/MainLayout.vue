@@ -6,7 +6,6 @@
     <div v-if="state.renderApplication" id="nav">
       <HeadersNav @exit="unAuth" />
       <MenuItem :active-menu="activeMenu" />
-      <UserActionNotificationsVue />
       <div
         class="main-layout__content container"
         :class="{
@@ -64,11 +63,9 @@ import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft.vue';
 import Authorization from '@/views/Authorization';
-import UserActionNotificationsVue from '@/UI/UserActionNotifications.vue';
 import PushNotification from '@/UI/NotificationPortal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
-import { useNavigationStore } from '@/stores/navigation';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import {
   hideUnstableConnectionWarning,
@@ -87,7 +84,6 @@ useCentralSessionHeartbeat();
 
 const route = useRoute();
 const router = useRouter();
-const navigationStore = useNavigationStore();
 const globalStore = useGlobalStore();
 
 // Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
@@ -120,7 +116,9 @@ const classPageLoader = computed(() => [
   }
 ]);
 
+/** Формирует хлебные крошки из текущего маршрута. */
 const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
+  // Состав и порядок крошек определяются метаданными маршрутов.
   const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
 
   const firstItem = {
@@ -145,7 +143,6 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   }
 
   const result = [firstItem, ...items];
-  navigationStore.setCacheBreadcrumbs(result);
 
   return result;
 };

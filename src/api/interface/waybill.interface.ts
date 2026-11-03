@@ -1,4 +1,5 @@
 import type {
+  CreateWaybillDtoZodType,
   DateRangeType,
   IPaginationReturnData,
   ModelWaybill,
@@ -35,6 +36,7 @@ export interface IWaybillApi {
     stockType?: ProductionOperationType
   ): Promise<IWaybillByStockOrder[] | null>;
   fetchWaybillById(id: number): Promise<ModelWaybill | null>;
+  createWaybill(dto: CreateWaybillDtoZodType): Promise<ModelWaybill | null>;
   updateWaybill(dto: UpdateWaybillDto): Promise<ModelWaybill>;
   fetchLastWaybill(): Promise<ModelWaybill | null>;
 }

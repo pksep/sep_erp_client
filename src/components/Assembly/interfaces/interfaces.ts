@@ -4,6 +4,7 @@ import {
   EntityTypes,
   IzdType,
   ModelAssemble,
+  ModelMarks,
   ModelMetaloworking,
   ModelOperation,
   OrderTypeEnum
@@ -135,6 +136,8 @@ export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
 export interface ITableOperationEmits extends ITableRefreshEmit {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-pagination', event: Event): void;
+  (e: 'mark-updated' | 'mark-added', mark: ModelMarks): void;
+  (e: 'process-updated', assembly: ModelAssemble): void;
 }
 
 export interface IAssemblyTableOperationBodyItem extends ITableItemState {

@@ -2,7 +2,7 @@ import {
   IComing,
   IKitAssemble
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { useAssembleStore } from '@/stores/assemble';
+
 import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -12,15 +12,22 @@ import {
   ModelAssembleComing,
   ParentTypeEnum
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, toValue, watch } from 'vue';
+import useAssembleApi from '@/api/assemble';
+import { useTableRows } from '@/extensions/use-table-rows';
+import { sortProductionItems } from '@pksep/zod-shared';
 
 const useComingAssembleTable = (
   options: IExtenstionOptions & { isCanWach: () => boolean }
 ) => {
-  const assembleStore = useAssembleStore();
+  const assembleApi = useAssembleApi();
   const userStore = useUsersStore();
-  const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
+  const {
+    rows: getAssembles,
+    count: getAssemblesCount,
+    clear: clearAssembles
+  } = useTableRows<ModelAssembleComing>();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -47,7 +54,7 @@ const useComingAssembleTable = (
 
   const fetchAssembleComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      await assembleStore.fetchAssembleComing({
+      const result = await assembleApi.fetchAssembleComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
@@ -56,6 +63,15 @@ const useComingAssembleTable = (
           parentType: state.parentType
         }
       });
+      if (!result) return;
+
+      // Сохраняем сортировку и пагинацию поступлений отдельно от операций сборки.
+      getAssembles.value = sortProductionItems<ModelAssembleComing>({
+        itemToSort: getAssembles.value.concat(result.rows),
+        shipmentPath: [['shipment']],
+        entityPath: []
+      });
+      getAssemblesCount.value = result.rows.length ? result.count : 0;
     };
 
     if (options?.decorators?.fetch) {
@@ -87,7 +103,7 @@ const useComingAssembleTable = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      assembleStore.clearAssemble();
+      clearAssembles();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -140,7 +156,7 @@ const useComingAssembleTable = (
   ): Promise<IKitAssemble[] | null> => {
     const result: IKitAssemble[] = [];
     // Получаем наборы по id сборки
-    const originKits = await assembleStore.fetchAssembleKitByAssId(id);
+    const originKits = await assembleApi.fetchAssembleKitByAssId(id);
 
     if (!originKits) return null;
 

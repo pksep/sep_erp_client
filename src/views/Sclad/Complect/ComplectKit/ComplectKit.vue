@@ -747,6 +747,7 @@
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
         :open="state.showComplectKitModal"
         :select-kit="state.selectedAssembly"
+        @kit-updated="assemblyKitTable.updateKit"
         @unmount="unmountComplect"
       />
       <ModalUsersList
@@ -762,6 +763,7 @@
         :data-testid="`ComplectKit-Modal-UncomplectKit`"
         :open="state.showModalUncomplect"
         :select-kit="state.selectedAssembly"
+        @kit-changed="assemblyKitTable.changeKit"
         @unmount="unmountUncomplect"
       />
       <ModalListWaybillForStock
@@ -801,7 +803,6 @@ import {
   ActionEntityTypes,
   calculateEndDate,
   IzdType,
-  ModelAssemble,
   ModelComment,
   ModelUser,
   moreMinusNum,
@@ -812,7 +813,10 @@ import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-polici
 import { isClientError } from '@pksep/reqi';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
+import type { IAssemblyKitRow } from '@/api/interface/assemble.interface';
+import type { ModelAssembleKit } from '@pksep/zod-shared';
+import { useAssemblyKitTable } from './composables/use-assembly-kit-table';
 import {
   computed,
   defineAsyncComponent,
@@ -870,7 +874,8 @@ const ModalConfirm = defineAsyncComponent(
   () => import('@/UI/ModalConfirm.vue')
 );
 const usersStore = useUsersStore();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
+const assemblyKitTable = useAssemblyKitTable();
 const shipmentsStore = useShipmentStore();
 const permissionsStore = usePermissionsStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
@@ -939,9 +944,9 @@ const state = reactive({
   showModalUncomplect: false,
 
   listWaybillOpen: false,
-  getAssembles: computed(() => assembleStore.getAssembles),
+  getAssembles: computed(() => assemblyKitTable.rows.value),
   getUsers: computed(() => usersStore.getUsers),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
+  getAssemblesCount: computed(() => assemblyKitTable.count.value),
   canUpdate: computed(() =>
     permissionsStore.canRequirement(WAREHOUSE_COMPLETED_KITS_PERMISSIONS.update)
   ),
@@ -964,7 +969,7 @@ const unmountCloseModal = (): void => {
 };
 
 const handleUpdateComment = (comment: ModelComment): void => {
-  assembleStore.updateAssembleComment(comment, state.selectedEntityId);
+  assemblyKitTable.updateComment(comment, state.selectedEntityId);
 };
 
 watch(
@@ -975,7 +980,7 @@ watch(
     }
     if (newValue !== oldValue) {
       state.loader = true;
-      assembleStore.clearAssemble();
+      assemblyKitTable.clear();
       state.searchStr = '';
       state.currentPage = 0;
       state.cbedsIds = [];
@@ -998,7 +1003,7 @@ watch(
   () => route.params.assembly_id,
   async function () {
     state.loader = true;
-    assembleStore.clearAssemble();
+    assemblyKitTable.clear();
     state.responsibleUser = null;
     state.sortKitCount = 'all';
     state.searchStr = '';
@@ -1026,7 +1031,7 @@ const handleOpenProfile = (id: number): void => {
 };
 
 const clearAssembleFilters = async () => {
-  assembleStore.clearAssemble();
+  assemblyKitTable.clear();
   state.responsibleUser = null;
   state.sortKitCount = 'all';
   state.searchStr = '';
@@ -1079,7 +1084,7 @@ const toSetOrders = async (ids: number[]): Promise<void> => {
     setPath();
 
     // Очищаем предыдущие строки и загружаем первую страницу.
-    assembleStore.clearAssemble();
+    assemblyKitTable.clear();
     state.currentPage = 0;
     await updateData();
   } catch (error) {
@@ -1132,15 +1137,18 @@ const moreMinNull = (num: number): number => {
 
 const unmountUser = async (user: ModelUser): Promise<void> => {
   if (state.type_open_user === 'set_for_kits') {
-    await assembleStore.fetchUpdateAssembleKitResponsible({
-      id: state.getAssembles[state.selectUserIndex]?.kit?.id,
-      userId: user?.id
-    });
+    const kit = await assembleApi.updateAssembleKitResponsible(
+      state.getAssembles[state.selectUserIndex]?.kit?.id,
+      user?.id
+    );
+
+    // Применяем подтверждённое изменение только к наборам текущей таблицы.
+    if (kit) assemblyKitTable.updateKit(kit);
   }
 
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
-    assembleStore.clearAssemble();
+    assemblyKitTable.clear();
     state.currentPage = 0;
     state.responsibleUser = user;
     setPath();
@@ -1150,7 +1158,9 @@ const unmountUser = async (user: ModelUser): Promise<void> => {
   state.showModalUser = false;
 };
 
-const toProduction = (ass: ModelAssemble) => {
+/** Переключает выбранную сборку в локальной таблице комплектов. */
+const toProduction = (ass: IAssemblyKitRow): void => {
+  // Повторный выбор снимает прежнее выделение строки.
   if (state.selectedAssembly?.id === ass.id) {
     state.selectedAssembly = null;
   } else {
@@ -1229,7 +1239,7 @@ const keySearch = async str => {
   state.cbedsIds = [];
   state.productIds = [];
   state.responsibleUser = null;
-  assembleStore.clearAssemble();
+  assemblyKitTable.clear();
   state.currentPage = 0;
   setPath();
   await updateData();
@@ -1251,9 +1261,9 @@ const banComplect = async () => {
     return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
 
   state.loader = true;
-  await assembleStore.fetchAssemblyKitBan(state.banId);
+  await assembleApi.banAssembleKit(state.banId);
   await keySearch('');
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
+  state.disactiveCount = await assembleApi.fetchCountDisactiveKits('all');
   state.loader = false;
 };
 
@@ -1282,7 +1292,7 @@ const updateData = async (): Promise<void> => {
 
   try {
     // Запрашиваем строки таблицы с текущей пагинацией и фильтрами.
-    await assembleStore.fetchGetAssembleKit({
+    await assemblyKitTable.loadPage({
       currentPage: state.currentPage,
       offset: 0,
       status: state.val_status,
@@ -1328,7 +1338,7 @@ const unmountRefresh = async (): Promise<void> => {
     setPath();
 
     // Повторяем запрос таблицы без сброса выбранных фильтров.
-    assembleStore.clearAssemble();
+    assemblyKitTable.clear();
     state.currentPage = 0;
     await updateData();
   } catch (error) {
@@ -1356,12 +1366,16 @@ const leftSubmitted = ({ submitted, collected }): number =>
 
 const kitsLength = ass => ass.assembly_kits?.length || 0;
 
-const numShipmentsKit = ({ shipments }) => {
+/** Возвращает прежнее представление номеров заказов набора. */
+const numShipmentsKit = ({ shipments }: ModelAssembleKit): string => {
+  // Для набора без заказов сохраняем прочерк в таблице.
   if (!shipments?.length) return '-';
   return shipments.map(el => el.number_order).join(', ');
 };
 
-const openListWaybillForStock = (assembly: ModelAssemble) => {
+/** Открывает накладные для активных наборов выбранной сборки. */
+const openListWaybillForStock = (assembly: IAssemblyKitRow): void => {
+  // Сохраняем прежнюю фильтрацию наборов по актуальности спецификации.
   state.selectedAssembly = {
     ...assembly,
     assembly_kits: assembly.assembly_kits.filter(
@@ -1397,7 +1411,7 @@ const callPaginationAssmeble = (event: Event) => {
 
 const clearAllKomplect = async () => {
   state.searchStr = '';
-  assembleStore.clearAssemble();
+  assemblyKitTable.clear();
   state.currentPage = 0;
   state.isShowDeactivate = false;
 };
@@ -1414,7 +1428,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 const showDesactiveKits = async (): Promise<void> => {
   state.loader = true;
   state.searchStr = '';
-  assembleStore.clearAssemble();
+  assemblyKitTable.clear();
   state.currentPage = 0;
   state.isShowDeactivate = true;
 
@@ -1474,10 +1488,10 @@ onMounted(async () => {
     await setIdsForRequest();
 
     // Загружаем счетчик измененных наборов для фильтра страницы.
-    state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
+    state.disactiveCount = await assembleApi.fetchCountDisactiveKits('all');
 
     // Очищаем прошлые строки перед первичной загрузкой таблицы.
-    assembleStore.clearAssemble();
+    assemblyKitTable.clear();
     state.currentPage = 0;
     await updateData();
 

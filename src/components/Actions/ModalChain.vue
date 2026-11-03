@@ -63,7 +63,7 @@ import { isEmpty } from 'lodash';
 import { computed, markRaw, onMounted, reactive, ref, watch } from 'vue';
 import { VueFlow } from '@vue-flow/core';
 import type { Edge, NodeChange, NodeMouseEvent } from '@vue-flow/core';
-import { useActionsStore } from '@/stores/actions';
+import useActions from '@/api/actions';
 import type {
   IActionChainNode,
   IModalChainProps
@@ -75,7 +75,7 @@ import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 
-const actionStore = useActionsStore();
+const { fetchActionWithChilds } = useActions();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalChainProps>(), {});
@@ -210,7 +210,7 @@ const setActualData = async (): Promise<void> => {
   state.loader = true;
   try {
     // Загружаем данные, без которых модальное окно не может быть отображено.
-    const action = await actionStore.fetchActionWithChilds(props.actionId);
+    const action = await fetchActionWithChilds(props.actionId);
     if (!action) {
       // Пустой ответ считаем ошибкой основного запроса.
       state.isFetchError = true;

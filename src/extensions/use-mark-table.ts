@@ -1,21 +1,19 @@
 import { TMarkResultFetch } from '@/extensions/interface/interface';
-import { useMarkStore } from '@/stores/marks';
+import useMarksApi from '@/api/marks';
+import type { ModelMarks } from '@pksep/zod-shared';
+import type { IMarkTable, IMarkTableState } from './interface/mark-table';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import { handleScroll } from '@/utils/pagination';
-import { storeToRefs } from 'pinia';
 import { computed, reactive, ref } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
 
-const useMarkTable = () => {
-  const markStore = useMarkStore();
-  const { getMarksCount, getMarks } = storeToRefs(markStore);
-  const state = reactive<{
-    isScrolling: boolean;
-    isLoading: boolean;
-    isPaginating: boolean;
-    isFetchError: boolean;
-  }>({
+/** Хранит строки и пагинацию только текущей таблицы выполненных работ. */
+const useMarkTable = (): IMarkTable => {
+  const marksApi = useMarksApi();
+  const getMarks = ref<ModelMarks[]>([]);
+  const getMarksCount = ref(0);
+  const state = reactive<IMarkTableState>({
     isScrolling: false,
     isLoading: false,
     isPaginating: false,
@@ -42,7 +40,7 @@ const useMarkTable = () => {
     state.isFetchError = false;
 
     // Выполняем запрос без предварительной очистки отображаемых строк.
-    const result = await markStore.fetchResultWorkMarks({
+    const result = await marksApi.fetchResultWorkMarks({
       page: page.value,
       searchString: searchString.value,
       ...data
@@ -55,6 +53,15 @@ const useMarkTable = () => {
       // Сохраняем текущие строки и включаем возможность повторного запроса.
       state.isFetchError = true;
       return false;
+    }
+
+    // Первая страница заменяет строки, последующие сохраняют порядок накопления.
+    if (page.value === 0) {
+      getMarks.value = result.rows;
+      getMarksCount.value = result.count;
+    } else {
+      getMarks.value = getMarks.value.concat(result.rows);
+      getMarksCount.value = result.rows.length ? result.count : 0;
     }
 
     // Сообщаем вызывающему коду об успешном обновлении данных.
@@ -147,8 +154,11 @@ const useMarkTable = () => {
     });
   };
 
+  /** Сбрасывает строки и пагинацию перед новым запросом. */
   const clearMarkResults = (): void => {
-    markStore.clearMarksData();
+    // Сброс затрагивает только текущую таблицу.
+    getMarks.value = [];
+    getMarksCount.value = 0;
     page.value = 0;
   };
 

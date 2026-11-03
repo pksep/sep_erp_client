@@ -1,5 +1,5 @@
 import { IComing } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -7,15 +7,15 @@ import {
   ModelMetaloworkingComing,
   ParentTypeEnum
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { reactive, toValue, watch } from 'vue';
+import { useComingMetalworkingTable } from '@/extensions/use-metalworking-table';
 
 const useComingMetalloworkingTable = (
   options: IExtenstionOptions & { isCanWatch: () => boolean }
 ) => {
-  const metalWorkingStore = useMetalworkingStore();
-  const { getMetaloworkings, getMetaloworkingsCount } =
-    storeToRefs(metalWorkingStore);
+  const metalworkingTable = useComingMetalworkingTable();
+  const { getMetaloworkings, getMetaloworkingsCount } = metalworkingTable;
 
   const state = reactive<{
     isScrolling: boolean;
@@ -42,7 +42,7 @@ const useComingMetalloworkingTable = (
 
   const fetchMetaloworkingComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      await metalWorkingStore.fetchMetaloworkingComing({
+      await metalworkingTable.fetchMetaloworkingComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
@@ -82,7 +82,7 @@ const useComingMetalloworkingTable = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      metalWorkingStore.clearMetallworking();
+      metalworkingTable.clearMetallworking();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее

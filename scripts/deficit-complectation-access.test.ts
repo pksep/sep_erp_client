@@ -28,7 +28,7 @@ describe('deficit complectation without catalog permissions', () => {
     }));
     const useComposable = loadComposable('components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation.ts', 'useDeficitComplectation', {
       ...shared, reactive, isNumber, DeficitComplectationEnum, formatDeficitComplectationNumber,
-      useAssemble: () => ({ fetchDeficitComplectation }), useAssembleStore: () => ({})
+      useAssemble: () => ({ fetchDeficitComplectation })
     });
     const { state, setComplectations } = useComposable();
     const assembly = {

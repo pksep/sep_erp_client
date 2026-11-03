@@ -2,7 +2,7 @@ import {
   IMetalloworkingTableOperationItemExtenasion,
   TMetalloworkingTableOperationSortField
 } from '@/components/Metalloworking/interfaces/interfaces';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { ITableSortThItem } from '@/UI/interfaces/interfaces';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -54,7 +54,6 @@ const useMetalloworkingTableOperation = (
     };
   }
 ) => {
-  const metalloworkinStore = useMetalworkingStore();
   const { fetchOperationPagination } = useMetalloworking();
   const { setQueries } = useFilters();
   const { signal, createUpdateDataSignal } = useSignal();
@@ -347,7 +346,6 @@ const useMetalloworkingTableOperation = (
       state.page = 0;
       // При смене фильтров сохраняем строки до успешного ответа.
       if (!preserveItems) state.items = [];
-      metalloworkinStore.clearMetallworking();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее

@@ -3,21 +3,21 @@ import {
   ExcelExportReportType,
   type CreateProductionEquipmentSummaryExcelExport
 } from '@pksep/zod-shared';
-import { useProductionTaskStore } from '@/stores/production-task';
+
 import useTypeOperationFilter from '@/UI/Filters/extension/use-type-operation-filter';
 import { showMessage } from '@/utils/helpers/show-message';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { isClientError } from '@pksep/reqi';
 import { StockOrderType } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import useProductionTaskApi from '@/api/production-task';
 
 const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
-  const productionTaskStore = useProductionTaskStore();
-  const { getAllTaskForAllEquipment } = storeToRefs(productionTaskStore);
+  const productionTaskApi = useProductionTaskApi();
   const state = reactive<{
     isScrolling: boolean;
     items: any[];
@@ -53,7 +53,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
     try {
       const func = async (): Promise<any | null> => {
-        const res = await productionTaskStore.fetchGetTaskForAllEquipment(
+        const res = await productionTaskApi.fetchTasksForAllEquipment(
           state.typeOperationId
         );
 
@@ -64,7 +64,7 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
           return;
         }
 
-        state.items = getAllTaskForAllEquipment.value.map(getTableItem);
+        state.items = res.unicalEquipmentsArray.map(getTableItem);
 
         if (stateTypeOperationFilter.options.length === 0)
           setOptions(res.operations);
@@ -96,7 +96,8 @@ const useTableEquipmentByProductionTask = (options?: IExtenstionOptions) => {
 
   const clearPagination = (): void => {
     const func = (): void => {
-      productionTaskStore.cleanProductionTask();
+      // Сброс относится только к текущей таблице оборудования.
+      state.items = [];
     };
 
     if (options?.decorators?.clearPagination) {

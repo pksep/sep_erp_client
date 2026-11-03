@@ -591,7 +591,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
@@ -633,7 +633,7 @@ const ModalCompany = defineAsyncComponent(
 );
 
 const shipmentsStore = useShipmentStore();
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const permissionsStore = usePermissionsStore();
 
 const emit = defineEmits([
@@ -1004,10 +1004,10 @@ const openWaybillModal = async shipments => {
     showMessage('', 'Невозможно открыть продукт', 'w');
     return;
   }
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
-    typeIzd: IzdType.product
-  });
+  const assembly = await assembleApi.fetchAssembleByIzdId(
+    productId,
+    IzdType.product
+  );
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
   state.showWaybill = true;

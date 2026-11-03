@@ -18,11 +18,11 @@
       :placeholder="$tt('tables.product.placeholder')"
       :search-string="props.searchString"
       :title="$tt('tables.product.title')"
-      :total-items-count="canView ? productStore.allProductsCount : 0"
+      :total-items-count="canView ? productTable.allProductsCount : 0"
       :with-operations-items-count="
         canView ? state.withOperationsProductsCount.length : 0
       "
-      @clear-all-items-mutation="productStore.clearProduct"
+      @clear-all-items-mutation="productTable.clearProduct"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -143,8 +143,10 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { useProductTable } from '@/extensions/use-product-table';
 
 const productStore = useProductStore();
+const productTable = useProductTable();
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -166,7 +168,7 @@ const state = reactive({
   withOperationsProductsCount: [],
   allProduct: computed(() =>
     canView.value
-      ? productStore.allProduct.filter(item =>
+      ? productTable.allProduct.filter(item =>
           props.idsToIgnore !== undefined
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -314,7 +316,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     });
 
   // Основная страница отправляется сразу при каждом поиске.
-  await productStore.fetchAllProductPagination(
+  await productTable.fetchAllProductPagination(
     parametrs,
     deleteOlds,
     () => fetchId === currentFetchId.value

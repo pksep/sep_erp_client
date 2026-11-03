@@ -62,9 +62,10 @@
 import { useTour } from '@/extensions/use-tour';
 import { modalListWayBillProvidersTour } from './modal-list-way-bill-providers.tour';
 import { reactive, computed, onMounted } from 'vue';
-import { useCompanyStore } from '@/stores/company';
+
 import BuyersTable from '@/components/BaseBuyer/BuyersTable.vue';
 import { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
+import { useCompanyTable } from '@/extensions/use-company-table';
 
 const props = withDefaults(
   defineProps<{
@@ -82,13 +83,13 @@ const emit = defineEmits<{
   (e: 'unmount'): void;
 }>();
 
-const companyStore = useCompanyStore();
+const companyTable = useCompanyTable();
 
 const state = reactive({
   openModal: false,
   selectedBuyer: null as ModelCompany | null,
-  allBuyers: computed(() => companyStore.allCompanies as ModelCompany[]),
-  allBuyersCount: computed(() => companyStore.allCompaniesCount),
+  allBuyers: computed(() => companyTable.allCompanies as ModelCompany[]),
+  allBuyersCount: computed(() => companyTable.allCompaniesCount),
   searchData: '',
   currentPage: 0,
   searchString: '',
@@ -113,12 +114,12 @@ const closeModal = () => {
 const keySearch = async (key: string) => {
   state.currentPage = 0;
   state.searchString = key;
-  companyStore.clearCompanyPagination();
+  companyTable.clearCompanyPagination();
   await updateData();
 };
 
 const updateData = async () => {
-  await companyStore.fetchAllCompaniesPagination({
+  await companyTable.fetchAllCompaniesPagination({
     ...state.params,
     page: state.currentPage,
     searchString: state.searchString

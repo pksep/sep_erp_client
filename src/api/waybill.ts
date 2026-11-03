@@ -1,8 +1,10 @@
 import serverApi from '@/utils/api/server-api';
 import {
+  CreateWaybillDtoZodType,
   IPaginationReturnData,
   ModelWaybill,
   ProductionOperationType,
+  QueueResponseType,
   UpdateWaybillDto
 } from '@pksep/zod-shared';
 import type {
@@ -58,6 +60,26 @@ const useWaybill = (): IWaybillApi => {
     return result;
   };
 
+  /** Создаёт накладную через очередь и загружает её полную карточку. */
+  const createWaybill = async (
+    dto: CreateWaybillDtoZodType
+  ): Promise<ModelWaybill | null> => {
+    // Сохраняем существующий маршрут очереди и исходный DTO создания.
+    const result = await serverApi.post<QueueResponseType<ModelWaybill>>(
+      '/waybill/create',
+      dto,
+      { parsed: true }
+    );
+
+    // Для чтения карточки нужен JSON-ответ очереди, а не другой формат HTTP-клиента.
+    if (typeof result !== 'object' || result === null || !('data' in result)) {
+      throw new TypeError('Неверный ответ при создании накладной');
+    }
+
+    // Модалка получает полную карточку после завершения создания, как раньше.
+    return fetchWaybillById(result.data.id);
+  };
+
   /** Обновляет поля и вложения накладной. */
   const updateWaybill = async (
     dto: UpdateWaybillDto
@@ -78,11 +100,12 @@ const useWaybill = (): IWaybillApi => {
     return result;
   };
 
-  // Публикуем методы для существующих потребителей API и store.
+  // Публикуем методы для существующих потребителей API.
   return {
     fetchWaybills,
     fetchWaybillsByStockOrder,
     fetchWaybillById,
+    createWaybill,
     updateWaybill,
     fetchLastWaybill
   };

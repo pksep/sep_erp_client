@@ -24,8 +24,6 @@ import {
   WorkloadByEntityDtoZodType,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  ModelAssemble,
-  ModelMetaloworking,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   OrdersSummaryByEntityRowZodType,
@@ -62,6 +60,7 @@ import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dis
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
 import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
+import type { IProductionTaskPlanResponse } from './interface/production-task-plan.interface';
 import type { IWorkloadCalendarResponse } from './interface/workload-calendar-response.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
@@ -118,13 +117,13 @@ const useProductionTask = () => {
    */
   const fetchPlanForProductionTask = async (
     data: PlanForProductionTaskDtoZodType
-  ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> => {
+  ): Promise<IProductionTaskPlanResponse> => {
     // Отправляем параметры плана через единый HTTP-клиент приложения.
     const response = await serverApi.post('/production-task/by-plan', data, {
       parsed: true
     });
 
-    // Возвращаем ответ для обновления состояния production-task store.
+    // Возвращаем плоскую страницу для локального состояния формы ПЗ.
     return response;
   };
 

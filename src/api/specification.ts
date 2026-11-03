@@ -37,7 +37,7 @@ const useSpecification = (): ISpecificationApi => {
       parsed: true
     });
 
-    // Возвращаем три массива атрибутов вызывающему store.
+    // Возвращаем три массива атрибутов вызывающему компоненту.
     return response;
   };
 

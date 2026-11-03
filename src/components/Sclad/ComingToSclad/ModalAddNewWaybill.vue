@@ -318,7 +318,7 @@ import {
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { useWaybillsStore } from '@/stores/waybills';
+import useWaybill from '@/api/waybill';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
@@ -520,7 +520,7 @@ const {
   fetchDeliveryOrdersByCompany,
   fetchDeliveryPositionsById
 } = useDelivery();
-const waybillStore = useWaybillsStore();
+const { createWaybill } = useWaybill();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   dataTestid: 'ModalAddNewWaybill'
@@ -877,7 +877,7 @@ const handleCreateWaybill = async (): Promise<void> => {
       return showMessage('', 'Выберите позиции для прихода', 'w');
     }
 
-    const res = await waybillStore.fetchPushWaybillCreate({
+    const res = await createWaybill({
       sclad: state.isSclad,
       documentsIds: documentsIds,
       productList,

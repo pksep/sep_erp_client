@@ -73,7 +73,7 @@
 import { random } from 'lodash';
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
-import { useEquipmentStore } from '@/stores/equipment';
+
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -90,6 +90,8 @@ import {
   getQueryString,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import { useEquipmentTable } from '@/extensions/use-equipment-table';
+
 const ModalInformation = defineAsyncComponent(
   () => import('@/components/Equipment/ModalInformation.vue')
 );
@@ -103,7 +105,7 @@ const props = withDefaults(defineProps<ITableEquipmentList>(), {
   isSortedByOwn: false
 });
 
-const equipmentStore = useEquipmentStore();
+const equipmentTable = useEquipmentTable();
 const route = useRoute();
 const { setQueries } = useFilters();
 const canSaveFilters = computed(() => route.name === 'baseequipment');
@@ -125,18 +127,18 @@ const state = reactive({
     subType: getQueryString(route.query.equipmentSubTypeQ),
     equipment: getQueryString(route.query.equipmentQ)
   },
-  allEquipmentType: computed(() => equipmentStore.allEquipmentType),
-  allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
+  allEquipmentType: computed(() => equipmentTable.allEquipmentType),
+  allEquipmentSubtype: computed(() => equipmentTable.allEquipmentSubtype),
   allEquipment: computed(() =>
-    equipmentStore.allEquipment.filter(
+    equipmentTable.allEquipment.filter(
       item => !props.hiddenIds.includes(item.id)
     )
   ),
-  allEquipmentTypeCount: computed(() => equipmentStore.allEquipmentTypeCount),
+  allEquipmentTypeCount: computed(() => equipmentTable.allEquipmentTypeCount),
   allEquipmentSubtypeCount: computed(
-    () => equipmentStore.allEquipmentSubtypeCount
+    () => equipmentTable.allEquipmentSubtypeCount
   ),
-  allEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
+  allEquipmentCount: computed(() => equipmentTable.allEquipmentCount),
   unmountPagination: {
     type: null,
     subType: null,
@@ -220,13 +222,13 @@ const dblclickItem = (id: number): void => {
 };
 
 const clearEquipmentType = () => {
-  equipmentStore.clearEquipmentType();
+  equipmentTable.clearEquipmentType();
 };
 const clearEquipmentSubtype = () => {
-  equipmentStore.clearEquipmentSubtype();
+  equipmentTable.clearEquipmentSubtype();
 };
 const clearEquipment = () => {
-  equipmentStore.clearEquipment();
+  equipmentTable.clearEquipment();
 };
 
 watch(
@@ -334,17 +336,17 @@ const updateFunction = {
   type: type =>
     updateTableData('type', type, {
       fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentTypePagination(parametrs)
+        await equipmentTable.fetchEquipmentTypePagination(parametrs)
     }),
   subType: subType =>
     updateTableData('subType', subType, {
       fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentSubtypePagination(parametrs)
+        await equipmentTable.fetchEquipmentSubtypePagination(parametrs)
     }),
   equipment: equipment =>
     updateTableData('equipment', equipment, {
       fetch: async parametrs =>
-        await equipmentStore.fetchEquipmentPagination(parametrs)
+        await equipmentTable.fetchEquipmentPagination(parametrs)
     })
 };
 

@@ -84,11 +84,11 @@ import { useModal } from '@/extensions/use-modal';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { useTechProcess } from '@/stores/techprocess';
+import useTechProcess from '@/api/tech-process';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType, OperationTime } from '@pksep/zod-shared';
 
-const techProcessesStore = useTechProcess();
+const { fetchGetTechProcess } = useTechProcess();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -129,7 +129,7 @@ onMounted(async () => {
   } else return destroyModalF();
 
   if (state.tp && state.tp?.id) {
-    state.tp = await techProcessesStore.fetchTechProcess(state.tp.id);
+    state.tp = await fetchGetTechProcess(state.tp.id);
     if (state.tp) state.operations = state.tp.operations;
   }
 });
