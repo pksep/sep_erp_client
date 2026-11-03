@@ -427,7 +427,7 @@ await check(
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     app.component(
-      'TaskCard',
+      'YTable',
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     const taskTemplate = parse(
@@ -447,6 +447,7 @@ await check(
           title: props.title,
           selectedStatus: null,
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
+          columns: [],
           visibleItems: [],
           state: { loading: false, hasMore: false },
           sectionPreferences: {
