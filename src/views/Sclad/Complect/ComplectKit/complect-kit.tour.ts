@@ -74,7 +74,8 @@ export const complectKitTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ComplectKit-Column-Naimenovanie-6"]' },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description:
+        'Наименование СБ или изделия открывает карточку. Иконка внизу ячейки показывает количество операций и открывает производственный путь.'
     }
   },
   {
