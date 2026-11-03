@@ -415,6 +415,7 @@ await check(
       'ProjectsActivity',
       'ModalProject',
       'ProjectMembersBadge',
+      'AccordionButton',
       'ActivityCounter'
     ]) {
       app.component(
@@ -427,7 +428,7 @@ await check(
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     app.component(
-      'TaskCard',
+      'YTable',
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     const taskTemplate = parse(
@@ -445,8 +446,10 @@ await check(
         setup: (props, { emit }) => ({
           scope: props.scope,
           title: props.title,
-          selectedStatus: null,
+          selectedStatuses: [],
+          setStatuses: (): void => {},
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
+          columns: [],
           visibleItems: [],
           state: { loading: false, hasMore: false },
           sectionPreferences: {

@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const timeTrackingTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TimeTracking-Today"]' },
+    content: {
+      title: 'Сегодня',
+      description:
+        'Плавно прокрутите таблицу к сегодняшнему дню. Если он вне выбранного периода, откроется текущий месяц. При входе на страницу сегодняшний день показывается автоматически.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TimeTracking-Period"]' },
     content: {
       title: 'Период',

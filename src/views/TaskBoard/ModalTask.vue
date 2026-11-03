@@ -46,6 +46,27 @@
         </template>
         <template v-if="hasPersistedTask" #before-share>
           <YTooltip
+            v-if="props.showOpenOnBoard"
+            hint="Открыть на доске"
+            position="bottom-center"
+            size="small"
+          >
+            <YButton
+              aria-label="Открыть на доске"
+              class="task-modal__header-action"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-OpenOnBoard`"
+              @click.stop="emit('open-on-board')"
+            >
+              <YIcon
+                color="var(--text-disabled)"
+                name="external-link"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
+          </YTooltip>
+          <YTooltip
             v-if="
               canDetachSubtask &&
               !isArchived &&
@@ -481,9 +502,11 @@
         :data-testid="`${props.dataTestid}-Description`"
         :editable="!isArchived && fieldPermissions.canEditDescription"
         :emit-model-sync="false"
+        :max-paste-length="TASK_DESCRIPTION_MAX_LENGTH"
         :mention-participants="mentionParticipants"
         :model-value="state.form.description"
         :upload-fn="uploadTaskContentFile"
+        @paste-rejected="showWarning"
         @update:model-value="handleDescriptionUpdate"
         @uploading-change="handleContentUploading"
       />
@@ -739,6 +762,7 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalTaskTour } from './modal-task.tour';
+import { TASK_DESCRIPTION_MAX_LENGTH } from './utils/task-description';
 import {
   computed,
   defineAsyncComponent,
@@ -849,6 +873,7 @@ const writeExpandedPreference = (value: boolean): void => {
 };
 
 export interface IModalTaskProps {
+  showOpenOnBoard?: boolean;
   boardArchived?: boolean;
   open: boolean;
   isSaving?: boolean;
@@ -932,6 +957,7 @@ export interface ITaskSavePayload {
 }
 
 const emit = defineEmits<{
+  (e: 'open-on-board'): void;
   (e: 'location-saved', taskId: number, columnId: number): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-delete', taskNumber: number): void;
@@ -2943,6 +2969,8 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
+  /* Меню должно перекрывать соседнее поле даты со слоем 100. */
+  z-index: 101;
   right: 0;
   left: auto;
   min-width: 120px;

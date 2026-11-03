@@ -9,6 +9,7 @@ import { normalizeColumnStatus } from '../src/views/TaskBoard/utils/column-statu
 import type {
   IPersonalTaskList,
   IPersonalTaskPage,
+  IPersonalTaskSort,
   TPersonalTaskScope
 } from '../src/views/TaskBoard/interface/personal-task';
 import type {
@@ -27,13 +28,14 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     .replace(/^import[\s\S]*?;\n/gm, '')
     .replace('export function', 'function');
   const code = ts.transpileModule(
-    `${source}\nusePersonalTaskList(kind, status);`,
+    `${source}\nusePersonalTaskList(kind, status, sort);`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
   ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
-  const status = ref<TColumnStatus | null>(null);
+  const status = ref<TColumnStatus[]>([]);
+  const sort = ref<IPersonalTaskSort | null>(null);
   const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
     ok: boolean;
@@ -46,6 +48,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     runInNewContext(code, {
       kind,
       status,
+      sort,
       ref,
       normalizeColumnStatus,
       reactive,
@@ -56,12 +59,14 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
           selected: string,
           offset: number,
           _limit: number,
-          columnStatus?: TColumnStatus | null
+          columnStatuses: TColumnStatus[],
+          order: IPersonalTaskSort | null
         ): Promise<{ ok: boolean; data: IPersonalTaskPage }> => {
           requests.push({
             scope: selected,
             offset,
-            ...(columnStatus ? { columnStatus } : {})
+            ...(columnStatuses.length ? { columnStatuses } : {}),
+            ...(order ? { sort: order } : {})
           });
 
           return new Promise(resolve => pending.push(resolve));
@@ -86,6 +91,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     list,
     auth,
     status,
+    sort,
     requests,
     errors,
     scope,
@@ -105,11 +111,11 @@ async function flush(): Promise<void> {
 describe('personal task lists', () => {
   it('resets pagination on a status change and rejects the previous filter response', async (): Promise<void> => {
     const test = harness();
-    test.status.value = 'in_review';
+    test.status.value = ['in_review', 'in_progress'];
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 0,
-      columnStatus: 'in_review'
+      columnStatuses: ['in_review', 'in_progress']
     });
     test.resolve({
       items: [{ task: { id: 1 }, projectId: 1, projectPrefix: 'OLD' }],
@@ -136,14 +142,20 @@ describe('personal task lists', () => {
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 1,
-      columnStatus: 'in_review'
+      columnStatuses: ['in_review', 'in_progress']
     });
     test.resolve({ items: [], offset: 1, hasMore: false });
     await pending;
-    test.status.value = null;
+    test.status.value = [];
     expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
     test.resolve({ items: [], offset: 0, hasMore: false });
     await flush();
+    test.sort.value = { field: 'startDate', descending: true };
+    expect(test.requests.at(-1)).toEqual({
+      scope: 'created',
+      offset: 0,
+      sort: { field: 'startDate', descending: true }
+    });
     test.scope.stop();
   });
   it('opens the canonical modal route without reading the feed or leaving projects', async (): Promise<void> => {
@@ -228,7 +240,7 @@ describe('personal task lists', () => {
     );
   });
 
-  it('places both sections after MyProjects and uses actual standard accordion/list row without invented empty states', (): void => {
+  it('places both collapsible task tables after MyProjects', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
     expect(page.indexOf('scope="created"')).toBeGreaterThan(
       page.indexOf('</component>')
@@ -258,12 +270,11 @@ describe('personal task lists', () => {
         source: descriptor.template!.content
       }).errors
     ).toEqual([]);
-    expect(component).toContain('<YAccordion');
-    expect(component).toContain('<TaskCard');
-    expect(component).toContain('view="list"');
+    expect(component).toContain('<details');
+    expect(component).toContain('<YTable');
+    expect(component).toContain('<YTableRow');
     expect(component).toContain('<YSkeleton');
     expect(component).not.toContain('<Loader');
-    expect(component).not.toContain('Нет задач');
     expect(page).toContain('taskProject: String(item.projectId)');
     expect(page).toContain('task: String(item.task.id)');
   });
@@ -383,7 +394,8 @@ describe('personal task lists', () => {
       }).outputText,
       {
         computed,
-        selectedStatus: ref(null),
+        selectedStatuses: ref([]),
+        sort: ref(null),
         state,
         board,
         props: { scope: 'assigned' },

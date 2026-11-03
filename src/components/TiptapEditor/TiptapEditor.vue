@@ -177,6 +177,7 @@ import { showMessage } from '@/utils/helpers/show-message';
 
 import Image from '@tiptap/extension-image';
 import TaskImage from './TaskImage';
+import { PasteGuard } from './PasteGuard';
 import FileAttachment from './FileAttachmentNode';
 import type {
   ITiptapEditorProps,
@@ -203,6 +204,7 @@ const props = withDefaults(defineProps<ITiptapEditorProps>(), {
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
   (e: 'uploading-change', value: boolean): void;
+  (e: 'paste-rejected', message: string): void;
 }>();
 
 // === Refs ===
@@ -1005,6 +1007,11 @@ const editor = useEditor({
     }),
     TableKit,
     FileAttachment,
+    PasteGuard.configure({
+      // Без лимита расширение не регистрирует обработчики других редакторов.
+      maxLength: props.maxPasteLength ?? 0,
+      onRejected: (message: string): void => emit('paste-rejected', message)
+    }),
     // Без явного включения упоминаний другие потребители сохраняют прежнюю схему.
     ...(props.mentionsEnabled ? [MentionNode] : []),
     ...(props.collaboration

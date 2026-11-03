@@ -1,13 +1,17 @@
 <template>
-  <YAccordion
+  <details
     class="projects-tasks-section"
     :data-testid="`ProjectsPage-Tasks-${scope}`"
     :data-tour-id="`ProjectsPage-Tasks-${scope}`"
     :open="sectionPreferences.isOpen(scope)"
     @toggle="handleToggle"
   >
-    <template #summary>
-      <span class="projects-tasks-section__title">{{ title }}</span>
+    <summary class="projects-tasks-section__summary">
+      <AccordionButton
+        aria-hidden="true"
+        :is-open="sectionPreferences.isOpen(scope)"
+      />
+      <h3 class="projects-tasks-section__title">{{ title }}</h3>
       <div
         class="projects-tasks-section__filter"
         :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
@@ -20,12 +24,10 @@
           show-clear-button
           :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
           :icon-name="''"
-          :multiply="false"
+          :max-show-count="1"
           :options="statusOptions"
-          :selected-values="selectedStatus ? [selectedStatus] : []"
-          @change="
-            values => (selectedStatus = normalizeColumnStatus(values[0]))
-          "
+          :selected-values="selectedStatuses"
+          @change="setStatuses"
         />
       </div>
       <CommentCounter
@@ -35,26 +37,152 @@
         :total="commentCounters.state.scopes[scope].total"
         :unread="commentCounters.state.scopes[scope].unread"
       />
-    </template>
+    </summary>
     <div class="projects-tasks-section__body">
-      <TaskCard
-        v-for="item in visibleItems"
-        :key="item.task.id"
-        view="list"
-        read-only
-        :column-status="item.columnStatus ?? null"
-        :comment-counter="commentCounters.taskCounter(item.task.id)"
-        :prefix="item.projectPrefix"
-        :tag-options="projectTags(item.projectId)"
-        :task="item.task"
-        :users="projectUsers(item.projectId)"
-        @click="emit('openTask', item)"
-      />
-      <YSkeleton
-        v-for="index in state.loading ? 3 : 0"
-        :key="`skeleton-${index}`"
-        class="projects-tasks-section__skeleton"
-      />
+      <YTable
+        class="projects-tasks-section__table"
+        :aria-label="title"
+        :column-count="columns.length"
+        :is-show-vertical-scroll="false"
+      >
+        <template #colspan>
+          <col
+            v-for="column in columns"
+            :key="column.label"
+            :style="{ width: column.width }"
+          />
+        </template>
+        <template #head>
+          <YHeadTableRow>
+            <template v-for="column in columns" :key="column.label">
+              <TableThSort
+                v-if="'sortField' in column"
+                scope="col"
+                :aria-sort="
+                  sort?.field === column.sortField
+                    ? sort.descending
+                      ? 'descending'
+                      : 'ascending'
+                    : !sort && column.sortField === 'dueDate'
+                      ? 'ascending'
+                      : 'none'
+                "
+                :model-value="
+                  sort?.field === column.sortField ? sort.descending : undefined
+                "
+                @unmount-change="
+                  direction => setDateSort(column.sortField, direction)
+                "
+              >
+                {{ column.label }}
+              </TableThSort>
+              <YTableTh v-else scope="col">{{ column.label }}</YTableTh>
+            </template>
+          </YHeadTableRow>
+        </template>
+        <template #body>
+          <YTableRow
+            v-for="item in visibleItems"
+            :key="item.task.id"
+            class="projects-tasks-section__row"
+            @click="emit('openTask', item)"
+          >
+            <YTableTd
+              >{{ item.projectPrefix }}-{{ item.task.taskNumber }}</YTableTd
+            >
+            <YTableTd>
+              <button
+                class="link projects-tasks-section__task-link"
+                type="button"
+                :title="item.task.title"
+                @click.stop="emit('openTask', item)"
+              >
+                {{ item.task.title }}
+              </button>
+            </YTableTd>
+            <YTableTd>
+              <TaskPrioritySelect
+                inert
+                :model-value="item.task.priority"
+                :placeholder="item.task.priority ? '' : '—'"
+              />
+            </YTableTd>
+            <YTableTd>
+              <TaskTagsSelect
+                v-if="item.task.tags?.length"
+                inert
+                :model-value="item.task.tags"
+                :options="projectTags(item.projectId)"
+              />
+            </YTableTd>
+            <YTableTd>
+              {{
+                item.task.dueDate
+                  ? dateFormatter.format(item.task.dueDate)
+                  : '—'
+              }}
+            </YTableTd>
+            <YTableTd>{{
+              item.task.startDate
+                ? dateFormatter.format(item.task.startDate)
+                : '—'
+            }}</YTableTd>
+            <YTableTd>
+              <YTooltip
+                v-if="item.task.assigneeIds.length"
+                class="projects-tasks-section__assignee-tooltip"
+                position="top-center"
+                size="small"
+                type="black"
+                :hint="assigneeHint(item)"
+              >
+                <BoardUserFilter
+                  variant="task-card"
+                  inert
+                  :model-value="item.task.assigneeIds"
+                  :options="projectUsers(item.projectId)"
+                />
+              </YTooltip>
+            </YTableTd>
+            <YTableTd>
+              <YBadges
+                :text="
+                  statusByValue.get(item.columnStatus ?? '')?.label ??
+                  'Без статуса'
+                "
+                :type="
+                  statusByValue.get(item.columnStatus ?? '')?.type ??
+                  BadgesTypeEnum.disabled
+                "
+              />
+            </YTableTd>
+            <YTableTd>
+              <CommentCounter
+                v-if="commentCounters.taskCounter(item.task.id)"
+                v-bind="commentCounters.taskCounter(item.task.id)"
+              />
+            </YTableTd>
+          </YTableRow>
+          <YTableRow
+            v-for="index in state.loading ? 3 : 0"
+            :key="`skeleton-${index}`"
+          >
+            <YTableTd v-for="column in columns" :key="column.label">
+              <YSkeleton class="projects-tasks-section__skeleton" />
+            </YTableTd>
+          </YTableRow>
+          <YTableRow
+            v-if="
+              !visibleItems.length &&
+              !state.loading &&
+              !state.hasMore &&
+              !state.failed
+            "
+          >
+            <YTableTd :colspan="columns.length">Нет задач</YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
       <div
         v-if="state.hasMore && !state.failed"
         ref="sentinel"
@@ -62,22 +190,29 @@
         class="projects-tasks-section__sentinel"
       />
     </div>
-  </YAccordion>
+  </details>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { BadgesTypeEnum } from '@pksep/yui';
+import AccordionButton from '@/UI/AccordionButton.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   useTaskBoardProjectsStore,
   type IBoardUserOption
 } from '@/stores/task-board-projects';
 import { useTaskBoardStore } from '@/stores/task-board';
-import TaskCard, { type TagOption } from './TaskCard.vue';
+import type { TagOption } from './TaskCard.vue';
+import TaskPrioritySelect from './TaskPrioritySelect.vue';
+import TaskTagsSelect from './TaskTagsSelect.vue';
+import BoardUserFilter from './BoardUserFilter.vue';
 import type {
   IPersonalTaskItem,
-  IPersonalTaskSectionProps
+  IPersonalTaskSectionProps,
+  IPersonalTaskSort,
+  TPersonalTaskSortField
 } from './interface/personal-task';
 import { usePersonalTaskList } from './composables/usePersonalTaskList';
 import { useAuthStore } from '@/stores/auth';
@@ -93,15 +228,51 @@ import type { TColumnStatus } from './interface/column-status';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
-const selectedStatus = ref<TColumnStatus | null>(null);
+const selectedStatuses = ref<TColumnStatus[]>([]);
+
+/** Сохраняет только допустимые статусы из выбора в фильтре. */
+function setStatuses(values: string[]): void {
+  selectedStatuses.value = values
+    .map(normalizeColumnStatus)
+    .filter((status): status is TColumnStatus => status !== null);
+}
+
 const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
   value: option.value,
   label: option.label,
   type: BadgesTypeEnum[option.type]
 }));
+const statusByValue = new Map<string, (typeof statusOptions)[number]>(
+  statusOptions.map(option => [option.value, option])
+);
+
+const columns = [
+  { label: 'Номер', width: '88px' },
+  { label: 'Задача', width: 'auto' },
+  { label: 'Приоритет', width: '112px' },
+  { label: 'Теги', width: '92px' },
+  { label: 'Требуемое время готовности', width: '126px', sortField: 'dueDate' },
+  { label: 'Дата начала работ', width: '110px', sortField: 'startDate' },
+  { label: 'Исполнители', width: '100px' },
+  { label: 'Статус', width: '114px' },
+  { label: 'Комментарии', width: '105px' }
+] as const;
+
+const dateFormatter = new Intl.DateTimeFormat('ru-RU');
+const sort = ref<IPersonalTaskSort | null>(null);
+
+/** Сброс стрелки возвращает стандартный порядок по ближайшей готовности. */
+function setDateSort(
+  field: TPersonalTaskSortField,
+  descending: boolean | undefined
+): void {
+  sort.value = descending === undefined ? null : { field, descending };
+}
+
 const { state, loadMore, reload } = usePersonalTaskList(
   props.scope,
-  selectedStatus
+  selectedStatuses,
+  sort
 );
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
@@ -144,7 +315,9 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
     .filter(item => !item.task.isArchived)
     .filter(
       item =>
-        !selectedStatus.value || item.columnStatus === selectedStatus.value
+        !selectedStatuses.value.length ||
+        (item.columnStatus != null &&
+          selectedStatuses.value.includes(item.columnStatus))
     )
     .filter(
       item =>
@@ -153,12 +326,20 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
         item.task.assigneeIds.includes(self.key)
     )
     .sort((left, right) => {
-      const leftDate = left.task.dueDate?.getTime() ?? Infinity;
-      const rightDate = right.task.dueDate?.getTime() ?? Infinity;
+      const field = sort.value?.field ?? 'dueDate';
+      const leftDate = left.task[field]?.getTime();
+      const rightDate = right.task[field]?.getTime();
+      if (leftDate == null || rightDate == null) {
+        return (
+          Number(leftDate == null) - Number(rightDate == null) ||
+          left.task.id - right.task.id
+        );
+      }
 
       return (
-        (leftDate === rightDate ? 0 : leftDate - rightDate) ||
-        left.task.id - right.task.id
+        (sort.value?.descending
+          ? rightDate - leftDate
+          : leftDate - rightDate) || left.task.id - right.task.id
       );
     });
 });
@@ -170,6 +351,14 @@ function projectUsers(projectId: number): IBoardUserOption[] {
   );
 
   return usersOptions.value.filter(user => memberIds.has(user.key));
+}
+
+/** Показывает имена исполнителей, включая скрытых за счётчиком аватаров. */
+function assigneeHint(item: IPersonalTaskItem): string {
+  return projectUsers(item.projectId)
+    .filter(user => item.task.assigneeIds.includes(user.key))
+    .map(user => user.value)
+    .join(', ');
 }
 
 /** Теги одной строки нельзя подменять тегами соседнего проекта. */
@@ -245,56 +434,51 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.projects-tasks-section.accordion-yui-kit,
-.projects-tasks-section.accordion-yui-kit[open] {
-  --background: var(--surface-overlay);
-  --padding: 15px;
-  --padding-bottom: 15px;
+.projects-tasks-section {
+  --size-accordion-button: 25px;
+  --accordion-button-background-color: var(--action-secondary-bg);
   flex-shrink: 0;
   min-width: 0;
+  padding: 15px;
   background: var(--surface-overlay);
-  border-radius: 10px;
+  border-radius: 5px;
+}
+
+.projects-tasks-section__summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.projects-tasks-section__summary::-webkit-details-marker {
+  display: none;
+}
+
+.projects-tasks-section__summary :deep(.accordion-button) {
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__title {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  margin: 0;
+  font-size: 18px;
   font-weight: 400;
   color: var(--text-primary);
 }
 
-/* Счётчик и штатная стрелка занимают отдельные ячейки одной строки. */
-.projects-tasks-section :deep(.accordion-yui-kit__summary) {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  column-gap: 10px;
-}
-
-/* Прозрачность заголовка создаёт отдельный слой и прячет меню под соседними строками. */
-.projects-tasks-section :deep(.accordion-yui-kit__summary:hover) {
-  opacity: 1;
-}
-
 .projects-tasks-section__comments {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-up),
-.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-down) {
-  grid-column: 4;
-  grid-row: 1;
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__body {
   min-width: 0;
-  padding: 0 15px;
+  margin-top: 15px;
 }
 
 .projects-tasks-section__filter {
-  grid-column: 2;
-  grid-row: 1;
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__filter :deep(.filter-yui-kit) {
@@ -329,8 +513,66 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__skeleton {
-  height: 50px;
-  margin-bottom: 1px;
+  min-height: 1lh;
+}
+
+.projects-tasks-section__table :deep(.table__table) {
+  min-width: 992px;
+}
+
+/* Размеры шапки и ячеек совпадают с таблицей результатов в «Производстве». */
+.projects-tasks-section__table :deep(.table-th) {
+  --th-horizontal-padding: 4px;
+  height: 66px;
+}
+
+.projects-tasks-section__table :deep(.table-td) {
+  --td-vertical-padding: 2px;
+  height: 40px;
+}
+
+.projects-tasks-section__row {
+  cursor: pointer;
+}
+
+.projects-tasks-section__assignee-tooltip {
+  display: inline-flex;
+}
+
+.projects-tasks-section__row :deep(.priority-select__trigger),
+.projects-tasks-section__row :deep(.tags-select__trigger) {
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.projects-tasks-section__row :deep(.priority-select__clear),
+.projects-tasks-section__row :deep(.tags-select__clear) {
+  display: none;
+}
+
+.projects-tasks-section__row :deep(.tags-select__badge) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projects-tasks-section__task-link {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
 }
 .projects-tasks-section__sentinel {
   height: 1px;

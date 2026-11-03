@@ -14,6 +14,15 @@
           :range="range"
           @change="handleChange"
         />
+        <YButton
+          data-testid="TimeTracking-Today"
+          data-tour-id="TimeTracking-Today"
+          size="small"
+          type="primary"
+          @click="goToday"
+        >
+          Сегодня
+        </YButton>
         <YSwitch
           data-testid="TimeTracking-Source"
           theme="default"
@@ -29,7 +38,7 @@
         Время результатов работ недоступно для вашей роли
       </p>
 
-      <div class="time-sheet__table-wrapper">
+      <div ref="tableWrapper" class="time-sheet__table-wrapper">
         <YTable
           class="time-sheet__table"
           data-testid="TimeTracking-Table"
@@ -76,6 +85,7 @@
                 v-for="day in days"
                 :key="day.key"
                 scope="col"
+                :aria-current="day.key === todayKey ? 'date' : undefined"
                 :class="dayClass(day)"
                 :data-excel-column="`day:${day.key}`"
               >
@@ -283,7 +293,9 @@
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   watch
 } from 'vue';
@@ -322,6 +334,7 @@ import {
   timeDateKey
 } from './time-tracking';
 import { timeTrackingTour } from './time-tracking.tour';
+import { scrollTimeDayIntoView } from './time-table-navigation';
 import type { ISwitchEmitItem } from '@/extensions/interface/interface';
 import type {
   ITimeDay,
@@ -345,6 +358,8 @@ const { range, handleChange } = useCalendar({
 });
 const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
 const sourceMode = ref('Все записи');
+const tableWrapper = ref<HTMLElement | null>(null);
+const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
 const loading = ref(false);
 const error = ref('');
@@ -571,9 +586,33 @@ function formatEntryDate(date: string): string {
 function dayClass(day: ITimeDay): Record<string, boolean> {
   return {
     'time-sheet__weekend': day.weekend,
-    'time-sheet__today': day.key === timeDateKey(new Date())
+    'time-sheet__today': day.key === todayKey.value
   };
 }
+
+/** Возвращает текущий месяц при необходимости и плавно показывает сегодняшний день. */
+async function goToday(): Promise<void> {
+  const today = new Date();
+  todayKey.value = timeDateKey(today);
+
+  // Внутри выбранного периода меняется только прокрутка, без повторной загрузки отчёта.
+  if (
+    !period.value ||
+    today < period.value.start ||
+    today >= period.value.end
+  ) {
+    handleChange(getTimeMonthRange(today));
+  }
+
+  await nextTick();
+  scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'smooth');
+}
+
+onMounted(async (): Promise<void> => {
+  // Заголовок доступен уже во время загрузки строк; повторные загрузки не сбивают прокрутку.
+  await nextTick();
+  scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'instant');
+});
 
 /** Запускает подсказки для экрана учёта времени. */
 function startTour(): void {
@@ -718,7 +757,12 @@ td.time-sheet__total {
   background-color: var(--table-surface-accent);
 }
 .time-sheet__today {
-  background-color: var(--surface-brand);
+  background-color: var(--table-surface-card-blue);
+}
+/* Контрастная пара календаря остаётся заметной в обеих темах. */
+th.time-sheet__today {
+  color: var(--text-on-brand);
+  background-color: var(--action-primary-bg);
 }
 .time-sheet__summary {
   position: sticky;
