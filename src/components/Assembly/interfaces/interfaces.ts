@@ -85,6 +85,7 @@ export interface IComplectationChildProductionDelay {
 }
 
 export interface ICOmplectationTableNewProps extends IDataTestidProp {
+  hideCalculatedComplectationDate?: boolean;
   type: IzdType;
   items: IComplectationTableItem[];
   isFetchError?: boolean;

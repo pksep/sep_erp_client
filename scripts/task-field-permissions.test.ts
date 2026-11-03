@@ -75,18 +75,21 @@ describe('task controller permissions', () => {
     const controlled = { ...task, controllerIds: ['5', '9'] };
     expect(getTaskFieldPermissions(controlled, '3')).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
     });
     expect(getTaskFieldPermissions(controlled, '9')).toEqual({
       canEditFields: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, '7')).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: true
@@ -185,12 +188,14 @@ describe('task field permissions', () => {
   it('allows creators all fields even without assignment and does not confuse ERP and Board IDs', (): void => {
     expect(getTaskFieldPermissions(task, '3')).toEqual({
       canEditFields: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(task, '1')).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -202,6 +207,7 @@ describe('task field permissions', () => {
     const access = computed(() => getTaskFieldPermissions(identity, '5'));
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: true
@@ -210,6 +216,7 @@ describe('task field permissions', () => {
     identity.assigneeIds = ['7'];
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -249,6 +256,7 @@ describe('task field permissions', () => {
   it('keeps protected fields closed during identity loading without restricting descriptions', (): void => {
     expect(getTaskFieldPermissions(task, null)).toEqual({
       canEditFields: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
@@ -259,6 +267,7 @@ describe('task field permissions', () => {
     ).toBe(false);
     expect(getTaskFieldPermissions(null, null)).toEqual({
       canEditFields: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
@@ -419,6 +428,6 @@ describe('task field permissions', () => {
     expect(card).toContain(
       ':inert="!fieldPermissions.canEditDueDate || undefined"'
     );
-    expect(card).toContain('!fieldPermissions.canEditFields');
+    expect(card).toContain('!fieldPermissions.canEditAttributes');
   });
 });

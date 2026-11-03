@@ -328,7 +328,11 @@
           :t-operation-id="
             state.selectedMarkItem?.currentOperation?.typeOperationId
           "
-          :type-izd="assigneTypeItem[props.productType]"
+          :type-izd="
+            state.selectedMarkItem?.type === IzdType.detal
+              ? ProductionOperationType.metalworking
+              : ProductionOperationType.assembly
+          "
           @close="unmountCloseModal"
         />
 
@@ -809,11 +813,6 @@ const getExecuterSplitBindings = (
 };
 
 const route = useRoute();
-
-const assigneTypeItem = {
-  [StockOrderType.ass]: ProductionOperationType.assembly,
-  [StockOrderType.metall]: ProductionOperationType.metalworking
-};
 
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);

@@ -1073,8 +1073,11 @@ for (const [page, type] of [
     });
     const { init } = loadHandlers(
       `views/Production/ProductionTask/${page}.vue`,
-      ['init'],
+      ['init', ...(page === 'TaskByTOperation' ? ['loadOperationWorkload'] : [])],
       {
+        workloadType: ref('ass'),
+        isWorkloadLoading: ref(false),
+        stateWorkload: { items: [] },
         props: { tOperationId: '71' },
         StockOrderType: { ass: 'ass', metall: 'metall' },
         loadEquipmentForFilter: async () => calls.push('equipment'),
@@ -3329,8 +3332,13 @@ for (const assigned of [true, false]) {
         ExecutiveTypeEnum: { user: 'user', equipment: 'equipment' }
       }
     );
+    const resourceCell = { render() { return Vue.h('td', this.$slots.default?.()); } };
     const ctx = {
+      operationPath: true,
+      TableTd: resourceCell,
+      ProductionTaskExecuterCell: resourceCell,
       operation: {
+        operationRowspan: 2,
         rowKey: 'assignment-82',
         operationPosId: 71,
         userId: assigned ? 10 : null,
@@ -3475,6 +3483,7 @@ for (const [path, loader] of [
         const state = {
           loader: false,
           activeProductionTaskId: 937,
+          openedTables: {},
           selectedProductionTaskId
         };
         const method = `handle${source}ExecuterRefresh`;
@@ -3484,6 +3493,7 @@ for (const [path, loader] of [
           {
             state,
             props: { productionTaskId: 50 },
+            productionTasks: { value: { refresh: async () => calls.push(['tasks']) } },
             [loader]: async taskId => calls.push(['entity', taskId]),
             initialize: () =>
               assert.fail('Refresh must keep the table mounted'),
@@ -3493,24 +3503,24 @@ for (const [path, loader] of [
           }
         );
 
-        await refresh(source === 'Header' ? undefined : null);
+        await refresh();
         assert.equal(state.loader, false);
         assert.deepEqual(
           calls,
           source === 'Header'
-            ? [['entity', selectedProductionTaskId], ['process']]
-            : [['entity', selectedProductionTaskId]]
+            ? [['tasks'], ['entity', selectedProductionTaskId], ['process']]
+            : [['tasks'], ['entity', selectedProductionTaskId]]
         );
       });
     }
 
-    test(`${path}: ${source} resource refresh keeps the modal mounted and the active task`, async () => {
+    test(`${path}: ${source} resource refresh keeps the modal mounted and the selected task`, async () => {
       let finish;
       const response = new Promise(resolve => {
         finish = resolve;
       });
       const calls = [];
-      const state = reactive({ loader: false, activeProductionTaskId: 937 });
+      const state = reactive({ loader: false, activeProductionTaskId: 937, selectedProductionTaskId: 52, openedTables: {} });
       const method = `handle${source}ExecuterRefresh`;
       const { [method]: refresh } = loadHandlers(
         `components/${path}`,
@@ -3518,6 +3528,7 @@ for (const [path, loader] of [
         {
           state,
           props: { productionTaskId: 50 },
+          productionTasks: { value: { refresh: async () => calls.push(['tasks']) } },
           [loader]: async taskId => {
             calls.push(['entity', taskId]);
             await response;
@@ -3530,15 +3541,16 @@ for (const [path, loader] of [
           }
         }
       );
-      const refreshing = refresh(937);
+      const refreshing = refresh();
+      await Promise.resolve();
       assert.equal(state.loader, false);
-      assert.deepEqual(calls, [['entity', 937]]);
+      assert.deepEqual(calls, [['tasks'], ['entity', 52]]);
       finish();
       await refreshing;
       assert.equal(state.loader, false);
       assert.deepEqual(
         calls,
-        source === 'Header' ? [['entity', 937], ['process']] : [['entity', 937]]
+        source === 'Header' ? [['tasks'], ['entity', 52], ['process']] : [['tasks'], ['entity', 52]]
       );
     });
   }
