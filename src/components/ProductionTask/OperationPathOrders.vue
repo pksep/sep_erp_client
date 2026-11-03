@@ -1,7 +1,14 @@
 <template>
   <tbody data-tour-id="OperationPathOrders-Orders" :aria-busy="isBusy">
     <template v-for="group in groups" :key="group.key">
-      <YTableRow class="operation-path-tasks__group-row">
+      <YTableRow
+        class="operation-path-tasks__group-row"
+        :data-tour-id="
+          group.key === 'stock'
+            ? 'OperationPathOrders-Stock'
+            : 'OperationPathOrders-Shipments'
+        "
+      >
         <template v-if="group.key === 'stock'">
           <YTableTd class="operation-path-tasks__control">
             <YCheckbox
@@ -87,7 +94,11 @@
     </template>
     <YTableRow v-if="error && !isBusy"
       ><YTableTd colspan="8"
-        ><YButton size="little" type="outline" @click="refresh"
+        ><YButton
+          data-tour-id="OperationPathOrders-Retry"
+          size="little"
+          type="outline"
+          @click="refresh"
           >Повторить загрузку заказов</YButton
         ></YTableTd
       ></YTableRow

@@ -21,24 +21,40 @@
       </template>
       <template #head>
         <YHeadTableRow>
-          <YTableTh />
-          <YTableTh />
-          <YTableTh />
-          <YTableTh>№ заказа</YTableTh>
-          <YTableTh>Дата создания</YTableTh>
-          <YTableTh>Требуемое время готовности</YTableTh>
-          <YTableTh>Кол-во на заказ</YTableTh>
-          <YTableTh>Статус</YTableTh>
+          <YTableTh data-tour-id="OperationPathTasks-Checkbox" />
+          <YTableTh data-tour-id="OperationPathTasks-Drag" />
+          <YTableTh data-tour-id="OperationPathTasks-Popover" />
+          <YTableTh data-tour-id="OperationPathTasks-OrderNumber"
+            >№ заказа</YTableTh
+          >
+          <YTableTh data-tour-id="OperationPathTasks-CreationDate"
+            >Дата создания</YTableTh
+          >
+          <YTableTh data-tour-id="OperationPathTasks-RequiredReadyTime"
+            >Требуемое время готовности</YTableTh
+          >
+          <YTableTh data-tour-id="OperationPathTasks-OrderedQuantity"
+            >Кол-во на заказ</YTableTh
+          >
+          <YTableTh data-tour-id="OperationPathTasks-Status">Статус</YTableTh>
         </YHeadTableRow>
       </template>
       <template #body-group>
         <tbody>
-          <YTableRow class="operation-path-tasks__group-row">
+          <YTableRow
+            class="operation-path-tasks__group-row"
+            data-tour-id="OperationPathTasks-ProductionTasks"
+          >
             <YTableTd colspan="8">Производственные задания</YTableTd>
           </YTableRow>
           <YTableRow v-if="state.error && !isLoading">
             <YTableTd class="center" colspan="8">
-              <YButton size="little" type="outline" @click="loadTasks">
+              <YButton
+                data-tour-id="OperationPathTasks-Retry"
+                size="little"
+                type="outline"
+                @click="loadTasks"
+              >
                 Повторить загрузку ПЗ
               </YButton>
             </YTableTd>

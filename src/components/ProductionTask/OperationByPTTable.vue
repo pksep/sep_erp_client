@@ -1,6 +1,7 @@
 <template>
   <YTable
     class="operation-by-pt-table"
+    data-tour-id="OperationByPTTable-Table"
     :data-testid
     :is-error="props.isFetchError"
     @error-handler="unmountRefresh"
@@ -21,6 +22,7 @@
         <TableThSort
           v-model="state.sortDescOrdered"
           class="operation-by-pt-table__th operation-by-pt-table__th_ordered-by-pt"
+          data-tour-id="OperationByPTTable-OrderedByPt"
           :data-testid="`${dataTestid}-HeadRow-ThOrderedByPT`"
           @unmount-change="handleChangeSort('orderedByPt')"
         >
@@ -85,6 +87,7 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          data-tour-id="OperationByPTTable-ReadinessDelay"
           :data-testid="`${dataTestid}-HeadRow-ThReadinessDelay`"
         >
           Просрочка готовности начала работ, ч
@@ -92,6 +95,7 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          data-tour-id="OperationByPTTable-CalculatedStartTimeDelay"
           :data-testid="`${dataTestid}-HeadRow-ThCalculatedStartTimeDelay`"
         >
           Просрочка расчётного начала работ, ч
@@ -100,6 +104,7 @@
         <TableThSort
           v-model="state.sortDescRequiredTime"
           class="operation-by-pt-table__th operation-by-pt-table__th_required-time"
+          data-tour-id="OperationByPTTable-RequiredTime"
           :data-testid="`${dataTestid}-HeadRow-ThRequiredTime`"
           @unmount-change="handleChangeSort('requiredTime')"
         >
@@ -130,6 +135,7 @@
 
         <YTableTh
           class="operation-by-pt-table__th operation-by-pt-table__th_delay"
+          data-tour-id="OperationByPTTable-ProductionDelay"
           :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
         >
           Просрочка изготовления, ч
