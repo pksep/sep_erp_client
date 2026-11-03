@@ -105,11 +105,14 @@
               }
             ]"
             :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
-            :title="`Открыть задания на ${getLocalDate(date)}`"
           >
             <span class="workload-executer-table__day-values">
-              <span
+              <YTooltip
                 class="workload-executer-table__timing"
+                position="top-center"
+                title=""
+                type="black"
+                :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                 @click="handleClickOnExecuter(executer.executer.id, date)"
               >
                 <template
@@ -136,7 +139,7 @@
                 </template>
 
                 <template v-else> - </template>
-              </span>
+              </YTooltip>
 
               <WorkloadHoursBadge
                 v-if="showStartWorkload"

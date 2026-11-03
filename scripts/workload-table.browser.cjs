@@ -419,6 +419,11 @@ async function main() {
             neutral: resolveColor('--text-primary'),
             full: resolveColor('--status-success'),
             overdue: resolveColor('--status-errorDark'),
+            tooltip: resolveColor(
+              document.documentElement.classList.contains('theme-dark')
+                ? '--tooltip-brand-bg'
+                : '--tooltip-neutral-bg'
+            ),
             debt: resolveColor('--table-surface-banActive'),
             noDebt: resolveColor('--table-surface-green')
           };
@@ -569,6 +574,36 @@ async function main() {
             })
             .isVisible()
         );
+
+        // Наведение на время, вложенную дельту и часы показывает системную подсказку.
+        for (const target of [
+          cells.locator('.workload-table__timing').first(),
+          cells.locator('.workload-table__delta').first(),
+          cells.locator('.workload-hours-badge').first(),
+          detailCells.locator('.workload-executer-table__timing').first(),
+          detailCells.locator('.workload-hours-badge').first()
+        ]) {
+          assert.equal(
+            await target.evaluate(
+              element => element.closest('[title]:not([title=""])') === null
+            ),
+            true
+          );
+          await target.hover();
+          const hint = page.locator('.tooltip-yui-kit__hint_show').last();
+          await hint.waitFor({ state: 'visible' });
+          assert.ok(
+            await hint.evaluate(element =>
+              element.classList.contains('tooltip-yui-kit__hint_black')
+            )
+          );
+          assert.equal(
+            await hint.evaluate(
+              element => getComputedStyle(element).backgroundColor
+            ),
+            semanticColors.tooltip
+          );
+        }
 
         // Проверяем фактический фон вложенных ячеек, включая hover и темы.
         const debts = page.locator(

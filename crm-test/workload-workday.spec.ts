@@ -600,6 +600,10 @@ describe('Дневная норма загрузки', () => {
       wrappers.push(largeWrapper, miniWrapper);
 
       for (const wrapper of [largeWrapper, miniWrapper]) {
+        const timing = wrapper.find('[class$="table__timing"]');
+        expect(timing.classes()).toContain('tooltip-yui-kit');
+        expect(timing.attributes('title')).toBe('');
+        expect(timing.element.closest('td').getAttribute('title')).toBeNull();
         expect(wrapper.findAll('.workload-hours-badge_overdue')).toHaveLength(
           1
         );

@@ -251,7 +251,6 @@
                 }
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
-              :title="`Открыть задания на ${getLocalDate(date)}`"
             >
               <YSkeleton
                 v-if="pendingDateSet.has(date)"
@@ -261,9 +260,12 @@
 
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
               <span v-else class="workload-table__day-values">
-                <span
+                <YTooltip
                   class="workload-table__timing"
-                  title="Время / дельта, ч"
+                  position="top-center"
+                  title=""
+                  type="black"
+                  :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
                   <template
@@ -291,7 +293,7 @@
                     </span>
                   </template>
                   <template v-else> - </template>
-                </span>
+                </YTooltip>
                 <WorkloadHoursBadge
                   :has-readiness-delay="
                     executer.daysMap[date]?.hasReadinessDelay
