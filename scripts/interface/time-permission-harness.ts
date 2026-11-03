@@ -32,6 +32,7 @@ export interface ITimePermissionHarness {
   error: Ref<string>;
   load: (keepSelection?: boolean) => Promise<void>;
   rows: ComputedRef<ITimeRow[]>;
+  selectedEmployeeKeys: Ref<string[]>;
   selection: Ref<ITimeSelection | null>;
   selectedEntries: ComputedRef<ITimeEntry[]>;
   selectedTotal: ComputedRef<number>;

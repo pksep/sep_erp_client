@@ -22,6 +22,14 @@ export const timeTrackingTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="TimeTracking-Employees"]' },
+    content: {
+      title: 'Сотрудники',
+      description:
+        'По умолчанию показаны все доступные сотрудники. Выберите одного или нескольких, чтобы пересчитать итоги по ним.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TimeTracking-Filters"]' },
     content: {
       title: 'Источники времени',

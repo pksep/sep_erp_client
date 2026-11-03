@@ -6,6 +6,7 @@ import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue';
 import ts from 'typescript';
 import * as time from '../src/views/TimeTracking/time-tracking';
 import {
+  EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS,
   TIME_TRACKING_VIEW_PERMISSION,
   WORK_RESULTS_VIEW_PERMISSION
@@ -26,7 +27,11 @@ import type {
 /** Исполняет загрузку настоящей страницы с реактивной матрицей ролей и запросами в памяти. */
 function fixture(
   keys: string[],
-  workResult?: Promise<ITimeEntry[]>
+  workResult?: Promise<ITimeEntry[]>,
+  directory = [
+    { id: 11, login: 'Алексеев А.А.', tabel: '011' },
+    { id: 12, login: 'Борисов Б.Б.', tabel: '012' }
+  ]
 ): ITimePermissionFixture {
   const source = readFileSync(
     new URL('../src/views/TimeTracking/TimeTrackingPage.vue', import.meta.url),
@@ -42,7 +47,7 @@ function fixture(
   });
   const scope = effectScope();
   const code = ts.transpileModule(
-    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord, goToday });`,
+    `${script.slice(script.indexOf('const auth ='))}\n({ entries, loading, error, load, rows, selectedEmployeeKeys, selection, selectedEntries, selectedTotal, range, openCell, changeSource, openRecord, sourceRecord, goToday });`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
@@ -55,6 +60,7 @@ function fixture(
       watch,
       nextTick,
       PROJECTS_PERMISSIONS,
+      EMPLOYEES_VIEW_PERMISSION,
       TIME_TRACKING_VIEW_PERMISSION,
       WORK_RESULTS_VIEW_PERMISSION,
       useRoute: (): ITimeHarnessRoute => route,
@@ -64,6 +70,9 @@ function fixture(
         }
       }),
       useAuthStore: (): ITimeHarnessAuth => reactive({ _sessionRevision: 1 }),
+      useUsersStore: () => ({
+        getAllUsersList: async (): Promise<typeof directory> => directory
+      }),
       usePermissionsStore: (): ITimeHarnessPermissions => ({
         canRequirement: (permission: IPermissionRequirement): boolean =>
           granted.has(`${permission.resource}:${permission.action}`)
@@ -99,6 +108,22 @@ function fixture(
 }
 
 describe('time tracking role access', () => {
+  it('shows staff without entries and applies the employee selection', async (): Promise<void> => {
+    const test = fixture([
+      `${TIME_TRACKING_VIEW_PERMISSION.resource}:view`,
+      `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
+    ]);
+    await nextTick();
+    expect(test.page.rows.value.map(row => [row.key, row.total])).toEqual([
+      ['erp:11', 0],
+      ['erp:12', 0]
+    ]);
+    test.page.selectedEmployeeKeys.value = ['erp:12'];
+    expect(test.page.rows.value.map(row => row.key)).toEqual(['erp:12']);
+    test.page.selectedEmployeeKeys.value = [];
+    expect(test.page.rows.value).toHaveLength(2);
+    test.scope.stop();
+  });
   it('Today keeps an existing period and does not reload either source', async (): Promise<void> => {
     const state = fixture([
       'general.time-tracking:view',
