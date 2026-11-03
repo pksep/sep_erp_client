@@ -954,7 +954,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(cbed.id, ActionEntityTypes.cbed);
+                        openRevisionModal(cbed.id, RevisionEntityTypes.cbed);
                       }
                     "
                   >
@@ -1480,7 +1480,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(det.id, ActionEntityTypes.detal);
+                        openRevisionModal(det.id, RevisionEntityTypes.detal);
                       }
                     "
                   >
@@ -1922,7 +1922,7 @@
                     :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionEntityTypes.material);
+                        openRevisionModal(mat.id, RevisionEntityTypes.material);
                       }
                     "
                   >
@@ -2374,7 +2374,7 @@
                     :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionEntityTypes.material);
+                        openRevisionModal(mat.id, RevisionEntityTypes.material);
                       }
                     "
                   >
@@ -2546,6 +2546,13 @@
     </template>
 
     <!-- Modals -->
+    <ModalRevision
+      :entity-id="state.revisionEntityId"
+      :open="state.isShowRevisionModal"
+      :type-object="state.revisionTypeObject"
+      @unmount-close="closeRevisionModal"
+      @unmount-update="state.isRevisionChanged = true"
+    />
     <ModalOperationPathMetaloworking
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
       :metaloworkingId="state.metalProps?.id"
@@ -2655,6 +2662,7 @@ import { random } from 'lodash';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalRevision from '@/components/Sclad/Revision/ModalRevision.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -2689,7 +2697,8 @@ import {
   moreMinusNum,
   Neo4jEntityTypes,
   openInNewTab,
-  PromisePoolService
+  PromisePoolService,
+  RevisionEntityTypes
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -2800,6 +2809,10 @@ const state = reactive({
   modalCbedId: null,
   modalDetalId: null,
   modalMaterialId: null,
+  revisionEntityId: null as number | null,
+  revisionTypeObject: RevisionEntityTypes.cbed,
+  isShowRevisionModal: false,
+  isRevisionChanged: false,
   isShowDetalModal: false,
   isShowCbedModal: false,
   isShowShipmentModal: false,
@@ -2967,6 +2980,8 @@ watch(
       state.avaPath = '';
 
       // Сбрасываем состояние вложенных модальных окон и таблиц спецификации.
+      state.isShowRevisionModal = false;
+      state.isRevisionChanged = false;
       state.comingModal = false;
       state.activeShipmentId = null;
       state.modalDescription = false;
@@ -3104,18 +3119,32 @@ const returnFirstDate = shipments => {
   return compareShipmentWorkingDate({ shipment: shipments[0] });
 };
 
-const openRevisionPage = (
+/** Открывает ревизию выбранной позиции поверх окна комплектации. */
+const openRevisionModal = (
   entityId: number,
-  entityType: ActionEntityTypes
+  entityType: RevisionEntityTypes
 ): void => {
-  const route = router.resolve({
-    name: 'revision',
-    params: {
-      entityId,
-      entityType
-    }
-  });
-  openInNewTab(route.fullPath);
+  // Сохраняем проверку просмотра, ранее выполнявшуюся guard страницы ревизии.
+  if (!permissionsStore.can('warehouse.revision', 'view')) {
+    showMessage('', 'Нет доступа к ревизии на складе', 'w');
+    return;
+  }
+
+  state.revisionEntityId = entityId;
+  state.revisionTypeObject = entityType;
+  state.isRevisionChanged = false;
+  state.isShowRevisionModal = true;
+};
+
+/** После сохранения ревизии актуализирует данные открытой комплектации. */
+const closeRevisionModal = async (): Promise<void> => {
+  // Обычное закрытие без изменений не запускает дополнительных запросов.
+  const shouldRefresh = state.isRevisionChanged;
+  state.isShowRevisionModal = false;
+  state.isRevisionChanged = false;
+
+  // Используем прежнюю загрузку остатков, дефицитов и доступности комплектации.
+  if (shouldRefresh && props.open) await initFetch();
 };
 
 const falseStatus = () => {
