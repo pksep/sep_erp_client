@@ -68,31 +68,21 @@
             class="task-by-operation__label"
             data-testid="TaskByOperation-Content-Label"
           >
-            <YTooltip
-              hint="Начало работ по операции"
-              position="top-center"
-              type="black"
-            >
-              <YCalendar
-                data-tour-id="TaskByTOperation-DateRange"
-                is-range
-                :range
-                @change="handleChange"
-              />
-            </YTooltip>
-            <YTooltip
-              hint="Дата требуемой готовности на операцию"
-              position="top-center"
-              type="black"
-            >
-              <YCalendar
-                data-testid="TaskByTOperation-ReadyRange"
-                data-tour-id="TaskByTOperation-ReadyDateRange"
-                is-range
-                :range="requiredReadyRange"
-                @change="handleRequiredReadyRange"
-              />
-            </YTooltip>
+            <YCalendar
+              data-tour-id="TaskByTOperation-DateRange"
+              title="Начало работ по операции"
+              is-range
+              :range
+              @change="handleChange"
+            />
+            <YCalendar
+              data-testid="TaskByTOperation-ReadyRange"
+              data-tour-id="TaskByTOperation-ReadyDateRange"
+              title="Дата требуемой готовности на операцию"
+              is-range
+              :range="requiredReadyRange"
+              @change="handleRequiredReadyRange"
+            />
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"

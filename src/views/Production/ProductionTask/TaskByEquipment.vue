@@ -99,48 +99,33 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YTooltip
-                      hint="Установка начала работ"
-                      position="top-center"
-                      type="black"
-                    >
-                      <YCalendar
-                        class="task-by-equipment__date"
-                        data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                        is-select-time
-                        is-small
-                        :set-date="date"
-                        @change="handleChangeDate"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      class="task-by-equipment__date"
+                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                      title="Установка начала работ"
+                      is-select-time
+                      is-small
+                      :set-date="date"
+                      @change="handleChangeDate"
+                    />
 
-                    <YTooltip
-                      hint="Начало работ по операции"
-                      position="top-center"
-                      type="black"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Automatic-Range"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-Range"
-                        is-range
-                        :range="rangeAutomatic"
-                        @change="handleRangeAutomatic"
-                      />
-                    </YTooltip>
-                    <YTooltip
-                      hint="Дата требуемой готовности на операцию"
-                      position="top-center"
-                      type="black"
-                    >
-                      <YCalendar
-                        data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
-                        data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
-                        is-range
-                        :range="requiredReadyRangeAutomatic"
-                        @change="handleRequiredReadyRangeAutomatic"
-                      />
-                    </YTooltip>
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Automatic-Range"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-Range"
+                      title="Начало работ по операции"
+                      is-range
+                      :range="rangeAutomatic"
+                      @change="handleRangeAutomatic"
+                    />
+                    <YCalendar
+                      data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
+                      data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
+                      title="Дата требуемой готовности на операцию"
+                      is-range
+                      :range="requiredReadyRangeAutomatic"
+                      @change="handleRequiredReadyRangeAutomatic"
+                    />
                     <FilterStartTime
                       v-model="automaticCalcTypeSelection"
                       data-testid="TaskByEquipment-CalcTypeFilter"
