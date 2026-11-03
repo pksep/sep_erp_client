@@ -10,17 +10,23 @@ import { handleScroll } from '@/utils/pagination';
 import {
   EnumAssembleCominFilter,
   ModelAssembleComing,
-  ParentTypeEnum
+  ProductionPlanSortField
 } from '@pksep/zod-shared';
+import type { ComingSortRule } from '@pksep/zod-shared';
+import type {
+  IComingAssembleTable,
+  IComingTableState
+} from '../interfaces/coming-table';
 
 import { reactive, toValue, watch } from 'vue';
 import useAssembleApi from '@/api/assemble';
 import { useTableRows } from '@/extensions/use-table-rows';
 import { sortProductionItems } from '@pksep/zod-shared';
 
+/** Изолирует приход сборок, его серверную сортировку и доступность. */
 const useComingAssembleTable = (
   options: IExtenstionOptions & { isCanWach: () => boolean }
-) => {
+): IComingAssembleTable => {
   const assembleApi = useAssembleApi();
   const userStore = useUsersStore();
   const {
@@ -29,15 +35,13 @@ const useComingAssembleTable = (
     clear: clearAssembles
   } = useTableRows<ModelAssembleComing>();
 
-  const state = reactive<{
-    isScrolling: boolean;
-    page: number;
-    searchString: string;
-    parentType: ParentTypeEnum | null;
-    filters: EnumAssembleCominFilter;
-    parentId: number | null;
-  }>({
+  let comingRequestRevision = 0;
+
+  const state = reactive<IComingTableState<EnumAssembleCominFilter>>({
     isScrolling: false,
+    isRefreshing: false,
+    hasAvailableComing: false,
+    requiredDateSortDesc: false,
     page: 0,
     searchString: '',
     parentType: null,
@@ -45,33 +49,76 @@ const useComingAssembleTable = (
     filters: EnumAssembleCominFilter.all
   });
 
-  watch([() => state.searchString, () => state.filters], async () => {
-    if (toValue(options.isCanWach)) {
-      clearPagination();
-      await fetchAssembleComing();
-    }
-  });
+  watch(
+    [
+      () => state.searchString,
+      () => state.filters,
+      () => state.requiredDateSortDesc
+    ],
+    async (
+      [, filter, sortDesc],
+      [, previousFilter, previousSortDesc]
+    ): Promise<void> => {
+      if (toValue(options.isCanWach)) {
+        // Переключение фильтра или сортировки сохраняет подсветку до ответа.
+        clearPagination(
+          filter !== previousFilter || sortDesc !== previousSortDesc
+        );
+        state.isRefreshing = true;
 
+        try {
+          await fetchAssembleComing();
+        } finally {
+          state.isRefreshing = false;
+        }
+      }
+    }
+  );
+
+  /** Обновляет строки и метаданные только для актуальной выборки. */
   const fetchAssembleComing = async (): Promise<void> => {
+    /** Применяет страницу без изменения серверного порядка по требуемой дате. */
     const func = async (): Promise<void> => {
+      const page = state.page;
+
+      // Первая страница заменяет выборку и отменяет её прежние запросы.
+      if (page === 0) comingRequestRevision++;
+
+      const revision = comingRequestRevision;
+      const sort: ComingSortRule[] =
+        typeof state.requiredDateSortDesc === 'boolean'
+          ? [
+              {
+                sortField: ProductionPlanSortField.calculatedCreateTime,
+                sortDesc: state.requiredDateSortDesc
+              }
+            ]
+          : [];
       const result = await assembleApi.fetchAssembleComing({
-        page: state.page,
+        page,
         searchString: state.searchString,
         filters: state.filters,
+        sort,
         parentData: {
           parentId: state.parentType ? state.parentId : null,
           parentType: state.parentType
         }
       });
-      if (!result) return;
+      if (!result || revision !== comingRequestRevision) return;
 
-      // Сохраняем сортировку и пагинацию поступлений отдельно от операций сборки.
-      getAssembles.value = sortProductionItems<ModelAssembleComing>({
-        itemToSort: getAssembles.value.concat(result.rows),
-        shipmentPath: [['shipment']],
-        entityPath: []
-      });
+      const rows =
+        page === 0 ? result.rows : getAssembles.value.concat(result.rows);
+
+      // Прежняя сортировка по отгрузкам действует только при ручном отключении даты.
+      getAssembles.value = sort.length
+        ? rows
+        : sortProductionItems<ModelAssembleComing>({
+            itemToSort: rows,
+            shipmentPath: [['shipment']],
+            entityPath: []
+          });
       getAssemblesCount.value = result.rows.length ? result.count : 0;
+      state.hasAvailableComing = result.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -83,11 +130,13 @@ const useComingAssembleTable = (
     return await func();
   };
 
+  /** Догружает следующую страницу с текущим направлением сортировки. */
   const paginationFetch = async (): Promise<void> => {
     state.page++;
     await fetchAssembleComing();
   };
 
+  /** Запускает пагинацию текущего экземпляра таблицы. */
   const callPagination = (event: Event): void => {
     handleScroll({
       event,
@@ -100,9 +149,14 @@ const useComingAssembleTable = (
     });
   };
 
-  const clearPagination = (): void => {
-    const func = () => {
+  /** Сбрасывает выборку; подсветку можно сохранить до смены фильтра. */
+  const clearPagination = (preserveAvailability = false): void => {
+    /** Запрещает запоздавшим ответам возвращать старые строки. */
+    const func = (): void => {
+      comingRequestRevision++;
       state.page = 0;
+      if (!preserveAvailability) state.hasAvailableComing = false;
+
       clearAssembles();
     };
 
@@ -115,6 +169,7 @@ const useComingAssembleTable = (
     return func();
   };
 
+  /** Дополняет ответ данными выбора, сохраняя серверные даты и просрочку. */
   const getAssembleComing = (comming: ModelAssembleComing[]): IComing[] => {
     const result: IComing[] = comming.map(assemble => {
       const isSelected: boolean = false;
@@ -138,9 +193,11 @@ const useComingAssembleTable = (
     return result;
   };
 
+  /** Возвращает начальные фильтры и сортировку по требуемой дате по возрастанию. */
   const resetFilter = (): void => {
     state.searchString = '';
     state.filters = EnumAssembleCominFilter.all;
+    state.requiredDateSortDesc = false;
   };
 
   /**

@@ -1,6 +1,10 @@
 import type { Ref } from 'vue';
 import type useMetalloworking from '@/api/metalloworking';
-import type { ModelMetaloworkingComing } from '@pksep/zod-shared';
+import type {
+  GetMetaloworkingComingDtoZodType,
+  IComingPaginationResponse,
+  ModelMetaloworkingComing
+} from '@pksep/zod-shared';
 import type { TMetalworkingPlanRow } from '@/api/interface/metalworking-table.interface';
 
 export interface IMetalworkingTable {
@@ -19,8 +23,8 @@ export interface IMetalworkingTable {
 export interface IComingMetalworkingTable {
   getMetaloworkings: Ref<ModelMetaloworkingComing[]>;
   getMetaloworkingsCount: Ref<number>;
-  fetchMetaloworkingComing: ReturnType<
-    typeof useMetalloworking
-  >['fetchComingPagination'];
+  fetchMetaloworkingComing: (
+    data: GetMetaloworkingComingDtoZodType
+  ) => Promise<IComingPaginationResponse<ModelMetaloworkingComing> | null>;
   clearMetallworking: () => void;
 }

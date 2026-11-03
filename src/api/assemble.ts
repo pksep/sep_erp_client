@@ -8,6 +8,7 @@ import {
   DeficitComplectationResponse,
   GetAssembleByOperationPaginationDtoZodType,
   GetAssembleComingDtoZodType,
+  IComingPaginationResponse,
   GetAssemblePaginationDtoZodType,
   GetAssembleScladPaginationDtoZodType,
   GetDeepDeficitObjectDtoZodType,
@@ -65,9 +66,10 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает страницу прихода и общий признак доступности до пагинации. */
   const fetchAssembleComing = async (
     data: GetAssembleComingDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssembleComing>> => {
+  ): Promise<IComingPaginationResponse<ModelAssembleComing>> => {
     const res = await serverApi.post(`/assemble/coming/pagination`, data, {
       parsed: true
     });
