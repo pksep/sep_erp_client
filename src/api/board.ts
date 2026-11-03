@@ -1,10 +1,15 @@
 import boardApi from '@/utils/api/board-api';
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_DESCRIPTION_LENGTH_MESSAGE
+} from '@/views/TaskBoard/utils/task-description';
 import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
-  TPersonalTaskScope
+  TPersonalTaskScope,
+  IPersonalTaskSort
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type {
@@ -66,6 +71,14 @@ export function ensureBoardPayloadWithinLimit(
   body: Record<string, unknown>,
   entityLabel: string
 ): IBoardActionResult {
+  // Совпадает с серверной валидацией и защищает также восстановленный черновик.
+  if (
+    typeof body.description === 'string' &&
+    Array.from(body.description).length > TASK_DESCRIPTION_MAX_LENGTH
+  ) {
+    return { ok: false, message: TASK_DESCRIPTION_LENGTH_MESSAGE };
+  }
+
   const size = getBoardPayloadSize(body);
 
   if (size <= BOARD_PAYLOAD_LIMIT_BYTES) {
@@ -249,7 +262,8 @@ const useBoardApi = () => {
     scope: TPersonalTaskScope,
     offset: number,
     limit = 50,
-    columnStatus?: TColumnStatus | null
+    columnStatuses: TColumnStatus[] = [],
+    sort: IPersonalTaskSort | null = null
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -257,7 +271,11 @@ const useBoardApi = () => {
       limit: String(limit)
     });
 
-    if (columnStatus) query.set('columnStatus', columnStatus);
+    for (const status of columnStatuses) query.append('columnStatuses', status);
+    if (sort) {
+      query.set('sortBy', sort.field);
+      query.set('sortDirection', sort.descending ? 'desc' : 'asc');
+    }
 
     return boardApi.get<IPersonalTaskPage>(
       `/tasks/personal?${query.toString()}`

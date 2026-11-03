@@ -121,7 +121,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/TimeTracking/TimeTrackingPage.vue'),
         meta: {
           title: 'Учёт времени',
-          permission: { resource: 'general.work-results', action: 'view' }
+          permission: { resource: 'general.time-tracking', action: 'view' }
         }
       },
 

@@ -9,7 +9,8 @@ export const projectPageTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="ProjectPage-Main"]' },
     content: {
       title: 'Проект',
-      description: 'Основные элементы страницы «Проект».'
+      description:
+        'При выборе доски её адрес появляется в строке браузера. Скопируйте этот адрес, чтобы другой участник открыл именно эту доску. Доступ определяется правами проекта.'
     }
   },
   {

@@ -46,6 +46,27 @@
         </template>
         <template v-if="hasPersistedTask" #before-share>
           <YTooltip
+            v-if="props.showOpenOnBoard"
+            hint="Открыть на доске"
+            position="bottom-center"
+            size="small"
+          >
+            <YButton
+              aria-label="Открыть на доске"
+              class="task-modal__header-action"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-OpenOnBoard`"
+              @click.stop="emit('open-on-board')"
+            >
+              <YIcon
+                color="var(--text-disabled)"
+                name="external-link"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
+          </YTooltip>
+          <YTooltip
             v-if="
               canDetachSubtask && !isArchived && fieldPermissions.canEditFields
             "
@@ -468,12 +489,15 @@
         placeholder="Описание задачи"
         media-slider
         mentions-enabled
+        resizable-images
         :data-testid="`${props.dataTestid}-Description`"
         :editable="!isArchived && fieldPermissions.canEditDescription"
         :emit-model-sync="false"
+        :max-paste-length="TASK_DESCRIPTION_MAX_LENGTH"
         :mention-participants="mentionParticipants"
         :model-value="state.form.description"
         :upload-fn="uploadTaskContentFile"
+        @paste-rejected="showWarning"
         @update:model-value="handleDescriptionUpdate"
         @uploading-change="handleContentUploading"
       />
@@ -726,6 +750,7 @@
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
 import { modalTaskTour } from './modal-task.tour';
+import { TASK_DESCRIPTION_MAX_LENGTH } from './utils/task-description';
 import {
   computed,
   defineAsyncComponent,
@@ -769,6 +794,7 @@ import type {
 } from '@/views/TaskBoard/interface/task-location';
 import type {
   ISubtaskGroup,
+  ITaskModalLocationContext,
   ITaskParentOption
 } from '@/views/TaskBoard/interface/task-modal';
 import {
@@ -835,6 +861,7 @@ const writeExpandedPreference = (value: boolean): void => {
 };
 
 export interface IModalTaskProps {
+  showOpenOnBoard?: boolean;
   boardArchived?: boolean;
   open: boolean;
   isSaving?: boolean;
@@ -843,6 +870,10 @@ export interface IModalTaskProps {
   columnId?: number | null;
   projectId?: number | null;
   boardId?: number | null;
+  /** Расположение новой задачи из строки загрузки. */
+  initialLocation?: ITaskModalLocationContext | null;
+  /** Явный исполнитель имеет приоритет над старым черновиком. */
+  initialAssigneeIds?: string[];
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
@@ -880,6 +911,7 @@ const props = withDefaults(defineProps<IModalTaskProps>(), {
   columnId: null,
   projectId: null,
   boardId: null,
+  initialLocation: null,
   draftKind: 'task',
   draftParentTaskId: null,
   prefix: '',
@@ -913,6 +945,7 @@ export interface ITaskSavePayload {
 }
 
 const emit = defineEmits<{
+  (e: 'open-on-board'): void;
   (e: 'location-saved', taskId: number, columnId: number): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-delete', taskNumber: number): void;
@@ -1363,12 +1396,22 @@ const mentionParticipants = computed((): IEditorMentionParticipant[] => {
 });
 
 let locationRequestId = 0;
+const suggestedColumnId = ref(0);
 
-const getInitialLocation = (): ITaskLocation => ({
-  projectId: Number(props.projectId || route.params.id),
-  boardId: Number(props.boardId),
-  columnId: Number(props.task?.columnId ?? props.columnId)
-});
+const getInitialLocation = (): ITaskLocation => {
+  // Подстановка применяется только к новой задаче и не меняет фиксированный контекст.
+  const suggested = props.task ? null : props.initialLocation;
+
+  return {
+    projectId:
+      Number(props.projectId || route.params.id || suggested?.projectId) || 0,
+    boardId: Number(props.boardId || suggested?.boardId) || 0,
+    // Сохранённую колонку используем только после проверки её наличия на доске.
+    columnId: Number(
+      props.task?.columnId ?? props.columnId ?? suggestedColumnId.value
+    )
+  };
+};
 
 const mapLocationOptions = (items: any[]): ITaskLocationOption[] =>
   items.map(item => ({
@@ -1420,7 +1463,12 @@ const loadLocationBoards = async (
 
 const hydrateLocation = async (): Promise<void> => {
   const requestId = ++locationRequestId;
+  // Колонка прошлого открытия не должна попадать в новую подстановку.
+  suggestedColumnId.value = 0;
   const initial = getInitialLocation();
+  const hasSuggestedLocation = Boolean(
+    props.initialLocation && !props.task && !props.projectId && !props.boardId
+  );
   locationState.projectId = initial.projectId ? String(initial.projectId) : '';
   locationState.boardId = initial.boardId ? String(initial.boardId) : '';
   locationState.columnId = initial.columnId ? String(initial.columnId) : '';
@@ -1442,11 +1490,46 @@ const hydrateLocation = async (): Promise<void> => {
         }))
       : [];
 
+    // Удалённый или недоступный проект не мешает выбрать другое расположение.
+    if (
+      hasSuggestedLocation &&
+      !locationState.projects.some(
+        project => project.key === String(initial.projectId)
+      )
+    ) {
+      locationState.projectId = '';
+      locationState.boardId = '';
+      return;
+    }
+
     if (initial.projectId) {
       await loadLocationBoards(initial.projectId, requestId);
     }
+    if (requestId !== locationRequestId) return;
+
+    // Доска могла быть удалена или перемещена в другой проект после сохранения.
+    if (
+      hasSuggestedLocation &&
+      !locationState.boards.some(board => board.key === String(initial.boardId))
+    ) {
+      locationState.boardId = '';
+      return;
+    }
+
     if (initial.boardId && requestId === locationRequestId) {
       await loadLocationColumns(initial.boardId, requestId);
+    }
+    if (requestId !== locationRequestId) return;
+
+    // Удалённая или перемещённая колонка остаётся пустой для ручного выбора.
+    const columnId = props.initialLocation?.columnId;
+    if (
+      hasSuggestedLocation &&
+      columnId &&
+      locationState.columns.some(column => column.key === String(columnId))
+    ) {
+      suggestedColumnId.value = columnId;
+      locationState.columnId = String(initial.columnId || columnId);
     }
   } catch {
     if (requestId === locationRequestId) {
@@ -1734,14 +1817,14 @@ watch(
 );
 
 const getDraftContext = (): ITaskDraftContext => ({
-  projectId: props.projectId ?? Number(route.params.id),
+  projectId: Number(props.projectId || route.params.id) || 0,
   columnId: props.columnId ?? props.task?.columnId ?? null,
   taskId: props.task?.id ?? null,
   parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
   modalKind: props.draftKind
 });
 
-const applyBaseFormState = () => {
+const applyBaseFormState = (): void => {
   if (props.task) {
     state.form.linkedEntity = normalizeTaskEntity(props.task.linkedEntity);
     state.form.title = props.task.title;
@@ -1770,7 +1853,7 @@ const applyBaseFormState = () => {
   state.form.controllerIds = projectsStore.currentBoardUserId
     ? [projectsStore.currentBoardUserId]
     : [];
-  state.form.assigneeIds = [];
+  state.form.assigneeIds = [...(props.initialAssigneeIds ?? [])];
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
   state.form.customAttributeValues = {};
@@ -2265,6 +2348,10 @@ watch(
     props.task?.id,
     props.task ? null : props.projectId,
     props.task ? null : props.boardId,
+    props.task ? null : props.initialLocation?.projectId,
+    props.task ? null : props.initialLocation?.boardId,
+    props.task ? null : props.initialLocation?.columnId,
+    props.task ? null : props.initialAssigneeIds,
     props.task ? null : props.columnId,
     props.task ? null : props.draftParentTaskId
   ],
@@ -2307,7 +2394,9 @@ watch(
             ? draft.controllerIds
             : state.form.controllerIds)
         ];
-        state.form.assigneeIds = [...draft.assigneeIds];
+        state.form.assigneeIds = [
+          ...(props.initialAssigneeIds ?? draft.assigneeIds)
+        ];
         state.form.dueDate = draft.dueDate
           ? new Date(draft.dueDate)
           : createDefaultTaskDate();
@@ -2841,6 +2930,8 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
+  /* Меню должно перекрывать соседнее поле даты со слоем 100. */
+  z-index: 101;
   right: 0;
   left: auto;
   min-width: 120px;

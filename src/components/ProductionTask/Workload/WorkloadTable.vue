@@ -79,53 +79,59 @@
             (сегодня)
           </template>
         </YTableTh>
+
+        <YTableTh
+          v-if="canPaginate"
+          class="workload-table__th workload-table__th_pagination"
+          data-tour-id="WorkloadTable-Pagination"
+          :data-testid="`${dataTestid}-Pagination`"
+        >
+          <div
+            v-if="!isPaginating && !isPaginationError"
+            ref="paginationSentinel"
+            aria-hidden="true"
+            class="workload-table__pagination-sentinel"
+            :data-testid="`${dataTestid}-PaginationSentinel`"
+          ></div>
+
+          <YButton
+            v-if="isPaginationError"
+            size="small"
+            title="Не удалось загрузить следующие дни"
+            :data-testid="`${dataTestid}-RetryPagination`"
+            @click="unmountPaginate"
+          >
+            Повторить
+          </YButton>
+        </YTableTh>
       </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        class="workload-table__search"
+        data-tour-id="WorkloadTable-Search"
+        show-history
+        :data-testid="`${dataTestid}-Search`"
+        :model-value="props.searchValue"
+        :placeholder="
+          type === StockOrderType.metall
+            ? 'Поиск по наименованию оборудования'
+            : 'Поиск по исполнителю'
+        "
+        @choosed="unmountSearch"
+        @enter="unmountSearch"
+      />
     </template>
 
     <template #body>
       <template v-if="isLoading">
         <YTableRow v-for="i in 5" :key="i" class="workload-table__row">
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
-            <YSkeleton class="workload-table__skeleton" />
-          </YTableTd>
-
-          <YTableTd class="workload-table__td">
+          <YTableTd
+            v-for="column in 4 + datesArray.length"
+            :key="column"
+            class="workload-table__td"
+          >
             <YSkeleton class="workload-table__skeleton" />
           </YTableTd>
         </YTableRow>
@@ -141,10 +147,38 @@
             <YTableTd
               v-permission-disabled="executerPermission"
               class="workload-table__td link"
+              :class="{
+                'workload-table__td_with-executer-icon':
+                  type === StockOrderType.ass
+              }"
               :data-testid="`${dataTestid}-TableRowOperation-${executer.executer.id}-OperationName`"
               @click="handleClickOnExecuter(executer.executer.id)"
             >
               {{ executer.executer.label }}
+
+              <YTooltip
+                v-if="type === StockOrderType.ass"
+                class="workload-table__executer-plus-tooltip"
+                hint="Создать задачу для исполнителя"
+                position="top-center"
+              >
+                <button
+                  v-permission-disabled="PROJECTS_PERMISSIONS.create"
+                  aria-label="Создать задачу для исполнителя"
+                  class="workload-table__executer-plus"
+                  data-tour-id="WorkloadTable-CreateTask"
+                  type="button"
+                  :data-testid="`${dataTestid}-ExecuterPlus-${executer.executer.id}`"
+                  @click.stop="unmountCreateTask(executer.executer)"
+                >
+                  <YIcon
+                    aria-hidden="true"
+                    name="plus-cycle"
+                    :height="16"
+                    :width="16"
+                  />
+                </button>
+              </YTooltip>
             </YTableTd>
 
             <YTableTd
@@ -219,8 +253,14 @@
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
               :title="`Открыть задания на ${getLocalDate(date)}`"
             >
+              <YSkeleton
+                v-if="pendingDateSet.has(date)"
+                class="workload-table__skeleton"
+                :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
+              />
+
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
-              <span class="workload-table__day-values">
+              <span v-else class="workload-table__day-values">
                 <span
                   class="workload-table__timing"
                   title="Время / дельта, ч"
@@ -267,6 +307,8 @@
                 />
               </span>
             </YTableTd>
+
+            <YTableTd v-if="canPaginate" class="workload-table__td" />
           </YTableRow>
         </template>
       </template>
@@ -277,15 +319,20 @@
 <script setup lang="ts">
 import {
   IWorkloadDay,
+  IWorkloadItem,
+  IWorkloadResource,
   IWorkloadTableEmit,
   IWorkloadTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
-import { computed } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
@@ -299,16 +346,36 @@ const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   dataTestid: 'WorkloadTable',
-  isFetchError: false
+  searchValue: '',
+  pendingDates: () => [],
+  isFetchError: false,
+  isPaginationError: false,
+  hasMoreDates: true
 });
 const emit = defineEmits<IWorkloadTableEmit>();
+const paginationSentinel = ref<HTMLElement | null>(null);
+let paginationObserver: IntersectionObserver | null = null;
 
 /**
  * Передает запрос повторной загрузки владельцу данных таблицы загрузки.
  */
 const unmountRefresh = (): void => {
-  // Composable повторяет запрос с текущими типом и подразделением.
+  // Родитель повторяет запрос со всеми текущими фильтрами.
   emit('unmount-refresh');
+};
+
+/** Применяет поиск по Enter, выбору из истории или очистке поля. */
+const unmountSearch = (value: string): void => {
+  // Сохраняем запрос в родителе для текущего и следующего режима загрузки.
+  emit('unmount-search', value.trim());
+};
+
+/** Открывает форму задачи, не вызывая переход по ячейке исполнителя. */
+const unmountCreateTask = (executer: IWorkloadResource): void => {
+  // Программный вызов соблюдает те же права, что и кнопка.
+  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.create)) return;
+
+  emit('unmount-create-task', executer);
 };
 
 const executerLabel = computed(() => {
@@ -321,18 +388,31 @@ const executerPermission = computed(() =>
   props.type === StockOrderType.ass ? EMPLOYEES_VIEW_PERMISSION : undefined
 );
 
-const datesArray = computed(() => {
-  const dates = Array.from(
-    new Set(props.items.flatMap(i => i.days).map(d => d?.workDate))
-  ).sort();
+/** Показывает даты запроса даже для дней без операций и во время загрузки. */
+const datesArray = computed<string[]>((): string[] => {
+  // При первом запросе заголовки соответствуют тем же дням, что и скелетоны.
+  if (props.isLoading && props.pendingDates.length) return props.pendingDates;
 
-  return dates;
+  const dates =
+    props.dates ??
+    props.items.flatMap(item => item.days.map(day => day.workDate));
+
+  return [...new Set([...dates, ...props.pendingDates])].sort();
 });
 
+const pendingDateSet = computed<Set<string>>(() => new Set(props.pendingDates));
 const today = computed(() => getLocalDate(new Date()));
 
-const itemsPrepared = computed(() => {
-  return props.items.map(executer => {
+/** Фильтрует группы по названию, сохраняя полный набор дат в заголовке. */
+const itemsPrepared = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
+  const query = props.searchValue.trim().toLocaleLowerCase('ru');
+
+  // label содержит название оборудования либо имя исполнителя выбранного типа.
+  const filteredItems = props.items.filter(item =>
+    item.executer.label.toLocaleLowerCase('ru').includes(query)
+  );
+
+  return filteredItems.map(executer => {
     const daysMap: Record<string, IWorkloadDay> = {};
     for (const day of executer.days) {
       daysMap[day.workDate] = day;
@@ -345,23 +425,64 @@ const itemsPrepared = computed(() => {
   });
 });
 
+/** Не запускает календарную пагинацию для пустой или перезагружаемой таблицы. */
+const canPaginate = computed<boolean>(
+  () =>
+    props.hasMoreDates &&
+    !props.isLoading &&
+    !props.isFetchError &&
+    itemsPrepared.value.length > 0
+);
+
+/** Запрашивает следующую партию либо повторяет её после ошибки. */
+const unmountPaginate = (): void => {
+  // Повторные уведомления observer во время запроса игнорируются.
+  if (!canPaginate.value || props.isPaginating) return;
+
+  emit('unmount-paginate');
+};
+
+/** Следит за правым краем внутри собственного прокручиваемого контейнера YTable. */
+const observePagination = (element: HTMLElement | null): void => {
+  // После добавления дат и при смене фильтров отслеживаем актуальный элемент.
+  paginationObserver?.disconnect();
+  paginationObserver = null;
+
+  if (!element) return;
+
+  paginationObserver = new IntersectionObserver(
+    entries => {
+      // Уже отсоединённый элемент не должен повторять неудавшийся запрос.
+      if (
+        entries.some(
+          entry =>
+            entry.target === paginationSentinel.value && entry.isIntersecting
+        )
+      )
+        unmountPaginate();
+    },
+    {
+      root: element.closest('.scroll-wrapper__slot'),
+      rootMargin: '0px 100px 0px 0px'
+    }
+  );
+  paginationObserver.observe(element);
+};
+
+watch(paginationSentinel, observePagination, { flush: 'post' });
+
+onUnmounted(() => {
+  // Наблюдатель не должен отправлять запросы после закрытия блока.
+  paginationObserver?.disconnect();
+});
+
+/** Открывает все ПЗ операции независимо от режима таблицы загрузки. */
 const handleClickOnOperation = (id: number): void => {
-  let route: RouteLocationResolved;
-  if (props.type === StockOrderType.metall) {
-    route = router.resolve({
-      name: 'task-by-toperation-metalloworking',
-      query: {
-        tOperationId: id
-      }
-    });
-  } else {
-    route = router.resolve({
-      name: 'production-task-by-toperation',
-      query: {
-        tOperationId: id
-      }
-    });
-  }
+  // Режим ресурса не ограничивает тип производства на странице операции.
+  const route = router.resolve({
+    name: 'production-task-by-toperation',
+    query: { tOperationId: id }
+  });
 
   openInNewTab(route.fullPath);
 };
@@ -437,21 +558,28 @@ const handleClickOnExecuter = (
   isolation: isolate;
 }
 
-.workload-table :deep(table) {
-  table-layout: auto;
-}
-
-/* Шапка остаётся над закреплёнными ячейками и при вертикальной прокрутке. */
+/* Шапка остаётся над закреплёнными ячейками при прокрутке. */
 .workload-table :deep(thead) {
   z-index: 2;
 }
 
-/* Позиционированные плашки дат прокручиваются под закреплёнными столбцами. */
+/* Плашки дат прокручиваются под закреплёнными столбцами. */
 .workload-table__th_operation,
 .workload-table__th_number,
 .workload-table__th_executer,
 .workload-table__th_debt {
   z-index: 1;
+}
+
+.workload-table :deep(table) {
+  table-layout: auto;
+}
+
+.workload-table__search {
+  /* YSearch задаёт position инлайн: закрепляем только поле этой таблицы. */
+  position: sticky !important;
+  left: 2px;
+  max-width: 580px;
 }
 
 .workload-table__td_date {
@@ -491,9 +619,15 @@ th.workload-table__th {
 }
 
 .workload-table__th_debt,
-.workload-table__th_date {
+.workload-table__th_date,
+.workload-table__th_pagination {
   width: 122px;
   min-width: 122px;
+}
+
+.workload-table__pagination-sentinel {
+  width: 100%;
+  height: 40px;
 }
 
 .workload-table__th_debt {
@@ -530,6 +664,33 @@ th.workload-table__th {
   transition: all 0.2s ease;
 }
 
+.workload-table__td_with-executer-icon {
+  padding-right: 26px;
+}
+
+/* Закреплённая ячейка служит опорой для иконки в её правом верхнем углу. */
+.workload-table__td .workload-table__executer-plus-tooltip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+}
+
+.workload-table__executer-plus {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-link);
+  cursor: pointer;
+}
+
+.workload-table__executer-plus:focus-visible {
+  outline: 2px solid var(--text-link);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
 .workload-table__td_green {
   background-color: var(--table-surface-green);
 }
@@ -541,8 +702,8 @@ td.workload-table__td_cells {
   position: sticky;
   left: 300px;
   z-index: 1;
-  padding: 0;
   background-color: var(--table-surface);
+  padding: 0;
   border: none;
   border-top: none;
 }
@@ -615,6 +776,7 @@ td.workload-table__td_cells {
 .workload-table__cell_debt {
   justify-content: center;
   flex: 0.26 0 122px;
+  border-right: 0.5px solid var(--border-table);
 }
 
 .workload-table__skeleton {
