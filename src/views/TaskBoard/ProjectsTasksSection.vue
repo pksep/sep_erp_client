@@ -1,13 +1,17 @@
 <template>
-  <YAccordion
+  <details
     class="projects-tasks-section"
     :data-testid="`ProjectsPage-Tasks-${scope}`"
     :data-tour-id="`ProjectsPage-Tasks-${scope}`"
     :open="sectionPreferences.isOpen(scope)"
     @toggle="handleToggle"
   >
-    <template #summary>
-      <span class="projects-tasks-section__title">{{ title }}</span>
+    <summary class="projects-tasks-section__summary">
+      <AccordionButton
+        aria-hidden="true"
+        :is-open="sectionPreferences.isOpen(scope)"
+      />
+      <h3 class="projects-tasks-section__title">{{ title }}</h3>
       <div
         class="projects-tasks-section__filter"
         :style="{ '--status-filter-anchor': `--personal-status-${scope}` }"
@@ -35,7 +39,7 @@
         :total="commentCounters.state.scopes[scope].total"
         :unread="commentCounters.state.scopes[scope].unread"
       />
-    </template>
+    </summary>
     <div class="projects-tasks-section__body">
       <YTable
         class="projects-tasks-section__table"
@@ -154,13 +158,14 @@
         class="projects-tasks-section__sentinel"
       />
     </div>
-  </YAccordion>
+  </details>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { BadgesTypeEnum } from '@pksep/yui';
+import AccordionButton from '@/UI/AccordionButton.vue';
 import {
   useTaskBoardProjectsStore,
   type IBoardUserOption
@@ -357,56 +362,51 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.projects-tasks-section.accordion-yui-kit,
-.projects-tasks-section.accordion-yui-kit[open] {
-  --background: var(--surface-overlay);
-  --padding: 15px;
-  --padding-bottom: 15px;
+.projects-tasks-section {
+  --size-accordion-button: 25px;
+  --accordion-button-background-color: var(--action-secondary-bg);
   flex-shrink: 0;
   min-width: 0;
+  padding: 15px;
   background: var(--surface-overlay);
-  border-radius: 10px;
+  border-radius: 5px;
+}
+
+.projects-tasks-section__summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.projects-tasks-section__summary::-webkit-details-marker {
+  display: none;
+}
+
+.projects-tasks-section__summary :deep(.accordion-button) {
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__title {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  margin: 0;
+  font-size: 18px;
   font-weight: 400;
   color: var(--text-primary);
 }
 
-/* Счётчик и штатная стрелка занимают отдельные ячейки одной строки. */
-.projects-tasks-section :deep(.accordion-yui-kit__summary) {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  column-gap: 10px;
-}
-
-/* Прозрачность заголовка создаёт отдельный слой и прячет меню под соседними строками. */
-.projects-tasks-section :deep(.accordion-yui-kit__summary:hover) {
-  opacity: 1;
-}
-
 .projects-tasks-section__comments {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-up),
-.projects-tasks-section :deep(.accordion-yui-kit__summary > .chevron-down) {
-  grid-column: 4;
-  grid-row: 1;
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__body {
   min-width: 0;
-  padding: 0 15px;
+  margin-top: 15px;
 }
 
 .projects-tasks-section__filter {
-  grid-column: 2;
-  grid-row: 1;
+  flex-shrink: 0;
 }
 
 .projects-tasks-section__filter :deep(.filter-yui-kit) {
@@ -446,6 +446,17 @@ onUnmounted(() => {
 
 .projects-tasks-section__table :deep(.table__table) {
   min-width: 850px;
+}
+
+/* Размеры шапки и ячеек совпадают с таблицей результатов в «Производстве». */
+.projects-tasks-section__table :deep(.table-th) {
+  --th-horizontal-padding: 4px;
+  height: 66px;
+}
+
+.projects-tasks-section__table :deep(.table-td) {
+  --td-vertical-padding: 2px;
+  height: 40px;
 }
 
 .projects-tasks-section__row {

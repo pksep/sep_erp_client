@@ -415,6 +415,7 @@ await check(
       'ProjectsActivity',
       'ModalProject',
       'ProjectMembersBadge',
+      'AccordionButton',
       'ActivityCounter'
     ]) {
       app.component(
