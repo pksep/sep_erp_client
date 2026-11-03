@@ -2879,6 +2879,8 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 .task-modal__approval-tag :deep(.filter-yui-kit__select-wrapper) {
+  /* Меню должно перекрывать соседнее поле даты со слоем 100. */
+  z-index: 101;
   right: 0;
   left: auto;
   min-width: 120px;
