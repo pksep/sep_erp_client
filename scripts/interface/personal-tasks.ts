@@ -3,17 +3,20 @@ import type { TColumnStatus } from '../../src/views/TaskBoard/interface/column-s
 import type {
   IPersonalTaskList,
   IPersonalTaskPage,
-  IPersonalTaskItem
+  IPersonalTaskItem,
+  IPersonalTaskSort
 } from '../../src/views/TaskBoard/interface/personal-task';
 
 export interface IPersonalTasksHarness {
   list: IPersonalTaskList;
   auth: { _sessionRevision: number };
   status: Ref<TColumnStatus[]>;
+  sort: Ref<IPersonalTaskSort | null>;
   requests: {
     scope: string;
     offset: number;
     columnStatuses?: TColumnStatus[];
+    sort?: IPersonalTaskSort;
   }[];
   resolve: (page: IPersonalTaskPage, ok?: boolean) => void;
   errors: string[];

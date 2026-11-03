@@ -54,9 +54,30 @@
         </template>
         <template #head>
           <YHeadTableRow>
-            <YTableTh v-for="column in columns" :key="column.label" scope="col">
-              {{ column.label }}
-            </YTableTh>
+            <template v-for="column in columns" :key="column.label">
+              <TableThSort
+                v-if="'sortField' in column"
+                scope="col"
+                :aria-sort="
+                  sort?.field === column.sortField
+                    ? sort.descending
+                      ? 'descending'
+                      : 'ascending'
+                    : !sort && column.sortField === 'dueDate'
+                      ? 'ascending'
+                      : 'none'
+                "
+                :model-value="
+                  sort?.field === column.sortField ? sort.descending : undefined
+                "
+                @unmount-change="
+                  direction => setDateSort(column.sortField, direction)
+                "
+              >
+                {{ column.label }}
+              </TableThSort>
+              <YTableTh v-else scope="col">{{ column.label }}</YTableTh>
+            </template>
           </YHeadTableRow>
         </template>
         <template #body>
@@ -97,10 +118,15 @@
             <YTableTd>
               {{
                 item.task.dueDate
-                  ? dueDateFormatter.format(item.task.dueDate)
+                  ? dateFormatter.format(item.task.dueDate)
                   : '—'
               }}
             </YTableTd>
+            <YTableTd>{{
+              item.task.startDate
+                ? dateFormatter.format(item.task.startDate)
+                : '—'
+            }}</YTableTd>
             <YTableTd>
               <YTooltip
                 v-if="item.task.assigneeIds.length"
@@ -172,6 +198,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { BadgesTypeEnum } from '@pksep/yui';
 import AccordionButton from '@/UI/AccordionButton.vue';
+import TableThSort from '@/UI/Table/TableThSort.vue';
 import {
   useTaskBoardProjectsStore,
   type IBoardUserOption
@@ -183,7 +210,9 @@ import TaskTagsSelect from './TaskTagsSelect.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
 import type {
   IPersonalTaskItem,
-  IPersonalTaskSectionProps
+  IPersonalTaskSectionProps,
+  IPersonalTaskSort,
+  TPersonalTaskSortField
 } from './interface/personal-task';
 import { usePersonalTaskList } from './composables/usePersonalTaskList';
 import { useAuthStore } from '@/stores/auth';
@@ -222,17 +251,28 @@ const columns = [
   { label: 'Задача', width: 'auto' },
   { label: 'Приоритет', width: '112px' },
   { label: 'Теги', width: '92px' },
-  { label: 'Срок', width: '94px' },
+  { label: 'Требуемое время готовности', width: '126px', sortField: 'dueDate' },
+  { label: 'Дата начала работ', width: '110px', sortField: 'startDate' },
   { label: 'Исполнители', width: '100px' },
   { label: 'Статус', width: '114px' },
   { label: 'Комментарии', width: '105px' }
-];
+] as const;
 
-const dueDateFormatter = new Intl.DateTimeFormat('ru-RU');
+const dateFormatter = new Intl.DateTimeFormat('ru-RU');
+const sort = ref<IPersonalTaskSort | null>(null);
+
+/** Сброс стрелки возвращает стандартный порядок по ближайшей готовности. */
+function setDateSort(
+  field: TPersonalTaskSortField,
+  descending: boolean | undefined
+): void {
+  sort.value = descending === undefined ? null : { field, descending };
+}
 
 const { state, loadMore, reload } = usePersonalTaskList(
   props.scope,
-  selectedStatuses
+  selectedStatuses,
+  sort
 );
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
@@ -286,12 +326,20 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
         item.task.assigneeIds.includes(self.key)
     )
     .sort((left, right) => {
-      const leftDate = left.task.dueDate?.getTime() ?? Infinity;
-      const rightDate = right.task.dueDate?.getTime() ?? Infinity;
+      const field = sort.value?.field ?? 'dueDate';
+      const leftDate = left.task[field]?.getTime();
+      const rightDate = right.task[field]?.getTime();
+      if (leftDate == null || rightDate == null) {
+        return (
+          Number(leftDate == null) - Number(rightDate == null) ||
+          left.task.id - right.task.id
+        );
+      }
 
       return (
-        (leftDate === rightDate ? 0 : leftDate - rightDate) ||
-        left.task.id - right.task.id
+        (sort.value?.descending
+          ? rightDate - leftDate
+          : leftDate - rightDate) || left.task.id - right.task.id
       );
     });
 });
@@ -469,7 +517,7 @@ onUnmounted(() => {
 }
 
 .projects-tasks-section__table :deep(.table__table) {
-  min-width: 850px;
+  min-width: 992px;
 }
 
 /* Размеры шапки и ячеек совпадают с таблицей результатов в «Производстве». */

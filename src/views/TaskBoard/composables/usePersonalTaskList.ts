@@ -8,13 +8,15 @@ import { useBoardNotifications } from './useBoardNotifications';
 import type {
   IPersonalTaskList,
   IPersonalTaskListState,
+  IPersonalTaskSort,
   TPersonalTaskScope
 } from '../interface/personal-task';
 
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
-  columnStatuses: Ref<TColumnStatus[]> = ref([])
+  columnStatuses: Ref<TColumnStatus[]> = ref([]),
+  sort: Ref<IPersonalTaskSort | null> = ref(null)
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -40,7 +42,8 @@ export function usePersonalTaskList(
         scope,
         state.offset,
         50,
-        columnStatuses.value
+        columnStatuses.value,
+        sort.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -89,7 +92,7 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, columnStatuses],
+    [() => auth._sessionRevision, columnStatuses, sort],
     () => {
       void reload();
     },

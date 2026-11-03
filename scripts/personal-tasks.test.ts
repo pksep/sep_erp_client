@@ -9,6 +9,7 @@ import { normalizeColumnStatus } from '../src/views/TaskBoard/utils/column-statu
 import type {
   IPersonalTaskList,
   IPersonalTaskPage,
+  IPersonalTaskSort,
   TPersonalTaskScope
 } from '../src/views/TaskBoard/interface/personal-task';
 import type {
@@ -27,13 +28,14 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     .replace(/^import[\s\S]*?;\n/gm, '')
     .replace('export function', 'function');
   const code = ts.transpileModule(
-    `${source}\nusePersonalTaskList(kind, status);`,
+    `${source}\nusePersonalTaskList(kind, status, sort);`,
     {
       compilerOptions: { target: ts.ScriptTarget.ES2022 }
     }
   ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
   const status = ref<TColumnStatus[]>([]);
+  const sort = ref<IPersonalTaskSort | null>(null);
   const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
     ok: boolean;
@@ -46,6 +48,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     runInNewContext(code, {
       kind,
       status,
+      sort,
       ref,
       normalizeColumnStatus,
       reactive,
@@ -56,12 +59,14 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
           selected: string,
           offset: number,
           _limit: number,
-          columnStatuses: TColumnStatus[]
+          columnStatuses: TColumnStatus[],
+          order: IPersonalTaskSort | null
         ): Promise<{ ok: boolean; data: IPersonalTaskPage }> => {
           requests.push({
             scope: selected,
             offset,
-            ...(columnStatuses.length ? { columnStatuses } : {})
+            ...(columnStatuses.length ? { columnStatuses } : {}),
+            ...(order ? { sort: order } : {})
           });
 
           return new Promise(resolve => pending.push(resolve));
@@ -86,6 +91,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     list,
     auth,
     status,
+    sort,
     requests,
     errors,
     scope,
@@ -144,6 +150,12 @@ describe('personal task lists', () => {
     expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
     test.resolve({ items: [], offset: 0, hasMore: false });
     await flush();
+    test.sort.value = { field: 'startDate', descending: true };
+    expect(test.requests.at(-1)).toEqual({
+      scope: 'created',
+      offset: 0,
+      sort: { field: 'startDate', descending: true }
+    });
     test.scope.stop();
   });
   it('opens the canonical modal route without reading the feed or leaving projects', async (): Promise<void> => {
@@ -383,6 +395,7 @@ describe('personal task lists', () => {
       {
         computed,
         selectedStatuses: ref([]),
+        sort: ref(null),
         state,
         board,
         props: { scope: 'assigned' },

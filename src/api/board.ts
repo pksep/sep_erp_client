@@ -8,7 +8,8 @@ import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/i
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
-  TPersonalTaskScope
+  TPersonalTaskScope,
+  IPersonalTaskSort
 } from '@/views/TaskBoard/interface/personal-task';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
 import type {
@@ -261,7 +262,8 @@ const useBoardApi = () => {
     scope: TPersonalTaskScope,
     offset: number,
     limit = 50,
-    columnStatuses: TColumnStatus[] = []
+    columnStatuses: TColumnStatus[] = [],
+    sort: IPersonalTaskSort | null = null
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -270,6 +272,10 @@ const useBoardApi = () => {
     });
 
     for (const status of columnStatuses) query.append('columnStatuses', status);
+    if (sort) {
+      query.set('sortBy', sort.field);
+      query.set('sortDirection', sort.descending ? 'desc' : 'asc');
+    }
 
     return boardApi.get<IPersonalTaskPage>(
       `/tasks/personal?${query.toString()}`
