@@ -1,5 +1,6 @@
 import useProductionTask from '@/api/production-task';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
+import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
 import {
   IUseWorkloadTableReturn,
   IWorkloadDay,
@@ -10,6 +11,7 @@ import {
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumSubdivision,
   IWorkloadByEntityResponse,
@@ -33,34 +35,36 @@ const useWorkloadTable = (
     pendingDates: [],
     isFetchError: false,
     isPaginating: false,
-    isPaginationError: false
+    isPaginationError: false,
+    hasMoreDates: true
   });
 
   let filters: IWorkloadFilters | null = null;
   let requestRevision = 0;
   let isFetching = false;
+  let lastAllowedDate: string | null = null;
 
-  /** Формирует календарные даты партии без прибавления фиксированных часов. */
-  const getPageDates = (start: Date): string[] => {
+  /** Формирует до двух недель, не выходя за выбранный последний день. */
+  const getPageDates = (start: Date, end: string | null): string[] => {
     // Календарный шаг сохраняет границы дней при смене месяца и часового пояса.
     return Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, offset): string => {
       const date = new Date(start);
       date.setDate(date.getDate() + offset);
 
       return getFormatedDate(date).slice(0, 10);
-    });
+    }).filter(date => !end || date <= end);
   };
 
   /** Запрашивает только новую партию через прежний контракт диапазона дат. */
   const fetchPage = async (
-    start: Date,
+    dates: string[],
     pageFilters: IWorkloadFilters
   ): Promise<IWorkloadItem[] | null> => {
     // Сохраняем прежнее преобразование календарных границ для API.
-    const end = new Date(start);
-    end.setDate(end.getDate() + WORKLOAD_PAGE_DAYS - 1);
-
-    const range = getTimeForRequest({ start, end });
+    const range = getTimeForRequest({
+      start: new Date(`${dates[0]}T00:00:00`),
+      end: new Date(`${dates[dates.length - 1]}T00:00:00`)
+    });
     const response = await fetchWorkloadByEntity({
       ...pageFilters,
       range: {
@@ -76,7 +80,8 @@ const useWorkloadTable = (
   const fetchWorkload = async (
     type: StockOrderType,
     subdivision?: EnumSubdivision | null,
-    typeOperationId?: number | null
+    typeOperationId?: number | null,
+    range?: IRangeForDatePicker
   ): Promise<void> => {
     // Новый набор фильтров отменяет применение незавершённой старой страницы.
     const revision = ++requestRevision;
@@ -85,18 +90,28 @@ const useWorkloadTable = (
       subdivision,
       typeOperationId
     };
-    const start = new Date();
+    const selectedRange = normalizeWorkloadRange(
+      range ?? { start: null, end: null }
+    );
+    const start = new Date(selectedRange.start ?? new Date());
     start.setHours(0, 0, 0, 0);
+
+    const end = selectedRange.end
+      ? getFormatedDate(selectedRange.end).slice(0, 10)
+      : null;
+    const dates = getPageDates(start, end);
 
     filters = null;
     isFetching = true;
     state.isFetchError = false;
     state.isPaginationError = false;
     state.isPaginating = false;
-    state.pendingDates = getPageDates(start);
+    state.hasMoreDates = false;
+    state.pendingDates = dates;
 
     const func = async (): Promise<void> => {
-      const res = await fetchPage(start, pageFilters);
+      // Некорректные границы не превращаются в запрос с неопределёнными датами.
+      const res = dates.length ? await fetchPage(dates, pageFilters) : [];
 
       // Устаревший ответ не меняет строки, даты или ошибки нового запроса.
       if (revision !== requestRevision) return;
@@ -109,8 +124,10 @@ const useWorkloadTable = (
       }
 
       state.items = res;
-      state.dates = getPageDates(start);
+      state.dates = dates;
       filters = pageFilters;
+      lastAllowedDate = end;
+      state.hasMoreDates = !end || (dates.at(-1) ?? end) < end;
     };
 
     try {
@@ -142,6 +159,7 @@ const useWorkloadTable = (
       isFetching ||
       state.isPaginating ||
       state.isFetchError ||
+      !state.hasMoreDates ||
       !filters ||
       !lastDate ||
       state.items.length === 0
@@ -152,13 +170,13 @@ const useWorkloadTable = (
     const start = new Date(`${lastDate}T00:00:00`);
     start.setDate(start.getDate() + 1);
 
-    const dates = getPageDates(start);
+    const dates = getPageDates(start, lastAllowedDate);
     state.pendingDates = dates;
     state.isPaginating = true;
     state.isPaginationError = false;
 
     try {
-      const pageItems = await fetchPage(start, filters);
+      const pageItems = await fetchPage(dates, filters);
 
       if (revision !== requestRevision) return;
 
@@ -185,6 +203,8 @@ const useWorkloadTable = (
         return { ...item, days: [...days.values()] };
       });
       state.dates.push(...dates);
+      state.hasMoreDates =
+        !lastAllowedDate || dates[dates.length - 1] < lastAllowedDate;
     } catch (error) {
       if (revision !== requestRevision || isAbortError(error)) return;
 
