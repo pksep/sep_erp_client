@@ -98,10 +98,14 @@
 
               <Chip
                 v-model="stateMetalloworking.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-AvailableComing"
                 name="available"
                 type="radio"
                 value="available"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-Available`"
+                :variant="
+                  stateMetalloworking.hasAvailableComing ? 'danger' : 'default'
+                "
               >
                 Доступные на приход
               </Chip>
@@ -124,10 +128,14 @@
 
               <Chip
                 v-model="stateAssemble.filters"
+                data-tour-id="ModalAddNewWaybill-Filter-AvailableComing"
                 name="available"
                 type="radio"
                 value="available"
                 :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Available-Available`"
+                :variant="
+                  stateAssemble.hasAvailableComing ? 'danger' : 'default'
+                "
               >
                 Доступные на приход
               </Chip>
@@ -139,12 +147,19 @@
               :comings="state.allComing"
               :data-testid="`${dataTestid}-Main-TableWrapper-ContrastBlock-Table`"
               :hide-ids="choosedIdsComing"
+              :is-loading="state.tableRefreshCount > 0"
               :is-paginating="state.isPaginating"
+              :required-date-sort-desc="
+                props.type === WaybilTypeComingEnums.metal
+                  ? stateMetalloworking.requiredDateSortDesc
+                  : stateAssemble.requiredDateSortDesc
+              "
               :type="props.type"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectComing"
               @unmount-select-kits="unmountSelecteKits"
+              @unmount-sort="unmountRequiredDateSort"
             />
 
             <template v-else>
@@ -343,21 +358,31 @@ defineOptions({
 
 // Тут потому что ограничена видимость
 /**
- * Оборачивает основную функцию в лоадер
- * и назначет элементы в зависимости от типа модального окна
+ * Обновляет строки и выбирает индикатор начальной загрузки, поиска или пагинации.
  */
 const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
   calle: T
 ): ((...args: Parameters<T>) => Promise<ReturnType<T>>) => {
-  return async (...args: Parameters<T>) => {
-    // Скролл означает догрузку таблицы; остальные запросы сохраняют общий лоадер.
-    const isPaginationFetch =
+  return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
+    // Начальная загрузка сохраняет общий loader; поиск и скролл остаются в таблице.
+    const isTableRefresh =
       (props.type === WaybilTypeComingEnums.metal &&
+        stateMetalloworking.isRefreshing) ||
+      (props.type === WaybilTypeComingEnums.cbed && stateAssemble.isRefreshing);
+    const isPaginationFetch =
+      !isTableRefresh &&
+      ((props.type === WaybilTypeComingEnums.metal &&
         stateMetalloworking.isScrolling) ||
-      (props.type === WaybilTypeComingEnums.cbed && stateAssemble.isScrolling);
+        (props.type === WaybilTypeComingEnums.cbed &&
+          stateAssemble.isScrolling));
 
     try {
-      if (isPaginationFetch) state.isPaginating = true;
+      if (isTableRefresh) {
+        // Счётчик оставляет скелетоны до завершения всех запросов поиска.
+        state.tableRefreshCount++;
+        state.allComing = [];
+        state.selectedComing = [];
+      } else if (isPaginationFetch) state.isPaginating = true;
       else state.loader = true;
 
       // подгружаем данные
@@ -401,7 +426,8 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
         default:
           break;
       }
-      if (isPaginationFetch) state.isPaginating = false;
+      if (isTableRefresh) state.tableRefreshCount--;
+      else if (isPaginationFetch) state.isPaginating = false;
       else state.loader = false;
     }
   };
@@ -575,6 +601,7 @@ const state = reactive<{
   description: string;
   documents: ModelDocuments[];
   loader: boolean;
+  tableRefreshCount: number;
   isPaginating: boolean;
   allComing: IComing[];
   // Старый значения, для сохранения измененых данных
@@ -598,6 +625,7 @@ const state = reactive<{
   description: '',
   documents: [],
   loader: false,
+  tableRefreshCount: 0,
   isPaginating: false,
   allComing: [],
   oldComing: [],
@@ -668,6 +696,15 @@ const unmountSearch = async (value: string): Promise<void> => {
 
     default:
       break;
+  }
+};
+
+/** Меняет сортировку только основной таблицы, сохраняя выбранные позиции. */
+const unmountRequiredDateSort = (sortDesc: boolean | undefined): void => {
+  if (props.type === WaybilTypeComingEnums.metal) {
+    stateMetalloworking.requiredDateSortDesc = sortDesc;
+  } else if (props.type === WaybilTypeComingEnums.cbed) {
+    stateAssemble.requiredDateSortDesc = sortDesc;
   }
 };
 
@@ -1265,14 +1302,14 @@ const { startThisTour } = useTour(
 
 <style scoped>
 .modal-add-new-waybill_assemble {
-  width: 1050px;
+  width: 1200px;
 }
 .modal-add-new-waybill_provider {
   width: 940px;
 }
 
 .modal-add-new-waybill_metalloworking {
-  width: 985px;
+  width: 1140px;
 }
 
 .modal-add-new-waybill__main,

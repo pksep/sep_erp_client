@@ -5,7 +5,8 @@ import {
   IPaginationReturnData,
   GetMetaloworkingByOperationPaginationDtoZodType,
   ModelMetaloworkingByOperation,
-  GetMetaloworkingComingDtoZodType
+  GetMetaloworkingComingDtoZodType,
+  IComingPaginationResponse
 } from '@pksep/zod-shared';
 import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
 import type { TMetalworkingPlanRow } from './interface/metalworking-table.interface';
@@ -113,9 +114,10 @@ const useMetalloworking = () => {
     return res;
   };
 
+  /** Загружает страницу прихода и общий признак доступности до пагинации. */
   const fetchComingPagination = async (
     data: GetMetaloworkingComingDtoZodType
-  ): Promise<IPaginationReturnData<ModelMetaloworkingComing>> => {
+  ): Promise<IComingPaginationResponse<ModelMetaloworkingComing>> => {
     const res = await serverApi.post(`/metaloworking/coming/pagination`, data, {
       parsed: true
     });

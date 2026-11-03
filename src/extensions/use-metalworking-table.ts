@@ -65,21 +65,40 @@ export function useComingMetalworkingTable(): IComingMetalworkingTable {
   const {
     rows: getMetaloworkings,
     count: getMetaloworkingsCount,
-    clear: clearMetallworking
+    clear: clearRows
   } = useTableRows<ModelMetaloworkingComing>();
 
-  /** Добавляет поступления и сохраняет прежнюю производственную сортировку. */
+  let comingRequestRevision = 0;
+
+  /** Сбрасывает текущую выборку и запрещает применение её запоздавших ответов. */
+  function clearMetallworking(): void {
+    comingRequestRevision++;
+    clearRows();
+  }
+
+  /** Сохраняет порядок сервера при сортировке по сроку и отклоняет старые страницы. */
   const fetchMetaloworkingComing: IComingMetalworkingTable['fetchMetaloworkingComing'] =
     async data => {
-      const result = await api.fetchComingPagination(data);
-      if (!result) return null;
+      // Каждая первая страница начинает новую независимую выборку.
+      if (data.page === 0) comingRequestRevision++;
 
-      // Сортируем весь накопленный список по тем же связям.
-      getMetaloworkings.value = sortProductionItems<ModelMetaloworkingComing>({
-        itemToSort: getMetaloworkings.value.concat(result.rows),
-        shipmentPath: [['shipment']],
-        entityPath: [['detal']]
-      });
+      const revision = comingRequestRevision;
+      const result = await api.fetchComingPagination(data);
+      if (!result || revision !== comingRequestRevision) return null;
+
+      const rows =
+        data.page === 0
+          ? result.rows
+          : getMetaloworkings.value.concat(result.rows);
+
+      // При ручном отключении сортировки возвращаем прежний порядок отгрузок.
+      getMetaloworkings.value = data.sort?.length
+        ? rows
+        : sortProductionItems<ModelMetaloworkingComing>({
+            itemToSort: rows,
+            shipmentPath: [['shipment']],
+            entityPath: [['detal']]
+          });
       getMetaloworkingsCount.value = result.rows.length ? result.count : 0;
 
       return result;
