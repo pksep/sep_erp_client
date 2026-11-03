@@ -369,6 +369,8 @@ import ActionPopover from '@/UI/ActionPopover/ActionPopover.vue';
 import ManualStartTimeModal from './ManualStartTimeModal.vue';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import type { IManualStartTimeEditorState } from './interface/manual-start-time-modal';
 import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import useProductionTask from '@/api/production-task';
@@ -1515,7 +1517,14 @@ const renderStartTimeCell = (data: {
   return h(
     TableTd,
     {
-      class: ['executive-table__td center', alert.className]
+      class: [
+        'executive-table__td center',
+        alert.className,
+        getOperationPathWorkStartBorderClass(
+          data.position.workStartCalcType,
+          data.position.isManualStartTime
+        )
+      ]
     },
     () => [
       data.position.startTime || '-',
