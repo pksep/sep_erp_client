@@ -433,8 +433,25 @@ const handleClickOnExecuter = (
 </script>
 
 <style scoped>
+.workload-table {
+  isolation: isolate;
+}
+
 .workload-table :deep(table) {
   table-layout: auto;
+}
+
+/* Шапка остаётся над закреплёнными ячейками и при вертикальной прокрутке. */
+.workload-table :deep(thead) {
+  z-index: 2;
+}
+
+/* Позиционированные плашки дат прокручиваются под закреплёнными столбцами. */
+.workload-table__th_operation,
+.workload-table__th_number,
+.workload-table__th_executer,
+.workload-table__th_debt {
+  z-index: 1;
 }
 
 .workload-table__td_date {
@@ -496,6 +513,7 @@ th.workload-table__th {
 .workload-table__row_operation .workload-table__td:first-child {
   position: sticky;
   left: 0;
+  z-index: 1;
   background-color: var(--table-surface);
 }
 
@@ -522,7 +540,9 @@ th.workload-table__th {
 td.workload-table__td_cells {
   position: sticky;
   left: 300px;
+  z-index: 1;
   padding: 0;
+  background-color: var(--table-surface);
   border: none;
   border-top: none;
 }

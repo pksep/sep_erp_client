@@ -241,6 +241,11 @@ async function main() {
         .mount('#detail-check');
     });
 
+    // Ограничиваем реальную таблицу, чтобы проверять её закреплённые столбцы при скролле.
+    await page.addStyleTag({
+      content: '#check { max-width: 1100px; }'
+    });
+
     const expectedHours = [
       '3:30 ч',
       '0:00 ч',
@@ -263,6 +268,74 @@ async function main() {
       }, theme);
       for (const mode of ['metall', 'ass']) {
         await page.evaluate(mode => window.setWorkloadMode(mode), mode);
+        await page.locator('#check').scrollIntoViewIfNeeded();
+        const overlaps = await page.evaluate(async () => {
+          const scroller = document.querySelector(
+            '#check .scroll-wrapper__slot'
+          );
+          const badge = scroller.querySelector('.workload-hours-badge');
+          const fixedCells = [
+            scroller.querySelector('.workload-table__td:first-child'),
+            scroller.querySelector('.workload-table__td_cells')
+          ];
+          const results = [];
+
+          for (const cell of fixedCells) {
+            const fixed = cell.getBoundingClientRect();
+
+            // Сдвигаем плашку под имя ресурса, номер, операцию и задолженность.
+            const fractions =
+              cell === fixedCells[0] ? [0.5] : [0.05, 0.4, 0.87];
+
+            for (const fraction of fractions) {
+              const targetX = fixed.left + fixed.width * fraction;
+              const before = badge.getBoundingClientRect();
+              scroller.scrollLeft += before.left + before.width / 2 - targetX;
+              await new Promise(resolve => requestAnimationFrame(resolve));
+              const rect = badge.getBoundingClientRect();
+              const hit = document.elementFromPoint(
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2
+              );
+              results.push({
+                column: cell.className,
+                fraction,
+                covered: hit?.closest('td') === cell
+              });
+            }
+          }
+
+          // Шапка закреплённых колонок также должна перекрывать прокручиваемые даты.
+          const header = scroller.querySelector('.workload-table__th_executer');
+          const fixed = header.getBoundingClientRect();
+          const date = scroller.querySelector('.workload-table__th_date');
+          const before = date.getBoundingClientRect();
+          scroller.scrollLeft +=
+            before.left + before.width / 2 - (fixed.left + fixed.width / 2);
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const rect = date.getBoundingClientRect();
+          results.push({
+            column: 'header',
+            covered:
+              document
+                .elementFromPoint(
+                  rect.left + rect.width / 2,
+                  rect.top + rect.height / 2
+                )
+                ?.closest('th') === header
+          });
+          scroller.scrollLeft = 0;
+
+          return results;
+        });
+
+        for (const overlap of overlaps) {
+          assert.ok(
+            overlap.covered,
+            `${theme}/${mode}: scrolling content covers ${JSON.stringify(overlap)}`
+          );
+        }
+
         const cells = page.locator('#check [data-testid*="TableRowExecuter-"]');
         assert.deepEqual(
           (await cells.locator('.workload-hours-badge').allTextContents()).map(
@@ -514,7 +587,7 @@ async function main() {
           [cells.nth(1), '2099-01-02'],
           [detailCells.nth(1), '2099-01-02']
         ]) {
-          await dayCell.click();
+          await dayCell.locator('[class$="__timing"]').click();
           const opened = await page.evaluate(() => window.takeOpenedTask());
           assert.equal(opened.target, '_blank');
           assert.equal(
@@ -578,19 +651,23 @@ async function main() {
         }
       }
 
-      if (process.env.ERP_TEST_SCREENSHOT)
-        await page.screenshot({
+      if (process.env.ERP_TEST_SCREENSHOT) {
+        await page.locator('#check').scrollIntoViewIfNeeded();
+        await page.locator('#check .scroll-wrapper__slot').evaluate(element => {
+          element.scrollLeft = 500;
+        });
+        await page.locator('#check').screenshot({
           path: process.env.ERP_TEST_SCREENSHOT.replace(
             /\.png$/,
             `-${theme}.png`
-          ),
-          fullPage: true
+          )
         });
+      }
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
+      'Workload: both modes and themes keep scrolling badges and dates behind fixed columns; preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
     );
   } finally {
     await browser.close();
