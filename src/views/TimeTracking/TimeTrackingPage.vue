@@ -493,6 +493,8 @@ const employeeOptions = computed(() =>
     key: employee.key,
     value: employee.employee,
     hint: employee.serviceNumber
+      ? `${employee.employee} (${employee.serviceNumber})`
+      : employee.employee
   }))
 );
 const employeeSelection = computed(() => new Set(selectedEmployeeKeys.value));
