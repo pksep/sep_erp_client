@@ -112,16 +112,25 @@
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
+          item-key="operationPositionId"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
-          :item-key="getPositionKey"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
             <YTableRow
               class="executive-table__row"
               is-observed
+              :class="{
+                'executive-table__row_automatic':
+                  position.workStartCalcType === WorkStartCalcType.automatic &&
+                  !position.isManualStartTime,
+                'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                  position.workStartCalcType,
+                  position.isManualStartTime
+                )
+              }"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
@@ -356,6 +365,11 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  TaskDelaySortField,
+  ExecutiveHeaderItem,
+  ExecutiveResultRowCell
+} from './interface/executive-content-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
@@ -412,8 +426,7 @@ import type { IProductionTaskExecuterCellBindings } from './interface/executer-c
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
-import './operation-path-work-start.css';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -514,12 +527,6 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
     tablesEnumConfig.totalRemainingTime
   ]
 });
-
-/** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
-const getPositionKey = (position: IExecutiveContentItem): string => {
-  // Сотрудник может выполнять одну операцию на нескольких станках.
-  return `${position.operationPositionId}-${position.assignmentId ?? 'primary'}`;
-};
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
@@ -718,10 +725,6 @@ const getExecuterSplitBindings = (
   };
 };
 
-type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
-
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
@@ -760,25 +763,6 @@ const state = reactive({
     ITableSortThItemWithNumber<TaskDelaySortField>
   >
 });
-
-type ExecutiveHeaderItem =
-  | {
-      column: ITableSortItem<tablesEnumConfig>;
-      key: tablesEnumConfig;
-      type: 'column';
-      dataTestid?: string;
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
-
-type ExecutiveResultRowCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
 
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
@@ -1134,7 +1118,7 @@ const renderMarkCell = (
   key: tablesEnumConfig,
   data: { position: IExecutiveContentItem; pIdx: number },
   mark?: IExecutiveMark
-) => {
+): VNodeChild => {
   // Для заполненной отметки test-id содержит id отметки.
   const markTestId = mark
     ? `Mark${mark.id}-${getMarkCellTestSuffix(key)}`
@@ -1248,7 +1232,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
   const marksRender = (data: {
     position: IExecutiveContentItem;
     pIdx: number;
-  }) =>
+  }): VNodeChild =>
     h(
       TableTd,
       {
@@ -1562,16 +1546,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 
             return h(
               TableTd,
-              {
-                class: [
-                  'executive-table__td center',
-                  alert.className,
-                  getOperationPathWorkStartBorderClass(
-                    data.position.workStartCalcType,
-                    data.position.isManualStartTime
-                  )
-                ]
-              },
+              { class: ['executive-table__td center', alert.className] },
               () => [
                 data.position.startTime,
                 alert.tooltip
@@ -2597,7 +2572,7 @@ const unmountChangeUser = (
   );
 };
 
-const unmountCloseModal = () => {
+const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
@@ -2629,7 +2604,7 @@ watch(
   }
 );
 
-const handleClickName = (item: IExecutiveContentItem) => {
+const handleClickName = (item: IExecutiveContentItem): void => {
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {
@@ -2645,7 +2620,7 @@ const handleClickName = (item: IExecutiveContentItem) => {
   }
 };
 
-const handleClickOperation = (item: IExecutiveContentItem) => {
+const handleClickOperation = (item: IExecutiveContentItem): void => {
   state.selectedId = item.id;
   // Сохраняем контекст задания при открытии из таблицы пользователя.
   state.selectProductionTaskId = item.productionTaskId;
@@ -2685,7 +2660,7 @@ const handleSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
-const handleClickCreateMark = (item: IExecutiveContentItem) => {
+const handleClickCreateMark = (item: IExecutiveContentItem): void => {
   if (item.type !== IzdType.detal && item.currentOperation?.idx === 1) {
     showMessage('', 'Невозможно создать отметку для данной операции', 'w');
     return;
@@ -2695,7 +2670,10 @@ const handleClickCreateMark = (item: IExecutiveContentItem) => {
   state.isShowMarkModal = true;
 };
 
-const handleClickMark = (item: IExecutiveContentItem, mark: IExecutiveMark) => {
+const handleClickMark = (
+  item: IExecutiveContentItem,
+  mark: IExecutiveMark
+): void => {
   state.selectedMarkId = mark.id;
   handleClickCreateMark(item);
 };

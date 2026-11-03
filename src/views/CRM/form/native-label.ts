@@ -12,21 +12,6 @@ function applyNativeLabel(
 
   if (!target) return;
 
-  // YInput не предоставляет числовой тип в своём API. Настраиваем его нативное поле,
-  // сохраняя оболочку YUI и десятичную строку без преобразования в Number.
-  if (target instanceof HTMLInputElement) {
-    if (binding.value.numericStep) {
-      target.type = 'number';
-      target.step = binding.value.numericStep;
-      target.inputMode =
-        binding.value.numericStep === '1' ? 'numeric' : 'decimal';
-    } else if (binding.oldValue?.numericStep) {
-      if (target.type === 'number') target.type = 'text';
-      target.removeAttribute('step');
-      target.removeAttribute('inputmode');
-    }
-  }
-
   target.setAttribute('aria-labelledby', binding.value.labelId);
   target.setAttribute('aria-invalid', String(Boolean(binding.value.errorId)));
 

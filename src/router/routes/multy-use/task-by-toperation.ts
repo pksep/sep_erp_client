@@ -9,6 +9,7 @@ const taskByToperationRoute: RouteRecordRaw = {
     permission: { resource: 'production.tasks', action: 'view' }
   },
   props: route => ({
+    productionOperationType: route.query.productionOperationType,
     tOperationId: route.query.tOperationId,
     productionTaskIds: route.query.productionTaskIds,
     equipmentIdsFilter: route.query.equipmentIdsFilter,

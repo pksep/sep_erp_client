@@ -7,7 +7,6 @@
     :loader="state.loader"
     :open="props.open"
     @unmount-close="handleCloseModal"
-    @unmount-end-animation="finishClose"
     @unmount-refresh="loadData"
   >
     <div
@@ -787,13 +786,6 @@ const reset = (): void => {
   state.addedShipments = [];
 };
 
-/** Сохраняет содержимое при выезде и очищает его только после закрытия. */
-const finishClose = (): void => {
-  if (props.open) return;
-  reset();
-  emit('unmount-end-animation');
-};
-
 watch(
   () => props.open,
   async () => {
@@ -803,6 +795,8 @@ watch(
     }
     if (props.open) {
       await loadData();
+    } else {
+      reset();
     }
     state.openModal = props.open;
   },

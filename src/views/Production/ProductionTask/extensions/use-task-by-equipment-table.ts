@@ -689,7 +689,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
     setPath();
 
     // Перезагружаем строки сразу после изменения фильтра.
-    await reload(Number(route.params.equipmentId));
+    await reload(Number(route.params.userId));
   };
 
   return {

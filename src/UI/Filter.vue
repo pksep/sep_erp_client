@@ -24,7 +24,6 @@
       Сортировать по дате создания
     </Chip>
     <Chip
-      v-if="!props.hideSortByOwn"
       data-tour-id="Filter-Own"
       name="by-person"
       :class="[`filters__btn`, { active: state.isSortedByOwn }]"
@@ -58,7 +57,6 @@ const emits = defineEmits(['unmount']);
 
 const props = withDefaults(defineProps<IFilterProps>(), {
   disableSortByOwn: false,
-  hideSortByOwn: false,
   addFilterByDiscontinued: false,
   dataTestid: 'Filter',
   initialFilterParams: () => ({})

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { ref, shallowRef } from 'vue';
+import { SeverityNumber } from '@opentelemetry/api-logs';
 
 /** Исполняет настоящий модуль с env конкретной сборки и контролируемыми границами. */
 function loadModule<T>(
@@ -10,6 +11,22 @@ function loadModule<T>(
   env: Record<string, string | boolean> = {},
   dependencies: Record<string, unknown> = {}
 ): T {
+  const moduleDependencies = {
+    '@/utils/api/http-request-telemetry': {
+      trackedServiceFetch: (
+        _route: string,
+        input: RequestInfo | URL,
+        init?: RequestInit
+      ): Promise<Response> => fetch(input, init)
+    },
+    '@/telemetry/otel-logs': {
+      telemetryLog: (): void => {},
+      telemetryError: (): void => {}
+    },
+    '@opentelemetry/api-logs': { SeverityNumber },
+    ...dependencies
+  };
+
   // Vite подставляет import.meta.env при сборке; здесь проверяем обе ветки явно.
   const source = readFileSync(path, 'utf8').replaceAll(
     'import.meta.env',
@@ -29,10 +46,10 @@ function loadModule<T>(
     module,
     require: (name: string): unknown => {
       // Не допускаем незаметного вызова реальной внешней зависимости.
-      if (!(name in dependencies))
+      if (!(name in moduleDependencies))
         throw new Error(`Unexpected import: ${name}`);
 
-      return dependencies[name];
+      return moduleDependencies[name];
     },
     fetch,
     URL,

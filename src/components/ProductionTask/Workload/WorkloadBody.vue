@@ -58,6 +58,7 @@
       @unmount-paginate="fetchNextDays"
       @unmount-refresh="refreshWorkload"
       @unmount-search="searchValue = $event"
+      @workday-updated="refreshWorkload"
     />
 
     <ModalTask

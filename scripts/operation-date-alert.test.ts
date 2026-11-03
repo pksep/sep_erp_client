@@ -132,6 +132,8 @@ describe('production operation date alerts', (): void => {
   });
 
   it('keeps neighbouring production tasks and archived operations out of the chain', (): void => {
+    setSystemTime(new Date('2026-10-12T06:45:00Z'));
+
     const operations = [
       {
         idx: 1,

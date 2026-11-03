@@ -1,4 +1,5 @@
 import useProductionTask from '@/api/production-task';
+import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
 import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
 import {
@@ -14,13 +15,13 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumSubdivision,
-  IWorkloadByEntityResponse,
   IWorkloadByOperationData,
   StockOrderType
 } from '@pksep/zod-shared';
 import { onScopeDispose, reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 
 /** Загружает и подготавливает таблицу через существующий API загрузки ресурсов. */
 const useWorkloadTable = (
@@ -229,7 +230,7 @@ const useWorkloadTable = (
   };
 
   /** Суммирует серверные показатели операций по календарным дням ресурса. */
-  const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
+  const getTableItem = (item: IWorkloadCalendarResponse): IWorkloadItem => {
     // Новые страницы используют тот же расчёт, что и начальная загрузка.
     const aggregateDays: Record<string, IWorkloadDay> = {};
 
@@ -275,7 +276,7 @@ const useWorkloadTable = (
           : {})
       },
       operations: item.operationWorkload.map(getOperation),
-      days: Object.values(aggregateDays)
+      days: mergeWorkloadWorkdays(Object.values(aggregateDays), item.workdays)
     };
   };
 

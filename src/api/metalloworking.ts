@@ -1,8 +1,4 @@
 import serverApi from '@/utils/api/server-api';
-import type {
-  IComingPaginationResponse,
-  TComingPaginationRequest
-} from './interface/coming-pagination.interface';
 import {
   ModelMetaloworking,
   GetMetaloworkingPaginationDtoZodType,
@@ -115,11 +111,9 @@ const useMetalloworking = () => {
     return res;
   };
 
-  /** Загружает страницу прихода и доступность по всей выборке деталей. */
   const fetchComingPagination = async (
-    data: TComingPaginationRequest<GetMetaloworkingComingDtoZodType>
-  ): Promise<IComingPaginationResponse<ModelMetaloworking>> => {
-    // Не ограничиваем признак доступности строками загруженной страницы.
+    data: GetMetaloworkingComingDtoZodType
+  ): Promise<IPaginationReturnData<ModelMetaloworking>> => {
     const res = await serverApi.post(`/metaloworking/coming/pagination`, data, {
       parsed: true
     });

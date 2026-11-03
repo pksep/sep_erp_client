@@ -126,6 +126,15 @@
           <YTableRow
             class="executive-table__row"
             is-observed
+            :class="{
+              'executive-table__row_automatic':
+                item.workStartCalcType === WorkStartCalcType.automatic &&
+                !item.isManualStartTime,
+              'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
+                item.workStartCalcType,
+                item.isManualStartTime
+              )
+            }"
             :data-testid="`${dataTestid}-Row${item.id}`"
             :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
           >
@@ -362,6 +371,15 @@
 </template>
 
 <script setup lang="ts">
+import type { IOption } from '@/components/interface';
+import type {
+  IExecutiveEquipmentState,
+  TaskDelaySortField,
+  ExecutiveEquipmentColumn,
+  ExecutiveEquipmentHeaderItem,
+  ExecutiveEquipmentResultCell,
+  ExecutiveEquipmentRenderData
+} from './interface/executive-equipment-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
@@ -399,8 +417,7 @@ import type { IProductionTaskExecuterCellBindings } from './interface/executer-c
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
 import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
-import './operation-path-work-start.css';
+import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
 import TableTdOperationExtension from '@/UI/Table/TableTdOperationExtension.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
@@ -426,6 +443,8 @@ import {
   useTemplateRef,
   withDirectives,
   type VNodeChild,
+  type VNode,
+  type Component,
   watch
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
@@ -451,7 +470,6 @@ import {
 import {
   ITableHeaderRenderData,
   ITableItemPopoverOption,
-  ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
@@ -735,34 +753,7 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
 
-const state = reactive<{
-  selectedId: number | null;
-  selectedType: IzdType | null;
-  selectedMarkItem: IExecutiveTableItem | null;
-  selectedMarkId: number | null;
-  isShowCbedModal: boolean;
-  isShowProductModal: boolean;
-  isShowDetalModal: boolean;
-  isShowMetalloworkingOperationModal: boolean;
-  isShowAssembleOperationModal: boolean;
-  isShowPTByParentModal: boolean;
-  isShowOrdersModal: boolean;
-  isShowEquipmentModal: boolean;
-  isShowUserModal: boolean;
-  isShowMaterialModal: boolean;
-  isShowMarkModal: boolean;
-  isShowOperationByPtModal: boolean;
-  oldPositions: IExecutiveTableItem[];
-  positions: IExecutiveTableItem[];
-  selectedEntityId: number | null;
-  selecteEntityType: StockOrderType | null;
-  selectProductionTaskId: number | null;
-  searchString: string;
-  sortThColumns: Record<
-    Exclude<ProductionPlanSortField, ProductionPlanSortField.startTimeDelay>,
-    ITableSortThItemWithNumber<ProductionPlanSortField>
-  >;
-}>({
+const state = reactive<IExecutiveEquipmentState>({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
@@ -798,10 +789,6 @@ const state = reactive<{
     }
   }
 });
-
-type ExecutiveEquipmentColumn = ITableSortItem<tablesEnumConfig> & {
-  colClass?: string;
-};
 
 const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.number]: 'executive-table__th_number',
@@ -840,30 +827,6 @@ const thClassByKey: Partial<Record<tablesEnumConfig, string>> = {
   [tablesEnumConfig.totalTimePerItem]: 'executive-table__th_date-execution',
   [tablesEnumConfig.totalTime]: 'executive-table__th_time-execution',
   [tablesEnumConfig.totalRemainingTime]: 'executive-table__th_count-complited'
-};
-
-type ExecutiveEquipmentHeaderItem =
-  | {
-      column: ExecutiveEquipmentColumn;
-      dataTestid?: string;
-      key: tablesEnumConfig;
-      type: 'column';
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
-
-type ExecutiveEquipmentResultCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
-
-type ExecutiveEquipmentRenderData = {
-  idx: number;
-  item: IExecutiveTableItem;
 };
 
 /**
@@ -965,7 +928,7 @@ const renderSortableEquipmentHeader = (
   data: ITableHeaderRenderData<tablesEnumConfig>,
   label: string,
   dataTourId: string,
-  sortType: ProductionPlanSortField,
+  sortType: TaskDelaySortField,
   withTooltip = true
 ): VNodeChild => {
   return h(
@@ -1024,7 +987,7 @@ const renderSimpleCell = (
   classes: string | string[],
   testId: string,
   value: VNodeChild
-) => {
+): VNode => {
   // TableTd используется как компонент yui, чтобы основной template рендерил component.
   return h(
     TableTd,
@@ -1044,6 +1007,9 @@ const renderSimpleCell = (
 const renderEquipmentCell = (
   data: ExecutiveEquipmentRenderData
 ): VNodeChild => {
+  // h принимает публичный Vue-компонент; внутренние default-пропы YUI не обязательны.
+  const filterComponent: Component = BaseFilter;
+
   return h(
     ProductionTaskExecuterCell,
     {
@@ -1053,7 +1019,7 @@ const renderEquipmentCell = (
     },
     () =>
       h(
-        BaseFilter as any,
+        filterComponent,
         {
           class: 'executive-table__equipment-filter',
           isSearch: true,
@@ -1277,7 +1243,9 @@ const isEquipmentOptionDisabled = (
  * @param item - Строка производственного задания.
  * @returns Опции оборудования с учетом занятости по детали.
  */
-const getEquipmentFilterOptions = (item: IExecutiveTableItem) => {
+const getEquipmentFilterOptions = (
+  item: IExecutiveTableItem
+): IOption<string>[] => {
   // Берем options по типу текущей операции.
   const equipmentOptions =
     stateEquipment.optionsByTypeOperationId[
@@ -1313,7 +1281,9 @@ const handleDisabledEquipmentOptionClick = (equipmentId: string): void => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки создания отметки.
  */
-const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
+const renderCreateMarkCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1354,7 +1324,9 @@ const renderCreateMarkCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки типа.
  */
-const renderEntityTypeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderEntityTypeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1384,7 +1356,7 @@ const renderEntityTypeCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки изображения.
  */
-const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
+const renderImageCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1414,7 +1386,7 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки наименования.
  */
-const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
+const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return withDirectives(
     h(
       TableTd,
@@ -1452,7 +1424,9 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: ExecutiveEquipmentRenderData) => {
+const renderWorkpieceParametersCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   // У детали используем параметры самой заготовки; для других типов — прежний источник.
   const characteristics =
     data.item.workpieceCharacteristics === undefined
@@ -1492,14 +1466,7 @@ const renderStartTimeCell = (
   return h(
     TableTd,
     {
-      class: [
-        'executive-table__td center',
-        alert.className,
-        getOperationPathWorkStartBorderClass(
-          data.item.workStartCalcType,
-          data.item.isManualStartTime
-        )
-      ],
+      class: ['executive-table__td center', alert.className],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
     },
     () => [
@@ -1520,7 +1487,9 @@ const renderStartTimeCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки требуемой готовности.
  */
-const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderRequiredTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return renderSimpleCell(
     'executive-table__td center',
     `${props.dataTestid}-Row${data.item.id}-DateShipment`,
@@ -1535,7 +1504,9 @@ const renderRequiredTimeCell = (data: ExecutiveEquipmentRenderData) => {
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки планируемой готовности.
  */
-const renderCalculatedTimeCell = (data: ExecutiveEquipmentRenderData) => {
+const renderCalculatedTimeCell = (
+  data: ExecutiveEquipmentRenderData
+): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1616,7 +1587,7 @@ const renderDelayCell = (
 const renderOperationCell = (
   data: ExecutiveEquipmentRenderData,
   key: tablesEnumConfig
-) => {
+): VNodeChild => {
   const operation =
     key === tablesEnumConfig.prevOperation
       ? data.item.prevOperation
@@ -1681,7 +1652,7 @@ const renderOperationCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки отметок.
  */
-const renderMarksCell = (data: ExecutiveEquipmentRenderData) => {
+const renderMarksCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
   return h(
     TableTd,
     {
@@ -2594,7 +2565,7 @@ const getSortItemsForEmit = (): ITableSortThItem<ProductionPlanSortField>[] => {
  * Обрабатывает изменение направления сортировки и пересчитывает приоритеты.
  * @param sortType - Поле сортировки.
  */
-const handleChangeThSort = (sortType: ProductionPlanSortField): void => {
+const handleChangeThSort = (sortType: TaskDelaySortField): void => {
   const sortColumn = state.sortThColumns[sortType];
 
   if (isSortDescActive(sortColumn.sortDesc) && sortColumn.number === 0) {

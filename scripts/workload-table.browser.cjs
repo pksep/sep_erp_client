@@ -98,12 +98,10 @@ async function main() {
         if (!opened) return null;
         const route = router.resolve(opened.url);
         const props = route.matched.at(-1).props.default(route);
-        const startDate = props.readyStartDate ?? props.automaticStartDate;
-        const endDate = props.readyEndDate ?? props.automaticEndDate;
-        const range = startDate
+        const range = props.readyStartDate
           ? getOptionalTimeForRequest({
-              start: new Date(startDate),
-              end: new Date(endDate)
+              start: new Date(props.readyStartDate),
+              end: new Date(props.readyEndDate)
             })
           : undefined;
 
@@ -115,8 +113,8 @@ async function main() {
           range: range
             ? { start: range.start.toISOString(), end: range.end.toISOString() }
             : null,
-          localDay: startDate
-            ? new Date(startDate).toLocaleDateString('sv-SE')
+          localDay: props.readyStartDate
+            ? new Date(props.readyStartDate).toLocaleDateString('sv-SE')
             : null
         };
       };
@@ -150,7 +148,7 @@ async function main() {
             { startWorkloadMinutes: 480, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 481, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 479, deltaTime: 0, normHours: 0 },
-            { startWorkloadMinutes: 720, deltaTime: 0, normHours: 0 },
+            { startWorkloadMinutes: 239, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 10, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 59.6, deltaTime: 0, normHours: 0 },
             { startWorkloadMinutes: 1530, deltaTime: 0, normHours: 0 },
@@ -158,6 +156,7 @@ async function main() {
           ].map((day, index) => ({
             ...day,
             workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
+            hasReadinessDelay: index === 0 || index === 2,
             datesToCheck: []
           }))
         }
@@ -168,6 +167,11 @@ async function main() {
             id: 1,
             login: 'Контрольный ресурс ERP-463'
           },
+          workdays: items[0].days.map(day => ({
+            workDate: day.workDate,
+            minutes: 480,
+            hasReadinessDelay: day.hasReadinessDelay
+          })),
           deltaByDate: items[0].days.map(day => ({
             workDate: day.workDate,
             delta: day.deltaTime
@@ -243,6 +247,11 @@ async function main() {
         .mount('#detail-check');
     });
 
+    // Ограничиваем реальную таблицу, чтобы проверять её закреплённые столбцы при скролле.
+    await page.addStyleTag({
+      content: '#check { max-width: 1100px; }'
+    });
+
     const expectedHours = [
       '3:30 ч',
       '0:00 ч',
@@ -252,7 +261,7 @@ async function main() {
       '8:00 ч',
       '8:01 ч',
       '7:59 ч',
-      '12:00 ч',
+      '3:59 ч',
       '0:10 ч',
       '1:00 ч',
       '25:30 ч',
@@ -265,6 +274,74 @@ async function main() {
       }, theme);
       for (const mode of ['metall', 'ass']) {
         await page.evaluate(mode => window.setWorkloadMode(mode), mode);
+        await page.locator('#check').scrollIntoViewIfNeeded();
+        const overlaps = await page.evaluate(async () => {
+          const scroller = document.querySelector(
+            '#check .scroll-wrapper__slot'
+          );
+          const badge = scroller.querySelector('.workload-hours-badge');
+          const fixedCells = [
+            scroller.querySelector('.workload-table__td:first-child'),
+            scroller.querySelector('.workload-table__td_cells')
+          ];
+          const results = [];
+
+          for (const cell of fixedCells) {
+            const fixed = cell.getBoundingClientRect();
+
+            // Сдвигаем плашку под имя ресурса, номер, операцию и задолженность.
+            const fractions =
+              cell === fixedCells[0] ? [0.5] : [0.05, 0.4, 0.87];
+
+            for (const fraction of fractions) {
+              const targetX = fixed.left + fixed.width * fraction;
+              const before = badge.getBoundingClientRect();
+              scroller.scrollLeft += before.left + before.width / 2 - targetX;
+              await new Promise(resolve => requestAnimationFrame(resolve));
+              const rect = badge.getBoundingClientRect();
+              const hit = document.elementFromPoint(
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2
+              );
+              results.push({
+                column: cell.className,
+                fraction,
+                covered: hit?.closest('td') === cell
+              });
+            }
+          }
+
+          // Шапка закреплённых колонок также должна перекрывать прокручиваемые даты.
+          const header = scroller.querySelector('.workload-table__th_executer');
+          const fixed = header.getBoundingClientRect();
+          const date = scroller.querySelector('.workload-table__th_date');
+          const before = date.getBoundingClientRect();
+          scroller.scrollLeft +=
+            before.left + before.width / 2 - (fixed.left + fixed.width / 2);
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const rect = date.getBoundingClientRect();
+          results.push({
+            column: 'header',
+            covered:
+              document
+                .elementFromPoint(
+                  rect.left + rect.width / 2,
+                  rect.top + rect.height / 2
+                )
+                ?.closest('th') === header
+          });
+          scroller.scrollLeft = 0;
+
+          return results;
+        });
+
+        for (const overlap of overlaps) {
+          assert.ok(
+            overlap.covered,
+            `${theme}/${mode}: scrolling content covers ${JSON.stringify(overlap)}`
+          );
+        }
+
         const cells = page.locator('#check [data-testid*="TableRowExecuter-"]');
         assert.deepEqual(
           (await cells.locator('.workload-hours-badge').allTextContents()).map(
@@ -276,17 +353,6 @@ async function main() {
         assert.equal(
           await cells.locator('.workload-hours-badge_full').count(),
           1
-        );
-        assert.equal(
-          await cells.locator('.workload-hours-badge_overloaded').count(),
-          4
-        );
-        assert.equal(
-          await cells
-            .nth(8)
-            .locator('.workload-hours-badge')
-            .getAttribute('title'),
-          'Назначено по дате начала. Норма: 8:00 ч. Перегрузка: 4:00 ч'
         );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
@@ -352,7 +418,12 @@ async function main() {
           return {
             neutral: resolveColor('--text-primary'),
             full: resolveColor('--status-success'),
-            overloaded: resolveColor('--status-errorDark'),
+            overdue: resolveColor('--status-errorDark'),
+            tooltip: resolveColor(
+              document.documentElement.classList.contains('theme-dark')
+                ? '--tooltip-brand-bg'
+                : '--tooltip-neutral-bg'
+            ),
             debt: resolveColor('--table-surface-banActive'),
             noDebt: resolveColor('--table-surface-green')
           };
@@ -365,10 +436,10 @@ async function main() {
           );
           assert.equal(
             badge.color,
-            index === 5
-              ? semanticColors.full
-              : [6, 8, 11, 12].includes(index)
-                ? semanticColors.overloaded
+            index === 0 || index === 2
+              ? semanticColors.overdue
+              : index === 5
+                ? semanticColors.full
                 : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
@@ -413,6 +484,15 @@ async function main() {
         const detailCells = page.locator(
           '#detail-check [data-testid$="-Date"]'
         );
+        for (const index of [0, 1, 2]) {
+          assert.equal(
+            await detailCells
+              .nth(index)
+              .locator('.workload-hours-badge')
+              .evaluate(element => getComputedStyle(element).color),
+            index === 1 ? semanticColors.neutral : semanticColors.overdue
+          );
+        }
         assert.deepEqual(
           (
             await detailCells.locator('.workload-hours-badge').allTextContents()
@@ -422,10 +502,6 @@ async function main() {
         assert.equal(
           await detailCells.locator('.workload-hours-badge_full').count(),
           1
-        );
-        assert.equal(
-          await detailCells.locator('.workload-hours-badge_overloaded').count(),
-          4
         );
         assert.equal(
           await detailCells
@@ -499,6 +575,36 @@ async function main() {
             .isVisible()
         );
 
+        // Наведение на время, вложенную дельту и часы показывает системную подсказку.
+        for (const target of [
+          cells.locator('.workload-table__timing').first(),
+          cells.locator('.workload-table__delta').first(),
+          cells.locator('.workload-hours-badge').first(),
+          detailCells.locator('.workload-executer-table__timing').first(),
+          detailCells.locator('.workload-hours-badge').first()
+        ]) {
+          assert.equal(
+            await target.evaluate(
+              element => element.closest('[title]:not([title=""])') === null
+            ),
+            true
+          );
+          await target.hover();
+          const hint = page.locator('.tooltip-yui-kit__hint_show').last();
+          await hint.waitFor({ state: 'visible' });
+          assert.ok(
+            await hint.evaluate(element =>
+              element.classList.contains('tooltip-yui-kit__hint_black')
+            )
+          );
+          assert.equal(
+            await hint.evaluate(
+              element => getComputedStyle(element).backgroundColor
+            ),
+            semanticColors.tooltip
+          );
+        }
+
         // Проверяем фактический фон вложенных ячеек, включая hover и темы.
         const debts = page.locator(
           '#check .workload-table__cells .workload-table__cell_debt'
@@ -530,16 +636,13 @@ async function main() {
         }
 
         // Оба компонента открывают текущий ресурс с фильтром ровно на один день.
-        for (const [dayCell, selectedDay, isStartWorkload] of [
+        for (const [dayCell, selectedDay] of [
           [cells.first(), '2099-01-01'],
           [detailCells.first(), '2099-01-01'],
           [cells.nth(1), '2099-01-02'],
           [detailCells.nth(1), '2099-01-02']
-        ].flatMap(([cell, day]) => [
-          [cell.locator('[class$="__timing"]'), day, false],
-          [cell.locator('.workload-hours-badge'), day, true]
-        ])) {
-          await dayCell.click();
+        ]) {
+          await dayCell.locator('[class$="__timing"]').click();
           const opened = await page.evaluate(() => window.takeOpenedTask());
           assert.equal(opened.target, '_blank');
           assert.equal(
@@ -550,21 +653,10 @@ async function main() {
             taskId: 'null',
             [mode === 'metall' ? 'equipmentId' : 'userId']: '1'
           });
-          const date = `${selectedDay}T00:00:00`;
-          assert.deepEqual(
-            opened.query,
-            isStartWorkload
-              ? {
-                  automaticStartDate: date,
-                  automaticEndDate: date,
-                  operationsStartDate: date,
-                  operationsEndDate: date,
-                  ...(mode === 'metall'
-                    ? { cbedStartDate: date, cbedEndDate: date }
-                    : {})
-                }
-              : { readyStartDate: date, readyEndDate: date }
-          );
+          assert.deepEqual(opened.query, {
+            readyStartDate: `${selectedDay}T00:00:00`,
+            readyEndDate: `${selectedDay}T00:00:00`
+          });
           assert.equal(opened.localDay, selectedDay);
           // Ожидаем полный локальный день, как при выборе в календаре.
           const expectedRange = await page.evaluate(day => {
@@ -604,34 +696,33 @@ async function main() {
           await page.evaluate(() => window.setWorkloadPermission(false));
           for (const dayCell of [cells.first(), detailCells.first()]) {
             assert.equal(await dayCell.getAttribute('aria-disabled'), 'true');
-            for (const target of [
-              dayCell.locator('[class$="__timing"]'),
-              dayCell.locator('.workload-hours-badge')
-            ]) {
-              await target.dispatchEvent('click');
-              assert.equal(
-                await page.evaluate(() => window.takeOpenedTask()),
-                null
-              );
-            }
+            await dayCell.dispatchEvent('click');
+            assert.equal(
+              await page.evaluate(() => window.takeOpenedTask()),
+              null
+            );
           }
           await page.evaluate(() => window.setWorkloadPermission(true));
         }
       }
 
-      if (process.env.ERP_TEST_SCREENSHOT)
-        await page.screenshot({
+      if (process.env.ERP_TEST_SCREENSHOT) {
+        await page.locator('#check').scrollIntoViewIfNeeded();
+        await page.locator('#check .scroll-wrapper__slot').evaluate(element => {
+          element.scrollLeft = 500;
+        });
+        await page.locator('#check').screenshot({
           path: process.env.ERP_TEST_SCREENSHOT.replace(
             /\.png$/,
             `-${theme}.png`
-          ),
-          fullPage: true
+          )
         });
+      }
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
     console.log(
-      'Workload: both modes and themes preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
+      'Workload: both modes and themes keep scrolling badges and dates behind fixed columns; preserve timing and badges; debt backgrounds follow each flag; day clicks resolve real task routes with one-day ranges; name links remain unfiltered; denied employee access blocks navigation; no API requests or page errors.'
     );
   } finally {
     await browser.close();

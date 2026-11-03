@@ -5,8 +5,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   EnumMetalloworkinCominFilter,
   ModelMetaloworkingComing,
-  ParentTypeEnum,
-  ProductionPlanSortField
+  ParentTypeEnum
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, toValue, watch } from 'vue';
@@ -20,9 +19,6 @@ const useComingMetalloworkingTable = (
 
   const state = reactive<{
     isScrolling: boolean;
-    isRefreshing: boolean;
-    hasAvailableComing: boolean;
-    requiredDateSortDesc: boolean | undefined;
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
@@ -30,9 +26,6 @@ const useComingMetalloworkingTable = (
     filters: EnumMetalloworkinCominFilter;
   }>({
     isScrolling: false,
-    isRefreshing: false,
-    hasAvailableComing: false,
-    requiredDateSortDesc: false,
     page: 0,
     searchString: '',
     parentId: null,
@@ -40,58 +33,24 @@ const useComingMetalloworkingTable = (
     filters: EnumMetalloworkinCominFilter.all
   });
 
-  watch(
-    [
-      () => state.searchString,
-      () => state.filters,
-      () => state.requiredDateSortDesc
-    ],
-    async (
-      [, filter, sortDesc],
-      [, previousFilter, previousSortDesc]
-    ): Promise<void> => {
-      if (toValue(options.isCanWatch)) {
-        // Фильтр и сортировка сохраняют подсветку до ответа сервера.
-        clearPagination(
-          filter !== previousFilter || sortDesc !== previousSortDesc
-        );
-        // Перезагрузка выборки обновляет только таблицу, без общего loader модалки.
-        state.isRefreshing = true;
-
-        try {
-          await fetchMetaloworkingComing();
-        } finally {
-          state.isRefreshing = false;
-        }
-      }
+  watch([() => state.searchString, () => state.filters], async () => {
+    if (toValue(options.isCanWatch)) {
+      clearPagination();
+      await fetchMetaloworkingComing();
     }
-  );
+  });
 
-  /** Обновляет страницу и признак доступности, рассчитанный сервером до пагинации. */
   const fetchMetaloworkingComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      const response = await metalWorkingStore.fetchMetaloworkingComing({
+      await metalWorkingStore.fetchMetaloworkingComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
-        sort:
-          typeof state.requiredDateSortDesc === 'boolean'
-            ? [
-                {
-                  sortField: ProductionPlanSortField.calculatedCreateTime,
-                  sortDesc: state.requiredDateSortDesc
-                }
-              ]
-            : [],
         parentData: {
           parentId: state.parentId,
           parentType: state.parentType
         }
       });
-
-      // Устаревший ответ не меняет подсветку актуальной выборки.
-      if (response)
-        state.hasAvailableComing = response.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -120,14 +79,9 @@ const useComingMetalloworkingTable = (
     });
   };
 
-  /**
-   * Сбрасывает строки при новой выборке или закрытии окна.
-   * @param preserveAvailability Сохраняет подсветку Chip до ответа сервера.
-   */
-  const clearPagination = (preserveAvailability = false): void => {
-    const func = (): void => {
+  const clearPagination = (): void => {
+    const func = () => {
       state.page = 0;
-      if (!preserveAvailability) state.hasAvailableComing = false;
       metalWorkingStore.clearMetallworking();
     };
 
@@ -161,11 +115,9 @@ const useComingMetalloworkingTable = (
     return result;
   };
 
-  /** Возвращает начальные фильтры и сортировку по требуемой дате по возрастанию. */
   const resetFilter = (): void => {
     state.searchString = '';
     state.filters = EnumMetalloworkinCominFilter.all;
-    state.requiredDateSortDesc = false;
   };
 
   return {

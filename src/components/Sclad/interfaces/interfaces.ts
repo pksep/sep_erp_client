@@ -14,7 +14,6 @@ import {
 } from '@pksep/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
 import type { IPermissionDisabledDirectiveValue } from '@/utils/directives/interface/v-permission-disabled.interface';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
@@ -191,7 +190,6 @@ export interface IModalStockOrderSubEmit {
 
 export interface IModalStockOrderEmit extends IModalStockOrderSubEmit {
   (e: 'unmount-close'): void;
-  (e: 'unmount-end-animation'): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
@@ -234,25 +232,8 @@ export type OperationWithDelay = ModelOperation &
   Partial<Record<OperationPathDelayField, number | null>>;
 
 /** Операция из обогащённого ответа производственного пути выбранного ПЗ. */
-export interface IOperationPathTaskOperation
-  extends IOperationPathStartTimeOperation {
+export interface IOperationPathTaskOperation extends ModelOperation {
   countCreated?: number;
-  /** Количество конкретного назначения для показателей его строки. */
-  assignmentQuantity?: number;
-  /** Проекция исходных отметок на сохранённое выполненное количество выбранного ПЗ. */
-  productionTaskMarks?: ModelMarks[];
-}
-
-/** Строка назначения с общими ячейками номера и названия операции. */
-export interface IOperationPathDisplayRow {
-  rowKey: string;
-  operation: IOperationPathTaskOperation & { rowSpan: number };
-  sourceOperation: IOperationPathTaskOperation;
-  operationRowspan: number;
-  isFirstOperationRow: boolean;
-  isSplit: boolean;
-  marks: Array<ModelMarks & { idx?: number }>;
-  brak?: boolean;
 }
 
 export type OperationPathQuantitySource = Pick<

@@ -50,14 +50,6 @@ export interface IFilterSubdivisionProps extends IDataTestidProp {
   disabled?: boolean;
 }
 
-export interface IFilterTypeOperationProps extends IDataTestidProp {
-  disabled?: boolean;
-}
-
-export interface IFilterTypeOperationEmit {
-  (e: 'change', value: string): void;
-}
-
 export interface IFilterStartTimeProps extends IDataTestidProp {
   isPosibleToClear?: boolean;
   disabled?: boolean;
@@ -72,3 +64,11 @@ export type WorkStartCalcTypeSelection =
       | WorkStartCalcTypeFilter.byNextOperation
     >
   | 'board';
+
+export interface IFilterTypeOperationProps extends IDataTestidProp {
+  disabled?: boolean;
+}
+
+export interface IFilterTypeOperationEmit {
+  (e: 'change', value: string): void;
+}

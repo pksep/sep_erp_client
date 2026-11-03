@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import * as Vue from 'vue';
 import { compile, parse } from '@vue/compiler-dom';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 /** Loads the actual page computation and operation label without page API calls. */
@@ -243,7 +243,15 @@ test('workload loader preserves all operation rows before aggregating day totals
   );
   const ast = ts.createSourceFile(
     'loader.ts',
-    source,
+    source +
+      '\n' +
+      readFileSync(
+        new URL(
+          '../src/components/ProductionTask/Workload/extension/merge-workload-workdays.ts',
+          import.meta.url
+        ),
+        'utf8'
+      ),
     ts.ScriptTarget.Latest,
     true
   );

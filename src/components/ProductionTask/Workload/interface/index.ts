@@ -3,6 +3,7 @@ import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 import {
   EnumSubdivision,
   StockOrderType,
@@ -52,7 +53,9 @@ export interface IUseWorkloadTableReturn {
 
 export interface IWorkloadDay {
   workDate: string;
+  hasReadinessDelay?: boolean;
   startWorkloadMinutes?: number;
+  workdayMinutes?: number;
   normHours: number;
   deltaTime: number;
   datesToCheck: {
@@ -98,6 +101,7 @@ export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
+  (e: 'workday-updated'): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-paginate'): void;
   (e: 'unmount-create-task', executer: IWorkloadResource): void;
@@ -111,4 +115,40 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  hasReadinessDelay?: boolean;
 }
+
+export interface IWorkloadWorkdayEditorProps {
+  resourceId: number;
+  entityType: StockOrderType;
+  workDate: string;
+  workdayMinutes?: number;
+}
+
+export interface IWorkloadWorkdayEditorEmit {
+  (e: 'saved'): void;
+}
+
+export interface IWorkloadExecuterTableEmit {
+  (e: 'workday-updated'): void;
+}
+
+export type IWorkloadResourceFilter = Pick<
+  WorkloadByEntityDtoZodType,
+  'userId' | 'equipmentId' | 'typeOperationId'
+>;
+
+export interface IWorkloadExecuterState {
+  data: IWorkloadCalendarResponse[];
+  items: IWorkloadExecuter[];
+}
+
+export interface IUseWorkloadExecuterTable {
+  state: IWorkloadExecuterState;
+  fetchWorkload: (
+    type: StockOrderType,
+    entity?: IWorkloadResourceFilter
+  ) => Promise<void>;
+}
+
+export type IUseWorkloadTable = IUseWorkloadTableReturn;

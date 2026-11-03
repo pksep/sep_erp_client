@@ -10,8 +10,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   EnumAssembleCominFilter,
   ModelAssembleComing,
-  ParentTypeEnum,
-  ProductionPlanSortField
+  ParentTypeEnum
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, toValue, watch } from 'vue';
@@ -25,9 +24,6 @@ const useComingAssembleTable = (
 
   const state = reactive<{
     isScrolling: boolean;
-    isRefreshing: boolean;
-    hasAvailableComing: boolean;
-    requiredDateSortDesc: boolean | undefined;
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
@@ -35,9 +31,6 @@ const useComingAssembleTable = (
     parentId: number | null;
   }>({
     isScrolling: false,
-    isRefreshing: false,
-    hasAvailableComing: false,
-    requiredDateSortDesc: false,
     page: 0,
     searchString: '',
     parentType: null,
@@ -45,58 +38,24 @@ const useComingAssembleTable = (
     filters: EnumAssembleCominFilter.all
   });
 
-  watch(
-    [
-      () => state.searchString,
-      () => state.filters,
-      () => state.requiredDateSortDesc
-    ],
-    async (
-      [, filter, sortDesc],
-      [, previousFilter, previousSortDesc]
-    ): Promise<void> => {
-      if (toValue(options.isCanWach)) {
-        // Фильтр и сортировка сохраняют подсветку до ответа сервера.
-        clearPagination(
-          filter !== previousFilter || sortDesc !== previousSortDesc
-        );
-        // Перезагрузка выборки обновляет только таблицу, без общего loader модалки.
-        state.isRefreshing = true;
-
-        try {
-          await fetchAssembleComing();
-        } finally {
-          state.isRefreshing = false;
-        }
-      }
+  watch([() => state.searchString, () => state.filters], async () => {
+    if (toValue(options.isCanWach)) {
+      clearPagination();
+      await fetchAssembleComing();
     }
-  );
+  });
 
-  /** Обновляет страницу и признак доступности, рассчитанный сервером до пагинации. */
   const fetchAssembleComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
-      const response = await assembleStore.fetchAssembleComing({
+      await assembleStore.fetchAssembleComing({
         page: state.page,
         searchString: state.searchString,
         filters: state.filters,
-        sort:
-          typeof state.requiredDateSortDesc === 'boolean'
-            ? [
-                {
-                  sortField: ProductionPlanSortField.calculatedCreateTime,
-                  sortDesc: state.requiredDateSortDesc
-                }
-              ]
-            : [],
         parentData: {
           parentId: state.parentType ? state.parentId : null,
           parentType: state.parentType
         }
       });
-
-      // Устаревший ответ не меняет подсветку актуальной выборки.
-      if (response)
-        state.hasAvailableComing = response.hasAvailableComing ?? false;
     };
 
     if (options?.decorators?.fetch) {
@@ -125,14 +84,9 @@ const useComingAssembleTable = (
     });
   };
 
-  /**
-   * Сбрасывает строки при новой выборке или закрытии окна.
-   * @param preserveAvailability Сохраняет подсветку Chip до ответа сервера.
-   */
-  const clearPagination = (preserveAvailability = false): void => {
-    const func = (): void => {
+  const clearPagination = (): void => {
+    const func = () => {
       state.page = 0;
-      if (!preserveAvailability) state.hasAvailableComing = false;
       assembleStore.clearAssemble();
     };
 
@@ -168,11 +122,9 @@ const useComingAssembleTable = (
     return result;
   };
 
-  /** Возвращает начальные фильтры и сортировку по требуемой дате по возрастанию. */
   const resetFilter = (): void => {
     state.searchString = '';
     state.filters = EnumAssembleCominFilter.all;
-    state.requiredDateSortDesc = false;
   };
 
   /**

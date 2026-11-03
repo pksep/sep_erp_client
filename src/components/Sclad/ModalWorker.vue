@@ -7,7 +7,6 @@
     :is-error="state.isFetchError"
     :loader="state.loader"
     @unmount-close="unmountClose"
-    @unmount-end-animation="finishClose"
     @unmount-refresh="loadStockOrder"
     @unmount-support="startThisTour"
   >
@@ -517,24 +516,17 @@ const reset = (): void => {
   state.searchString = '';
 };
 
-/** Очищает локальные изменения после выезда карточки, не меняя её на анимации. */
-const finishClose = (): void => {
-  if (props.open) return;
-  reset();
-  state.isFetchError = false;
-  emit('unmount-end-animation');
-};
-
 watch(
   () => props.open,
-  async (): Promise<void> => {
+  async () => {
     if (props.open) {
       // При открытии загружаем основной складской заказ.
       await loadStockOrder();
+    } else {
+      reset();
+      state.isFetchError = false;
     }
-  },
-  // ПП создаёт карточку по клику сразу открытой, без отдельной смены open.
-  { immediate: true }
+  }
 );
 
 const { startThisTour } = useTour('modal-worker-tour', modalWorkerTour);

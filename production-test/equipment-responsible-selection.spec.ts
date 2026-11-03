@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import {
+  GetProductionTaskByEquipmentDtoZod,
   IzdType,
   StockOrderType,
   tablesEnumConfig,
@@ -132,15 +133,20 @@ describe('Оборудование: назначение исполнителя 
           }
 
           if (url.pathname === '/api/production-task/by-equipment') {
-            const filters: { isShowCbed: boolean } = await request.json();
+            const filters = GetProductionTaskByEquipmentDtoZod.parse(
+              await request.json()
+            );
+            expect(filters.includeAllEntityTypes).toBe(true);
             const positions =
-              filters.isShowCbed === isShowCbed
+              filters.includeAllEntityTypes || filters.isShowCbed === isShowCbed
                 ? (assignmentId === null ? [null] : [assignmentId, 83]).map(
                     shareId => ({
                       productionEntityId: 42,
                       mainEntity: { id: 3, name: 'Деталь', designation: 'А-2' },
-                      entityType: IzdType.detal,
-                      operationPosType: StockOrderType.metall,
+                      entityType: isShowCbed ? IzdType.cbed : IzdType.detal,
+                      operationPosType: isShowCbed
+                        ? StockOrderType.ass
+                        : StockOrderType.metall,
                       productionTaskId: 11,
                       operationPostionsId: 71,
                       assignmentId: shareId,

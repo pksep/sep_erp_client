@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import * as Vue from 'vue';
 import { compile, parse } from '@vue/compiler-dom';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 import { parse as parseSfc } from '@vue/compiler-sfc';
 import { createRequire } from 'node:module';
 
@@ -25,11 +25,6 @@ test('equipment: new executor follows equipment in old settings and respects sav
     tablesEnumConfig.responsibleEquipment,
     tablesEnumConfig.productionTaskDueDate
   ].map((columnName, position) => ({ columnName, position, isShow: true }));
-  const { orderWorkStartColumns } = loadHandlers(
-    'utils/table/order-work-start-columns.ts',
-    ['workStartColumnOrder', 'orderWorkStartColumns'],
-    { tablesEnumConfig }
-  );
   // Уже загруженный store может содержать старый конфиг без новой колонки.
   const configTables = ref({ production_task_by_equipment: config });
   const page = loadHandlers(
@@ -49,7 +44,6 @@ test('equipment: new executor follows equipment in old settings and respects sav
       configTables,
       computed,
       createCorrectColumnConfig,
-      orderWorkStartColumns,
       isProductionTaskCompletionColumn: () => false
     }
   );
@@ -1114,6 +1108,97 @@ for (const [page, routeParam, tableCount] of [
   ['TaskByUser', 'userId', 1],
   ['TaskByEquipment', 'equipmentId', 1]
 ]) {
+  test(`${page}: explicit calendar selection still saves and refreshes the queue`, async () => {
+    const calls = [];
+    const date = ref(new Date('2026-11-02T05:00:00Z'));
+    const { handleChangeDate } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['handleChangeDate'],
+      {
+        date,
+        route: { params: { [routeParam]: '71' } },
+        handleChange: value => {
+          date.value = value;
+        },
+        setTime: async () => calls.push(['save', date.value.toISOString()]),
+        reloadWorkload: async id => calls.push(['workload', id]),
+        reloadTables: async id => calls.push(['rows', id])
+      }
+    );
+    await handleChangeDate(new Date('2026-11-03T05:12:00Z'));
+    assert.deepEqual(calls, [
+      ['save', '2026-11-03T05:12:00.000Z'],
+      ['workload', 71],
+      ['rows', 71]
+    ]);
+  });
+
+  test(`${page}: calendar save refreshes the stored queue start without writing it back`, async () => {
+    const calls = [];
+    const date = ref(new Date('2026-11-02T05:00:00Z'));
+    const expected = new Date('2026-11-03T05:00:00Z');
+    const route = { params: { [routeParam]: '71' } };
+    const readStart = async id => {
+      calls.push(['start', id]);
+      return { time: expected.toISOString() };
+    };
+    const stops = [];
+    const handlers = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['refreshAfterWorkdayChange', 'reloadStartTime'],
+      {
+        date,
+        route,
+        fetchGetStartTimeByUserID: readStart,
+        fetchGetStartTimeDetalByEquipmentId: readStart,
+        reloadWorkload: async id => calls.push(['workload', id]),
+        reloadTables: async id => calls.push(['rows', id]),
+        setTime: () => assert.fail('API refresh must not save the start again'),
+        isStartTimeInitialized: ref(true),
+        watch: (...args) => stops.push(watch(...args))
+      },
+      ['date.value']
+    );
+
+    try {
+      await handlers.refreshAfterWorkdayChange();
+      await nextTick();
+      assert.equal(date.value.getTime(), expected.getTime());
+      assert.deepEqual(calls, [
+        ['start', 71],
+        ['workload', 71],
+        ['rows', 71]
+      ]);
+    } finally {
+      stops.forEach(stop => stop());
+    }
+  });
+
+  test(`${page}: delayed start response does not overwrite another resource's calendar`, async () => {
+    const original = new Date('2026-11-02T05:00:00Z');
+    const date = ref(original);
+    const route = { params: { [routeParam]: '71' } };
+    let finish;
+    const response = new Promise(resolve => {
+      finish = resolve;
+    });
+    const { reloadStartTime } = loadHandlers(
+      `views/Production/ProductionTask/${page}.vue`,
+      ['reloadStartTime'],
+      {
+        date,
+        route,
+        fetchGetStartTimeByUserID: () => response,
+        fetchGetStartTimeDetalByEquipmentId: () => response
+      }
+    );
+    const pending = reloadStartTime(71);
+    route.params[routeParam] = '72';
+    finish({ time: '2026-11-03T05:00:00Z' });
+    await pending;
+    assert.equal(date.value.getTime(), original.getTime());
+  });
+
   test(`${page}: split mode, cancellation, and previous task decomposition stay independent`, () => {
     const decompositionModal = {};
     const handlers = loadHandlers(

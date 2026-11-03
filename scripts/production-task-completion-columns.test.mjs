@@ -59,11 +59,6 @@ const { productionTaskCompletionColumns, isProductionTaskCompletionColumn } =
     ['productionTaskCompletionColumns', 'isProductionTaskCompletionColumn'],
     { tablesEnumConfig }
   );
-const { orderWorkStartColumns } = loadDeclarations(
-  'utils/table/order-work-start-columns.ts',
-  ['workStartColumnOrder', 'orderWorkStartColumns'],
-  { tablesEnumConfig }
-);
 const retained = [
   tablesEnumConfig.currentOperation,
   tablesEnumConfig.nextOperation
@@ -155,7 +150,6 @@ for (const [page, getter, configKey] of [
       {
         tablesEnumConfig,
         createCorrectColumnConfig,
-        orderWorkStartColumns,
         isProductionTaskCompletionColumn,
         configTables
       }

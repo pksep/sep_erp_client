@@ -99,8 +99,8 @@
         data-testid="LoginForm-Login-Button"
         size="small"
         type="submit"
-        :aria-hidden="loginState.isDisabledLogin || props.loginBlocked"
-        :disabled="loginState.isDisabledLogin || props.loginBlocked"
+        :aria-hidden="loginState.isDisabledLogin"
+        :disabled="loginState.isDisabledLogin"
         @click="login"
         @keyup.enter="login"
       >
@@ -114,9 +114,9 @@
 import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password.vue';
 import { showMessage } from '@/utils/';
+import { IDataTestidProp } from '@/utils/types/types';
 import {
   ILoginData,
-  ILoginFormProps,
   ILoginPayload
 } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
@@ -127,9 +127,8 @@ interface State {
   isDisabledLogin: boolean;
 }
 
-const props = withDefaults(defineProps<ILoginFormProps>(), {
-  dataTestid: 'LoginForm',
-  loginBlocked: false
+const props = withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'LoginForm'
 });
 
 const emits = defineEmits<(e: 'unmount', payload: ILoginPayload) => true>();
@@ -210,9 +209,6 @@ watch(
 
 /** Проверяет выбранный профиль и передаёт введённые данные на авторизацию. */
 const login = (): void => {
-  // Enter не должен отправлять форму в обход общей блокировки браузера.
-  if (props.loginBlocked) return;
-
   const profile = loginState.data.profiles.find(
     item => item.tabel === loginState.data?.tabel
   );

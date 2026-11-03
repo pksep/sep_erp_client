@@ -4,8 +4,6 @@ import type printJS from 'print-js';
 export type SafePrintConfiguration = printJS.Configuration & {
   /** Временный выбор для печати; не меняет сохранённую конфигурацию таблицы. */
   columnSelection?: ReadonlySet<string>;
-  /** Все строки шапки по селекторам, которые printTableSafely копирует перед таблицей. */
-  contextSelectors?: readonly string[];
   /** Печать HTML без скрытого iframe и обхода вычисленных стилей. */
   inCurrentWindow?: boolean;
   onUnsupported?: () => void;

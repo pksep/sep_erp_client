@@ -30,7 +30,6 @@ export interface IMetalloworkingScladTableItem {
   ordered: number;
   demand: number;
   delayProduction: number;
-  workStartReadinessDelay?: number | null;
   calculatedStartTimeDelay: number | null;
   minRemainingDeficit: number;
   countOnWarehouse: number;

@@ -102,7 +102,7 @@
                   class="authorization__login-button"
                   data-testid="Authorization-SelectList-Login"
                   size="small"
-                  :disabled="state.isDisabledLogin || isLoginBlocked"
+                  :disabled="state.isDisabledLogin"
                   @click="
                     login({
                       tabel: session.tabel,
@@ -125,7 +125,6 @@
             'authorization__block-sessions-login',
             { 'authorization__block-sessions-login--page': !state.isNotLogin }
           ]"
-          :login-blocked="isLoginBlocked"
           @unmount="login"
         >
           <template #header>
@@ -191,12 +190,10 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 import NewYearLights from '@/UI/Holidays/NewYearLights.vue';
 import { ILoginData } from '@/components/Authorization/interfaces/interfaces';
 import BrandIcon from '@/UI/Icons/BrandIcon.vue';
-import { isClientError, isTooManyRequestsError } from '@pksep/reqi';
-import { useBrowserLoginBlock } from '@/extensions/use-browser-login-block';
+import { isClientError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
-const isLoginBlocked = useBrowserLoginBlock();
 
 const router = useRouter();
 
@@ -275,13 +272,7 @@ const login = async (data: {
   } catch (error) {
     if (isClientError(error)) {
       state.loginData.password = '';
-      const fallbackMessage = error.message;
-      // Reqi replaces a 429 response message with its default English text.
-      const message = isTooManyRequestsError(error)
-        ? 'Слишком много попыток входа, повторите через 1 минуту'
-        : fallbackMessage;
-
-      showMessage('', message, 'e');
+      showMessage('', error.message, 'e');
       return;
     }
 

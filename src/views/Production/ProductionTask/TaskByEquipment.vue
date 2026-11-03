@@ -45,7 +45,7 @@
               :key="`${operation.typeOperationId}-${operation.operationName}`"
               class="task-by-equipment__operation"
               :to="{
-                name: 'production-task-by-toperation',
+                name: 'task-by-toperation-metalloworking',
                 query: { tOperationId: operation.typeOperationId }
               }"
             >
@@ -57,7 +57,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам таблиц. -->
         <SectionBlock
-          class="task-by-equipment__accordion no-print"
+          class="task-by-equipment__accordion"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByEquipment-Accordion-Workload"
         >
@@ -70,6 +70,7 @@
               show-start-workload
               :executers="stateWorkload.items"
               :type="StockOrderType.metall"
+              @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
         </SectionBlock>
@@ -98,33 +99,48 @@
                   class="task-by-equipment__print-content"
                 >
                   <div class="task-by-equipment__table-filter">
-                    <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                      title="Установка начала работ"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      hint="Установка начала работ"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        class="task-by-equipment__date"
+                        data-testid="TaskByEquipment-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
-                    <YCalendar
-                      data-testid="TaskByEquipment-Content-Automatic-Range"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Range"
-                      title="Начало работ по операции"
-                      is-range
-                      :range="rangeAutomatic"
-                      @change="handleRangeAutomatic"
-                    />
-                    <YCalendar
-                      data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
-                      title="Дата требуемой готовности на операцию"
-                      is-range
-                      :range="requiredReadyRangeAutomatic"
-                      @change="handleRequiredReadyRangeAutomatic"
-                    />
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Automatic-Range"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-Range"
+                        is-range
+                        :range="rangeAutomatic"
+                        @change="handleRangeAutomatic"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на операцию"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        data-testid="TaskByEquipment-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByEquipment-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="requiredReadyRangeAutomatic"
+                        @change="handleRequiredReadyRangeAutomatic"
+                      />
+                    </YTooltip>
                     <FilterStartTime
                       v-model="automaticCalcTypeSelection"
                       data-testid="TaskByEquipment-CalcTypeFilter"
@@ -285,7 +301,8 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
+import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type { ITaskByEquipmentPageProps } from './interface/task-resource-page';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
@@ -438,10 +455,6 @@ const handlePrint = async (
   await printTableSafely({
     type: 'html',
     printable: printTargetId,
-    contextSelectors: [
-      '.task-by-equipment .base-page__title .base-title__title',
-      '.task-by-equipment__content > .task-by-equipment__label'
-    ],
     columnSelection: new Set(columns),
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
@@ -493,52 +506,31 @@ const decompositionModal = reactive({
   isOpen: false,
   productionTaskId: null as number | null
 });
-const manualStartTimeModal = reactive({
-  assignmentId: null as number | null,
+const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
+  assignmentId: null,
   isManualStartTime: false,
   isOpen: false,
-  operationPositionId: null as number | null,
-  startTime: null as Date | string | null
+  operationPositionId: null,
+  startTime: null
 });
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
-const props = withDefaults(
-  defineProps<{
-    automaticEndDate?: string | null;
-    automaticStartDate?: string | null;
-    endDate?: string | null;
-    readyStartDate?: string | null;
-    readyEndDate?: string | null;
-    automaticReadyStartDate?: string | null;
-    automaticReadyEndDate?: string | null;
-    operationsReadyStartDate?: string | null;
-    operationsReadyEndDate?: string | null;
-    equipmentId: string | null;
-    operationsEndDate?: string | null;
-    operationsStartDate?: string | null;
-    q?: string;
-    qAutomatic?: string;
-    qOperations?: string;
-    startDate?: string | null;
-    taskId: string | null;
-  }>(),
-  {
-    automaticEndDate: null,
-    automaticStartDate: null,
-    endDate: null,
-    equipmentId: null,
-    operationsEndDate: null,
-    operationsStartDate: null,
-    q: '',
-    qAutomatic: '',
-    qOperations: '',
-    startDate: null,
-    taskId: null
-  }
-);
+const props = withDefaults(defineProps<ITaskByEquipmentPageProps>(), {
+  automaticEndDate: null,
+  automaticStartDate: null,
+  endDate: null,
+  equipmentId: null,
+  operationsEndDate: null,
+  operationsStartDate: null,
+  q: '',
+  qAutomatic: '',
+  qOperations: '',
+  startDate: null,
+  taskId: null
+});
 
 const {
   selection: automaticCalcTypeSelection,
@@ -887,10 +879,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -921,17 +910,23 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByEquipmentDefaultColumnOrder;
   }
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByEquipmentDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
   );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1141,6 +1136,27 @@ const reloadWorkload = async (equipmentId: number): Promise<void> => {
   await fetchWorkload(StockOrderType.metall, {
     equipmentId
   });
+};
+
+/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+const reloadStartTime = async (equipmentId: number): Promise<void> => {
+  const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
+
+  // Не применяем ответ старого оборудования после перехода на другую страницу.
+  if (Number(route.params.equipmentId) !== equipmentId) return;
+
+  date.value = new Date(res?.time || Date.now());
+};
+
+/** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
+const refreshAfterWorkdayChange = async (): Promise<void> => {
+  // Оба раздела операций используют пересчитанный график текущего оборудования.
+  const equipmentId = Number(route.params.equipmentId);
+  await Promise.all([
+    reloadStartTime(equipmentId),
+    reloadWorkload(equipmentId),
+    reloadTables(equipmentId)
+  ]);
 };
 
 /**
@@ -1515,10 +1531,7 @@ onMounted(async () => {
 
   try {
     // Получаем сохраненное время начала работ.
-    const res = await fetchGetStartTimeDetalByEquipmentId(equipmentId);
-
-    // Устанавливаем время в календарь планирования.
-    date.value = new Date(res?.time || Date.now());
+    await reloadStartTime(equipmentId);
 
     // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
     reloadWorkload(equipmentId);

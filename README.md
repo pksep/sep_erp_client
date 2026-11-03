@@ -4,20 +4,9 @@ This project is licensed under the terms of the [SEP_ERP_CLIENT License](./LICEN
 
 ## Project setup
 
-Используйте Bun `1.3.13`, указанный в `packageManager`, Dockerfile и CI.
-Проверьте установленную версию перед установкой зависимостей:
-
-```powershell
-bun --version
-bun install --frozen-lockfile --ignore-scripts
 ```
-
-Флаг `--ignore-scripts` совпадает с установкой в Docker и CI: для сборки
-клиента установочные скрипты зависимостей не нужны. На Windows он также
-исключает ошибку `Subshells with redirections are currently not supported`
-в скрипте `ttf2woff2`, транзитивной зависимости `@iconscout/unicons`.
-Если нужен запуск Cypress, отдельно установите его браузерный бинарник
-командой `bunx cypress install`.
+bun install --frozen-lockfile
+```
 
 ### Compiles and hot-reloads for development
 

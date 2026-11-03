@@ -39,6 +39,7 @@ const storage = {
 };
 
 Object.defineProperty(globalThis, 'localStorage', { value: storage });
+Object.defineProperty(globalThis, 'sessionStorage', { value: storage });
 Object.defineProperty(globalThis, 'window', {
   value: { localStorage: storage, location: new URL('http://client.test/') }
 });

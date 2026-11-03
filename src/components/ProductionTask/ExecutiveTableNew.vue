@@ -328,11 +328,7 @@
           :t-operation-id="
             state.selectedMarkItem?.currentOperation?.typeOperationId
           "
-          :type-izd="
-            state.selectedMarkItem?.type === IzdType.detal
-              ? ProductionOperationType.metalworking
-              : ProductionOperationType.assembly
-          "
+          :type-izd="assigneTypeItem[props.productType]"
           @close="unmountCloseModal"
         />
 
@@ -357,6 +353,13 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  TaskDelaySortField,
+  ExecutiveTableSortItem,
+  ExecutiveHeaderItem,
+  ExecutiveResultRowCell,
+  IExecutiveTableNewState
+} from './interface/executive-table-new-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
@@ -437,7 +440,6 @@ import { storeToRefs } from 'pinia';
 import {
   ITableHeaderRenderData,
   ITableItemPopoverOption,
-  ITableSortItem,
   ITableSortThItem,
   ITableSortThItemWithNumber
 } from '@/UI/interfaces/interfaces';
@@ -806,6 +808,11 @@ const getExecuterSplitBindings = (
 
 const route = useRoute();
 
+const assigneTypeItem = {
+  [StockOrderType.ass]: ProductionOperationType.assembly,
+  [StockOrderType.metall]: ProductionOperationType.metalworking
+};
+
 const tableStore = useTablesStore();
 const { configTables } = storeToRefs(tableStore);
 
@@ -824,37 +831,7 @@ const {
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
-type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
-
-const state = reactive<{
-  positons: IExecutiveTableItemNew[];
-  isShowProductModal: boolean;
-  isShowCbedModal: boolean;
-  isShowDetalModal: boolean;
-  isShowOperationPathModal: boolean;
-  isShowOperationMetalloworkingModal: boolean;
-  isShowEquipmentModal: boolean;
-  isShowPTByParentModal: boolean;
-  isShowUserModal: boolean;
-  isShowOrdersModal: boolean;
-  isShowOperationByPtModal: boolean;
-  isShowMaterialModal: boolean;
-  selectedId: null | number;
-  selectedType: IzdType | null;
-  selecteEntityType: StockOrderType | null;
-  selectedEntityId: null | number;
-  selectProductionTaskId: null | number;
-
-  selectedMarkItem: IExecutiveTableItemNew | null;
-  isShowMarkModal: boolean;
-  searchString: string;
-  sortThColumns: Record<
-    TaskDelaySortField,
-    ITableSortThItemWithNumber<TaskDelaySortField>
-  >;
-}>({
+const state = reactive<IExecutiveTableNewState>({
   isShowCbedModal: false,
   isShowProductModal: false,
   isShowDetalModal: false,
@@ -888,29 +865,6 @@ const state = reactive<{
     }
   }
 });
-
-type ExecutiveTableSortItem = ITableSortItem<tablesEnumConfig> & {
-  dataTestId?: string;
-};
-
-type ExecutiveHeaderItem =
-  | {
-      column: ExecutiveTableSortItem;
-      dataTestid?: string;
-      key: tablesEnumConfig;
-      type: 'column';
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
-
-type ExecutiveResultRowCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
 
 const markCountColumn = computed(() => {
   // Количество колонок отметок зависит только от видимых настроек таблицы.
@@ -995,7 +949,7 @@ const renderDelayCell = (
     | 'workStartReadinessDelay'
     | 'calculatedStartTimeDelay'
     | 'productionDelay'
-) => {
+): VNodeChild => {
   // Маппер заранее форматирует минуты в строку ч/мин или прочерк.
   const value = position[field] ?? '-';
 
@@ -1191,7 +1145,10 @@ const getMarkCellValue = (
  * @param mark - Отметка о выполнении.
  * @returns VNode внутренней ячейки отметки.
  */
-const renderMarkCell = (key: tablesEnumConfig, mark?: IExecutiveMark) => {
+const renderMarkCell = (
+  key: tablesEnumConfig,
+  mark?: IExecutiveMark
+): VNodeChild => {
   return h(
     'div',
     {
@@ -1508,7 +1465,9 @@ const renderExecuterCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode ячейки наименования.
  */
-const renderNameCell = (data: { position: IExecutiveTableItemNew }) => {
+const renderNameCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
   return h(
     TableTd,
     {
@@ -1574,7 +1533,9 @@ const renderStartTimeCell = (data: {
 /**
  * Рендерит ячейку параметров заготовки.
  */
-const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) => {
+const renderWorkpieceParametersCell = (
+  data: IExecutiveTableItemNew
+): VNodeChild => {
   // У МО берем параметры детали; для остальных строк сохраняем прежний источник.
   const characteristics =
     data.workpieceCharacteristics === undefined
@@ -1605,7 +1566,7 @@ const renderWorkpieceParametersCell = (data: IExecutiveTableItemNew) => {
  */
 const renderCalculatedNeedsTimeCell = (data: {
   position: IExecutiveTableItemNew;
-}) => {
+}): VNodeChild => {
   const isLate = getAlertDateClass(
     data.position.calculatedCreateTime,
     data.position.planReadyTime
@@ -1654,7 +1615,7 @@ const renderCalculatedNeedsTimeCell = (data: {
 const renderOperationCell = (
   key: tablesEnumConfig,
   data: { position: IExecutiveTableItemNew }
-) => {
+): VNodeChild => {
   const operationByKey = {
     [tablesEnumConfig.prevOperation]: data.position.prevOperation,
     [tablesEnumConfig.currentOperation]: data.position.currentOperation,
@@ -1710,7 +1671,9 @@ const renderOperationCell = (
  * @param data - Данные строки таблицы.
  * @returns VNode сгруппированной ячейки отметок.
  */
-const renderMarksCell = (data: { position: IExecutiveTableItemNew }) => {
+const renderMarksCell = (data: {
+  position: IExecutiveTableItemNew;
+}): VNodeChild => {
   return h(
     TableTd,
     {
@@ -2790,7 +2753,7 @@ const handleClickOnExecuter = (
   });
 };
 
-const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
+const handleClickCreateMark = (item: IExecutiveTableItemNew): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
 };

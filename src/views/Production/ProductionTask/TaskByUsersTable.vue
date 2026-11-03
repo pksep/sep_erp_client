@@ -246,7 +246,7 @@
 
 <script setup lang="ts">
 import usePopover from '@/extensions/popover/use-popover';
-import { openInNewTab } from '@pksep/zod-shared';
+import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -315,12 +315,17 @@ const handleOpenTask = (
  * @param operationId Идентификатор типа операции из технологического процесса.
  */
 const handleOpenOperation = (operationId: number): void => {
-  // Страница операции общая для всех типов производства.
+  if (!props.productionOperationType) return;
+
   const route = router.resolve({
-    name: 'production-task-by-toperation',
+    name:
+      props.productionOperationType === StockOrderType.metall
+        ? 'task-by-toperation-metalloworking'
+        : 'production-task-by-toperation',
     query: {
       productionTaskIds: props.productionTaskId,
-      tOperationId: operationId
+      tOperationId: operationId,
+      productionOperationType: props.productionOperationType
     }
   });
 

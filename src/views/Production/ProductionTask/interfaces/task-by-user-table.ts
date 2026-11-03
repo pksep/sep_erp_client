@@ -1,3 +1,4 @@
+import type useTaskByUserTable from '../extensions/use-task-by-user-table';
 import {
   IGetByUser,
   IOperationReadiness,
@@ -63,3 +64,6 @@ export type TaskByUserPosition = IGetByUser & {
   };
   workStartCalcType?: string;
 };
+
+/** Публичные действия и состояние основной таблицы пользователя. */
+export type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;

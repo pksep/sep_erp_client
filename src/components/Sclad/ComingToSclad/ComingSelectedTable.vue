@@ -38,20 +38,11 @@
         </YTableTh>
 
         <YTableTh
-          class="coming-selected-table__th coming-selected-table__th_required-date"
-          data-tour-id="ComingSelectedTable-Column-RequiredDate-5"
-          :data-testid="`${dataTestid}-HeadRow-ThRequiredDate`"
+          class="coming-selected-table__th coming-selected-table__th_plane"
+          data-tour-id="ComingSelectedTable-Column-PlanDataPrihoda-5"
+          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
         >
-          Дата требуемой готовности
-        </YTableTh>
-
-        <YTableTh
-          class="coming-selected-table__th coming-selected-table__th_production-delay"
-          data-tour-id="ComingSelectedTable-Column-ProductionDelay-6"
-          hint="Просрочка изготовления, ч"
-          :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
-        >
-          Просрочка изготовления
+          План. дата прихода
         </YTableTh>
 
         <YTableTh
@@ -118,25 +109,11 @@
           {{ coming.maxCreateKol }}
         </YTableTd>
 
-        <!-- Показываем те же плановые значения, что и в таблице выбора. -->
         <YTableTd
-          class="coming-selected-table__td coming-selected-table__td_center"
-          :data-testid="`${dataTestid}-Row${coming.id}-TdRequiredDate`"
+          class="coming-selected-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdShipment`"
         >
-          {{ getLocalDateAndTime(coming.calculatedCreateTime, true) }}
-        </YTableTd>
-
-        <!-- Сервер возвращает минуты; часы и подсветка совпадают с таблицей выбора. -->
-        <YTableTd
-          v-number-colored.isPositive
-          class="coming-selected-table__td coming-selected-table__td_center"
-          :data-testid="`${dataTestid}-Row${coming.id}-TdProductionDelay`"
-        >
-          {{
-            typeof coming.productionDelay === 'number'
-              ? getTimeHoursFromMinutes(coming.productionDelay)
-              : '-'
-          }}
+          {{ compareShipmentWorkingDate(coming) }}
         </YTableTd>
 
         <YTableTd
@@ -194,9 +171,11 @@ import {
   IComingSelectedTableEmit,
   IComingSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { EntityTypes, WaybilTypeComingEnums } from '@pksep/zod-shared';
-import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
+import {
+  compareShipmentWorkingDate,
+  EntityTypes,
+  WaybilTypeComingEnums
+} from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { useCatalogEntityPermissions } from '@/extensions/use-catalog-entity-permissions';
 
@@ -263,7 +242,7 @@ const handleClickOnName = (coming: IComing): void => {
 
 <style scoped>
 th.coming-selected-table__th {
-  height: 66px;
+  height: 40px;
   hyphens: auto;
 }
 
@@ -282,11 +261,7 @@ th.coming-selected-table__th {
 .coming-selected-table__th_max {
   width: 110px;
 }
-.coming-selected-table__th_required-date {
-  width: 105px;
-}
-
-.coming-selected-table__th_production-delay {
+.coming-selected-table__th_plane {
   width: 90px;
 }
 

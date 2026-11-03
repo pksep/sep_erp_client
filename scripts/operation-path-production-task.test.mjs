@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { compile } from '@vue/compiler-dom';
 import * as Vue from 'vue';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 
 for (const [file, start, processField, entityField] of [
   ['components/Assembly/ModalOperationPath.vue', '<div data-testid="ModalOperationPath-OperationTable-Wrapper">', 'fetchedAssembleTechProcess', 'fetchedAssemble'],
@@ -183,50 +183,6 @@ test('operation path accepts operations without optional marks', () => {
   assert.deepEqual(state.tableData[0].marks, []);
   assert.equal(state.tableData[0].operation.rowSpan, 1);
 });
-
-test('task mark projection includes unbound marks and follows selection without replacing source marks', () => {
-  const props = { productionTaskId: 910, isAssembly: true };
-  const state = {};
-  const { applyTechProcess } = loadFunctions('components/Sclad/OperationPathInfo.vue', ['applyTechProcess'], { state, props });
-  const sourceMarks = [{ id: 78029, production_task_id: null, kol: 4 }, { id: 78299, production_task_id: null, kol: 4 }];
-  const operation = { id: 1, idx: 1, marks: sourceMarks, countCreated: 5,
-    productionTaskMarks: [{ ...sourceMarks[0] }, { ...sourceMarks[1], kol: 1 }] };
-  applyTechProcess({ operations: [operation] });
-  assert.equal(state.tableData[0].marks.reduce((sum, mark) => sum + mark.kol, 0), 5);
-  assert.equal(state.tableData[0].operation.rowSpan, 3);
-  assert.equal(state.operation_list[0].marks, sourceMarks);
-  props.productionTaskId = 947;
-  applyTechProcess({ operations: [{ ...operation, countCreated: 1, productionTaskMarks: [{ ...sourceMarks[1], kol: 1 }] }] });
-  assert.deepEqual(state.tableData[0].marks.map(mark => mark.id), [78299]);
-  assert.equal(state.tableData[0].marks[0].kol, 1);
-  props.productionTaskId = 967;
-  applyTechProcess({ operations: [{ ...operation, countCreated: 0, productionTaskMarks: [] }] });
-  assert.deepEqual(state.tableData[0].marks, []);
-  props.productionTaskId = null;
-  applyTechProcess({ operations: [operation] });
-  assert.equal(state.tableData[0].marks.reduce((sum, mark) => sum + mark.kol, 0), 8);
-  assert.equal(sourceMarks[1].kol, 4);
-});
-
-for (const [file, loader] of [
-  ['Assembly/ModalOperationPath.vue', 'loadAssemble'],
-  ['Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking']
-]) {
-  test(`${file}: start-time refresh preserves warehouse or selected task and refreshes the open process`, async () => {
-    for (const selectedProductionTaskId of [null, 52]) {
-      const calls = [];
-      const { handleHeaderExecuterRefresh } = loadFunctions(`components/${file}`, ['handleHeaderExecuterRefresh'], {
-        state: { selectedProductionTaskId, activeProductionTaskId: 937 },
-        props: { productionTaskId: null },
-        [loader]: async id => calls.push(id),
-        additionalProcess: { value: { refreshIfOpen: async () => calls.push('process') } }
-      });
-
-      await handleHeaderExecuterRefresh(selectedProductionTaskId, true);
-      assert.deepEqual(calls, [selectedProductionTaskId, 'process']);
-    }
-  });
-}
 
 test('completion selection survives row refresh without mutating input rows', () => {
   const props = { items: [{ id: 2 }, { id: 3 }, { id: 4 }] };

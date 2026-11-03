@@ -267,7 +267,6 @@
       :items="itemsForSlider"
       :open="state.isShowSlideModal"
       @close="unmountCloseModal"
-      @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
     />
   </YModal>
 </template>

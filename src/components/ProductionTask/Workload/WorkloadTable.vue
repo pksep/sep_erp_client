@@ -251,7 +251,6 @@
                 }
               ]"
               :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date-${date}`"
-              :title="`Открыть задания на ${getLocalDate(date)}`"
             >
               <YSkeleton
                 v-if="pendingDateSet.has(date)"
@@ -261,9 +260,12 @@
 
               <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
               <span v-else class="workload-table__day-values">
-                <span
+                <YTooltip
                   class="workload-table__timing"
-                  title="Время / дельта, ч"
+                  position="top-center"
+                  title=""
+                  type="black"
+                  :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
                   @click="handleClickOnExecuter(executer.executer.id, date)"
                 >
                   <template
@@ -291,12 +293,22 @@
                     </span>
                   </template>
                   <template v-else> - </template>
-                </span>
+                </YTooltip>
                 <WorkloadHoursBadge
+                  :has-readiness-delay="
+                    executer.daysMap[date]?.hasReadinessDelay
+                  "
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                   @click="
                     handleClickOnExecuter(executer.executer.id, date, true)
                   "
+                />
+                <WorkloadWorkdayEditor
+                  :entity-type="type"
+                  :resource-id="executer.executer.id"
+                  :work-date="date"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @saved="emit('workday-updated')"
                 />
               </span>
             </YTableTd>
@@ -328,6 +340,7 @@ import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
+import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
 
 defineOptions({
   name: 'WorkloadTable'
@@ -546,6 +559,23 @@ const handleClickOnExecuter = (
 </script>
 
 <style scoped>
+.workload-table {
+  isolation: isolate;
+}
+
+/* Шапка остаётся над закреплёнными ячейками при прокрутке. */
+.workload-table :deep(thead) {
+  z-index: 2;
+}
+
+/* Плашки дат прокручиваются под закреплёнными столбцами. */
+.workload-table__th_operation,
+.workload-table__th_number,
+.workload-table__th_executer,
+.workload-table__th_debt {
+  z-index: 1;
+}
+
 .workload-table :deep(table) {
   table-layout: auto;
 }
@@ -622,6 +652,7 @@ th.workload-table__th {
 .workload-table__row_operation .workload-table__td:first-child {
   position: sticky;
   left: 0;
+  z-index: 1;
   background-color: var(--table-surface);
 }
 
@@ -675,6 +706,8 @@ th.workload-table__th {
 td.workload-table__td_cells {
   position: sticky;
   left: 300px;
+  z-index: 1;
+  background-color: var(--table-surface);
   padding: 0;
   border: none;
   border-top: none;

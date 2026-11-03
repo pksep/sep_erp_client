@@ -57,7 +57,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам таблицы. -->
         <SectionBlock
-          class="task-by-user__accordion no-print"
+          class="task-by-user__accordion"
           data-testid="TaskByUser-Content-Accordion"
           data-tour-id="TaskByUser-Accordion-Workload"
         >
@@ -70,6 +70,7 @@
               show-start-workload
               :executers="stateWorkload.items"
               :type="StockOrderType.ass"
+              @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
         </SectionBlock>
@@ -98,33 +99,48 @@
                   class="task-by-user__print-content"
                 >
                   <div class="task-by-user__table-filter">
-                    <YCalendar
-                      class="task-by-user__date"
-                      data-testid="TaskByUser-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByUser-Filter-Date"
-                      title="Установка начала работ"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
+                    <YTooltip
+                      hint="Установка начала работ"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        class="task-by-user__date"
+                        data-testid="TaskByUser-Content-Automatic-DatePicter"
+                        data-tour-id="TaskByUser-Filter-Date"
+                        is-select-time
+                        is-small
+                        :set-date="date"
+                        @change="handleChangeDate"
+                      />
+                    </YTooltip>
 
-                    <YCalendar
-                      data-testid="TaskByUser-Content-Automatic-Range"
-                      data-tour-id="TaskByUser-Filter-Range"
-                      title="Начало работ по операции"
-                      is-range
-                      :range="automaticRange"
-                      @change="automaticTable.handleRange"
-                    />
-                    <YCalendar
-                      data-testid="TaskByUser-Content-Automatic-ReadyRange"
-                      data-tour-id="TaskByUser-Filter-Automatic-ReadyRange"
-                      title="Дата требуемой готовности на операцию"
-                      is-range
-                      :range="automaticTable.requiredReadyRange.value"
-                      @change="automaticTable.handleRequiredReadyRange"
-                    />
+                    <YTooltip
+                      hint="Начало работ по операции"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Automatic-Range"
+                        data-tour-id="TaskByUser-Filter-Range"
+                        is-range
+                        :range="automaticRange"
+                        @change="automaticTable.handleRange"
+                      />
+                    </YTooltip>
+                    <YTooltip
+                      hint="Дата требуемой готовности на операцию"
+                      position="top-center"
+                      type="black"
+                    >
+                      <YCalendar
+                        data-testid="TaskByUser-Content-Automatic-ReadyRange"
+                        data-tour-id="TaskByUser-Filter-Automatic-ReadyRange"
+                        is-range
+                        :range="automaticTable.requiredReadyRange.value"
+                        @change="automaticTable.handleRequiredReadyRange"
+                      />
+                    </YTooltip>
                     <FilterStartTime
                       v-model="calcTypeSelection"
                       data-testid="TaskByUser-CalcTypeFilter"
@@ -295,7 +311,9 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
+import type { TaskByUserTable } from './interfaces/task-by-user-table';
+import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
+import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -305,7 +323,6 @@ import {
   onMounted,
   onUnmounted,
   reactive,
-  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -355,7 +372,6 @@ import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
 import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
-type TaskByUserTable = ReturnType<typeof useTaskByUserTable>;
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
@@ -394,12 +410,8 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: printTargetId,
-    contextSelectors: [
-      '.task-by-user .base-page__title .base-title__title',
-      '.task-by-user__content > .task-by-user__label'
-    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: 'Производственная задание',
     ignoreElements: [
       'task-by-user-print-automatic',
       'executive-table__th_mark',
@@ -428,7 +440,6 @@ const handlePrint = async (
 const tableStore = useTablesStore();
 const { configTables, isSending } = storeToRefs(tableStore);
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
-const isStartTimeInitialized = ref(false);
 const accordionOpenState = reactive({
   automatic: true
 });
@@ -439,52 +450,31 @@ const decompositionModal = reactive({
   isOpen: false,
   productionTaskId: null as number | null
 });
-const manualStartTimeModal = reactive({
-  assignmentId: null as number | null,
+const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
+  assignmentId: null,
   isManualStartTime: false,
   isOpen: false,
-  operationPositionId: null as number | null,
-  startTime: null as Date | string | null
+  operationPositionId: null,
+  startTime: null
 });
 
 const { date, handleChange } = useCalendar({
   defaultDate: new Date()
 });
 
-const props = withDefaults(
-  defineProps<{
-    automaticEndDate?: string | null;
-    automaticStartDate?: string | null;
-    endDate?: string | null;
-    readyStartDate?: string | null;
-    readyEndDate?: string | null;
-    automaticReadyStartDate?: string | null;
-    automaticReadyEndDate?: string | null;
-    operationsReadyStartDate?: string | null;
-    operationsReadyEndDate?: string | null;
-    operationsEndDate?: string | null;
-    operationsStartDate?: string | null;
-    q?: string;
-    qAutomatic?: string;
-    qOperations?: string;
-    startDate?: string | null;
-    taskId: string | null;
-    userId: string | null;
-  }>(),
-  {
-    automaticEndDate: null,
-    automaticStartDate: null,
-    endDate: null,
-    operationsEndDate: null,
-    operationsStartDate: null,
-    q: '',
-    qAutomatic: '',
-    qOperations: '',
-    startDate: null,
-    taskId: null,
-    userId: null
-  }
-);
+const props = withDefaults(defineProps<ITaskByUserPageProps>(), {
+  automaticEndDate: null,
+  automaticStartDate: null,
+  endDate: null,
+  operationsEndDate: null,
+  operationsStartDate: null,
+  q: '',
+  qAutomatic: '',
+  qOperations: '',
+  startDate: null,
+  taskId: null,
+  userId: null
+});
 
 const { selection: calcTypeSelection, filters: calcTypeFilters } =
   useWorkStartCalcFilter('workStartCalcType', true);
@@ -814,10 +804,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -846,17 +833,23 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
   // Пока конфиг не загружен, используем дефолтный набор колонок.
   if (sortedColumns.value.length === 0) return taskByUserDefaultColumnOrder;
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns = taskByUserDefaultColumnOrder.filter(
+    column => !savedColumnFields.has(column)
   );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -959,7 +952,7 @@ const handleOpenSelectedVisible = (): void => {
  * Обновляет дату и время начала работ.
  * @param newDate - Новая дата из календаря.
  */
-const handleChangeDate = (newDate: Date): void => {
+const handleChangeDate = async (newDate: Date): Promise<void> => {
   // Пустое значение сбрасывает дату в calendar composable.
   if (!newDate) {
     handleChange(null);
@@ -981,8 +974,18 @@ const handleChangeDate = (newDate: Date): void => {
     minutes
   );
 
+  // Повторный выбор той же минуты не требует пересчёта очереди.
+  if (date.value?.getTime() === formattedDate.getTime()) return;
+
   // Передаем дату в calendar composable.
   handleChange(formattedDate);
+
+  // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
+  await setTime();
+  await Promise.all([
+    reloadWorkload(Number(route.params.userId)),
+    reloadTables(Number(route.params.userId))
+  ]);
 };
 
 /** Сохраняет оборудование выбранной операции через штатный API назначения. */
@@ -1053,6 +1056,27 @@ const reloadWorkload = async (userId: number): Promise<void> => {
   await fetchWorkload(StockOrderType.ass, {
     userId
   });
+};
+
+/** Читает закреплённое начало очереди без повторного сохранения на сервер. */
+const reloadStartTime = async (userId: number): Promise<void> => {
+  const res = await fetchGetStartTimeByUserID(userId);
+
+  // Не применяем ответ старого пользователя после перехода на другую страницу.
+  if (Number(route.params.userId) !== userId) return;
+
+  date.value = new Date(res?.time || Date.now());
+};
+
+/** Перечитывает календарь и задания после штатного пересчёта нормы дня. */
+const refreshAfterWorkdayChange = async (): Promise<void> => {
+  // Обновляем обе таблицы для текущего пользователя, сохраняя фильтры страницы.
+  const userId = Number(route.params.userId);
+  await Promise.all([
+    reloadStartTime(userId),
+    reloadWorkload(userId),
+    reloadTables(userId)
+  ]);
 };
 
 /**
@@ -1395,26 +1419,6 @@ watch(isOpen, () => {
   handleCloseSelectColumns();
 });
 
-watch(
-  () => date.value,
-  async (newVal, oldVal) => {
-    // Первичная установка времени из API не должна сохраняться обратно.
-    if (!isStartTimeInitialized.value) return;
-
-    // Если дата не изменилась, ничего не делаем.
-    if (oldVal && newVal.toString() === oldVal.toString()) return;
-
-    // Сохраняем новое время пользователя.
-    await setTime();
-
-    // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
-    reloadWorkload(Number(route.params.userId));
-
-    // Изменение времени влияет на общую таблицу.
-    await reloadTables(Number(route.params.userId));
-  }
-);
-
 onBeforeRouteUpdate(async (to, from) => {
   const userId = Number(to.params.userId);
 
@@ -1445,19 +1449,13 @@ onMounted(async () => {
   }
 
   // Получаем сохраненное время начала работ.
-  const res = await fetchGetStartTimeByUserID(userId);
-
-  // Устанавливаем время в календарь первого accordion.
-  date.value = new Date(res?.time || Date.now());
+  await reloadStartTime(userId);
 
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
   reloadWorkload(userId);
 
   // Сразу загружаем общую таблицу страницы.
   await reloadTables(userId);
-
-  // После первичной загрузки пользовательские изменения времени можно сохранять.
-  isStartTimeInitialized.value = true;
 });
 
 onUnmounted(() => {

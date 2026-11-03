@@ -70,7 +70,6 @@ export interface IOnlineBoardProductionItem {
   shipment_id?: number | null;
   startTime?: string | Date | null;
   startTimeDelay?: number | null;
-  workStartReadinessDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
   type_izd?: ActionEntityTypes;
   workingType: StockOrderType;
@@ -87,7 +86,6 @@ export interface IOnlineBoardProductionTask {
   production: IOnlineBoardProductionSourceItem[];
   productionDelay?: number | null;
   startTimeDelay?: number | null;
-  workStartReadinessDelay?: number | null;
   calculatedStartTimeDelay?: number | null;
   working_type: StockOrderType;
 }

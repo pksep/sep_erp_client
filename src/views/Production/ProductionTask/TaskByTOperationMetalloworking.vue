@@ -33,7 +33,7 @@
 
         <!-- Загрузка оборудования предшествует фильтрам, как в макете. -->
         <SectionBlock
-          class="task-by-operation__accordion no-print"
+          class="task-by-operation__accordion"
           data-testid="TaskByEquipment-Content-Accordion"
           data-tour-id="TaskByTOperation-Accordion-Workload"
         >
@@ -45,6 +45,7 @@
               data-testid="TaskByEquipment-Content-Accordion-WorkloadTable"
               :executers="stateWorkload.items"
               :type="StockOrderType.metall"
+              @workday-updated="refreshAfterWorkdayChange"
             />
           </template>
         </SectionBlock>
@@ -57,22 +58,32 @@
             class="task-by-operation__label"
             data-testid="TaskByOperationMetalloworking-Content-Row-Label"
           >
-            <YCalendar
-              data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
-              data-tour-id="TaskByTOperation-DateRange"
-              title="Начало работ по операции"
-              is-range
-              :range
-              @change="handleChange"
-            />
-            <YCalendar
-              data-testid="TaskByTOperationMetalloworking-ReadyRange"
-              data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
-              title="Дата требуемой готовности на операцию"
-              is-range
-              :range="requiredReadyRange"
-              @change="handleRequiredReadyRange"
-            />
+            <YTooltip
+              hint="Начало работ по операции"
+              position="top-center"
+              type="black"
+            >
+              <YCalendar
+                data-testid="TaskByOperationMetalloworking-Content-Row-Label-DateRange"
+                data-tour-id="TaskByTOperation-DateRange"
+                is-range
+                :range
+                @change="handleChange"
+              />
+            </YTooltip>
+            <YTooltip
+              hint="Дата требуемой готовности на операцию"
+              position="top-center"
+              type="black"
+            >
+              <YCalendar
+                data-testid="TaskByTOperationMetalloworking-ReadyRange"
+                data-tour-id="TaskByTOperationMetalloworking-ReadyDateRange"
+                is-range
+                :range="requiredReadyRange"
+                @change="handleRequiredReadyRange"
+              />
+            </YTooltip>
 
             <YBaseFilter
               v-model="stateEquipments.equipmentIds"
@@ -190,7 +201,7 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
+import type { ITaskByOperationPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { isProductionTaskCompletionColumn } from '@/utils/production-task-completion-columns';
 import {
@@ -283,11 +294,8 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
-    contextSelectors: [
-      '.task-by-operation .base-page__title .base-title__title'
-    ],
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: 'Производственная задание',
     ignoreElements: [
       'task-by-operation-print',
       'executive-table__th_mark',
@@ -318,16 +326,7 @@ const { configTables, isSending } = storeToRefs(tableStore);
 
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
 
-const props = defineProps<{
-  productionOperationType?: StockOrderType;
-  tOperationId?: string;
-  productionTaskIds?: string | string[];
-  equipmentIdsFilter?: string | string;
-  startDate?: string | null;
-  endDate?: string | null;
-  readyStartDate?: string | null;
-  readyEndDate?: string | null;
-}>();
+const props = defineProps<ITaskByOperationPageProps>();
 const { setQueries } = useFilters();
 
 const defaultRange: IRangeForDatePicker = {
@@ -633,10 +632,7 @@ const createExportColumnsByConfig = (
   });
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.
-  return orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
-  ).map((column, index) => ({
+  return [...configColumns, ...missedColumns].map((column, index) => ({
     ...column,
     position: index
   }));
@@ -667,17 +663,24 @@ const visibleColumns = computed<tablesEnumConfig[]>(() => {
     return taskByOperationMetalloworkingDefaultColumnOrder;
   }
 
-  // Видимость применяем после порядка, чтобы скрытый столбец не менял место блока.
-  const columnVisibility = new Map(
-    sortedColumns.value.map(item => [item.columnName, item.isShow])
+  // Поля из сохраненного конфига нужны, чтобы найти новые дефолтные колонки.
+  const savedColumnFields = new Set(
+    sortedColumns.value.map(item => item.columnName)
   );
 
-  // Настройки, таблица, печать и экспорт используют один и тот же список колонок.
-  return createExportColumnsByConfig(sortedColumns.value).flatMap(column =>
-    column.field !== undefined && (columnVisibility.get(column.field) ?? true)
-      ? [column.field]
-      : []
-  );
+  // Новые дефолтные колонки показываем, даже если старый configTable их еще не знает.
+  const missedDefaultColumns =
+    taskByOperationMetalloworkingDefaultColumnOrder.filter(
+      column => !savedColumnFields.has(column)
+    );
+
+  // Отображаем только включенные пользователем колонки.
+  const visibleSavedColumns = sortedColumns.value
+    .filter(item => item.isShow)
+    .map(item => item.columnName);
+
+  // Сохраненный порядок пользователя не трогаем, недостающие колонки добавляем в конец.
+  return [...visibleSavedColumns, ...missedDefaultColumns];
 });
 
 /**
@@ -1179,6 +1182,17 @@ watch(
     deep: true
   }
 );
+/** Перечитывает загрузку оборудования и позиции текущей операции после смены нормы. */
+const refreshAfterWorkdayChange = async (): Promise<void> => {
+  // Сохраняем фильтр типа операции для обеих таблиц.
+  await Promise.all([
+    reloadOperation(),
+    fetchWorkload(StockOrderType.metall, {
+      typeOperationId: Number(props.tOperationId)
+    })
+  ]);
+};
+
 const init = async (): Promise<void> => {
   const tOperationId = Number(props.tOperationId);
   if (!tOperationId) {

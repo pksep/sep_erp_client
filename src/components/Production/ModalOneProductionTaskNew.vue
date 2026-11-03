@@ -96,10 +96,14 @@
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
                 :to="{
-                  name: 'production-task-by-toperation',
+                  name:
+                    state.task.working_type === StockOrderType.ass
+                      ? 'production-task-by-toperation'
+                      : 'task-by-toperation-metalloworking',
                   query: {
                     productionTaskIds: state.task.id,
-                    tOperationId: type.tOperationId
+                    tOperationId: type.tOperationId,
+                    productionOperationType: state.task.working_type
                   }
                 }"
               >
@@ -257,14 +261,12 @@
   <Teleport to="body">
     <ModalSplitProductionTaskOperation
       v-if="state.task && selectedOperationSplitPositionId !== null"
-      :allow-task-split="props.allowTaskSplitFromOperation"
       :disabled="state.loader || getHasUnsavedChanges()"
       :initial-operation-position-id="props.initialSplitOperationPositionId"
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
       @unmount-close="handleCloseOperationSplit"
       @unmount-split-completed="handleOperationAssignmentsUpdated"
-      @unmount-split-task="handleSplitTaskFromOperation"
     />
     <ModalPTSort
       :decomposition-positions="state.decompositionPositions"
@@ -1413,25 +1415,8 @@ const handleOpenOperationSplit = (
   selectedOperationSplitPositionId.value = position.id;
 };
 
-/** Переводит форму ПП в существующий мастер создания под-ПЗ после проверки остатка. */
-const handleSplitTaskFromOperation = (): void => {
-  const position = state.task?.production_operation_pos.find(
-    item => item.id === selectedOperationSplitPositionId.value
-  );
-  if (!props.allowTaskSplitFromOperation || !position) return;
-
-  const entityId =
-    position.type === StockOrderType.ass ? position.ass_id : position.metall_id;
-  // Не закрываем форму операции, если штатные ограничения запрещают разделение ПЗ.
-  if (entityId && handleOpenSplit(entityId))
-    selectedOperationSplitPositionId.value = null;
-};
-
 /** Закрывает также служебную карточку при разделении со страницы исполнителя. */
 const handleCloseOperationSplit = (): void => {
-  // ModalRight повторяет close при размонтировании: переход к мастеру уже очистил позицию.
-  if (selectedOperationSplitPositionId.value === null) return;
-
   selectedOperationSplitPositionId.value = null;
 
   if (props.operationSplitOnly) unmountClose();

@@ -4,7 +4,6 @@ import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 export interface ITaskModalLocationContext {
   projectId: number | null;
   boardId: number | null;
-  /** Необязательная колонка для подстановки при создании новой задачи. */
   columnId?: number | null;
 }
 
