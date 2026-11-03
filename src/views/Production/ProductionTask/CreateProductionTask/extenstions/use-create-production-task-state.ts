@@ -105,6 +105,7 @@ export const useCreateProductionTaskState = (
     userPositions: [],
     uniqueOperationsMo: [],
     uniqueOperationsAss: [],
+    selectedAvailablePositions: [],
     selectedPositionPO: [],
     productionOperationType,
     historySearch: null,
