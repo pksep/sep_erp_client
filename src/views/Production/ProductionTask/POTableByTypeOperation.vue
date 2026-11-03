@@ -397,7 +397,7 @@ const getEquipmentOptions = (
 };
 
 /**
- * Выставляет позиции первое доступное оборудование по умолчанию.
+ * Выставляет позиции первое доступное оборудование, связанное с типом операции.
  *
  * @param item - Позиция операции, для которой нужно выставить оборудование.
  * @param index - Индекс позиции в таблице для синхронизации v-model фильтра.
@@ -421,12 +421,12 @@ const setDefaultAvailableEquipment = (
     !isEquipmentDisabledForItem(item, selectedEquipmentId);
 
   if (!isSelectedAvailable) {
-    // Ищем первое оборудование, которое не заблокировано для этой позиции.
+    // Автоматически выбираем только привязанный к типу операции свободный станок.
     const firstAvailableEquipment = getEquipmentOptions(item).find(
-      equipment => !equipment.disabled
+      equipment => equipment.used && !equipment.disabled
     );
 
-    // Записываем доступное оборудование или очищаем выбор, если вариантов нет.
+    // Без подходящего станка оставляем выбор пустым для ручного назначения.
     item.selectedEquipments = firstAvailableEquipment
       ? [firstAvailableEquipment.id]
       : [];
