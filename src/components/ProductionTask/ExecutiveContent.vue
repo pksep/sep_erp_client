@@ -365,6 +365,7 @@ import {
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
@@ -462,6 +463,7 @@ import {
 } from '@pksep/yui';
 
 const permissionsStore = usePermissionsStore();
+const router = useRouter();
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -1203,9 +1205,14 @@ const renderEquipmentCell = (data: {
                       {
                         class: 'executive-table__executer link',
                         onClick: (): void => {
-                          state.selectedId =
-                            data.position.responsibleEquipment.id;
-                          state.isShowEquipmentModal = true;
+                          // Открываем задания оборудования штатным маршрутом.
+                          void router.push({
+                            name: 'task-by-equipment',
+                            params: {
+                              taskId: 'null',
+                              equipmentId: data.position.responsibleEquipment.id
+                            }
+                          });
                         }
                       },
                       data.position.responsibleEquipment.name
@@ -2702,9 +2709,16 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
   }
 };
 
+/**
+ * Открывает страницу заданий выбранного исполнителя.
+ * @param id - Идентификатор назначенного сотрудника.
+ */
 const handleClickOnUser = (id: number): void => {
-  state.selectedId = id;
-  state.isShowUserModal = true;
+  // Используем общий список заданий сотрудника без ограничения по одному ПЗ.
+  void router.push({
+    name: 'task-by-user',
+    params: { taskId: 'null', userId: id }
+  });
 };
 
 /** Открывает родительские ПЗ только при разрешённом просмотре заданий. */

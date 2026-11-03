@@ -372,6 +372,7 @@ import {
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
@@ -508,6 +509,7 @@ const ModalMaterialInformation = defineAsyncComponent(
 );
 
 const permissionsStore = usePermissionsStore();
+const router = useRouter();
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -1186,7 +1188,7 @@ const renderResponsibleUserCell = (
                           class: 'executive-table__executer link',
                           'data-testid': `${props.dataTestid}-Row${data.item.id}-ResponsibleUser-Label`,
                           onClick: (): void => {
-                            // Карточка сотрудника сохраняет проверку права просмотра.
+                            // Переход к заданиям сотрудника сохраняет проверку права просмотра.
                             if (
                               !data.item.responsibleUser ||
                               !permissionsStore.canRequirement(
@@ -1195,8 +1197,13 @@ const renderResponsibleUserCell = (
                             )
                               return;
 
-                            state.selectedId = data.item.responsibleUser.id;
-                            state.isShowUserModal = true;
+                            void router.push({
+                              name: 'task-by-user',
+                              params: {
+                                taskId: 'null',
+                                userId: data.item.responsibleUser.id
+                              }
+                            });
                           }
                         },
                         data.item.responsibleUser.login
@@ -2903,18 +2910,21 @@ const handleLoadOptionsEquipment = (typeOperationId: number): void => {
 };
 
 /**
- * Обрабатывает клик по исполнителю
- *
- * Открывает модально окно исполнителя (пользователя / оборудования)
- * @param position
+ * Открывает страницу заданий выбранного оборудования.
+ * @param position - Строка с назначенным оборудованием.
  */
 const handleClickOnExecuter = (position: IExecutiveTableItem): void => {
   if (!position.executerEntity) return;
 
-  state.selectedId = position.executerEntity.id;
-
+  // Используем общий список заданий оборудования без ограничения по одному ПЗ.
   if (position.executerType === ExecutiveTypeEnum.equipment) {
-    state.isShowEquipmentModal = true;
+    void router.push({
+      name: 'task-by-equipment',
+      params: {
+        taskId: 'null',
+        equipmentId: position.executerEntity.id
+      }
+    });
   }
 };
 

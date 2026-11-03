@@ -67,30 +67,22 @@
       </YTableTd>
     </YTableRow>
   </tbody>
-  <Teleport to="body">
-    <ModalUserInfo
-      :id="executorId"
-      :open="isExecutorOpen"
-      @unmount-close="isExecutorOpen = false"
-    />
-  </Teleport>
 </template>
 
 <script setup lang="ts">
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import { Badges, BadgesTypeEnum } from '@pksep/yui';
-import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import type { IExecutorBoardTaskRowsProps } from './interface/executor-board-tasks';
 
 const props = defineProps<IExecutorBoardTaskRowsProps>();
 const permissionsStore = usePermissionsStore();
-const isExecutorOpen = ref(false);
+const router = useRouter();
 
-/** Открывает штатную карточку выбранного исполнителя с прежней проверкой прав ERP. */
+/** Открывает задания выбранного исполнителя с прежней проверкой прав ERP. */
 const openExecutor = (): void => {
   // ID пользователя Board не используется как ID сотрудника ERP.
   if (
@@ -99,7 +91,10 @@ const openExecutor = (): void => {
   )
     return;
 
-  isExecutorOpen.value = true;
+  void router.push({
+    name: 'task-by-user',
+    params: { taskId: 'null', userId: props.executorId }
+  });
 };
 
 // Повторяем выравнивание числовых и календарных колонок производственных строк.

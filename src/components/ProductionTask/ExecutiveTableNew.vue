@@ -372,6 +372,7 @@ import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import {
   getVisibleExcelColumnDefinitions,
@@ -515,6 +516,7 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 );
 
 const permissionsStore = usePermissionsStore();
+const router = useRouter();
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -2764,10 +2766,9 @@ const handleClickOnOperation = (position: IExecutiveTableItemNew): void => {
 };
 
 /**
- * Обрабатывает клик по исполнителю
- *
- * Открывает модально окно исполнителя (пользователя / оборудования)
- * @param position
+ * Открывает страницу заданий ресурса из выбранного столбца.
+ * @param position - Строка производственного задания.
+ * @param executerType - Тип выбранного ресурса: сотрудник или оборудование.
  */
 const handleClickOnExecuter = (
   position: IExecutiveTableItemNew,
@@ -2777,15 +2778,16 @@ const handleClickOnExecuter = (
 
   if (!entity) return;
 
-  state.selectedId = entity.id;
+  const isEquipment = executerType === ExecutiveTypeEnum.equipment;
 
-  if (executerType === ExecutiveTypeEnum.user) {
-    state.isShowUserModal = true;
-  }
-
-  if (executerType === ExecutiveTypeEnum.equipment) {
-    state.isShowEquipmentModal = true;
-  }
+  // Выбранный столбец определяет маршрут независимо от основного типа таблицы.
+  void router.push({
+    name: isEquipment ? 'task-by-equipment' : 'task-by-user',
+    params: {
+      taskId: 'null',
+      [isEquipment ? 'equipmentId' : 'userId']: entity.id
+    }
+  });
 };
 
 const handleClickCreateMark = (item: IExecutiveTableItemNew) => {
