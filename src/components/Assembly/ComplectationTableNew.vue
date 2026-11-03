@@ -87,7 +87,7 @@
         </YTableTh>
 
         <YTableTh
-          v-if="type === IzdType.cbed"
+          v-if="type === IzdType.cbed && !hideCalculatedComplectationDate"
           class="complectation-table__th complectation-table__th_calc-date-complect"
           data-tour-id="ComplectationTableNew-Column-RaschetnayaDataKomplektacii-7"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDateComplect`"
@@ -285,7 +285,7 @@
 
         <!-- Расчётная дата комплектации -->
         <YTableTd
-          v-if="type === IzdType.cbed"
+          v-if="type === IzdType.cbed && !hideCalculatedComplectationDate"
           class="complectation-table__td center"
         >
           {{ getLocalDateAndTime(item.calculatedTimeComplectation, true) }}

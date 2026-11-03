@@ -446,6 +446,9 @@ export interface IModalOperationByPt extends IYModal {
 }
 
 export interface IOperationTableByPtOperation {
+  workStartCalcType?: string;
+  isManualStartTime?: boolean;
+  isRelevant?: boolean;
   assignments?: IOperationByPtAssignment[];
   id: number;
   operationPosId: number;
@@ -475,6 +478,9 @@ export interface IOperationTableByPtOperation {
 }
 
 export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  workStartCalcType?: string;
+  isManualStartTime?: boolean;
+  isRelevant?: boolean;
   assignments?: IOperationByPtAssignment[];
   calculateStartTime?: Date | null;
   parentProductionTaskId?: number | null;
@@ -485,6 +491,7 @@ export interface ITaskByOperationsWithDelays extends ITaskByOperations {
 }
 
 export interface IOperationByPtAssignment {
+  isManualStartTime?: boolean;
   id: number;
   priority: number;
   quantity: number;
@@ -532,6 +539,7 @@ export interface IOperationByPtTableItem {
 export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 
 export interface IOperationByPtTableProps extends IDataTestidProp {
+  operationPath?: boolean;
   type: StockOrderType;
   items: IOperationByPtTableItem[];
   entityId?: number | null;

@@ -77,7 +77,7 @@
                   size="small"
                   :aria-label="`Выбрать ПЗ ${task.id}`"
                   :model-value="task.id === productionTaskId"
-                  @change="emit('unmount-select', task)"
+                  @click.prevent="emit('unmount-select', task)"
                 />
               </YTableTd>
               <YTableTd

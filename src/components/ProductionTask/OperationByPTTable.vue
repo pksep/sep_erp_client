@@ -193,9 +193,12 @@
           </YTableTd>
 
           <!-- Исполнитель и оборудование редактируются независимо в соседних ячейках. -->
-          <YTableTd
+          <component
+            :is="operationPath ? ProductionTaskExecuterCell : TableTd"
             class="operation-by-pt-table__td"
             :data-testid="`${dataTestid}-${operation.rowKey}-User`"
+            v-bind="operationPath ? { splitLabel: 'Разделить операцию' } : {}"
+            @split="handleOpenSplit(pt, operation)"
           >
             <YBaseFilter
               class="operation-by-pt-table__equipment-filter"
@@ -235,7 +238,11 @@
                       getOperationResource(operation, ExecutiveTypeEnum.user)
                         ?.label
                     }}
-                    <span v-if="operation.assignment">
+                    <span
+                      v-if="
+                        operation.operationRowspan > 1 && operation.assignment
+                      "
+                    >
                       ({{ operation.assignment.quantity }}/{{
                         operation.assignment.countCreated
                       }})
@@ -282,7 +289,7 @@
                 </div>
               </template>
             </YBaseFilter>
-          </YTableTd>
+          </component>
           <ProductionTaskExecuterCell
             class="operation-by-pt-table__td"
             :data-testid="
@@ -290,8 +297,11 @@
                 ? `${dataTestid}-Assignment-${operation.assignment.id}-Execution`
                 : `${dataTestid}-RowOperation-${pt.id}-Execution`
             "
-            :split-disabled-reason="getSplitDisabledReason(pt)"
-            @split="handleOpenSplit(pt)"
+            :split-disabled-reason="
+              operationPath ? '' : getSplitDisabledReason(pt)
+            "
+            :split-label="operationPath ? 'Разделить операцию' : 'Разделить ПЗ'"
+            @split="handleOpenSplit(pt, operation)"
           >
             <YBaseFilter
               class="operation-by-pt-table__equipment-filter"
@@ -338,7 +348,11 @@
                         ExecutiveTypeEnum.equipment
                       )?.label
                     }}
-                    <span v-if="operation.assignment">
+                    <span
+                      v-if="
+                        operation.operationRowspan > 1 && operation.assignment
+                      "
+                    >
                       ({{ operation.assignment.quantity }}/{{
                         operation.assignment.countCreated
                       }})
@@ -414,12 +428,13 @@
           <!-- Начало работ по операции -->
           <YTableTd
             class="operation-by-pt-table__td center"
-            :class="
+            :class="[
               getOperationStartAlert(
                 operation.startTime,
                 operation.previousOperationEndTime
-              ).className
-            "
+              ).className,
+              getCalculationBorder(operation)
+            ]"
             :data-testid="`${dataTestid}-RowOperation-${pt.id}-StartTime`"
           >
             {{
@@ -428,6 +443,18 @@
                 : '-'
             }}
 
+            <OperationPathStartTimeControl
+              v-if="operationPath"
+              :assignment-id="operation.assignment?.id"
+              :operation="{
+                operationPositionId: operation.operationPosId,
+                startTime: operation.startTime,
+                workStartCalcType: operation.workStartCalcType,
+                isManualStartTime: operation.isManualStartTime,
+                isRelevance: operation.isRelevant
+              }"
+              @unmount-refresh="unmountRefresh"
+            />
             <TableTimeAttentionIcon
               v-if="
                 getOperationStartAlert(
@@ -532,11 +559,16 @@
       <Teleport to="body">
         <ModalOneProductionTaskNew
           :id="state.productionTaskModal.id"
+          :allow-task-split-from-operation="operationPath"
           :decomposition-only="state.productionTaskModal.decompositionOnly"
           :initial-split-entity-id="
             state.productionTaskModal.initialSplitEntityId
           "
+          :initial-split-operation-position-id="
+            state.productionTaskModal.operationPositionId
+          "
           :open="state.productionTaskModal.isOpen"
+          :operation-split-only="state.productionTaskModal.operationSplitOnly"
           @unmont-delete-last-position="closeProductionTaskModal"
           @unmount-close="closeProductionTaskModal"
           @unmount-updated="handleProductionTaskUpdated"
@@ -559,7 +591,11 @@
 </template>
 
 <script setup lang="ts">
+import { TableTd } from '@pksep/yui';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import OperationPathStartTimeControl from './OperationPathStartTimeControl.vue';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import ProductionTaskExecuterCell from '@/components/ProductionTask/ProductionTaskExecuterCell.vue';
 import type { IOption } from '@/components/interface';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
@@ -607,6 +643,18 @@ const props = withDefaults(defineProps<IOperationByPtTableProps>(), {
 
 const emit = defineEmits<IOperationByPtTableEmit>();
 
+/** Применяет легенду ПП только к ячейке начала работ в этом режиме таблицы. */
+const getCalculationBorder = (
+  operation: IOperationTableByPtOperation
+): string => {
+  if (!props.operationPath) return '';
+
+  return getOperationPathWorkStartBorderClass(
+    operation.workStartCalcType,
+    operation.isManualStartTime
+  );
+};
+
 /**
  * Форматирует серверную просрочку из минут в часы для таблицы.
  *
@@ -653,6 +701,8 @@ const state = reactive<{
     id: number | null;
     initialSplitEntityId: number | null;
     decompositionOnly: boolean;
+    operationSplitOnly: boolean;
+    operationPositionId: number | null;
     isOpen: boolean;
   };
   sortDescOrdered: boolean | undefined;
@@ -667,6 +717,8 @@ const state = reactive<{
     id: null,
     initialSplitEntityId: null,
     decompositionOnly: false,
+    operationSplitOnly: false,
+    operationPositionId: null,
     isOpen: false
   },
   sortDescOrdered: undefined,
@@ -692,16 +744,26 @@ const handleOpenProductionTask = (productionTaskId: number): void => {
   state.productionTaskModal.id = productionTaskId;
   state.productionTaskModal.initialSplitEntityId = null;
   state.productionTaskModal.decompositionOnly = false;
+  state.productionTaskModal.operationSplitOnly = false;
+  state.productionTaskModal.operationPositionId = null;
   state.productionTaskModal.isOpen = true;
 };
 
 /** Открывает штатный мастер разделения для смены оборудования через под-ПЗ. */
-const handleOpenSplit = (item: IOperationByPtTableItem): void => {
-  if (!props.entityId || getSplitDisabledReason(item)) return;
+const handleOpenSplit = (
+  item: IOperationByPtTableItem,
+  operation: IOperationTableByPtOperation
+): void => {
+  if (!props.entityId || (!props.operationPath && getSplitDisabledReason(item)))
+    return;
 
   state.productionTaskModal.id = item.id;
   state.productionTaskModal.initialSplitEntityId = props.entityId;
-  state.productionTaskModal.decompositionOnly = true;
+  state.productionTaskModal.decompositionOnly = !props.operationPath;
+  state.productionTaskModal.operationSplitOnly = Boolean(props.operationPath);
+  state.productionTaskModal.operationPositionId = props.operationPath
+    ? operation.operationPosId
+    : null;
   state.productionTaskModal.isOpen = true;
 };
 
@@ -711,6 +773,8 @@ const closeProductionTaskModal = (): void => {
   state.productionTaskModal.id = null;
   state.productionTaskModal.initialSplitEntityId = null;
   state.productionTaskModal.decompositionOnly = false;
+  state.productionTaskModal.operationSplitOnly = false;
+  state.productionTaskModal.operationPositionId = null;
 };
 
 /** Перечитывает таблицу после создания, удаления или изменения под-ПЗ. */
@@ -781,6 +845,8 @@ const getAssignmentRow = (
   return {
     ...operation,
     assignment,
+    isManualStartTime: assignment.isManualStartTime,
+    isRelevant: assignment.isRelevant,
     userId: assignment.userId,
     userLogin: assignment.userLogin,
     equipmentId: assignment.equipmentId,
@@ -982,21 +1048,7 @@ const handleClickOnName = (item: IOperationTableByPtOperation): void => {
     return;
   }
 
-  // Для металлообработки используется отдельное представление ПЗ по операции.
-  if (item.type === StockOrderType.metall) {
-    const route = router.resolve({
-      name: 'task-by-toperation-metalloworking',
-      query: {
-        tOperationId: item.typeOperationId
-      }
-    });
-
-    // Сохраняем привычное открытие связанной страницы в новой вкладке.
-    openInNewTab(route.fullPath);
-    return;
-  }
-
-  // Для сборочных операций открываем общую страницу ПЗ по операции.
+  // Все типы производства используют общую страницу ПЗ по операции.
   const route = router.resolve({
     name: 'production-task-by-toperation',
     query: {
@@ -1332,5 +1384,10 @@ th.operation-by-pt-table__th {
   position: absolute;
   left: 5px;
   bottom: 2px;
+}
+.operation-by-pt-table__td:has(.operation-path-start-time) {
+  position: relative;
+  min-width: 100px;
+  padding: 28px 8px 32px;
 }
 </style>
