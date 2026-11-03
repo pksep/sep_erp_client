@@ -11,7 +11,7 @@ import {
 import postcss from 'postcss';
 
 describe('shared task comment counter', () => {
-  it('keeps the total and unread counter left of both standard disclosure arrows on the same row', (): void => {
+  it('keeps the title, filters and comment counter aligned with the disclosure button', (): void => {
     const filename = 'src/views/TaskBoard/ProjectsTasksSection.vue';
     const { descriptor } = parse(readFileSync(filename, 'utf8'));
     const compiled = compileStyle({
@@ -31,21 +31,26 @@ describe('shared task comment counter', () => {
     });
     const styles = Object.entries(declarations);
     const header = styles.find(([selector]) =>
-      selector.endsWith('.accordion-yui-kit__summary')
+      selector.startsWith('.projects-tasks-section__summary[') &&
+      !selector.includes('::') &&
+      !selector.includes(' .accordion-button')
     )![1];
     const counter = styles.find(([selector]) =>
       selector.startsWith('.projects-tasks-section__comments')
     )![1];
-    const arrows = styles.find(([selector]) =>
-      selector.includes('> .chevron-up')
+    const arrow = styles.find(([selector]) =>
+      selector.endsWith(' .accordion-button')
     )!;
-    expect(header['grid-template-columns']).toBe('minmax(0, 1fr) auto auto auto');
+    const title = styles.find(([selector]) =>
+      selector.startsWith('.projects-tasks-section__title[')
+    )![1];
+    expect(header.display).toBe('flex');
     expect(header['align-items']).toBe('center');
-    expect(counter['grid-column']).toBe('3');
-    expect(counter['grid-row']).toBe('1');
-    expect(arrows[0]).toContain('> .chevron-down');
-    expect(arrows[1]['grid-column']).toBe('4');
-    expect(arrows[1]['grid-row']).toBe('1');
+    expect(header.gap).toBe('15px');
+    expect(title.flex).toBe('1');
+    expect(title['min-width']).toBe('0');
+    expect(counter['flex-shrink']).toBe('0');
+    expect(arrow[1]['flex-shrink']).toBe('0');
   });
 
   it('runs the real store without sending any network requests', (): void => {

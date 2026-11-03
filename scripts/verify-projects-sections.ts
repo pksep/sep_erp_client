@@ -350,6 +350,8 @@ await check(
       render,
       setup: () => ({
         ...refs,
+        taskBoardProjectsStore: store,
+        projectCreators: new Map(),
         projectSections: sections,
         projectSectionGroups: groups,
         mainTaskContext: null,
@@ -416,7 +418,9 @@ await check(
       'ModalProject',
       'ProjectMembersBadge',
       'AccordionButton',
-      'ActivityCounter'
+      'ActivityCounter',
+      'BoardUserAvatar',
+      'YTooltip'
     ]) {
       app.component(
         name,
