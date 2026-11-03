@@ -670,6 +670,7 @@
     :open="state.isTaskModalOpen"
     :prefix="projectPrefix"
     :project-id="state.taskProjectId"
+    :show-open-on-board="props.modalOnly"
     :tag-options="projectTags"
     :task="state.editingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
@@ -677,6 +678,7 @@
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
     @location-saved="syncOpenTaskColumn"
+    @open-on-board="openTaskOnBoard"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeTaskModal"
@@ -702,6 +704,7 @@
     :open="state.isSubtaskModalOpen"
     :prefix="projectPrefix"
     :project-id="state.subtaskProjectId"
+    :show-open-on-board="props.modalOnly"
     :tag-options="projectTags"
     :task="state.subtaskEditingTask"
     :task-attribute-definitions="taskAttributeDefinitions"
@@ -709,6 +712,7 @@
     @change-parent="requestTaskParentChange"
     @create-subtask="createSubtask"
     @location-saved="syncOpenTaskColumn"
+    @open-on-board="openTaskOnBoard"
     @open-parent="openParentTask"
     @open-subtask="openSubtask"
     @unmount-close="closeSubtaskModal"
@@ -1796,6 +1800,40 @@ const getOpenTaskId = (): number | null =>
     : state.isTaskModalOpen
       ? state.editingTask?.id
       : null) ?? null;
+
+let openingTaskBoard = false;
+
+/** Открывает доску по актуальному расположению после сохранения открытой задачи. */
+async function openTaskOnBoard(): Promise<void> {
+  const taskId = getOpenTaskId();
+  if (!props.modalOnly || !taskId || openingTaskBoard) return;
+
+  openingTaskBoard = true;
+  try {
+    const sourcePath = route.fullPath;
+    if (!(await flushOpenTaskChanges()) || route.fullPath !== sourcePath)
+      return;
+
+    const result = await taskBoardStore.fetchTaskById(taskId);
+    if (route.fullPath !== sourcePath || getOpenTaskId() !== taskId) return;
+    if (!result.ok || !result.data) {
+      showError(result.message);
+      return;
+    }
+
+    const { projectId: targetProjectId, boardId } = result.data;
+    const title = projects.value.find(
+      project => project.id === targetProjectId
+    )?.title;
+    await router.push({
+      name: 'project',
+      params: { id: targetProjectId },
+      query: { title, board: String(boardId), task: String(taskId) }
+    });
+  } finally {
+    openingTaskBoard = false;
+  }
+}
 
 /** Возвращает расположение текущей страницы или уже открытого родителя подзадачи. */
 const getTaskModalLocation = (

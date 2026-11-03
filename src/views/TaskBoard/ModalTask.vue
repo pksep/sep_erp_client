@@ -46,6 +46,27 @@
         </template>
         <template v-if="hasPersistedTask" #before-share>
           <YTooltip
+            v-if="props.showOpenOnBoard"
+            hint="Открыть на доске"
+            position="bottom-center"
+            size="small"
+          >
+            <YButton
+              aria-label="Открыть на доске"
+              class="task-modal__header-action"
+              type="secondary"
+              :data-testid="`${props.dataTestid}-OpenOnBoard`"
+              @click.stop="emit('open-on-board')"
+            >
+              <YIcon
+                color="var(--text-disabled)"
+                name="external-link"
+                :height="24"
+                :width="24"
+              />
+            </YButton>
+          </YTooltip>
+          <YTooltip
             v-if="
               canDetachSubtask &&
               !isArchived &&
@@ -851,6 +872,7 @@ const writeExpandedPreference = (value: boolean): void => {
 };
 
 export interface IModalTaskProps {
+  showOpenOnBoard?: boolean;
   boardArchived?: boolean;
   open: boolean;
   isSaving?: boolean;
@@ -929,6 +951,7 @@ export interface ITaskSavePayload {
 }
 
 const emit = defineEmits<{
+  (e: 'open-on-board'): void;
   (e: 'location-saved', taskId: number, columnId: number): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-delete', taskNumber: number): void;
