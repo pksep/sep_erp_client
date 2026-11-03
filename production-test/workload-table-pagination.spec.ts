@@ -122,6 +122,24 @@ const notifyIntersection = (
 };
 
 describe('Горизонтальная пагинация таблицы загрузки', () => {
+  it('убирает элемент подгрузки после последнего дня выбранного периода', async (): Promise<void> => {
+    const wrapper = mountTable();
+    await flushPromises();
+    const sentinel = wrapper.get(
+      '[data-testid="WorkloadTable-PaginationSentinel"]'
+    ).element;
+
+    await wrapper.setProps({ hasMoreDates: false });
+    expect(
+      wrapper.find('[data-testid="WorkloadTable-PaginationSentinel"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-tour-id="WorkloadTable-Pagination"]').exists()
+    ).toBe(false);
+    notifyIntersection(sentinel, true);
+    expect(wrapper.emitted('unmount-paginate')).toBeUndefined();
+  });
+
   it('открывает создание по плюсику и сохраняет переход по имени исполнителя', async (): Promise<void> => {
     usePermissionsStore().$patch({
       _available: true,

@@ -28,12 +28,24 @@
         :disabled="state.loader"
         @change="refreshWorkload"
       />
+
+      <YCalendar
+        class="workload-body__calendar"
+        data-tour-id="Workload-Calendar"
+        is-range
+        :data-testid="`${dataTestid}-Calendar`"
+        :disabled="state.loader"
+        :min-date="today"
+        :range="state.range"
+        @change="handleChangeRange"
+      />
     </div>
 
     <WorkloadTable
       class="workload-body__table"
       :data-testid="`${dataTestid}-WorkloadTable`"
       :dates="stateTable.dates"
+      :has-more-dates="stateTable.hasMoreDates"
       :is-fetch-error="stateTable.isFetchError"
       :is-loading="state.loader"
       :is-paginating="stateTable.isPaginating"
@@ -65,6 +77,11 @@
 
 <script setup lang="ts">
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
+import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
+import {
+  readWorkloadRange,
+  rememberWorkloadRange
+} from '@/components/ProductionTask/Workload/extension/workload-range-storage';
 import {
   readWorkloadTaskLocation,
   rememberWorkloadTaskLocation
@@ -90,6 +107,7 @@ import { deleteTaskDraft } from '@/views/TaskBoard/composables/useTaskDrafts';
 import type { ITaskSavePayload } from '@/views/TaskBoard/ModalTask.vue';
 import { getGanttSelfUser } from '@/views/TaskBoard/utils/projects-gantt';
 import { EnumSubdivision, StockOrderType } from '@pksep/zod-shared';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   computed,
   defineAsyncComponent,
@@ -143,11 +161,15 @@ const { types, handleSwitch: getType } = useSwitch([
   }
 ]);
 
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
 const state = reactive<IWorkloadBodyState>({
   type: StockOrderType.metall,
   loader: true,
   subdivision: null,
-  typeOperationId: ''
+  typeOperationId: '',
+  range: readWorkloadRange()
 });
 
 const searchValue = ref('');
@@ -312,8 +334,21 @@ const refreshWorkload = async (): Promise<void> => {
   await fetchWorkload(
     state.type,
     state.subdivision,
-    state.typeOperationId === '' ? null : Number(state.typeOperationId)
+    state.typeOperationId === '' ? null : Number(state.typeOperationId),
+    state.range
   );
+};
+
+/** Применяет и запоминает период для следующего открытия таблицы. */
+const handleChangeRange = async (
+  value: Date | IRangeForDatePicker | null
+): Promise<void> => {
+  // Общий календарь имеет также режим одной даты; здесь принимаем только диапазон.
+  if (value instanceof Date) return;
+
+  state.range = normalizeWorkloadRange(value ?? { start: null, end: null });
+  rememberWorkloadRange(state.range);
+  await refreshWorkload();
 };
 
 watch(
@@ -338,6 +373,7 @@ onMounted(refreshWorkload);
 
 .workload-body__filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
@@ -349,5 +385,15 @@ onMounted(refreshWorkload);
 .workload-body__filter {
   --filter-padding: 7px 10px;
   --width: auto;
+}
+
+/* Очистка даты сохраняет компактный размер внутри общей рамки высотой 44px. */
+.workload-body__filters
+  :deep(.workload-body__calendar .date-picker-close-yui-kit) {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
 }
 </style>

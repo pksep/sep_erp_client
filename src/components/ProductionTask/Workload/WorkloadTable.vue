@@ -341,7 +341,8 @@ const props = withDefaults(defineProps<IWorkloadTableProps>(), {
   searchValue: '',
   pendingDates: () => [],
   isFetchError: false,
-  isPaginationError: false
+  isPaginationError: false,
+  hasMoreDates: true
 });
 const emit = defineEmits<IWorkloadTableEmit>();
 const paginationSentinel = ref<HTMLElement | null>(null);
@@ -419,7 +420,10 @@ const itemsPrepared = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
 /** Не запускает календарную пагинацию для пустой или перезагружаемой таблицы. */
 const canPaginate = computed<boolean>(
   () =>
-    !props.isLoading && !props.isFetchError && itemsPrepared.value.length > 0
+    props.hasMoreDates &&
+    !props.isLoading &&
+    !props.isFetchError &&
+    itemsPrepared.value.length > 0
 );
 
 /** Запрашивает следующую партию либо повторяет её после ошибки. */

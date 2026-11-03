@@ -2,6 +2,7 @@ import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interfac
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumSubdivision,
   StockOrderType,
@@ -25,6 +26,7 @@ export interface IWorkloadBodyState {
   subdivision: EnumSubdivision | null;
   typeOperationId: string;
   loader: boolean;
+  range: IRangeForDatePicker;
 }
 
 export interface IWorkloadTableState {
@@ -34,6 +36,7 @@ export interface IWorkloadTableState {
   isFetchError: boolean;
   isPaginating: boolean;
   isPaginationError: boolean;
+  hasMoreDates: boolean;
 }
 
 export interface IUseWorkloadTableReturn {
@@ -41,7 +44,8 @@ export interface IUseWorkloadTableReturn {
   fetchWorkload: (
     type: StockOrderType,
     subdivision?: EnumSubdivision | null,
-    typeOperationId?: number | null
+    typeOperationId?: number | null,
+    range?: IRangeForDatePicker
   ) => Promise<void>;
   fetchNextDays: () => Promise<void>;
 }
@@ -89,6 +93,7 @@ export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   searchValue?: string;
   isFetchError?: boolean;
   isPaginationError?: boolean;
+  hasMoreDates?: boolean;
 }
 
 export interface IWorkloadTableEmit {
