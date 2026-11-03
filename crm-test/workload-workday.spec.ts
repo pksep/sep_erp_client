@@ -8,6 +8,7 @@ import { getWorkloadExecuters } from '@/components/ProductionTask/Workload/exten
 import useWorkloadTable from '@/components/ProductionTask/Workload/extension/use-workload-table';
 import WorkloadTable from '@/components/ProductionTask/Workload/WorkloadTable.vue';
 import WorkloadExecuterTable from '@/components/ProductionTask/Workload/WorkloadExecuterTable.vue';
+import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import permissionDisabled from '@/utils/directives/v-permission-disabled';
 import editorSource from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue?raw';
@@ -555,6 +556,73 @@ describe('Дневная норма загрузки', () => {
       startWorkloadMinutes: 150
     });
   });
+
+  it.each([StockOrderType.ass, StockOrderType.metall])(
+    'передаёт просрочку только своей даты в большую и мини-таблицу, ресурс %s',
+    async (type): Promise<void> => {
+      const data = [
+        {
+          responsibleInfo: { id: 7, login: 'Исполнитель' },
+          workdays: [
+            { workDate: '2026-11-03', minutes: 480, hasReadinessDelay: false },
+            { workDate: '2026-11-04', minutes: 480, hasReadinessDelay: true }
+          ],
+          operationWorkload: [],
+          deltaByDate: []
+        }
+      ];
+      fetchWorkload.mockResolvedValue(data);
+      const table = useWorkloadTable();
+      await table.fetchWorkload(type);
+      const mini = getWorkloadExecuters(data);
+
+      for (const item of [table.state.items[0], mini[0]]) {
+        expect(
+          item.days.map(day => [day.workDate, day.hasReadinessDelay])
+        ).toEqual([
+          ['2026-11-03', false],
+          ['2026-11-04', true]
+        ]);
+      }
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', component: { render: (): null => null } }]
+      });
+      const global = { plugins: [router], directives: { permissionDisabled } };
+      const largeWrapper = mount(WorkloadTable, {
+        props: { items: table.state.items, type, isLoading: false },
+        global
+      });
+      const miniWrapper = mount(WorkloadExecuterTable, {
+        props: { executers: mini, type, showStartWorkload: true },
+        global
+      });
+      wrappers.push(largeWrapper, miniWrapper);
+
+      for (const wrapper of [largeWrapper, miniWrapper]) {
+        expect(wrapper.findAll('.workload-hours-badge_overdue')).toHaveLength(
+          1
+        );
+        expect(
+          wrapper
+            .findAllComponents(WorkloadHoursBadge)
+            .map(badge => badge.props('hasReadinessDelay'))
+        ).toEqual([false, true]);
+      }
+    }
+  );
+
+  it.each([0, 480, 600])(
+    'красная готовность имеет приоритет над цветом загрузки %s минут',
+    (minutes): void => {
+      const wrapper = mount(WorkloadHoursBadge, {
+        props: { minutes, hasReadinessDelay: true }
+      });
+      wrappers.push(wrapper);
+      expect(wrapper.classes()).toContain('workload-hours-badge_overdue');
+      expect(wrapper.classes()).not.toContain('workload-hours-badge_full');
+    }
+  );
 
   it('объединяет повторные ресурсы и новые даты без потери загрузки и дневной нормы', (): void => {
     /** Создаёт ответ отдельной операции, а не копию алгоритма агрегации. */

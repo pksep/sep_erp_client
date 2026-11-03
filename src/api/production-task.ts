@@ -22,7 +22,6 @@ import {
   ICreateProductionOperationPos,
   IzdType,
   WorkloadByEntityDtoZodType,
-  IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   ModelAssemble,
@@ -63,6 +62,7 @@ import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dis
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
 import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
+import type { IWorkloadCalendarResponse } from './interface/workload-calendar-response.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -638,7 +638,7 @@ const useProductionTask = () => {
 
   const fetchWorkloadByEntity = async (
     data: WorkloadByEntityDtoZodType
-  ): Promise<IWorkloadByEntityResponse[]> => {
+  ): Promise<IWorkloadCalendarResponse[]> => {
     const response = await serverApi.post(
       `/production-task/workload-by-entity`,
       data,

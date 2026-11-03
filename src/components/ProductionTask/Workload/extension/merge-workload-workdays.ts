@@ -1,10 +1,10 @@
-import type { IWorkloadByEntityResponse } from '@pksep/zod-shared';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 import type { IWorkloadDay } from '../interface';
 
 /** Добавляет нормы календаря, включая дни без назначенных операций. */
 export const mergeWorkloadWorkdays = (
   days: IWorkloadDay[],
-  workdays: IWorkloadByEntityResponse['workdays']
+  workdays: IWorkloadCalendarResponse['workdays']
 ): IWorkloadDay[] => {
   // Норма принадлежит ресурсу и дате, поэтому её нельзя суммировать по операциям.
   const daysMap = new Map(days.map(day => [day.workDate, day]));
@@ -16,6 +16,9 @@ export const mergeWorkloadWorkdays = (
       datesToCheck: [],
       ...daysMap.get(workday.workDate),
       workDate: workday.workDate,
+      hasReadinessDelay:
+        Boolean(workday.hasReadinessDelay) ||
+        Boolean(daysMap.get(workday.workDate)?.hasReadinessDelay),
       workdayMinutes: workday.minutes
     });
   }

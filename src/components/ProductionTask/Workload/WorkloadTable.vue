@@ -293,6 +293,9 @@
                   <template v-else> - </template>
                 </span>
                 <WorkloadHoursBadge
+                  :has-readiness-delay="
+                    executer.daysMap[date]?.hasReadinessDelay
+                  "
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                   @click="
                     handleClickOnExecuter(executer.executer.id, date, true)

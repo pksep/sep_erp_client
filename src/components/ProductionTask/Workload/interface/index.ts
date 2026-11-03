@@ -3,9 +3,9 @@ import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import type { IRangeForDatePicker } from '@pksep/yui';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 import {
   EnumSubdivision,
-  IWorkloadByEntityResponse,
   StockOrderType,
   WorkloadByEntityDtoZodType
 } from '@pksep/zod-shared';
@@ -53,6 +53,7 @@ export interface IUseWorkloadTableReturn {
 
 export interface IWorkloadDay {
   workDate: string;
+  hasReadinessDelay?: boolean;
   startWorkloadMinutes?: number;
   workdayMinutes?: number;
   normHours: number;
@@ -114,6 +115,7 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  hasReadinessDelay?: boolean;
 }
 
 export interface IWorkloadWorkdayEditorProps {
@@ -137,7 +139,7 @@ export type IWorkloadResourceFilter = Pick<
 >;
 
 export interface IWorkloadExecuterState {
-  data: IWorkloadByEntityResponse[];
+  data: IWorkloadCalendarResponse[];
   items: IWorkloadExecuter[];
 }
 

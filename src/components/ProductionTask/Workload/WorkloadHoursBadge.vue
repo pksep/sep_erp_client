@@ -5,7 +5,9 @@
     position="top-center"
     title=""
     :class="{
-      'workload-hours-badge_full': totalMinutes === WORKDAY_MINUTES
+      'workload-hours-badge_full':
+        totalMinutes === WORKDAY_MINUTES && !hasReadinessDelay,
+      'workload-hours-badge_overdue': hasReadinessDelay
     }"
   >
     {{ formatWorkloadHours(totalMinutes) }}
@@ -52,5 +54,9 @@ const formatWorkloadHours = (minutes: number): string => {
 
 .workload-hours-badge_full {
   color: var(--status-success);
+}
+
+.workload-hours-badge_overdue {
+  color: var(--status-errorDark);
 }
 </style>

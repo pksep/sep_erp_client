@@ -8,15 +8,16 @@ import {
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 
 /**
  * Собирает строки детальной загрузки и суммирует показатели операций по дням.
  */
 export const getWorkloadExecuters = (
-  items: IWorkloadByEntityResponse[]
+  items: IWorkloadCalendarResponse[]
 ): IWorkloadExecuter[] => {
   const assigned: Record<number, IWorkloadExecuter> = {};
 

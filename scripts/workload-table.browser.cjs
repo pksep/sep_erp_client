@@ -156,6 +156,7 @@ async function main() {
           ].map((day, index) => ({
             ...day,
             workDate: `2099-01-${String(index + 1).padStart(2, '0')}`,
+            hasReadinessDelay: index === 0 || index === 2,
             datesToCheck: []
           }))
         }
@@ -166,6 +167,11 @@ async function main() {
             id: 1,
             login: 'Контрольный ресурс ERP-463'
           },
+          workdays: items[0].days.map(day => ({
+            workDate: day.workDate,
+            minutes: 480,
+            hasReadinessDelay: day.hasReadinessDelay
+          })),
           deltaByDate: items[0].days.map(day => ({
             workDate: day.workDate,
             delta: day.deltaTime
@@ -412,6 +418,7 @@ async function main() {
           return {
             neutral: resolveColor('--text-primary'),
             full: resolveColor('--status-success'),
+            overdue: resolveColor('--status-errorDark'),
             debt: resolveColor('--table-surface-banActive'),
             noDebt: resolveColor('--table-surface-green')
           };
@@ -424,7 +431,11 @@ async function main() {
           );
           assert.equal(
             badge.color,
-            index === 5 ? semanticColors.full : semanticColors.neutral
+            index === 0 || index === 2
+              ? semanticColors.overdue
+              : index === 5
+                ? semanticColors.full
+                : semanticColors.neutral
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -468,6 +479,15 @@ async function main() {
         const detailCells = page.locator(
           '#detail-check [data-testid$="-Date"]'
         );
+        for (const index of [0, 1, 2]) {
+          assert.equal(
+            await detailCells
+              .nth(index)
+              .locator('.workload-hours-badge')
+              .evaluate(element => getComputedStyle(element).color),
+            index === 1 ? semanticColors.neutral : semanticColors.overdue
+          );
+        }
         assert.deepEqual(
           (
             await detailCells.locator('.workload-hours-badge').allTextContents()

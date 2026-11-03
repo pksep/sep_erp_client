@@ -140,6 +140,7 @@
 
               <WorkloadHoursBadge
                 v-if="showStartWorkload"
+                :has-readiness-delay="executer.daysMap[date]?.hasReadinessDelay"
                 :minutes="executer.daysMap[date]?.startWorkloadMinutes"
                 @click="handleClickOnExecuter(executer.executer.id, date, true)"
               />
