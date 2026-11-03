@@ -28,13 +28,22 @@ http
 
     if (request.method === 'POST' && url.pathname === '/api/auth/refresh') {
       refreshes++;
-      if (mode !== 'success') {
-        response.writeHead(mode === 'unavailable' ? 503 : 401);
+      if (
+        mode === 'unavailable' ||
+        mode === 'expired' ||
+        (mode === 'recovering' && refreshes === 1)
+      ) {
+        response.writeHead(mode === 'expired' ? 401 : 503);
         response.end(JSON.stringify({ message: 'Auth rejected request' }));
         return;
       }
 
       access = 'synthetic-renewed';
+      // A refresh may commit before its response reaches the browser.
+      if (mode === 'lost-response' && refreshes === 1) {
+        request.socket.destroy();
+        return;
+      }
       response.setHeader(
         'Set-Cookie',
         `access_token=${access}; Path=/; HttpOnly`
@@ -49,6 +58,7 @@ http
         '/api/waybill',
         '/calendar-api/events',
         '/events',
+        '/options',
         '/board-api/projects',
         '/notification-service/api/notifications'
       ].includes(url.pathname)

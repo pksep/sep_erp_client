@@ -114,6 +114,8 @@ import { ACCOUNT_PROFILE_VIEW_PERMISSION } from '@/utils/permissions/permission-
 import { useExcelDownloadsStore } from '@/stores/excel-downloads';
 import DownloadsPanel from '@/components/Downloads/DownloadsPanel.vue';
 import DownloadProgress from '@/components/Downloads/DownloadProgress.vue';
+import { isHttpError, isUnauthorizedError } from '@pksep/reqi';
+import { getSafeApiErrorMessage } from '@/utils/api/api-error-message';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -174,14 +176,27 @@ const qrChatUrl = ref(buildChatUrl(state.getAuth?.token));
  * Переход в чат с проверкой и обновлением токена
  */
 const goToChat = async (): Promise<void> => {
+  const revision = authStore._sessionRevision;
+
   try {
     await authStore.refreshAuth();
+
+    // Ответ старого входа не открывает чат с токеном нового аккаунта.
+    if (revision !== authStore._sessionRevision || !authStore.getAuth) return;
+
     const freshToken = authStore.getAuth?.token;
     const url = buildChatUrl(freshToken);
     window.open(url, '_blank');
   } catch (error) {
-    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
-    authStore.unAuth();
+    // Только auth store завершает сессию при подтверждённом отказе refresh.
+    if (isUnauthorizedError(error) || revision !== authStore._sessionRevision)
+      return;
+
+    showMessage(
+      '',
+      getSafeApiErrorMessage(isHttpError(error) ? error.status : 0, '', error),
+      'e'
+    );
   }
 };
 
@@ -289,14 +304,26 @@ const themeChange = (isDarkTheme: boolean): void => {
  * Открытие QR-модалки с проверкой и обновлением токена
  */
 const unmountQrAuth = async (): Promise<void> => {
+  const revision = authStore._sessionRevision;
+
   try {
     await authStore.refreshAuth();
+
+    // Поздний ответ не показывает QR другого аккаунта после смены входа.
+    if (revision !== authStore._sessionRevision || !authStore.getAuth) return;
+
     const freshToken = authStore.getAuth?.token;
     qrChatUrl.value = buildChatUrl(freshToken);
     state.authQrModalOpen = true;
   } catch (error) {
-    showMessage('', 'Сессия истекла. Пользователь не авторизирован.', 'e');
-    authStore.unAuth();
+    if (isUnauthorizedError(error) || revision !== authStore._sessionRevision)
+      return;
+
+    showMessage(
+      '',
+      getSafeApiErrorMessage(isHttpError(error) ? error.status : 0, '', error),
+      'e'
+    );
   }
 };
 

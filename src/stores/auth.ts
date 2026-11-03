@@ -1,7 +1,7 @@
 import useTablesStore from '@/stores/tables';
 import serverApi from '@/utils/api/server-api';
 import { acceptHMRUpdate, defineStore } from 'pinia';
-import { isUnauthorizedError } from '@pksep/reqi';
+import { isHttpError, isUnauthorizedError } from '@pksep/reqi';
 import Cookies from 'universal-cookie';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
@@ -155,15 +155,44 @@ export const useAuthStore = defineStore('auth', {
 
       /** Применяет ответ только к аккаунту, который начал обновление. */
       const refresh = async (): Promise<void> => {
-        const res = await serverApi.post(`/auth/refresh`, {}, { parsed: true });
+        // Повторяем только обновление сессии, чей результат сервер сохраняет
+        // на 30 секунд. Пользовательские записи здесь не повторяются.
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          if (sessionRevision !== this._sessionRevision) return;
 
-        if (sessionRevision !== this._sessionRevision) return;
+          try {
+            const res = await serverApi.post(
+              `/auth/refresh`,
+              {},
+              { parsed: true, requset: { signal: AbortSignal.timeout(5000) } }
+            );
 
-        if (!res?.id) {
-          throw new Error('Ошибка обновления токена');
+            if (sessionRevision !== this._sessionRevision) return;
+
+            // Некорректный ответ не должен попадать в updateAuth и очищать вход.
+            if (!res?.id || !res.role || !res.token) {
+              throw new Error('Ошибка обновления токена');
+            }
+
+            this.updateAuth({ auth: res });
+
+            return;
+          } catch (error) {
+            const transient =
+              (isHttpError(error) && [502, 503, 504].includes(error.status)) ||
+              error instanceof TypeError ||
+              (error instanceof DOMException &&
+                ['TimeoutError', 'AbortError'].includes(error.name));
+
+            // 401 остаётся окончательным отказом; сбой инфраструктуры допускает
+            // две короткие попытки внутри серверного окна повторов.
+            if (!transient || attempt === 2) throw error;
+
+            await new Promise<void>(resolve =>
+              setTimeout(resolve, attempt === 0 ? 250 : 750)
+            );
+          }
         }
-
-        this.updateAuth({ auth: res });
       };
 
       const pending = refresh();

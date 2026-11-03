@@ -8,6 +8,7 @@ const isSessionRequest = (url: URL): boolean => {
   const bases = [
     `${PATH_TO_SERVER}api`,
     '/calendar-api',
+    '/crm-api',
     import.meta.env.VITE_BOARD_SERVICE_URL || 'https://dev.pksep.ru/board-api',
     `${import.meta.env.VITE_NOTIFICATION_SERVICE_URL || 'http://localhost:3001'}/api`
   ];
