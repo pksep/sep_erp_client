@@ -261,7 +261,7 @@ const useBoardApi = () => {
     scope: TPersonalTaskScope,
     offset: number,
     limit = 50,
-    columnStatus?: TColumnStatus | null
+    columnStatuses: TColumnStatus[] = []
   ): ReturnType<typeof boardApi.get<IPersonalTaskPage>> => {
     const query = new URLSearchParams({
       scope,
@@ -269,7 +269,7 @@ const useBoardApi = () => {
       limit: String(limit)
     });
 
-    if (columnStatus) query.set('columnStatus', columnStatus);
+    for (const status of columnStatuses) query.append('columnStatuses', status);
 
     return boardApi.get<IPersonalTaskPage>(
       `/tasks/personal?${query.toString()}`

@@ -14,7 +14,7 @@ import type {
 /** Независимый список не меняет выбранный проект, доску и страницы её колонок. */
 export function usePersonalTaskList(
   scope: TPersonalTaskScope,
-  columnStatus: Ref<TColumnStatus | null> = ref(null)
+  columnStatuses: Ref<TColumnStatus[]> = ref([])
 ): IPersonalTaskList {
   const api = useBoardApi();
   const auth = useAuthStore();
@@ -40,7 +40,7 @@ export function usePersonalTaskList(
         scope,
         state.offset,
         50,
-        columnStatus.value
+        columnStatuses.value
       );
       if (currentGeneration !== generation) return;
       if (!result.ok)
@@ -89,7 +89,7 @@ export function usePersonalTaskList(
   }
 
   watch(
-    [() => auth._sessionRevision, () => columnStatus.value],
+    [() => auth._sessionRevision, columnStatuses],
     () => {
       void reload();
     },

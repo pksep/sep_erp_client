@@ -446,7 +446,8 @@ await check(
         setup: (props, { emit }) => ({
           scope: props.scope,
           title: props.title,
-          selectedStatus: null,
+          selectedStatuses: [],
+          setStatuses: (): void => {},
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
           columns: [],
           visibleItems: [],

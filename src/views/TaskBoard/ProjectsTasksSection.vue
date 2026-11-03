@@ -24,12 +24,10 @@
           show-clear-button
           :data-testid="`ProjectsPage-Tasks-${scope}-StatusFilter`"
           :icon-name="''"
-          :multiply="false"
+          :max-show-count="1"
           :options="statusOptions"
-          :selected-values="selectedStatus ? [selectedStatus] : []"
-          @change="
-            values => (selectedStatus = normalizeColumnStatus(values[0]))
-          "
+          :selected-values="selectedStatuses"
+          @change="setStatuses"
         />
       </div>
       <CommentCounter
@@ -104,13 +102,21 @@
               }}
             </YTableTd>
             <YTableTd>
-              <BoardUserFilter
+              <YTooltip
                 v-if="item.task.assigneeIds.length"
-                variant="task-card"
-                inert
-                :model-value="item.task.assigneeIds"
-                :options="projectUsers(item.projectId)"
-              />
+                class="projects-tasks-section__assignee-tooltip"
+                position="top-center"
+                size="small"
+                type="black"
+                :hint="assigneeHint(item)"
+              >
+                <BoardUserFilter
+                  variant="task-card"
+                  inert
+                  :model-value="item.task.assigneeIds"
+                  :options="projectUsers(item.projectId)"
+                />
+              </YTooltip>
             </YTableTd>
             <YTableTd>
               <YBadges
@@ -193,7 +199,15 @@ import type { TColumnStatus } from './interface/column-status';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
-const selectedStatus = ref<TColumnStatus | null>(null);
+const selectedStatuses = ref<TColumnStatus[]>([]);
+
+/** Сохраняет только допустимые статусы из выбора в фильтре. */
+function setStatuses(values: string[]): void {
+  selectedStatuses.value = values
+    .map(normalizeColumnStatus)
+    .filter((status): status is TColumnStatus => status !== null);
+}
+
 const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
   value: option.value,
   label: option.label,
@@ -218,7 +232,7 @@ const dueDateFormatter = new Intl.DateTimeFormat('ru-RU');
 
 const { state, loadMore, reload } = usePersonalTaskList(
   props.scope,
-  selectedStatus
+  selectedStatuses
 );
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
@@ -261,7 +275,9 @@ const visibleItems = computed<IPersonalTaskItem[]>(() => {
     .filter(item => !item.task.isArchived)
     .filter(
       item =>
-        !selectedStatus.value || item.columnStatus === selectedStatus.value
+        !selectedStatuses.value.length ||
+        (item.columnStatus != null &&
+          selectedStatuses.value.includes(item.columnStatus))
     )
     .filter(
       item =>
@@ -287,6 +303,14 @@ function projectUsers(projectId: number): IBoardUserOption[] {
   );
 
   return usersOptions.value.filter(user => memberIds.has(user.key));
+}
+
+/** Показывает имена исполнителей, включая скрытых за счётчиком аватаров. */
+function assigneeHint(item: IPersonalTaskItem): string {
+  return projectUsers(item.projectId)
+    .filter(user => item.task.assigneeIds.includes(user.key))
+    .map(user => user.value)
+    .join(', ');
 }
 
 /** Теги одной строки нельзя подменять тегами соседнего проекта. */
@@ -461,6 +485,10 @@ onUnmounted(() => {
 
 .projects-tasks-section__row {
   cursor: pointer;
+}
+
+.projects-tasks-section__assignee-tooltip {
+  display: inline-flex;
 }
 
 .projects-tasks-section__row :deep(.priority-select__trigger),

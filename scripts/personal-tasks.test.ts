@@ -33,7 +33,7 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
     }
   ).outputText;
   const auth = reactive({ _sessionRevision: 1 });
-  const status = ref<TColumnStatus | null>(null);
+  const status = ref<TColumnStatus[]>([]);
   const requests: IPersonalTasksHarness['requests'] = [];
   const pending: ((result: {
     ok: boolean;
@@ -56,12 +56,12 @@ function harness(kind: TPersonalTaskScope = 'created'): IPersonalTasksHarness {
           selected: string,
           offset: number,
           _limit: number,
-          columnStatus?: TColumnStatus | null
+          columnStatuses: TColumnStatus[]
         ): Promise<{ ok: boolean; data: IPersonalTaskPage }> => {
           requests.push({
             scope: selected,
             offset,
-            ...(columnStatus ? { columnStatus } : {})
+            ...(columnStatuses.length ? { columnStatuses } : {})
           });
 
           return new Promise(resolve => pending.push(resolve));
@@ -105,11 +105,11 @@ async function flush(): Promise<void> {
 describe('personal task lists', () => {
   it('resets pagination on a status change and rejects the previous filter response', async (): Promise<void> => {
     const test = harness();
-    test.status.value = 'in_review';
+    test.status.value = ['in_review', 'in_progress'];
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 0,
-      columnStatus: 'in_review'
+      columnStatuses: ['in_review', 'in_progress']
     });
     test.resolve({
       items: [{ task: { id: 1 }, projectId: 1, projectPrefix: 'OLD' }],
@@ -136,11 +136,11 @@ describe('personal task lists', () => {
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 1,
-      columnStatus: 'in_review'
+      columnStatuses: ['in_review', 'in_progress']
     });
     test.resolve({ items: [], offset: 1, hasMore: false });
     await pending;
-    test.status.value = null;
+    test.status.value = [];
     expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
     test.resolve({ items: [], offset: 0, hasMore: false });
     await flush();
@@ -228,7 +228,7 @@ describe('personal task lists', () => {
     );
   });
 
-  it('places both sections after MyProjects and uses actual standard accordion/list row without invented empty states', (): void => {
+  it('places both collapsible task tables after MyProjects', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
     expect(page.indexOf('scope="created"')).toBeGreaterThan(
       page.indexOf('</component>')
@@ -258,12 +258,11 @@ describe('personal task lists', () => {
         source: descriptor.template!.content
       }).errors
     ).toEqual([]);
-    expect(component).toContain('<YAccordion');
-    expect(component).toContain('<TaskCard');
-    expect(component).toContain('view="list"');
+    expect(component).toContain('<details');
+    expect(component).toContain('<YTable');
+    expect(component).toContain('<YTableRow');
     expect(component).toContain('<YSkeleton');
     expect(component).not.toContain('<Loader');
-    expect(component).not.toContain('Нет задач');
     expect(page).toContain('taskProject: String(item.projectId)');
     expect(page).toContain('task: String(item.task.id)');
   });
@@ -383,7 +382,7 @@ describe('personal task lists', () => {
       }).outputText,
       {
         computed,
-        selectedStatus: ref(null),
+        selectedStatuses: ref([]),
         state,
         board,
         props: { scope: 'assigned' },

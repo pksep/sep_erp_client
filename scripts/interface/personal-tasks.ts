@@ -9,8 +9,12 @@ import type {
 export interface IPersonalTasksHarness {
   list: IPersonalTaskList;
   auth: { _sessionRevision: number };
-  status: Ref<TColumnStatus | null>;
-  requests: { scope: string; offset: number; columnStatus?: TColumnStatus }[];
+  status: Ref<TColumnStatus[]>;
+  requests: {
+    scope: string;
+    offset: number;
+    columnStatuses?: TColumnStatus[];
+  }[];
   resolve: (page: IPersonalTaskPage, ok?: boolean) => void;
   errors: string[];
   unmount: () => void;
