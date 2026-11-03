@@ -7,3 +7,6 @@ mocks:
   - name: calendar
     routeKey: calendar-api
     path: ../mocks/session-recovery/default.js
+  - name: crm
+    routeKey: crm-api
+    path: ../mocks/session-recovery/default.js

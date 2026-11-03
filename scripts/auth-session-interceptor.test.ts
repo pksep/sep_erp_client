@@ -86,6 +86,7 @@ describe('one session recovery path for all products', () => {
   it.each([
     'http://erp.test/api/projects',
     'http://client.test/calendar-api/events',
+    'http://client.test/crm-api/options',
     'https://dev.pksep.ru/board-api/projects',
     'http://localhost:3001/api/notifications'
   ])('renews before retrying %s', async (url): Promise<void> => {

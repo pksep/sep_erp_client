@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mock } from 'bun:test';
 import { createPinia, defineStore, setActivePinia } from 'pinia';
+import { HttpError, UnauthorizedError } from '@pksep/reqi';
 import type { IUserPermissionsResponse } from '../src/stores/interfaces/permissions/interface';
 
 // Весь сценарий работает в отдельном процессе с памятью вместо браузерного storage.
@@ -21,7 +22,12 @@ Object.defineProperty(globalThis, 'sessionStorage', { value: storage });
 Object.defineProperty(globalThis, 'window', {
   value: {
     localStorage: storage,
-    location: new URL('http://isolated-client.invalid/projects')
+    location: Object.assign(
+      new URL('http://isolated-client.invalid/projects'),
+      {
+        replace: mock((): void => {})
+      }
+    )
   }
 });
 
@@ -34,7 +40,9 @@ mock.module('../src/utils/api/server-api', () => ({
     post: async (path: string): Promise<unknown> => {
       if (path === '/auth/refresh') refreshRequests++;
 
-      return erpResponses[path];
+      const response = erpResponses[path];
+
+      return typeof response === 'function' ? response() : response;
     }
   }
 }));
@@ -443,6 +451,81 @@ await check(
     erpResponses['/auth/refresh'] = { id: 1, role: 'reader', token: 'renewed' };
     await auth.refreshAuth();
     assert.equal(auth.getAuth.token, 'renewed');
+  }
+);
+
+await check(
+  'temporary network and auth failures recover silently through shared refresh',
+  async (): Promise<void> => {
+    refreshRequests = 0;
+    erpResponses['/auth/refresh'] = (): object => {
+      if (refreshRequests === 1)
+        throw new TypeError('synthetic network failure');
+      if (refreshRequests === 2) throw new HttpError(503, 'synthetic outage');
+
+      return { id: 1, role: 'reader', token: 'recovered' };
+    };
+    const auth = useAuthStore();
+    const revision = auth._sessionRevision;
+    await Promise.all([auth.refreshAuth(), auth.refreshAuth()]);
+    assert.equal(refreshRequests, 3);
+    assert.equal(auth.getAuth.token, 'recovered');
+    assert.equal(auth._sessionRevision, revision);
+  }
+);
+
+await check(
+  'persistent auth outage is bounded and preserves the active account',
+  async (): Promise<void> => {
+    refreshRequests = 0;
+    erpResponses['/auth/refresh'] = (): never => {
+      throw new HttpError(503, 'synthetic outage');
+    };
+    const auth = useAuthStore();
+    await assert.rejects(auth.refreshAuth());
+    assert.equal(refreshRequests, 3);
+    assert.equal(auth.getAuth.id, 1);
+  }
+);
+
+await check(
+  'definitive refresh denial ends the session without retries',
+  async (): Promise<void> => {
+    refreshRequests = 0;
+    erpResponses['/auth/refresh'] = (): never => {
+      throw new UnauthorizedError('synthetic revoked session');
+    };
+    const auth = useAuthStore();
+    await assert.rejects(auth.refreshAuth());
+    assert.equal(refreshRequests, 1);
+    assert.equal(auth.getAuth, null);
+  }
+);
+
+await check(
+  'malformed refresh profile preserves the account instead of calling unAuth',
+  async (): Promise<void> => {
+    erpResponses['/auth/refresh'] = { id: 1, token: 'malformed-no-role' };
+    const auth = useAuthStore();
+    const previous = auth.getAuth;
+    await assert.rejects(auth.refreshAuth());
+    assert.equal(auth.getAuth, previous);
+  }
+);
+
+await check(
+  'account change during retry backoff prevents an old refresh attempt',
+  async (): Promise<void> => {
+    refreshRequests = 0;
+    erpResponses['/auth/refresh'] = (): never => {
+      throw new HttpError(503, 'synthetic outage');
+    };
+    const auth = useAuthStore();
+    const pending = auth.refreshAuth();
+    await login(2);
+    await pending;
+    assert.equal(refreshRequests, 1);
+    assert.equal(auth.getAuth.id, 2);
   }
 );
 

@@ -85,6 +85,9 @@ const responses = await Promise.all([
   fetch(`${new URL(simulation).origin}/calendar-api/events`, {
     credentials: 'include'
   }),
+  fetch(`${new URL(simulation).origin}/crm-api/options`, {
+    credentials: 'include'
+  }),
   fetch(`${simulation}/board-api/projects`, { credentials: 'include' }),
   fetch(`${simulation}/notification-service/api/notifications`, {
     headers: { Authorization: 'Bearer expired' }
@@ -115,6 +118,31 @@ assert.deepEqual(await (await nativeFetch(`${simulation}/test/state`)).json(), {
 await reset('unavailable');
 await assert.rejects(fetch(`${simulation}/api/projects`));
 assert.equal(auth.getAuth.id, 42);
+assert.equal(
+  (await (await nativeFetch(`${simulation}/test/state`)).json()).refreshes,
+  3
+);
+
+for (const mode of ['recovering', 'lost-response']) {
+  await reset(mode);
+  assert(
+    (
+      await fetch(`${simulation}/api/waybill`, {
+        method: 'POST',
+        body: '{"id":7}',
+        credentials: 'include'
+      })
+    ).ok
+  );
+  assert.equal(auth.getAuth.id, 42);
+  assert.deepEqual(
+    await (await nativeFetch(`${simulation}/test/state`)).json(),
+    {
+      refreshes: 2,
+      writes: 1
+    }
+  );
+}
 
 await reset('expired');
 await assert.rejects(fetch(`${simulation}/api/projects`));
@@ -125,5 +153,5 @@ await assert.rejects(auth.refreshAuth());
 assert.equal(auth.getAuth, null);
 
 console.log(
-  'HTTP session recovery: 4 products, one shared refresh, one committed write, 503 preserves account, automatic and manual rejected refresh end session'
+  'HTTP session recovery: 5 products, one shared refresh, transient 503 and lost response recover, one committed write, persistent 503 preserves account, automatic and manual rejected refresh end session'
 );

@@ -18,7 +18,7 @@ describe('account session isolation', () => {
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(
-      'Account session scenarios: 15 passed, 0 failed'
+      'Account session scenarios: 20 passed, 0 failed'
     );
   }, 30000);
 });
