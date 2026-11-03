@@ -17,13 +17,25 @@
             :aria-label="`Продолжительность рабочего дня на ${dateLabel}`"
             @click.stop="open"
           >
-            <YIcon name="time" :height="16" :width="16" />
-            <YIcon
-              class="workload-workday-editor__plus"
-              name="plus-small"
-              :height="8"
-              :width="8"
-            />
+            <svg
+              aria-hidden="true"
+              fill="none"
+              focusable="false"
+              height="20"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="20"
+            >
+              <path d="M18.94 11.5A8.5 8.5 0 1 0 11.5 18.94" />
+              <path d="M10.5 5.5V10.5L14 12.25" />
+              <path
+                class="workload-workday-editor__plus"
+                d="M17.5 13.5V21.5M13.5 17.5H21.5"
+              />
+            </svg>
           </button>
         </YTooltip>
       </template>
@@ -263,7 +275,7 @@ const save = async (): Promise<void> => {
   justify-content: center;
   width: 24px;
   height: 24px;
-  padding: 3px;
+  padding: 2px;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -285,12 +297,7 @@ const save = async (): Promise<void> => {
   outline-offset: 2px;
 }
 .workload-workday-editor__plus {
-  position: absolute;
-  right: 1px;
-  bottom: 1px;
-  color: var(--action-primary-bg);
-  background: var(--surface-main-modal);
-  border-radius: 50%;
+  stroke: var(--text-link);
 }
 /* Попап портируется в body; правило затрагивает только этот редактор. */
 :global(.popover-yui-kit__content:has(> .workload-workday-editor__form)) {
