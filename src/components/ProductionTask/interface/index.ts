@@ -571,4 +571,5 @@ export interface IOperationPathAdditionalProcessEmit {
 
 export interface IOperationPathAdditionalProcessExpose {
   refreshIfOpen: () => Promise<void>;
+  openForTour: () => Promise<void>;
 }

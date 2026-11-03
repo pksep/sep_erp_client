@@ -1,11 +1,11 @@
 <template>
   <ModalRight
     class="operation-path-modal"
-    display-close-btn
+    data-tour-id="ModalOperationPathMetaloworking-Main"    display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedMetaloworking"
-    :on-unmount-support="showProductionPathHelp"
+    :on-unmount-support="startProductionPathTour"
     :open
     :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
@@ -95,6 +95,7 @@
 
       <OperationPathAdditionalProcess
         ref="additionalProcess"
+        data-tour-id="ModalOperationPathMetaloworking-AdditionalProcess"
         :catalog-entity-id="state.fetchedMetaloworking?.detal?.id"
         :catalog-entity-type="EntityTypes.detal"
         :entity-id="props.metaloworkingId"
@@ -108,6 +109,7 @@
 
       <Accordion
         data-testid="ModalOperationPathMetaloworking-Materials"
+        data-tour-id="ModalOperationPathMetaloworking-Materials"
         title="Материалы"
         :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
@@ -137,6 +139,7 @@
         <div class="action-buttons__block">
           <YButton
             data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPathMetaloworking-Cancel"
             type="outline"
             @click="closeModal"
           >
@@ -145,6 +148,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPathMetaloworking-Refresh"
             @click="handleClickRefresh"
           >
             Обновить
@@ -155,6 +159,7 @@
           <HtmlTablePrintControl
             button-size="medium"
             data-testid="ModalOperationPathMetaloworking-Button-Print"
+            data-tour-id="ModalOperationPathMetaloworking-Print"
             print-target="#spec_table"
             selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
             type="outline"
@@ -169,6 +174,7 @@
           >
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-Export"
+              data-tour-id="ModalOperationPathMetaloworking-Export"
               type="outline"
               :aria-label="
                 exportDisabledReason
@@ -183,6 +189,7 @@
           </YTooltip>
           <YButton
             data-testid="ModalOperationPathMetaloworking-Button-History"
+            data-tour-id="ModalOperationPathMetaloworking-History"
             type="outline"
             @click="information?.openHistory()"
           >
@@ -195,6 +202,7 @@
           >
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-AddMark"
+              data-tour-id="ModalOperationPathMetaloworking-AddMark"
               type="outline"
               :disabled="!state.selectedOperation?.id"
               @click="addMarkChild"
@@ -209,6 +217,8 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationPathMetaloworkingTour } from './modal-operation-path-metaloworking.tour';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -216,7 +226,7 @@ import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintContro
  * Кликнул на "Операции"
  */
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import {
   IOperationPathHeaderOperation,
@@ -381,18 +391,6 @@ const handleActiveOperationPosition = (
 ): void => {
   state.activeOperationPositionId = operationPositionId;
   state.activeProductionTaskId = productionTaskId;
-};
-
-/**
- * Показывает краткую подсказку для заголовка производственного пути.
- */
-const showProductionPathHelp = (): void => {
-  // Иконка поддержки в заголовке соответствует состоянию из макета.
-  showMessage(
-    '',
-    'Здесь отображаются операции, отметки и комплектация производственной позиции',
-    'i'
-  );
 };
 
 const unmountSelectOperation = (operation: ModelOperation): void => {
@@ -749,6 +747,56 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour(
+  'modal-operation-path-metaloworking-tour',
+  modalOperationPathMetaloworkingTour
+);
+
+/** Дожидается серверных данных обеих таблиц перед запуском тура. */
+const startProductionPathTour = async (): Promise<void> => {
+  if (state.loader) {
+    // Основной производственный путь может ещё загружаться.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.loader,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  if (
+    Object.values(state.openedTables).some(Boolean) &&
+    state.isComplectationLoading
+  ) {
+    // Открытая таблица появится в DOM после штатной загрузки комплектации.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.isComplectationLoading,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  try {
+    // Раздел использует штатные запросы списка ПЗ и операций.
+    await additionalProcess.value?.openForTour();
+  } finally {
+    // useTour сохраняет только элементы, смонтированные к моменту запуска.
+    await nextTick();
+    if (props.open) startThisTour();
+  }
+};
 </script>
 
 <style scoped>

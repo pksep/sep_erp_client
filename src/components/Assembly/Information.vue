@@ -8,7 +8,10 @@
       class="information__operation"
       :data-testid="`${props.dataTestid}-OperationInfo`"
     >
-      <RowLabel :data-testid="`${props.dataTestid}-OperationName`">
+      <RowLabel
+        data-tour-id="Information-Operation"
+        :data-testid="`${props.dataTestid}-OperationName`"
+      >
         <template #title>Операция:</template>
         <template #default>
           <span class="link">{{ props.operation?.full_name || '-' }}</span>
@@ -17,6 +20,7 @@
 
       <RowLabel
         class="information__executer-row"
+        data-tour-id="Information-Executer"
         :data-testid="`${props.dataTestid}-OperationExecuter`"
       >
         <template #title>{{ executerTitle }}:</template>
@@ -24,6 +28,7 @@
           <YBaseFilter
             v-if="canChangeExecuter"
             class="information__executer-filter"
+            data-tour-id="Information-ExecuterFilter"
             is-search
             is-use-anchor
             :data-testid="`${props.dataTestid}-OperationExecuter-Filter`"
@@ -83,12 +88,18 @@
         </template>
       </RowLabel>
 
-      <RowLabel :data-testid="`${props.dataTestid}-Ordered`">
+      <RowLabel
+        data-tour-id="Information-Ordered"
+        :data-testid="`${props.dataTestid}-Ordered`"
+      >
         <template #title>Заказано:</template>
         <template #default>{{ ordered }}</template>
       </RowLabel>
 
-      <RowLabel :data-testid="`${props.dataTestid}-OrderedByProductionTask`">
+      <RowLabel
+        data-tour-id="Information-OrderedByProductionTask"
+        :data-testid="`${props.dataTestid}-OrderedByProductionTask`"
+      >
         <template #title>Заказано по ПЗ:</template>
         <template #default>{{ orderedByProductionTask ?? '—' }}</template>
       </RowLabel>
@@ -112,14 +123,19 @@
           >
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
+              data-tour-id="Information-Designation"
             >
               Обозначение
             </YTableTh>
-            <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
+            <YTableTh
+              data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
+              data-tour-id="Information-Name"
+            >
               Наименование
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
+              data-tour-id="Information-RequiredQuantity"
             >
               <YTooltip
                 class="information__tooltip"
@@ -131,6 +147,7 @@
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
+              data-tour-id="Information-ComplectationReadiness"
             >
               <YTooltip
                 class="information__tooltip"
@@ -211,6 +228,7 @@
       v-if="state.izd?.documents?.length"
       class="information__slider"
       data-testid="ModalAddWaybill-MainImgContainer"
+      data-tour-id="Information-Media"
     >
       <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
       <MediaSlider

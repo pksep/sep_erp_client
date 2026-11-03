@@ -6,12 +6,11 @@
     :data-testid="props.dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedAssemble"
-    :on-unmount-support="showProductionPathHelp"
+    :on-unmount-support="startProductionPathTour"
     :open="props.open"
     :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-refresh="initialize"
-    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
@@ -87,6 +86,7 @@
 
       <OperationPathAdditionalProcess
         ref="additionalProcess"
+        data-tour-id="ModalOperationPath-AdditionalProcess"
         :catalog-entity-id="
           state.fetchedAssemble?.cbed?.id || state.fetchedAssemble?.product?.id
         "
@@ -102,6 +102,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Cbeds"
+        data-tour-id="ModalOperationPath-Cbeds"
         title="Сборки"
         :open="state.openedTables.cbeds"
         :type="AccordionTypeEnum.minor"
@@ -119,6 +120,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Detals"
+        data-tour-id="ModalOperationPath-Detals"
         title="Детали"
         :open="state.openedTables.detals"
         :type="AccordionTypeEnum.minor"
@@ -136,6 +138,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Materials"
+        data-tour-id="ModalOperationPath-Materials"
         title="Материалы"
         :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
@@ -165,7 +168,7 @@
         <div class="action-buttons__block">
           <YButton
             data-testid="ModalOperationPath-btn-Update"
-            data-tour-id="ModalOperationPath-Button-Obnovit-1"
+            data-tour-id="ModalOperationPath-Cancel"
             type="outline"
             @click="closeModal"
           >
@@ -174,7 +177,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-Update"
-            data-tour-id="ModalOperationPath-Button-Obnovit-1"
+            data-tour-id="ModalOperationPath-Refresh"
             @click="handleClickRefresh()"
           >
             Обновить
@@ -185,6 +188,7 @@
           <HtmlTablePrintControl
             button-size="medium"
             data-testid="ModalOperationPath-btn-StatusPrint"
+            data-tour-id="ModalOperationPath-Print"
             print-target="#spec_table"
             selection-key="components/Assembly/ModalOperationPath:print"
             type="outline"
@@ -199,7 +203,7 @@
           >
             <YButton
               data-testid="ModalOperationPath-btn-StatusPrint"
-              data-tour-id="ModalOperationPath-Button-Pechat-2"
+              data-tour-id="ModalOperationPath-Export"
               type="outline"
               :aria-label="
                 exportDisabledReason
@@ -215,6 +219,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-History"
+            data-tour-id="ModalOperationPath-History"
             type="outline"
             @click="information?.openHistory()"
           >
@@ -231,7 +236,7 @@
           >
             <YButton
               data-testid="ModalOperationPath-btn-StatusAddMark"
-              data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
+              data-tour-id="ModalOperationPath-AddMark"
               type="outline"
               :disabled="
                 !state.selectedOperation?.id ||
@@ -260,7 +265,7 @@ import { modalOperationPathTour } from './modal-operation-path.tour';
  */
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import { useAssembleStore } from '@/stores/assemble';
 import {
@@ -439,18 +444,6 @@ const materialItems = computed(() => [
   ...stateComplectTable.pokMaterials,
   ...stateComplectTable.materials
 ]);
-
-/**
- * Показывает краткую подсказку для заголовка производственного пути.
- */
-const showProductionPathHelp = (): void => {
-  // Иконка поддержки в заголовке соответствует состоянию из макета.
-  showMessage(
-    '',
-    'Здесь отображаются операции, отметки и комплектация производственной позиции',
-    'i'
-  );
-};
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -782,6 +775,51 @@ const { startThisTour } = useTour(
   'modal-operation-path-tour',
   modalOperationPathTour
 );
+
+/** Дожидается серверных данных обеих таблиц перед запуском тура. */
+const startProductionPathTour = async (): Promise<void> => {
+  if (state.loader) {
+    // Основной производственный путь может ещё загружаться.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.loader,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  if (
+    Object.values(state.openedTables).some(Boolean) &&
+    state.isComplectationLoading
+  ) {
+    // Открытая таблица появится в DOM после штатной загрузки комплектации.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.isComplectationLoading,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  try {
+    // Раздел использует штатные запросы списка ПЗ и операций.
+    await additionalProcess.value?.openForTour();
+  } finally {
+    // useTour сохраняет только элементы, смонтированные к моменту запуска.
+    await nextTick();
+    if (props.open) startThisTour();
+  }
+};
 </script>
 
 <style scoped>

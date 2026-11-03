@@ -101,6 +101,27 @@ describe('central device heartbeat', () => {
     expect(authStore.updateAuth).not.toHaveBeenCalled();
   });
 
+  it.each([200, 401])(
+    'does not overwrite or end a renewed session on a delayed %s',
+    async (status): Promise<void> => {
+      let resolveResponse!: (response: Response) => void;
+      globalThis.fetch = mock(
+        (): Promise<Response> =>
+          new Promise(resolve => {
+            resolveResponse = resolve;
+          })
+      );
+      const checking = tick();
+      authStore.getAuth.token = 'newer';
+      resolveResponse(
+        new Response(JSON.stringify({ token: 'stale-response' }), { status })
+      );
+      await checking;
+      expect(authStore.handleUnauthorized).not.toHaveBeenCalled();
+      expect(authStore.updateAuth).not.toHaveBeenCalled();
+    }
+  );
+
   it('releases the timer and focus listener on unmount', (): void => {
     cleanup();
     expect(clearIntervalMock).toHaveBeenCalledWith(1);

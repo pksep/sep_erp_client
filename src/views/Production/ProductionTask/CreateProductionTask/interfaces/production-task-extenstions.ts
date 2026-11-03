@@ -75,6 +75,8 @@ export interface ICreateProductionTaskState {
   userPositions: IProductionTaskItem[];
   uniqueOperationsMo: IUniqueOperation[];
   uniqueOperationsAss: IUniqueOperation[];
+  /** Отмеченные на первом шаге позиции, включая скрытые фильтрами и пагинацией. */
+  selectedAvailablePositions: IProductionTaskItem[];
   selectedPositionPO: IProductionTaskItem[];
   productionOperationType: StockOrderType;
   historySearch: IDescriptionFilters | null;
