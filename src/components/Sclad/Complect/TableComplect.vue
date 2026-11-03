@@ -588,8 +588,8 @@
                 :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               >
                 {{
-                  typeof item.workStartReadinessDelay === 'number'
-                    ? getTimeHoursFromMinutes(item.workStartReadinessDelay)
+                  typeof item.startTimeDelay === 'number'
+                    ? getTimeHoursFromMinutes(item.startTimeDelay)
                     : '-'
                 }}
               </YTableTd>

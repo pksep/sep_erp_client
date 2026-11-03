@@ -1,11 +1,61 @@
 import { IExecutiveTableItemAbstact } from '@/components/ProductionTask/interface';
 import { ITableLoadProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@pksep/zod-shared';
+import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
+import type { IRangeForDatePicker } from '@pksep/yui';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
+import {
+  EnumSubdivision,
+  StockOrderType,
+  WorkloadByEntityDtoZodType
+} from '@pksep/zod-shared';
+
+export type IWorkloadFilters = Pick<
+  WorkloadByEntityDtoZodType,
+  'entityType' | 'subdivision' | 'typeOperationId'
+>;
+
+/** Последнее расположение задачи; в старых записях колонка отсутствует. */
+export type IWorkloadTaskLocation = Pick<
+  ITaskLocation,
+  'projectId' | 'boardId'
+> &
+  Partial<Pick<ITaskLocation, 'columnId'>>;
+
+export interface IWorkloadBodyState {
+  type: StockOrderType;
+  subdivision: EnumSubdivision | null;
+  typeOperationId: string;
+  loader: boolean;
+  range: IRangeForDatePicker;
+}
+
+export interface IWorkloadTableState {
+  items: IWorkloadItem[];
+  dates: string[];
+  pendingDates: string[];
+  isFetchError: boolean;
+  isPaginating: boolean;
+  isPaginationError: boolean;
+  hasMoreDates: boolean;
+}
+
+export interface IUseWorkloadTableReturn {
+  state: IWorkloadTableState;
+  fetchWorkload: (
+    type: StockOrderType,
+    subdivision?: EnumSubdivision | null,
+    typeOperationId?: number | null,
+    range?: IRangeForDatePicker
+  ) => Promise<void>;
+  fetchNextDays: () => Promise<void>;
+}
 
 export interface IWorkloadDay {
   workDate: string;
+  hasReadinessDelay?: boolean;
   startWorkloadMinutes?: number;
+  workdayMinutes?: number;
   normHours: number;
   deltaTime: number;
   datesToCheck: {
@@ -26,8 +76,13 @@ export interface IWorkloadOperation {
   isDebt: boolean;
 }
 
+/** Ресурс таблицы; табель связывает исполнителя ERP с пользователем проектов. */
+export interface IWorkloadResource extends IExecutiveTableItemAbstact {
+  tabel?: string;
+}
+
 export interface IWorkloadItem {
-  executer: IExecutiveTableItemAbstact;
+  executer: IWorkloadResource;
   operations: IWorkloadOperation[];
   days: IWorkloadDay[];
   daysMap?: Record<string, IWorkloadDay>;
@@ -35,12 +90,21 @@ export interface IWorkloadItem {
 
 export interface IWorkloadTableProps extends IDataTestidProp, ITableLoadProps {
   items: IWorkloadItem[];
+  dates?: string[];
+  pendingDates?: string[];
   type: StockOrderType;
+  searchValue?: string;
   isFetchError?: boolean;
+  isPaginationError?: boolean;
+  hasMoreDates?: boolean;
 }
 
 export interface IWorkloadTableEmit {
   (e: 'unmount-refresh'): void;
+  (e: 'workday-updated'): void;
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-paginate'): void;
+  (e: 'unmount-create-task', executer: IWorkloadResource): void;
 }
 
 export interface IWorkloadExecuterTableProps extends IDataTestidProp {
@@ -51,4 +115,40 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  hasReadinessDelay?: boolean;
 }
+
+export interface IWorkloadWorkdayEditorProps {
+  resourceId: number;
+  entityType: StockOrderType;
+  workDate: string;
+  workdayMinutes?: number;
+}
+
+export interface IWorkloadWorkdayEditorEmit {
+  (e: 'saved'): void;
+}
+
+export interface IWorkloadExecuterTableEmit {
+  (e: 'workday-updated'): void;
+}
+
+export type IWorkloadResourceFilter = Pick<
+  WorkloadByEntityDtoZodType,
+  'userId' | 'equipmentId' | 'typeOperationId'
+>;
+
+export interface IWorkloadExecuterState {
+  data: IWorkloadCalendarResponse[];
+  items: IWorkloadExecuter[];
+}
+
+export interface IUseWorkloadExecuterTable {
+  state: IWorkloadExecuterState;
+  fetchWorkload: (
+    type: StockOrderType,
+    entity?: IWorkloadResourceFilter
+  ) => Promise<void>;
+}
+
+export type IUseWorkloadTable = IUseWorkloadTableReturn;

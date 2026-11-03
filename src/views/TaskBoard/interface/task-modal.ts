@@ -4,6 +4,7 @@ import type { ITask } from '@/views/TaskBoard/TaskCard.vue';
 export interface ITaskModalLocationContext {
   projectId: number | null;
   boardId: number | null;
+  columnId?: number | null;
 }
 
 /** Параметры открытия задачи поверх текущей страницы проекта. */

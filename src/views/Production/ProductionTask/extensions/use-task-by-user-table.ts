@@ -246,6 +246,7 @@ const getProductionTaskProps = (
     operationPosId: position.operationPosId || 0,
     productionOperationType: operationTypeAssign[position.operationPosType],
     responsibleUser: position.responsibleUser,
+    responsibleEquipment: position.mainEquipment ?? null,
     startTime: position.startTime
       ? getLocalDateAndTime(position.startTime, true)
       : '-',

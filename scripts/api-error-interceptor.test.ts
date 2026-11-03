@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import { compressJson } from '@pksep/zod-shared';
-import { isBadRequestError, isServerError, Reqi } from '@pksep/reqi';
+import {
+  isBadRequestError,
+  isForbiddenError,
+  isServerError,
+  Reqi
+} from '@pksep/reqi';
 import { API_ERROR_MESSAGES } from '../src/utils/constants/api-error-messages';
 
 mock.module('../src/utils/path', () => ({ default: 'http://erp.test/' }));
@@ -42,7 +47,6 @@ installApiErrorInterceptor();
 globalThis.fetch = window.fetch;
 
 const api = new Reqi('http://erp.test/api');
-const { default: Req } = await import('../src/utils/req');
 
 /** Получает настоящую ошибку транспорта без подмены поведения Reqi. */
 const catchRequest = async (method = 'POST'): Promise<Error> => {
@@ -240,7 +244,7 @@ describe('ERP error interceptor', () => {
       throw new TypeError('Failed to fetch');
     };
 
-    await expect(Req('api/users/42')).rejects.toMatchObject({
+    expect(await catchRequest('GET')).toMatchObject({
       name: 'AbortError'
     });
     expect(showMessage).not.toHaveBeenCalled();
@@ -329,29 +333,28 @@ describe('ERP error interceptor', () => {
     expect(callCount).toBe(1);
   });
 
-  it('shows the safe phrase for a legacy compressed error normalized to JSON', async (): Promise<void> => {
+  it('preserves the safe phrase in Reqi for a compressed error normalized to JSON', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       new Response(compressJson(JSON.stringify({ message: 'SQL failed' })), {
         status: 500,
         headers: { 'Content-Encoding': 'lz-string' }
       });
 
-    const result = await Req('api/waybill/create', { method: 'POST' });
+    const error = await catchRequest();
 
-    expect(result).toBeNull();
-    expect(showMessage).toHaveBeenCalledTimes(1);
-    expect(showMessage).toHaveBeenCalledWith(
-      '',
-      API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN,
-      'e'
-    );
+    expect(isServerError(error)).toBe(true);
+    expect(error.message).toBe(API_ERROR_MESSAGES.SAVE_RESULT_UNKNOWN);
+    expect(showMessage).not.toHaveBeenCalled();
   });
 
-  it('does not duplicate the global forbidden notification in legacy Req', async (): Promise<void> => {
+  it('preserves a typed forbidden error without duplicating its notification', async (): Promise<void> => {
     transport = async (): Promise<Response> =>
       Response.json({ message: 'Forbidden' }, { status: 403 });
 
-    expect(await Req('api/waybill/create', { method: 'POST' })).toBeNull();
+    const error = await catchRequest();
+
+    expect(isForbiddenError(error)).toBe(true);
+    expect(error.message).toBe(API_ERROR_MESSAGES.PERMISSION_DENIED);
     expect(showMessage).not.toHaveBeenCalled();
   });
 });

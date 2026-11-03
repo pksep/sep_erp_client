@@ -1,6 +1,7 @@
 import notificationApi from '@/utils/api/notification-api';
 import serverApi from '@/utils/api/server-api';
 import { IS_NOTIFICATION_SERVICE_ENABLED } from '@/utils/notification-service';
+import type { IMarkAllNotificationsReadResult } from './interface/mark-all-notifications-read.interface';
 import type {
   INotification,
   INotificationSettings,
@@ -69,10 +70,7 @@ const useNotificationApi = () => {
   /**
    * Отметить все уведомления как прочитанные.
    */
-  const markAllAsRead = async (): Promise<{
-    success: boolean;
-    affectedCount: number;
-  }> => {
+  const markAllAsRead = async (): Promise<IMarkAllNotificationsReadResult> => {
     // Отключение не меняет серверные отметки прочтения.
     if (!IS_NOTIFICATION_SERVICE_ENABLED) {
       return { success: false, affectedCount: 0 };

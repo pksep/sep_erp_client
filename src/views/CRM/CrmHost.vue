@@ -91,7 +91,15 @@ const host: CrmWorkspaceHost = {
   copyText: (value: string): Promise<void> =>
     copyToClipboard(value, 'Ссылка', 'скопирована'),
   onHelp: startThisTour,
-  onUnauthorized: (): void => auth.handleUnauthorized()
+  onUnauthorized: (): void => {
+    // Собственный 401 CRM ещё не доказывает завершение ERP-сессии.
+    // Канонический refresh сам завершит её только при подтверждённом отказе.
+    if (!auth.getAuth) return;
+
+    void auth.refreshAuth().catch((): void => {
+      // Ошибку операции показывает CRM; сетевой сбой оставляет ERP доступной.
+    });
+  }
 };
 
 onUnmounted(cancelPicker);

@@ -81,7 +81,6 @@ export const useAssembleTable = (): {
       startTime: item.startTime,
       productionDelay: item.productionDelay,
       startTimeDelay: serverItem.startTimeDelay,
-      workStartReadinessDelay: serverItem.workStartReadinessDelay ?? null,
       calculatedStartTimeDelay: serverItem.calculatedStartTimeDelay ?? null,
       // В основной таблице исторически эти колонки отображают значения в порядке заголовков.
       calculateNeedsTime: item.calculatedCreateTime,

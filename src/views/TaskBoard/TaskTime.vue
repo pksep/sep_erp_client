@@ -299,7 +299,7 @@ watch(
   padding: 16px;
   border: 1px dashed var(--border-color, #e8e8e8);
   border-radius: 8px;
-  background: var(--surface-input-secondary);
+  background: var(--background-light-color, #f8f8f8);
   color: var(--text-secondary);
   font-size: 14px;
   text-align: center;

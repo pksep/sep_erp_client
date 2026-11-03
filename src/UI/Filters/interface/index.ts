@@ -64,3 +64,11 @@ export type WorkStartCalcTypeSelection =
       | WorkStartCalcTypeFilter.byNextOperation
     >
   | 'board';
+
+export interface IFilterTypeOperationProps extends IDataTestidProp {
+  disabled?: boolean;
+}
+
+export interface IFilterTypeOperationEmit {
+  (e: 'change', value: string): void;
+}

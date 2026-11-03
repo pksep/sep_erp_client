@@ -1,8 +1,5 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const {
-  checkProductionTaskPrint
-} = require('./fixtures/production-task-print.cjs');
 const shared = require('@pksep/zod-shared');
 const {
   checkExcelColumnGroupStyle
@@ -128,8 +125,6 @@ async function main() {
       footerSelector,
       props
     ] of cases) {
-      if (process.env.PRODUCTION_TASK_PRINT_CHECK && !id.startsWith('TaskBy'))
-        continue;
       if (process.env.EXCEL_EXPORT_PAGE && process.env.EXCEL_EXPORT_PAGE !== id)
         continue;
       const inDashboard = Boolean(process.env.EXCEL_EXPORT_IN_DASHBOARD);
@@ -173,33 +168,6 @@ async function main() {
         if (!path.startsWith('/dev-erp-api/') && !path.startsWith('/api/'))
           return route.fallback();
         apiPaths.add(path);
-        if (
-          process.env.PRODUCTION_TASK_PRINT_CHECK &&
-          path.endsWith('/production-task/workload-by-entity')
-        ) {
-          return route.fulfill({
-            json: [
-              {
-                responsibleInfo: {
-                  id: Number(
-                    id === 'TaskByUser' ? props.userId : props.equipmentId || 25
-                  ),
-                  name: 'Станок',
-                  login: id === 'TaskByUser' ? 'Исполнитель' : undefined
-                },
-                deltaByDate: [],
-                operationWorkload: ['Операция резки', 'Операция сверления'].map(
-                  (operationName, index) => ({
-                    operationName,
-                    typeOperationId: 26 + index,
-                    debt: false,
-                    positionsByDate: []
-                  })
-                )
-              }
-            ]
-          });
-        }
         const isTargetSummary =
           (id === 'BodyUserByProductionTask' &&
             path.includes('/for-all-users/')) ||
@@ -322,8 +290,7 @@ async function main() {
                 calculatedProductionTime: 0
               },
               equipment: { id: 25, name: 'Станок' },
-              user: { id: 7, login: 'Исполнитель' },
-              operation: { id: 26, name: 'Сборочная' }
+              user: { id: 7, login: 'Исполнитель' }
             }
           });
         if (/online-board|detal\/deficit|pagination/.test(path))
@@ -347,9 +314,7 @@ async function main() {
         return route.fulfill({ json: [] });
       });
       try {
-        await page.goto(
-          `${process.env.ERP_TEST_URL || 'http://127.0.0.1:8180'}/erp398-production-check`
-        );
+        await page.goto('http://127.0.0.1:8180/erp398-production-check');
         await page.evaluate(
           async ({ component, props, inDashboard }) => {
             const source = await (await fetch('/src/main.ts')).text();
@@ -374,8 +339,6 @@ async function main() {
                   'metalloworking',
                   'assembly',
                   'production-task',
-                  'production-task-by-toperation',
-                  'task-by-toperation-metalloworking',
                   'production-online-board',
                   'production-board-production',
                   'production-board-production-mo'
@@ -571,20 +534,6 @@ async function main() {
           [],
           id + ' component errors'
         );
-        if (process.env.PRODUCTION_TASK_PRINT_CHECK) {
-          await checkProductionTaskPrint(page, id);
-          assert.deepEqual(errors, [], id + ' browser errors');
-          assert.deepEqual(
-            await page.evaluate(() => window.componentErrors),
-            []
-          );
-          assert.equal(
-            requests.length,
-            0,
-            'Print does not enqueue Excel exports'
-          );
-          continue;
-        }
         const actionGaps = await scope
           .locator('.table-excel-export-control')
           .evaluateAll(elements =>

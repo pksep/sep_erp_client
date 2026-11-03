@@ -101,7 +101,6 @@
 </template>
 
 <script setup lang="ts">
-import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
 import { ref, useTemplateRef } from 'vue';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
@@ -210,11 +209,6 @@ const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
     label: 'Начало работ',
     field: tablesEnumConfig.startTime,
     position: 7
-  },
-  {
-    label: 'Просрочка готовности начала работ, ч',
-    field: tablesEnumConfig.workStartReadinessDelay,
-    position: 8
   },
   {
     label: 'Просрочка расчётного начала работ, ч',
@@ -450,10 +444,19 @@ const createExportColumnsByConfig = (
     return !usedFields.has(column.field);
   });
 
-  // Исправляем весь блок начала работ, включая ранее сохранённый порядок.
-  const orderedColumns = orderWorkStartColumns(
-    [...configColumns, ...missedColumns],
-    column => column.field
+  // Новая дата занимает место перед просрочкой и в ранее сохранённом порядке.
+  const orderedColumns = [...configColumns, ...missedColumns];
+  const startTimeIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.startTime
+  );
+  const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
+  const delayIndex = orderedColumns.findIndex(
+    column => column.field === tablesEnumConfig.calculatedStartTimeDelay
+  );
+  orderedColumns.splice(
+    delayIndex < 0 ? orderedColumns.length : delayIndex,
+    0,
+    startTimeColumn
   );
 
   // Итоговый массив должен иметь position в соответствии с реальным индексом.

@@ -64,6 +64,7 @@
           v-if="type === IzdType.cbed || type === IzdType.detal"
           v-model="state.sortDescCalculatedNeed"
           class="complectation-table__th complectation-table__th_calc-date-prepare"
+          data-tour-id="ComplectationTableNew-CalculatedProductionDate"
           :data-testid="`${dataTestid}-HeadRow-ThCalcDatePrepare`"
         >
           Расчётная дата изготовления
@@ -72,6 +73,7 @@
         <YTableTh
           v-if="type === IzdType.cbed || type === IzdType.detal"
           class="complectation-table__th complectation-table__th_production-delay"
+          data-tour-id="ComplectationTableNew-ProductionDelay"
           :data-testid="`${dataTestid}-HeadRow-ThProductionDelay`"
         >
           <YTooltip

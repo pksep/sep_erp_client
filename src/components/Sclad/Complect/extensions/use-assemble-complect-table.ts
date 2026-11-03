@@ -337,7 +337,6 @@ const useAssembleComplectTable = (
       discontinued: assemble?.cbed?.discontinued || false,
       isOrderedByStockOrder: assemble?.isOrderedByStockOrder,
       startTimeDelay: assemble?.startTimeDelay,
-      workStartReadinessDelay: assemble?.workStartReadinessDelay ?? null,
       calculatedStartTimeDelay: assemble?.calculatedStartTimeDelay ?? null,
       productionDelay: assemble?.productionDelay,
       readinessToComplectDate: assemble?.childrenCalculateNeedsTime,

@@ -1,6 +1,14 @@
 <template>
   <BasePage class="production-model" data-testid="ProductionModel">
     <template #title>Симуляция</template>
+    <div v-if="layoutError" class="notice" role="alert">
+      {{ layoutError }}
+      <button type="button" @click="reloadLayout">Загрузить с сервера</button>
+    </div>
+    <div v-if="catalogsError" class="notice" role="alert">
+      Справочники не загрузились. Сохранённая карта доступна.
+      <button type="button" @click="loadCatalogs">Повторить</button>
+    </div>
     <div class="model-workspace">
       <ProductionCanvas
         :activities="activities"
@@ -174,8 +182,14 @@ const dirty = computed(
         (snapshot.value.layout.rows ??
           DEFAULT_PRODUCTION_MODEL_DIMENSIONS.rows))
 );
-const { equipment, operations, catalogsLoading, catalogsError, queues } =
-  useProductionModelData({ stations, canViewTasks });
+const {
+  equipment,
+  operations,
+  catalogsLoading,
+  catalogsError,
+  loadCatalogs,
+  queues
+} = useProductionModelData({ stations, canViewTasks });
 
 const activities = computed(() =>
   Object.fromEntries(
@@ -430,7 +444,6 @@ const reloadLayout = async (): Promise<void> => {
   } catch {
     layoutError.value =
       'Не удалось загрузить общую планировку. Проверьте соединение и повторите запрос.';
-    if (!disposed) showMessage('', layoutError.value, 'e');
   } finally {
     loading.value = false;
   }
@@ -468,7 +481,6 @@ const save = async (): Promise<void> => {
     layoutError.value = isConflictError(error)
       ? 'Коллега уже сохранил новую версию карты. Ваш черновик не потерян. Загрузите общую версию перед дальнейшим редактированием.'
       : 'Сохранение не выполнено. Проверьте соединение, права и привязки к справочникам. Ваш черновик оставлен на экране; загрузка с сервера отменит его.';
-    if (!disposed) showMessage('', layoutError.value, 'e');
   } finally {
     saving.value = false;
   }
@@ -735,6 +747,24 @@ onUnmounted(() => {
 .model-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+}
+.notice {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 12px 16px;
+  margin: 10px 0;
+  border: 1px solid var(--border-hover);
+  border-radius: 8px;
+  background: var(--surface-brand);
+}
+.notice button {
+  color: var(--text-link);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-left: 8px;
+  font-size: inherit;
 }
 button:focus-visible {
   outline: 2px solid var(--text-link);

@@ -218,14 +218,47 @@ export const useCreateProductionTaskFunctions = (
       ? state.uniqueOperationsAss
       : state.uniqueOperationsMo;
 
+  /** Обновляет отметки видимых строк, сохраняя выбор скрытых позиций. */
   const unmountPosition = (selectedItems: IProductionTaskItem[]): void => {
+    // Выбор хранится отдельно от результата текущего фильтра и страниц сервера.
+    const selectedById = new Map(
+      state.selectedAvailablePositions.map(item => [item.id, item])
+    );
+
+    for (const item of selectedItems) {
+      // Только явное снятие галочки у загруженной строки отменяет её выбор.
+      if (item.isSelected) {
+        selectedById.set(item.id, item);
+      } else {
+        selectedById.delete(item.id);
+      }
+    }
+
+    state.selectedAvailablePositions = [...selectedById.values()];
     state.items = selectedItems;
   };
 
+  /** Переносит весь выбор первого шага, включая невидимые сейчас позиции. */
   const handleAddPositions = (): void => {
-    state.selectedPositionPO = state.selectedPositionPO.concat(
-      state.items.filter(item => item.isSelected)
+    // Прямой выбор единственной позиции при разделении также проходит этим путём.
+    unmountPosition(state.items);
+
+    const addedById = new Map(
+      state.selectedPositionPO.map(item => [item.id, item])
     );
+
+    // Сохраняем порядок видимых строк, затем добавляем скрытые, исключая дубли.
+    for (const item of [
+      ...state.items.filter(item => item.isSelected),
+      ...state.selectedAvailablePositions
+    ]) {
+      if (!addedById.has(item.id)) addedById.set(item.id, item);
+    }
+
+    state.selectedPositionPO = [...addedById.values()];
+
+    // Добавленные позиции больше не являются ожидающим выбором первого шага.
+    state.selectedAvailablePositions = [];
     state.items = state.items.map(item => ({ ...item, isSelected: false }));
   };
 
@@ -237,6 +270,9 @@ export const useCreateProductionTaskFunctions = (
     filters: IFilterObjectProdTask,
     newPage = 0
   ): Promise<void> => {
+    // Фиксируем выбор до замены списка первой страницей нового результата.
+    unmountPosition(state.items);
+
     // Скрываем предыдущую ошибку перед новой попыткой загрузки.
     state.isErrorFetch = false;
 
@@ -362,14 +398,17 @@ export const useCreateProductionTaskFunctions = (
           const previousItemsById = new Map(
             state.items.map(item => [item.id, item])
           );
+          const selectedIds = new Set(
+            state.selectedAvailablePositions.map(item => item.id)
+          );
 
           state.items = getProductionTask.value.map(item => {
-            // Предыдущее состояние строки нужно для выделения и ручного количества.
+            // Количество переносим по прежним правилам, выбор берём из общего списка.
             const previousItem = previousItemsById.get(item.id);
 
             return {
               ...item,
-              isSelected: previousItem?.isSelected ?? false,
+              isSelected: selectedIds.has(item.id),
               myQuantity: shouldPreserveManualQuantity
                 ? previousItem?.myQuantity ?? item.myQuantity
                 : item.myQuantity,
@@ -379,6 +418,9 @@ export const useCreateProductionTaskFunctions = (
           state.allCount = getProductionTaskCount.value;
         }
       }
+
+      // Обновляем снимки отмеченных строк актуальными данными и количеством сервера.
+      unmountPosition(state.items);
 
       // Обновляем снимок только после успешного ответа и применения новых строк.
       quantityRecommendationFilterKey =

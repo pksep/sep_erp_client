@@ -1,127 +1,91 @@
 import useProductionTask from '@/api/production-task';
 import {
   IWorkloadDay,
-  IWorkloadExecuter
+  IWorkloadExecuter,
+  IWorkloadExecuterState,
+  IWorkloadResourceFilter,
+  IUseWorkloadExecuterTable
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { IWorkloadByEntityResponse, StockOrderType } from '@pksep/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { reactive } from 'vue';
+import { mergeWorkloadWorkdays } from './merge-workload-workdays';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 
 /**
  * Собирает строки детальной загрузки и суммирует показатели операций по дням.
  */
 export const getWorkloadExecuters = (
-  items: IWorkloadByEntityResponse[]
+  items: IWorkloadCalendarResponse[]
 ): IWorkloadExecuter[] => {
   const assigned: Record<number, IWorkloadExecuter> = {};
 
   for (const item of items) {
-    const currentItem = assigned[item.responsibleInfo.id];
+    const id = item.responsibleInfo.id;
+    const current: IWorkloadExecuter = assigned[id] || {
+      executer: {
+        id,
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+      },
+      isDebt: false,
+      days: []
+    };
+    assigned[id] = current;
+    current.isDebt ||= item.operationWorkload.some(operation => operation.debt);
+    // Поиск дня и отклонения выполняется за O(1), без find для каждой операции.
+    const days = new Map(current.days.map(day => [day.workDate, day]));
+    const deltas = new Map(
+      item.deltaByDate.map(day => [day.workDate, day.delta])
+    );
 
-    if (currentItem) {
-      for (const day of item.operationWorkload.flatMap(
-        op => op.positionsByDate
-      )) {
-        currentItem.isDebt =
-          currentItem.isDebt || item.operationWorkload.some(op => op.debt);
-        const currentDay = currentItem.days.find(
-          d => d.workDate === day.workDate
-        );
-
-        const currentDelta = item.deltaByDate.find(
-          d => d.workDate === day.workDate
-        );
-
-        currentDay.deltaTime = currentDelta.delta;
-        currentDay.startWorkloadMinutes =
-          (currentDay.startWorkloadMinutes || 0) +
+    for (const operation of item.operationWorkload) {
+      for (const day of operation.positionsByDate) {
+        const aggregate: IWorkloadDay = days.get(day.workDate) || {
+          workDate: day.workDate,
+          startWorkloadMinutes: 0,
+          deltaTime: 0,
+          normHours: 0,
+          datesToCheck: []
+        };
+        aggregate.deltaTime = deltas.get(day.workDate) ?? 0;
+        aggregate.startWorkloadMinutes =
+          (aggregate.startWorkloadMinutes || 0) +
           (day.positions.startWorkloadMinutes || 0);
-        currentDay.normHours += day.positions.normHours;
-        currentDay.datesToCheck.push(
-          ...day.positions.datesToCheck.map(obj => ({
-            calculateDate: obj.calculateDate.toString(),
-            planReadyDate: obj.planReadyDate.toString()
+        aggregate.normHours += day.positions.normHours;
+        aggregate.datesToCheck.push(
+          ...day.positions.datesToCheck.map(dates => ({
+            calculateDate: dates.calculateDate.toString(),
+            planReadyDate: dates.planReadyDate.toString()
           }))
         );
+        days.set(day.workDate, aggregate);
       }
-    } else {
-      assigned[item.responsibleInfo.id] = {
-        executer: {
-          id: item.responsibleInfo.id,
-          label: item.responsibleInfo?.login || item.responsibleInfo?.name
-        },
-        isDebt: item.operationWorkload.some(op => op.debt),
-        days: item.operationWorkload
-          .flatMap(op => op.positionsByDate)
-          .map(day => ({
-            workDate: day.workDate,
-            startWorkloadMinutes: day.positions.startWorkloadMinutes || 0,
-            deltaTime: 0,
-            normHours: day.positions.normHours,
-            datesToCheck: day.positions.datesToCheck.map(obj => ({
-              calculateDate: obj.calculateDate.toString(),
-              planReadyDate: obj.planReadyDate.toString()
-            }))
-          }))
-      };
-
-      const days: Record<string, IWorkloadDay> = {};
-
-      assigned[item.responsibleInfo.id].days.forEach(day => {
-        if (!days[day.workDate]) {
-          days[day.workDate] = {
-            workDate: day.workDate,
-            startWorkloadMinutes: 0,
-            deltaTime: 0,
-            normHours: 0,
-            datesToCheck: []
-          };
-        }
-
-        const currentDelta = item.deltaByDate.find(
-          d => d.workDate === day.workDate
-        );
-
-        days[day.workDate].deltaTime = currentDelta.delta;
-        days[day.workDate].startWorkloadMinutes =
-          (days[day.workDate].startWorkloadMinutes || 0) +
-          (day.startWorkloadMinutes || 0);
-        days[day.workDate].normHours += day.normHours;
-        days[day.workDate].datesToCheck.push(
-          ...day.datesToCheck.map(obj => ({
-            calculateDate: obj.calculateDate.toString(),
-            planReadyDate: obj.planReadyDate.toString()
-          }))
-        );
-      });
-
-      assigned[item.responsibleInfo.id].days = Object.values(days);
     }
+
+    // Дневная норма не суммируется с трудоёмкостью операций.
+    current.days = mergeWorkloadWorkdays([...days.values()], item.workdays);
   }
 
   return Object.values(assigned);
 };
 
-const useWorkloadExecuterTable = (options?: IExtenstionOptions) => {
+/** Загружает мини-таблицу одним запросом для выбранного ресурса или операции. */
+const useWorkloadExecuterTable = (
+  options?: IExtenstionOptions
+): IUseWorkloadExecuterTable => {
   const { fetchWorkloadByEntity } = useProductionTask();
 
-  const state = reactive<{
-    data: IWorkloadByEntityResponse[];
-    items: IWorkloadExecuter[];
-  }>({
+  const state = reactive<IWorkloadExecuterState>({
     data: [],
     items: []
   });
 
+  /** Перечитывает пять дней через канонический API без запросов по ячейкам. */
   const fetchWorkload = async (
     type: StockOrderType,
-    entity?: {
-      userId?: number;
-      equipmentId?: number;
-      typeOperationId?: number;
-    }
-  ) => {
+    entity?: IWorkloadResourceFilter
+  ): Promise<void> => {
     const func = async (): Promise<void> => {
       const yeasterday = new Date();
       yeasterday.setDate(yeasterday.getDate());
