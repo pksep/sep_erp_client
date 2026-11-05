@@ -305,15 +305,21 @@ const resources = computed((): IOperationPathResourceItem[] => {
   ];
 });
 
-/** Открывает ПЗ назначенного ресурса штатным маршрутом страницы. */
+/** Открывает ПЗ назначенного ресурса с поиском по сущности производственного пути. */
 const openResource = (resource: IOperationPathResourceItem): void => {
   if (!resource.id) return;
 
+  // Используем тот же поиск, что и ссылка даты начала работ в родительской таблице.
   const route = router.resolve({
     name: props.equipment ? 'task-by-equipment' : 'task-by-user',
     params: {
       taskId: 'null',
       [props.equipment ? 'equipmentId' : 'userId']: resource.id
+    },
+    query: {
+      q: props.searchQuery,
+      qAutomatic: props.searchQuery,
+      qOperations: props.searchQuery
     }
   });
 
