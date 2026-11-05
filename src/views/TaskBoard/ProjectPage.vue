@@ -412,7 +412,7 @@
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
                 aria-label="Статус колонки"
                 class="column-popover__status"
-                default-value=""
+                default-value="Не установлено"
                 title=""
                 show-clear-button
                 :aria-busy="savingColumnStatuses.has(col.id)"
@@ -3221,6 +3221,8 @@ const handleCreateTask = async (payload: ITaskSavePayload): Promise<void> => {
     customAttributeValues: isCrossProject ? {} : payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
     controllerIds: payload.controllerIds,
+    responsibleIds: payload.responsibleIds,
+    timeNormMinutes: payload.timeNormMinutes,
     assigneeIds: payload.assigneeIds || [],
     tags: isCrossProject ? [] : payload.tags || []
   };
@@ -3354,6 +3356,8 @@ const handleSaveSubtask = async (payload: ITaskSavePayload): Promise<void> => {
     customAttributeValues: payload.customAttributeValues,
     linkedEntity: payload.linkedEntity,
     controllerIds: payload.controllerIds,
+    responsibleIds: payload.responsibleIds,
+    timeNormMinutes: payload.timeNormMinutes,
     assigneeIds: payload.assigneeIds || [],
     tags: payload.tags || []
   };

@@ -65,7 +65,10 @@ describe('column settings layout', () => {
     );
     const menu = template.slice(menuStart, menuEnd);
     const sharedSource = readFileSync(
-      new URL('../packages/erp-widgets/src/KanbanColumnSettings.vue', import.meta.url),
+      new URL(
+        '../packages/erp-widgets/src/KanbanColumnSettings.vue',
+        import.meta.url
+      ),
       'utf8'
     );
     const sharedMenu = parse(sharedSource).descriptor.template!.content;
@@ -86,7 +89,7 @@ describe('column settings layout', () => {
     expect(menu).toContain(':options="columnStatusOptions"');
   });
 
-  it('shows only the selected status without a permanent label or fallback text', (): void => {
+  it('shows the selected status or an explicit unset label without a permanent heading', (): void => {
     const source = readFileSync(
       new URL('../src/views/TaskBoard/ProjectPage.vue', import.meta.url),
       'utf8'
@@ -102,7 +105,7 @@ describe('column settings layout', () => {
 
     expect(filter).toBeDefined();
     expect(filter).toContain('title=""');
-    expect(filter).toContain('default-value=""');
+    expect(filter).toContain('default-value="Не установлено"');
     expect(filter).toContain('aria-label="Статус колонки"');
     expect(filter).not.toContain('Не выбран');
     expect(filter).toContain(

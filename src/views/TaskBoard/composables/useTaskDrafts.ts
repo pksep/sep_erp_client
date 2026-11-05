@@ -18,6 +18,8 @@ export interface ITaskDraftPayload {
   title: string;
   description: string;
   controllerIds?: string[];
+  responsibleIds?: string[];
+  timeNormMinutes?: number | null;
   assigneeIds: string[];
   dueDate: Date | null;
   startDate: Date | null;
@@ -76,6 +78,8 @@ function mapStoredTaskDraft(stored: IStoredTaskDraft): ITaskDraftPayload {
     title: stored.title,
     description: stored.description,
     controllerIds: stored.controllerIds,
+    responsibleIds: stored.responsibleIds ?? [],
+    timeNormMinutes: stored.timeNormMinutes ?? null,
     assigneeIds: stored.assigneeIds || [],
     dueDate: stored.dueDate ? new Date(stored.dueDate) : null,
     startDate: stored.startDate ? new Date(stored.startDate) : null,
