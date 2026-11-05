@@ -10,7 +10,7 @@
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "permissions:routes": "node scripts/report-route-permissions.mjs",
     "docs:generate": "node scripts/generate-docs.cjs",
-    "test:crm": "vitest run --config vitest.crm.config.ts",
+    "test:crm": "bun run --cwd packages/erp-widgets build && vitest run --config vitest.crm.config.ts",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "start": "vite preview"
   },
