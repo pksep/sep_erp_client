@@ -815,7 +815,6 @@ const isDisabledFilter = computed(() => state.isLoading || state.isPaginating);
 const getOnlineBoardItems = computed<IOnlineBoardProductionItem[]>(() =>
   // Каждое изделие становится единственной самостоятельной строкой таблицы.
   (state.items as IOnlineBoardProductionTask[]).flatMap((item, itemIndex) => {
-    console.log(item.production);
     // Копия массива сохраняет исходный порядок данных в состоянии страницы.
     return [...item.production]
       .sort((firstItem, secondItem) => firstItem.idx - secondItem.idx)
