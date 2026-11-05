@@ -217,7 +217,7 @@ onBeforeUnmount((): void => {
 .task-duration-picker__number :deep(input) {
   box-sizing: border-box;
   min-width: 0;
-  height: 100%;
+  height: 64px;
   padding: 0 6px;
   font-size: 32px;
   font-weight: 400;
