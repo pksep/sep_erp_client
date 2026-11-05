@@ -429,16 +429,12 @@
               />
               <span>Норма времени, мин.</span>
             </template>
-            <YInputNumber
-              class="minor task-modal__custom-number"
+            <TaskDurationPicker
+              v-model="state.form.timeNormMinutes"
               data-tour-id="ModalTask-TimeNorm"
-              is-integer
               :data-testid="`${props.dataTestid}-TimeNorm`"
-              :max="2147483647"
-              :min="0"
-              :model-value="state.form.timeNormMinutes ?? 0"
-              @update:model-value="
-                value => (state.form.timeNormMinutes = Number(value) || null)
+              :disabled="
+                !props.open || isArchived || !fieldPermissions.canEditAttributes
               "
             />
           </TaskAttributeRow>
@@ -844,6 +840,7 @@ import TaskAttributeRow from './TaskAttributeRow.vue';
 import TiptapEditor from '@/components/TiptapEditor/TiptapEditor.vue';
 import TaskComments from '@/views/TaskBoard/TaskComments.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
+import TaskDurationPicker from './TaskDurationPicker.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskLocationPicker from '@/views/TaskBoard/TaskLocationPicker.vue';
