@@ -23,6 +23,17 @@
         >
           Сегодня
         </YButton>
+        <YBaseFilter
+          v-model="selectedEmployeeKeys"
+          data-testid="TimeTracking-EmployeeFilter"
+          data-tour-id="TimeTracking-Employees"
+          default-option="Все"
+          title="Сотрудники:"
+          is-posible-to-clear
+          is-search
+          is-show-mini-options
+          :options="employeeOptions"
+        />
         <YSwitch
           data-testid="TimeTracking-Source"
           theme="default"
@@ -316,9 +327,11 @@ import ModalRight from '@/UI/ModalRight.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useOnboardingStore } from '@/stores/onboarding';
 import {
+  EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS,
   TIME_TRACKING_VIEW_PERMISSION,
   WORK_RESULTS_VIEW_PERMISSION
@@ -349,6 +362,7 @@ const ProjectPage = defineAsyncComponent(
 );
 
 const auth = useAuthStore();
+const users = useUsersStore();
 const route = useRoute();
 const router = useRouter();
 const permissions = usePermissionsStore();
@@ -361,6 +375,10 @@ const sourceMode = ref('Все записи');
 const tableWrapper = ref<HTMLElement | null>(null);
 const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
+const directory = ref<Pick<ITimeRow, 'key' | 'employee' | 'serviceNumber'>[]>(
+  []
+);
+const selectedEmployeeKeys = ref<string[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
@@ -373,6 +391,10 @@ const canReadTasks = computed(() =>
 );
 const canReadWork = computed(() =>
   permissions.canRequirement(WORK_RESULTS_VIEW_PERMISSION)
+);
+const canReadDirectory = computed(
+  () =>
+    canReadReport.value && permissions.canRequirement(EMPLOYEES_VIEW_PERMISSION)
 );
 const taskRecord = computed(() =>
   canReadReport.value &&
@@ -421,6 +443,11 @@ const excelDisabledReason = computed((): string => {
   if (!canReadReport.value) return 'Нет доступа к учёту времени';
   if (loading.value) return 'Дождитесь загрузки таблицы';
   if (error.value) return 'Дождитесь полной загрузки данных';
+  if (
+    employeeSelection.value.size &&
+    employees.value.some(employee => !employeeSelection.value.has(employee.key))
+  )
+    return 'Для выгрузки выберите всех сотрудников';
   if (!excelFilters.value)
     return 'Выберите доступный источник и период не более года';
 
@@ -441,14 +468,64 @@ const createExcelRequest = (
   };
 };
 
+const employees = computed(() => {
+  const byKey = new Map(
+    directory.value.map(employee => [employee.key, employee])
+  );
+  for (const entry of entries.value) {
+    if (!byKey.has(entry.employeeKey)) {
+      byKey.set(entry.employeeKey, {
+        key: entry.employeeKey,
+        employee: entry.employee,
+        serviceNumber: entry.serviceNumber
+      });
+    }
+  }
+
+  return [...byKey.values()].sort(
+    (left, right) =>
+      left.employee.localeCompare(right.employee, 'ru') ||
+      left.key.localeCompare(right.key)
+  );
+});
+const employeeOptions = computed(() =>
+  employees.value.map(employee => ({
+    key: employee.key,
+    value: employee.employee,
+    hint: employee.serviceNumber
+      ? `${employee.employee} (${employee.serviceNumber})`
+      : employee.employee
+  }))
+);
+const employeeSelection = computed(() => new Set(selectedEmployeeKeys.value));
+
 const visibleEntries = computed(() =>
   entries.value.filter(
     entry =>
-      sourceMode.value === 'Все записи' ||
-      entry.source === (sourceMode.value === 'Задачи' ? 'task' : 'work')
+      (!employeeSelection.value.size ||
+        employeeSelection.value.has(entry.employeeKey)) &&
+      (sourceMode.value === 'Все записи' ||
+        entry.source === (sourceMode.value === 'Задачи' ? 'task' : 'work'))
   )
 );
-const rows = computed(() => buildTimeRows(visibleEntries.value));
+const rows = computed<ITimeRow[]>(() => {
+  const totals = new Map(
+    buildTimeRows(visibleEntries.value).map(row => [row.key, row])
+  );
+
+  return employees.value
+    .filter(
+      employee =>
+        !employeeSelection.value.size ||
+        employeeSelection.value.has(employee.key)
+    )
+    .map(employee => ({
+      total: 0,
+      days: {},
+      ...totals.get(employee.key),
+      ...employee
+    }));
+});
 const entryDays = computed(
   () =>
     new Set(
@@ -620,6 +697,32 @@ function startTour(): void {
   onboarding.runTour('time-tracking');
 }
 
+watch(
+  [canReadDirectory, () => auth._sessionRevision],
+  async (_current, _previous, onCleanup): Promise<void> => {
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    directory.value = [];
+    selectedEmployeeKeys.value = [];
+    if (!canReadDirectory.value) return;
+
+    try {
+      const result = await users.getAllUsersList();
+      if (active) {
+        directory.value = result.map(user => ({
+          key: `erp:${user.id}`,
+          employee: user.login,
+          serviceNumber: user.tabel
+        }));
+      }
+    } catch {
+      // Записи времени остаются доступны, если справочник временно недоступен.
+    }
+  },
+  { immediate: true, flush: 'sync' }
+);
 watch(
   [
     period,
