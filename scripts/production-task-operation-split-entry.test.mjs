@@ -184,6 +184,7 @@ for (const tourIdPrefix of [
 test('equipment: executor selection emits the selected share and opens the permitted employee card', () => {
   const events = [];
   const loaded = [];
+  const routes = [];
   const permissions = { allowed: false };
   const state = {};
   const { renderResponsibleUserCell } = loadHandlers(
@@ -210,6 +211,7 @@ test('equipment: executor selection emits the selected share and opens the permi
       emit: (...args) => events.push(args),
       state,
       permissionsStore: { canRequirement: () => permissions.allowed },
+      router: { push: route => routes.push(route) },
       EMPLOYEES_VIEW_PERMISSION: 'employees'
     }
   );
@@ -239,10 +241,12 @@ test('equipment: executor selection emits the selected share and opens the permi
   assert.equal(label.children, 'Назначенный сотрудник');
   label.props.onClick();
   assert.equal(state.isShowUserModal, undefined);
+  assert.deepEqual(routes, []);
   permissions.allowed = true;
   label.props.onClick();
-  assert.equal(state.isShowUserModal, true);
-  assert.equal(state.selectedId, 18);
+  assert.deepEqual(routes, [
+    { name: 'task-by-user', params: { taskId: 'null', userId: 18 } }
+  ]);
 
   // Кнопка в колонке сотрудника использует точную операцию той же строки.
   const allowedCell = renderResponsibleUserCell(row);
@@ -1427,9 +1431,9 @@ for (const { linkedUsers, linkedEquipments } of [
         defaultEquipment,
         EntityTypes: { detal: 'detal' },
         usersStore: { getUsersByTypeOperation: async () => linkedUsers },
-        equipmentStore: {
-          fetchAllEquipment: async () => {},
-          getEquipmentsByTypeOperation: async () => linkedEquipments
+        equipmentApi: {
+          fetchAllEquipment: async () => state.getEquipments,
+          fetchByTypeOperation: async () => linkedEquipments
         },
         onMounted: callback => {
           initialize = callback;
@@ -3760,3 +3764,176 @@ for (const failed of [false, true]) {
     app.unmount();
   });
 }
+
+/** Runs the real quantity-save flow with controlled queue and persisted reads. */
+function quantitySaveFixture(type = 'metall') {
+  const task = () => ({
+    id: 937,
+    production_operation_pos: [
+      {
+        id: 10875,
+        production_task_id: 937,
+        type,
+        [`${type}_id`]: 25,
+        quantity: 2,
+        idx: 0,
+        operation_positions: []
+      }
+    ]
+  });
+  const state = reactive({
+    task: task(),
+    pendingPositionIds: { 25: true },
+    initialOperationPositionState: { 25: { quantity: 2, idx: 0 } },
+    initialOperationEntityOrder: [25],
+    loader: false,
+    isShowSaveConfirmModal: true
+  });
+  state.task.production_operation_pos[0].quantity = 4;
+  const props = { id: 937, open: true };
+  const messages = [];
+  const events = [];
+  const writes = [];
+  let reads = 0;
+  let read = task;
+  let write = () => {};
+  const handlers = loadHandlers(
+    'components/Production/ModalOneProductionTaskNew.vue',
+    [
+      'saveChangedPositions',
+      'waitForProductionTaskPositionUpdates',
+      'getEntityIdByOperationPos',
+      'buildMoveOperations',
+      'handleRefresh'
+    ],
+    {
+      state,
+      props,
+      fetchUpdateProductionTaskPositions: async payload => {
+        writes.push(payload);
+        write();
+      },
+      fetchProductionTaskById: async () => {
+        reads++;
+        return read();
+      },
+      calculateOperationPosition: () => [],
+      window: { setTimeout: resolve => resolve() },
+      updateProductionTask: async () => true,
+      init: async () => events.push('init'),
+      emit: event => events.push(event),
+      showMessage: (...args) => messages.push(args),
+      isClientError: error => error.isClientError
+    }
+  );
+
+  return {
+    ...handlers,
+    state,
+    props,
+    messages,
+    events,
+    writes,
+    task,
+    get reads() {
+      return reads;
+    },
+    setRead: callback => {
+      read = callback;
+    },
+    setWrite: callback => {
+      write = callback;
+    }
+  };
+}
+
+for (const type of ['ass', 'metall']) {
+  test(`${type}: save confirms matching persisted quantity before showing success`, async () => {
+    const page = quantitySaveFixture(type);
+    page.setRead(() => {
+      const result = page.task();
+      if (page.reads >= 3) result.production_operation_pos[0].quantity = 4;
+      return result;
+    });
+
+    await page.handleRefresh();
+
+    assert.equal(page.reads, 3);
+    assert.equal(page.writes.length, 1);
+    assert.equal(page.writes[0].quantity, 4);
+    assert.deepEqual(page.state.pendingPositionIds, {});
+    assert.deepEqual(page.events, ['init', 'unmount-updated']);
+    assert.deepEqual(page.messages, [['', 'Изменения сохранены', 's']]);
+    assert.equal(page.state.loader, false);
+  });
+
+  test(`${type}: unconfirmed save preserves draft and never reports success`, async () => {
+    const page = quantitySaveFixture(type);
+    const draft = page.state.task;
+
+    await page.handleRefresh();
+
+    assert.equal(page.reads, 9);
+    assert.equal(page.state.task, draft);
+    assert.equal(page.state.task.production_operation_pos[0].quantity, 4);
+    assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+    assert.deepEqual(page.events, []);
+    assert.equal(page.messages.length, 1);
+    assert.equal(page.messages[0][2], 'w');
+    assert.equal(page.state.isShowSaveConfirmModal, true);
+    assert.equal(page.state.loader, false);
+  });
+}
+
+for (const change of ['close', 'switch-task', 'reopen']) {
+  test(`quantity save discards obsolete completion after ${change}`, async () => {
+    const page = quantitySaveFixture();
+    page.setRead(() => {
+      const result = page.task();
+      result.production_operation_pos[0].quantity = 4;
+      if (change === 'close') page.props.open = false;
+      if (change === 'switch-task') page.props.id = 967;
+      if (change === 'reopen') page.state.task = page.task();
+      return result;
+    });
+
+    await page.handleRefresh();
+
+    assert.deepEqual(page.events, []);
+    assert.deepEqual(page.messages, []);
+    assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+  });
+}
+
+test('immediate API conflict preserves the quantity draft without polling or success', async () => {
+  const page = quantitySaveFixture();
+  page.setWrite(() => {
+    throw Object.assign(
+      new Error('Позицию с разделёнными операциями нельзя изменять целиком'),
+      {
+        isClientError: true
+      }
+    );
+  });
+
+  await page.handleRefresh();
+
+  assert.equal(page.reads, 0);
+  assert.equal(page.state.task.production_operation_pos[0].quantity, 4);
+  assert.deepEqual(page.state.pendingPositionIds, { 25: true });
+  assert.deepEqual(page.events, []);
+  assert.equal(page.messages[0][2], 'e');
+  assert.equal(page.state.loader, false);
+});
+
+test('reverting quantity to its initial value succeeds without a worker update', async () => {
+  const page = quantitySaveFixture();
+  page.state.task.production_operation_pos[0].quantity = 2;
+
+  await page.handleRefresh();
+
+  assert.deepEqual(page.writes, []);
+  assert.equal(page.reads, 0);
+  assert.deepEqual(page.state.pendingPositionIds, {});
+  assert.equal(page.messages[0][2], 's');
+});

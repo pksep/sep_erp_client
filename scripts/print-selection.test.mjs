@@ -1758,6 +1758,58 @@ test('ускоренная печать двух текстовых столбц
   assert.equal(window.document.getElementById('in-page-print-host'), null);
 });
 
+test('контекст печати копирует текущие заголовки перед таблицей без изменения страницы и выбранных столбцов', async t => {
+  const window = shipmentWindow(t);
+  window.document.body.innerHTML = `
+    <h3 class="page-title" data-v-page>Производственные задания по оборудованию</h3>
+    <div class="resource" data-v-page>Оборудование: &lt;Станок&gt; &amp; №25<button class="no-print">Изменить</button></div>
+    <div class="resource" data-v-page>Операция: <a href="/operation/1">Резка</a>, <a href="/operation/2">Сверление</a></div>
+    <div class="no-print"><span class="excluded">Загрузка оборудования</span></div>
+    <table id="task-table"><thead><tr><th>№</th><th>Наименование</th></tr></thead>
+      <tbody><tr><td>7</td><td>Деталь</td></tr></tbody></table>`;
+  const original = window.document.body.innerHTML;
+  let printed = 0;
+  window.print = () => {
+    window.dispatchEvent(new window.Event('beforeprint'));
+    const host = window.document.getElementById('in-page-print-host');
+    const context = host.querySelector('.print-table-context');
+    assert.equal(context.children.length, 3);
+    assert.equal(context.firstElementChild.tagName, 'H3');
+    assert(context.firstElementChild.hasAttribute('data-v-page'));
+    assert.equal(
+      context.children[1].textContent,
+      'Оборудование: <Станок> & №25'
+    );
+    assert.equal(
+      context.lastElementChild.textContent,
+      'Операция: Резка, Сверление'
+    );
+    assert.equal(context.lastElementChild.querySelectorAll('a').length, 2);
+    assert.equal(context.querySelector('button'), null);
+    assert.equal(host.querySelector('.excluded'), null);
+    assert.equal(context.nextElementSibling.tagName, 'TABLE');
+    assert.equal(host.querySelector('tbody').textContent, 'Деталь');
+    assert.equal(host.querySelector('thead').textContent, 'Наименование');
+    printed++;
+    window.dispatchEvent(new window.Event('afterprint'));
+  };
+  const { printTableSafely } = loadModule(
+    'src/utils/print/print-html-safely.ts',
+    window,
+    { 'print-js': { default: () => assert.fail() } }
+  );
+
+  await printTableSafely({
+    type: 'html',
+    printable: 'task-table',
+    contextSelectors: ['.page-title', '.resource', '.excluded', '.missing'],
+    columnSelection: new Set(['print-table-0-column-1'])
+  });
+
+  assert.equal(printed, 1);
+  assert.equal(window.document.body.innerHTML, original);
+});
+
 test('старый выбор no-print сохраняет правильные физические индексы colgroup при ускоренной печати', async t => {
   const window = shipmentWindow(t);
   const root = window.document.createElement('div');

@@ -441,6 +441,10 @@ const handlePrint = async (
     type: 'html',
     printable: printTargetId,
     columnSelection: new Set(columns),
+    contextSelectors: [
+      '.task-by-equipment .base-page__title .base-title__title',
+      '.task-by-equipment__content > .task-by-equipment__label'
+    ],
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
     ignoreElements: [
