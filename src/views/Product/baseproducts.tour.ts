@@ -24,14 +24,6 @@ export const baseProductsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Filter-Own"]' },
-    content: {
-      title: 'Показать мои',
-      description:
-        'На этой странице фильтр по текущему пользователю не используется.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="Filter-Discontinued"]' },
     content: {
       title: 'Снято с производства',

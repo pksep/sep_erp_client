@@ -26,14 +26,6 @@ export const baseMaterialsTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="Filter-Own"]' },
-    content: {
-      title: 'Мои материалы',
-      description:
-        'Отображает только те позиции, которые были добавлены текущим пользователем.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BaseMaterials-InstanceSwitch"]' },
     content: {
       title: 'Категория',

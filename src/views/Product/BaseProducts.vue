@@ -18,6 +18,7 @@
           data-tour-id="BaseProducts-Filter"
           add-filter-by-discontinued
           disable-sort-by-own
+          hide-sort-by-own
           :initial-filter-params="state.filterParams"
           @unmount="unmountFilterParams"
         />

@@ -23,16 +23,6 @@
           >
             Сортировать по дате создания
           </Chip>
-
-          <Chip
-            v-model="state.isSortedByOwn"
-            class="base-equipment__chip"
-            data-tour-id="BaseEquipment-Filter-Own"
-            name="own"
-            :value="true"
-          >
-            Показать мои
-          </Chip>
         </div>
 
         <TableEquipmentList

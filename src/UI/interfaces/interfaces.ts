@@ -291,6 +291,8 @@ export interface ISelectObjectProps extends IDataTestidProp {
 
 export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
+  /** Временно скрывает кнопку без изменения параметров фильтрации. */
+  hideSortByOwn?: boolean;
   label?: string;
   addFilterByDiscontinued?: boolean;
   isVisibleInboundSupplier?: boolean;
