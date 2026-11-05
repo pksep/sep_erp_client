@@ -6,7 +6,7 @@
   "scripts": {
     "start:dev": "vite --mode development --open",
     "start:parallel-preview": "cross-env VITE_PATH_TO_SERVER=http://localhost:5055 VITE_PARALLEL_ASSIGNMENTS_PREVIEW=true vite --mode development --port 8090 --open",
-    "build": "bun run --cwd packages/erp-widgets build && vite build",
+    "build": "bun run --cwd packages/erp-widgets build && cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "permissions:routes": "node scripts/report-route-permissions.mjs",
     "docs:generate": "node scripts/generate-docs.cjs",
