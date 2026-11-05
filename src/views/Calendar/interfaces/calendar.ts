@@ -88,6 +88,7 @@ export interface ICalendarTimeGridProps {
   gridStyle: CSSProperties;
   currentTimeStyle: CSSProperties;
   isToday: (day: Date) => boolean;
+  isWeekend: (day: Date) => boolean;
   weekdayLabel: (day: Date) => string;
   eventLayoutsForDay: (day: Date) => ICalendarEventLayout[];
   formatEventTime: (event: ICalendarEvent) => string;

@@ -43,6 +43,7 @@
             :grid-style="calendarGridStyle"
             :is-loading="calendar.loading"
             :is-today="isToday"
+            :is-weekend="isWeekend"
             :participant-label="participantLabel"
             :time-slots="timeSlots"
             :view-mode="currentViewMode"

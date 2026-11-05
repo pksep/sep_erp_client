@@ -253,19 +253,19 @@ async function main() {
     });
 
     const expectedHours = [
-      '3:30 ч',
-      '0:00 ч',
-      '1:35 ч',
-      '0:00 ч',
-      '1:00 ч',
-      '8:00 ч',
-      '8:01 ч',
-      '7:59 ч',
-      '3:59 ч',
-      '0:10 ч',
-      '1:00 ч',
-      '25:30 ч',
-      '8:30 ч'
+      '3:30 ч/8 ч',
+      '0 ч/8 ч',
+      '1:35 ч/8 ч',
+      '0 ч/8 ч',
+      '1 ч/8 ч',
+      '8 ч/8 ч',
+      '8:01 ч/8 ч',
+      '7:59 ч/8 ч',
+      '3:59 ч/8 ч',
+      '0:10 ч/8 ч',
+      '1 ч/8 ч',
+      '25:30 ч/8 ч',
+      '8:30 ч/8 ч'
     ];
 
     for (const theme of ['light', 'dark']) {
@@ -351,8 +351,8 @@ async function main() {
         );
         assert.equal(await cells.locator('.workload-hours-badge').count(), 13);
         assert.equal(
-          await cells.locator('.workload-hours-badge_full').count(),
-          1
+          await cells.locator('.workload-hours-badge_overdue').count(),
+          2
         );
         assert.equal(
           await cells.locator('.workload-table__timing').count(),
@@ -416,8 +416,7 @@ async function main() {
           };
 
           return {
-            neutral: resolveColor('--text-primary'),
-            full: resolveColor('--status-success'),
+            normal: resolveColor('--status-success'),
             overdue: resolveColor('--status-errorDark'),
             tooltip: resolveColor(
               document.documentElement.classList.contains('theme-dark')
@@ -438,9 +437,7 @@ async function main() {
             badge.color,
             index === 0 || index === 2
               ? semanticColors.overdue
-              : index === 5
-                ? semanticColors.full
-                : semanticColors.neutral
+              : semanticColors.normal
           );
           assert.equal(badge.padding, '5px');
           assert.equal(badge.radius, '5px');
@@ -490,30 +487,30 @@ async function main() {
               .nth(index)
               .locator('.workload-hours-badge')
               .evaluate(element => getComputedStyle(element).color),
-            index === 1 ? semanticColors.neutral : semanticColors.overdue
+            index === 1 ? semanticColors.normal : semanticColors.overdue
           );
         }
         assert.deepEqual(
           (
             await detailCells.locator('.workload-hours-badge').allTextContents()
           ).map(text => text.trim()),
-          ['3:35 ч', ...expectedHours.slice(1)]
+          ['3:35 ч/8 ч', ...expectedHours.slice(1)]
         );
         assert.equal(
-          await detailCells.locator('.workload-hours-badge_full').count(),
-          1
+          await detailCells.locator('.workload-hours-badge_overdue').count(),
+          2
         );
         assert.equal(
           await detailCells
             .nth(5)
-            .locator('.workload-hours-badge_full')
+            .locator('.workload-hours-badge_overdue')
             .count(),
-          1
+          0
         );
         assert.equal(
           await detailCells
             .nth(12)
-            .locator('.workload-hours-badge_full')
+            .locator('.workload-hours-badge_overdue')
             .count(),
           0
         );
