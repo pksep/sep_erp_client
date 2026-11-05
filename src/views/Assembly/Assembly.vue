@@ -267,6 +267,19 @@
                     {{ $tt(`assembleTable.startTime`) }}
                   </YTableTh>
 
+                  <YTableTh
+                    id="assembly-table-workStartReadinessDelay"
+                    class="assembly__table-th assembly__table-workStartReadinessDelay"
+                    data-testid="Assembly-TableHead-WorkStartReadinessDelay"
+                    data-tour-id="Assembly-HeadRow-WorkStartReadinessDelay"
+                    :class="{
+                      'no-print': !state.checkColumns.has(
+                        'workStartReadinessDelay'
+                      )
+                    }"
+                    >Просрочка готовности начала работ, ч</YTableTh
+                  >
+
                   <TableThSort
                     id="assembly-table-calculatedStartTimeDelay"
                     v-model="
@@ -686,6 +699,25 @@
                     </YTableTd>
 
                     <!-- Просрочка расчётного начала работ, ч -->
+                    <YTableTd
+                      v-number-colored.isPositive
+                      class="center"
+                      :class="{
+                        'no-print': !state.checkColumns.has(
+                          'workStartReadinessDelay'
+                        )
+                      }"
+                      :data-testid="`Assembly-TableBody-TdWorkStartReadinessDelay`"
+                    >
+                      {{
+                        typeof assemble.workStartReadinessDelay === 'number'
+                          ? getTimeHoursFromMinutes(
+                              assemble.workStartReadinessDelay
+                            )
+                          : '-'
+                      }}
+                    </YTableTd>
+
                     <YTableTd
                       v-number-colored.isPositive
                       class="center"
@@ -2461,6 +2493,7 @@ th.assembly__table-calculatedCreateTime {
   width: 110px;
 }
 
+th.assembly__table-workStartReadinessDelay,
 th.assembly__table-calculatedStartTimeDelay,
 th.assembly__table-productionDelay {
   width: 100px;

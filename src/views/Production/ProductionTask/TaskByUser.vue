@@ -395,6 +395,10 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: printTargetId,
+    contextSelectors: [
+      '.task-by-user .base-page__title .base-title__title',
+      '.task-by-user__content > .task-by-user__label'
+    ],
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [
