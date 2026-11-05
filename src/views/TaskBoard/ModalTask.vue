@@ -220,9 +220,11 @@
         <div
           class="task-modal__creator-fields"
           data-tour-id="ModalTask-CreatorFields"
-          :inert="!fieldPermissions.canEditAttributes || undefined"
         >
-          <TaskAttributeRow class="task-modal__attr-row">
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+          >
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -272,7 +274,10 @@
             />
           </TaskAttributeRow>
 
-          <TaskAttributeRow class="task-modal__attr-row">
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+          >
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -298,7 +303,10 @@
             />
           </TaskAttributeRow>
 
-          <TaskAttributeRow class="task-modal__attr-row">
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+          >
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -340,7 +348,34 @@
             />
           </TaskAttributeRow>
 
-          <TaskAttributeRow class="task-modal__attr-row">
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditFields || undefined"
+          >
+            <template #label>
+              <YIcon
+                color="var(--text-secondary)"
+                name="task-assignees"
+                :height="16"
+                :width="16"
+              />
+              <span>Ответственный</span>
+            </template>
+            <BoardUserFilter
+              v-model="state.form.responsibleIds"
+              class="task-modal__compact-filter"
+              data-tour-id="ModalTask-Responsibles"
+              default-option="Не выбран"
+              fixed-options
+              :data-testid="`${props.dataTestid}-ResponsiblesFilter`"
+              :options="usersOptions"
+            />
+          </TaskAttributeRow>
+
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAssignees || undefined"
+          >
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -361,7 +396,10 @@
             />
           </TaskAttributeRow>
 
-          <TaskAttributeRow class="task-modal__attr-row">
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+          >
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
@@ -375,6 +413,33 @@
               v-model="state.form.tags"
               :data-testid="`${props.dataTestid}-TagsSelect`"
               :options="tagOptions"
+            />
+          </TaskAttributeRow>
+
+          <TaskAttributeRow
+            class="task-modal__attr-row"
+            :inert="!fieldPermissions.canEditAttributes || undefined"
+          >
+            <template #label>
+              <YIcon
+                color="var(--text-secondary)"
+                name="time"
+                :height="16"
+                :width="16"
+              />
+              <span>Норма времени, мин.</span>
+            </template>
+            <YInputNumber
+              class="minor task-modal__custom-number"
+              data-tour-id="ModalTask-TimeNorm"
+              is-integer
+              :data-testid="`${props.dataTestid}-TimeNorm`"
+              :max="2147483647"
+              :min="0"
+              :model-value="state.form.timeNormMinutes ?? 0"
+              @update:model-value="
+                value => (state.form.timeNormMinutes = Number(value) || null)
+              "
             />
           </TaskAttributeRow>
         </div>
@@ -789,6 +854,7 @@ import { handleTaskFieldClickCapture } from './utils/task-field-popovers';
 import { useTaskBoardStore, type ITaskBoardColumn } from '@/stores/task-board';
 import type {
   ITaskAutosaveOperation,
+  ITaskSyncSnapshot,
   ITaskFormPatch,
   TTaskSaveStatus
 } from './interface/task-autosave';
@@ -899,6 +965,8 @@ export interface IModalTaskProps {
     linkedEntity?: ITaskEntity | null;
     createdById?: number;
     controllerIds?: string[];
+    responsibleIds?: string[];
+    timeNormMinutes?: number | null;
     isArchived?: boolean;
     id: number;
     taskNumber: number;
@@ -944,6 +1012,8 @@ export interface ITaskSavePayload {
   columnId: number | null;
   parentTaskId?: number | null;
   controllerIds?: string[];
+  responsibleIds?: string[];
+  timeNormMinutes?: number | null;
   assigneeIds: string[];
   priority: string;
   tags: string[];
@@ -1203,6 +1273,8 @@ const state = reactive({
     title: '',
     description: '',
     controllerIds: [] as string[],
+    responsibleIds: [] as string[],
+    timeNormMinutes: null as number | null,
     assigneeIds: [] as string[],
     dueDate: createDefaultTaskDate() as Date | null,
     startDate: createDefaultTaskDate() as Date | null,
@@ -1305,7 +1377,9 @@ const normalizeTaskSyncDate = (value: Date | null): string | null => {
 };
 
 /** Создаёт независимый снимок серверных полей, отображаемых в форме задачи. */
-const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
+const createTaskSyncSnapshot = (
+  task: IModalTaskProps['task']
+): ITaskSyncSnapshot | null => {
   // Null явно отделяет создание новой задачи от редактирования существующей.
   if (!task) return null;
   return {
@@ -1315,6 +1389,8 @@ const createTaskSyncSnapshot = (task: IModalTaskProps['task']) => {
     title: task.title,
     description: task.description,
     controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
+    responsibleIds: [...(task.responsibleIds ?? [])],
+    timeNormMinutes: task.timeNormMinutes ?? null,
     assigneeIds: [...task.assigneeIds],
     dueDate: normalizeTaskSyncDate(task.dueDate),
     startDate: normalizeTaskSyncDate(task.startDate),
@@ -1454,7 +1530,22 @@ const loadLocationColumns = async (
       throw new Error('fetch board failed');
     }
     locationState.columns = Array.isArray(result.data?.columns)
-      ? mapLocationOptions(result.data.columns)
+      ? result.data.columns.map(
+          (column: {
+            id: number;
+            title: string;
+            status?: string | null;
+          }): ITaskLocationOption => ({
+            key: String(column.id),
+            value: column.title,
+            disabled: Boolean(
+              props.task?.id &&
+                column.id !== props.task.columnId &&
+                column.status === 'archived' &&
+                !fieldPermissions.value.canEditAssignees
+            )
+          })
+        )
       : [];
   } finally {
     if (requestId === locationRequestId) {
@@ -1859,6 +1950,8 @@ const applyBaseFormState = (): void => {
       ...(props.task.controllerIds ?? [String(props.task.createdById)])
     ];
     state.form.assigneeIds = [...props.task.assigneeIds];
+    state.form.responsibleIds = [...(props.task.responsibleIds ?? [])];
+    state.form.timeNormMinutes = props.task.timeNormMinutes ?? null;
     state.form.dueDate = props.task.dueDate
       ? new Date(props.task.dueDate)
       : new Date(props.task.startDate);
@@ -1880,6 +1973,8 @@ const applyBaseFormState = (): void => {
     ? [projectsStore.currentBoardUserId]
     : [];
   state.form.assigneeIds = [...(props.initialAssigneeIds ?? [])];
+  state.form.responsibleIds = [];
+  state.form.timeNormMinutes = null;
   state.form.dueDate = createDefaultTaskDate();
   state.form.startDate = createDefaultTaskDate();
   state.form.customAttributeValues = {};
@@ -1920,6 +2015,7 @@ const mergeRemoteTaskIntoForm = async (
         id: nextSnapshot.id,
         createdById: props.task?.createdById,
         controllerIds: nextSnapshot.controllerIds,
+        responsibleIds: nextSnapshot.responsibleIds,
         assigneeIds: nextSnapshot.assigneeIds
       },
       projectsStore.currentBoardUserId,
@@ -1945,9 +2041,26 @@ const mergeRemoteTaskIntoForm = async (
     if (!nextPermissions.canEditFields) {
       state.form.title = nextSnapshot.title;
     }
+    if (
+      !nextPermissions.canEditFields ||
+      areTaskSyncArraysEqual(
+        state.form.responsibleIds,
+        previousSnapshot.responsibleIds
+      )
+    ) {
+      state.form.responsibleIds = [...nextSnapshot.responsibleIds];
+    }
+    if (!nextPermissions.canEditAssignees) {
+      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
+    }
+    if (
+      !nextPermissions.canEditAttributes ||
+      state.form.timeNormMinutes === previousSnapshot.timeNormMinutes
+    ) {
+      state.form.timeNormMinutes = nextSnapshot.timeNormMinutes;
+    }
     if (!nextPermissions.canEditAttributes) {
       state.form.linkedEntity = normalizeTaskEntity(nextSnapshot.linkedEntity);
-      state.form.assigneeIds = [...nextSnapshot.assigneeIds];
       state.form.priority = nextSnapshot.priority;
       state.form.tags = [...nextSnapshot.tags];
       state.form.approvalStatus = nextSnapshot.approvalStatus;
@@ -2061,6 +2174,7 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
       !fieldPermissions.value.canEditFields &&
       !(field === 'startDate' && fieldPermissions.value.canEditStartDate) &&
       !(field === 'description' && fieldPermissions.value.canEditDescription) &&
+      !(field === 'assigneeIds' && fieldPermissions.value.canEditAssignees) &&
       !(
         fieldPermissions.value.canEditAttributes &&
         [
@@ -2068,7 +2182,7 @@ const getPendingTaskPatch = (): ITaskFormPatch => {
           'dueDate',
           'priority',
           'approvalStatus',
-          'assigneeIds',
+          'timeNormMinutes',
           'tags',
           'customAttributeValues'
         ].includes(field)
@@ -2327,6 +2441,8 @@ const persistDraftNow = async () => {
       title: state.form.title,
       description: state.form.description,
       controllerIds: [...state.form.controllerIds],
+      responsibleIds: [...state.form.responsibleIds],
+      timeNormMinutes: state.form.timeNormMinutes,
       assigneeIds: [...state.form.assigneeIds],
       dueDate: state.form.dueDate,
       startDate: state.form.startDate,
@@ -2364,6 +2480,8 @@ watch(
     title: state.form.title,
     description: state.form.description,
     controllerIds: state.form.controllerIds,
+    responsibleIds: state.form.responsibleIds,
+    timeNormMinutes: state.form.timeNormMinutes,
     assigneeIds: state.form.assigneeIds,
     dueDate: state.form.dueDate,
     startDate: state.form.startDate,
@@ -2427,6 +2545,8 @@ watch(
         state.form.linkedEntity = normalizeTaskEntity(draft.linkedEntity);
         state.form.title = draft.title;
         state.form.description = draft.description;
+        state.form.responsibleIds = [...(draft.responsibleIds ?? [])];
+        state.form.timeNormMinutes = draft.timeNormMinutes ?? null;
         state.form.controllerIds = [
           ...(draft.controllerIds?.length
             ? draft.controllerIds
@@ -2601,6 +2721,8 @@ const handleSave = (): void => {
     columnId: props.columnId,
     parentTaskId: props.draftParentTaskId ?? props.task?.parentTaskId ?? null,
     controllerIds: state.form.controllerIds,
+    responsibleIds: state.form.responsibleIds,
+    timeNormMinutes: state.form.timeNormMinutes,
     assigneeIds: state.form.assigneeIds,
     priority: state.form.priority,
     tags: state.form.tags,

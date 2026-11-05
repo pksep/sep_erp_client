@@ -43,18 +43,24 @@ describe('task controller permissions', () => {
     const controlled = { ...task, controllerIds: ['5', '9'] };
     expect(getTaskFieldPermissions(controlled, '3')).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: false
     });
     expect(getTaskFieldPermissions(controlled, '9')).toEqual({
       canEditFields: true,
+      canEditAssignees: true,
+      canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
       canEditStartDate: true
     });
     expect(getTaskFieldPermissions(controlled, '7')).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
+      canEditAttributes: false,
       canEditDescription: true,
       canEditDueDate: false,
       canEditStartDate: true

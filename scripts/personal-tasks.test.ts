@@ -111,11 +111,11 @@ async function flush(): Promise<void> {
 describe('personal task lists', () => {
   it('resets pagination on a status change and rejects the previous filter response', async (): Promise<void> => {
     const test = harness();
-    test.status.value = ['in_review', 'in_progress'];
+    test.status.value = ['completed', 'in_progress'];
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 0,
-      columnStatuses: ['in_review', 'in_progress']
+      columnStatuses: ['completed', 'in_progress']
     });
     test.resolve({
       items: [{ task: { id: 1 }, projectId: 1, projectPrefix: 'OLD' }],
@@ -130,19 +130,19 @@ describe('personal task lists', () => {
           task: { id: 2 },
           projectId: 1,
           projectPrefix: 'NEW',
-          columnStatus: 'in_review'
+          columnStatus: 'completed'
         }
       ],
       offset: 1,
       hasMore: true
     });
     await flush();
-    expect(test.list.state.items[0].columnStatus).toBe('in_review');
+    expect(test.list.state.items[0].columnStatus).toBe('completed');
     const pending = test.list.loadMore();
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
       offset: 1,
-      columnStatuses: ['in_review', 'in_progress']
+      columnStatuses: ['completed', 'in_progress']
     });
     test.resolve({ items: [], offset: 1, hasMore: false });
     await pending;

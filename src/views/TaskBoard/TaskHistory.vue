@@ -466,18 +466,19 @@ const buildAssigneesLine = (
   // Показываем только фактически добавленных и удалённых исполнителей.
   const { addedIds, removedIds } = getCollectionDelta(change);
   const parts: ITaskHistoryPart[] = [];
-  const controller = change.field === 'controllerIds';
+  const role =
+    change.field === 'controllerIds'
+      ? ['Контроллер', 'Контроллеры']
+      : change.field === 'responsibleIds'
+        ? ['Ответственный', 'Ответственные']
+        : ['Исполнитель', 'Исполнители'];
 
   if (addedIds.length) {
     parts.push(
       textPart(
         addedIds.length === 1
-          ? controller
-            ? 'Контроллер добавлен: '
-            : 'Исполнитель добавлен: '
-          : controller
-            ? 'Контроллеры добавлены: '
-            : 'Исполнители добавлены: '
+          ? `${role[0]} добавлен: `
+          : `${role[1]} добавлены: `
       ),
       ...buildBadgeParts(addedIds, resolveUserName)
     );
@@ -489,13 +490,7 @@ const buildAssigneesLine = (
     }
     parts.push(
       textPart(
-        removedIds.length === 1
-          ? controller
-            ? 'Контроллер удалён: '
-            : 'Исполнитель удалён: '
-          : controller
-            ? 'Контроллеры удалены: '
-            : 'Исполнители удалены: '
+        removedIds.length === 1 ? `${role[0]} удалён: ` : `${role[1]} удалены: `
       ),
       ...buildBadgeParts(removedIds, resolveUserName)
     );
@@ -612,7 +607,18 @@ const buildChangeLine = (
     }
     case 'assigneeIds':
     case 'controllerIds':
+    case 'responsibleIds':
       return buildAssigneesLine(change, id);
+    case 'timeNormMinutes':
+      return {
+        id,
+        parts: change.after
+          ? [
+              textPart('Норма времени установлена: '),
+              strongPart(`${change.after} мин.`)
+            ]
+          : [textPart('Норма времени сброшена')]
+      };
     case 'tagIds':
       return buildTagsLine(change, id);
     case 'dueDate':
@@ -745,6 +751,8 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           'approvalStatus',
           'assigneeIds',
           'controllerIds',
+          'responsibleIds',
+          'timeNormMinutes',
           'tagIds',
           'dueDate',
           'startDate',
@@ -758,7 +766,12 @@ const buildEventLines = (event: ITaskHistoryEvent): ITaskHistoryLine[] => {
           lines.push(line);
         } else if (
           line &&
-          !['assigneeIds', 'controllerIds', 'tagIds'].includes(change.field) &&
+          ![
+            'assigneeIds',
+            'controllerIds',
+            'responsibleIds',
+            'tagIds'
+          ].includes(change.field) &&
           change.after
         ) {
           lines.push(line);
