@@ -46,6 +46,7 @@ import type { TMetalworkingPlanRow as MetalloworkingTableSourceItem } from '@/ap
 import { useMetalworkingTable } from '@/extensions/use-metalworking-table';
 import useMetalloworking from '@/api/metalloworking';
 import { ModelProductionOperationPos } from '@pksep/zod-shared';
+import { createTableZagPrintTable } from './table-zag';
 
 const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   const metalworkingTable = useMetalworkingTable();
@@ -1005,7 +1006,12 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
               {
                 field: column.field,
                 displayName: column.label,
-                image: column.field === tablesEnumConfig.image
+                image: column.field === tablesEnumConfig.image,
+                // Для объекта параметров печатаем те же строки, что и TableZag.
+                render:
+                  column.field === tablesEnumConfig.workpieceParameters
+                    ? item => createTableZagPrintTable(item.workpieceParameters)
+                    : undefined
               }
             ]
       )

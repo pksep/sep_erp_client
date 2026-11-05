@@ -33,12 +33,14 @@ export interface PrintElementInPageConfiguration {
   onError?: (error: unknown) => void;
 }
 
-export interface JsonPrintTableConfiguration {
-  rows: readonly object[];
+export interface JsonPrintTableConfiguration<TRow extends object = object> {
+  rows: readonly TRow[];
   columns: readonly {
     field: string;
     displayName: string;
     /** Поле содержит имя файла BaseImage, а не текст для печати. */
     image?: boolean;
+    /** Формирует содержимое сложной ячейки без преобразования объекта в строку. */
+    render?: (item: TRow) => Node;
   }[];
 }
