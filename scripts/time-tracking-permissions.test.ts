@@ -114,6 +114,8 @@ describe('time tracking role access', () => {
       `${EMPLOYEES_VIEW_PERMISSION.resource}:view`
     ]);
     await nextTick();
+    // Promise из отдельного VM-контекста завершает загрузку после Vue nextTick.
+    await Bun.sleep(0);
     expect(test.page.rows.value.map(row => [row.key, row.total])).toEqual([
       ['erp:11', 0],
       ['erp:12', 0]

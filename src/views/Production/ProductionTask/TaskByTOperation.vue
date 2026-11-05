@@ -294,6 +294,9 @@ const handlePrint = async (
     type: 'html',
     columnSelection,
     printable: 'task-by-operation-content',
+    contextSelectors: [
+      '.task-by-operation .base-page__title .base-title__title'
+    ],
     targetStyles: ['*'],
     documentTitle: 'Производственная задание',
     ignoreElements: [

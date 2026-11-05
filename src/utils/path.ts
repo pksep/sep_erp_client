@@ -27,15 +27,6 @@ const TYPESENSE_URL = import.meta.env.VITE_TYPESENSE_URL;
 const DEFAULT_AVATAR = '/img/avatar.svg';
 const DEFAULT_AVATAR_DARK = '/img/avatar-dark.svg';
 
-console.log('import.meta.env.PROD: ', import.meta.env.PROD);
-console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
-console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
-console.log('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
-console.log('TYPESENSE_API_KEY', TYPESENSE_API_KEY);
-console.log('TYPESENSE_TIMEOUT_SECONDS', TYPESENSE_TIMEOUT_SECONDS);
-console.log('TYPESENSE_URL', TYPESENSE_URL);
-console.log('import.meta.env.VITE_IS_SERVER', import.meta.env.VITE_IS_SERVER);
-
 export {
   PATH_TO_SOCKET,
   PATH_TO_FILE_CDN,
