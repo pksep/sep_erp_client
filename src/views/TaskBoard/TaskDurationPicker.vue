@@ -170,8 +170,22 @@ onBeforeUnmount((): void => {
 </script>
 
 <style scoped>
-.task-duration-picker__trigger {
-  min-width: 110px;
+.task-duration-picker .task-duration-picker__trigger {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-table);
+  border-radius: 10px;
+  background: var(--surface-overlay, #fff);
+}
+
+.task-duration-picker .task-duration-picker__trigger:not(:disabled):hover,
+.task-duration-picker .task-duration-picker__trigger[aria-expanded='true'] {
+  background: var(--table-surface-hover, #f2f7ff);
+  border-color: transparent;
 }
 
 :global(.popover-yui-kit__content:has(> .task-duration-picker__panel)) {
