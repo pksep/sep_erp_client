@@ -1,4 +1,12 @@
-import type { IzdType, ModelDeficit } from '@pksep/zod-shared';
+import type {
+  IzdType,
+  ModelDeficit,
+  DeficitComplectationComponent,
+  DeficitComplectationProduction,
+  DeficitComplectationResponse,
+  IDeepDeficitItem,
+  IDeepDeficitResponce
+} from '@pksep/zod-shared';
 
 /** Параметры поиска материалов в заказе покупателя. */
 export interface IDeficitShipmentMaterialsRequest {
@@ -55,4 +63,32 @@ export interface IDeficitApi {
   ): Promise<IDeficitShipmentMaterial[]>;
   getShipmentsForOneMaterial(id: number): Promise<IDeficitMaterialShipment[]>;
   fetchMaterialParents(id: number): Promise<TDeficitMaterialParent[]>;
+}
+
+// Дополняем контракт установленной версии zod-shared полями ответа дефицита.
+export interface IDeficitProduction extends DeficitComplectationProduction {
+  operations?: number;
+}
+
+export interface IDeficitComponent extends DeficitComplectationComponent {
+  assemble?: IDeficitProduction[];
+  metaloworking?: IDeficitProduction[];
+}
+
+export interface IDeficitResponse extends DeficitComplectationResponse {
+  cbeds: IDeficitComponent[];
+  detals: IDeficitComponent[];
+  materials: IDeficitComponent[];
+  pokDets: IDeficitComponent[];
+}
+
+export interface IDeepDeficitItemWithOperations extends IDeepDeficitItem {
+  operations?: number;
+}
+
+export interface IDeepDeficitResponse extends IDeepDeficitResponce {
+  cbeds: IDeepDeficitItemWithOperations[];
+  detals: IDeepDeficitItemWithOperations[];
+  materials: IDeepDeficitItemWithOperations[];
+  pokDets: IDeepDeficitItemWithOperations[];
 }

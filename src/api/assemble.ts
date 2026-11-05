@@ -5,14 +5,12 @@ import {
   AssemblyPaginateDtoZodType,
   assemblyWaybillType,
   CreateAssembleKitDtoType,
-  DeficitComplectationResponse,
   GetAssembleByOperationPaginationDtoZodType,
   GetAssembleComingDtoZodType,
   IComingPaginationResponse,
   GetAssemblePaginationDtoZodType,
   GetAssembleScladPaginationDtoZodType,
   GetDeepDeficitObjectDtoZodType,
-  IDeepDeficitResponce,
   IPaginationReturnData,
   IzdType,
   ModelAssemble,
@@ -25,6 +23,10 @@ import type {
   IAssemblyKitRow,
   IAssemblyOperationRow
 } from './interface/assemble.interface';
+import type {
+  IDeficitResponse,
+  IDeepDeficitResponse
+} from './interface/deficit.interface';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
@@ -48,9 +50,11 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает полный дефицит вместе со счётчиками операций выбранных путей. */
   const fetchDeepDeficit = async (
     data: GetDeepDeficitObjectDtoZodType
-  ): Promise<IDeepDeficitResponce> => {
+  ): Promise<IDeepDeficitResponse> => {
+    // Используем существующий маршрут с проверкой доступа к корню дефицита.
     const res = await serverApi.post(`/assemble/deficit/deep`, data, {
       parsed: true
     });
@@ -133,7 +137,7 @@ const useAssemble = () => {
   const fetchDeficitComplectation = async (
     id: number,
     type: IzdType
-  ): Promise<DeficitComplectationResponse> => {
+  ): Promise<IDeficitResponse> => {
     return serverApi.get(`/assemble/deficit/components/${type}/${id}`, {
       parsed: true
     });

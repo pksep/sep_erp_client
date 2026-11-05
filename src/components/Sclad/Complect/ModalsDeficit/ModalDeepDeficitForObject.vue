@@ -433,6 +433,8 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
+    // Счётчик использует техпроцесс той же сборки, что откроется по иконке.
+    operations: cbed.techProcesses?.operations?.length,
     isOrderedByStockOrder: Boolean(
       cbed?.isOrderedByStockOrder ??
         assembly.product?.isOrderedByStockOrder ??

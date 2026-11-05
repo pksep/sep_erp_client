@@ -3,16 +3,18 @@ import {
   IActualShipmentSource,
   IDeficitCompectationItem,
   IDeficitComplectationState,
+  IDeficitProductionPath,
+  IDeepDeficitComplectationInput,
   IShortDeficitComplectationInput,
   IParentDeficitComplectation,
   IRelativeActualShipmentSource
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import useAssemble from '@/api/assemble';
+import type { IDeepDeficitItemWithOperations } from '@/api/interface/deficit.interface';
 import {
   getShortDeficitValues,
   getDeepDeficitValues,
   getComplectationMeasureId,
-  type IDeepDeficitItem,
   type DeficitMaterialUnits
 } from '@pksep/zod-shared';
 import {
@@ -34,6 +36,7 @@ import { reactive } from 'vue';
 
 const useDeficitComplectation = () => {
   const { fetchDeficitComplectation, fetchDeepDeficit } = useAssemble();
+  const productionPaths = new Map<string, IDeficitProductionPath>();
 
   const state = reactive<IDeficitComplectationState>({
     assembly: null,
@@ -321,6 +324,13 @@ const useDeficitComplectation = () => {
       type: data.type,
       metalloworkingId,
       assembleId,
+      // Сохраняем счётчик выбранной сборки/МО без дополнительных запросов.
+      operations:
+        data.type === SpetificationEntityKeys.listCbed
+          ? entity.assemble?.[0]?.operations
+          : data.type === SpetificationEntityKeys.listDetal
+            ? entity.metaloworking?.[0]?.operations
+            : undefined,
       actualShipmentId: (entity as IActualShipmentSource).actual_shipment_id,
       entityType,
       id: entity.id,
@@ -341,13 +351,9 @@ const useDeficitComplectation = () => {
    * @param data
    * @returns
    */
-  const getDeepDeficitComplectation = async (data: {
-    type: SpetificationEntityKeys;
-    entity: IDeepDeficitItem & DeficitMaterialUnits;
-    assemble: ModelAssemble;
-    unit: number;
-    quantity: number;
-  }): Promise<IDeficitCompectationItem> => {
+  const getDeepDeficitComplectation = async (
+    data: IDeepDeficitComplectationInput
+  ): Promise<IDeficitCompectationItem> => {
     const entity = data.entity;
 
     const values = getDeepDeficitValues(data);
@@ -388,6 +394,8 @@ const useDeficitComplectation = () => {
 
     if (entity.parendId) {
       parent = {
+        // Принадлежность открывает своё производство, а не путь дочерней строки.
+        ...productionPaths.get(`${entity.parentType}-${entity.parendId}`),
         id: entity.parendId,
         type: EntityTypes[entity.parentType],
         name: entity.parentName,
@@ -406,6 +414,7 @@ const useDeficitComplectation = () => {
       parent,
       metalloworkingId,
       assembleId,
+      operations: entity.operations,
       actualShipmentId: (entity as IActualShipmentSource).actual_shipment_id,
       entityType,
       id: entity.childId,
@@ -490,7 +499,7 @@ const useDeficitComplectation = () => {
 
   const setDeepDeficitItems = async (
     assembly: ModelAssemble,
-    entities: (IDeepDeficitItem & DeficitMaterialUnits)[],
+    entities: (IDeepDeficitItemWithOperations & DeficitMaterialUnits)[],
     type: SpetificationEntityKeys
   ): Promise<void> => {
     const items: IDeficitCompectationItem[] = [];
@@ -533,6 +542,7 @@ const useDeficitComplectation = () => {
     }
   };
 
+  /** Загружает полный дефицит и связывает строки с путями их принадлежности. */
   const setDeepComplectations = async (
     assembly: ModelAssemble
   ): Promise<void> => {
@@ -547,6 +557,27 @@ const useDeficitComplectation = () => {
     });
 
     if (!res) return;
+
+    // Строим индекс один раз: родитель может встречаться в нескольких строках.
+    productionPaths.clear();
+    productionPaths.set(`${assembly.type_izd}-${assembly.cbed.id}`, {
+      assembleId: assembly.id,
+      operations: assembly.cbed.techProcesses?.operations?.length
+    });
+
+    for (const entity of res.cbeds) {
+      productionPaths.set(`${IzdType.cbed}-${entity.childId}`, {
+        assembleId: entity.productionEntityID,
+        operations: entity.operations
+      });
+    }
+
+    for (const entity of res.detals) {
+      productionPaths.set(`${IzdType.detal}-${entity.childId}`, {
+        metalloworkingId: entity.productionEntityID,
+        operations: entity.operations
+      });
+    }
 
     const promises = [
       setDeepDeficitItems(
