@@ -407,7 +407,7 @@ onUnmounted(() => {
   display: flex;
   max-width: min(230px, calc(100vw - 20px));
   max-height: min(180px, calc(100vh - 20px));
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
 }
 
 .tags-select__mini-options::after {
@@ -512,7 +512,7 @@ onUnmounted(() => {
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
   min-width: 160px;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
 }
 
 .tags-select__list {

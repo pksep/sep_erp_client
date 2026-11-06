@@ -534,7 +534,7 @@ onUnmounted(() => {
   border-radius: 5px;
   background: var(--surface-overlay, #fff);
   box-shadow: 0 4px 9.8px 0 #0000000d;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   list-style: none;
 }
 
@@ -656,7 +656,7 @@ onUnmounted(() => {
   border-radius: 5px;
   background: var(--white, #fff);
   box-shadow: 0 4px 9.8px #0000001c;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
 }
 
 .board-user-filter__summary-option {

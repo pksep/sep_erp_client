@@ -446,7 +446,7 @@ const printPage = async (): Promise<void> => {
         body {
           margin: 0;
           color: #1f2937;
-          font-family: Inter, Arial, sans-serif;
+          font-family: var(--font-family);
           font-size: 8pt;
         }
 

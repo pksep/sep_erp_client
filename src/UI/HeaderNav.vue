@@ -490,7 +490,7 @@ onUnmounted(() => {
 }
 
 .logo__title {
-  font-family: 'Rubic Mono One', serif;
+  font-family: var(--font-family);
   font-weight: 400;
   font-size: 8.6px;
   line-height: 11px;

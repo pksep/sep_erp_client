@@ -54,7 +54,7 @@ td.td-popover {
     var(--tooltip-neutral-bg, #262a38)
   );
   color: var(--tooltip-color, var(--text-white, #fff));
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   font-size: var(--tooltip-font-size, 14px);
   font-weight: 400;
   line-height: initial;

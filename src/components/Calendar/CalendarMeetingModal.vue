@@ -1263,7 +1263,7 @@ const { startThisTour } = useTour(
 
 .calendar-meeting-form__call label {
   color: var(--text-secondary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   line-height: 17px;
@@ -1304,7 +1304,7 @@ const { startThisTour } = useTour(
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -1401,7 +1401,7 @@ const { startThisTour } = useTour(
 
 .calendar-meeting-form__header-title {
   color: var(--text-secondary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   font-weight: 400;
   line-height: 20px;

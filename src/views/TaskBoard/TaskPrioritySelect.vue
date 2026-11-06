@@ -256,7 +256,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
   min-width: 160px;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   border: 0.5px solid var(--border-table);
 }
 
