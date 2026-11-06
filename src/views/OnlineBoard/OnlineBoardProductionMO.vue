@@ -140,7 +140,6 @@ import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   buildOnlineBoardQueries,
-  IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
@@ -171,9 +170,7 @@ const props = defineProps<{
   userIdByProductionTask?: string;
   isReadnessToComplectation?: string;
 }>();
-const initialFilters = parseOnlineBoardFilters(
-  props as unknown as IOnlineBoardQueryProps
-);
+const initialFilters = parseOnlineBoardFilters(props);
 
 const defaultExportColumns: ITableSettingsItems<tablesEnumConfig>[] = [
   {

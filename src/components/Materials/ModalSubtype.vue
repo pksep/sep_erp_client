@@ -292,7 +292,7 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
 const setData = () => {
   state.hashObjet = {};
   const parentNames = props.subtypeMaterial
-    ? props.subtypeMaterial.typeMaterials
+    ? props.subtypeMaterial.typeMaterials || []
     : props.typeMaterial
       ? [props.typeMaterial]
       : null;

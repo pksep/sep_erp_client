@@ -62,7 +62,6 @@ export const getWorkpieceCharacteristicsPayload = (
     ...defaultworkpieceCharacterization,
     dxl: { ...defaultworkpieceCharacterization.dxl }
   };
-  const numericPayload = payload as unknown as Record<string, number>;
 
   for (const item of characteristics || []) {
     const key = item?.key;
@@ -79,7 +78,7 @@ export const getWorkpieceCharacteristicsPayload = (
     }
 
     // Все характеристики в multipart JSON отправляем в одном числовом формате.
-    numericPayload[key] = normalizeFormNumber(item.znach);
+    payload[key] = normalizeFormNumber(item.znach);
   }
 
   return payload;
