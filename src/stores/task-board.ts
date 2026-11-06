@@ -1,9 +1,6 @@
+import { createRequestLimiter } from '@/utils/request-limiter';
 import { acceptHMRUpdate, defineStore } from 'pinia';
-import type {
-  IColumnUpdatePayload,
-  TColumnMovePermission,
-  TColumnStatus
-} from '@/views/TaskBoard/interface/column-status';
+import type { IColumnUpdatePayload } from '@/views/TaskBoard/interface/column-status';
 import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
 import {
   canArchiveTask,
@@ -18,10 +15,13 @@ import type { IBoardForm } from '@/views/TaskBoard/interface/board-modal';
 import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
 import useBoardApi, {
   ensureBoardPayloadWithinLimit,
-  extractBoardApiError,
-  IBoardActionResult
+  extractBoardApiError
 } from '@/api/board';
-import { IBoardTagItem, IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardActionResult } from '@/api/interface/board';
+import type {
+  IBoardTagItem,
+  IBoardUserOption
+} from '@/stores/interface/task-board-projects';
 import type {
   ITaskMovedEvent,
   ITaskRelocatedEvent
@@ -31,75 +31,24 @@ import type {
   IColumnTaskPageState,
   ITaskBoardQueryFilters
 } from '@/views/TaskBoard/interface/board-pagination';
-import type {
-  ITaskAttributeDefinition,
-  TTaskAttributeValues
-} from '@/views/TaskBoard/interface/task-attribute';
-import type { ITaskEntity } from '@/views/TaskBoard/interface/task-entity';
+import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
 import { normalizeTaskEntity } from '@/views/TaskBoard/utils/task-entity';
 
-export interface ITaskBoardBoard {
-  membersIds?: string[] | null;
-  isArchived?: boolean;
-  id: number;
-  title: string;
-  createdAt: string;
-  tasksCount: number;
-  startDate: Date | null;
-  endDate: Date | null;
-}
-
-export interface ITaskBoardColumn {
-  movePermission?: TColumnMovePermission;
-  id: number;
-  title: string;
-  color: string;
-  status: TColumnStatus | null;
-  boardId: number;
-  order: number;
-}
-
-export interface ITaskBoardTask {
-  linkedEntity?: ITaskEntity | null;
-  isArchived?: boolean;
-  id: number;
-  taskNumber: number;
-  createdById: number;
-  controllerIds?: string[];
-  responsibleIds?: string[];
-  timeNormMinutes?: number | null;
-  title: string;
-  description: string;
-  assigneeIds: string[];
-  priority: string;
-  tags: string[];
-  dueDate: Date | null;
-  startDate: Date;
-  customAttributeValues: TTaskAttributeValues;
-  approvalStatus: string;
-  columnId: number | null;
-  order: number;
-  parentTaskId: number | null;
-  updatedAt?: string;
-}
-
-export interface ITaskFormPayload {
-  controllerIds?: string[];
-  responsibleIds?: string[];
-  timeNormMinutes?: number | null;
-  linkedEntity?: ITaskEntity | null;
-  title: string;
-  description?: string;
-  priority?: string;
-  approvalStatus?: string;
-  dueDate?: Date | null;
-  startDate?: Date;
-  customAttributeValues?: TTaskAttributeValues;
-  assigneeIds?: string[];
-  tags?: string[];
-}
+import type {
+  ITaskBoardBoard,
+  ITaskBoardColumn,
+  ITaskBoardTask,
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
+export type {
+  ITaskBoardBoard,
+  ITaskBoardColumn,
+  ITaskBoardTask,
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
 
 const boardApi = useBoardApi();
+const limitColumnRequest = createRequestLimiter(4);
 // Одна очередь на задачу упорядочивает правки из карточки, модалки и подзадач.
 const taskUpdateQueues = new Map<number, Promise<void>>();
 const pendingTaskFields = new Map<number, Map<string, IPendingTaskField>>();
@@ -960,11 +909,25 @@ export const useTaskBoardStore = defineStore('task_board', {
       }
 
       try {
-        const { ok, data } = await boardApi.fetchColumnTasksPage(columnId, {
-          limit: Math.min(100, Math.max(1, limit)),
-          offset,
-          ...activeFilters
+        const response = await limitColumnRequest(async () => {
+          // Состояние фиксируется до очереди, устаревший запрос не отправляется.
+          if (
+            requestId !== page.requestId ||
+            boardRequestId !== this.boardLoadRequestId ||
+            snapshotRevision !== this.taskSnapshotRevision ||
+            !this.columns.some(column => column.id === columnId) ||
+            filterSignature !== getTaskQuerySignature(this.taskFilters)
+          )
+            return undefined;
+
+          return boardApi.fetchColumnTasksPage(columnId, {
+            limit: Math.min(100, Math.max(1, limit)),
+            offset,
+            ...activeFilters
+          });
         });
+        if (!response) return { ok: true, message: '', data: this.tasks };
+        const { ok, data } = response;
 
         // Ответ старого фильтра или ранее выбранной доски не меняет текущий экран.
         if (
@@ -1062,6 +1025,9 @@ export const useTaskBoardStore = defineStore('task_board', {
               result.ok &&
               page.hasMore &&
               page.loaded < requestedCount &&
+              boardRequestId === this.boardLoadRequestId &&
+              revision === this.taskSnapshotRevision &&
+              signature === getTaskQuerySignature(this.taskFilters) &&
               page.refreshRequestId === refreshId
             ) {
               const previousLoaded = page.loaded;

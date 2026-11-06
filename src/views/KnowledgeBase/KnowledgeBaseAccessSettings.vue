@@ -84,7 +84,7 @@
 import { computed, reactive, watch } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import knowledgeBaseApi from '@/utils/api/knowledge-base-api';
 import type { KnowledgeBaseAccessSettingsProps } from './interface/knowledge-base-access.interface';
 

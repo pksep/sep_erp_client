@@ -1,7 +1,7 @@
 import type {
   IBoardProjectItem,
   IBoardUserOption
-} from '@/stores/task-board-projects';
+} from '@/stores/interface/task-board-projects';
 import type {
   IGanttBar,
   IGanttDay,

@@ -1,4 +1,4 @@
-import type { IBoardProjectItem } from '@/stores/task-board-projects';
+import type { IBoardProjectItem } from '@/stores/interface/task-board-projects';
 
 /** Раздел главной страницы; избранное не изменяет принадлежность проекта. */
 export interface IProjectsSection {

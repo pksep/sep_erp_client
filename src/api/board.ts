@@ -42,12 +42,8 @@ import type {
 export const BOARD_PAYLOAD_LIMIT_BYTES = 50 * 1024 * 1024;
 export const BOARD_PAYLOAD_LIMIT_LABEL = '50 МБ';
 
-export interface IBoardActionResult<T = void> {
-  ok: boolean;
-  message: string;
-  data?: T;
-  warnings?: string[];
-}
+import type { IBoardActionResult } from '@/api/interface/board';
+export type { IBoardActionResult } from '@/api/interface/board';
 
 export function extractBoardApiError(body: any, fallback: string): string {
   if (!body) return fallback;

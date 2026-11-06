@@ -1,4 +1,4 @@
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 
 /** Адаптирует уже ограниченный участниками проекта справочник к компоненту чата. */

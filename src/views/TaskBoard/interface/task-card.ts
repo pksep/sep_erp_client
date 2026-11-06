@@ -1,5 +1,5 @@
 import type { TColumnStatus } from './column-status';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { TTaskBoardView } from './task-board-view';
 import type { TTaskAttributeValues } from './task-attribute';
 import type { ITaskEntity } from './task-entity';
