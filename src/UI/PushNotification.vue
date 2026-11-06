@@ -8,7 +8,14 @@
           : msg.id
       "
     >
+      <LoadingNotification
+        v-if="msg.loading"
+        :message="msg.message"
+        :style="{ marginTop: style(inx).marginTop }"
+        :title="msg.title"
+      />
       <YPushNotification
+        v-else
         :class="{
           'push-notification_persistent': msg.persistent,
           'push-notification_recalculation':
@@ -31,6 +38,7 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { computed, CSSProperties } from 'vue';
 import type { IPushNotificationProps } from './interfaces/interfaces';
+import LoadingNotification from './LoadingNotification.vue';
 
 const notificationsStore = useNotificationsStore();
 

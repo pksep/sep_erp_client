@@ -790,6 +790,7 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import DeleteButton from '@/components/UI/DeleteButton.vue';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import { useBoardSocket } from '@/views/TaskBoard/composables/useBoardSocket';
+import { useBoardConnectionNotification } from '@/views/TaskBoard/composables/useBoardConnectionNotification';
 import { useTaskPointerDrag } from '@/views/TaskBoard/composables/useTaskPointerDrag';
 import {
   deleteTaskDraft,
@@ -2625,6 +2626,8 @@ const closeColumnMenu = () => {
 
 // === WebSocket ===
 const boardSocket = useBoardSocket();
+useBoardConnectionNotification(boardSocket.connectionState);
+
 let projectLoadRequestId = 0;
 let boardSwitchRequestId = 0;
 let reconciliationTimer: ReturnType<typeof setTimeout> | null = null;

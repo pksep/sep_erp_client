@@ -91,6 +91,7 @@ function boardHarness(): IBoardReconciliationHarness {
     }).outputText,
     {
       useBoardSocket: (): typeof socket => socket,
+      useBoardConnectionNotification: ignore,
       state: { isInitialLoading: false, isBoardLoading: false },
       selectedBoardId: { value: 7 },
       projectId: { value: 1 },
