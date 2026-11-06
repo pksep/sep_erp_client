@@ -64,6 +64,7 @@
 
         <YButton
           data-testid="IssueToPull-Button-Print"
+          data-tour-id="IssueToPull-Button-Pechat-3"
           size="small"
           type="primary"
           :disabled="
@@ -81,6 +82,7 @@
         <TableExcelExportControl
           ref="excelExportControlRef"
           data-testid="IssueToPull-ExcelExport"
+          data-tour-id="IssueToPull-ExcelExport"
           selection-key="views/Sclad/IssueToPull/IssueToPull:excel"
           side-panel-target=".shipments-table-block__table-wrapper"
           side-panel

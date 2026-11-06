@@ -13,6 +13,7 @@
       <main class="order-complect__main">
         <YCalendar
           class="order-complect__calendar"
+          data-tour-id="OrderComplit-Filter-ShipmentDate"
           is-range
           :range
           @change="handleRange"

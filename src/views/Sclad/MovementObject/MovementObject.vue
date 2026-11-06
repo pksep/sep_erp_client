@@ -24,6 +24,7 @@
           <YCalendar
             class="movement-object__calendar"
             data-testid="MovementObject-MovementObject-DatePicterRange"
+            data-tour-id="MovementObject-Filter-DateRange"
             is-range
             :range
             @change="handleChange"
