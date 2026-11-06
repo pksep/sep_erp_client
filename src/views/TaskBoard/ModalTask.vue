@@ -326,15 +326,16 @@
             class="task-modal__attr-row"
             :inert="!fieldPermissions.canEditFields || undefined"
           >
-            <template #label
-              ><YIcon
+            <template #label>
+              <YIcon
+                aria-hidden="true"
                 color="var(--text-secondary)"
-                name="task-assignees"
+                name="task-controller"
                 :height="16"
                 :width="16"
               />
-              <span>Контроллер</span></template
-            >
+              <span>Контроллер</span>
+            </template>
             <BoardUserFilter
               class="task-modal__compact-filter"
               data-tour-id="ModalTask-Controllers"
