@@ -135,7 +135,7 @@
           <CommentCounter
             v-if="!summaryOnly && task"
             class="task-card__comments"
-            :total="commentCounter?.total ?? 0"
+            :total="task.commentsCount ?? 0"
             :unread="commentCounter?.unread ?? 0"
           />
         </slot>

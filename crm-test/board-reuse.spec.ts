@@ -177,9 +177,9 @@ describe('Original project components remain canonical', () => {
   it('updates subtask progress and uses an icon alone for a separately displayed subtask', async (): Promise<void> => {
     const wrapper = mount(TaskCard, {
       props: {
-        task,
+        task: { ...task, commentsCount: 7 },
         subtaskCounter: { completed: 2, total: 10 },
-        commentCounter: { total: 7, unread: 1 }
+        commentCounter: { total: 99, unread: 1 }
       }
     });
 
@@ -188,6 +188,9 @@ describe('Original project components remain canonical', () => {
       'Подзадачи: выполнено 2 из 10'
     );
     expect(wrapper.get('.comment-counter__total').text()).toBe('7');
+    // Ноль из ответа задачи не подменяется старым отдельным счётчиком.
+    await wrapper.setProps({ task: { ...task, commentsCount: 0 } });
+    expect(wrapper.get('.comment-counter__total').text()).toBe('0');
     expect(
       wrapper.get('.task-card__bottom-right').findAll('[role="img"]')
     ).toHaveLength(2);

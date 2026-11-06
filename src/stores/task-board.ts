@@ -60,6 +60,7 @@ export interface ITaskBoardColumn {
 }
 
 export interface ITaskBoardTask {
+  commentsCount?: number;
   linkedEntity?: ITaskEntity | null;
   isArchived?: boolean;
   id: number;
@@ -181,8 +182,13 @@ function mapColumn(column: any, fallbackOrder = 0): ITaskBoardColumn {
   };
 }
 
+/** Сохраняет метаданные HTTP; события без счётчика не стирают его подтверждённое значение. */
 function mapTask(task: any): ITaskBoardTask {
   return {
+    // WebSocket-снимки задач могут не содержать количество комментариев.
+    ...(Number.isSafeInteger(task.commentsCount) && task.commentsCount >= 0
+      ? { commentsCount: task.commentsCount }
+      : {}),
     linkedEntity: normalizeTaskEntity(task.linkedEntity),
     isArchived: Boolean(task.deletedAt),
     id: task.id,

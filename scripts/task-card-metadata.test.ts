@@ -9,8 +9,51 @@ import type {
   ITaskBoardColumn
 } from '../src/stores/task-board';
 import type { ITaskCardSubtaskCounter } from '../src/views/TaskBoard/interface/task-card';
+import type { ITaskCountSnapshotHarness } from './interface/task-card-metadata';
 
 describe('board card subtask metadata', () => {
+  it('takes comment totals from tasks and preserves them through WebSocket snapshots without a count', (): void => {
+    const source = readFileSync('src/stores/task-board.ts', 'utf8');
+    const ast = ts.createSourceFile(
+      'task-board.ts',
+      source,
+      ts.ScriptTarget.Latest,
+      true
+    );
+    const declarations = ast.statements
+      .filter(
+        node =>
+          ts.isFunctionDeclaration(node) &&
+          ['mapTask', 'cloneTask', 'mergeTaskSnapshot'].includes(
+            node.name?.text ?? ''
+          )
+      )
+      .map(node => node.getText(ast))
+      .join('\n');
+    const harness = runInNewContext(
+      ts.transpileModule(`${declarations}\n({ mapTask, mergeTaskSnapshot });`, {
+        compilerOptions: { target: ts.ScriptTarget.ES2022 }
+      }).outputText,
+      {
+        normalizeTaskEntity: (): null => null,
+        pendingTaskFields: new Map()
+      }
+    ) as ITaskCountSnapshotHarness;
+
+    const task = harness.mapTask({ id: 7, commentsCount: 12 });
+    expect(task.commentsCount).toBe(12);
+    harness.mergeTaskSnapshot(
+      task,
+      harness.mapTask({ id: 7, title: 'Изменено через WS' })
+    );
+    expect(task.commentsCount).toBe(12);
+    harness.mergeTaskSnapshot(
+      task,
+      harness.mapTask({ id: 7, commentsCount: 0 })
+    );
+    expect(task.commentsCount).toBe(0);
+  });
+
   it('counts hidden children across columns and reacts to moves and completion status', (): void => {
     const source = readFileSync('src/views/TaskBoard/ProjectPage.vue', 'utf8');
     const script = parse(source).descriptor.scriptSetup!.content;

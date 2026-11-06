@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { getBoardRequestAction } from '../src/utils/permissions/board-request-action';
 
-it('reads board card comment counters with project view permission', (): void => {
-  expect(getBoardRequestAction('POST', '/tasks/comment-counters')).toBe('view');
-});
-
 describe('board archive permissions', () => {
   it('uses update permission for restoring existing boards and tasks', (): void => {
     expect(getBoardRequestAction('POST', '/boards/1/restore')).toBe('update');

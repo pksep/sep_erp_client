@@ -1659,23 +1659,6 @@ const subtaskCounters = computed(
   }
 );
 
-/** Пакет счётчиков содержит только карточки загруженной части доски. */
-const visibleCommentTaskIds = computed((): number[] =>
-  [...visibleTasksByColumn.value.values()].flat().map(task => task.id)
-);
-
-/** Просмотр доски обновляет суммы, сохраняя непрочитанные комментарии. */
-const refreshBoardComments = (): void => {
-  // Скрытая вкладка и режим отдельной модалки не опрашивают карточки доски.
-  if (document.visibilityState !== 'visible' || props.modalOnly) return;
-
-  void commentCounters.refreshTasks(visibleCommentTaskIds.value);
-};
-
-watch(() => visibleCommentTaskIds.value.join(','), refreshBoardComments, {
-  immediate: true
-});
-
 // Фильтр, удаление карточки и ответ запроса могут убрать scrollbar без события resize.
 watch(
   () =>
@@ -2707,16 +2690,18 @@ const scheduleBoardReconciliation = (full = false): void => {
 /** Возвращение из фоновой вкладки восполняет события, пропущенные во время сна браузера. */
 const handleBoardVisibility = (): void => {
   if (document.visibilityState !== 'visible') return;
-  refreshBoardComments();
   boardSocket.connect();
   scheduleBoardReconciliation(true);
 };
 
-/** При потере realtime временно сверяет данные; исправный канал не дублируется HTTP-опросом. */
+/** Обновляет комментарии вместе с задачами; при потере realtime сверяет всю доску. */
 const handleBoardFallback = (): void => {
-  // Комментарии обслуживает отдельный сервис, поэтому их суммы обновляются и при рабочем WS.
-  if (!pageDisposed) refreshBoardComments();
-  if (pageDisposed || boardSocket.connectionState.value === 'connected') return;
+  // Счётчики приходят в страницах задач, поэтому отдельный запрос им не требуется.
+  if (pageDisposed || document.visibilityState !== 'visible') return;
+  if (boardSocket.connectionState.value === 'connected') {
+    if (!props.modalOnly) scheduleBoardReconciliation();
+    return;
+  }
 
   handleBoardVisibility();
 };

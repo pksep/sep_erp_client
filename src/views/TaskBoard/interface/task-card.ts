@@ -6,6 +6,7 @@ import type { ITaskEntity } from './task-entity';
 import type { ICommentCounter } from '@/components/Comments/interfaces/comment-counter';
 
 export interface ITask {
+  commentsCount?: number;
   linkedEntity?: ITaskEntity | null;
   createdById?: number;
   controllerIds?: string[];

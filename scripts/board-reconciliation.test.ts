@@ -27,11 +27,6 @@ function boardHarness(): IBoardReconciliationHarness {
   const lifecycle = ast.statements
     .filter(
       node =>
-        (ts.isVariableStatement(node) &&
-          node.declarationList.declarations.some(
-            declaration =>
-              declaration.name.getText(ast) === 'refreshBoardComments'
-          )) ||
         (ts.isFunctionDeclaration(node) &&
           node.name?.text === 'setupWsHandlers') ||
         (ts.isExpressionStatement(node) &&
@@ -47,8 +42,7 @@ function boardHarness(): IBoardReconciliationHarness {
     structure: 0,
     columns: 0,
     users: 0,
-    openTasks: 0,
-    comments: 0
+    openTasks: 0
   };
   const connection: IBoardReconciliationHarness['connection'] = {
     value: 'connected'
@@ -101,13 +95,6 @@ function boardHarness(): IBoardReconciliationHarness {
       selectedBoardId: { value: 7 },
       projectId: { value: 1 },
       boardColumns: { value: [{ id: 42 }] },
-      visibleCommentTaskIds: { value: [151, 64] },
-      commentCounters: {
-        async refreshTasks(taskIds: number[]): Promise<void> {
-          expect(taskIds).toEqual([151, 64]);
-          requests.comments += 1;
-        }
-      },
       columnCapacities: { 42: 1 },
       getColumnPageState: (): { loaded: number } => ({ loaded: 1 }),
       getTaskQueryFilters: (): Record<string, never> => ({}),
@@ -187,7 +174,7 @@ function boardHarness(): IBoardReconciliationHarness {
 }
 
 describe('board background reconciliation', () => {
-  it('makes no snapshot requests during repeated idle ticks with a healthy connection', async (): Promise<void> => {
+  it('refreshes counts through task pages without reloading structure and users during idle ticks', async (): Promise<void> => {
     const board = boardHarness();
     await board.mount();
     expect(board.delays).toEqual([30000]);
@@ -198,10 +185,9 @@ describe('board background reconciliation', () => {
     expect(board.requests).toEqual({
       connection: 1,
       structure: 0,
-      columns: 0,
+      columns: 5,
       users: 0,
-      openTasks: 0,
-      comments: 5
+      openTasks: 0
     });
   });
 
@@ -222,7 +208,7 @@ describe('board background reconciliation', () => {
       board.connection.value = 'connected';
       board.tick();
       await board.flush();
-      expect(board.requests.columns).toBe(1);
+      expect(board.requests.columns).toBe(2);
     }
   );
 
@@ -234,7 +220,6 @@ describe('board background reconciliation', () => {
     board.tick();
     await board.flush();
     expect(board.requests.columns).toBe(0);
-    expect(board.requests.comments).toBe(0);
 
     board.document.visibilityState = 'visible';
     board.connection.value = 'connected';

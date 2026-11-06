@@ -13,20 +13,11 @@ const reads: {
   taskId: number;
   resolve: (response: { ok: boolean; data: IPersonalCommentCounters }) => void;
 }[] = [];
-const batches: {
-  taskIds: number[];
-  resolve: (response: { ok: boolean; data: IPersonalCommentCounters }) => void;
-}[] = [];
-
 mock.module('../src/stores/auth', () => ({
   useAuthStore: (): typeof auth => auth
 }));
 mock.module('../src/api/board', () => ({
   default: () => ({
-    fetchTaskCommentCounters: (
-      taskIds: number[]
-    ): Promise<{ ok: boolean; data: IPersonalCommentCounters }> =>
-      new Promise(resolve => batches.push({ taskIds, resolve })),
     fetchPersonalCommentCounters: (
       scope: string
     ): Promise<{ ok: boolean; data: IPersonalCommentCounters }> =>
@@ -115,54 +106,6 @@ reads[4].resolve({
 });
 await previous;
 assert.equal(store.taskCounter(999), undefined);
-
-// Пакеты доски включают чужие личным спискам задачи и подтверждённые нули.
-const boardCounters = store.refreshTasks([151, 64, 151]);
-await store.refreshTasks([151]);
-assert.equal(batches.length, 1);
-assert.deepEqual(batches[0].taskIds, [151, 64]);
-batches[0].resolve({ ok: true, data: { ...page(), taskIds: [151, 64] } });
-await boardCounters;
-assert.equal(store.taskCounter(151)?.total, 5);
-assert.equal(store.taskCounter(64)?.total, 0);
-assert.equal(store.taskCounter(999), undefined);
-
-const failedBatch = store.refreshTasks([151]);
-batches[1].resolve({ ok: false, data: page(0, false) });
-await failedBatch;
-assert.equal(store.taskCounter(151)?.total, 5);
-
-// Поздний пакет не откатывает результат прочтения открытой задачи.
-const staleBatch = store.refreshTasks([151]);
-const freshRead = store.markTaskRead(151);
-reads[5].resolve({ ok: true, data: page(0, false) });
-await freshRead;
-batches[2].resolve({ ok: true, data: page(3, false) });
-await staleBatch;
-assert.equal(store.taskCounter(151)?.unread, 0);
-
-const oldSessionBatch = store.refreshTasks([151]);
-auth._sessionRevision += 1;
-batches[3].resolve({ ok: true, data: page(3, false) });
-await oldSessionBatch;
-assert.equal(store.taskCounter(151), undefined);
-
-// Больше 500 карточек разбиваются по лимиту существующего шлюза ERP.
-const manyIds = Array.from({ length: 501 }, (_, index) => index + 1);
-const manyCounters = store.refreshTasks(manyIds);
-assert.equal(batches[4].taskIds.length, 500);
-batches[4].resolve({
-  ok: true,
-  data: { total: 0, unread: 0, taskIds: manyIds.slice(0, 500), tasks: [] }
-});
-await nextTick();
-assert.deepEqual(batches[5].taskIds, [501]);
-batches[5].resolve({
-  ok: true,
-  data: { total: 0, unread: 0, taskIds: [501], tasks: [] }
-});
-await manyCounters;
-assert.equal(store.taskCounter(501)?.total, 0);
 
 console.log(
   'Task comment counters: scope totals, read updates, failures, races, queued reads and session isolation passed'
