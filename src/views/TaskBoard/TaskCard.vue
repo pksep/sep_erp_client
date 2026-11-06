@@ -469,14 +469,18 @@ const assignees = computed(() =>
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__assignees {
+.task-card.task-card--list .task-card__subtasks {
   order: 5;
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__comments,
-.task-card.task-card--list .task-card__subtasks {
+.task-card.task-card--list .task-card__comments {
   order: 6;
+  margin-left: 12px;
+}
+
+.task-card.task-card--list .task-card__assignees {
+  order: 7;
   margin-left: 12px;
 }
 
