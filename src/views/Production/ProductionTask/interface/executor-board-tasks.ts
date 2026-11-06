@@ -5,6 +5,10 @@ import type { ITaskEntity } from '@/views/TaskBoard/interface/task-entity';
 export interface IExecutorBoardTask {
   id: number;
   projectId?: number;
+  attributesOwnerOnly?: boolean;
+  createdById?: number;
+  controllerIds?: number[];
+  responsibleIds?: number[];
   columnStatus?: string | null;
   deletedAt?: string | null;
   timeNormMinutes?: number | null;
@@ -25,6 +29,7 @@ export interface IExecutorBoardTaskPage {
     task: IExecutorBoardTask;
     projectId: number;
     projectPrefix: string;
+    attributesOwnerOnly?: boolean;
     columnStatus?: string | null;
   }[];
   offset: number;
@@ -37,6 +42,7 @@ export interface IExecutorBoardTaskRow {
   image?: string;
   timeNormMinutes: number;
   startTimeValue?: string | null;
+  canEditStartDate?: boolean;
   cells: Partial<Record<tablesEnumConfig, string>>;
 }
 
@@ -47,6 +53,11 @@ export interface IExecutorBoardTaskRowsProps {
   offset: number;
   executorId: number;
   executorName: string;
+}
+
+export interface IExecutorBoardTaskRowsEmit {
+  (e: 'openTask', row: IExecutorBoardTaskRow): void;
+  (e: 'editStartTime', row: IExecutorBoardTaskRow): void;
 }
 
 export interface IExecutorBoardTasksState {

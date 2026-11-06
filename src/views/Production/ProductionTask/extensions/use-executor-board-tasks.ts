@@ -96,8 +96,14 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
         if (!response.ok) throw new Error('Board tasks unavailable');
 
         // Статус и проект нужны для видимости и штатного модального окна.
-        response.data.items.forEach(({ task, projectId, columnStatus }) =>
-          tasks.set(task.id, { ...task, projectId, columnStatus })
+        response.data.items.forEach(
+          ({ task, projectId, columnStatus, attributesOwnerOnly }) =>
+            tasks.set(task.id, {
+              ...task,
+              projectId,
+              columnStatus,
+              attributesOwnerOnly
+            })
         );
 
         if (!response.data.hasMore) break;

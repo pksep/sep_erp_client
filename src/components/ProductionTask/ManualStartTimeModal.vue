@@ -12,7 +12,7 @@
         id="manual-start-time-modal-title"
         class="manual-start-time-modal__title"
       >
-        Начало работ по операции
+        {{ props.title }}
       </h3>
 
       <div class="manual-start-time-modal__editors">
@@ -86,8 +86,9 @@
         </YButton>
 
         <YButton
+          v-if="props.showReset"
           class="manual-start-time-modal__reset"
-          :disabled="!props.isManualStartTime"
+          :disabled="!props.isManualStartTime || props.submitting"
           :size="SizesEnum.little"
           :type="ButtonTypeEnum.secondary"
           @click="resetStartTime"
@@ -96,7 +97,7 @@
         </YButton>
 
         <YButton
-          :disabled="!state.selectedDate"
+          :disabled="!state.selectedDate || props.submitting"
           :size="SizesEnum.little"
           :type="ButtonTypeEnum.primary"
           @click="saveStartTime"
@@ -129,6 +130,9 @@ defineOptions({ name: 'ManualStartTimeModal' });
 
 const props = withDefaults(defineProps<IManualStartTimeModalProps>(), {
   isManualStartTime: false,
+  title: 'Начало работ по операции',
+  showReset: true,
+  submitting: false,
   open: false,
   startTime: null
 });
@@ -149,6 +153,8 @@ const calendarIcons = [
 
 /** Закрывает окно без изменения времени. */
 const closeModal = (): void => {
+  if (props.submitting) return;
+
   // Родитель хранит выбранную строку и очищает её после закрытия.
   emit('unmount-close');
 };
@@ -189,7 +195,7 @@ const toggleClock = (): void => {
 /** Передаёт выбранное ручное время родительской странице. */
 const saveStartTime = (): void => {
   // Пустую дату нельзя сохранить как ручное значение.
-  if (!state.selectedDate) return;
+  if (!state.selectedDate || props.submitting) return;
 
   // Сервер дополнительно нормализует дату по производственному календарю.
   emit('unmount-submit', new Date(state.selectedDate));
@@ -197,6 +203,8 @@ const saveStartTime = (): void => {
 
 /** Возвращает операцию в automatic-очередь. */
 const resetStartTime = (): void => {
+  if (props.submitting || !props.showReset || !props.isManualStartTime) return;
+
   // Null является явной командой сброса ручного переопределения.
   emit('unmount-submit', null);
 };

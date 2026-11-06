@@ -1,4 +1,10 @@
 import useProductionTask from '@/api/production-task';
+import useBoardApi from '@/api/board';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { addBoardTaskWorkload } from './board-task-workload';
+import type { IExecutorWorkloadTask } from '../interface/board-task-workload';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
 import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
 import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
@@ -29,6 +35,8 @@ const useWorkloadTable = (
 ): IUseWorkloadTableReturn => {
   // Используем общую точку входа без изменения серверных расчётов.
   const { fetchWorkloadByEntity } = useProductionTask();
+  const { fetchExecutorWorkload } = useBoardApi();
+  const permissions = usePermissionsStore();
 
   const state = reactive<IWorkloadTableState>({
     items: [],
@@ -74,7 +82,39 @@ const useWorkloadTable = (
       }
     });
 
-    return response ? response.map(getTableItem) : null;
+    if (!response) return null;
+
+    const items = response.map(getTableItem);
+
+    // Оборудование и читатели без доступа к проектам сохраняют прежний ERP-сценарий.
+    if (
+      pageFilters.entityType !== StockOrderType.ass ||
+      !IS_BOARD_SERVICE_ENABLED ||
+      !permissions.canRequirement(PROJECTS_PERMISSIONS.view) ||
+      !items.length
+    )
+      return items;
+
+    const start = new Date(`${dates[0]}T00:00:00`);
+    const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
+    end.setDate(end.getDate() + 1);
+    const ids = items.map(item => item.executer.id);
+    const tasks: IExecutorWorkloadTask[] = [];
+
+    // Пакет по 250 ресурсов ограничивает URL; запросов на каждого сотрудника нет.
+    for (let index = 0; index < ids.length; index += 250) {
+      const result = await fetchExecutorWorkload(
+        ids.slice(index, index + 250),
+        start.toISOString(),
+        end.toISOString()
+      );
+
+      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
+
+      tasks.push(...result.data);
+    }
+
+    return addBoardTaskWorkload(items, tasks, dates);
   };
 
   /** Запрашивает загрузку с совместимыми фильтрами подразделения и операции. */
@@ -201,7 +241,18 @@ const useWorkloadTable = (
           days.set(day.workDate, day);
         }
 
-        return { ...item, days: [...days.values()] };
+        const projects = new Map(
+          (item.projects ?? []).map(project => [project.projectId, project])
+        );
+
+        for (const project of nextItem?.projects ?? [])
+          projects.set(project.projectId, project);
+
+        return {
+          ...item,
+          projects: [...projects.values()],
+          days: [...days.values()]
+        };
       });
       state.dates.push(...dates);
       state.hasMoreDates =

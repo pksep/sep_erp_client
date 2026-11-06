@@ -35,6 +35,35 @@ const tasks: IExecutorBoardTask[] = [
 ];
 
 describe('Board tasks in executor production table', () => {
+  it('uses the card permissions for the task start calendar without confusing ERP and Board IDs', () => {
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null, '7')[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null, '71')[0].canEditStartDate
+    ).toBe(false);
+    expect(
+      getExecutorBoardTaskRows(
+        [{ ...tasks[0], controllerIds: [9] }],
+        '',
+        null,
+        null,
+        '9'
+      )[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(
+        [{ ...tasks[0], attributesOwnerOnly: false }],
+        '',
+        null,
+        null,
+        '9'
+      )[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null)[0].canEditStartDate
+    ).toBe(false);
+  });
   it('shows task fields without inventing production IDs, quantities or operations', () => {
     const rows = getExecutorBoardTaskRows(tasks, '', null, null);
     expect(rows).toHaveLength(2);
@@ -60,7 +89,7 @@ describe('Board tasks in executor production table', () => {
     expect(
       rows[0].cells[tablesEnumConfig.calculatedCreateTime]
     ).toBeUndefined();
-    expect(rows[0].cells[tablesEnumConfig.startTime]).toBe('21.10.2026');
+    expect(rows[0].cells[tablesEnumConfig.startTime]).toBe('21.10.2026\n23:00');
     expect(
       rows[0].cells[tablesEnumConfig.entityCalculatedCreateTimeColumn]
     ).toBe('22.10.2026 23:59');

@@ -7,6 +7,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const taskByUserTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="ExecutorBoardTaskRows-StartTime"]' },
+    content: {
+      title: 'Начало работ по задаче',
+      description:
+        'Календарь рядом с началом работ задачи меняет её поле «Дата начала работ». Выберите дату и время и сохраните: строка, порядок по началу работ и загрузка исполнителя обновятся. Изменение доступно по тем же правам, что в карточке задачи; начало не может быть позже срока готовности.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-CalcType"]' },
     content: {
       title: 'Тип расчёта начала работ',

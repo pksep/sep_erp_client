@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+import * as Vue from 'vue';
+import { StockOrderType } from '@pksep/zod-shared';
+import { addBoardTaskWorkload } from '../src/components/ProductionTask/Workload/extension/board-task-workload';
+import { mergeWorkloadWorkdays } from '../src/components/ProductionTask/Workload/extension/merge-workload-workdays';
+import type { IWorkloadBoardHarness } from './interface/workload-board-harness';
+
+const source = readFileSync(
+  new URL(
+    '../src/components/ProductionTask/Workload/extension/use-workload-table.ts',
+    import.meta.url
+  ),
+  'utf8'
+);
+
+/** Исполняет настоящий загрузчик с настоящим Vue lifecycle и управляемыми ответами API. */
+function harness(allowProjects = true): IWorkloadBoardHarness {
+  const calls: IWorkloadBoardHarness['calls'] = [];
+  const replies: IWorkloadBoardHarness['replies'] = [];
+  const imports: Record<string, unknown> = {
+    vue: Vue,
+    '@pksep/zod-shared': { StockOrderType },
+    '@/api/production-task': {
+      default: (): object => ({
+        fetchWorkloadByEntity: async (): Promise<object[]> => [
+          {
+            responsibleInfo: { id: 71, login: 'Грибовский' },
+            operationWorkload: [],
+            workdays: []
+          }
+        ]
+      })
+    },
+    '@/api/board': {
+      default: (): object => ({
+        fetchExecutorWorkload: async (
+          ids: number[],
+          start: string,
+          end: string
+        ): Promise<IWorkloadBoardHarness['replies'][number]> => {
+          calls.push({ ids, start, end });
+
+          return replies.shift() ?? { ok: true, data: [] };
+        }
+      })
+    },
+    '@/stores/permissions': {
+      usePermissionsStore: (): object => ({
+        canRequirement: (): boolean => allowProjects
+      })
+    },
+    '@/utils/permissions/permission-policies': {
+      PROJECTS_PERMISSIONS: { view: {} }
+    },
+    '@/utils/development-services': { IS_BOARD_SERVICE_ENABLED: true },
+    './board-task-workload': { addBoardTaskWorkload },
+    './merge-workload-workdays': { mergeWorkloadWorkdays },
+    '@/components/ProductionTask/Workload/constants': {
+      WORKLOAD_PAGE_DAYS: 14
+    },
+    '@/components/ProductionTask/Workload/extension/workload-range': {
+      normalizeWorkloadRange: (range: object): object => range
+    },
+    '@/utils/date/default-date': {
+      getFormatedDate: (date: Date): string =>
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+      getTimeForRequest: (range: object): object => range
+    },
+    '@/utils/helpers/is-abort-error': { isAbortError: (): boolean => false },
+    '@/utils/helpers/show-message': { showMessage: (): void => {} }
+  };
+  const module = {
+    exports: {} as { default: () => IWorkloadBoardHarness['model'] }
+  };
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022
+    }
+  });
+  runInNewContext(compiled.outputText, {
+    module,
+    exports: module.exports,
+    require: (name: string): unknown => {
+      if (!(name in imports)) throw new Error(`Unexpected dependency: ${name}`);
+
+      return imports[name];
+    }
+  });
+  const scope = Vue.effectScope();
+  const model = scope.run(module.exports.default)!;
+
+  return { model, scope, calls, replies };
+}
+
+describe('Large workload Board loading', () => {
+  it('loads a batch for ERP resources and merges date pages without duplicate project labels or hours', async (): Promise<void> => {
+    const test = harness();
+    const task = {
+      executorId: 71,
+      taskId: 1,
+      projectId: 2,
+      projectName: 'Проект',
+      timeNormMinutes: 60,
+      startDate: '2026-11-06T09:00:00',
+      dueDate: '2026-11-06T18:00:00'
+    };
+    test.replies.push(
+      { ok: true, data: [task] },
+      {
+        ok: true,
+        data: [
+          {
+            ...task,
+            taskId: 2,
+            startDate: '2026-11-20T09:00:00',
+            dueDate: '2026-11-20T18:00:00'
+          }
+        ]
+      }
+    );
+
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass, null, null, {
+        start: new Date(2026, 10, 6),
+        end: null
+      });
+      await test.model.fetchNextDays();
+      expect(test.calls.map(call => call.ids)).toEqual([[71], [71]]);
+      expect(test.model.state.dates).toHaveLength(28);
+      expect(test.model.state.items[0].projects).toEqual([
+        { projectId: 2, projectName: 'Проект' }
+      ]);
+      expect(
+        test.model.state.items[0].days.find(
+          day => day.workDate === '2026-11-06'
+        )?.normHours
+      ).toBe(60);
+      expect(
+        test.model.state.items[0].days.find(
+          day => day.workDate === '2026-11-20'
+        )?.normHours
+      ).toBe(60);
+      expect(new Date(test.calls[0].start).getHours()).toBe(0);
+      expect(new Date(test.calls[0].end).getDate()).toBe(20);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
+  it('keeps equipment and readers without projects on the existing ERP path', async (): Promise<void> => {
+    for (const [type, access] of [
+      [StockOrderType.metall, true],
+      [StockOrderType.ass, false]
+    ] as const) {
+      const test = harness(access);
+      try {
+        await test.model.fetchWorkload(type);
+        expect(test.calls).toHaveLength(0);
+        expect(test.model.state.isFetchError).toBe(false);
+        expect(test.model.state.items).toHaveLength(1);
+      } finally {
+        test.scope.stop();
+      }
+    }
+  });
+
+  it('does not display an incomplete zero workload when Board fails', async (): Promise<void> => {
+    const test = harness();
+    test.replies.push({ ok: false, data: [] });
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass);
+      expect(test.model.state.isFetchError).toBe(true);
+      expect(test.model.state.items).toHaveLength(0);
+    } finally {
+      test.scope.stop();
+    }
+  });
+});

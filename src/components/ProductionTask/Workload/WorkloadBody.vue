@@ -292,6 +292,8 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
       // Ошибка локального хранилища не отменяет уже созданную на сервере задачу.
     });
     showSuccess('Задача создана');
+    // Новая норма и проект становятся видны без перезагрузки страницы.
+    await refreshWorkload();
   } finally {
     isTaskSaving.value = false;
   }
