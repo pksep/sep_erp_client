@@ -411,6 +411,7 @@
             >
             <TaskTagsSelect
               v-model="state.form.tags"
+              semantic-colors
               :data-testid="`${props.dataTestid}-TagsSelect`"
               :options="tagOptions"
             />
@@ -678,6 +679,7 @@
                   <TaskTagsSelect
                     v-permission-disabled="PROJECTS_PERMISSIONS.update"
                     fixed-dropdown
+                    semantic-colors
                     :model-value="sub.tags"
                     :options="tagOptions"
                     @update:model-value="

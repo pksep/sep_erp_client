@@ -103,6 +103,7 @@
               :disallow-null="disallowNullTag"
               :model-value="task?.tags ?? tags"
               :options="tagOptions"
+              :semantic-colors="Boolean(task)"
               :single="singleTag"
               @update:model-value="val => $emit('update:tags', val)"
             />
@@ -357,6 +358,12 @@ const assignees = computed(() =>
 }
 
 .task-card__tags :deep(.tags-select__trigger > .tags-select__badge) {
+  min-width: 0;
+}
+
+.task-card__tags :deep(.tags-select__trigger > span.tags-select__badge),
+.task-card__tags
+  :deep(.tags-select__trigger > .tags-select__badge .badges-text) {
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 2px 6px 3px;

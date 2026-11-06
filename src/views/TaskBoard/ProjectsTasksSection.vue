@@ -111,6 +111,7 @@
               <TaskTagsSelect
                 v-if="item.task.tags?.length"
                 inert
+                semantic-colors
                 :model-value="item.task.tags"
                 :options="projectTags(item.projectId)"
               />
