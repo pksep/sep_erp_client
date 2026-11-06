@@ -62,7 +62,8 @@
             {
               'workload-table__th_past':
                 new Date(date) < new Date() && !(getLocalDate(date) === today),
-              'workload-table__th_first-date': idx === 0
+              'workload-table__th_first-date': idx === 0,
+              'workload-table__th_weekend': isWorkloadWeekend(date)
             }
           ]"
           :data-testid="`${dataTestid}-HeadRow-ThDate`"
@@ -72,6 +73,7 @@
               : `WorkloadTable-Th-ExecuterDate-${idx}`
           "
         >
+          {{ getWorkloadWeekday(date) }}<br />
           {{ getLocalDate(date) }}
 
           <template v-if="getLocalDate(date) === today">
@@ -240,6 +242,7 @@
               class="workload-table__td workload-table__td_date center"
               :class="[
                 {
+                  'workload-table__td_weekend': isWorkloadWeekend(date),
                   'workload-table__td_green':
                     executer.daysMap[date]?.deltaTime > 0 ||
                     (executer.daysMap[date]?.normHours > 0 &&
@@ -299,6 +302,7 @@
                     executer.daysMap[date]?.hasReadinessDelay
                   "
                   :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                   @click="
                     handleClickOnExecuter(executer.executer.id, date, true)
                   "
@@ -341,6 +345,10 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import {
+  getWorkloadWeekday,
+  isWorkloadWeekend
+} from './extension/workload-date';
 
 defineOptions({
   name: 'WorkloadTable'
@@ -647,6 +655,15 @@ th.workload-table__th {
 
 .workload-table__th_past {
   background-color: var(--table-surface-ban);
+}
+
+/* Выходные выделяются и в прошлых датах; статусы загрузки остаются в ячейках. */
+.workload-table__th_weekend {
+  color: var(--text-link);
+}
+
+.workload-table__td_weekend {
+  background-color: var(--table-surface-accent);
 }
 
 .workload-table__row_operation .workload-table__td:first-child {

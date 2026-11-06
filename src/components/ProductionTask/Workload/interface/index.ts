@@ -115,6 +115,7 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  workdayMinutes?: number;
   hasReadinessDelay?: boolean;
 }
 
