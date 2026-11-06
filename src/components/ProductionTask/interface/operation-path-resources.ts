@@ -5,6 +5,8 @@ export interface IOperationPathResourceProps {
   productionTaskId?: number | null;
   entityId: number;
   equipment?: boolean;
+  /** Обозначение или наименование сущности с учётом настроенных исключений. */
+  searchQuery?: string;
   /** Количество у ресурса показывается только при нескольких строках назначения. */
   split?: boolean;
   /** Полный контекст нужен для запрета повторного ресурса в соседних долях. */
