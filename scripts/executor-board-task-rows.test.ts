@@ -8,7 +8,7 @@ Object.defineProperty(globalThis, 'document', {
   configurable: true,
   value: { documentElement: { lang: 'ru' } }
 });
-const { getExecutorBoardTaskRows } = await import(
+const { getExecutorBoardTaskRows, addExecutorBoardTaskWorkload } = await import(
   '../src/views/Production/ProductionTask/utils/executor-board-task-rows'
 );
 // Сам маппинг далее использует предусмотренный утилитой режим без DOM.
@@ -22,6 +22,9 @@ const tasks: IExecutorBoardTask[] = [
     description: '<p>Согласовать размеры</p>',
     startDate: '2026-10-21T23:00:00',
     dueDate: '2026-10-22T23:59:59',
+    timeNormMinutes: 90,
+    linkedEntity: { type: 'detal', id: 1, name: 'Деталь', designation: 'Д-01' },
+    linkedEntityImage: '/images/detail.png',
     assignees: [{ userId: 7, user: { login: 'Иванов' } }]
   },
   {
@@ -32,6 +35,35 @@ const tasks: IExecutorBoardTask[] = [
 ];
 
 describe('Board tasks in executor production table', () => {
+  it('uses the card permissions for the task start calendar without confusing ERP and Board IDs', () => {
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null, '7')[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null, '71')[0].canEditStartDate
+    ).toBe(false);
+    expect(
+      getExecutorBoardTaskRows(
+        [{ ...tasks[0], controllerIds: [9] }],
+        '',
+        null,
+        null,
+        '9'
+      )[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(
+        [{ ...tasks[0], attributesOwnerOnly: false }],
+        '',
+        null,
+        null,
+        '9'
+      )[0].canEditStartDate
+    ).toBe(true);
+    expect(
+      getExecutorBoardTaskRows(tasks, '', null, null)[0].canEditStartDate
+    ).toBe(false);
+  });
   it('shows task fields without inventing production IDs, quantities or operations', () => {
     const rows = getExecutorBoardTaskRows(tasks, '', null, null);
     expect(rows).toHaveLength(2);
@@ -45,17 +77,19 @@ describe('Board tasks in executor production table', () => {
       rows[0].cells[tablesEnumConfig.remainingByProductionTask]
     ).toBeUndefined();
     expect(rows[0].cells[tablesEnumConfig.currentOperation]).toBeUndefined();
-    expect(rows[0].taskLocation).toBe(
-      '/projects?view=main&taskProject=3&task=15'
-    );
-    expect(rows[0].cells[tablesEnumConfig.entityType]).toBe('ДЗ');
+    expect(rows[0].projectId).toBe(3);
+    expect(rows[0].cells[tablesEnumConfig.entityType]).toBe('З');
+    expect(rows[0].cells[tablesEnumConfig.designation]).toBe('Д-01');
+    expect(rows[0].image).toBe('/images/detail.png');
+    expect(rows[0].timeNormMinutes).toBe(90);
+    expect(rows[0].cells[tablesEnumConfig.timeToProduction]).toBe('1.5 / 90');
     expect(
       rows[0].cells[tablesEnumConfig.productionTaskDueDate]
     ).toBeUndefined();
     expect(
       rows[0].cells[tablesEnumConfig.calculatedCreateTime]
     ).toBeUndefined();
-    expect(rows[0].cells[tablesEnumConfig.startTime]).toBe('21.10.2026');
+    expect(rows[0].cells[tablesEnumConfig.startTime]).toBe('21.10.2026\n23:00');
     expect(
       rows[0].cells[tablesEnumConfig.entityCalculatedCreateTimeColumn]
     ).toBe('22.10.2026 23:59');
@@ -63,6 +97,106 @@ describe('Board tasks in executor production table', () => {
       rows[1].cells[tablesEnumConfig.productionTaskDueDate]
     ).toBeUndefined();
     expect(rows[1].cells[tablesEnumConfig.startTime]).toBe('-');
+  });
+
+  it('excludes completed, legacy review, archived columns and deleted tasks', () => {
+    const inactive = ['completed', 'in_review', 'archived'].map(
+      (columnStatus, index) => ({ ...tasks[0], id: 30 + index, columnStatus })
+    );
+    expect(
+      getExecutorBoardTaskRows(
+        [
+          ...tasks,
+          ...inactive,
+          { ...tasks[0], id: 40, deletedAt: '2026-11-05' }
+        ],
+        '',
+        null,
+        null
+      ).map(row => row.id)
+    ).toEqual([15, 16]);
+  });
+
+  it('sums time norms separately by ready and start day without mutating production data', () => {
+    const executers = [
+      {
+        executer: { id: 31, label: 'Иванов' },
+        isDebt: false,
+        days: [
+          {
+            workDate: '2026-10-21',
+            normHours: 30,
+            startWorkloadMinutes: 20,
+            deltaTime: 5,
+            workdayMinutes: 480,
+            datesToCheck: []
+          },
+          {
+            workDate: '2026-10-22',
+            normHours: 0,
+            startWorkloadMinutes: 0,
+            deltaTime: 0,
+            workdayMinutes: 480,
+            datesToCheck: []
+          }
+        ]
+      }
+    ];
+    const input = [
+      ...tasks,
+      { ...tasks[0], id: 41, timeNormMinutes: 45 },
+      { ...tasks[0], id: 42, columnStatus: 'completed' },
+      { ...tasks[0], id: 43, startDate: null }
+    ];
+    const result = addExecutorBoardTaskWorkload(executers, input, 31);
+    expect(result[0].days[0]).toMatchObject({
+      normHours: 30,
+      startWorkloadMinutes: 155,
+      deltaTime: 5,
+      workdayMinutes: 480
+    });
+    expect(result[0].days[1]).toMatchObject({
+      normHours: 225,
+      startWorkloadMinutes: 0
+    });
+    expect(executers[0].days[0].normHours).toBe(30);
+    expect(addExecutorBoardTaskWorkload(executers, input, 31)).toEqual(result);
+    expect(addExecutorBoardTaskWorkload(executers, input, 32)[0]).toBe(
+      executers[0]
+    );
+    expect(
+      getExecutorBoardTaskRows(tasks, 'Д-01', null, null).map(row => row.id)
+    ).toEqual([15]);
+  });
+
+  it('includes an executor with only board tasks without copying another work calendar', () => {
+    const today = new Date();
+    const task = {
+      ...tasks[0],
+      dueDate: today.toISOString(),
+      startDate: today.toISOString(),
+      assignees: [{ userId: 7 }, { userId: 8 }]
+    };
+    const result = addExecutorBoardTaskWorkload([], [task], 31, 'Иванов');
+    expect(result).toHaveLength(1);
+    expect(result[0].executer).toEqual({ id: 31, label: 'Иванов' });
+    expect(result[0].days).toHaveLength(5);
+    expect(result[0].days[0]).toMatchObject({
+      normHours: 90,
+      startWorkloadMinutes: 90,
+      deltaTime: 0
+    });
+    expect(result[0].days[0].workdayMinutes).toBeUndefined();
+    expect(
+      addExecutorBoardTaskWorkload(
+        [],
+        [{ ...task, columnStatus: 'completed' }],
+        31
+      )
+    ).toEqual([]);
+    expect(
+      addExecutorBoardTaskWorkload([], [task], 32)[0].days[0].normHours
+    ).toBe(90);
   });
 
   it('searches title and plain description and includes the entire final calendar day', () => {

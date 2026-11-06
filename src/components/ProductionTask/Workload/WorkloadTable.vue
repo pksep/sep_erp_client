@@ -43,7 +43,7 @@
               : 'WorkloadTable-Th-ExecuterOperation'
           "
         >
-          Операция
+          {{ type === StockOrderType.ass ? 'Операция / Проект' : 'Операция' }}
         </YTableTh>
 
         <YTableTh
@@ -230,6 +230,28 @@
                   <template v-if="operation.isDebt"> Есть </template>
 
                   <template v-else> Нет </template>
+                </div>
+              </div>
+              <div
+                v-for="(project, idx) in executer.projects || []"
+                :key="`project-${project.projectId}`"
+                class="workload-table__cells"
+                data-tour-id="WorkloadTable-Project"
+              >
+                <div
+                  class="workload-table__cell workload-table__cell_number center"
+                >
+                  {{ executer.operations.length + idx + 1 }}
+                </div>
+                <div
+                  class="workload-table__cell workload-table__cell_operation"
+                >
+                  {{ project.projectName }}
+                </div>
+                <div
+                  class="workload-table__cell workload-table__cell_debt center"
+                >
+                  —
                 </div>
               </div>
             </YTableTd>
