@@ -228,7 +228,7 @@
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
-                name="task-due-date"
+                name="calendar"
                 :height="16"
                 :width="16"
               />
