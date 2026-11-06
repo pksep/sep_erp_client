@@ -108,7 +108,7 @@
 
       <template #body-group>
         <Draggable
-          v-model="state.positions"
+          v-model="displayRows"
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
@@ -116,92 +116,108 @@
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
           :item-key="getPositionKey"
+          :move="canMoveDisplayRow"
           @change="handleChangeOrder"
         >
-          <template #item="{ element: position, index: pIdx }">
+          <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row"
               is-observed
+              :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
-                <!-- drag -->
-                <YTableTd
-                  class="executive-table__td drag-handle"
-                  :class="{
-                    'drag-handle_active':
-                      position.type !== IzdType.detal &&
-                      position?.currentOperation?.typeOperationId !== 26
-                  }"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
-                >
-                  <div
-                    class="center_block"
-                    style="height: 100%"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
-                  >
-                    <YIcon
-                      name="move"
-                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
-                    />
-                  </div>
-                </YTableTd>
-
-                <!-- Popopover -->
-                <YTableTd
-                  class="executive-table__td center"
-                  :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-                  @click.stop="
-                    togglePopover(position.operationPositionId, $event)
-                  "
-                >
-                  <div
-                    class="executive-table__wrapper"
-                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                  >
-                    <ActionPopover
-                      class="executive-table__popover"
-                      :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                      :is-show="
-                        statePopover.popoverOpen[position.operationPositionId]
-                      "
-                      :options="[
-                        {
-                          value: 'Список заказов',
-                          permission: ORDERS_LIST_VIEW_POLICY,
-                          function: () => {
-                            openShipmentsModal(position);
-                          }
-                        },
-
-                        {
-                          value: 'ПЗ по родителям',
-                          disabled: !permissionsStore.canRequirement(
-                            PRODUCTION_TASKS_VIEW_PERMISSION
-                          ),
-                          disabledReason:
-                            PRODUCTION_TASKS_VIEW_PERMISSION.reason,
-                          function: () => {
-                            openModalPTByParents(position);
-                          }
-                        },
-                        ...getDecompositionOptions(position),
-                        ...getManualStartTimeOptions(position)
-                      ]"
-                      @click.stop="
-                        togglePopover(position.operationPositionId, $event)
-                      "
-                      @close="closePopover(position.operationPositionId)"
-                    />
-                  </div>
-                </YTableTd>
-
+                <slot
+                  v-if="displayRow.kind === 'additional'"
+                  :id="displayRow.row.id"
+                  name="additional-row"
+                  :columns="sortedColgroupItems.map(column => column.key)"
+                  :index="pIdx"
+                />
                 <template
-                  v-for="column in sortedColumnItemsBody"
-                  :key="column.key"
+                  v-for="position in displayRow.kind === 'production'
+                    ? [displayRow.position]
+                    : []"
+                  :key="position.assignmentId ?? position.operationPositionId"
                 >
-                  <component :is="column.render({ position, pIdx })" />
+                  <!-- drag -->
+                  <YTableTd
+                    class="executive-table__td drag-handle"
+                    :class="{
+                      'drag-handle_active':
+                        position.type !== IzdType.detal &&
+                        position?.currentOperation?.typeOperationId !== 26
+                    }"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
+                  >
+                    <div
+                      class="center_block"
+                      style="height: 100%"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
+                    >
+                      <YIcon
+                        name="move"
+                        :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <!-- Popopover -->
+                  <YTableTd
+                    class="executive-table__td center"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                    @click.stop="
+                      togglePopover(position.operationPositionId, $event)
+                    "
+                  >
+                    <div
+                      class="executive-table__wrapper"
+                      :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                    >
+                      <ActionPopover
+                        class="executive-table__popover"
+                        :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                        :is-show="
+                          statePopover.popoverOpen[position.operationPositionId]
+                        "
+                        :options="[
+                          {
+                            value: 'Список заказов',
+                            permission: ORDERS_LIST_VIEW_POLICY,
+                            function: () => {
+                              openShipmentsModal(position);
+                            }
+                          },
+
+                          {
+                            value: 'ПЗ по родителям',
+                            disabled: !permissionsStore.canRequirement(
+                              PRODUCTION_TASKS_VIEW_PERMISSION
+                            ),
+                            disabledReason:
+                              PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                            function: () => {
+                              openModalPTByParents(position);
+                            }
+                          },
+                          ...getDecompositionOptions(position),
+                          ...getManualStartTimeOptions(position)
+                        ]"
+                        @click.stop="
+                          togglePopover(position.operationPositionId, $event)
+                        "
+                        @close="closePopover(position.operationPositionId)"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <template
+                    v-for="column in sortedColumnItemsBody"
+                    :key="column.key"
+                  >
+                    <component :is="column.render({ position, pIdx })" />
+                  </template>
                 </template>
               </template>
 
@@ -246,7 +262,9 @@
 
         <tbody>
           <YTableRow
-            v-if="positions.length"
+            v-if="
+              positions.length || hasAdditionalRows || additionalRows.length
+            "
             class="executive-table__row executive-table__row_result no-print"
           >
             <YTableTd
@@ -409,6 +427,11 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import { getExecutiveDisplayRows } from './utils/executive-display-rows';
+import type {
+  IExecutiveDisplayMoveEvent,
+  IExecutiveDisplayRow
+} from './interface/executive-display-rows';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
@@ -490,6 +513,9 @@ const {
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
   manageManualStartTime: false,
+  additionalRows: () => [],
+  sortByStartTime: false,
+  hasMorePositions: false,
   searchValue: '',
   sortArr: () => [
     tablesEnumConfig.number,
@@ -521,10 +547,12 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
 });
 
 /** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
-const getPositionKey = (position: IExecutiveContentItem): string => {
-  // Сотрудник может выполнять одну операцию на нескольких станках.
-  return `${position.operationPositionId}-${position.assignmentId ?? 'primary'}`;
-};
+const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
+
+/** Разрешает переносить только ПЗ на ПЗ, без попадания задач в производственные команды. */
+const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  event.draggedContext.element.kind === 'production' &&
+  event.relatedContext.element?.kind !== 'additional';
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
@@ -760,6 +788,26 @@ const state = reactive({
     TaskDelaySortField,
     ITableSortThItemWithNumber<TaskDelaySortField>
   >
+});
+
+let previousDisplayRows: IExecutiveDisplayRow[] = [];
+
+/** Модель отображения объединяет строки, а модель переноса содержит только настоящие ПЗ. */
+const displayRows = computed<IExecutiveDisplayRow[]>({
+  get: () =>
+    getExecutiveDisplayRows<IExecutiveContentItem>(
+      state.positions,
+      props.additionalRows,
+      props.sortByStartTime,
+      props.hasMorePositions
+    ),
+  set: rows => {
+    // Индексы события Draggable относятся к общей таблице до перестановки.
+    previousDisplayRows = displayRows.value;
+    state.positions = rows.flatMap(row =>
+      row.kind === 'production' ? [row.position] : []
+    );
+  }
 });
 
 /**
@@ -2537,13 +2585,23 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 });
 
 const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveDisplayRow };
 }): void => {
-  const target = state.oldPositions[val.moved.newIndex];
+  const targetRow = previousDisplayRows[val.moved.newIndex];
 
-  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+  // Внешняя задача не может стать источником или целью производственной очереди.
+  if (
+    val.moved.element.kind !== 'production' ||
+    targetRow?.kind !== 'production'
+  )
+    return;
+
+  const target = targetRow.position;
+  const source = val.moved.element.position;
+
+  if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {
-      sourceProductionTaskId: val.moved.element.productionTaskId,
+      sourceProductionTaskId: source.productionTaskId,
       targetProductionTaskId: target.productionTaskId,
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
     });
@@ -2552,7 +2610,7 @@ const handleChangeOrder = (val: {
 
   emit(
     'unmount-changed-idx',
-    val.moved.element.operationPositionId,
+    source.operationPositionId,
     target.idxByCurrentUser
   );
 };
