@@ -281,7 +281,10 @@
             }"
             :data-task-column-id="col.id"
             :draggable="state.canDrag && canUpdateProjects"
-            :style="{ '--column-color': col.color || '#fff' }"
+            :style="{
+              '--column-color': col.color || 'transparent',
+              '--column-header-background': getColumnHeaderBackground(col.color)
+            }"
             @dragend="onDragEnd"
             @dragover.prevent="onDragOver(col.id)"
             @dragstart="onDragStart(col.id, $event)"
@@ -753,6 +756,7 @@ import {
   COLUMN_STATUS_OPTIONS,
   normalizeColumnStatus
 } from './utils/column-status';
+import { getColumnHeaderBackground } from './utils/column-colors';
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -4225,6 +4229,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   padding-left: 15px;
   border: 0 solid transparent;
   border-radius: 5px 5px 0 0;
+  background: var(--column-header-background, var(--surface-overlay));
   box-shadow: none;
   cursor: grab;
 }
@@ -4251,7 +4256,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   position: absolute;
   inset: 0 auto 0 0;
   width: 5px;
-  background: var(--column-color, #fff);
+  background: var(--column-color, transparent);
   pointer-events: none;
 }
 
