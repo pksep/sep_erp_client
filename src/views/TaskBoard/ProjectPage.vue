@@ -206,14 +206,27 @@
               class="project-page__archive-boards"
               data-testid="ProjectPage-ArchiveBoardsBtn"
               size="small"
-              type="ghost"
+              type="secondary"
               :aria-pressed="taskBoardStore.boardArchiveMode === 'archived'"
               :disabled="state.isBoardLoading"
               @click="toggleArchivedBoards"
             >
-              <template #left-icon
-                ><YIcon name="delete-small" :height="16" :width="16"
-              /></template>
+              <template #left-icon>
+                <YIcon
+                  :height="16"
+                  :name="
+                    taskBoardStore.boardArchiveMode === 'archived'
+                      ? 'project'
+                      : 'archive'
+                  "
+                  :viewBox="
+                    taskBoardStore.boardArchiveMode === 'archived'
+                      ? '0 0 24 24'
+                      : '0 0 16 16'
+                  "
+                  :width="16"
+                />
+              </template>
               <span v-if="!state.isBoardsPanelCollapsed">{{
                 taskBoardStore.boardArchiveMode === 'archived'
                   ? 'Активные доски'
@@ -3607,8 +3620,6 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   min-width: 0;
   justify-content: center;
   flex-shrink: 0;
-  background: transparent;
-  color: var(--text-secondary);
 }
 
 :global(html:has(.project-page)),

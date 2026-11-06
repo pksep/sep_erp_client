@@ -570,11 +570,15 @@ span.tags-select__badge {
 }
 
 .tags-select__item:hover {
-  background: var(--background-light-color, #f5f5f5);
+  background: var(--action-secondary-hover-bg);
 }
 
 .tags-select__item--active {
   background: var(--table-surface-hover, #eef4ff);
+}
+
+.tags-select__item--active:hover {
+  background: var(--action-secondary-pressed-bg);
 }
 
 .tags-select__tag-badge {
