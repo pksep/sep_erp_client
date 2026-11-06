@@ -5,21 +5,21 @@
       <button
         v-for="(item, index) in colors"
         :key="item"
-        type="button"
         class="column-popover__color"
+        type="button"
         :aria-label="labels[index]"
-        :aria-pressed="color === item"
-        :disabled="disabled"
+        :aria-pressed="selectedColor === item"
+        :class="{ 'column-popover__color--active': selectedColor === item }"
         :data-tour-id="colorTourId"
-        :class="{ 'column-popover__color--active': color === item }"
+        :disabled="disabled"
         :style="{ background: item }"
-        @click="emit('color', item)"
+        @click="emit('color', selectedColor === item ? color : item)"
       >
         <YIcon
-          v-if="color === item"
+          v-if="selectedColor === item"
           color="#fff"
-          :name="IconNameEnum.delivered"
           :height="16"
+          :name="IconNameEnum.delivered"
           :width="16"
         />
       </button>
@@ -29,35 +29,25 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Icon as YIcon, IconNameEnum } from '@pksep/yui';
 import type { KanbanColumnSettingsProps } from './interface/kanban-column-settings';
+import {
+  KANBAN_COLUMN_COLORS,
+  getKanbanColumnColor
+} from './kanban-column-colors';
 
-withDefaults(defineProps<KanbanColumnSettingsProps>(), {
+const props = withDefaults(defineProps<KanbanColumnSettingsProps>(), {
   color: '',
   disabled: false
 });
 
 const emit = defineEmits<{ color: [value: string] }>();
 
-// Исходная палитра колонки Проектов; повторный выбор сбрасывает цвет в потребителе.
-const colors = [
-  'var(--neutral-text, var(--text-secondary))',
-  'var(--tag-pink, #FE3A8B)',
-  'var(--tag-purple, #793AFF)',
-  'var(--text-brand, #548CF6)',
-  'var(--tag-blue, #3AD8FF)',
-  'var(--semantic-success, #0FBE3F)',
-  'var(--tag-orange, #FFCC00)',
-  'var(--semantic-error, #FF6868)',
-  'var(--neutral-textLight, var(--text-disabled))',
-  'var(--tag-pinkLight, #FEDAE9)',
-  'var(--tag-purpleLight, #D8C8FF)',
-  'var(--surface-overlay, #D6E4FF)',
-  'var(--tag-blueLight, #C8F8FF)',
-  'var(--table-green, #D8F2DA)',
-  'var(--table-avaActive, #FFEBC1)',
-  'var(--table-banActive, #FFD3CA)'
-];
+const colors = KANBAN_COLUMN_COLORS;
+
+/** Отмечает прежний цвет в новой палитре, сохраняя исходное значение для сброса. */
+const selectedColor = computed((): string => getKanbanColumnColor(props.color));
 
 const labels = [
   'Серый',
@@ -66,7 +56,7 @@ const labels = [
   'Синий',
   'Голубой',
   'Зелёный',
-  'Жёлтый',
+  'Оранжевый',
   'Красный',
   'Светло-серый',
   'Светло-розовый',

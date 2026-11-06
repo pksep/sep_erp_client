@@ -41,7 +41,7 @@ const users = [
 ];
 
 describe('Original project components remain canonical', () => {
-  it('uses the original column palette and preserves project action slots and readonly', async (): Promise<void> => {
+  it('recognizes saved column colors in the semantic palette and preserves action slots and readonly', async (): Promise<void> => {
     const color = 'var(--tag-pink, #FE3A8B)';
     const wrapper = mount(KanbanColumnSettings, {
       props: { color, colorTourId: 'ProjectPage-Button-DobavitKolonku-7' },
