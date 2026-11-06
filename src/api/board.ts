@@ -387,6 +387,17 @@ const useBoardApi = () => {
 
   return {
     fetchTaskActivity,
+    /** Читает счётчики карточек без отметки комментариев прочитанными. */
+    fetchTaskCommentCounters: (
+      taskIds: number[]
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      data: IPersonalCommentCounters;
+    }> =>
+      boardApi.post<IPersonalCommentCounters>('/tasks/comment-counters', {
+        taskIds
+      }),
     /** Метаданные всего списка без загрузки комментариев каждой задачи. */
     fetchPersonalCommentCounters: (
       scope: TPersonalTaskScope

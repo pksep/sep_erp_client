@@ -34,6 +34,7 @@ export const useTaskCommentCountersStore = defineStore(
     let readRevision = 0;
     const pending = new Set<number>();
     const queued = new Set<number>();
+    const refreshingTasks = new Set<number>();
 
     watch(
       () => auth._sessionRevision,
@@ -42,11 +43,51 @@ export const useTaskCommentCountersStore = defineStore(
         readRevision += 1;
         pending.clear();
         queued.clear();
+        refreshingTasks.clear();
         state.tasks = {};
         state.scopes = { created: emptyScope(), assigned: emptyScope() };
       },
       { immediate: true, flush: 'sync' }
     );
+
+    /** Обновляет загруженные карточки пакетами, сохраняя последнюю успешную сумму. */
+    async function refreshTasks(taskIds: number[]): Promise<void> {
+      const ids = [...new Set(taskIds)].filter(id => !refreshingTasks.has(id));
+      const version = generation;
+      const boundary = readRevision;
+
+      // Параллельная дозагрузка колонок не запрашивает одну карточку дважды.
+      ids.forEach(id => refreshingTasks.add(id));
+
+      try {
+        for (let offset = 0; offset < ids.length; offset += 500) {
+          const batch = ids.slice(offset, offset + 500);
+          const response = await api.fetchTaskCommentCounters(batch);
+
+          // Ответ старой сессии или снимок до прочтения не откатывает новые данные.
+          if (version !== generation || boundary !== readRevision) return;
+          if (!response.ok) continue;
+
+          const counters = new Map(
+            response.data.tasks.map(item => [item.taskId, item])
+          );
+
+          for (const taskId of batch) {
+            const counter = counters.get(taskId);
+            state.tasks[taskId] = {
+              total: counter?.total ?? 0,
+              unread: counter?.unread ?? 0
+            };
+          }
+        }
+      } catch {
+        // Временный сбой не заменяет подтверждённые значения нулями.
+      } finally {
+        if (version === generation) {
+          ids.forEach(id => refreshingTasks.delete(id));
+        }
+      }
+    }
 
     /** Фоновое обновление не удаляет счётчики и не включает загрузку списков. */
     async function refresh(scope: TPersonalTaskScope): Promise<void> {
@@ -126,6 +167,6 @@ export const useTaskCommentCountersStore = defineStore(
       return state.tasks[taskId];
     }
 
-    return { state, refresh, markTaskRead, taskCounter };
+    return { state, refresh, refreshTasks, markTaskRead, taskCounter };
   }
 );

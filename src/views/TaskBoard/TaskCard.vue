@@ -9,11 +9,24 @@
     @click.capture="handleTaskFieldClickCapture"
     @keyup.capture="handleTaskFieldClickCapture"
   >
-    <!-- Верхняя строка: номер + аватарки -->
+    <!-- Верхняя строка: номер, срок выполнения и исполнители. -->
     <div class="task-card__top">
       <span class="task-card__number">{{
         number ?? `${prefix}-${task?.taskNumber}`
       }}</span>
+      <div
+        v-if="!hideBottom && !summaryOnly && task?.dueDate"
+        class="task-card__date"
+        :inert="props.readOnly || !fieldPermissions.canEditDueDate || undefined"
+        @click.stop="handleTaskCalendarOpen"
+      >
+        <YCalendar
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          is-small
+          :set-date="task.dueDate"
+          @change="val => $emit('update:dueDate', val)"
+        />
+      </div>
       <BoardUserFilter
         v-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
@@ -50,13 +63,7 @@
       "
     />
 
-    <!-- Нижняя строка: приоритет + теги + дата -->
-    <CommentCounter
-      v-if="commentCounter"
-      v-bind="commentCounter"
-      class="task-card__comments"
-    />
-    <!-- Нижняя строка: приоритет + теги + дата -->
+    <!-- Нижняя строка: приоритет, теги и показатели задачи. -->
     <div
       v-if="!hideBottom"
       class="task-card__bottom"
@@ -103,22 +110,36 @@
         </slot>
       </div>
 
-      <!-- Дата -->
-      <slot name="bottom-right">
-        <div
-          v-if="!summaryOnly && task?.dueDate"
-          class="task-card__date"
-          :inert="!fieldPermissions.canEditDueDate || undefined"
-          @click.stop="handleTaskCalendarOpen"
-        >
-          <YCalendar
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            is-small
-            :set-date="task.dueDate"
-            @change="val => $emit('update:dueDate', val)"
+      <div class="task-card__bottom-right">
+        <slot name="bottom-right">
+          <span
+            v-if="!summaryOnly && (task?.parentTaskId || subtaskCounter?.total)"
+            class="task-card__subtasks"
+            role="img"
+            :aria-label="
+              task?.parentTaskId
+                ? 'Подзадача'
+                : `Подзадачи: выполнено ${subtaskCounter?.completed} из ${subtaskCounter?.total}`
+            "
+          >
+            <YIcon
+              color="var(--text-secondary)"
+              name="git-pull-request"
+              :height="16"
+              :width="16"
+            />
+            <span v-if="!task?.parentTaskId && subtaskCounter">
+              {{ subtaskCounter.completed }}/{{ subtaskCounter.total }}
+            </span>
+          </span>
+          <CommentCounter
+            v-if="!summaryOnly && task"
+            class="task-card__comments"
+            :total="commentCounter?.total ?? 0"
+            :unread="commentCounter?.unread ?? 0"
           />
-        </div>
-      </slot>
+        </slot>
+      </div>
     </div>
   </KanbanCard>
 </template>
@@ -206,6 +227,40 @@ const assignees = computed(() =>
 }
 
 /* === Top === */
+.task-card__top {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-card__top > .task-card__number {
+  margin-right: auto;
+}
+
+.task-card__bottom-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.task-card__subtasks,
+.task-card__comments {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  min-height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--border-table);
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 .task-card__avatars {
   display: flex;
   align-items: center;
@@ -284,7 +339,14 @@ const assignees = computed(() =>
   min-width: 0;
 }
 
+.task-card__tags :deep(.tags-select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .task-card__tags :deep(.tags-select__trigger) {
+  min-width: 0;
+  max-width: 100%;
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
@@ -295,6 +357,8 @@ const assignees = computed(() =>
 }
 
 .task-card__tags :deep(.tags-select__trigger > .tags-select__badge) {
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 6px 3px;
   font-size: 12px;
   font-weight: 700;
@@ -365,7 +429,8 @@ const assignees = computed(() =>
 
 .task-card.task-card--list .task-card__top,
 .task-card.task-card--list .task-card__bottom,
-.task-card.task-card--list .task-card__bottom-left {
+.task-card.task-card--list .task-card__bottom-left,
+.task-card.task-card--list .task-card__bottom-right {
   display: contents;
 }
 
@@ -409,7 +474,8 @@ const assignees = computed(() =>
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__comments {
+.task-card.task-card--list .task-card__comments,
+.task-card.task-card--list .task-card__subtasks {
   order: 6;
   margin-left: 12px;
 }

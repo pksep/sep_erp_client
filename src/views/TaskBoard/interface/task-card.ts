@@ -33,10 +33,16 @@ export interface TagOption {
   bg: string;
 }
 
+export interface ITaskCardSubtaskCounter {
+  total: number;
+  completed: number;
+}
+
 export interface ITaskCardProps {
   attributesOwnerOnly?: boolean;
   columnStatus?: TColumnStatus | null;
   commentCounter?: ICommentCounter;
+  subtaskCounter?: ITaskCardSubtaskCounter;
   hideBottom?: boolean;
   tags?: string[];
   singleTag?: boolean;

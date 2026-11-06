@@ -498,8 +498,10 @@
                 <TaskCard
                   draggable="false"
                   :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
+                  :comment-counter="commentCounters.taskCounter(task.id)"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
+                  :subtask-counter="subtaskCounters[task.id]"
                   :tag-options="tagOptions"
                   :task="task"
                   :users="taskUsersOptions"
@@ -801,6 +803,7 @@ import {
 import { useTaskActivityStore } from '@/stores/task-activity';
 import { usePermissionsStore } from '@/stores/permissions';
 import type { ITaskBoardFilterValues } from '@/views/TaskBoard/interface/task-filters';
+import type { ITaskCardSubtaskCounter } from './interface/task-card';
 import { getOptionalTimeForRequest } from '@/utils/date/default-date';
 import { matchesTaskDateRange } from './utils/task-date-filter';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
@@ -818,6 +821,7 @@ const emit = defineEmits<{ taskOpened: [taskId: number] }>();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const activityStore = useTaskActivityStore();
+const commentCounters = useTaskCommentCountersStore();
 const permissionsStore = usePermissionsStore();
 const {
   boards,
@@ -1625,6 +1629,52 @@ const getVisibleColumnTasks = (columnId: number): ITaskBoardTask[] =>
   visibleTasksByColumn.value.get(columnId) ?? [];
 
 const boardColumns = computed(() => taskBoardStore.boardColumns);
+
+/** Считает все дочерние задачи, включая скрытые фильтром карточек подзадачи. */
+const subtaskCounters = computed(
+  (): Record<number, ITaskCardSubtaskCounter> => {
+    const completedColumnIds = new Set(
+      boardColumns.value
+        .filter(column => column.status === 'completed')
+        .map(column => column.id)
+    );
+    const counters: Record<number, ITaskCardSubtaskCounter> = {};
+
+    for (const task of tasks.value) {
+      if (!task.parentTaskId) continue;
+
+      const counter = (counters[task.parentTaskId] ??= {
+        total: 0,
+        completed: 0
+      });
+      counter.total += 1;
+
+      // Завершение определяется существующим статусом колонки подзадачи.
+      if (task.columnId !== null && completedColumnIds.has(task.columnId)) {
+        counter.completed += 1;
+      }
+    }
+
+    return counters;
+  }
+);
+
+/** Пакет счётчиков содержит только карточки загруженной части доски. */
+const visibleCommentTaskIds = computed((): number[] =>
+  [...visibleTasksByColumn.value.values()].flat().map(task => task.id)
+);
+
+/** Просмотр доски обновляет суммы, сохраняя непрочитанные комментарии. */
+const refreshBoardComments = (): void => {
+  // Скрытая вкладка и режим отдельной модалки не опрашивают карточки доски.
+  if (document.visibilityState !== 'visible' || props.modalOnly) return;
+
+  void commentCounters.refreshTasks(visibleCommentTaskIds.value);
+};
+
+watch(() => visibleCommentTaskIds.value.join(','), refreshBoardComments, {
+  immediate: true
+});
 
 // Фильтр, удаление карточки и ответ запроса могут убрать scrollbar без события resize.
 watch(
@@ -2657,12 +2707,15 @@ const scheduleBoardReconciliation = (full = false): void => {
 /** Возвращение из фоновой вкладки восполняет события, пропущенные во время сна браузера. */
 const handleBoardVisibility = (): void => {
   if (document.visibilityState !== 'visible') return;
+  refreshBoardComments();
   boardSocket.connect();
   scheduleBoardReconciliation(true);
 };
 
 /** При потере realtime временно сверяет данные; исправный канал не дублируется HTTP-опросом. */
 const handleBoardFallback = (): void => {
+  // Комментарии обслуживает отдельный сервис, поэтому их суммы обновляются и при рабочем WS.
+  if (!pageDisposed) refreshBoardComments();
   if (pageDisposed || boardSocket.connectionState.value === 'connected') return;
 
   handleBoardVisibility();

@@ -8,6 +8,9 @@ export function getBoardRequestAction(
   // Персональная отметка прочтения не редактирует задачи и доступна читателю проекта.
   if (method === 'PATCH' && path === '/activity/task-feed/read') return 'view';
 
+  // Пакет счётчиков только читает данные; POST переносит список ID в теле запроса.
+  if (method === 'POST' && path === '/tasks/comment-counters') return 'view';
+
   if (method === 'DELETE') return 'archive';
 
   if (method === 'POST') {

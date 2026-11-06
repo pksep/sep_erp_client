@@ -7,6 +7,7 @@ export interface IBoardReconciliationHarness {
     columns: number;
     users: number;
     openTasks: number;
+    comments: number;
   };
   connection: { value: TBoardConnectionState };
   document: { visibilityState: string };
