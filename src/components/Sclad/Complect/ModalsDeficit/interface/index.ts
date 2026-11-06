@@ -1,17 +1,20 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   ITableRefreshEmit,
-  ITableItemPopover,
   ITableItemSelected,
   ITableItemState,
   IYModal,
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import type {
+  IDeficitComponent,
+  IDeficitResponse,
+  IDeepDeficitItemWithOperations
+} from '@/api/interface/deficit.interface';
 import {
   ActionEntityTypes,
-  DeficitComplectationResponse,
-  DeficitComplectationComponent,
+  DeficitMaterialUnits,
   EntityCommonSpecification,
   EntityTypes,
   IzdType,
@@ -39,6 +42,20 @@ export interface IDeficitObjectItem extends ITableItemState {
   ordered?: number;
   completedKits?: number;
   requiredKits: number;
+  operations?: number;
+}
+
+/** Данные пути именно того производства, которое выбрано для строки. */
+export interface IDeficitProductionPath {
+  assembleId?: number;
+  metalloworkingId?: number;
+  operations?: number;
+}
+
+export interface IDeficitObjectTableState {
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
+  isShowOperationModal: boolean;
 }
 
 export interface IDeficitObjectTableProps extends IDataTestidProp, ITableProps {
@@ -61,7 +78,7 @@ export interface IDeficitComplectationState {
   assembly: ModelAssemble | null;
   complectations: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
   leftToDo: number;
-  components: DeficitComplectationResponse | null;
+  components: IDeficitResponse | null;
 }
 
 export interface IDeficitSpecificationMeasure
@@ -71,7 +88,7 @@ export interface IDeficitSpecificationMeasure
 }
 
 export interface IDeficitMaterialMeasure {
-  units_measurement?: DeficitComplectationComponent['units_measurement'];
+  units_measurement?: IDeficitComponent['units_measurement'];
   convertRate?: number;
 }
 
@@ -93,13 +110,23 @@ export interface IShortDeficitComplectationInput {
     | SpetificationEntityKeys.listDetal
     | SpetificationEntityKeys.listPokDet
     | SpetificationEntityKeys.materialList;
-  entity: DeficitComplectationComponent;
+  entity: IDeficitComponent;
   assemble: ModelAssemble;
   unit: number;
   quantity: number;
 }
 
-export interface IParentDeficitComplectation extends ITableItemState {
+export interface IDeepDeficitComplectationInput {
+  type: SpetificationEntityKeys;
+  entity: IDeepDeficitItemWithOperations & DeficitMaterialUnits;
+  assemble: ModelAssemble;
+  unit: number;
+  quantity: number;
+}
+
+export interface IParentDeficitComplectation
+  extends ITableItemState,
+    IDeficitProductionPath {
   id: number;
   type: EntityTypes;
   name: string;
@@ -108,11 +135,11 @@ export interface IParentDeficitComplectation extends ITableItemState {
   countCompleted?: number;
 }
 
-export interface IDeficitCompectationItem extends ITableItemState {
+export interface IDeficitCompectationItem
+  extends ITableItemState,
+    IDeficitProductionPath {
   id: number;
   parent?: IParentDeficitComplectation;
-  assembleId?: number;
-  metalloworkingId?: number;
   actualShipmentId?: number | null;
   type: SpetificationEntityKeys;
   entityType:
@@ -138,9 +165,8 @@ export interface IDeficitCompectationItem extends ITableItemState {
   reandess: number;
 }
 
-export interface IDeficitComplectationItemWithAction
-  extends ITableItemPopover,
-    ITableItemSelected,
+export interface IDeficitComplectationSelectableItem
+  extends ITableItemSelected,
     IDeficitCompectationItem {}
 
 export interface IDeficitComplectationArrItems<T> {

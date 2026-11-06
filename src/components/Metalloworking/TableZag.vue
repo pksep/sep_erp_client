@@ -94,6 +94,7 @@ import {
   TTableZagCharacteristicKey
 } from '@/components/Metalloworking/interfaces/interfaces';
 import changeStyleProperties from '@/utils/changeStyleProperties';
+import { getTableZagRows } from './extensions/table-zag';
 import { Tooltip as YTooltip } from '@pksep/yui';
 import {
   computed,
@@ -164,79 +165,8 @@ const state = reactive<{
  * Формирует строки характеристик заготовки для вывода в таблице.
  */
 const characteristicRows = computed<ITableZagRow[]>(() => {
-  const rows: ITableZagRow[] = [];
-
-  // Добавляем только заполненные характеристики, чтобы не выводить пустые строки.
-  if (props.characteristics?.length) {
-    rows.push({
-      key: 'length',
-      label: 'Д',
-      unit: 'мм',
-      value: `${props.characteristics.length}`
-    });
-  }
-
-  // Добавляем ширину заготовки при наличии значения.
-  if (props.characteristics?.width) {
-    rows.push({
-      key: 'width',
-      label: 'Ш',
-      unit: 'мм',
-      value: `${props.characteristics.width}`
-    });
-  }
-
-  // Добавляем высоту заготовки при наличии значения.
-  if (props.characteristics?.height) {
-    rows.push({
-      key: 'height',
-      label: 'В',
-      unit: 'мм',
-      value: `${props.characteristics.height}`
-    });
-  }
-
-  // Добавляем толщину стенки при наличии значения.
-  if (props.characteristics?.wallThickness) {
-    rows.push({
-      key: 'wallThickness',
-      label: 'ТС',
-      unit: 'мм',
-      value: `${props.characteristics.wallThickness}`
-    });
-  }
-
-  // Добавляем наружный диаметр при наличии значения.
-  if (props.characteristics?.outsideDiameter) {
-    rows.push({
-      key: 'outsideDiameter',
-      label: 'НД',
-      unit: 'мм',
-      value: `${props.characteristics.outsideDiameter}`
-    });
-  }
-
-  // Добавляем толщину заготовки при наличии значения.
-  if (props.characteristics?.thickness) {
-    rows.push({
-      key: 'thickness',
-      label: 'Т',
-      unit: 'мм',
-      value: `${props.characteristics.thickness}`
-    });
-  }
-
-  // Добавляем площадь поперечного сечения при наличии значения.
-  if (props.characteristics?.areaCrossSectional) {
-    rows.push({
-      key: 'areaCrossSectional',
-      label: 'ПС',
-      unit: 'м.кв',
-      value: `${props.characteristics.areaCrossSectional}`
-    });
-  }
-
-  return rows;
+  // Сохраняем прежний состав строк и используем его также при печати.
+  return getTableZagRows(props.characteristics);
 });
 
 /**

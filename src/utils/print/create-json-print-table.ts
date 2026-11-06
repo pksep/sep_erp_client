@@ -3,8 +3,8 @@ import { getImageSource } from '@/utils/image-source';
 import missingImage from '@/assets/img/not_fount_img.jpg';
 
 /** Создаёт выбранные текстовые и графические столбцы без скрытого окна PrintJS. */
-export const createJsonPrintTable = (
-  configuration: JsonPrintTableConfiguration
+export const createJsonPrintTable = <TRow extends object>(
+  configuration: JsonPrintTableConfiguration<TRow>
 ): HTMLTableElement => {
   const table = document.createElement('table');
   const header = table.createTHead().insertRow();
@@ -31,7 +31,10 @@ export const createJsonPrintTable = (
 
       const value: unknown = Reflect.get(item, column.field);
 
-      if (column.image) {
+      if (column.render) {
+        // Сложные ячейки добавляем как DOM-узлы, сохраняя их внутреннюю разметку.
+        cell.append(column.render(item));
+      } else if (column.image) {
         const image = document.createElement('img');
 
         // Используем тот же адрес и заглушку, что и существующий BaseImage.

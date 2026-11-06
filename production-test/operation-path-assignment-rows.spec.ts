@@ -1,20 +1,27 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { WorkStartCalcType } from '@pksep/zod-shared';
+import {
+  EnumExclusionType,
+  IzdType,
+  WorkStartCalcType
+} from '@pksep/zod-shared';
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import type { IOperationPathTaskOperation } from '@/components/Sclad/interfaces/interfaces';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
-const api = vi.hoisted(() => ({ save: vi.fn().mockResolvedValue(undefined) }));
+const api = vi.hoisted(() => ({
+  save: vi.fn().mockResolvedValue(undefined),
+  exclusions: vi.fn()
+}));
 
 vi.mock('@/api/production-task', () => ({
   default: (): object => ({ fetchSetOperationPositionStartTime: api.save })
 }));
 vi.mock('@/api/exception', () => ({
   default: (): object => ({
-    fetchExceptionPagination: vi.fn().mockResolvedValue({ rows: [], count: 0 })
+    fetchExceptionPagination: api.exclusions
   })
 }));
 vi.mock('@/stores/marks', () => ({
@@ -41,6 +48,11 @@ vi.mock('@/components/Production/ModalOneProductionTaskNew.vue', () => ({
 }));
 
 enableAutoUnmount(afterEach);
+
+beforeEach((): void => {
+  // Каждый путь начинает загрузку с независимого списка исключений.
+  api.exclusions.mockReset().mockResolvedValue({ rows: [], count: 0 });
+});
 
 /** Смешанные общие значения намеренно отличаются от обеих долей. */
 const operation = (): IOperationPathTaskOperation => ({
@@ -111,7 +123,8 @@ const operation = (): IOperationPathTaskOperation => ({
 /** Монтирует реальную таблицу, ресурсы и календарь без обращения к ERP. */
 const mountPath = (
   value = operation(),
-  isAssembly = true
+  isAssembly = true,
+  entityType = isAssembly ? IzdType.cbed : IzdType.detal
 ): ReturnType<typeof mount> =>
   mount(OperationPathInfo, {
     props: {
@@ -138,9 +151,7 @@ const mountPath = (
         id: 2,
         kolvo_shipments: 5,
         kolvo_create: 0,
-        ...(isAssembly
-          ? { cbed: { id: 4 } }
-          : { detal: { id: 4, production_ordered: 5 } })
+        [entityType]: { id: 4, production_ordered: 5 }
       },
       productionTaskId: 9,
       productionTaskQuantity: 5,
@@ -166,11 +177,101 @@ const mountPath = (
         })
       ],
       directives: { 'number-colored': {} },
-      stubs: { teleport: true }
+      stubs: { teleport: true, MiniLoader: true }
     }
   });
 
 describe('Строки назначений основного производственного пути', () => {
+  it.each([IzdType.detal, IzdType.cbed, IzdType.product])(
+    'открывает задания ресурсов с поиском по сущности %s и учитывает исключения',
+    async (entityType): Promise<void> => {
+      // Исключение обозначения находится на второй странице; артикул не влияет на поиск.
+      api.exclusions
+        .mockResolvedValueOnce({
+          rows: [
+            { exclusionType: EnumExclusionType.article, exclusion: 'АРТ-1' }
+          ],
+          count: 2
+        })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              exclusionType: EnumExclusionType.disignation,
+              exclusion: 'Б/Ч'
+            }
+          ],
+          count: 2
+        });
+
+      const wrapper = mountPath(
+        operation(),
+        entityType !== IzdType.detal,
+        entityType
+      );
+      await wrapper.setProps({
+        izdeles: {
+          id: 2,
+          kolvo_shipments: 5,
+          kolvo_create: 0,
+          [entityType]: { id: 4, name: 'Корпус & крышка', designation: 'Д-123' }
+        }
+      });
+      await flushPromises();
+      expect(api.exclusions).toHaveBeenCalledWith({ entityType, page: 0 });
+      expect(api.exclusions).toHaveBeenCalledWith({ entityType, page: 1 });
+
+      const open = vi.spyOn(window, 'open').mockReturnValue(null);
+
+      try {
+        // Повторное использование окна должно обновлять поиск без смены типа сущности.
+        for (const designation of [
+          'Д-123',
+          undefined,
+          '',
+          '   ',
+          'Б/Ч',
+          'АРТ-1'
+        ]) {
+          await wrapper.setProps({
+            izdeles: {
+              ...wrapper.props('izdeles'),
+              [entityType]: { id: 4, name: 'Корпус & крышка', designation }
+            }
+          });
+          const expectedSearch =
+            !designation?.trim() || designation === 'Б/Ч'
+              ? 'Корпус & крышка'
+              : designation;
+
+          // Каждая доля открывает собственных исполнителя и оборудование в новой вкладке.
+          for (const [index, button] of wrapper
+            .findAll('.operation-path-resource__name')
+            .entries()) {
+            await button.trigger('click');
+            const [path, target] = open.mock.lastCall!;
+            const url = new URL(String(path), 'http://localhost');
+            const assignment =
+              operation().startTimeAssignments![Math.floor(index / 2)];
+            const isEquipment = index % 2 === 1;
+            expect(url.pathname).toBe(
+              isEquipment
+                ? `/equipment/${assignment.equipmentId}/null`
+                : `/user/${assignment.userId}/null`
+            );
+            expect(Object.fromEntries(url.searchParams)).toEqual({
+              q: expectedSearch,
+              qAutomatic: expectedSearch,
+              qOperations: expectedSearch
+            });
+            expect(target).toBe('_blank');
+          }
+        }
+      } finally {
+        open.mockRestore();
+      }
+    }
+  );
+
   it.each([true, false])(
     'связывает данные каждой доли в одной строке (сборка: %s)',
     async (isAssembly): Promise<void> => {

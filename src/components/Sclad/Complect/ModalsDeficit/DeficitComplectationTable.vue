@@ -8,8 +8,6 @@
     <template #colspan>
       <!-- checkbox -->
       <col v-if="isSelect" style="width: 26px" />
-      <!-- popover -->
-      <col style="width: 26px" />
       <!-- Принадлежность обозначение -->
       <col v-if="isFull" style="width: 140px" />
       <!-- Принадлежность наименований -->
@@ -72,13 +70,6 @@
             />
           </div>
         </YTableTh>
-
-        <YTableTh
-          class="deficit-complectation-table__th no-print"
-          rowspan="2"
-          :data-testid="`${dataTestid}-HeadRow-Popover`"
-          :data-tour-id="`${props.dataTourPrefix}-ComplectationPopoverColumn`"
-        />
 
         <YTableTh
           v-if="isFull"
@@ -393,38 +384,6 @@
               </div>
             </YTableTd>
 
-            <!-- popover -->
-            <YTableTd
-              v-if="
-                item.type === SpetificationEntityKeys.listCbed ||
-                item.type === SpetificationEntityKeys.listDetal
-              "
-              class="deficit-complectation-table__td no-print"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
-              @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
-            >
-              <div
-                class="deficit-complectation-table__wrapper"
-                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover`"
-              >
-                <YPopover
-                  class="deficit-complectation-table__popover"
-                  tooltip="Операции"
-                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
-                  :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
-                  :options="item.popover"
-                  @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
-                  @close="closePopover(`${idx}-${item.id}`)"
-                />
-              </div>
-            </YTableTd>
-
-            <YTableTd
-              v-else
-              class="deficit-complectation-table__td no-print"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
-            />
-
             <!-- обозначение принадлежности -->
             <YTableTd
               v-if="isFull"
@@ -455,7 +414,9 @@
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
                 :description="item?.parent?.description"
                 :discontinued="item?.parent?.discontinued"
-                @unmount-click-operation="handleClickOperation(item)"
+                :is-show-operations="Boolean(item.parent)"
+                :operations="item.parent?.operations"
+                @unmount-click-operation="handleClickOperation(item.parent)"
               >
                 {{ item?.parent?.name }}
               </TableNameCell>
@@ -495,10 +456,13 @@
                     ? item.isOrderedByStockOrder
                     : false
                 "
+                :is-show-operations="isShowTableNameFooter(item)"
                 :is-show-readness="isShowTableNameFooter(item)"
+                :operations="item.operations"
                 :readness="
                   isShowTableNameFooter(item) ? item.reandess : undefined
                 "
+                @unmount-click-operation="handleClickOperation(item)"
               >
                 {{ item.name }}
               </TableNameCell>
@@ -716,11 +680,11 @@ import {
   IDeficitCompectationItem,
   IDeficitCompectationTableProps,
   IDeficitComplectationArrItems,
-  IDeficitComplectationItemWithAction,
-  IDeficitComplectationTableEmit
+  IDeficitComplectationSelectableItem,
+  IDeficitComplectationTableEmit,
+  IParentDeficitComplectation
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
 import {
@@ -744,7 +708,6 @@ defineOptions({
   name: 'DeficitComplectationTable'
 });
 
-const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
@@ -775,9 +738,10 @@ const isDisabledTotalCheckbox = computed(
     state.items.flatMap(items => items.items.map(item => item.id)).length === 0
 );
 
-const columnCount = computed(() => {
-  // минимальный размер
-  let count = 15;
+/** Количество столбцов для заголовков групп и пустого состояния таблицы. */
+const columnCount = computed<number>(() => {
+  // После удаления единственного действия служебная колонка не нужна.
+  let count = 14;
 
   // Добавляем колонку выбора
   if (props.isSelect) count += 1;
@@ -790,7 +754,7 @@ const columnCount = computed(() => {
 
 const state = reactive<{
   items:
-    | IDeficitComplectationArrItems<IDeficitComplectationItemWithAction>[]
+    | IDeficitComplectationArrItems<IDeficitComplectationSelectableItem>[]
     | null;
   isTotalSelect: boolean;
   isShowCbedModal: boolean;
@@ -832,7 +796,7 @@ const unmountCloseModal = (): void => {
 };
 
 const isShowTableNameFooter = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitComplectationSelectableItem
 ): boolean =>
   item.type === SpetificationEntityKeys.listCbed ||
   item.type === SpetificationEntityKeys.listDetal;
@@ -841,7 +805,7 @@ const isShowTableNameFooter = (
  * Возвращает ЕИ позиции комплектации
  */
 const getComplectationMeasureName = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitComplectationSelectableItem
 ): string => {
   if (item.ei) return item.ei;
 
@@ -885,7 +849,7 @@ watch(
  * Открывает модальное окно краткой информации по типу (сборка, деталь, материал)
  * @param item
  */
-const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
+const handleClickName = (item: IDeficitComplectationSelectableItem): void => {
   // Не открываем карточку без права просмотра соответствующего каталога.
   if (!canViewCatalogEntity(getComplectationCatalogEntityType(item.type)))
     return;
@@ -914,7 +878,7 @@ const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
 };
 
 const handleClickParentName = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitComplectationSelectableItem
 ): void => {
   if (!item.parent) return;
 
@@ -939,7 +903,7 @@ const handleClickParentName = (
  * Открывает модальное окно "Набор по родителям"  по типу (сборка, деталь)
  * @param item
  */
-const handleClickOnKits = (item: IDeficitComplectationItemWithAction): void => {
+const handleClickOnKits = (item: IDeficitComplectationSelectableItem): void => {
   if (
     !(
       item.type === SpetificationEntityKeys.listDetal ||
@@ -960,7 +924,7 @@ const handleClickOnKits = (item: IDeficitComplectationItemWithAction): void => {
  * @param item
  */
 const handleClickOnStorage = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitComplectationSelectableItem
 ): void => {
   state.selectedId = item.id;
   state.selectedType = item.entityType;
@@ -976,7 +940,7 @@ const handleClickOnStorage = (
  * @param entityType
  */
 const handleClickOnCount = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitComplectationSelectableItem
 ): void => {
   const route = router.resolve({
     name: 'revision',
@@ -989,14 +953,20 @@ const handleClickOnCount = (
   openInNewTab(route.fullPath);
 };
 
-/*
+/**
  * Обрабатывает клик по операциям
  * Открывает модальное окно маршрута для сборки или металлообработки
  */
 const handleClickOperation = (
-  item: IDeficitComplectationItemWithAction
+  item: IDeficitCompectationItem | IParentDeficitComplectation | undefined
 ): void => {
-  if (item.type === SpetificationEntityKeys.listDetal) {
+  // Принадлежность использует тип базы, позиция — ключ спецификации.
+  if (!item) return;
+
+  if (
+    item.type === SpetificationEntityKeys.listDetal ||
+    item.type === EntityTypes.detal
+  ) {
     if (!item.metalloworkingId) {
       showMessage('', 'Деталь не отправлена на сборку', 'i');
       return;
@@ -1007,7 +977,11 @@ const handleClickOperation = (
     return;
   }
 
-  if (item.type === SpetificationEntityKeys.listCbed) {
+  if (
+    item.type === SpetificationEntityKeys.listCbed ||
+    item.type === EntityTypes.cbed ||
+    item.type === EntityTypes.product
+  ) {
     if (!item.assembleId) {
       showMessage('', 'Сборка не отправлена на сборку', 'i');
       return;
@@ -1024,7 +998,7 @@ const handleClickOperation = (
  * @param isSeleced
  */
 const handleSelect = (
-  item: IDeficitComplectationItemWithAction,
+  item: IDeficitComplectationSelectableItem,
   isSeleced: boolean
 ): void => {
   item.isSelected = isSeleced;
@@ -1071,21 +1045,16 @@ const handleTotalSelect = (isSelected: boolean): void => {
 };
 
 /**
- * Возвращает элемент с действиями
+ * Возвращает строку с локальным состоянием выбора.
  * @param item
  */
-const getItemWithAction = (
+const getSelectableItem = (
   item: IDeficitCompectationItem
-): IDeficitComplectationItemWithAction => {
+): IDeficitComplectationSelectableItem => {
+  // Выбор остаётся независимым от исходных данных комплектации.
   return {
     ...item,
-    isSelected: false,
-    popover: [
-      {
-        value: 'Операции',
-        function: () => handleClickOperation(item)
-      }
-    ]
+    isSelected: false
   };
 };
 
@@ -1095,7 +1064,7 @@ const getItemWithAction = (
 const init = (): void => {
   state.items = props.items.map(item => ({
     label: item.label,
-    items: item.items.map(item => getItemWithAction(item))
+    items: item.items.map(item => getSelectableItem(item))
   }));
 };
 
