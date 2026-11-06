@@ -1,11 +1,17 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
+import { getTimeFromMinute } from '@/utils/time';
+import type { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
 import type { IRangeForDatePicker } from '@/utils/interface';
 import type {
   IExecutorBoardTask,
   IExecutorBoardTaskRow
 } from '../interface/executor-board-tasks';
+
+/** Формирует ключ локального календарного дня без времени и сдвига в UTC. */
+const getWorkDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /** Проверяет дату задачи по включительным границам календаря общей таблицы. */
 const matchesRange = (
@@ -43,8 +49,14 @@ export const getExecutorBoardTaskRows = (
     const description = removeTagOverContent(task.description || '').trim();
 
     if (
+      task.deletedAt ||
+      ['completed', 'in_review', 'archived'].includes(
+        task.columnStatus || ''
+      ) ||
       (query &&
-        !`${task.title} ${description}`.toLocaleLowerCase().includes(query)) ||
+        !`${task.title} ${description} ${task.linkedEntity?.designation || ''}`
+          .toLocaleLowerCase()
+          .includes(query)) ||
       !matchesRange(task.startDate, startRange) ||
       !matchesRange(task.dueDate, readyRange)
     ) {
@@ -54,14 +66,19 @@ export const getExecutorBoardTaskRows = (
     return [
       {
         id: task.id,
-        // Открываем существующий экран задачи, который сам проверяет доступ к проекту.
-        taskLocation: task.projectId
-          ? `/projects?view=main&taskProject=${task.projectId}&task=${task.id}`
-          : undefined,
+        // Контекст нужен штатной карточке поверх текущей страницы.
+        projectId: task.projectId,
+        image: task.linkedEntityImage,
+        timeNormMinutes: task.timeNormMinutes || 0,
+        startTimeValue: task.startDate,
         cells: {
           [tablesEnumConfig.name]: task.title,
           [tablesEnumConfig.description]: description,
-          [tablesEnumConfig.entityType]: 'ДЗ',
+          [tablesEnumConfig.entityType]: 'З',
+          [tablesEnumConfig.designation]: task.linkedEntity?.designation || '',
+          [tablesEnumConfig.timeToProduction]: task.timeNormMinutes
+            ? getTimeFromMinute(task.timeNormMinutes)
+            : '-',
           [tablesEnumConfig.responsibleUserName]: task.assignees
             .map(
               assignment =>
@@ -75,5 +92,71 @@ export const getExecutorBoardTaskRows = (
         }
       }
     ];
+  });
+};
+
+/** Добавляет норму к готовности и началу задачи, как в двух показателях загрузки ERP. */
+export const addExecutorBoardTaskWorkload = (
+  executers: IWorkloadExecuter[],
+  tasks: IExecutorBoardTask[],
+  executorId: number,
+  executorName = ''
+): IWorkloadExecuter[] => {
+  const activeTasks = tasks.filter(
+    task =>
+      !task.deletedAt &&
+      !['completed', 'in_review', 'archived'].includes(
+        task.columnStatus || ''
+      ) &&
+      Boolean(task.timeNormMinutes)
+  );
+  const rows = [...executers];
+
+  // У сотрудника с одними задачами досок может ещё не быть производственной строки.
+  if (
+    activeTasks.length &&
+    !rows.some(item => item.executer.id === executorId)
+  ) {
+    rows.push({
+      executer: { id: executorId, label: executorName },
+      isDebt: false,
+      // Повторяем пятидневное окно штатного запроса, без чужих смен и дельт.
+      days: Array.from({ length: 5 }, (_, index) => {
+        const date = new Date();
+        date.setDate(date.getDate() + index);
+
+        return {
+          workDate: getWorkDateKey(date),
+          normHours: 0,
+          startWorkloadMinutes: 0,
+          deltaTime: 0,
+          datesToCheck: []
+        };
+      })
+    });
+  }
+
+  // Копируем дни: повторный пересчёт не должен накапливать норму в исходных данных.
+  return rows.map(executer => {
+    if (executer.executer.id !== executorId) return executer;
+
+    const days = executer.days.map(day => ({ ...day }));
+
+    for (const task of activeTasks) {
+      // Основной показатель ERP относится к готовности, бейдж — к началу работ.
+      for (const [value, field] of [
+        [task.dueDate, 'normHours'],
+        [task.startDate, 'startWorkloadMinutes']
+      ] as const) {
+        if (!value) continue;
+
+        const date = new Date(value);
+        const key = getWorkDateKey(date);
+        const day = days.find(item => item.workDate === key);
+        if (day) day[field] = (day[field] || 0) + (task.timeNormMinutes || 0);
+      }
+    }
+
+    return { ...executer, days };
   });
 };
