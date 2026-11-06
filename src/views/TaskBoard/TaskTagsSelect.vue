@@ -93,7 +93,7 @@
       >
         <ul class="tags-select__list">
           <li
-            v-for="tag in options"
+            v-for="tag in displayOptions"
             :key="tag.value"
             class="tags-select__item"
             :class="{
@@ -119,6 +119,7 @@
 import { reactive, computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
 import { closeTaskFieldPopovers } from './utils/task-field-popovers';
 import type { ITaskTagsSelectProps } from './interface/task-tags-select';
+import type { TagOption } from './interface/task-card';
 
 export type { TagOption } from './interface/task-card';
 
@@ -150,8 +151,18 @@ const state = reactive({
   miniOptionsLeft: 0
 });
 
+/** Применяет семантическую розовую палитру только к отображению тега Design. */
+const displayOptions = computed<TagOption[]>(() =>
+  props.options.map((tag): TagOption => {
+    // Остальные теги сохраняют исходные цвета и данные редактора.
+    return tag.label.trim().toLowerCase() === 'design'
+      ? { ...tag, color: 'var(--tag-pink-text)', bg: 'var(--tag-pink-bg)' }
+      : tag;
+  })
+);
+
 const selectedTags = computed(() =>
-  props.options.filter(t => props.modelValue.includes(t.value))
+  displayOptions.value.filter(t => props.modelValue.includes(t.value))
 );
 
 /** Открывает штатное окно тегов, сохраняя ограничение редактирования. */
