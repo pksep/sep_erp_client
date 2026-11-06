@@ -57,6 +57,7 @@
         v-model:show-subtasks="filterState.showSubtasks"
         v-model:tag-ids="filterState.tagIds"
         v-model:view="taskView"
+        class="project-page__filters"
         data-tour-id="ProjectPage-Filter-Filtr1-1"
         :can-edit-project="canEditCurrentProject"
         :project-options="projectOptions"
@@ -3615,7 +3616,7 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
 .project-page__initial-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   width: 100%;
   height: calc(100vh - 159px);
   box-sizing: border-box;
@@ -3706,13 +3707,18 @@ const { startThisTour } = useTour('project-page-tour', projectPageTour);
   height: 100%;
 }
 
+/* В проекте блоки фильтров разделены тем же отступом, что и доски с задачами. */
+.project-page__filters.task-board-filters {
+  gap: 10px;
+}
+
 /* Основной контент */
 .project-page {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  height: calc(100vh - 214px);
-  margin-top: 5px;
+  height: calc(100vh - 219px);
+  margin-top: 10px;
   overflow: hidden;
 }
 
