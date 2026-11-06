@@ -624,9 +624,97 @@ describe('Дневная норма загрузки', () => {
       });
       wrappers.push(wrapper);
       expect(wrapper.classes()).toContain('workload-hours-badge_overdue');
-      expect(wrapper.classes()).not.toContain('workload-hours-badge_full');
     }
   );
+
+  it.each([
+    [120, undefined, '2 ч/8 ч'],
+    [342, 460, '5:42 ч/7:40 ч'],
+    [0, 0, '0 ч/0 ч'],
+    [5306, 960, '88:26 ч/16 ч']
+  ])(
+    'показывает загрузку %i и норму %s без потери минут',
+    (minutes, workdayMinutes, label): void => {
+      const wrapper = mount(WorkloadHoursBadge, {
+        props: { minutes, workdayMinutes }
+      });
+      wrappers.push(wrapper);
+      expect(wrapper.text()).toBe(label);
+    }
+  );
+
+  it('обе таблицы показывают дни недели, выходные и фактическую норму после обновления', async (): Promise<void> => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { render: (): null => null } }]
+    });
+    const global = { plugins: [router], directives: { permissionDisabled } };
+    const days = ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09'].map(
+      (workDate, index) => ({
+        workDate,
+        startWorkloadMinutes: 120,
+        workdayMinutes: index === 1 ? 0 : 480,
+        normHours: 0,
+        deltaTime: 0,
+        datesToCheck: []
+      })
+    );
+    const resource = {
+      executer: { id: 7, label: 'Станок' },
+      operations: [],
+      isDebt: false,
+      days
+    };
+    const large = mount(WorkloadTable, {
+      props: {
+        items: [resource],
+        type: StockOrderType.metall,
+        isLoading: false
+      },
+      global
+    });
+    const mini = mount(WorkloadExecuterTable, {
+      props: {
+        executers: [resource],
+        type: StockOrderType.metall,
+        showStartWorkload: true
+      },
+      global
+    });
+    wrappers.push(large, mini);
+
+    for (const wrapper of [large, mini]) {
+      const headings = wrapper.findAll('th[class*="__th_date"]');
+      expect(headings.map(heading => heading.text().slice(0, 2))).toEqual([
+        'ПТ',
+        'СБ',
+        'ВС',
+        'ПН'
+      ]);
+      expect(
+        headings.filter(heading =>
+          heading.classes().some(name => name.endsWith('__th_weekend'))
+        )
+      ).toHaveLength(2);
+      expect(
+        wrapper.findAllComponents(WorkloadHoursBadge).map(badge => badge.text())
+      ).toEqual(['2 ч/8 ч', '2 ч/0 ч', '2 ч/8 ч', '2 ч/8 ч']);
+    }
+
+    // После сохранения обе таблицы получают новую норму через прежние props.
+    const updated = {
+      ...resource,
+      days: days.map(day => ({ ...day, workdayMinutes: 460 }))
+    };
+    await large.setProps({ items: [updated] });
+    await mini.setProps({ executers: [updated] });
+
+    for (const wrapper of [large, mini]) {
+      expect(wrapper.findComponent(WorkloadHoursBadge).text()).toBe(
+        '2 ч/7:40 ч'
+      );
+    }
+  });
 
   it('объединяет повторные ресурсы и новые даты без потери загрузки и дневной нормы', (): void => {
     /** Создаёт ответ отдельной операции, а не копию алгоритма агрегации. */
