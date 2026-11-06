@@ -1,15 +1,9 @@
 import type { tablesEnumConfig } from '@pksep/zod-shared';
-import type { ITaskEntity } from '@/views/TaskBoard/interface/task-entity';
 
 /** Только поля общего списка Board, используемые строками ПЗ по исполнителю. */
 export interface IExecutorBoardTask {
   id: number;
   projectId?: number;
-  columnStatus?: string | null;
-  deletedAt?: string | null;
-  timeNormMinutes?: number | null;
-  linkedEntity?: ITaskEntity | null;
-  linkedEntityImage?: string;
   title: string;
   description?: string | null;
   startDate?: string | null;
@@ -25,7 +19,6 @@ export interface IExecutorBoardTaskPage {
     task: IExecutorBoardTask;
     projectId: number;
     projectPrefix: string;
-    columnStatus?: string | null;
   }[];
   offset: number;
   hasMore: boolean;
@@ -33,10 +26,7 @@ export interface IExecutorBoardTaskPage {
 
 export interface IExecutorBoardTaskRow {
   id: number;
-  projectId?: number;
-  image?: string;
-  timeNormMinutes: number;
-  startTimeValue?: string | null;
+  taskLocation?: string;
   cells: Partial<Record<tablesEnumConfig, string>>;
 }
 
@@ -52,8 +42,6 @@ export interface IExecutorBoardTaskRowsProps {
 export interface IExecutorBoardTasksState {
   tasks: IExecutorBoardTask[];
   loading: boolean;
-  /** Первый запрос текущего исполнителя завершён, включая пустой результат или ошибку. */
-  initialized: boolean;
   failed: boolean;
 }
 
