@@ -39,7 +39,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Название сущности. Нажмите на значение, чтобы открыть модальное окно с информацией по сущности.'
+        'Название сущности открывает информацию по ней. Иконка операций и их количество открывают производственный путь.'
     }
   },
   {
@@ -125,17 +125,6 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
   {
     attachTo: {
       element:
-        '[data-tour-id="ModalDeepDeficitForObject-ComplectationPopoverColumn"]'
-    },
-    content: {
-      title: 'Меню действий',
-      description:
-        'При клике по троеточию доступно открытие модального окна: производственный путь.'
-    }
-  },
-  {
-    attachTo: {
-      element:
         '[data-tour-id="ModalDeepDeficitForObject-ComplectationBelongingColumns"]'
     },
     content: {
@@ -162,7 +151,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование принадлежности',
       description:
-        'Название родительской сущности. Нажмите на значение, чтобы открыть модальное окно родительской сущности.'
+        'Название родительской сущности открывает её карточку. Иконка операций и их количество открывают производственный путь родителя.'
     }
   },
   {
@@ -183,7 +172,7 @@ export const modalDeepDeficitForObjectTour: TourStep[] = [
     content: {
       title: 'Наименование сущности',
       description:
-        'Наименование сущности. Нажмите на значение, чтобы открыть модальное окно по выбранной сущности.'
+        'Название сущности открывает её карточку. У сборок и деталей иконка операций и их количество открывают производственный путь.'
     }
   },
   {
