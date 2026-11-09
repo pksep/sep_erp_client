@@ -614,24 +614,7 @@
                       disallow-null
                       :icon-name="null"
                       :multiply="false"
-                      :options="[
-                        {
-                          value: shipments.status,
-                          label: shipments.status,
-                          type: {
-                            Удалено: 'pink',
-                            Отгружено: 'green',
-                            Заказано: 'orange',
-                            Просрочено: 'red',
-                            'Готово к отгрузке': 'green'
-                          }[shipments.status]
-                        },
-                        shipments.status !== statusShipment.readyToShip && {
-                          value: statusShipment.readyToShip,
-                          label: statusShipment.readyToShip,
-                          type: 'green'
-                        }
-                      ]"
+                      :options="getShipmentStatusOptions(shipments)"
                       :selected-values="[shipments.status]"
                       :show-clear-button="
                         shipments.status === statusShipment.readyToShip
@@ -924,6 +907,7 @@ import {
   ModelComment,
   ProductionPlanSortField,
   ExcelExportReportType,
+  DateMethods,
   type CreateWarehouseShipmentExcelExport
 } from '@pksep/zod-shared';
 import {
@@ -956,6 +940,7 @@ import useShipments from '@/api/shipments';
 import useSignal from '@/extensions/use-signal';
 import TableThSort from '@/UI/Table/TableThSort.vue';
 import type { ITableSortThItem } from '@/UI/interfaces/interfaces';
+import type { IFilterTypeOption } from '@/UI/Filters/interface';
 import type { TCalculatedNeedTimeWarehouseReadinessDelaySortField } from '@/utils/interface/sorting';
 import PlannedDateLink from '@/UI/Table/PlannedDateLink.vue';
 import { WarehouseReadinessDateFilterEnum } from '@/utils/filters/warehouse-readiness-date-filter';
@@ -1294,6 +1279,36 @@ const handleActiveShipment = (shipment: ModelShipments): void => {
       emit('unmount', shipment);
     }
   }
+};
+
+/**
+ * Возвращает текущий статус и доступный вариант установки или снятия готовности.
+ */
+const getShipmentStatusOptions = (
+  shipment: ModelShipments
+): IFilterTypeOption<string>[] => {
+  // При снятии готовности показываем статус по тому же правилу срока, что и сервер.
+  const alternativeStatus =
+    shipment.status === statusShipment.readyToShip
+      ? new DateMethods().dayFrom(null, new Date(shipment.date_shipments)) < 1
+        ? statusShipment.overbue
+        : statusShipment.order
+      : statusShipment.readyToShip;
+
+  const statusColors: Record<string, IFilterTypeOption<string>['type']> = {
+    [statusShipment.ban]: 'pink',
+    [statusShipment.done]: 'green',
+    [statusShipment.order]: 'orange',
+    [statusShipment.overbue]: 'red',
+    [statusShipment.readyToShip]: 'green'
+  };
+
+  // Оба пункта всегда содержат подпись и значение, чтобы не создавать пустую опцию.
+  return [shipment.status, alternativeStatus].map(status => ({
+    value: status,
+    label: status,
+    type: statusColors[status]
+  }));
 };
 
 /**
