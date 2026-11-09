@@ -715,24 +715,34 @@ th.workload-table__th {
 /* Закреплённая ячейка служит опорой для иконки в её правом верхнем углу. */
 .workload-table__td .workload-table__executer-plus-tooltip {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 2px;
+  right: 2px;
   display: inline-flex;
 }
 
+/* Оформление кнопки соответствует разделению операции в таблице ПЗ. */
 .workload-table__executer-plus {
-  display: inline-flex;
-  padding: 0;
-  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-brand);
   background: transparent;
-  color: var(--text-link);
   cursor: pointer;
 }
 
+.workload-table__executer-plus:hover:not(:disabled),
 .workload-table__executer-plus:focus-visible {
-  outline: 2px solid var(--text-link);
-  outline-offset: 2px;
-  border-radius: 50%;
+  background: var(--surface-overlay);
+}
+
+.workload-table__executer-plus:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 1px;
 }
 
 .workload-table__td_green {
