@@ -429,9 +429,23 @@ describe('task field permissions', () => {
       ':inert="!fieldPermissions.canEditStartDate || undefined"'
     );
     const card = readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8');
-    expect(card).toContain(
-      ':inert="!fieldPermissions.canEditDueDate || undefined"'
-    );
+    const deadlineInert = card.match(
+      /class="task-card__date"[\s\S]*?:inert="([^"]+)"/
+    )?.[1];
+    expect(deadlineInert).toBeDefined();
+    // Строка личного списка не открывает редактор, даже если права разрешают правку.
+    for (const test of [
+      { readOnly: true, canEditDueDate: true, inert: true },
+      { readOnly: false, canEditDueDate: false, inert: true },
+      { readOnly: false, canEditDueDate: true, inert: undefined }
+    ]) {
+      expect(
+        runInNewContext(deadlineInert!, {
+          props: { readOnly: test.readOnly },
+          fieldPermissions: { canEditDueDate: test.canEditDueDate }
+        })
+      ).toBe(test.inert);
+    }
     expect(card).toContain('!fieldPermissions.canEditAttributes');
   });
 });

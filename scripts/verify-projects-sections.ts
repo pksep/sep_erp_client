@@ -474,9 +474,10 @@ await check(
           selectedStatuses: [],
           setStatuses: (): void => {},
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
-          columns: [],
+          sort: null,
+          dateSortOptions: [],
           visibleItems: [],
-          state: { loading: false, hasMore: false },
+          state: { loading: false, hasMore: false, total: null },
           sectionPreferences: {
             isOpen: (): boolean => true,
             remember: (): void => {}
@@ -515,11 +516,15 @@ await check(
     assert.equal(created.open, true);
     assert.equal(assigned.open, true);
     assert.equal(
-      created.querySelector('.projects-tasks-section__title')!.textContent,
+      created
+        .querySelector('.projects-tasks-section__title')!
+        .textContent!.trim(),
       'Задачи, созданные мной'
     );
     assert.equal(
-      assigned.querySelector('.projects-tasks-section__title')!.textContent,
+      assigned
+        .querySelector('.projects-tasks-section__title')!
+        .textContent!.trim(),
       'Задачи для меня'
     );
     created.querySelector('summary')!.click();

@@ -20,15 +20,35 @@
         :inert="props.readOnly || !fieldPermissions.canEditDueDate || undefined"
         @click.stop="handleTaskCalendarOpen"
       >
+        <span v-if="readOnly && view === 'list'" class="task-card__date-label">
+          <YIcon name="calendar" :height="16" :width="16" />
+          {{ dateFormatter.format(task.dueDate) }}
+        </span>
         <YCalendar
+          v-else
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
           is-small
           :set-date="task.dueDate"
           @change="val => $emit('update:dueDate', val)"
         />
       </div>
+      <YTooltip
+        v-if="readOnly && view === 'list' && !summaryOnly && assignees.length"
+        class="task-card__assignees"
+        position="top-center"
+        size="small"
+        type="black"
+        :hint="assignees.map(user => user.value).join(', ')"
+      >
+        <BoardUserFilter
+          variant="task-card"
+          inert
+          :model-value="assigneeIdsModel"
+          :options="users"
+        />
+      </YTooltip>
       <BoardUserFilter
-        v-if="!summaryOnly && assignees.length"
+        v-else-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         class="task-card__assignees"
@@ -184,6 +204,8 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   tagOptions: () => [],
   dataTestid: 'TaskCard'
 });
+
+const dateFormatter = new Intl.DateTimeFormat('ru-RU');
 
 const statusOption = computed(() =>
   COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
@@ -392,6 +414,7 @@ const assignees = computed(() =>
   flex-shrink: 0;
 }
 
+.task-card__date-label,
 .task-card__date :deep(.date-picker-yui-kit__header-btn) {
   height: 20px;
   padding: 0 6px;
@@ -420,6 +443,12 @@ const assignees = computed(() =>
   font-size: 11px;
 }
 
+.task-card__date-label {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
 /* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */
 /* Модификатор сильнее базового KanbanCard при любом порядке CSS-чанков сборки. */
 .task-card.task-card--list {
@@ -432,6 +461,10 @@ const assignees = computed(() =>
   padding: 0 10px 0 16px;
   border-radius: 0;
   border-bottom: 1px solid var(--border-table, #e7e7e7);
+}
+
+.task-card.task-card--list:hover {
+  box-shadow: none;
 }
 
 .task-card.task-card--list .task-card__top,
@@ -466,7 +499,7 @@ const assignees = computed(() =>
 }
 
 .task-card.task-card--list .task-card__tags {
-  order: 3;
+  order: 6;
   max-width: 140px;
   margin-left: 12px;
 }
@@ -482,17 +515,17 @@ const assignees = computed(() =>
 }
 
 .task-card.task-card--list .task-card__comments {
-  order: 6;
-  margin-left: 12px;
-}
-
-.task-card.task-card--list .task-card__assignees {
   order: 7;
   margin-left: 12px;
 }
 
+.task-card.task-card--list .task-card__assignees {
+  order: 8;
+  margin-left: 12px;
+}
+
 .task-card.task-card--list .task-card__column-status {
-  order: 5;
+  order: 3;
   flex-shrink: 0;
   margin-left: 12px;
   white-space: nowrap;

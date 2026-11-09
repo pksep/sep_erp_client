@@ -654,7 +654,7 @@ onUnmounted(() => {
   gap: 5px;
   overflow: auto;
   border-radius: 5px;
-  background: var(--white, #fff);
+  background: var(--surface-overlay);
   box-shadow: 0 4px 9.8px #0000001c;
   font-family: var(--font-family);
 }
@@ -665,7 +665,7 @@ onUnmounted(() => {
   padding: 3px;
   align-items: center;
   border-radius: 5px;
-  background: var(--primary-hover-light-color, #eef4ff);
+  background: var(--surface-input-secondary);
 }
 
 .board-user-filter__summary-option :deep(.base-yui-kit),

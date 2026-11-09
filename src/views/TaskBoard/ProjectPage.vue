@@ -515,6 +515,7 @@
                 <TaskCard
                   draggable="false"
                   :attributes-owner-only="taskBoardStore.attributesOwnerOnly"
+                  :column-status="col.status"
                   :comment-counter="commentCounters.taskCounter(task.id)"
                   :prefix="projectPrefix"
                   :read-only="filterState.archive === 'archived'"
