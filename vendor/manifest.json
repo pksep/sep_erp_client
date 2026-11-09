@@ -20,6 +20,27 @@
         "dist/operations/enums/enums.js",
         "dist/operations/enums/enums.d.ts"
       ]
+    },
+    {
+      "name": "zod-shared-readiness",
+      "file": "zod-shared-readiness-89ace47fd5d11d91.tgz",
+      "sha256": "89ace47fd5d11d9185a695d2506ea3ce5aa19e55b330240d7e24c061a013616e",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "0ad9c57fb87480bf368c9834acbda55743a4d703",
+      "sourceDirty": true,
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "changedFiles": [
+        "dist/utils/operation.js",
+        "dist/utils/operation.d.ts",
+        "dist/excel-export/deficit-complectation-values.js",
+        "dist/excel-export/deficit-complectation-values.d.ts",
+        "dist/assemble/interfaces/complectation-readiness.js",
+        "dist/assemble/interfaces/complectation-readiness.d.ts",
+        "dist/assemble/index.js",
+        "dist/assemble/index.d.ts",
+        "dist/assemble/schemas/assemble.schema.js",
+        "dist/assemble/schemas/assemble.schema.d.ts"
+      ]
     }
   ]
 }

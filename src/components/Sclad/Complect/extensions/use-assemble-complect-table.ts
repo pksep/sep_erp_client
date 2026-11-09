@@ -301,12 +301,8 @@ const useAssembleComplectTable = (
         calculateNeedsTime: string;
       }
   ): ITableComplectItem => {
-    let readness = 0;
-
-    if (assemble.collected) {
-      const result = (assemble.collected / assemble.kolvo_shipments) * 100;
-      readness = Math.ceil(result);
-    }
+    // Покрытие потребности детей рассчитано сервером по свободным остаткам.
+    const readness = assemble.complectationReadiness || 0;
 
     let kits = null;
 

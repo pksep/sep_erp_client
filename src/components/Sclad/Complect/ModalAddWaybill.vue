@@ -241,9 +241,9 @@
                       >
                         <YCircularProgress
                           :data-testid="`${props.dataTestid}-CircleProgress`"
-                          :percent="getPrecentComplect(state.ass)"
+                          :percent="getPrecentComplect()"
                         />
-                        {{ getPrecentComplect(state.ass) + '%' }}
+                        {{ getPrecentComplect() + '%' }}
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -2647,6 +2647,8 @@ import {
   ExcelExportReportType,
   ComplectationWaybillExcelColumnDefinitions,
   createComplectationMaterialCalculations,
+  calculateComplectationReadiness,
+  type ComplectationReadinessNeed,
   mergeMaterialWithSpecification
 } from '@pksep/zod-shared';
 import { isAbortError, showMessage } from '@/utils/';
@@ -3069,11 +3071,32 @@ const handleUpdateComment = (comment: ModelComment): void => {
   emits('unmount-update-comment', comment);
 };
 
-const getPrecentComplect = (ass: any): number => {
-  if (!ass?.collected) return 0;
+/** Покрывает потребности детей относительно выбранного «Свое кол-во». */
+const getPrecentComplect = (): number => {
+  // Каждый остаток ограничивается собственной потребностью: излишки не компенсируют дефицит.
+  const needs: ComplectationReadinessNeed[] = state.cbed.map(item => ({
+    stockKey: `cbed_${item.id}`,
+    available: moreMinusNum(item.quantity - item.in_kit),
+    required: Number(item.kolForIzd || 0) * Number(state.myCount || 0)
+  }));
 
-  const result = (ass.collected / ass.kolvo_shipments) * 100;
-  return Math.ceil(result);
+  for (const item of state.detal) {
+    needs.push({
+      stockKey: `detal_${item.id}`,
+      available: moreMinusNum(item.quantity - item.in_kit),
+      required: Number(item.kolForIzd || 0) * Number(state.myCount || 0)
+    });
+  }
+
+  for (const item of state.materialPok.concat(state.material)) {
+    needs.push({
+      stockKey: `material_${item.id}`,
+      available: getMaterialAvailableStockQuantity(item),
+      required: getMaterialNeedByStockQuantity(item)
+    });
+  }
+
+  return calculateComplectationReadiness(needs);
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
@@ -3157,8 +3180,17 @@ const getCbedOperations = cbed => {
   );
 };
 
-const getCbedReadiness = cbed => {
-  return Number(getCbedAssemble(cbed)?.precentCreated || 0);
+/** Готовность ребёнка — свободное количество относительно потребности комплектации. */
+const getCbedReadiness = (
+  cbed: Pick<ModelCbed, 'quantity' | 'in_kit'> & { kolForIzd?: number }
+): number => {
+  // Резерв в наборах не входит в свободный остаток.
+  return calculateComplectationReadiness([
+    {
+      available: moreMinusNum(cbed.quantity - cbed.in_kit),
+      required: Number(cbed.kolForIzd || 0) * Number(state.myCount || 0)
+    }
+  ]);
 };
 
 const getCbedIsOrderedByStockOrder = cbed => {
@@ -3187,8 +3219,12 @@ const getDetalOperations = detal => {
   );
 };
 
-const getDetalReadiness = detal => {
-  return Number(getDetalMetalworking(detal)?.precentCreated || 0);
+/** Использует тот же расчёт потребности для деталей и сборок. */
+const getDetalReadiness = (
+  detal: ModelDetal & { kolForIzd?: number }
+): number => {
+  // Количество по последней производственной операции здесь не заменяет складской остаток.
+  return getCbedReadiness(detal);
 };
 
 const getDetalIsOrderedByStockOrder = detal => {

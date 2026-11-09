@@ -3,6 +3,7 @@ import { getTimeToProductionMyQuantity } from '@/components/Production/extension
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
+  precentWorksAsOperation,
   ModelProductionOperationPos,
   ModelProductionTaskAssembly,
   ModelProductionTaskMetalloworking,
@@ -13,6 +14,7 @@ import {
 } from '@pksep/zod-shared';
 
 const useTableProductionTaskModal = () => {
+  /** Подготавливает строку ПЗ с общим производственным процентом готовности. */
   const getTableItem = (
     item: ProductionTaskWorkingPositionZodType & {
       ProductionTaskAssembly?: ModelProductionTaskAssembly;
@@ -31,9 +33,8 @@ const useTableProductionTaskModal = () => {
     if (item.detal) entityType = WorkingItemType.detal;
     if (item.cbed) entityType = WorkingItemType.cbed;
 
-    const readness = Math.round(
-      (item.kolvo_create / item.kolvo_shipments) * 100
-    );
+    // Готовность производства общая с основными таблицами: отметки последней операции.
+    const readness = Number(precentWorksAsOperation(item));
     const completedQuantity = Math.max(
       0,
       ...(productionOperationPos?.operation_positions || []).map(operation =>
