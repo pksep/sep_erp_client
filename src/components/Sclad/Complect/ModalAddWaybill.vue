@@ -2648,7 +2648,6 @@ import {
   ComplectationWaybillExcelColumnDefinitions,
   createComplectationMaterialCalculations,
   calculateComplectationReadiness,
-  type ComplectationReadinessNeed,
   mergeMaterialWithSpecification
 } from '@pksep/zod-shared';
 import { isAbortError, showMessage } from '@/utils/';
@@ -3078,32 +3077,15 @@ const handleUpdateComment = (comment: ModelComment): void => {
 /** Объединяет строки материалов один раз до изменения состава таблиц. */
 const materialRows = computed(() => state.materialPok.concat(state.material));
 
-/** Покрывает потребности детей относительно выбранного «Свое кол-во». */
+/** Показывает долю уже скомплектованного количества в потребности заказов склада. */
 const getPrecentComplect = (): number => {
-  // Каждый остаток ограничивается собственной потребностью: излишки не компенсируют дефицит.
-  const needs: ComplectationReadinessNeed[] = state.cbed.map(item => ({
-    stockKey: `cbed_${item.id}`,
-    available: moreMinusNum(item.quantity - item.in_kit),
-    required: Number(item.kolForIzd || 0) * Number(state.myCount || 0)
-  }));
-
-  for (const item of state.detal) {
-    needs.push({
-      stockKey: `detal_${item.id}`,
-      available: moreMinusNum(item.quantity - item.in_kit),
-      required: Number(item.kolForIzd || 0) * Number(state.myCount || 0)
-    });
-  }
-
-  for (const item of materialRows.value) {
-    needs.push({
-      stockKey: `material_${item.id}`,
-      available: getMaterialAvailableStockQuantity(item),
-      required: getMaterialNeedByStockQuantity(item)
-    });
-  }
-
-  return calculateComplectationReadiness(needs);
+  // Числитель и знаменатель совпадают с двумя количествами в шапке накладной.
+  return calculateComplectationReadiness([
+    {
+      available: Number(state.ass?.collected || 0),
+      required: Number(state.allKolvoLeftToDo || 0)
+    }
+  ]);
 };
 
 /** Кэширует общий процент между чтениями в одном рендере. */

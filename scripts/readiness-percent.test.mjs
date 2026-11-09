@@ -61,63 +61,50 @@ function modalCalculations(
   );
 }
 
-test('modal uses own quantity for overall and child readiness, excluding reserved stock', () => {
+test('waybill level uses collected quantity and total warehouse demand independently of own quantity and child stock', () => {
   const state = reactive({
     myCount: 10,
+    ass: { collected: 0 },
+    allKolvoLeftToDo: 24,
     cbed: [],
-    detal: Array.from({ length: 10 }, (_, id) => ({
-      id,
-      kolForIzd: 1,
-      quantity: id === 0 ? 15 : 0,
-      in_kit: id === 0 ? 5 : 0
-    })),
+    detal: [{ id: 1, kolForIzd: 1, quantity: 15, in_kit: 5 }],
     material: [],
     materialPok: []
   });
   const calculation = modalCalculations(state);
 
-  assert.equal(calculation.getPrecentComplect(), 10);
+  assert.equal(calculation.getPrecentComplect(), 0);
   assert.equal(calculation.getDetalReadiness(state.detal[0]), 100);
+  state.ass.collected = 12;
+  assert.equal(calculation.getPrecentComplect(), 50);
   state.detal[0].quantity = 14;
   assert.equal(calculation.getDetalReadiness(state.detal[0]), 90);
-  assert.equal(calculation.getPrecentComplect(), 9);
   state.myCount = 20;
   assert.equal(calculation.getDetalReadiness(state.detal[0]), 45);
+  assert.equal(calculation.getPrecentComplect(), 50);
   state.myCount = 0;
-  assert.equal(calculation.getPrecentComplect(), 0);
+  assert.equal(calculation.getDetalReadiness(state.detal[0]), 0);
+  assert.equal(calculation.getPrecentComplect(), 50);
 });
 
-test('modal averages eight child percentages despite unequal quantities per parent', () => {
-  const state = reactive({
-    myCount: 3,
-    cbed: [],
-    detal: [1, 1, 8, 1, 1, 4, 2].map((kolForIzd, id) => ({
-      id,
-      kolForIzd,
-      quantity: id === 2 ? 444 : 0,
-      in_kit: id === 2 ? 24 : 0
-    })),
-    material: [{ id: 100, kolForIzd: 1, quantity: 0, in_kit: 0, measureId: 1 }],
-    materialPok: []
-  });
-
+test('waybill level rounds to integers, caps completion and handles absent demand or assembly', () => {
+  const state = reactive({ ass: { collected: 1 }, allKolvoLeftToDo: 3 });
   const calculation = modalCalculations(state);
-  assert.equal(calculation.getPrecentComplect(), 13);
-  state.detal[2].quantity = 36;
-  assert.equal(calculation.getPrecentComplect(), 6);
-});
 
-test('one material stock cannot cover both purchased and material specification rows twice', () => {
-  const item = { id: 1, kolForIzd: 1, quantity: 10, in_kit: 0, measureId: 1 };
-  const state = reactive({
-    myCount: 10,
-    cbed: [],
-    detal: [],
-    material: [{ ...item }],
-    materialPok: [{ ...item }]
-  });
-
-  assert.equal(modalCalculations(state).getPrecentComplect(), 50);
+  assert.equal(calculation.getPrecentComplect(), 33);
+  state.ass.collected = 2;
+  assert.equal(calculation.getPrecentComplect(), 67);
+  state.ass.collected = 3;
+  assert.equal(calculation.getPrecentComplect(), 100);
+  state.ass.collected = 4;
+  assert.equal(calculation.getPrecentComplect(), 100);
+  state.ass.collected = -1;
+  assert.equal(calculation.getPrecentComplect(), 0);
+  state.allKolvoLeftToDo = 0;
+  assert.equal(calculation.getPrecentComplect(), 0);
+  state.allKolvoLeftToDo = 24;
+  state.ass = null;
+  assert.equal(calculation.getPrecentComplect(), 0);
 });
 
 test('production task modal uses last operation marks rather than warehouse receipts', () => {
@@ -179,14 +166,14 @@ test('production task modal uses last operation marks rather than warehouse rece
   );
 });
 
-test('modal caches aggregate readiness and invalidates it on stock, quantity and child changes', () => {
+test('waybill caches completion level and invalidates it only on collected quantity or total demand changes', () => {
   const state = reactive({
+    ass: { collected: 0 },
+    allKolvoLeftToDo: 24,
     myCount: 10,
-    cbed: [],
     material: [],
     materialPok: [],
-    loading: false,
-    detal: [{ id: 1, kolForIzd: 1, quantity: 5, in_kit: 0 }]
+    detal: []
   });
   let calls = 0;
   const calculation = modalCalculations(state, needs => {
@@ -194,26 +181,17 @@ test('modal caches aggregate readiness and invalidates it on stock, quantity and
     return shared.calculateComplectationReadiness(needs);
   });
 
-  assert.equal(calculation.complectationReadiness.value, 50);
-  assert.equal(calculation.complectationReadiness.value, 50);
-  state.loading = true;
-  assert.equal(calculation.complectationReadiness.value, 50);
-  assert.equal(calls, 1);
-  state.detal[0].quantity = 9;
-  assert.equal(calculation.complectationReadiness.value, 90);
+  assert.equal(calculation.complectationReadiness.value, 0);
+  assert.equal(calculation.complectationReadiness.value, 0);
   state.myCount = 20;
-  assert.equal(calculation.complectationReadiness.value, 45);
-  state.detal.push({ id: 2, kolForIzd: 1, quantity: 0, in_kit: 0 });
-  assert.equal(calculation.complectationReadiness.value, 23);
-  state.materialPok.push({
-    id: 3,
-    kolForIzd: 1,
-    quantity: 20,
-    in_kit: 0,
-    measureId: 1
-  });
-  assert.equal(calculation.complectationReadiness.value, 48);
-  state.materialPok[0].in_kit = 20;
-  assert.equal(calculation.complectationReadiness.value, 15);
-  assert.equal(calls, 6);
+  state.detal.push({ id: 1, quantity: 100 });
+  assert.equal(calculation.complectationReadiness.value, 0);
+  assert.equal(calls, 1);
+  state.ass.collected = 12;
+  assert.equal(calculation.complectationReadiness.value, 50);
+  state.allKolvoLeftToDo = 48;
+  assert.equal(calculation.complectationReadiness.value, 25);
+  state.ass = { collected: 24 };
+  assert.equal(calculation.complectationReadiness.value, 50);
+  assert.equal(calls, 4);
 });

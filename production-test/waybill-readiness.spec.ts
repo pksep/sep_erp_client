@@ -1,9 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+
+const scenario = vi.hoisted(() => ({ collected: 0 }));
+
+beforeEach((): void => {
+  scenario.collected = 0;
+});
 
 vi.mock('@/api/assemble', () => ({
   default: (): object => ({
@@ -11,9 +17,9 @@ vi.mock('@/api/assemble', () => ({
       id: 1,
       cbed_id: 10,
       type_izd: ActionEntityTypes.cbed,
-      kolvo_shipments: 10,
+      kolvo_shipments: 24,
       kolvo_create: 0,
-      collected: 0,
+      collected: scenario.collected,
       cbed: {
         id: 10,
         name: 'Родитель',
@@ -26,16 +32,20 @@ vi.mock('@/api/assemble', () => ({
       material: [],
       materialPok: [],
       documents: [],
-      stockOrders: [],
+      stockOrders: [
+        {
+          id: 100,
+          count_shipments: 28,
+          count_create: 4,
+          stock_order: { id: 100, number_order: 100, ban: false }
+        }
+      ],
       shipments: [],
       assembleShipments: []
     })
   })
 }));
 
-vi.mock('@/extensions/use-shipments-for-Izd', () => ({
-  default: (): object => ({ sortedShipmentsAndWorkings: (): void => {} })
-}));
 vi.mock('@/extensions/use-catalog-entity-permissions', () => ({
   useCatalogEntityPermissions: (): object => ({
     canViewCatalogEntity: (): boolean => true,
@@ -65,110 +75,120 @@ describe('Накладная: отрисовка готовности', (): void
     }
   );
 
-  it('показывает общий процент, названия и проценты детей', async (): Promise<void> => {
-    const errors: unknown[] = [];
-    const wrapper = mount(ModalAddWaybill, {
-      props: {
-        open: false,
-        assemblyId: 1,
-        typeOpen: 'add',
-        dataTestid: 'Waybill'
-      },
-      global: {
-        plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
-        directives: { 'permission-disabled': {}, 'number-colored': {} },
-        config: {
-          errorHandler: (error): void => {
-            errors.push(error);
-          }
+  it.each([0, 12, 24])(
+    'показывает уровень комплектации при %s из 24 и сохраняет готовность детей',
+    async (collected): Promise<void> => {
+      scenario.collected = collected;
+      const errors: unknown[] = [];
+      const wrapper = mount(ModalAddWaybill, {
+        props: {
+          open: false,
+          assemblyId: 1,
+          typeOpen: 'add',
+          dataTestid: 'Waybill'
         },
-        renderStubDefaultSlot: true,
-        stubs: {
-          ModalRight: {
-            props: ['open', 'loader'],
-            template: '<div v-if="open && !loader"><slot/></div>'
+        global: {
+          plugins: [
+            createRouter({ history: createMemoryHistory(), routes: [] })
+          ],
+          directives: { 'permission-disabled': {}, 'number-colored': {} },
+          config: {
+            errorHandler: (error): void => {
+              errors.push(error);
+            }
           },
-          Accordion: {
-            template:
-              '<div><slot/><slot name="body"/><slot name="content"/></div>'
-          },
-          ModalAddWaybill: true,
-          ModalCbed: true,
-          ModalDetal: true,
-          ModalWorker: true,
-          ModalRevision: true,
-          ModalDescription: true,
-          ModalShipmentsToIzed: true,
-          ModalShipments: true,
-          ModalComing: true,
-          ModalOperationPath: true,
-          ModalOperationPathMetaloworking: true,
-          ModalNeedShipmentsToSclad: true,
-          ModalAttachFileComponent: true,
-          ModalMaterialInformation: true,
-          MediaSlider: true,
-          CommentItemView: true,
-          TableExcelExportControl: true,
-          ActionPopover: true,
-          TableImage: true,
-          TableZag: true
+          renderStubDefaultSlot: true,
+          stubs: {
+            ModalRight: {
+              props: ['open', 'loader'],
+              template: '<div v-if="open && !loader"><slot/></div>'
+            },
+            Accordion: {
+              template:
+                '<div><slot/><slot name="body"/><slot name="content"/></div>'
+            },
+            ModalAddWaybill: true,
+            ModalCbed: true,
+            ModalDetal: true,
+            ModalWorker: true,
+            ModalRevision: true,
+            ModalDescription: true,
+            ModalShipmentsToIzed: true,
+            ModalShipments: true,
+            ModalComing: true,
+            ModalOperationPath: true,
+            ModalOperationPathMetaloworking: true,
+            ModalNeedShipmentsToSclad: true,
+            ModalAttachFileComponent: true,
+            ModalMaterialInformation: true,
+            MediaSlider: true,
+            CommentItemView: true,
+            TableExcelExportControl: true,
+            ActionPopover: true,
+            TableImage: true,
+            TableZag: true
+          }
         }
-      }
-    });
-    await wrapper.setProps({ open: true });
-    await flushPromises();
-    expect(errors).toEqual([]);
-    expect(
-      wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
-    ).toContain('95%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
-        .text()
-    ).toContain('100%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
-        .text()
-    ).toContain('90%');
-    expect(wrapper.text()).toContain('Дочерняя сборка');
-    expect(wrapper.text()).toContain('Дочерняя деталь');
+      });
+      await wrapper.setProps({ open: true });
+      await flushPromises();
+      expect(errors).toEqual([]);
+      expect(
+        wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
+      ).toContain(`${Math.round((collected / 24) * 100)}%`);
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
+          .text()
+      ).toContain(
+        `${collected === 24 ? 0 : Math.min(100, Math.round((10 / (24 - collected)) * 100))}%`
+      );
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
+          .text()
+      ).toContain(
+        `${collected === 24 ? 0 : Math.min(100, Math.round((9 / (24 - collected)) * 100))}%`
+      );
+      expect(wrapper.text()).toContain('Дочерняя сборка');
+      expect(wrapper.text()).toContain('Дочерняя деталь');
 
-    // Изменение «Свое кол-во» должно обновлять все три индикатора в DOM.
-    const ownQuantity = wrapper.findComponent(
-      '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
-    );
-    ownQuantity.vm.$emit('update:modelValue', 20);
-    await flushPromises();
-    expect(
-      wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
-    ).toContain('48%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
-        .text()
-    ).toContain('50%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
-        .text()
-    ).toContain('45%');
+      // «Свое кол-во» меняет только покрытие потребности детей.
+      const ownQuantity = wrapper.findComponent(
+        '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
+      );
+      ownQuantity.vm.$emit('update:modelValue', 20);
+      await flushPromises();
+      expect(
+        wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
+      ).toContain(`${Math.round((collected / 24) * 100)}%`);
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
+          .text()
+      ).toContain('50%');
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
+          .text()
+      ).toContain('45%');
 
-    ownQuantity.vm.$emit('update:modelValue', 0);
-    await flushPromises();
-    expect(
-      wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
-    ).toContain('0%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
-        .text()
-    ).toContain('0%');
-    expect(
-      wrapper
-        .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
-        .text()
-    ).toContain('0%');
-    expect(errors).toEqual([]);
-  });
+      ownQuantity.vm.$emit('update:modelValue', 0);
+      await flushPromises();
+      expect(
+        wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
+      ).toContain(`${Math.round((collected / 24) * 100)}%`);
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-CbedTable-Row11-NameFooter"]')
+          .text()
+      ).toContain('0%');
+      expect(
+        wrapper
+          .get('[data-testid="ModalAddWaybill-DetailsTable-Row12-NameFooter"]')
+          .text()
+      ).toContain('0%');
+      expect(errors).toEqual([]);
+    }
+  );
 });
