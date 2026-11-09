@@ -25,13 +25,13 @@
       class="board-user-filter__avatar-trigger"
       data-tour-id="BoardUserFilter-Button-Element-1"
       type="button"
-      :aria-controls="optionsId"
+      :aria-controls="props.readOnly ? summaryId : optionsId"
       :aria-describedby="state.isSummaryOpened ? summaryId : undefined"
-      :aria-expanded="state.isOpened"
+      :aria-expanded="props.readOnly ? state.isSummaryOpened : state.isOpened"
       :aria-label="`Исполнители задачи: ${selectedUsers.length}`"
       :data-testid="`${props.dataTestid}-AvatarTrigger`"
       @blur="scheduleSummaryClose"
-      @click.stop="toggleTaskCardFilter"
+      @click="handleTaskCardClick"
       @focus="showSummary"
       @keydown.esc.stop.prevent="closeTaskCardOverlays(true)"
       @mouseenter="scheduleSummaryOpen"
@@ -171,6 +171,7 @@ const props = withDefaults(defineProps<IBoardUserFilterProps>(), {
   options: () => [],
   title: '',
   variant: 'default',
+  readOnly: false,
   isPosibleToClear: true,
   fixedOptions: false
 });
@@ -246,6 +247,9 @@ const filteredUsers = computed(() => {
 const isSelected = (userId: string): boolean => model.value.includes(userId);
 
 const toggleUser = (userId: string): void => {
+  // Просмотр исполнителей не должен создавать событие изменения назначений.
+  if (props.readOnly) return;
+
   model.value = isSelected(userId)
     ? model.value.filter(id => id !== userId)
     : [...model.value, userId];
@@ -413,6 +417,9 @@ const removeFixedOptionsViewportListeners = (): void => {
 };
 
 const openTaskCardFilter = (): void => {
+  // В строках доступен общий список по наведению, без открытия редактора.
+  if (props.readOnly) return;
+
   hideSummary();
   state.isOpened = true;
   addGlobalListeners();
@@ -431,6 +438,15 @@ const toggleTaskCardFilter = (): void => {
   } else {
     openTaskCardFilter();
   }
+};
+
+/** В режиме просмотра оставляет клик родительской строке для открытия задачи. */
+const handleTaskCardClick = (event: Event): void => {
+  if (props.readOnly) return;
+
+  // Редактирование исполнителей не открывает задачу по клику её карточки.
+  event.stopPropagation();
+  toggleTaskCardFilter();
 };
 
 const closeTaskCardOverlays = (restoreFocus = false): void => {
@@ -456,6 +472,14 @@ const handleOpenChange = (isOpened: boolean): void => {
     removeFixedOptionsViewportListeners();
   }
 };
+
+watch(
+  () => props.readOnly,
+  readOnly => {
+    // Смена режима закрывает уже открытый редактор и очищает поиск.
+    if (readOnly) closeTaskCardFilter();
+  }
+);
 
 watch(
   () => state.isOpened,

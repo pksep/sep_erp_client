@@ -32,21 +32,16 @@
           @change="val => $emit('update:dueDate', val)"
         />
       </div>
-      <YTooltip
+      <BoardUserFilter
         v-if="readOnly && view === 'list' && !summaryOnly && assignees.length"
         class="task-card__assignees"
-        position="top-center"
-        size="small"
-        type="black"
-        :hint="assignees.map(user => user.value).join(', ')"
-      >
-        <BoardUserFilter
-          variant="task-card"
-          inert
-          :model-value="assigneeIdsModel"
-          :options="users"
-        />
-      </YTooltip>
+        data-testid="TaskCard-Assignees"
+        data-tour-id="TaskCard-Filter-Filtr1-1"
+        variant="task-card"
+        read-only
+        :model-value="assigneeIdsModel"
+        :options="users"
+      />
       <BoardUserFilter
         v-else-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
