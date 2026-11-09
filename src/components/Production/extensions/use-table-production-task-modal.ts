@@ -1,30 +1,26 @@
+import type {
+  ProductionTaskModalPosition,
+  ProductionTaskModalOperation,
+  ProductionTaskModalTable
+} from '../interface/readiness';
 import { IProductionTaskPosition } from '@/components/Production/interface';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   precentWorksAsOperation,
-  ModelProductionOperationPos,
-  ModelProductionTaskAssembly,
-  ModelProductionTaskMetalloworking,
-  ProductionTaskWorkingPositionZodType,
   moreMinusNum,
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
 
-const useTableProductionTaskModal = () => {
+/** Подготавливает расчёты строк модального окна ПЗ. */
+const useTableProductionTaskModal = (): ProductionTaskModalTable => {
   /** Подготавливает строку ПЗ с общим производственным процентом готовности. */
   const getTableItem = (
-    item: ProductionTaskWorkingPositionZodType & {
-      ProductionTaskAssembly?: ModelProductionTaskAssembly;
-      ProductionTaskMetalloworking?: ModelProductionTaskMetalloworking;
-    },
+    item: ProductionTaskModalPosition,
     stockOrderType: StockOrderType,
-    productionOperationPos?: ModelProductionOperationPos & {
-      maxAvailable?: number;
-      countByProductionTask?: number;
-    }
+    productionOperationPos?: ProductionTaskModalOperation
   ): IProductionTaskPosition => {
     const entity = item.entity || item.product || item.detal || item.cbed;
     let entityType: WorkingItemType;

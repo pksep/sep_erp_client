@@ -23,10 +23,10 @@
     },
     {
       "name": "zod-shared-readiness",
-      "file": "zod-shared-readiness-89ace47fd5d11d91.tgz",
-      "sha256": "89ace47fd5d11d9185a695d2506ea3ce5aa19e55b330240d7e24c061a013616e",
+      "file": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "sha256": "37e7a0ea700ae75f2d2aef7bee62d8574a984f6c5f03ffe06da188ed7a12d33c",
       "sourceRepository": "pksep/sep_erp_server",
-      "sourceRevision": "0ad9c57fb87480bf368c9834acbda55743a4d703",
+      "sourceRevision": "155e8da71355df329d77de804ce49ca1efc69923",
       "sourceDirty": true,
       "basePackage": "@pksep/zod-shared@0.0.597",
       "changedFiles": [
@@ -39,7 +39,11 @@
         "dist/assemble/index.js",
         "dist/assemble/index.d.ts",
         "dist/assemble/schemas/assemble.schema.js",
-        "dist/assemble/schemas/assemble.schema.d.ts"
+        "dist/assemble/schemas/assemble.schema.d.ts",
+        "dist/utils/types/production-readiness.js",
+        "dist/utils/types/production-readiness.d.ts",
+        "dist/excel-export/interfaces/deficit-complectation.js",
+        "dist/excel-export/interfaces/deficit-complectation.d.ts"
       ]
     }
   ]

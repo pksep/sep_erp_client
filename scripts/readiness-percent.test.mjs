@@ -3,14 +3,17 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { parse } from '@vue/compiler-sfc';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const shared = require('@pksep/zod-shared');
 
 /** Executes the real modal calculations with reactive state and shared material conversion. */
-function modalCalculations(state) {
+function modalCalculations(
+  state,
+  calculate = shared.calculateComplectationReadiness
+) {
   const file = new URL(
     '../src/components/Sclad/Complect/ModalAddWaybill.vue',
     import.meta.url
@@ -23,7 +26,13 @@ function modalCalculations(state) {
     ts.ScriptTarget.Latest,
     true
   );
-  const names = ['getPrecentComplect', 'getCbedReadiness', 'getDetalReadiness'];
+  const names = [
+    'materialRows',
+    'getPrecentComplect',
+    'getCbedReadiness',
+    'getDetalReadiness',
+    'complectationReadiness'
+  ];
   const declarations = ast.statements.filter(
     statement =>
       ts.isVariableStatement(statement) &&
@@ -38,8 +47,9 @@ function modalCalculations(state) {
   }));
   const dependencies = {
     state,
+    computed,
     moreMinusNum: shared.moreMinusNum,
-    calculateComplectationReadiness: shared.calculateComplectationReadiness,
+    calculateComplectationReadiness: calculate,
     ...material
   };
   const executable = ts.transpile(`${body}\nreturn { ${names.join(', ')} };`, {
@@ -167,4 +177,43 @@ test('production task modal uses last operation marks rather than warehouse rece
     calculation.getTableItem(item, shared.StockOrderType.ass).readness,
     90
   );
+});
+
+test('modal caches aggregate readiness and invalidates it on stock, quantity and child changes', () => {
+  const state = reactive({
+    myCount: 10,
+    cbed: [],
+    material: [],
+    materialPok: [],
+    loading: false,
+    detal: [{ id: 1, kolForIzd: 1, quantity: 5, in_kit: 0 }]
+  });
+  let calls = 0;
+  const calculation = modalCalculations(state, needs => {
+    calls += 1;
+    return shared.calculateComplectationReadiness(needs);
+  });
+
+  assert.equal(calculation.complectationReadiness.value, 50);
+  assert.equal(calculation.complectationReadiness.value, 50);
+  state.loading = true;
+  assert.equal(calculation.complectationReadiness.value, 50);
+  assert.equal(calls, 1);
+  state.detal[0].quantity = 9;
+  assert.equal(calculation.complectationReadiness.value, 90);
+  state.myCount = 20;
+  assert.equal(calculation.complectationReadiness.value, 45);
+  state.detal.push({ id: 2, kolForIzd: 1, quantity: 0, in_kit: 0 });
+  assert.equal(calculation.complectationReadiness.value, 23);
+  state.materialPok.push({
+    id: 3,
+    kolForIzd: 1,
+    quantity: 20,
+    in_kit: 0,
+    measureId: 1
+  });
+  assert.equal(calculation.complectationReadiness.value, 48);
+  state.materialPok[0].in_kit = 20;
+  assert.equal(calculation.complectationReadiness.value, 15);
+  assert.equal(calls, 6);
 });
