@@ -240,10 +240,10 @@ describe('personal task lists', () => {
     );
   });
 
-  it('places both collapsible task tables after MyProjects', (): void => {
+  it('places both collapsible task tables after the unified projects list', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
     expect(page.indexOf('scope="created"')).toBeGreaterThan(
-      page.indexOf('</component>')
+      page.indexOf('</YAccordion>')
     );
     expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
       page.indexOf('scope="created"')

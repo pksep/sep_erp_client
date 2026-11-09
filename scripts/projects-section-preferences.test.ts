@@ -69,17 +69,15 @@ beforeEach(() => {
 afterEach(() => scope.stop());
 
 describe('projects section preferences', () => {
-  it('restores all four independent blocks after remount without making favourites collapsible', (): void => {
+  it('restores the unified projects list and both task blocks independently after remount', (): void => {
     const first = preferences();
     const second = preferences();
     first.remember('AllProjects', toggle(false));
     second.remember('created', toggle(false));
     second.remember('assigned', toggle(true));
-    first.remember('MyProjects', toggle(false));
 
     const restored = preferences();
     expect(restored.isOpen('AllProjects')).toBe(false);
-    expect(restored.isOpen('MyProjects')).toBe(false);
     expect(restored.isOpen('created')).toBe(false);
     expect(restored.isOpen('assigned')).toBe(true);
     restored.remember('created', toggle(true));

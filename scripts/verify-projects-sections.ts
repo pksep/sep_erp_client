@@ -7,10 +7,7 @@ import { compile } from '@vue/compiler-dom';
 import { parse } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import type { ComputedRef, RenderFunction } from 'vue';
-import type {
-  IProjectsSection,
-  IProjectsSectionGroup
-} from '../src/views/TaskBoard/interface/projects-section';
+import type { IProjectsSection } from '../src/views/TaskBoard/interface/projects-section';
 import type {
   IBoardProjectItem,
   IBoardUserOption
@@ -255,14 +252,14 @@ await check(
 );
 
 await check(
-  'section grouping retains order and hides only empty favourites',
-  () => {
+  'one list pins favourites without duplicates or changing saved order',
+  async () => {
     const source = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
     const script = parse(source).descriptor.scriptSetup!.content;
     const start = script.indexOf('const projectSections =');
     const end = script.indexOf('const { showError', start);
     assert.ok(start > 0 && end > start);
-    const { projects, favoriteProjects, myProjects } = storeToRefs(store);
+    const { projects } = storeToRefs(store);
     const code = ts.transpileModule(
       `${script.slice(start, end)}\nprojectSections;`,
       {
@@ -273,22 +270,55 @@ await check(
       code.outputText,
       {
         computed,
-        projects,
-        favoriteProjects,
-        myProjects
+        projects
       }
     );
     assert.deepEqual(
       Array.from(sections.value, section => section.title),
-      ['Избранное', 'Все проекты', 'Мои проекты']
+      ['Все проекты']
     );
-    store.projects[0].isFavorite = false;
     assert.deepEqual(
       Array.from(sections.value, section => section.id),
-      ['AllProjects', 'MyProjects']
+      ['AllProjects']
+    );
+    store.projects = [
+      project(2, 7),
+      project(1, 7, true),
+      project(3, 100),
+      project(4, 100, true)
+    ];
+    assert.deepEqual(
+      Array.from(sections.value[0].projects, item => item.id),
+      [1, 4, 2, 3]
+    );
+    assert.deepEqual(
+      store.projects.map(item => item.id),
+      [2, 1, 3, 4]
+    );
+    await store.toggleFavorite(3);
+    assert.deepEqual(
+      Array.from(sections.value[0].projects, item => item.id),
+      [1, 3, 4, 2]
+    );
+    await store.toggleFavorite(1);
+    assert.deepEqual(
+      Array.from(sections.value[0].projects, item => item.id),
+      [3, 4, 2, 1]
+    );
+    await store.reorderProjects(4, 3);
+    assert.deepEqual(
+      Array.from(sections.value[0].projects, item => item.id),
+      [4, 3, 2, 1]
+    );
+    store.projects.forEach(item => {
+      item.isFavorite = false;
+    });
+    assert.deepEqual(
+      Array.from(sections.value[0].projects, item => item.id),
+      store.projects.map(item => item.id)
     );
     store.projects = [];
-    assert.equal(sections.value.length, 2);
+    assert.equal(sections.value.length, 1);
     assert.ok(sections.value.every(section => section.projects.length === 0));
   }
 );
@@ -317,12 +347,6 @@ await check(
       { computed, ...refs }
     );
     const opened: number[] = [];
-    const groups: ComputedRef<IProjectsSectionGroup[]> = runInNewContext(
-      ts.transpileModule(`${script.slice(start, end)}\nprojectSectionGroups;`, {
-        compilerOptions: { target: ts.ScriptTarget.ES2022 }
-      }).outputText,
-      { computed, ...refs }
-    );
     let favoriteUpdate: Promise<unknown> | null = null;
     const accessStart = script.indexOf('const canEditProject =');
     const accessEnd = script.indexOf(
@@ -353,7 +377,6 @@ await check(
         taskBoardProjectsStore: store,
         projectCreators: new Map(),
         projectSections: sections,
-        projectSectionGroups: groups,
         mainTaskContext: null,
         activityStore: { counts: { projects: {} } },
         sectionPreferences: {
@@ -448,8 +471,6 @@ await check(
         props: { scope: String, title: String },
         render: taskRender,
         setup: (props, { emit }) => ({
-          scope: props.scope,
-          title: props.title,
           selectedStatuses: [],
           setStatuses: (): void => {},
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
@@ -504,66 +525,60 @@ await check(
     created.querySelector('summary')!.click();
     assert.equal(created.open, false);
     assert.equal(assigned.open, true);
-    const owned = dom.window.document.querySelector<HTMLDetailsElement>(
-      '[data-testid="ProjectsPage-MyProjects"]'
-    )!;
     const all = dom.window.document.querySelector<HTMLDetailsElement>(
       '[data-testid="ProjectsPage-AllProjects"]'
     )!;
-    const favorites = dom.window.document.querySelector<HTMLElement>(
-      '[data-testid="ProjectsPage-Favorites"]'
-    )!;
-    assert.equal(favorites.tagName, 'SECTION');
-    assert.ok(favorites.closest('.projects-page__favorites'));
-    assert.equal(favorites.closest('.projects-page__sections'), null);
-    assert.ok(owned.closest('.projects-page__sections'));
+    assert.equal(
+      dom.window.document.querySelector(
+        '[data-testid="ProjectsPage-MyProjects"]'
+      ),
+      null
+    );
+    assert.equal(
+      dom.window.document.querySelector(
+        '[data-testid="ProjectsPage-Favorites"]'
+      ),
+      null
+    );
+    assert.ok(all.closest('.projects-page__sections'));
     assert.ok(created.closest('.projects-page__sections'));
     assert.ok(assigned.closest('.projects-page__sections'));
-    const scrollingPage = favorites.closest('.projects-page');
+    const scrollingPage = all.closest('.projects-page');
     assert.ok(scrollingPage);
-    for (const section of [owned, all, created, assigned]) {
+    for (const section of [all, created, assigned]) {
       assert.equal(section.closest('.projects-page'), scrollingPage);
     }
-    assert.equal(favorites.querySelector('summary'), null);
-    assert.equal(favorites.hasAttribute('open'), false);
-    assert.equal(favorites.classList.contains('accordion-yui-kit'), false);
     assert.deepEqual(
       Array.from(
         dom.window.document.querySelectorAll('.projects-section'),
         section => section.getAttribute('data-testid')
       ),
-      [
-        'ProjectsPage-Favorites',
-        'ProjectsPage-AllProjects',
-        'ProjectsPage-MyProjects'
-      ]
+      ['ProjectsPage-AllProjects']
     );
-    assert.equal(favorites.querySelectorAll('.project-card').length, 1);
-    assert.equal(favorites.querySelector('.projects-section__title'), null);
-    assert.equal(favorites.getAttribute('aria-label'), 'Избранное');
-    assert.equal(owned.tagName, 'DETAILS');
-    assert.equal(owned.open, true);
+    assert.equal(all.tagName, 'DETAILS');
     assert.equal(all.open, true);
     assert.equal(
-      owned.querySelectorAll('.project-card:not(.project-card--new)').length,
-      2
+      all.querySelectorAll('.project-card:not(.project-card--new)').length,
+      3
     );
-    assert.equal(all.querySelectorAll('.project-card').length, 3);
+    assert.equal(all.querySelectorAll('.project-card').length, 4);
     assert.equal(
       dom.window.document.querySelectorAll(
         '[data-testid="ProjectsPage-NewCard"]'
       ).length,
       1
     );
-    owned.querySelector('summary')!.click();
-    assert.equal(owned.open, false);
-    assert.equal(all.open, true);
+    all.querySelector('summary')!.click();
+    assert.equal(all.open, false);
     store.projects[0].title = 'Updated card';
     await nextTick();
-    assert.equal(owned.open, false);
+    assert.equal(all.open, false);
     assert.equal(created.open, false);
     assert.equal(assigned.open, true);
-    all.querySelector<HTMLElement>('.project-card')!.click();
+    all.querySelector('summary')!.click();
+    all
+      .querySelector<HTMLElement>('[data-testid="ProjectsPage-ProjectCard"]')!
+      .click();
     assert.deepEqual(opened, [1]);
     all
       .querySelector<HTMLButtonElement>(
@@ -579,15 +594,37 @@ await check(
       ),
       null
     );
-    assert.equal(owned.open, false);
-    owned.querySelector('summary')!.click();
-    assert.equal(owned.open, true);
+    assert.equal(all.open, true);
+    const cards = all.querySelectorAll<HTMLElement>(
+      '[data-testid="ProjectsPage-ProjectCard"]'
+    );
+    assert.equal(cards.length, 3);
+    // Звезда меняется в той же карточке; новая отдельная лента не появляется.
+    assert.equal(cards[0].querySelector('img')!.alt, 'Добавить в избранное');
+    cards[2]
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="ProjectsPage-StarToggle"]'
+      )!
+      .click();
+    await favoriteUpdate;
+    await nextTick();
+    assert.match(
+      all.querySelector(
+        '[data-testid="ProjectsPage-ProjectCard"] .project-card__name'
+      )!.textContent!,
+      /Project 3/
+    );
     assert.equal(
-      owned.querySelectorAll('.project-card:not(.project-card--new)').length,
-      2
+      all.querySelectorAll('[data-testid="ProjectsPage-ProjectCard"]').length,
+      3
+    );
+    assert.equal(
+      dom.window.document.querySelectorAll(
+        '[data-testid="ProjectsPage-NewCard"]'
+      ).length,
+      1
     );
     app.unmount();
-
   }
 );
 
