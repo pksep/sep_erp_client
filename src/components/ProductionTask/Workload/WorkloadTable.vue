@@ -664,7 +664,7 @@ th.workload-table__th {
 
 .workload-table__th_executer {
   position: sticky;
-  left: 280px;
+  left: 281px;
   width: 240px;
   min-width: 240px;
 }
@@ -683,7 +683,7 @@ th.workload-table__th {
 
 .workload-table__th_debt {
   position: sticky;
-  left: 500px;
+  left: 527px;
   border-right: 0.5px solid var(--border-table);
 }
 
