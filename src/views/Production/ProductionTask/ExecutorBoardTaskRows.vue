@@ -52,6 +52,25 @@
         :ava-alt="row.cells[tablesEnumConfig.designation]"
         :ava-path="row.image"
       />
+      <div
+        v-else-if="column === tablesEnumConfig.startTime"
+        class="executor-board-task__start-time"
+        @click.stop
+        @dblclick.stop
+      >
+        <span>{{ row.cells[column] || '-' }}</span>
+        <YButton
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          aria-label="Изменить дату начала работ задачи"
+          class="executor-board-task__start-time-button"
+          data-tour-id="ExecutorBoardTaskRows-StartTime"
+          :size="SizesEnum.little"
+          :type="ButtonTypeEnum.ghost"
+          @click.stop="emit('editStartTime', row)"
+        >
+          <ManualStartTimeCalendarIcon />
+        </YButton>
+      </div>
       <button
         v-else-if="
           column === tablesEnumConfig.responsibleUserName && executorName
@@ -74,19 +93,29 @@
 
 <script setup lang="ts">
 import { tablesEnumConfig } from '@pksep/zod-shared';
-import { Badges, BadgesTypeEnum } from '@pksep/yui';
+import {
+  Badges,
+  BadgesTypeEnum,
+  Button as YButton,
+  ButtonTypeEnum,
+  SizesEnum
+} from '@pksep/yui';
+import ManualStartTimeCalendarIcon from '@/components/ProductionTask/ManualStartTimeCalendarIcon.vue';
 import { useRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { usePermissionsStore } from '@/stores/permissions';
-import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
+import {
+  EMPLOYEES_VIEW_PERMISSION,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import type {
-  IExecutorBoardTaskRow,
+  IExecutorBoardTaskRowsEmit,
   IExecutorBoardTaskRowsProps
 } from './interface/executor-board-tasks';
 
 const props = defineProps<IExecutorBoardTaskRowsProps>();
-const emit = defineEmits<{ openTask: [row: IExecutorBoardTaskRow] }>();
+const emit = defineEmits<IExecutorBoardTaskRowsEmit>();
 const permissionsStore = usePermissionsStore();
 const router = useRouter();
 
@@ -128,6 +157,24 @@ const centeredColumns = new Set<tablesEnumConfig>([
 </script>
 
 <style scoped>
+.executor-board-task__start-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+}
+
+button.executor-board-task__start-time-button {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  color: var(--text-brand);
+}
+
 .executor-board-task {
   /* В макете строка задачи имеет ту же высоту, что и производственные строки. */
   height: 136px;

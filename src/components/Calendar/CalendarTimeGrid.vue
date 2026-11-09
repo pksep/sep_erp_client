@@ -11,7 +11,10 @@
         v-for="day in visibleDays"
         :key="day.toISOString()"
         class="calendar-grid__day-head"
-        :class="{ today: isToday(day) }"
+        :class="{
+          today: isToday(day),
+          weekend: viewMode === 'week' && isWeekend(day)
+        }"
       >
         <div class="calendar-grid__day-head-date">
           <span>{{ weekdayLabel(day) }}</span>
@@ -216,6 +219,13 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
 
 .calendar-grid__day-head.today {
   background: var(--action-secondary-pressed-bg);
+}
+
+.calendar-grid__day-head.weekend .calendar-grid__day-head-date span,
+.calendar-grid__day-head.weekend:not(.today)
+  .calendar-grid__day-head-date
+  strong {
+  color: var(--text-brand);
 }
 
 .calendar-grid__day-head.today strong {

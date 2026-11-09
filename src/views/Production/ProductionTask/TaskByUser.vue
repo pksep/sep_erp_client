@@ -198,6 +198,7 @@
                               ? settingsState.selectedColumns
                               : excelSelection.automatic
                           "
+                          @edit-start-time="openBoardStartTime"
                           @open-task="openBoardTask"
                         />
                       </template>
@@ -300,6 +301,15 @@
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
         />
+        <ManualStartTimeModal
+          title="Начало работ по задаче"
+          :open="Boolean(boardStartTimeTask)"
+          :show-reset="false"
+          :start-time="boardStartTimeTask?.startTimeValue ?? null"
+          :submitting="isBoardStartTimeSaving"
+          @unmount-close="closeBoardStartTime"
+          @unmount-submit="submitBoardStartTime"
+        />
       </div>
       <ProjectPage
         v-if="boardTaskProjectId"
@@ -313,6 +323,11 @@
 
 <script setup lang="ts">
 import type { TaskByUserTable } from './interfaces/task-by-user-table';
+import { useTaskBoardStore } from '@/stores/task-board';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
@@ -525,6 +540,58 @@ const automaticTable = useTaskByUserTable({
 
 const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
+const taskBoardStore = useTaskBoardStore();
+const projectsStore = useTaskBoardProjectsStore();
+const permissionsStore = usePermissionsStore();
+const boardStartTimeTask = ref<IExecutorBoardTaskRow | null>(null);
+const isBoardStartTimeSaving = ref(false);
+
+/** Открывает общий календарь для разрешённого поля существующей задачи. */
+const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
+  // Доступ к полю проверяет канонический API при сохранении. Отдельный справочник
+  // пользователей Board не должен скрывать календарь доступной строки задачи.
+  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)) return;
+
+  boardStartTimeTask.value = row;
+};
+
+/** Закрывает черновик даты, когда сохранение завершено. */
+const closeBoardStartTime = (): void => {
+  if (!isBoardStartTimeSaving.value) boardStartTimeTask.value = null;
+};
+
+/** Меняет только startDate через штатную очередь сохранения карточки Board. */
+const submitBoardStartTime = async (time: Date | null): Promise<void> => {
+  const selected = boardStartTimeTask.value;
+
+  if (
+    !selected ||
+    !time ||
+    isBoardStartTimeSaving.value ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+  )
+    return;
+
+  isBoardStartTimeSaving.value = true;
+
+  try {
+    // Сервер повторно проверяет назначение, доступ к проекту и порядок дат.
+    const result = await taskBoardStore.updateTask(selected.id, {
+      startDate: time
+    });
+
+    if (!result.ok) {
+      showMessage('', result.message, 'e');
+      return;
+    }
+
+    boardStartTimeTask.value = null;
+    // Перечитывание обновляет сортировку, фильтры, строку и малую таблицу загрузки.
+    await boardTasks.reload(Number(props.userId));
+  } finally {
+    isBoardStartTimeSaving.value = false;
+  }
+};
 
 // Подтверждение архивации открывается после закрытия карточки и очистки query.task.
 // Сохраняем контекст до ухода со страницы, чтобы штатный ProjectPage завершил действие.
@@ -580,7 +647,8 @@ const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
     boardTasks.state.tasks,
     automaticTable.state.searchString,
     automaticRange.value,
-    automaticTable.requiredReadyRange.value
+    automaticTable.requiredReadyRange.value,
+    projectsStore.currentBoardUserId
   );
 });
 
@@ -1528,6 +1596,14 @@ onMounted(async () => {
   }
 
   // Получаем сохраненное время начала работ.
+  if (
+    IS_BOARD_SERVICE_ENABLED &&
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
+  ) {
+    // Общий справочник сопоставляет сессию ERP с Board ID для прав календаря.
+    void projectsStore.loadUsers();
+  }
+
   await reloadStartTime(userId);
 
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.

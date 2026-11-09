@@ -15,6 +15,9 @@ export interface IManualStartTimeEditorState {
 export interface IManualStartTimeModalProps extends IYModal {
   isManualStartTime?: boolean;
   startTime?: Date | string | null;
+  title?: string;
+  showReset?: boolean;
+  submitting?: boolean;
 }
 
 export interface IManualStartTimeModalEmit {

@@ -34,9 +34,13 @@
             v-for="(date, index) in datesArray"
             :key="date"
             class="workload-executer-table__th workload-executer-table__th_date"
+            :class="{
+              'workload-executer-table__th_weekend': isWorkloadWeekend(date)
+            }"
             :data-testid="`${dataTestid}-HeadRow-ThDate`"
             :data-tour-id="`WorkloadExecuterTable-Th-Date-${index}`"
           >
+            {{ getWorkloadWeekday(date) }}<br />
             {{ getLocalDate(date) }}
 
             <template v-if="getLocalDate(date) === today">
@@ -95,6 +99,7 @@
             class="workload-executer-table__td workload-executer-table__td_date center"
             :class="[
               {
+                'workload-executer-table__td_weekend': isWorkloadWeekend(date),
                 'workload-executer-table__td_green':
                   executer.daysMap[date]?.deltaTime >= 0 &&
                   executer.daysMap[date]?.normHours > 0,
@@ -145,6 +150,7 @@
                 v-if="showStartWorkload"
                 :has-readiness-delay="executer.daysMap[date]?.hasReadinessDelay"
                 :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                :workday-minutes="executer.daysMap[date]?.workdayMinutes"
                 @click="handleClickOnExecuter(executer.executer.id, date, true)"
               />
               <WorkloadWorkdayEditor
@@ -177,6 +183,10 @@ import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import {
+  getWorkloadWeekday,
+  isWorkloadWeekend
+} from './extension/workload-date';
 
 defineOptions({
   name: 'WorkloadExecuterTable'
@@ -353,6 +363,14 @@ th.workload-executer-table__th {
 
 .workload-executer-table__th_past {
   background-color: var(--table-surface-ban);
+}
+
+.workload-executer-table__th_weekend {
+  color: var(--text-link);
+}
+
+.workload-executer-table__td_weekend {
+  background-color: var(--table-surface-accent);
 }
 
 .workload-executer-table__td {

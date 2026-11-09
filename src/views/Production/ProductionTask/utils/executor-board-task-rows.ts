@@ -1,7 +1,9 @@
 import { tablesEnumConfig } from '@pksep/zod-shared';
-import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
 import { getTimeFromMinute } from '@/utils/time';
+import { addBoardTaskWorkloadDays } from '@/components/ProductionTask/Workload/extension/board-task-workload';
+import { getTaskFieldPermissions } from '@/views/TaskBoard/utils/task-field-permissions';
 import type { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
 import type { IRangeForDatePicker } from '@/utils/interface';
 import type {
@@ -40,7 +42,8 @@ export const getExecutorBoardTaskRows = (
   tasks: IExecutorBoardTask[],
   search: string,
   startRange: IRangeForDatePicker | null,
-  readyRange: IRangeForDatePicker | null
+  readyRange: IRangeForDatePicker | null,
+  currentBoardUserId: string | null = null
 ): IExecutorBoardTaskRow[] => {
   const query = search.trim().toLocaleLowerCase();
 
@@ -71,6 +74,20 @@ export const getExecutorBoardTaskRows = (
         image: task.linkedEntityImage,
         timeNormMinutes: task.timeNormMinutes || 0,
         startTimeValue: task.startDate,
+        // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
+        canEditStartDate: getTaskFieldPermissions(
+          {
+            id: task.id,
+            createdById: task.createdById,
+            controllerIds: task.controllerIds?.map(String),
+            responsibleIds: task.responsibleIds?.map(String),
+            assigneeIds: task.assignees.map(assignment =>
+              String(assignment.userId)
+            )
+          },
+          currentBoardUserId,
+          task.attributesOwnerOnly
+        ).canEditStartDate,
         cells: {
           [tablesEnumConfig.name]: task.title,
           [tablesEnumConfig.description]: description,
@@ -86,7 +103,9 @@ export const getExecutorBoardTaskRows = (
             )
             .join(', '),
           // Макет не приравнивает срок задачи к производственным датам операции.
-          [tablesEnumConfig.startTime]: getLocalDate(task.startDate, '-'),
+          [tablesEnumConfig.startTime]: task.startDate
+            ? getLocalDateAndTime(task.startDate, true).replace(' ', '\n')
+            : '-',
           [tablesEnumConfig.entityCalculatedCreateTimeColumn]:
             getLocalDateAndTime(task.dueDate, true)
         }
@@ -140,22 +159,7 @@ export const addExecutorBoardTaskWorkload = (
   return rows.map(executer => {
     if (executer.executer.id !== executorId) return executer;
 
-    const days = executer.days.map(day => ({ ...day }));
-
-    for (const task of activeTasks) {
-      // Основной показатель ERP относится к готовности, бейдж — к началу работ.
-      for (const [value, field] of [
-        [task.dueDate, 'normHours'],
-        [task.startDate, 'startWorkloadMinutes']
-      ] as const) {
-        if (!value) continue;
-
-        const date = new Date(value);
-        const key = getWorkDateKey(date);
-        const day = days.find(item => item.workDate === key);
-        if (day) day[field] = (day[field] || 0) + (task.timeNormMinutes || 0);
-      }
-    }
+    const days = addBoardTaskWorkloadDays(executer.days, activeTasks);
 
     return { ...executer, days };
   });
