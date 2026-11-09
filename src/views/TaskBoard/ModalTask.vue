@@ -865,7 +865,8 @@ import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNot
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import type {
   ITaskLocation,
-  ITaskLocationOption
+  ITaskLocationOption,
+  ITaskLocationProject
 } from '@/views/TaskBoard/interface/task-location';
 import type {
   ISubtaskGroup,
@@ -949,6 +950,8 @@ export interface IModalTaskProps {
   initialLocation?: ITaskModalLocationContext | null;
   /** Исполнители новой задачи, явно заданные экраном открытия. */
   initialAssigneeIds?: string[];
+  /** Фильтр проектов по Board ID участника: undefined — все доступные, null — ни одного. */
+  projectMemberId?: string | null;
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
@@ -1595,14 +1598,25 @@ const hydrateLocation = async (): Promise<void> => {
     if (!result.ok) {
       throw new Error('fetch projects failed');
     }
-    locationState.projects = Array.isArray(result.data)
-      ? result.data.map((project: any) => ({
-          key: String(project.id),
-          value: String(project.title)
-        }))
+    const projects: ITaskLocationProject[] = Array.isArray(result.data)
+      ? result.data
       : [];
 
-    // Удалённый или недоступный проект не мешает выбрать другое расположение.
+    // Для строки загрузки пересекаем доступные проекты с участием её исполнителя.
+    locationState.projects = projects
+      .filter(
+        project =>
+          props.projectMemberId === undefined ||
+          project.members?.some(
+            member => String(member.userId) === props.projectMemberId
+          )
+      )
+      .map(project => ({
+        key: String(project.id),
+        value: String(project.title)
+      }));
+
+    // Проект без выбранного участника также не восстанавливаем из подстановки.
     if (
       hasSuggestedLocation &&
       !locationState.projects.some(
@@ -2505,6 +2519,7 @@ watch(
     props.task ? null : props.initialLocation?.boardId,
     props.task ? null : props.initialLocation?.columnId,
     props.task ? null : props.initialAssigneeIds,
+    props.projectMemberId,
     props.task ? null : props.columnId,
     props.task ? null : props.draftParentTaskId
   ],
