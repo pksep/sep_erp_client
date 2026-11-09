@@ -756,6 +756,9 @@
           :mention-participants="mentionParticipants"
           :project-id="props.projectId"
           :read-only="isArchived"
+          :scroll-container-selector="
+            state.isExpanded ? undefined : '.task-modal'
+          "
           :tags="props.tagOptions"
           :task-id="props.task?.id"
           :users="props.users"
@@ -2851,6 +2854,42 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 /* === Секции === */
+/* В компактном режиме всё содержимое растёт внутри единственной прокрутки dialog. */
+.task-modal:not(.task-modal--expanded) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.modal-yui-kit__modal-content),
+.task-modal:not(.task-modal--expanded) :deep(.modal-right__content),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__body) {
+  height: auto;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.modal-yui-kit__modal-content),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__columns),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left) {
+  overflow: visible;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__columns),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left) {
+  flex: 0 0 auto;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left > section) {
+  flex-shrink: 0;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-comments),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__comments-section),
+.task-modal:not(.task-modal--expanded) :deep(.comments-container),
+.task-modal:not(.task-modal--expanded) :deep(.modal-comment__content),
+.task-modal:not(.task-modal--expanded) :deep(.comment-content) {
+  height: auto;
+  overflow: visible;
+}
+
 .task-modal__section {
   padding: 16px 0;
 }
@@ -2872,7 +2911,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   display: contents;
 }
 
-/* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
+/* В компактном режиме список растёт по контенту и прокручивается вместе со всем окном. */
 .task-modal__comments-section :deep(.comments-container) {
   height: auto;
 }
