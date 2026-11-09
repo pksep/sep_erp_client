@@ -113,6 +113,14 @@ export const PRODUCTION_TASKS_VIEW_PERMISSION = {
     'Кнопка заблокирована: у текущей роли нет разрешения на просмотр производственных заданий'
 } as const satisfies IPermissionRequirement & Readonly<{ reason: string }>;
 
+/** Межпроектная загрузка доступна читателям производства или ПЗ без участия в проектах. */
+export const EXECUTOR_PLANNING_VIEW_POLICY = {
+  anyOf: [
+    { resource: 'production.overview', action: 'view' },
+    PRODUCTION_TASKS_VIEW_PERMISSION
+  ]
+} as const satisfies TPermissionPolicy;
+
 /** Разрешение на просмотр общего онлайн-табло производства. */
 export const PRODUCTION_ONLINE_BOARD_VIEW_PERMISSION = {
   resource: 'production.online-board',

@@ -12,6 +12,22 @@ import type { ITaskFieldPermissions } from '../src/views/TaskBoard/interface/tas
 const task = { id: 151, createdById: 3, assigneeIds: ['5', '7'] };
 
 describe('task controller permissions', () => {
+  it('keeps every field read-only even for a controller, executor or open project attributes', (): void => {
+    expect(
+      Object.values(
+        getTaskFieldPermissions(
+          {
+            ...task,
+            controllerIds: ['5'],
+            responsibleIds: ['5']
+          },
+          '5',
+          false,
+          true
+        )
+      )
+    ).toEqual([false, false, false, false, false, false]);
+  });
   it.each([{ ids: undefined }, { ids: [] }, { ids: ['9'] }])(
     'does not replace automatic controllers with an empty draft: %j',
     ({ ids }): void => {

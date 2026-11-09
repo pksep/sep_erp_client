@@ -104,6 +104,69 @@ function loadBoard(
 }
 
 describe('development service switches', () => {
+  it('allows planning reads without project permission and retains card/write guards', async (): Promise<void> => {
+    const requests: string[] = [];
+    const board = loadModule<typeof import('../src/utils/api/board-api')>(
+      'src/utils/api/board-api.ts',
+      { DEV: false, VITE_BOARD_SERVICE_URL: 'http://board.invalid' },
+      {
+        '@/utils/development-services': { IS_BOARD_SERVICE_ENABLED: true },
+        '@/utils/permissions/permission-policies': {
+          EXECUTOR_PLANNING_VIEW_POLICY: 'planning',
+          PROJECTS_PERMISSIONS: {
+            view: 'project-view',
+            update: 'project-update'
+          }
+        },
+        '@/utils/permissions/permission-request-guard': {
+          guardPermissionRequest: (policy: unknown): object | null =>
+            policy === 'planning'
+              ? null
+              : { ok: false, status: 403, data: null }
+        },
+        '@/utils/permissions/board-request-action': {
+          getBoardRequestAction: (method: string): string =>
+            method === 'PUT' ? 'update' : 'view'
+        },
+        '@/stores/auth': {
+          useAuthStore: (): object => ({ _sessionRevision: 1 })
+        },
+        '@/utils/path': { __esModule: true, default: 'http://localhost:5000/' },
+        '@/utils/api/http-request-telemetry': {
+          trackedServiceFetch: async (
+            _route: string,
+            url: string
+          ): Promise<Response> => {
+            requests.push(url);
+            return Response.json([]);
+          }
+        }
+      }
+    ).boardApi;
+
+    expect((await board.get('/tasks/by-executor?erpUserId=71')).status).toBe(
+      200
+    );
+    expect(
+      (await board.get('/tasks/executor-workload?erpUserIds=71')).status
+    ).toBe(200);
+    for (const path of [
+      '/projects',
+      '/tasks/personal',
+      '/tasks/1',
+      '/tasks/by-executor/other',
+      '/tasks/executor-workload-extra'
+    ]) {
+      expect((await board.get(path)).status).toBe(403);
+    }
+    expect(
+      (await board.put('/tasks/1', { startDate: '2026-11-09T08:00:00Z' }))
+        .status
+    ).toBe(403);
+    expect((await board.put('/tasks/by-executor', {})).status).toBe(403);
+    expect(requests).toHaveLength(2);
+  });
+
   it('preserves defaults and ignores new flags in production', () => {
     expect(loadServices({ DEV: true }).IS_BOARD_SERVICE_ENABLED).toBe(true);
     const production = loadServices({

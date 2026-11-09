@@ -17,7 +17,7 @@ const source = readFileSync(
 );
 
 /** Исполняет настоящий загрузчик с настоящим Vue lifecycle и управляемыми ответами API. */
-function harness(allowProjects = true): IWorkloadBoardHarness {
+function harness(allowPlanning = true): IWorkloadBoardHarness {
   const calls: IWorkloadBoardHarness['calls'] = [];
   const replies: IWorkloadBoardHarness['replies'] = [];
   const imports: Record<string, unknown> = {
@@ -49,11 +49,14 @@ function harness(allowProjects = true): IWorkloadBoardHarness {
     },
     '@/stores/permissions': {
       usePermissionsStore: (): object => ({
-        canRequirement: (): boolean => allowProjects
+        canRequirement: (policy: { anyOf?: unknown[] }): boolean =>
+          Boolean(policy.anyOf) && allowPlanning
       })
     },
     '@/utils/permissions/permission-policies': {
-      PROJECTS_PERMISSIONS: { view: {} }
+      EXECUTOR_PLANNING_VIEW_POLICY: {
+        anyOf: [{ resource: 'production.tasks', action: 'view' }]
+      }
     },
     '@/utils/development-services': { IS_BOARD_SERVICE_ENABLED: true },
     './board-task-workload': { addBoardTaskWorkload },
@@ -97,7 +100,7 @@ function harness(allowProjects = true): IWorkloadBoardHarness {
 }
 
 describe('Large workload Board loading', () => {
-  it('loads a batch for ERP resources and merges date pages without duplicate project labels or hours', async (): Promise<void> => {
+  it('loads all project workload with production access and merges pages without duplicate projects or hours', async (): Promise<void> => {
     const test = harness();
     const task = {
       executorId: 71,
@@ -151,7 +154,7 @@ describe('Large workload Board loading', () => {
     }
   });
 
-  it('keeps equipment and readers without projects on the existing ERP path', async (): Promise<void> => {
+  it('keeps equipment and readers without production access on the existing ERP path', async (): Promise<void> => {
     for (const [type, access] of [
       [StockOrderType.metall, true],
       [StockOrderType.ass, false]

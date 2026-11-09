@@ -93,6 +93,44 @@ async function status(model: IExecutorBoardTasksModel): Promise<string> {
 }
 
 describe('Executor tasks loading layout', () => {
+  it('preserves cross-project planning rows and their separate card access flag on reload', async (): Promise<void> => {
+    const { model, replies, scope } = harness();
+    try {
+      const loading = model.reload(47);
+      replies.shift()!({
+        ok: true,
+        data: {
+          items: [
+            {
+              projectId: 30,
+              projectPrefix: 'REP',
+              columnStatus: 'in_progress',
+              canReadTask: false,
+              task: {
+                id: 15,
+                title: 'Ремонт',
+                timeNormMinutes: 60,
+                assignees: []
+              }
+            }
+          ],
+          offset: 1,
+          hasMore: false
+        }
+      });
+      await loading;
+      expect(model.state.tasks).toHaveLength(1);
+      expect(model.state.tasks[0]).toMatchObject({
+        id: 15,
+        projectId: 30,
+        canReadTask: false,
+        timeNormMinutes: 60
+      });
+      expect(model.state.failed).toBe(false);
+    } finally {
+      scope.stop();
+    }
+  });
   it('shows the initial indicator but keeps background refreshes out of document flow even for an empty list', async (): Promise<void> => {
     const { model, replies, scope } = harness();
 

@@ -2,7 +2,7 @@ import useProductionTask from '@/api/production-task';
 import useBoardApi from '@/api/board';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import { usePermissionsStore } from '@/stores/permissions';
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { EXECUTOR_PLANNING_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import { addBoardTaskWorkload } from './board-task-workload';
 import type { IExecutorWorkloadTask } from '../interface/board-task-workload';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
@@ -86,11 +86,11 @@ const useWorkloadTable = (
 
     const items = response.map(getTableItem);
 
-    // Оборудование и читатели без доступа к проектам сохраняют прежний ERP-сценарий.
+    // Планирование зависит от прав производства, а не от участия в проектах Board.
     if (
       pageFilters.entityType !== StockOrderType.ass ||
       !IS_BOARD_SERVICE_ENABLED ||
-      !permissions.canRequirement(PROJECTS_PERMISSIONS.view) ||
+      !permissions.canRequirement(EXECUTOR_PLANNING_VIEW_POLICY) ||
       !items.length
     )
       return items;

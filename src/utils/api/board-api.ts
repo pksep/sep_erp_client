@@ -1,4 +1,7 @@
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  EXECUTOR_PLANNING_VIEW_POLICY,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
 import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
 import { useAuthStore } from '@/stores/auth';
@@ -81,8 +84,14 @@ async function boardApiFetch<T = unknown>(
   const sessionRevision = authStore._sessionRevision;
 
   // Запрещённый запрос не должен достигать внешнего Board API.
+  // Только два GET планирования читают межпроектную нагрузку по правам производства.
+  const isExecutorPlanning =
+    (!options.method || options.method === 'GET') &&
+    /^\/tasks\/(by-executor|executor-workload)(?:\?|$)/.test(path);
   const deniedResult = guardPermissionRequest<T>(
-    PROJECTS_PERMISSIONS[getBoardRequestAction(options.method, path)]
+    isExecutorPlanning
+      ? EXECUTOR_PLANNING_VIEW_POLICY
+      : PROJECTS_PERMISSIONS[getBoardRequestAction(options.method, path)]
   );
   if (deniedResult) return deniedResult;
 
