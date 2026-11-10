@@ -10,6 +10,13 @@ export interface ITaskLocationOption {
   disabled?: boolean;
 }
 
+/** Данные проекта из Board API для выбора расположения с учётом участия. */
+export interface ITaskLocationProject {
+  id: number;
+  title: string;
+  members?: { userId: number | string }[];
+}
+
 export interface ITaskLocationPickerProps {
   projectOptions: ITaskLocationOption[];
   boardOptions: ITaskLocationOption[];
