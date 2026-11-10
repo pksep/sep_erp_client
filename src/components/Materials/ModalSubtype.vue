@@ -119,7 +119,7 @@
                 >
                   <YInputNumber
                     v-model="state.density"
-                    class="modal-subtype__input"
+                    class="modal-subtype__input secondary"
                     min="0"
                     size="small"
                   />

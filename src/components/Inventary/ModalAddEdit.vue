@@ -45,7 +45,7 @@
 
           <YInput
             v-model="state.nameInventary"
-            class="minor"
+            class="secondary"
             data-tour-id="ModalAddEdit-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
