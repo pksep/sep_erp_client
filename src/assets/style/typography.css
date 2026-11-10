@@ -1,0 +1,36 @@
+@import '@fontsource-variable/inter/index.css';
+
+:root {
+  --font-family: 'Inter Variable', sans-serif;
+}
+
+/* Один шрифт для страницы, телепортируемых окон и нативных полей формы. */
+html,
+body,
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: var(--font-family);
+}
+
+/* YUI задаёт собственные шрифты; переопределяем их только внутри ERP-клиента.
+   Специфичность сохраняет Inter и при поздней загрузке библиотечных CSS-чанков. */
+:root body [class*='yui-kit'],
+:root body .board-user-filter__options,
+:root body .board-user-filter__summary,
+:root body .time-picker-dialog,
+:root body .image-attachment-editor__text-item,
+:root body :is(.emoji-picker, .emoji-picker-panel) .v3-emoji-picker,
+:root body :is(.emoji-picker, .emoji-picker-panel) .v3-search input,
+:root
+  body
+  :is(.emoji-picker, .emoji-picker-panel)
+  .v3-body
+  .v3-body-inner
+  .v3-group
+  h5,
+:root body .input-yui-kit .input-yui-kit__legend .input-yui-kit__star {
+  font-family: var(--font-family);
+}

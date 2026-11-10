@@ -23,6 +23,7 @@ export interface IGanttTaskSummary {
   columnId: number;
   boardId: number;
   columnStatus: TColumnStatus | null;
+  columnColor: string | null;
   createdById: number;
   order: number;
   updatedAt: string;
@@ -64,6 +65,7 @@ export interface IGanttTask {
   task: ITaskBoardTask;
   boardId: number;
   columnStatus: TColumnStatus | null;
+  columnColor: string | null;
 }
 
 export interface IGanttProjectState {

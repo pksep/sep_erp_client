@@ -64,7 +64,8 @@ export function useProjectsGanttData(source: IGanttDataSource): IGanttData {
         tasks: result.data.items.map(item => ({
           task: mapTaskBoardTask(item),
           boardId: item.boardId,
-          columnStatus: normalizeColumnStatus(item.columnStatus)
+          columnStatus: normalizeColumnStatus(item.columnStatus),
+          columnColor: item.columnColor ?? null
         })),
         count: result.data.total,
         loading: false,

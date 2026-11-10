@@ -34,7 +34,8 @@ function filterComponent(): Vue.Component {
     '</script>',
     `
 defineExpose({ wrapperRef, optionsRef, optionsTarget, usesFixedOptions, overlayStyle,
-  state, filteredUsers, handleOpenChange, toggleTaskCardFilter, toggleUser });
+  state, filteredUsers, handleOpenChange, toggleTaskCardFilter, toggleUser,
+  handleTaskCardClick, showSummary });
 </script>`
   );
   const { descriptor, errors } = parse(testSource, { filename });
@@ -142,6 +143,7 @@ async function withFilter(
     modelValue: ['1'],
     fixedOptions: layout.fixed ?? true,
     variant: layout.card ? 'task-card' : 'default',
+    readOnly: layout.readOnly ?? false,
     options: [
       {
         key: '1',
@@ -426,6 +428,38 @@ describe('task modal overlay layers', () => {
       expect(controls.optionsTarget).toBe('body');
       expect(controls.overlayStyle).toEqual({ left: '516px', top: '219px' });
       controls.toggleTaskCardFilter();
+    });
+  });
+
+  it('shows the same selected-user summary in read-only rows without changing assignments or swallowing row clicks', async (): Promise<void> => {
+    await withFilter(
+      { card: true, readOnly: true },
+      async (controls, updates) => {
+        controls.showSummary();
+        await Vue.nextTick();
+        expect(controls.state.isSummaryOpened).toBe(true);
+
+        const click = new Event('click', { bubbles: true });
+        controls.handleTaskCardClick(click);
+        controls.toggleTaskCardFilter();
+        controls.toggleUser('2');
+        await Vue.nextTick();
+        expect(click.cancelBubble).toBe(false);
+        expect(controls.state.isOpened).toBe(false);
+        expect(updates).toEqual([]);
+      }
+    );
+  });
+
+  it('keeps editable avatar clicks inside the user editor instead of opening the task', async (): Promise<void> => {
+    await withFilter({ card: true }, async (controls, updates) => {
+      const click = new Event('click', { bubbles: true });
+      controls.handleTaskCardClick(click);
+      await Vue.nextTick();
+      expect(click.cancelBubble).toBe(true);
+      expect(controls.state.isOpened).toBe(true);
+      controls.toggleUser('2');
+      expect(updates).toEqual([['1', '2']]);
     });
   });
 });

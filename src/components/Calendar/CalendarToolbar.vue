@@ -207,7 +207,7 @@ const userOptionsWithSelection = computed(() =>
   align-items: center;
   height: 29px;
   gap: 5px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 24px;
   font-weight: 700;
   line-height: 29px;
@@ -227,7 +227,7 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__period--year {
   height: 29px;
   color: var(--text-disabled);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 24px;
   font-weight: 700;
   line-height: 29px;
@@ -321,7 +321,7 @@ const userOptionsWithSelection = computed(() =>
   height: 17px;
   padding: 0;
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -374,7 +374,7 @@ const userOptionsWithSelection = computed(() =>
 .calendar-toolbar__select--view :deep(.options__item) {
   width: 100%;
   color: inherit;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;

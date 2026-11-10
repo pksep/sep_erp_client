@@ -236,7 +236,7 @@ describe('CRM table and fixed kanban behavior', () => {
   });
 
   it('uses the project color menu and keeps the full total below the stage header', async (): Promise<void> => {
-    const color = 'var(--tag-pink, #FE3A8B)';
+    const color = 'var(--calendar-pink-stroke)';
     vi.mocked(crmApi.setColumnColor).mockResolvedValue({
       stage: 'Prospecting',
       color
@@ -274,7 +274,7 @@ describe('CRM table and fixed kanban behavior', () => {
     expect(crmApi.setColumnColor).toHaveBeenCalledWith('Prospecting', color);
     expect(
       column.get('[data-testid="CrmHeader-Prospecting"]').attributes('style')
-    ).toContain('FE3A8B');
+    ).toContain('--calendar-pink-stroke');
     expect(column.get('[data-testid="CrmTotal-Prospecting"]').text()).toBe(
       total
     );

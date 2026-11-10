@@ -13,7 +13,6 @@ const reads: {
   taskId: number;
   resolve: (response: { ok: boolean; data: IPersonalCommentCounters }) => void;
 }[] = [];
-
 mock.module('../src/stores/auth', () => ({
   useAuthStore: (): typeof auth => auth
 }));

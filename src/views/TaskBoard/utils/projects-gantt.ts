@@ -23,6 +23,18 @@ const ganttDateFormatter = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC'
 });
 
+// Цвета условий смешиваются с подложками доски, сохраняя оттенки из макета в обеих темах.
+const GANTT_TASK_BACKGROUNDS = {
+  completed:
+    'color-mix(in srgb, var(--status-success) 20%, var(--taskboard-green-bg))',
+  overdue:
+    'color-mix(in srgb, var(--status-error) 20%, var(--taskboard-red-bg))',
+  in_progress:
+    'color-mix(in srgb, var(--text-brand) 20%, var(--taskboard-blue-bg))',
+  queued:
+    'color-mix(in srgb, var(--status-warning) 30%, var(--taskboard-orangeLight-bg))'
+} as const;
+
 /** Разрешает окно задачи только для корректного ID и доступного проекта. */
 export function getGanttTaskContext(
   projectQuery: unknown,
@@ -141,20 +153,26 @@ export function ganttDayOrdinal(date: Date | null): number | null {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
 }
 
-/** Завершённые задачи сохраняют зелёный статус; красным отмечаются только незавершённые просроченные. */
+/** Окрашивает полосу по состоянию задачи; завершение имеет приоритет над просрочкой. */
 export function getGanttTaskBackground(entry: IGanttTask, today: Date): string {
+  // Цвет, выбранный для заголовка колонки, не меняет смысл индикации условий.
   if (entry.columnStatus === 'completed') {
-    return getColumnStatusBackground(entry.columnStatus);
+    return GANTT_TASK_BACKGROUNDS.completed;
   }
 
   const dueDay = ganttDayOrdinal(entry.task.dueDate);
   const todayDay = ganttDayOrdinal(today);
 
   if (dueDay !== null && todayDay !== null && dueDay < todayDay) {
-    return 'var(--tag-red-bg, #FFD3CA)';
+    return GANTT_TASK_BACKGROUNDS.overdue;
   }
 
-  return getColumnStatusBackground(entry.columnStatus);
+  if (entry.columnStatus === 'in_progress' || entry.columnStatus === 'queued') {
+    return GANTT_TASK_BACKGROUNDS[entry.columnStatus];
+  }
+
+  // Без выбранного статуса и для архива сохраняется прежняя нейтральная индикация.
+  return `color-mix(in srgb, ${getColumnStatusBackground(entry.columnStatus)} 20%, var(--surface-overlay))`;
 }
 
 /** Формирует диапазон полных месяцев, включающий сроки задач и сегодняшний день. */

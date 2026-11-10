@@ -130,14 +130,21 @@ describe('personal task lists', () => {
           task: { id: 2 },
           projectId: 1,
           projectPrefix: 'NEW',
-          columnStatus: 'completed'
+          columnStatus: 'completed',
+          subtaskCounter: { total: 8, completed: 3 }
         }
       ],
+      total: 61,
       offset: 1,
       hasMore: true
     });
     await flush();
+    expect(test.list.state.total).toBe(61);
     expect(test.list.state.items[0].columnStatus).toBe('completed');
+    expect(test.list.state.items[0].subtaskCounter).toEqual({
+      total: 8,
+      completed: 3
+    });
     const pending = test.list.loadMore();
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
@@ -147,9 +154,11 @@ describe('personal task lists', () => {
     test.resolve({ items: [], offset: 1, hasMore: false });
     await pending;
     test.status.value = [];
+    expect(test.list.state.total).toBeNull();
     expect(test.requests.at(-1)).toEqual({ scope: 'created', offset: 0 });
     test.resolve({ items: [], offset: 0, hasMore: false });
     await flush();
+    expect(test.list.state.total).toBeNull();
     test.sort.value = { field: 'startDate', descending: true };
     expect(test.requests.at(-1)).toEqual({
       scope: 'created',
@@ -240,10 +249,10 @@ describe('personal task lists', () => {
     );
   });
 
-  it('places both collapsible task tables after MyProjects', (): void => {
+  it('places both collapsible task lists after the unified projects list', (): void => {
     const page = readFileSync('src/views/TaskBoard/ProjectsPage.vue', 'utf8');
     expect(page.indexOf('scope="created"')).toBeGreaterThan(
-      page.indexOf('</component>')
+      page.indexOf('</YAccordion>')
     );
     expect(page.indexOf('scope="assigned"')).toBeGreaterThan(
       page.indexOf('scope="created"')
@@ -271,8 +280,10 @@ describe('personal task lists', () => {
       }).errors
     ).toEqual([]);
     expect(component).toContain('<details');
-    expect(component).toContain('<YTable');
-    expect(component).toContain('<YTableRow');
+    expect(component).not.toContain('<YTable');
+    expect(component).toContain('<TaskCard');
+    expect(component).toContain('view="list"');
+    expect(component).toContain(':column-status="item.columnStatus ?? null"');
     expect(component).toContain('<YSkeleton');
     expect(component).not.toContain('<Loader');
     expect(page).toContain('taskProject: String(item.projectId)');
