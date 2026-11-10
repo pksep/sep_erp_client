@@ -70,7 +70,11 @@
             >
               <YIcon
                 class="modal-notification-icon"
-                :class="`modal-notification-icon--${notification.event}`"
+                :class="
+                  notification.entityType === 'task'
+                    ? 'modal-notification-icon--info'
+                    : `modal-notification-icon--${notification.event}`
+                "
                 :data-testid="`NotificationMessage-${notification.uuid}-Title-Icon`"
                 :name="getIconUrl(notification.event)"
               /> </YTooltip
@@ -79,7 +83,11 @@
             ><span
               v-html="notification.title"
               class="modal-notification-title-text"
-              :class="`modal-notification-title-text--${notification.event}`"
+              :class="
+                notification.entityType === 'task'
+                  ? 'modal-notification-title-text--info'
+                  : `modal-notification-title-text--${notification.event}`
+              "
               :data-testid="`NotificationMessage-${notification.uuid}-Title-Text`"
               @click="handleTitleClick"
             ></span
@@ -576,7 +584,11 @@ const handleContentClick = (event: MouseEvent): void => {
   toggleExpand();
 };
 
+/** Показывает иконку доски для задач, сохраняя иконки событий остальных сущностей. */
 const getIconUrl = (event: string): string => {
+  // Используем ту же иконку, что и карточки событий TaskActivityNotification.
+  if (props.notification.entityType === 'task') return 'project';
+
   return EVENT_ICON_MAP[event] || '';
 };
 
