@@ -251,8 +251,13 @@
                   </div>
                   <div
                     class="workload-table__cell workload-table__cell_debt center"
+                    :class="{
+                      'workload-table__td_green': !project.isDebt,
+                      'workload-table__td_red': project.isDebt,
+                      color_red: project.isDebt
+                    }"
                   >
-                    —
+                    {{ project.isDebt ? 'Есть' : 'Нет' }}
                   </div>
                 </div>
               </div>

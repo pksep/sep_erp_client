@@ -60,9 +60,10 @@ function harness(
         fetchExecutorWorkload: async (
           ids: number[] | undefined,
           start: string,
-          end: string
+          end: string,
+          debtBefore?: string
         ): Promise<IWorkloadBoardHarness['replies'][number]> => {
-          calls.push({ ids, start, end });
+          calls.push({ ids, start, end, debtBefore });
 
           return replies.shift() ?? { ok: true, data: [] };
         }
@@ -160,7 +161,7 @@ describe('Large workload Board loading', () => {
       ]);
       expect(test.model.state.dates).toHaveLength(28);
       expect(test.model.state.items[0].projects).toEqual([
-        { projectId: 2, projectName: 'Проект' }
+        { projectId: 2, projectName: 'Проект', isDebt: false }
       ]);
       expect(
         test.model.state.items[0].days.find(
@@ -220,7 +221,9 @@ describe('Large workload Board loading', () => {
       ]);
       expect(
         test.model.state.items.find(item => item.executer.id === 73)?.projects
-      ).toEqual([{ projectId: 2, projectName: 'Закрытый проект' }]);
+      ).toEqual([
+        { projectId: 2, projectName: 'Закрытый проект', isDebt: false }
+      ]);
     } finally {
       test.scope.stop();
     }
@@ -248,7 +251,7 @@ describe('Large workload Board loading', () => {
         item => item.executer.id === 11
       );
       expect(employee?.projects).toEqual([
-        { projectId: 8, projectName: 'тест' }
+        { projectId: 8, projectName: 'тест', isDebt: false }
       ]);
       expect(
         employee?.days.find(day => day.workDate === '2026-11-12')
@@ -271,6 +274,59 @@ describe('Large workload Board loading', () => {
         paginatedEmployee?.days.find(day => day.workDate === '2026-11-12')
           ?.startWorkloadMinutes
       ).toBe(2640);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
+  it('includes Board-only debt without adding old hours, and keeps the initial debt cutoff across pages', async (): Promise<void> => {
+    const test = harness(true, false);
+    const overdue = {
+      executorId: 72,
+      taskId: 24,
+      projectId: 8,
+      projectName: 'Задолженный проект',
+      startDate: '2026-10-01T09:00:00',
+      dueDate: '2026-10-02T18:00:00',
+      timeNormMinutes: 60,
+      isDebt: true
+    };
+    test.replies.push(
+      { ok: true, data: [overdue] },
+      {
+        ok: true,
+        data: [
+          {
+            ...overdue,
+            taskId: 25,
+            isDebt: false,
+            startDate: '2026-11-25T09:00:00',
+            dueDate: '2026-11-25T18:00:00'
+          }
+        ]
+      }
+    );
+
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass, null, null, {
+        start: new Date(2026, 10, 10),
+        end: null
+      });
+      expect(test.erpCalls[0].additionalExecutorIds).toEqual([72]);
+      expect(test.model.state.items[0].projects).toEqual([
+        { projectId: 8, projectName: 'Задолженный проект', isDebt: true }
+      ]);
+      expect(
+        test.model.state.items[0].days.every(
+          day => !day.normHours && !day.startWorkloadMinutes
+        )
+      ).toBe(true);
+      await test.model.fetchNextDays();
+      expect(test.calls.map(call => call.debtBefore)).toEqual([
+        new Date(2026, 10, 10).toISOString(),
+        new Date(2026, 10, 10).toISOString()
+      ]);
+      expect(test.model.state.items[0].projects?.[0].isDebt).toBe(true);
     } finally {
       test.scope.stop();
     }

@@ -67,7 +67,8 @@ const useWorkloadTable = (
   /** Запрашивает только новую партию через прежний контракт диапазона дат. */
   const fetchPage = async (
     dates: string[],
-    pageFilters: IWorkloadFilters
+    pageFilters: IWorkloadFilters,
+    debtStart: string
   ): Promise<IWorkloadItem[] | null> => {
     // Сохраняем прежнее преобразование календарных границ для API.
     const range = getTimeForRequest({
@@ -88,7 +89,8 @@ const useWorkloadTable = (
       const result = await fetchExecutorWorkload(
         undefined,
         start.toISOString(),
-        end.toISOString()
+        end.toISOString(),
+        new Date(`${debtStart}T00:00:00`).toISOString()
       );
 
       if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
@@ -154,7 +156,9 @@ const useWorkloadTable = (
 
     const func = async (): Promise<void> => {
       // Некорректные границы не превращаются в запрос с неопределёнными датами.
-      const res = dates.length ? await fetchPage(dates, pageFilters) : [];
+      const res = dates.length
+        ? await fetchPage(dates, pageFilters, dates[0])
+        : [];
 
       // Устаревший ответ не меняет строки, даты или ошибки нового запроса.
       if (revision !== requestRevision) return;
@@ -219,7 +223,8 @@ const useWorkloadTable = (
     state.isPaginationError = false;
 
     try {
-      const pageItems = await fetchPage(dates, filters);
+      // Долг относится к началу выбранного периода, а не к очередной странице.
+      const pageItems = await fetchPage(dates, filters, state.dates[0]);
 
       if (revision !== requestRevision) return;
 
@@ -252,8 +257,14 @@ const useWorkloadTable = (
           (item.projects ?? []).map(project => [project.projectId, project])
         );
 
-        for (const project of nextItem?.projects ?? [])
-          projects.set(project.projectId, project);
+        for (const project of nextItem?.projects ?? []) {
+          projects.set(project.projectId, {
+            ...project,
+            isDebt: Boolean(
+              projects.get(project.projectId)?.isDebt || project.isDebt
+            )
+          });
+        }
 
         return {
           ...item,
