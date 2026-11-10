@@ -154,6 +154,7 @@ import {
   onBeforeUnmount
 } from 'vue';
 import { useEditor, EditorContent } from '@tiptap/vue-3';
+import type { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import { TableKit } from '@tiptap/extension-table';
@@ -178,6 +179,10 @@ import { showMessage } from '@/utils/helpers/show-message';
 import Image from '@tiptap/extension-image';
 import TaskImage from './TaskImage';
 import { PasteGuard } from './PasteGuard';
+import {
+  getEmbeddedImageSources,
+  uploadEmbeddedTaskImages
+} from './utils/embedded-images';
 import FileAttachment from './FileAttachmentNode';
 import type {
   ITiptapEditorProps,
@@ -216,6 +221,42 @@ const isMediaSliderOpen = ref(false);
 const activeMediaIndex = ref(0);
 const mediaSliderItems = ref<ITiptapMediaSliderItem[]>([]);
 let activeUploadBatches = 0;
+let embeddedImagesUploading = false;
+let documentRevision = 0;
+const uploadedImageSources = new Map<string, string>();
+
+/** Переносит старые встроенные фото только после пользовательской правки задачи. */
+const uploadLegacyImages = async (currentEditor: Editor): Promise<void> => {
+  if (
+    embeddedImagesUploading ||
+    !props.editable ||
+    !props.resizableImages ||
+    !props.maxPasteLength ||
+    !props.uploadFn ||
+    !getEmbeddedImageSources(currentEditor).length
+  ) {
+    return;
+  }
+
+  const revision = documentRevision;
+  embeddedImagesUploading = true;
+  activeUploadBatches += 1;
+  emit('uploading-change', true);
+
+  try {
+    await uploadEmbeddedTaskImages(currentEditor, {
+      uploadFile: props.uploadFn,
+      uploadedSources: uploadedImageSources,
+      canApply: (): boolean => documentRevision === revision
+    });
+  } catch {
+    // Владелец штатной загрузки показывает ошибку; оригинал фото остаётся в черновике.
+  } finally {
+    embeddedImagesUploading = false;
+    activeUploadBatches = Math.max(0, activeUploadBatches - 1);
+    emit('uploading-change', activeUploadBatches > 0);
+  }
+};
 
 const mentionMenuRef = ref<HTMLDivElement | null>(null);
 
@@ -1026,7 +1067,9 @@ const editor = useEditor({
         ]
       : [])
   ],
-  onUpdate: () => {
+  onUpdate: ({ editor: currentEditor }) => {
+    // Открытие и получение серверного снимка не запускают миграцию и не меняют историю.
+    void uploadLegacyImages(currentEditor);
     if (editor.value) {
       emit('update:modelValue', editor.value.getHTML());
     }
@@ -1127,6 +1170,7 @@ watch(
     // Yjs сам применяет удалённые транзакции; setContent здесь создал бы дубликаты.
     if (props.collaboration) return;
     if (editor.value && editor.value.getHTML() !== val) {
+      documentRevision += 1;
       editor.value.commands.setContent(val || '', {
         emitUpdate: props.emitModelSync
       });

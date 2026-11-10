@@ -1,3 +1,4 @@
+import { orderWorkStartColumns } from '@/utils/table/order-work-start-columns';
 import { IOptionWithHint } from '@/components/interface';
 import {
   IMetalloworkingExtensionTableItem,
@@ -46,6 +47,7 @@ import type { TMetalworkingPlanRow as MetalloworkingTableSourceItem } from '@/ap
 import { useMetalworkingTable } from '@/extensions/use-metalworking-table';
 import useMetalloworking from '@/api/metalloworking';
 import { ModelProductionOperationPos } from '@pksep/zod-shared';
+import { createTableZagPrintTable } from './table-zag';
 
 const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
   const metalworkingTable = useMetalworkingTable();
@@ -122,6 +124,11 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       position: 4
     },
 
+    {
+      label: 'Просрочка готовности начала работ, ч',
+      field: tablesEnumConfig.workStartReadinessDelay,
+      position: 5
+    },
     {
       label: 'Просрочка расчётного начала работ, ч',
       field: tablesEnumConfig.calculatedStartTimeDelay,
@@ -338,19 +345,10 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       return !usedFields.has(column.field);
     });
 
-    // Новую дату ставим непосредственно перед просрочкой и в старом конфиге.
-    const orderedColumns = [...configColumns, ...missedColumns];
-    const startTimeIndex = orderedColumns.findIndex(
-      column => column.field === tablesEnumConfig.startTime
-    );
-    const [startTimeColumn] = orderedColumns.splice(startTimeIndex, 1);
-    const delayIndex = orderedColumns.findIndex(
-      column => column.field === tablesEnumConfig.calculatedStartTimeDelay
-    );
-    orderedColumns.splice(
-      delayIndex < 0 ? orderedColumns.length : delayIndex,
-      0,
-      startTimeColumn
+    // Исправляем весь блок начала работ, включая ранее сохранённый порядок.
+    const orderedColumns = orderWorkStartColumns(
+      [...configColumns, ...missedColumns],
+      column => column.field
     );
 
     // Нормализуем position по итоговому порядку.
@@ -387,55 +385,32 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       );
     }
 
-    // Отображаем только включенные пользователем колонки.
-    const columns = sortedColumns.value
-      .filter(item => item.isShow)
-      .map(item => item.columnName);
-    // Новую колонку показываем и со старым конфигом; явное скрытие сохраняем.
-    if (
-      !sortedColumns.value.some(
-        item => item.columnName === tablesEnumConfig.calculatedStartTimeDelay
-      )
-    ) {
-      const nameIndex = columns.indexOf(tablesEnumConfig.name);
-      columns.splice(
-        nameIndex < 0 ? columns.length : nameIndex + 1,
-        0,
-        tablesEnumConfig.calculatedStartTimeDelay
-      );
-    }
+    // Старые настройки дополнялись только этими новыми полями; состав сохраняем.
+    const migratedColumns = new Set([
+      tablesEnumConfig.startTime,
+      tablesEnumConfig.workStartReadinessDelay,
+      tablesEnumConfig.calculatedStartTimeDelay
+    ]);
+    const columnVisibility = new Map(
+      sortedColumns.value.map(item => [item.columnName, item.isShow])
+    );
 
-    // Новая дата видна со старым конфигом, если пользователь её ещё не настраивал.
-    if (
-      !sortedColumns.value.some(
-        item => item.columnName === tablesEnumConfig.startTime
-      )
-    ) {
-      const delayIndex = columns.indexOf(
-        tablesEnumConfig.calculatedStartTimeDelay
-      );
-      columns.splice(
-        delayIndex < 0 ? columns.length : delayIndex,
-        0,
-        tablesEnumConfig.startTime
-      );
-    }
+    // Используем тот же порядок, что в настройках, и затем применяем видимость.
+    return createOptionsSelectColumnByConfig(sortedColumns.value).flatMap(
+      column => {
+        const field = column.field;
 
-    // Для сохранённой даты применяем тот же порядок, что и в настройках.
-    const startTimeIndex = columns.indexOf(tablesEnumConfig.startTime);
-    if (startTimeIndex >= 0) {
-      const [startTimeColumn] = columns.splice(startTimeIndex, 1);
-      const delayIndex = columns.indexOf(
-        tablesEnumConfig.calculatedStartTimeDelay
-      );
-      columns.splice(
-        delayIndex < 0 ? columns.length : delayIndex,
-        0,
-        startTimeColumn
-      );
-    }
+        if (
+          field === undefined ||
+          (!columnVisibility.has(field) && !migratedColumns.has(field)) ||
+          !(columnVisibility.get(field) ?? true)
+        ) {
+          return [];
+        }
 
-    return columns;
+        return [field];
+      }
+    );
   });
 
   watch(
@@ -802,7 +777,8 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
       workpieceParameters: workpieceParameters,
       productionDelay: item?.productionDelay || 0,
       startTime: item?.startTime ?? null,
-      calculatedStartTimeDelay: item?.calculatedStartTimeDelay ?? null,
+      workStartReadinessDelay: item.workStartReadinessDelay ?? null,
+      calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       operations: item?.tech_process?.operations?.length || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
@@ -1005,7 +981,12 @@ const useMetalloworkinTable = (options?: IMetalloworkingTableOptions) => {
               {
                 field: column.field,
                 displayName: column.label,
-                image: column.field === tablesEnumConfig.image
+                image: column.field === tablesEnumConfig.image,
+                // Для объекта параметров печатаем те же строки, что и TableZag.
+                render:
+                  column.field === tablesEnumConfig.workpieceParameters
+                    ? item => createTableZagPrintTable(item.workpieceParameters)
+                    : undefined
               }
             ]
       )

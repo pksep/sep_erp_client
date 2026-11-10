@@ -800,10 +800,6 @@
                           function: () => openDescription(cbed.description)
                         },
                         {
-                          value: 'Операции',
-                          function: () => openOperationPathAssembly(cbed)
-                        },
-                        {
                           value: 'Список заказов',
                           permission: ORDERS_LIST_VIEW_POLICY,
                           function: () => returnShipmentsDateModal(cbed)
@@ -1320,10 +1316,6 @@
                         {
                           value: 'Примечание',
                           function: () => openDescription(det.description)
-                        },
-                        {
-                          value: 'Операции',
-                          function: () => openOperationPathMetall(det)
                         },
                         {
                           value: 'Список заказов',

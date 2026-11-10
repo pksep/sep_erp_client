@@ -306,6 +306,7 @@
                     :operation="obj.operation"
                     :operations="state.operation_list"
                     :production-task-id="productionTaskId"
+                    :search-query="searchQuery"
                     :split="obj.isSplit"
                     @unmount-refresh="emit('unmount-refresh')"
                   />
@@ -321,6 +322,7 @@
                     :operation="obj.operation"
                     :operations="state.operation_list"
                     :production-task-id="productionTaskId"
+                    :search-query="searchQuery"
                     :split="obj.isSplit"
                     @unmount-refresh="emit('unmount-refresh')"
                   />

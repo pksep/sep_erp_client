@@ -7,6 +7,7 @@ export interface ITaskLocation {
 export interface ITaskLocationOption {
   key: string;
   value: string;
+  disabled?: boolean;
 }
 
 export interface ITaskLocationPickerProps {

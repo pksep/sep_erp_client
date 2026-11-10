@@ -671,7 +671,6 @@ export const useNotificationStore = defineStore('notification', () => {
     });
 
     socket.on('connect', () => {
-      console.log('WebSocket: подключено к сервису уведомлений');
       void loadUnreadCount();
     });
 
@@ -687,10 +686,6 @@ export const useNotificationStore = defineStore('notification', () => {
 
       const count = await loadUnreadCount();
       syncUnreadCount(count);
-    });
-
-    socket.on('disconnect', reason => {
-      console.log('WebSocket: отключено от сервиса уведомлений:', reason);
     });
 
     socket.on('connect_error', error => {

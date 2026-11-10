@@ -66,12 +66,14 @@
           'task-modal__custom-input': attribute
         }"
         :disabled="disabled"
-        :hide-clear-button="disabled"
+        :hide-clear-button="disabled || isNumeric"
         :model-value="String(modelValue)"
         :placeholder="field.type === 'date' ? 'дд-мм-гггг' : undefined"
         :required="field.required"
+        :spellcheck="!isNumeric"
         :type="inputType"
-        @update:model-value="updateValue"
+        @input="updateNumberFromInput"
+        @update:model-value="updateTextFromInput"
       />
     </slot>
 
@@ -107,9 +109,18 @@ const instanceId = useId();
 const labelId = `crm-label-${instanceId}`;
 const errorId = `crm-error-${instanceId}`;
 
+const isNumeric = computed<boolean>(() =>
+  ['currency', 'double', 'integer', 'percentage'].includes(props.field.type)
+);
+
 const nativeLabelValue = computed(() => ({
   labelId,
-  errorId: props.error ? errorId : undefined
+  errorId: props.error ? errorId : undefined,
+  numericStep: isNumeric.value
+    ? props.field.type === 'integer'
+      ? ('1' as const)
+      : ('any' as const)
+    : undefined
 }));
 
 const isSelection = computed(() =>
@@ -149,6 +160,19 @@ const inputType = computed(() => {
   return TextFieldEnum.text;
 });
 
+/** Числа читаются из нативного поля отдельно, чтобы Vue не округлял денежную строку. */
+function updateNumberFromInput(event: Event): void {
+  if (!isNumeric.value || !(event.target instanceof HTMLInputElement)) return;
+
+  // Незаконченный минус или десятичный ввод не должны очищать сохранённую сумму.
+  if (!event.target.validity.badInput) updateValue(event.target.value);
+}
+
+/** Сохраняет прежние события текстового ввода; числовой ввод обрабатывает native input. */
+function updateTextFromInput(value: string): void {
+  if (!isNumeric.value) updateValue(value);
+}
+
 /** Передаёт выбранное значение черновику; сетевые операции выполняет ERP-хост. */
 function updateValue(value: CrmDraftValue): void {
   if (props.disabled) return;
@@ -180,6 +204,10 @@ function updateValue(value: CrmDraftValue): void {
 .crm-field--attribute :deep(.task-modal__custom-input) {
   /* В обёртке с вертикальными ошибками ширина атрибута не становится его высотой. */
   flex-basis: auto;
+}
+.crm-field--attribute :deep(fieldset.input-yui-kit:not(:disabled)) {
+  /* Подложка сохраняется без minor, в том числе у активного поля. */
+  background-color: var(--table-surface-header);
 }
 .crm-field--reference-attribute {
   width: fit-content;

@@ -1,4 +1,14 @@
 import type { TColumnMovePermission } from '../interface/column-status';
+import type { ITaskFieldIdentity } from '../interface/task-field-permissions';
+import { getTaskFieldPermissions } from './task-field-permissions';
+
+/** Право отправить задачу в архив не передаётся обычным исполнителям. */
+export function canArchiveTask(
+  task: ITaskFieldIdentity,
+  userId: string | null
+): boolean {
+  return getTaskFieldPermissions(task, userId).canEditAssignees;
+}
 
 export const COLUMN_MOVE_PERMISSION_OPTIONS = [
   { key: 'any_actions', value: 'Любые действия' },

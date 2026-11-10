@@ -13,7 +13,6 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import permissionDisabled from '@/utils/directives/v-permission-disabled';
 import editorSource from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue?raw';
 import { compileStyle, parse } from '@vue/compiler-sfc';
-import postcss from 'postcss';
 
 const { saveWorkday, canEdit, fetchWorkload } = vi.hoisted(() => ({
   saveWorkday: vi.fn(),
@@ -65,41 +64,29 @@ const submitDuration = async (hours: string, minutes = '0'): Promise<void> => {
 describe('Дневная норма загрузки', () => {
   const wrappers: ReturnType<typeof mount>[] = [];
 
-  it('после компиляции scoped CSS наведение на ячейку показывает кнопку часов', () => {
+  it('после компиляции scoped CSS кнопка часов видна без наведения', (): void => {
     const { descriptor } = parse(editorSource);
     const compiled = compileStyle({
       source: descriptor.styles[0].content,
       filename: 'WorkloadWorkdayEditor.vue',
-      id: 'data-v-workday-hover-test',
+      id: 'data-v-workday-visible-test',
       scoped: true
     });
-    const css = postcss.parse(compiled.code);
+    const style = document.createElement('style');
+    style.textContent = compiled.code;
+    document.head.append(style);
     const table = document.createElement('table');
     table.innerHTML =
-      '<tbody><tr><td class="test-hover"><span class="workload-workday-editor" data-v-workday-hover-test><button class="workload-workday-editor__trigger" data-v-workday-hover-test></button></span></td></tr></tbody>';
+      '<tbody><tr><td><span class="workload-workday-editor" data-v-workday-visible-test><button class="workload-workday-editor__trigger" data-v-workday-visible-test></button></span></td></tr></tbody>';
     document.body.append(table);
-    const matched: Element[] = [];
 
-    // Проверяем результат настоящего Vue-компилятора: прозрачность должна меняться у кнопки.
-    css.walkRules(rule => {
-      if (!rule.selectors.some(selector => selector.includes('td:hover')))
-        return;
-
-      rule.walkDecls('opacity', declaration => {
-        if (declaration.value !== '1') return;
-
-        for (const selector of rule.selectors.filter(value =>
-          value.includes('td:hover')
-        )) {
-          matched.push(
-            ...table.querySelectorAll(
-              selector.replaceAll(':hover', '.test-hover')
-            )
-          );
-        }
-      });
-    });
-    expect(matched).toEqual([table.querySelector('button')]);
+    try {
+      // Проверяем вычисленный стиль кнопки в обычной ячейке без hover-состояния.
+      expect(getComputedStyle(table.querySelector('button')).opacity).toBe('1');
+    } finally {
+      style.remove();
+      table.remove();
+    }
   });
 
   beforeEach(() => {
@@ -522,6 +509,93 @@ describe('Дневная норма загрузки', () => {
     }
   );
 
+  it.each(['large', 'mini', 'mini-without-start-workload'])(
+    'показывает кнопку в %s таблице рядом с часами, включая нулевые',
+    (size): void => {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', component: { render: (): null => null } }]
+      });
+      const emptyDay = {
+        normHours: 0,
+        deltaTime: 0,
+        startWorkloadMinutes: 0,
+        workdayMinutes: 480,
+        datesToCheck: []
+      };
+      const items = [
+        {
+          executer: { id: 7, label: 'Исполнитель' },
+          operations: [],
+          isDebt: false,
+          days: [
+            { ...emptyDay, workDate: '2026-11-06' },
+            { ...emptyDay, workDate: '2026-11-07', workdayMinutes: 0 },
+            { ...emptyDay, workDate: '2026-11-08', normHours: 60 },
+            { ...emptyDay, workDate: '2026-11-09', deltaTime: -60 },
+            { ...emptyDay, workDate: '2026-11-10', startWorkloadMinutes: 120 }
+          ]
+        },
+        {
+          executer: { id: 8, label: 'Другой исполнитель' },
+          operations: [],
+          isDebt: false,
+          days: [{ ...emptyDay, workDate: '2026-11-05' }]
+        }
+      ];
+      const global = { plugins: [router], directives: { permissionDisabled } };
+      const wrapper =
+        size === 'large'
+          ? mount(WorkloadTable, {
+              props: { items, type: StockOrderType.ass, isLoading: false },
+              global
+            })
+          : mount(WorkloadExecuterTable, {
+              props: {
+                executers: items,
+                type: StockOrderType.ass,
+                showStartWorkload: size === 'mini'
+              },
+              global
+            });
+      wrappers.push(wrapper);
+
+      // Нулевой бейдж показывает кнопку; один прочерк без бейджа — скрывает.
+      const cells = wrapper.findAll(
+        'td[data-testid*="-TableRowExecuter-7-Date"]'
+      );
+      const showHoursBadge = size !== 'mini-without-start-workload';
+
+      expect(
+        cells.map(cell =>
+          cell.find('.workload-workday-editor__trigger').exists()
+        )
+      ).toEqual([
+        showHoursBadge,
+        showHoursBadge,
+        showHoursBadge,
+        true,
+        true,
+        showHoursBadge
+      ]);
+
+      if (size === 'mini-without-start-workload') {
+        // В ячейке с прочерком не остаётся пустой второй строки.
+        expect(cells[1].text()).toBe('-');
+        expect(
+          cells[1].find('.workload-executer-table__day-details').exists()
+        ).toBe(false);
+      } else {
+        expect(cells[1].findComponent(WorkloadHoursBadge).text()).toBe(
+          '0 ч/8 ч'
+        );
+        expect(cells[2].findComponent(WorkloadHoursBadge).text()).toBe(
+          '0 ч/0 ч'
+        );
+      }
+    }
+  );
+
   it('сохраняет рабочие дни без операций и не суммирует норму с загрузкой', async () => {
     const workdays = [
       { workDate: '2026-11-07', minutes: 240 },
@@ -624,9 +698,97 @@ describe('Дневная норма загрузки', () => {
       });
       wrappers.push(wrapper);
       expect(wrapper.classes()).toContain('workload-hours-badge_overdue');
-      expect(wrapper.classes()).not.toContain('workload-hours-badge_full');
     }
   );
+
+  it.each([
+    [120, undefined, '2 ч/8 ч'],
+    [342, 460, '5:42 ч/7:40 ч'],
+    [0, 0, '0 ч/0 ч'],
+    [5306, 960, '88:26 ч/16 ч']
+  ])(
+    'показывает загрузку %i и норму %s без потери минут',
+    (minutes, workdayMinutes, label): void => {
+      const wrapper = mount(WorkloadHoursBadge, {
+        props: { minutes, workdayMinutes }
+      });
+      wrappers.push(wrapper);
+      expect(wrapper.text()).toBe(label);
+    }
+  );
+
+  it('обе таблицы показывают дни недели, выходные и фактическую норму после обновления', async (): Promise<void> => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { render: (): null => null } }]
+    });
+    const global = { plugins: [router], directives: { permissionDisabled } };
+    const days = ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09'].map(
+      (workDate, index) => ({
+        workDate,
+        startWorkloadMinutes: 120,
+        workdayMinutes: index === 1 ? 0 : 480,
+        normHours: 0,
+        deltaTime: 0,
+        datesToCheck: []
+      })
+    );
+    const resource = {
+      executer: { id: 7, label: 'Станок' },
+      operations: [],
+      isDebt: false,
+      days
+    };
+    const large = mount(WorkloadTable, {
+      props: {
+        items: [resource],
+        type: StockOrderType.metall,
+        isLoading: false
+      },
+      global
+    });
+    const mini = mount(WorkloadExecuterTable, {
+      props: {
+        executers: [resource],
+        type: StockOrderType.metall,
+        showStartWorkload: true
+      },
+      global
+    });
+    wrappers.push(large, mini);
+
+    for (const wrapper of [large, mini]) {
+      const headings = wrapper.findAll('th[class*="__th_date"]');
+      expect(headings.map(heading => heading.text().slice(0, 2))).toEqual([
+        'ПТ',
+        'СБ',
+        'ВС',
+        'ПН'
+      ]);
+      expect(
+        headings.filter(heading =>
+          heading.classes().some(name => name.endsWith('__th_weekend'))
+        )
+      ).toHaveLength(2);
+      expect(
+        wrapper.findAllComponents(WorkloadHoursBadge).map(badge => badge.text())
+      ).toEqual(['2 ч/8 ч', '2 ч/0 ч', '2 ч/8 ч', '2 ч/8 ч']);
+    }
+
+    // После сохранения обе таблицы получают новую норму через прежние props.
+    const updated = {
+      ...resource,
+      days: days.map(day => ({ ...day, workdayMinutes: 460 }))
+    };
+    await large.setProps({ items: [updated] });
+    await mini.setProps({ executers: [updated] });
+
+    for (const wrapper of [large, mini]) {
+      expect(wrapper.findComponent(WorkloadHoursBadge).text()).toBe(
+        '2 ч/7:40 ч'
+      );
+    }
+  });
 
   it('объединяет повторные ресурсы и новые даты без потери загрузки и дневной нормы', (): void => {
     /** Создаёт ответ отдельной операции, а не копию алгоритма агрегации. */

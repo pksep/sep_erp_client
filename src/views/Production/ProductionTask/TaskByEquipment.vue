@@ -441,6 +441,10 @@ const handlePrint = async (
     type: 'html',
     printable: printTargetId,
     columnSelection: new Set(columns),
+    contextSelectors: [
+      '.task-by-equipment .base-page__title .base-title__title',
+      '.task-by-equipment__content > .task-by-equipment__label'
+    ],
     targetStyles: ['*'],
     documentTitle: 'Производственное задание',
     ignoreElements: [
@@ -1615,7 +1619,7 @@ onUnmounted(() => {
 .task-by-equipment__accordion {
   width: 100%;
   min-width: 0;
-  max-width: 980px;
+  max-width: 1516px;
 }
 
 .task-by-equipment__accordion-table {

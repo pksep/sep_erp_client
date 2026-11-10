@@ -34,9 +34,13 @@
             v-for="(date, index) in datesArray"
             :key="date"
             class="workload-executer-table__th workload-executer-table__th_date"
+            :class="{
+              'workload-executer-table__th_weekend': isWorkloadWeekend(date)
+            }"
             :data-testid="`${dataTestid}-HeadRow-ThDate`"
             :data-tour-id="`WorkloadExecuterTable-Th-Date-${index}`"
           >
+            {{ getWorkloadWeekday(date) }}<br />
             {{ getLocalDate(date) }}
 
             <template v-if="getLocalDate(date) === today">
@@ -95,6 +99,7 @@
             class="workload-executer-table__td workload-executer-table__td_date center"
             :class="[
               {
+                'workload-executer-table__td_weekend': isWorkloadWeekend(date),
                 'workload-executer-table__td_green':
                   executer.daysMap[date]?.deltaTime >= 0 &&
                   executer.daysMap[date]?.normHours > 0,
@@ -141,19 +146,34 @@
                 <template v-else> - </template>
               </YTooltip>
 
-              <WorkloadHoursBadge
-                v-if="showStartWorkload"
-                :has-readiness-delay="executer.daysMap[date]?.hasReadinessDelay"
-                :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-                @click="handleClickOnExecuter(executer.executer.id, date, true)"
-              />
-              <WorkloadWorkdayEditor
-                :entity-type="type"
-                :resource-id="executer.executer.id"
-                :work-date="date"
-                :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                @saved="emit('workday-updated')"
-              />
+              <span
+                v-if="
+                  showStartWorkload ||
+                  executer.daysMap[date]?.normHours ||
+                  executer.daysMap[date]?.deltaTime
+                "
+                class="workload-executer-table__day-details"
+              >
+                <WorkloadHoursBadge
+                  v-if="showStartWorkload"
+                  :has-readiness-delay="
+                    executer.daysMap[date]?.hasReadinessDelay
+                  "
+                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @click="
+                    handleClickOnExecuter(executer.executer.id, date, true)
+                  "
+                />
+                <!-- Строка с бейджем или временем всегда содержит редактор. -->
+                <WorkloadWorkdayEditor
+                  :entity-type="type"
+                  :resource-id="executer.executer.id"
+                  :work-date="date"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @saved="emit('workday-updated')"
+                />
+              </span>
             </span>
           </YTableTd>
         </YTableRow>
@@ -177,6 +197,10 @@ import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
 import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import {
+  getWorkloadWeekday,
+  isWorkloadWeekend
+} from './extension/workload-date';
 
 defineOptions({
   name: 'WorkloadExecuterTable'
@@ -355,6 +379,14 @@ th.workload-executer-table__th {
   background-color: var(--table-surface-ban);
 }
 
+.workload-executer-table__th_weekend {
+  color: var(--text-link);
+}
+
+.workload-executer-table__td_weekend {
+  background-color: var(--table-surface-accent);
+}
+
 .workload-executer-table__td {
   height: 30px;
   overflow-wrap: anywhere;
@@ -393,11 +425,23 @@ th.workload-executer-table__th {
   color: var(--status-errorDark);
 }
 
+/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
 .workload-executer-table__day-values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.workload-executer-table__day-details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 5px;
   max-width: 100%;
   white-space: nowrap;
 }

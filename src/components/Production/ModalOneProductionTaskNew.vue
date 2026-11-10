@@ -1567,6 +1567,8 @@ const saveChangedPositions = async (): Promise<boolean> => {
   try {
     if (!state.task) return false;
 
+    const draft = state.task;
+    const taskId = props.id;
     const currentOperationOrder = [...state.task.production_operation_pos]
       .sort((a, b) => a.idx - b.idx)
       .map(getEntityIdByOperationPos);
@@ -1639,9 +1641,24 @@ const saveChangedPositions = async (): Promise<boolean> => {
     }
 
     // Endpoint отвечает после постановки в очередь, поэтому ждём commit перед init().
-    await waitForProductionTaskPositionUpdates(
+    const savedTask = await waitForProductionTaskPositionUpdates(
       Array.from(updatedOperationPositionIds)
     );
+
+    // Ответ прежнего сохранения не должен изменять закрытую или новую карточку.
+    if (!props.open || props.id !== taskId || state.task !== draft)
+      return false;
+
+    // Принятие в очередь не подтверждает сохранение quantity и idx в БД.
+    if (updatedOperationPositionIds.size && !savedTask) {
+      showMessage(
+        '',
+        'Сохранение позиций ещё не подтверждено сервером. Введённые изменения оставлены в карточке. Проверьте данные позднее.',
+        'w'
+      );
+
+      return false;
+    }
 
     state.pendingPositionIds = {};
 

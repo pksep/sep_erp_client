@@ -3,3 +3,5 @@ routing: path
 mocks:
   - routeKey: board
     path: ../mocks/executor-tasks/default.js
+  - routeKey: erp
+    path: ../mocks/executor-tasks/erp-entities.js

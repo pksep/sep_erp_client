@@ -57,11 +57,27 @@ const emit = defineEmits<{ 'unmount-close': []; 'unmount-support': [] }>();
   --task-modal-main-content-width: 750px;
   --task-modal-expanded-comments-width: clamp(420px, calc(35vw - 30px), 570px);
   --task-modal-date-control-width: 140px;
+  /* Нативное окно не растягивает строку сетки по высоте длинного описания. */
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* === Ширина модала (как у доски) === */
 .task-modal :deep(.modal-yui-kit__modal-content) {
   width: min(calc(var(--task-modal-main-content-width) + 30px + 30px), 100vw);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.task-modal :deep(.modal-right__content) {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+.task-modal :deep(.modal-right__main) {
+  flex: 1;
+  min-height: 0;
 }
 
 /* === Расширенный модал === */
@@ -80,6 +96,7 @@ const emit = defineEmits<{ 'unmount-close': []; 'unmount-support': [] }>();
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
 }
 
 /* === Columns wrapper === */
@@ -87,6 +104,7 @@ const emit = defineEmits<{ 'unmount-close': []; 'unmount-support': [] }>();
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -114,7 +132,7 @@ const emit = defineEmits<{ 'unmount-close': []; 'unmount-support': [] }>();
 :deep(.task-modal__description) {
   padding: 16px 0;
   border-bottom: 1px solid var(--border-table);
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 180px;
   position: relative;
   z-index: 2;
@@ -139,9 +157,15 @@ const emit = defineEmits<{ 'unmount-close': []; 'unmount-support': [] }>();
   border-left: 1px solid var(--border-table);
   padding-left: 20px;
   padding-top: 20px;
-  overflow-y: auto;
+  overflow-y: hidden;
   overflow-x: hidden;
   min-width: 0;
+}
+
+.task-modal__right :deep(.task-comments__content) {
+  /* Переключатель остаётся над прокруткой при смене длинных и коротких вкладок. */
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .task-modal__divider {
