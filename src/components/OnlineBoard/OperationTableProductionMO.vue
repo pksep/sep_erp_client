@@ -977,8 +977,15 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
         {
           id: operationItem.id,
           key: `oper_${data.item.detalId}_${operInx}`,
-          class:
+          class: [
             'operation-table-production-mo__td operation-table-production-mo__td_operation',
+            {
+              // Локальный класс сохраняет нейтральный фон и общую подсветку строки.
+              'operation-table-production-mo__td_operation-neutral':
+                operationItem.id &&
+                (data.item.shipmentByProductionTask || 0) === 0
+            }
+          ],
           count: operationItem.actualCount,
           dateExecute: operationItem.calculateNeedsTime,
           executionTime: operationItem.minutesToDo,
@@ -2191,14 +2198,23 @@ td.operation-table__cell_left,
   transition: all 0.2s ease;
 }
 
+td.operation-table-production-mo__td_operation-neutral,
+td.table-td-operation_empty {
+  background-color: var(--table-surface);
+  transition: background-color 0.2s ease;
+}
+
+/* Подсветка нейтральных ячеек сохраняет статусные цвета операций. */
 .operation-table__row:hover
-  :is(
-    td.operation-table__cell_total,
-    td.operation-table__cell_per-item,
-    td.operation-table__cell_left,
-    .operation-table__row_result > *
-  ) {
-  background-color: var(--table-surface-hover);
+  > td:not(
+    .table-td-operation_started,
+    .table-td-operation_finished,
+    .table-td-operation_queue
+  ),
+.operation-table__row:hover > td.table-td-operation_empty,
+.operation-table__row:hover
+  > td.operation-table-production-mo__td_operation-neutral {
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .operation-table__th_time,
