@@ -1,15 +1,11 @@
 import useStockOrderApi from '@/api/stock-order';
 import {
   differencesShipments,
-  GetStockOrderPaginationDto,
-  IResponseRowsPagination,
   GetOneStockOrderDto,
   ModelStockOrder,
-  AllStockOrderPaginationDtoZodType,
   CreateStockOrderDtoZodType,
   ModelStockOrderItem,
-  UpdateStockOrderItemDtoZodType,
-  IPaginationReturnData
+  UpdateStockOrderItemDtoZodType
 } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -37,28 +33,6 @@ export const useStockOrderStore = defineStore('stock-order', {
     async fetchAllStockOrders(archive = false): Promise<void> {
       const res = await useStockOrderApi().fetchStockOrdersAll(archive);
       if (res) this.addAllStockOrders(res);
-    },
-
-    async fetchAllStockOrdersWithPagination(
-      data: AllStockOrderPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelStockOrder> | null> {
-      const res =
-        await useStockOrderApi().fetchStockOrdersPaginationBatch(data);
-      if (!res) return null;
-
-      this.addAllStockOrdersPagination(res);
-      return res;
-    },
-
-    async fetchAllStockOrdersToWayPagination(
-      data: GetStockOrderPaginationDto
-    ): Promise<IResponseRowsPagination<ModelStockOrder> | null | any> {
-      const res = await useStockOrderApi().fetchStockOrdersWayPagination(data);
-      if (!res) return null;
-
-      this.addAllStockOrdersPagination(res);
-
-      return res;
     },
 
     // Необходим в store для orderFilters и таблиц связанных с этим фильтром
@@ -196,10 +170,6 @@ export const useStockOrderStore = defineStore('stock-order', {
     clearStockOrders() {
       this._stockOrdersCount = 0;
       this._stockOrders = [];
-    },
-    addAllStockOrdersPagination(stockOrders) {
-      this._stockOrders = this._stockOrders.concat(stockOrders.rows);
-      this._stockOrdersCount = stockOrders.rows.length ? stockOrders.count : 0;
     },
     addAllStockOrders(stockOrders) {
       if (stockOrders?.rows) {

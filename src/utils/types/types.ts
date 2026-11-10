@@ -11,7 +11,7 @@ export type IHandleScroll = {
   itemsLength: number;
   state: any;
   scrollElement: string;
-  doc?: Document;
+  doc?: Document | HTMLElement;
 };
 
 export type OptionsObject = {

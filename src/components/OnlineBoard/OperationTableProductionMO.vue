@@ -115,7 +115,7 @@
       <template v-else>
         <YTableRow
           v-for="(item, inx) of items"
-          :key="`${item.productionTaskId}-${item.detalId}`"
+          :key="`${item.productionTaskId}-${item.detalId}-${item.detalProductionTaskId ?? 'none'}`"
           class="td-row operation-table__row"
           data-testid="OperationTable-tbodyRow"
           is-observed
@@ -126,7 +126,11 @@
             <YTableTd
               class="center no-print"
               data-testid="OperationTable-Popover"
-              @click="openPopover(`${item.detalId}-${item.productionTaskId}`)"
+              @click="
+                openPopover(
+                  `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
+                )
+              "
               @click.stop
             >
               <div class="center_block">
@@ -134,7 +138,7 @@
                   tooltip="Список заказов и др."
                   :is-show="
                     state.openPopover[
-                      `${item.detalId}-${item.productionTaskId}`
+                      `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
                     ]
                   "
                   :options="[
@@ -145,12 +149,17 @@
                     },
                     {
                       value: 'Производственные задания',
-                      disabled: !permissionsStore.canRequirement(
-                        PRODUCTION_TASKS_VIEW_PERMISSION
-                      ),
-                      disabledReason: PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                      disabled:
+                        !item.detalProductionTaskId ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASKS_VIEW_PERMISSION
+                        ),
+                      disabledReason: !item.detalProductionTaskId
+                        ? 'Для этой строки ПЗ металлообработки ещё не назначено'
+                        : PRODUCTION_TASKS_VIEW_PERMISSION.reason,
                       function: () => {
-                        state.selectProductionTaskId = item.productionTaskId;
+                        state.selectProductionTaskId =
+                          item.detalProductionTaskId;
                         state.isShowProductionTaskModal = true;
                       }
                     },
@@ -174,7 +183,7 @@
                   @close="
                     () =>
                       (state.openPopover[
-                        `${item.detalId}-${item.productionTaskId}`
+                        `${item.detalId}-${item.productionTaskId}-${item.detalProductionTaskId ?? 'none'}`
                       ] = false)
                   "
                 />
@@ -923,11 +932,22 @@ const renderChildrenCalculateNeedsTimeCell = (
     ) || '-'
   );
 
-/**
- * Рендерит фактическую или расчётную просрочку начала работ.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки просрочки расчётного начала работ.
- */
+/** Показывает просрочку первой операции полного задания; пустое значение остаётся прочерком. */
+const renderWorkStartReadinessDelayCell = (
+  data: OperationTableRenderData
+): VNodeChild => {
+  const workStartReadinessDelay = data.item.workStartReadinessDelay;
+  const isNumberDelay = typeof workStartReadinessDelay === 'number';
+
+  // Цвет применяем только для фактически полученного числового значения.
+  return renderSimpleCellWithNumberDirective(
+    ['center'],
+    'OperationTable-tdWorkStartReadinessDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
+    true
+  );
+};
+
 const renderCalculatedStartTimeDelayCell = (
   data: OperationTableRenderData
 ): VNodeChild => {
@@ -1137,7 +1157,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           headerLabel: data =>
             renderProductionMoHeader(
               data,
-              'Начало работ',
+              'Начало работ сборки',
               'OperationTable-thStartDate',
               'OperationTableProductionMO-thStartDate',
               false
@@ -1184,6 +1204,24 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
           dataTestId: 'OperationTable-thPlanDate',
           dataTourId: 'OperationTableProductionMO-thPlanDate',
           render: renderPlanDateCell
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderProductionMoHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'OperationTable-thWorkStartReadinessDelay',
+              'OperationTableProductionMO-thWorkStartReadinessDelay',
+              false
+            ),
+          width: 100,
+          dataTestId: 'OperationTable-thWorkStartReadinessDelay',
+          dataTourId: 'OperationTableProductionMO-thWorkStartReadinessDelay',
+          render: data => renderWorkStartReadinessDelayCell(data)
         });
         break;
 
@@ -2032,7 +2070,7 @@ const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
   // В модалку маршрута передается id позиции металлообработки.
   state.metaloworkingId = entity.metalloworkingDetalId;
   // ПЗ строки определяет основную операцию и подсветку в остальных операциях.
-  state.selectProductionTaskId = entity.productionTaskId;
+  state.selectProductionTaskId = entity.detalProductionTaskId;
   state.showOperationPathModal = true;
 };
 
@@ -2054,7 +2092,18 @@ const handlePaginate = (event: Event) => {
 /** Логическая колонка операций выбирается один раз, даже когда занимает несколько ячеек. */
 const excelColumnDefinitions = computed(() =>
   getVisibleExcelColumnDefinitions(
-    OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+    {
+      ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions,
+      // Сохраняем подписи табло и с закреплённой версией общей библиотеки.
+      startTime: {
+        ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions.startTime,
+        header: 'Начало работ сборки'
+      },
+      ordered: {
+        ...OnlineBoardMetalByAssemblyExcelExportColumnDefinitions.ordered,
+        header: 'Заказано на производстве'
+      }
+    },
     sortedColumnItemsBody.value.map(column => column.key)
   )
 );

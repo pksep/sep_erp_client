@@ -28,9 +28,11 @@
               :search-value="stateOrderComplitTable.searchString"
               :selected-columns="selectedExcelColumns"
               :sh-complits="stateOrderComplitTable.items"
+              @unmount-comeback="removeShipment"
               @unmount-refresh="unmountRefresh"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
+              @unmount-update="updateShipment"
             />
           </div>
 
@@ -98,6 +100,8 @@ const props = defineProps<{
 
 const {
   fetchShComplitPagination,
+  updateShipment,
+  removeShipment,
   callPagination,
   clearPagination,
   range,

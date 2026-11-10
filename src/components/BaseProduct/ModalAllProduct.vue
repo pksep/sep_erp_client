@@ -65,7 +65,7 @@ import { modalAllProductTour } from './modal-all-product.tour';
 
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
-import { computed, reactive } from 'vue';
+import { reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -86,8 +86,7 @@ const state = reactive({
   loader: false,
   status: null,
 
-  selecteProduct: null,
-  allProduct: computed(() => productStore.allProduct)
+  selecteProduct: null
 });
 
 const unmountCloseModal = (): void => {

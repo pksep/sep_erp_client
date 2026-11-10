@@ -123,7 +123,7 @@
       <col
         style="width: 120px"
         :class="{
-          'no-print': !selectedColumns.has('material')
+          'no-print': !selectedColumns.has('workpiece')
         }"
         :data-testid="`${props.dataTestid}-Table-Columnmaterial`"
       />
@@ -409,8 +409,9 @@
           class="table-operation-new__th table-operation-new__th_workpiece"
           data-tour-id="TableOperation-Column-Zagotovka-11"
           :class="{
-            'table-operation-new__th_selected': selectedColumns.has('material'),
-            'no-print': !selectedColumns.has('material')
+            'table-operation-new__th_selected':
+              selectedColumns.has('workpiece'),
+            'no-print': !selectedColumns.has('workpiece')
           }"
           :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
         >
@@ -806,7 +807,7 @@
           <YTableTd
             class="table-operation-new__td"
             :class="{
-              'no-print': !selectedColumns.has('material'),
+              'no-print': !selectedColumns.has('workpiece'),
               link: item.material
             }"
             :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"

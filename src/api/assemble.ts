@@ -5,13 +5,12 @@ import {
   AssemblyPaginateDtoZodType,
   assemblyWaybillType,
   CreateAssembleKitDtoType,
-  DeficitComplectationResponse,
   GetAssembleByOperationPaginationDtoZodType,
   GetAssembleComingDtoZodType,
+  IComingPaginationResponse,
   GetAssemblePaginationDtoZodType,
   GetAssembleScladPaginationDtoZodType,
   GetDeepDeficitObjectDtoZodType,
-  IDeepDeficitResponce,
   IPaginationReturnData,
   IzdType,
   ModelAssemble,
@@ -19,6 +18,15 @@ import {
   UpdateAssembleKitDtoZodType
 } from '@pksep/zod-shared';
 import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
+import type { ModelAssembleComing } from '@pksep/zod-shared';
+import type {
+  IAssemblyKitRow,
+  IAssemblyOperationRow
+} from './interface/assemble.interface';
+import type {
+  IDeficitResponse,
+  IDeepDeficitResponse
+} from './interface/deficit.interface';
 
 const useAssemble = () => {
   const fetchAssembleByIzdIdLight = async (
@@ -42,9 +50,11 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает полный дефицит вместе со счётчиками операций выбранных путей. */
   const fetchDeepDeficit = async (
     data: GetDeepDeficitObjectDtoZodType
-  ): Promise<IDeepDeficitResponce> => {
+  ): Promise<IDeepDeficitResponse> => {
+    // Используем существующий маршрут с проверкой доступа к корню дефицита.
     const res = await serverApi.post(`/assemble/deficit/deep`, data, {
       parsed: true
     });
@@ -60,9 +70,10 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает страницу прихода и общий признак доступности до пагинации. */
   const fetchAssembleComing = async (
     data: GetAssembleComingDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+  ): Promise<IComingPaginationResponse<ModelAssembleComing>> => {
     const res = await serverApi.post(`/assemble/coming/pagination`, data, {
       parsed: true
     });
@@ -126,7 +137,7 @@ const useAssemble = () => {
   const fetchDeficitComplectation = async (
     id: number,
     type: IzdType
-  ): Promise<DeficitComplectationResponse> => {
+  ): Promise<IDeficitResponse> => {
     return serverApi.get(`/assemble/deficit/components/${type}/${id}`, {
       parsed: true
     });
@@ -174,9 +185,10 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Загружает строки сборочных операций с дополнительными полями таблицы. */
   const fetchAssembleTypeOperationPagination = async (
     data: GetAssembleByOperationPaginationDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssemble>> => {
+  ): Promise<IPaginationReturnData<IAssemblyOperationRow>> => {
     const res = await serverApi.post(`/assemble/pagination/operation`, data, {
       parsed: true
     });
@@ -201,9 +213,10 @@ const useAssemble = () => {
     return res?.data;
   };
 
+  /** Загружает сборки с наборами через существующий маршрут пагинации. */
   const fetchAssembleKitPagination = async (
     data: AssembleKitPaginateDtoZodType
-  ): Promise<IPaginationReturnData<ModelAssembleKit>> => {
+  ): Promise<IPaginationReturnData<IAssemblyKitRow>> => {
     const res = await serverApi.post(`/assemble/complectkit/getall/`, data, {
       parsed: true
     });
@@ -269,8 +282,9 @@ const useAssemble = () => {
     return res;
   };
 
+  /** Сохраняет набор, поддерживая существующую отправку формы с вложениями. */
   const updateAssembleKit = async (
-    data: UpdateAssembleKitDtoZodType
+    data: UpdateAssembleKitDtoZodType | FormData
   ): Promise<ModelAssembleKit> => {
     const res = await serverApi.put(`/assemble/complectkit/update`, data, {
       parsed: true

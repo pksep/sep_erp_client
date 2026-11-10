@@ -5,9 +5,15 @@ import type {
   TColumnStatus
 } from '@/views/TaskBoard/interface/column-status';
 import { normalizeColumnStatus } from '@/views/TaskBoard/utils/column-status';
-import { normalizeColumnMovePermission } from '@/views/TaskBoard/utils/column-permissions';
+import {
+  canArchiveTask,
+  normalizeColumnMovePermission
+} from '@/views/TaskBoard/utils/column-permissions';
 import type { TBoardArchiveMode } from '@/views/TaskBoard/interface/archive';
-import type { IPendingTaskField } from '@/views/TaskBoard/interface/task-autosave';
+import type {
+  IPendingTaskField,
+  ITaskApiPayload
+} from '@/views/TaskBoard/interface/task-autosave';
 import type { IBoardForm } from '@/views/TaskBoard/interface/board-modal';
 import type { IBoardUserAvailabilityEvent } from '@/views/TaskBoard/interface/user-availability';
 import useBoardApi, {
@@ -60,6 +66,8 @@ export interface ITaskBoardTask {
   taskNumber: number;
   createdById: number;
   controllerIds?: string[];
+  responsibleIds?: string[];
+  timeNormMinutes?: number | null;
   title: string;
   description: string;
   assigneeIds: string[];
@@ -77,6 +85,8 @@ export interface ITaskBoardTask {
 
 export interface ITaskFormPayload {
   controllerIds?: string[];
+  responsibleIds?: string[];
+  timeNormMinutes?: number | null;
   linkedEntity?: ITaskEntity | null;
   title: string;
   description?: string;
@@ -179,6 +189,8 @@ function mapTask(task: any): ITaskBoardTask {
     taskNumber: task.taskNumber,
     createdById: Number(task.createdById),
     controllerIds: (task.controllerIds ?? [task.createdById]).map(String),
+    responsibleIds: (task.responsibleIds ?? []).map(String),
+    timeNormMinutes: task.timeNormMinutes ?? null,
     title: task.title,
     description: task.description || '',
     assigneeIds: (task.assignees || task.taskAssignees || []).map(
@@ -207,6 +219,7 @@ function cloneTask(task: ITaskBoardTask): ITaskBoardTask {
     ...task,
     linkedEntity: normalizeTaskEntity(task.linkedEntity),
     controllerIds: [...(task.controllerIds ?? [String(task.createdById)])],
+    responsibleIds: [...(task.responsibleIds ?? [])],
     assigneeIds: [...task.assigneeIds],
     tags: [...task.tags],
     dueDate: task.dueDate ? new Date(task.dueDate) : null,
@@ -300,7 +313,8 @@ function mapBoardUser(user: any): IBoardUserOption {
   };
 }
 
-function buildTaskPayload(payload: Partial<ITaskFormPayload>) {
+/** Преобразует выбранных пользователей в серверные ID без перезаписи отсутствующих полей. */
+function buildTaskPayload(payload: Partial<ITaskFormPayload>): ITaskApiPayload {
   return {
     title: payload.title,
     ...(payload.linkedEntity !== undefined
@@ -334,6 +348,12 @@ function buildTaskPayload(payload: Partial<ITaskFormPayload>) {
       : {}),
     ...(payload.controllerIds !== undefined
       ? { controllerIds: payload.controllerIds.map(Number) }
+      : {}),
+    ...(payload.responsibleIds !== undefined
+      ? { responsibleIds: payload.responsibleIds.map(Number) }
+      : {}),
+    ...(payload.timeNormMinutes !== undefined
+      ? { timeNormMinutes: payload.timeNormMinutes }
       : {}),
     ...(payload.assigneeIds !== undefined
       ? { assigneeIds: payload.assigneeIds.map(Number) }
@@ -1738,6 +1758,23 @@ export const useTaskBoardStore = defineStore('task_board', {
 
       if (!task) {
         return { ok: false, message: 'Задача не найдена' };
+      }
+
+      if (
+        task.columnId !== columnId &&
+        this.columns.find(column => column.id === columnId)?.status ===
+          'archived' &&
+        !canArchiveTask(
+          task,
+          (await import('./task-board-projects')).useTaskBoardProjectsStore()
+            .currentBoardUserId
+        )
+      ) {
+        return {
+          ok: false,
+          message:
+            'В архив задачу могут переместить только контроллеры и ответственные'
+        };
       }
 
       const previousColumnId = task.columnId;

@@ -121,35 +121,6 @@ export const useEquipmentStore = defineStore('equipment', {
 
       return res;
     },
-
-    /**
-     * Загружает страницу оборудования и корректирует count,
-     * если API вернул пустую страницу при завышенном общем количестве.
-     * @param data Параметры пагинации и фильтрации оборудования.
-     */
-    async fetchEquipmentPagination(
-      data: EquipmentPaginationDtoType
-    ): Promise<void> {
-      // Запрашиваем страницу оборудования с текущими параметрами таблицы.
-      const res = await equipmentApi.fetchEquipmentPaginate(data);
-
-      if (!res) return null;
-
-      if (data.page === 0) {
-        // Первая страница полностью заменяет текущий список.
-        this.setAllEquipmentPagination(res);
-        // Сбрасываем выбранное оборудование после обновления основной страницы.
-        this.addOneEquipment(null);
-      } else {
-        if (res.rows.length === 0) {
-          // Если следующая страница пустая, ограничиваем count фактической длиной.
-          this._equipmentsCount = this._equipments?.length || 0;
-        } else {
-          // Непустые страницы добавляем к уже загруженным данным.
-          this.pushAllEquipmentPagination(res);
-        }
-      }
-    },
     /** Загружает типы оборудования со связями в store. */
     async fetchAllEquipmentType(): Promise<void> {
       // Обновляем состояние только после успешной загрузки справочника.

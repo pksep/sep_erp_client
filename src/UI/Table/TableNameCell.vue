@@ -49,6 +49,7 @@
         v-else
         :data-testid="footerDataTestid || `${dataTestid}-FooterStatus`"
         :is-ordered-by-stock-order="isOrderedByStockOrder"
+        :is-show-operations="isShowOperations"
         :is-show-readness="isShowReadnessFooter"
         :operations="operations"
         :operations-tooltip="operationsTooltip"
@@ -74,6 +75,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<ITableNameCellProps>(), {
   dataTestid: 'TableNameCell',
+  isShowOperations: undefined,
   isLink: true
 });
 
@@ -89,7 +91,10 @@ const nameClass = computed(() => [
 const normalizedReadness = computed(() => Number(props.readness || 0));
 
 const isShowOperations = computed(
-  () => typeof props.operations === 'number' && !Number.isNaN(props.operations)
+  // Позволяем открыть путь без счётчика, если API не возвращает число операций.
+  () =>
+    props.isShowOperations ??
+    (typeof props.operations === 'number' && !Number.isNaN(props.operations))
 );
 
 const isShowReadnessFooter = computed(() => {

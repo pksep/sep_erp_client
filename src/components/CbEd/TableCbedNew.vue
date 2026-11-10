@@ -20,11 +20,11 @@
       :list-cbed="props.listCbed"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="canView ? cbedStore.totalCbedCount : 0"
+      :total-items-count="canView ? cbedTable.totalCbedCount : 0"
       :with-operations-items-count="
         canView ? state.withOperationsCbedCount.length : 0
       "
-      @clear-all-items-mutation="cbedStore.clearAllCbed()"
+      @clear-all-items-mutation="cbedTable.clearAllCbed()"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -130,8 +130,10 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { useCbedTable } from '@/extensions/use-cbed-table';
 
 const cbedStore = useCbedStore();
+const cbedTable = useCbedTable();
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -153,7 +155,7 @@ const state = reactive({
   withOperationsCbedCount: [],
   allCbed: computed(() =>
     canView.value
-      ? cbedStore.allCbed.filter(item =>
+      ? cbedTable.allCbed.filter(item =>
           props.idsToIgnore.length > 0
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -288,13 +290,13 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   currentFetchId.value = fetchId;
 
   if (!props.refetchData) {
-    cbedStore.clearAllCbed();
+    cbedTable.clearAllCbed();
     return;
   }
 
   if (props.isParentFilterActive && !props.listCbed?.length) {
     state.withOperationsCbedCount = [];
-    cbedStore.clearAllCbed();
+    cbedTable.clearAllCbed();
     return;
   }
 
@@ -330,7 +332,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     });
 
   // Основная страница отправляется сразу при каждом поиске.
-  await cbedStore.fetchAllCbedPagination(
+  await cbedTable.fetchAllCbedPagination(
     parametrs,
     deleteOlds,
     // Ответ применим, только пока это последний запрос таблицы СБ.

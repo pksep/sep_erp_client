@@ -3,6 +3,13 @@ import type { TColumnStatus } from './column-status';
 
 export type TPersonalTaskScope = 'created' | 'assigned';
 
+export type TPersonalTaskSortField = 'dueDate' | 'startDate';
+
+export interface IPersonalTaskSort {
+  field: TPersonalTaskSortField;
+  descending: boolean;
+}
+
 export interface IPersonalTaskSectionProps {
   scope: TPersonalTaskScope;
   title: string;

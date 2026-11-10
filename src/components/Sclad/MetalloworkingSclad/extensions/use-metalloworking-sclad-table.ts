@@ -430,6 +430,7 @@ const useMetalloworkinScladTable = (options?: {
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
+      workStartReadinessDelay?: number | null;
       calculatedStartTimeDelay?: number | null;
       production_operation_pos?: ModelProductionOperationPos[];
       production_task?: Array<{
@@ -449,6 +450,7 @@ const useMetalloworkinScladTable = (options?: {
       isOrderedByStockOrder?: boolean;
       warehouseReadinessDate?: string;
       productionDelay?: number;
+      workStartReadinessDelay?: number | null;
       calculatedStartTimeDelay?: number | null;
       production_operation_pos?: ModelProductionOperationPos[];
 
@@ -502,6 +504,7 @@ const useMetalloworkinScladTable = (options?: {
       requiredDate: getLocalDate(item?.calculatedCreateTime, '-'),
       calculatedNeedTime: item.calculateNeedsTime || '',
       delayProduction: item.productionDelay || 0,
+      workStartReadinessDelay: item.workStartReadinessDelay ?? null,
       calculatedStartTimeDelay: item.calculatedStartTimeDelay ?? null,
       warehouseReadinessDateValue: item?.warehouseReadinessDate || null,
       warehouseReadinessDate: getLocalDate(item?.warehouseReadinessDate, '-')

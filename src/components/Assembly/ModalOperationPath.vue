@@ -2,17 +2,16 @@
   <ModalRight
     class="operation-path-modal"
     data-tour-id="ModalOperationPath-Main"
+    width="1935px"
     display-close-btn
     :data-testid="props.dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedAssemble"
-    :on-unmount-support="showProductionPathHelp"
+    :on-unmount-support="startProductionPathTour"
     :open="props.open"
-    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-end-animation="emits('unmount-end-animation')"
     @unmount-refresh="initialize"
-    @unmount-support="startThisTour"
   >
     <template #title>Производственный путь</template>
     <div id="spec_table" class="modal-operatiin-path__main">
@@ -28,10 +27,7 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template
-          v-if="isProductionTaskView"
-          #production-tasks="{ warehouseQuantity }"
-        >
+        <template #production-tasks>
           <OperationPathTasks
             v-if="productionTaskEntityType"
             ref="productionTasks"
@@ -41,8 +37,7 @@
             "
             :entity-type="productionTaskEntityType"
             :production-task-id="state.selectedProductionTaskId"
-            :warehouse-quantity="warehouseQuantity"
-            @unmount-refresh="handleHeaderExecuterRefresh"
+            @unmount-refresh="handleHeaderExecuterRefresh(false)"
             @unmount-select="handleSelectProductionTask"
           />
         </template>
@@ -64,8 +59,7 @@
           role="status"
         >
           Для отображения данных выбранного ПЗ необходимо загрузить список ПЗ.
-          При ошибке нажмите «Повторить загрузку ПЗ» или выберите «ЗАКАЗАНО НА
-          СКЛАД».
+          При ошибке нажмите «Повторить загрузку ПЗ».
         </p>
         <OperationTable
           v-else-if="state.fetchedAssembleTechProcess"
@@ -79,7 +73,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="initialize()"
+          @unmount-refresh="handleHeaderExecuterRefresh()"
         />
         <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса
@@ -88,6 +82,7 @@
 
       <OperationPathAdditionalProcess
         ref="additionalProcess"
+        data-tour-id="ModalOperationPath-AdditionalProcess"
         :catalog-entity-id="
           state.fetchedAssemble?.cbed?.id || state.fetchedAssemble?.product?.id
         "
@@ -103,6 +98,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Cbeds"
+        data-tour-id="ModalOperationPath-Cbeds"
         title="Сборки"
         :open="state.openedTables.cbeds"
         :type="AccordionTypeEnum.minor"
@@ -111,6 +107,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.cbeds"
           :type="IzdType.cbed"
@@ -120,6 +117,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Detals"
+        data-tour-id="ModalOperationPath-Detals"
         title="Детали"
         :open="state.openedTables.detals"
         :type="AccordionTypeEnum.minor"
@@ -128,6 +126,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.detals"
           :type="IzdType.detal"
@@ -137,6 +136,7 @@
 
       <Accordion
         data-testid="ModalOperationPath-Materials"
+        data-tour-id="ModalOperationPath-Materials"
         title="Материалы"
         :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
@@ -147,6 +147,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="materialItems"
           :type="IzdType.material"
@@ -166,7 +167,7 @@
         <div class="action-buttons__block">
           <YButton
             data-testid="ModalOperationPath-btn-Update"
-            data-tour-id="ModalOperationPath-Button-Obnovit-1"
+            data-tour-id="ModalOperationPath-Cancel"
             type="outline"
             @click="closeModal"
           >
@@ -175,7 +176,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-Update"
-            data-tour-id="ModalOperationPath-Button-Obnovit-1"
+            data-tour-id="ModalOperationPath-Refresh"
             @click="handleClickRefresh()"
           >
             Обновить
@@ -186,6 +187,7 @@
           <HtmlTablePrintControl
             button-size="medium"
             data-testid="ModalOperationPath-btn-StatusPrint"
+            data-tour-id="ModalOperationPath-Print"
             print-target="#spec_table"
             selection-key="components/Assembly/ModalOperationPath:print"
             type="outline"
@@ -200,7 +202,7 @@
           >
             <YButton
               data-testid="ModalOperationPath-btn-StatusPrint"
-              data-tour-id="ModalOperationPath-Button-Pechat-2"
+              data-tour-id="ModalOperationPath-Export"
               type="outline"
               :aria-label="
                 exportDisabledReason
@@ -216,6 +218,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-History"
+            data-tour-id="ModalOperationPath-History"
             type="outline"
             @click="information?.openHistory()"
           >
@@ -232,7 +235,7 @@
           >
             <YButton
               data-testid="ModalOperationPath-btn-StatusAddMark"
-              data-tour-id="ModalOperationPath-Button-DobavitOtmetku-3"
+              data-tour-id="ModalOperationPath-AddMark"
               type="outline"
               :disabled="
                 !state.selectedOperation?.id ||
@@ -261,9 +264,9 @@ import { modalOperationPathTour } from './modal-operation-path.tour';
  */
 
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import {
   IModalOperationPathEmit,
   IModalOperationPathProps,
@@ -293,7 +296,7 @@ import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.v
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
 
-const assembleStore = useAssembleStore();
+const assembleApi = useAssemble();
 const {
   initComplectationTable,
   state: stateComplectTable,
@@ -303,12 +306,6 @@ const {
 const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
-
-/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
-const isProductionTaskView = computed<boolean>(() => {
-  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
-  return Boolean(props.productionTaskId);
-});
 
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
@@ -358,7 +355,7 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
-/** Переключает производственный путь между складским количеством и выбранным ПЗ. */
+/** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {
@@ -441,18 +438,6 @@ const materialItems = computed(() => [
   ...stateComplectTable.materials
 ]);
 
-/**
- * Показывает краткую подсказку для заголовка производственного пути.
- */
-const showProductionPathHelp = (): void => {
-  // Иконка поддержки в заголовке соответствует состоянию из макета.
-  showMessage(
-    '',
-    'Здесь отображаются операции, отметки и комплектация производственной позиции',
-    'i'
-  );
-};
-
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
@@ -466,8 +451,7 @@ const unmountChangeOperations = async (
 ): Promise<void> => {
   emits('unmount-change-options', newOperations);
   // Общий запрос техпроцесса не содержит обогащения выбранного ПЗ.
-  await initialize();
-  await productionTasks.value?.refresh();
+  await handleHeaderExecuterRefresh();
 };
 
 const unmountSelectMark = mark => {
@@ -477,15 +461,9 @@ const unmountSelectMark = mark => {
   state.markSelected = mark;
 };
 
+/** Обновляет все отображаемые блоки без сброса выбранного ПЗ. */
 const handleClickRefresh = async (): Promise<void> => {
-  await productionTasks.value?.refresh();
-  // Сначала повторяем загрузку основной сущности модального окна.
-  await initialize();
-
-  if (Object.values(state.openedTables).some(Boolean)) {
-    // Раскрытую комплектацию обновляем и после предыдущей ошибки загрузки.
-    await loadComplectation();
-  }
+  await handleHeaderExecuterRefresh();
 };
 
 /**
@@ -535,6 +513,7 @@ const printPage = async (
         * {
           overflow: visible !important;
           height: auto !important;
+          max-height: none !important;
           max-width: 100% !important;
         }
         body {
@@ -583,7 +562,7 @@ const loadAssemble = async (
 
   try {
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const assemble = await assembleStore.fetchAssembleById(
+    const assemble = await assembleApi.fetchAssembleById(
       props.assembleId,
       productionTaskId
     );
@@ -704,35 +683,25 @@ const initialize = async (
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены исполнителя.
- * @param productionTaskId ПЗ из события изменения назначения.
  */
 const handleHeaderExecuterRefresh = async (
-  productionTaskId?: number | null
+  refreshProductionTasks = true
 ): Promise<void> => {
-  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
-  await loadAssemble(
-    productionTaskId ??
-      (props.productionTaskId
-        ? state.selectedProductionTaskId
-        : state.activeProductionTaskId || props.productionTaskId)
-  );
-
-  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  // Список может изменить количество выбранного ПЗ или убрать удалённое задание.
+  // После события самой таблицы её данные уже актуальны: повторный скелетон не нужен.
+  if (refreshProductionTasks) await productionTasks.value?.refresh();
+  await loadAssemble(state.selectedProductionTaskId);
   await additionalProcess.value?.refreshIfOpen();
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
-/**
- * Перечитывает шапку после того, как таблица уже обновила свои данные.
- * @param productionTaskId ПЗ, таблица которого уже обновлена.
- */
-const handleAdditionalProcessExecuterRefresh = async (
-  productionTaskId: number | null
-): Promise<void> => {
-  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
-  await loadAssemble(
-    productionTaskId ??
-      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
-  );
+/** Перечитывает все связанные блоки после локального обновления операций. */
+const handleAdditionalProcessExecuterRefresh = async (): Promise<void> => {
+  await productionTasks.value?.refresh();
+  await loadAssemble(state.selectedProductionTaskId);
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
 /**
@@ -783,6 +752,51 @@ const { startThisTour } = useTour(
   'modal-operation-path-tour',
   modalOperationPathTour
 );
+
+/** Дожидается серверных данных обеих таблиц перед запуском тура. */
+const startProductionPathTour = async (): Promise<void> => {
+  if (state.loader) {
+    // Основной производственный путь может ещё загружаться.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.loader,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  if (
+    Object.values(state.openedTables).some(Boolean) &&
+    state.isComplectationLoading
+  ) {
+    // Открытая таблица появится в DOM после штатной загрузки комплектации.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.isComplectationLoading,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  try {
+    // Раздел использует штатные запросы списка ПЗ и операций.
+    await additionalProcess.value?.openForTour();
+  } finally {
+    // useTour сохраняет только элементы, смонтированные к моменту запуска.
+    await nextTick();
+    if (props.open) startThisTour();
+  }
+};
 </script>
 
 <style scoped>

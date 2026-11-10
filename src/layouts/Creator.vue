@@ -369,7 +369,7 @@ import {
   defaultParametrsCbedProduct,
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
-import { useTechProcess } from '@/stores/techprocess';
+import useTechProcess from '@/api/tech-process';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import {
@@ -378,7 +378,7 @@ import {
 } from '@/layouts/extensions/detal-payload';
 
 const usersStore = useUsersStore();
-const techProcessStore = useTechProcess();
+const { fetchGetTechProcess } = useTechProcess();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
@@ -463,6 +463,7 @@ const state = reactive({
     ])
   },
   idWithThisDesignation: -1,
+  initialDesignation: '',
   tableSpecification: null,
   loader: false,
   getUsers: computed(() => usersStore.getUsers)
@@ -610,9 +611,13 @@ const save = async (): Promise<void> => {
           state.entity.list.pokDet,
           state.entity.list.material
         ];
-  const invalidItem = specificationLists
-    .flat()
-    .find(item => !Number.isFinite(item.quantity) || item.quantity <= 0);
+  const invalidItem = specificationLists.flat().find((item): boolean => {
+    // В старых JSON-спецификациях норма может храниться числовой строкой.
+    const quantity =
+      typeof item.quantity === 'string' ? Number(item.quantity) : item.quantity;
+
+    return !Number.isFinite(quantity) || quantity <= 0;
+  });
 
   if (invalidItem) {
     showMessage(
@@ -630,13 +635,20 @@ const save = async (): Promise<void> => {
       'Наименование должно быть длинее или равно 3-м символам',
       'w'
     );
-  await checkDesignationUniq();
   if (
-    state.idWithThisDesignation &&
-    (Number(route.params.id) !== Number(state.idWithThisDesignation) ||
-      props.action !== ActionsEnum.update)
+    props.action !== ActionsEnum.update ||
+    state.entity.designation.trim() !== state.initialDesignation.trim()
   ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+    // Как и сервер, не проверяем старые дубли при сохранении прежнего обозначения.
+    await checkDesignationUniq();
+
+    if (
+      state.idWithThisDesignation &&
+      (Number(route.params.id) !== Number(state.idWithThisDesignation) ||
+        props.action !== ActionsEnum.update)
+    ) {
+      return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+    }
   }
   if (props.is === ActionEntityTypes.detal && state.checkedDetal) {
     return showMessage(
@@ -818,6 +830,7 @@ const updateArrayObjects = (
   return targetObj;
 };
 
+/** Готовит порядок и числовую норму для строгого серверного DTO. */
 const getEnititiesWithOrder = (
   entities: any[]
 ): (any & { order: number })[] => {
@@ -827,7 +840,9 @@ const getEnititiesWithOrder = (
     order = idx;
     return {
       order: order,
-      ...args
+      ...args,
+      // Преобразуем только payload, сохраняя исходный список формы.
+      quantity: Number(entity.quantity)
     };
   });
 
@@ -841,6 +856,8 @@ const fillCharacteriticWithUpdate = (): void => {
 
   if (props.action !== ActionsEnum.create) {
     state.entity = Object.assign(state.entity, entity.value || {});
+    // Снимок обновляется при открытии другой карточки и не меняется при вводе.
+    state.initialDesignation = state.entity.designation;
 
     if (props.is !== ActionEntityTypes.detal) {
       state.entity.parametrs = updateArrayObjects(
@@ -953,9 +970,7 @@ onBeforeMount(async () => {
 
 onMounted(async () => {
   if (state.entity.techProcesses?.id) {
-    const res = await techProcessStore.fetchTechProcess(
-      state.entity.techProcesses.id
-    );
+    const res = await fetchGetTechProcess(state.entity.techProcesses.id);
     unmountTechProcess({
       id: state.entity.techProcesses?.id,
       opers: res.operations,

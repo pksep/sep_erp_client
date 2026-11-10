@@ -19,7 +19,7 @@ export interface ITimeHarnessPermissions {
 
 export interface ITimeHarnessCalendar {
   range: Ref<IRangeForDatePicker>;
-  handleChange: () => void;
+  handleChange: (range: IRangeForDatePicker) => void;
 }
 
 export interface ITimeHarnessCalendarOptions {
@@ -32,6 +32,7 @@ export interface ITimePermissionHarness {
   error: Ref<string>;
   load: (keepSelection?: boolean) => Promise<void>;
   rows: ComputedRef<ITimeRow[]>;
+  selectedEmployeeKeys: Ref<string[]>;
   selection: Ref<ITimeSelection | null>;
   selectedEntries: ComputedRef<ITimeEntry[]>;
   selectedTotal: ComputedRef<number>;
@@ -40,6 +41,7 @@ export interface ITimePermissionHarness {
   changeSource: (item: ISwitchEmitItem<string>) => void;
   openRecord: (entry: ITimeEntry) => Promise<void>;
   sourceRecord: Ref<ITimeRecord | null>;
+  goToday: () => Promise<void>;
 }
 
 export interface ITimeHarnessRoute {

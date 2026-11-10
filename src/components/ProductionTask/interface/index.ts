@@ -1,4 +1,5 @@
 import { IOption } from '@/components/interface';
+import type { IExecutiveAdditionalRow } from './executive-display-rows';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IAttentionState,
@@ -22,6 +23,7 @@ import {
   ITaskByOperations,
   IzdType,
   ModelOperation,
+  ModelEquipment,
   ModelProductionTask,
   ModelUser,
   ProductionOperationType,
@@ -107,7 +109,7 @@ export interface IExecutiveTableItem {
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
   marks: IExecutiveMark[];
-  responsibleUser?: ModelUser;
+  responsibleUser?: Pick<ModelUser, 'id' | 'login'>;
   requiredTime?: string;
   entityCalculatedCreateTime?: string;
   calculatedTime?: string;
@@ -124,6 +126,8 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
+  responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
   assignmentId?: number | null;
   id: number;
   idx: number;
@@ -144,6 +148,8 @@ export interface IExecutiveTableItemNew extends ITableItemState {
   timeToPrepareDeficit: string;
   startTime: string;
   startTimeValue?: Date | string | null;
+  isManualStartTime?: boolean;
+  workStartCalcType?: string;
   quantityByPt: number;
   remaining: number;
   parentProductionTaskId: number | null;
@@ -181,7 +187,7 @@ export interface IExecutiveTableProps
   extends IDataTestidProp,
     ITableProps,
     ITableSelectProps,
-    ITableSortProps {
+    ITableSortProps<tablesEnumConfig> {
   items: IExecutiveTableItem[];
   allowOperationSplit?: boolean;
   isShowExtensionTime?: boolean;
@@ -195,13 +201,14 @@ export interface IExecutiveTableNewProps
   extends IDataTestidProp,
     ITableProps,
     ITableSelectProps,
-    ITableSortProps,
+    ITableSortProps<tablesEnumConfig>,
     ITableLoadProps {
   items: IExecutiveTableItemNew[];
   type: ExecutiveTypeEnum;
   totalInfo?: IExecutiveBodyTotalProps;
   executerOptions?: IOption<string>[];
   productType: StockOrderType;
+  manageManualStartTime?: boolean;
 }
 
 export interface IExecuterEmit {
@@ -221,11 +228,20 @@ export interface IExecutiveTableEmit
     ITableSortEmit<ProductionPlanSortField> {
   (e: 'unmount-change-idx', operationPosId: number, idx: number): void;
   (e: 'unmount-updated'): void;
+  (
+    e: 'unmount-change-resource',
+    operationPosId: number,
+    executerId: number,
+    executerLabel: string,
+    assignmentId: number | null | undefined,
+    executerType: ExecutiveTypeEnum
+  ): void;
 }
 
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
+  responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   id: number;
   numberTask: string;
   dateExecution: string;
@@ -290,6 +306,12 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
+  /** Показывает итоги, когда таблица содержит только строки дополнительного слота. */
+  hasAdditionalRows?: boolean;
+  /** Дополнительные строки в общем порядке; их ячейки рендерит слот additional-row. */
+  additionalRows?: IExecutiveAdditionalRow[];
+  sortByStartTime?: boolean;
+  hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
@@ -319,6 +341,12 @@ export interface IExecutiveContentEmit
     operationPositionId: number
   ): void;
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+  (
+    e: 'unmount-change-equipment',
+    operationPosId: number,
+    equipmentId: number,
+    assignmentId?: number | null
+  ): void;
   (
     e: 'unmount-edit-start-time',
     operationPositionId: number,
@@ -382,6 +410,12 @@ export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
   (
+    e: 'unmount-change-responsible',
+    operationPosId: number,
+    userId: number,
+    assignmentId?: number | null
+  ): void;
+  (
     e: 'unmount-split-operation',
     productionTaskId: number,
     entityPositionId: number,
@@ -419,6 +453,9 @@ export interface IModalOperationByPt extends IYModal {
 }
 
 export interface IOperationTableByPtOperation {
+  workStartCalcType?: string;
+  isManualStartTime?: boolean;
+  isRelevant?: boolean;
   assignments?: IOperationByPtAssignment[];
   id: number;
   operationPosId: number;
@@ -448,6 +485,9 @@ export interface IOperationTableByPtOperation {
 }
 
 export interface ITaskByOperationsWithDelays extends ITaskByOperations {
+  workStartCalcType?: string;
+  isManualStartTime?: boolean;
+  isRelevant?: boolean;
   assignments?: IOperationByPtAssignment[];
   calculateStartTime?: Date | null;
   parentProductionTaskId?: number | null;
@@ -458,6 +498,7 @@ export interface ITaskByOperationsWithDelays extends ITaskByOperations {
 }
 
 export interface IOperationByPtAssignment {
+  isManualStartTime?: boolean;
   id: number;
   priority: number;
   quantity: number;
@@ -505,6 +546,7 @@ export interface IOperationByPtTableItem {
 export type TOperationByPtSortField = 'orderedByPt' | 'requiredTime';
 
 export interface IOperationByPtTableProps extends IDataTestidProp {
+  operationPath?: boolean;
   type: StockOrderType;
   items: IOperationByPtTableItem[];
   entityId?: number | null;
@@ -544,4 +586,5 @@ export interface IOperationPathAdditionalProcessEmit {
 
 export interface IOperationPathAdditionalProcessExpose {
   refreshIfOpen: () => Promise<void>;
+  openForTour: () => Promise<void>;
 }

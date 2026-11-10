@@ -69,6 +69,9 @@
             :tour-id-prefix="
               props.dataTourId ? `${props.dataTourId}-Table` : undefined
             "
+            @mark-added="assemblyTable.addMark"
+            @mark-updated="assemblyTable.updateMark"
+            @process-updated="assemblyTable.updateProcess"
             @unmount-pagination="callPagination"
             @unmount-refresh="unmountRefresh"
             @unmount-search="handleSearch"
@@ -205,8 +208,8 @@ import { handleScroll } from '@/utils/pagination';
 import { useOperationTable } from './extenstions/use-operation-table';
 import { useRouter } from 'vue-router';
 
-import { useAssembleStore } from '@/stores/assemble';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+import { useAssemblyOperationTable } from './extenstions/use-assembly-operation-table';
+
 import { useUsersStore } from '@/stores/users';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useShipmentStore } from '@/stores/shipments';
@@ -234,6 +237,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import useExcelExport from '@/extensions/excel-export/use-excel-export';
+import useMetalloworking from '@/api/metalloworking';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -243,8 +247,8 @@ const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 const { setQueries } = useFilters();
-const metalWorkingStore = useMetalworkingStore();
-const assembleStore = useAssembleStore();
+const metalworkingApi = useMetalloworking();
+const assemblyTable = useAssemblyOperationTable();
 const { exportDisabledReason, isExporting, startExcelExport } =
   useExcelExport();
 
@@ -337,8 +341,8 @@ const state = reactive({
 
   assembly_set: null,
 
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getAssembles: computed(() => assembleStore.getAssembles),
+  getAssemblesCount: computed(() => assemblyTable.count.value),
+  getAssembles: computed(() => assemblyTable.rows.value),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
     usersStore.getUsers.map(user => user.login)
@@ -510,7 +514,7 @@ const updateAssembleTypeOperation = async (): Promise<boolean> => {
   state.isErrorFetch = false;
   try {
     // Запрашиваем текущую страницу сборочных операций.
-    const result = await assembleStore.fetchAllAssembleTypeOperationPagination({
+    const result = await assemblyTable.loadPage({
       ...getAssemblyOperationFilters(),
       page: state.currentPage
     });
@@ -779,7 +783,7 @@ const shapeBid = async (): Promise<void> => {
 
   showMessage('', 'Обработка началась, дождитесь результата...', '');
 
-  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
+  const res = await metalworkingApi.shapeBid(data);
   if (!res || !res.pathZip)
     return showMessage('', 'Не удалось сформировать заявку', 'w');
   showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
@@ -795,7 +799,7 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
  * Сбрасывает пагинацию, сохраняя отображаемые строки до успешного ответа.
  */
 const clearPaginationData = (): void => {
-  assembleStore.clearAssemble();
+  assemblyTable.clear();
   state.currentPage = 0;
 };
 
@@ -858,7 +862,7 @@ onBeforeMount(async () => {
 });
 
 onUnmounted(async () => {
-  assembleStore.clearAssemble();
+  assemblyTable.clear();
 });
 </script>
 

@@ -63,7 +63,7 @@
                   @click="unmountsDownloadDb"
                 >
                   <template #left-icon>
-                    <YIcon name="uploadCloud" :height="16" :width="16" />
+                    <YIcon name="download" :height="16" :width="16" />
                   </template>
 
                   <template #default> Скачать </template>

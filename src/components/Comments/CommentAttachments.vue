@@ -87,6 +87,7 @@
         :items="mediaSliderItems"
         :open="isMediaSliderOpen"
         @close="closeMediaSlider"
+        @file-copied="showMessage('', 'Файл успешно скопирован', 's')"
       />
     </Teleport>
   </div>

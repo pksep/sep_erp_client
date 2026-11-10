@@ -15,6 +15,11 @@ import {
   GetShipmentItemsByEntityDto
 } from '@pksep/zod-shared';
 import type { TWithWarehouseReadinessDateFilter } from '@/utils/interface/warehouse-readiness-date-filter';
+import type {
+  IReadyToShipQuantityResponse,
+  IReadyToShipQuantityAvailability,
+  IReadyToShipStatusResponse
+} from './interface/ready-to-ship-quantity';
 
 const useShipments = () => {
   const fetchCreateShipments = async (
@@ -238,12 +243,128 @@ const useShipments = () => {
    * @param isReadyToShip
    * @returns
    */
-  const fetchUpdateReadyToShipStatus = (id: number, isReadyToShip: boolean) => {
-    const res = serverApi.put(`/shipments/status/ready-to-ship/${id}`, {
-      readyToShip: isReadyToShip
-    });
+  const fetchUpdateReadyToShipStatus = async (
+    id: number,
+    isReadyToShip: boolean
+  ): Promise<IReadyToShipStatusResponse> => {
+    const response: unknown = await serverApi.put<IReadyToShipStatusResponse>(
+      `/shipments/status/ready-to-ship/${id}`,
+      { readyToShip: isReadyToShip },
+      { parsed: true }
+    );
 
-    return res;
+    // Сервер может вернуть обычный статус, если остаток уже заняли другие ЗО.
+    if (
+      typeof response !== 'object' ||
+      response === null ||
+      !('id' in response) ||
+      response.id !== id ||
+      !('status' in response) ||
+      typeof response.status !== 'string' ||
+      !('ready_to_ship_quantity' in response) ||
+      (response.ready_to_ship_quantity !== null &&
+        (typeof response.ready_to_ship_quantity !== 'number' ||
+          !Number.isInteger(response.ready_to_ship_quantity) ||
+          response.ready_to_ship_quantity < 0)) ||
+      !('available_ready_to_ship_quantity' in response) ||
+      typeof response.available_ready_to_ship_quantity !== 'number' ||
+      !Number.isInteger(response.available_ready_to_ship_quantity) ||
+      response.available_ready_to_ship_quantity < 0
+    ) {
+      throw new Error('Некорректный ответ смены статуса готовности');
+    }
+
+    return {
+      id: response.id,
+      status: response.status,
+      ready_to_ship_quantity: response.ready_to_ship_quantity,
+      available_ready_to_ship_quantity:
+        response.available_ready_to_ship_quantity
+    };
+  };
+
+  /** Загружает доступный остаток, не занятый назначениями других ЗО. */
+  const fetchReadyToShipQuantityAvailability = async (
+    id: number
+  ): Promise<IReadyToShipQuantityAvailability> => {
+    const response: unknown =
+      await serverApi.get<IReadyToShipQuantityAvailability>(
+        `/shipments/ready-to-ship-quantity/${id}`,
+        { parsed: true }
+      );
+
+    // Не разрешаем ввод по устаревшему локальному остатку при ошибке контракта.
+    if (
+      typeof response !== 'object' ||
+      response === null ||
+      !('id' in response) ||
+      response.id !== id ||
+      !('kol' in response) ||
+      typeof response.kol !== 'number' ||
+      !Number.isInteger(response.kol) ||
+      response.kol < 0 ||
+      !('status' in response) ||
+      typeof response.status !== 'string' ||
+      !('ready_to_ship_quantity' in response) ||
+      (response.ready_to_ship_quantity !== null &&
+        (typeof response.ready_to_ship_quantity !== 'number' ||
+          !Number.isInteger(response.ready_to_ship_quantity) ||
+          response.ready_to_ship_quantity < 0)) ||
+      !('availableQuantity' in response) ||
+      typeof response.availableQuantity !== 'number' ||
+      !Number.isInteger(response.availableQuantity) ||
+      response.availableQuantity < 0 ||
+      response.availableQuantity > response.kol ||
+      !('freeQuantity' in response) ||
+      typeof response.freeQuantity !== 'number' ||
+      !Number.isInteger(response.freeQuantity) ||
+      response.freeQuantity < 0 ||
+      response.availableQuantity !==
+        Math.min(response.freeQuantity, response.kol)
+    ) {
+      throw new Error('Некорректный ответ доступного количества');
+    }
+
+    return {
+      id: response.id,
+      kol: response.kol,
+      status: response.status,
+      ready_to_ship_quantity: response.ready_to_ship_quantity,
+      freeQuantity: response.freeQuantity,
+      availableQuantity: response.availableQuantity
+    };
+  };
+
+  /** Сохраняет готовое количество отдельным запросом и возвращает значение сервера. */
+  const fetchSetReadyToShipQuantity = async (
+    id: number,
+    quantity: number
+  ): Promise<IReadyToShipQuantityResponse> => {
+    // Получаем разобранный JSON только после успешного HTTP-ответа.
+    const response: unknown = await serverApi.put<IReadyToShipQuantityResponse>(
+      `/shipments/ready-to-ship-quantity/${id}`,
+      { readyToShipQuantity: quantity },
+      { parsed: true }
+    );
+
+    // Не закрываем форму и не меняем строку при неполном или неожиданном ответе.
+    if (
+      typeof response !== 'object' ||
+      response === null ||
+      !('id' in response) ||
+      response.id !== id ||
+      !('ready_to_ship_quantity' in response) ||
+      typeof response.ready_to_ship_quantity !== 'number' ||
+      !Number.isInteger(response.ready_to_ship_quantity) ||
+      response.ready_to_ship_quantity < 0
+    ) {
+      throw new Error('Некорректный ответ сохранения готового количества');
+    }
+
+    return {
+      id: response.id,
+      ready_to_ship_quantity: response.ready_to_ship_quantity
+    };
   };
 
   return {
@@ -269,7 +390,9 @@ const useShipments = () => {
     fetchDocumentsShipments,
     fetchSetWarehouseReadinessDate,
     fetchGetShipmentItemsByEntity,
-    fetchUpdateReadyToShipStatus
+    fetchUpdateReadyToShipStatus,
+    fetchReadyToShipQuantityAvailability,
+    fetchSetReadyToShipQuantity
   };
 };
 

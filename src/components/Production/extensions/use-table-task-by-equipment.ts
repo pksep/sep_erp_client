@@ -1,5 +1,5 @@
 import { ITableTaskByEquipmentItem } from '@/components/Production/interface';
-import { useProductionTaskStore } from '@/stores/production-task';
+
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -8,16 +8,20 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { onMounted, onUnmounted, reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import useProductionTaskApi from '@/api/production-task';
+import { useTableRows } from '@/extensions/use-table-rows';
 
 const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
-  const productionTaskStore = useProductionTaskStore();
-
-  const { getProductionTask, getProductionTaskCount } =
-    storeToRefs(productionTaskStore);
+  const productionTaskApi = useProductionTaskApi();
+  const {
+    rows: getProductionTask,
+    count: getProductionTaskCount,
+    clear: clearTasks
+  } = useTableRows<ModelProductionTask>();
 
   const state = reactive<{
     isScrolling: boolean;
@@ -42,14 +46,11 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
     state.isFetchError = false;
 
     const func = async (): Promise<any | null> => {
-      const res =
-        await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
-          {
-            page: state.page,
-            isBan: state.status === StatusProductionTaskEnum.archive,
-            responsibleEquipmentIds: state.responsibleEquipmentIds
-          }
-        );
+      const res = await productionTaskApi.fetchProductionTasksWithOperations({
+        page: state.page,
+        isBan: state.status === StatusProductionTaskEnum.archive,
+        responsibleEquipmentIds: state.responsibleEquipmentIds
+      });
 
       if (!res) {
         // Показываем уведомление и сохраняем текущие строки ПЗ оборудования.
@@ -58,6 +59,9 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
         return;
       }
 
+      // Пагинация принадлежит этому экземпляру, а не соседней таблице ПЗ.
+      getProductionTask.value = getProductionTask.value.concat(res.rows);
+      getProductionTaskCount.value = res.rows.length ? res.count : undefined;
       state.items = getProductionTask.value.map(getTableItem);
 
       return res;
@@ -88,7 +92,7 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      productionTaskStore.cleanProductionTask();
+      clearTasks();
     };
 
     if (options?.decorators?.clearPagination) {

@@ -4,6 +4,7 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
   ModelComment,
+  ModelAssembleKit,
   ModelOperation,
   ModelShipments,
   ProductionPlanSortField
@@ -25,6 +26,16 @@ export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
 
 export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
+}
+
+export interface IModalComplectKitEmits {
+  (e: 'unmount', haveChange: boolean): void;
+  (e: 'kit-updated', kit: ModelAssembleKit): void;
+}
+
+export interface IModalUncomplectKitEmits {
+  (e: 'unmount', haveChange: boolean): void;
+  (e: 'kit-changed', kit: ModelAssembleKit): void;
 }
 
 export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
@@ -92,6 +103,7 @@ export interface ITableComplectItem extends IComment {
   ordred: number;
   readinessToComplectDate: string;
   startTimeDelay: number;
+  workStartReadinessDelay?: number | null;
   calculatedStartTimeDelay: number | null;
   productionDelay: number;
   dataShipment: string;

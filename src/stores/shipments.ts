@@ -3,16 +3,13 @@ import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
   ShCheckDto,
-  ShipmentCheckPaginationDto,
   ShipmentsListPaginationDto,
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
-  differencesShipments,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
   ModelShComplit,
-  IPaginationReturnData,
-  copyObject
+  IPaginationReturnData
 } from '@pksep/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -20,10 +17,6 @@ export const useShipmentStore = defineStore('shipments', {
     _shipments: [],
     _shipmentsCount: 0,
     _shipmentsParents: [],
-    _shComplitsCount: 0,
-    _shComplits: [],
-    _dateSortShcomplit: [],
-    _strSortComplit: [],
 
     _variableShipments: [],
     _buyerSortShipments: [],
@@ -36,9 +29,7 @@ export const useShipmentStore = defineStore('shipments', {
     getShipments: state => state._shipments,
     getShipmentsCount: state => state._shipmentsCount,
     getOneShipments: state => state._oneShipments,
-    getParentsShipments: state => state._shipmentsParents,
-    getShComplits: state => state._shComplits,
-    getShComplitsCount: state => state._shComplitsCount
+    getParentsShipments: state => state._shipmentsParents
   },
   actions: {
     async fetchCreateShipments(
@@ -56,30 +47,6 @@ export const useShipmentStore = defineStore('shipments', {
       return res;
     },
 
-    async fetchShComplitPagination(
-      data: ShipmentCheckPaginationDto
-    ): Promise<IPaginationReturnData<ModelShComplit> | null> {
-      const res = await useShipmentsApi().fetchShComplitPagination(data);
-      if (!res) return null;
-
-      this.allShipmentsComplitPagination(res);
-      return res;
-    },
-
-    /**
-     *
-     * @param {ShComplitUpdateDto} data
-     * @returns
-     */
-    async fetchCreateShUpdate(data: FormData): Promise<ModelShComplit | null> {
-      const res = await useShipmentsApi().createShUpdate(data);
-      if (!res) return null;
-
-      this.replaceShipments(res);
-
-      return res;
-    },
-
     async fetchShComplitById(id: number): Promise<ModelShComplit | null> {
       const res = await useShipmentsApi().fetchShComplitById(id);
 
@@ -90,22 +57,6 @@ export const useShipmentStore = defineStore('shipments', {
       const res = await useShipmentsApi().fetchShComplitByIdHead(id);
 
       return res;
-    },
-
-    async fetchShComplit(): Promise<ModelShComplit[] | null> {
-      const res = await useShipmentsApi().fetchShComplitAll();
-      if (!res) return null;
-
-      this.allShComplit(res);
-      return res;
-    },
-
-    async fetchCombackComplit(id: number): Promise<boolean> {
-      const res = await useShipmentsApi().combackComplit(id);
-      if (!res) return false;
-
-      this.deleteComplit(id);
-      return true;
     },
 
     async fetchUpdateShipments(data: UpCreateShipmentsDto): Promise<boolean> {
@@ -211,38 +162,6 @@ export const useShipmentStore = defineStore('shipments', {
       this._shipments = this._shipments.concat(result.rows);
       this._shipmentsCount = result.rows.length ? result.count : 0;
     },
-    allShipmentsComplitPagination(result) {
-      this._shComplits = this._shComplits.concat(result.rows);
-      this._shComplitsCount = result.rows.length ? result.count : 0;
-    },
-    /**
-     * Заменяет существующий элемент новыми данными
-     *
-     * Используется в связке с fetchCreateShUpdate
-     * @param shipments
-     * @returns
-     */
-    replaceShipments(shipments: ModelShComplit): void {
-      const arrItemShipment = this._shComplits.find(
-        shComplit => shComplit.id === shipments.id
-      );
-
-      if (!arrItemShipment) return;
-
-      const copyItem = copyObject(arrItemShipment);
-
-      copyItem.description = shipments.description;
-      copyItem.documents = shipments.documents;
-      copyItem.number_complit = shipments.number_complit;
-      copyItem.date_shipments_fakt = shipments.date_shipments_fakt;
-      copyItem.shipped_shipments = shipments.shipped_shipments;
-      copyItem.company_id = shipments.company_id;
-
-      this._shComplits = this._shComplits.map(el => {
-        if (el.id === shipments.id) return copyItem;
-        return el;
-      });
-    },
     pushAddShipments(result) {
       this._shipments = result;
     },
@@ -254,10 +173,6 @@ export const useShipmentStore = defineStore('shipments', {
     },
     filterToParentShipments(id) {
       this._shipmentsParents = this._shipments.filter(ship => ship.id == id);
-    },
-    clearShipmentsComplit() {
-      this._shComplits = [];
-      this._shComplitsCount = 0;
     },
     setStatusShipments(sh_id) {
       for (const item of this._shipments) {
@@ -272,18 +187,6 @@ export const useShipmentStore = defineStore('shipments', {
       this._variableShipments = [];
       this._shipmentsParents = [];
       this._dateSortShipments = [];
-    },
-    /**
-     * Получаем все отметки о выполнении
-     */
-    allShComplit(results) {
-      this._shComplits = differencesShipments(
-        results,
-        'date_shipments_fakt'
-      ).reverse();
-    },
-    deleteComplit(id) {
-      this._shComplits = this._shComplits.filter(el => el.id !== id);
     }
   }
 });

@@ -23,7 +23,7 @@
             :selected-month-year="selectedMonthYear"
             :selected-view-mode-label="selectedViewModeLabel"
             :show-user-filter="isAdmin"
-            :user-options="calendarStore.userOptions"
+            :user-options="calendar.userOptions"
             :view-mode-options="viewModeOptions"
             @create="openCreateModal()"
             @project-change="reloadWithProjectFilter"
@@ -41,8 +41,9 @@
             :event-layouts-for-day="eventLayoutsForDay"
             :format-event-time="formatEventTime"
             :grid-style="calendarGridStyle"
-            :is-loading="calendarStore.loading"
+            :is-loading="calendar.loading"
             :is-today="isToday"
+            :is-weekend="isWeekend"
             :participant-label="participantLabel"
             :time-slots="timeSlots"
             :view-mode="currentViewMode"
@@ -57,7 +58,7 @@
             data-tour-id="Calendar-Grid"
             :events-for-day="monthEventsForDay"
             :format-event-time="formatEventTime"
-            :is-loading="calendarStore.loading"
+            :is-loading="calendar.loading"
             :is-outside-selected-month="isOutsideSelectedMonth"
             :is-today="isToday"
             :is-weekend="isWeekend"
@@ -72,7 +73,7 @@
             data-tour-id="Calendar-Grid"
             :active-popover-date-key="state.yearPopoverDateKey"
             :format-event-time="formatEventTime"
-            :is-loading="calendarStore.loading"
+            :is-loading="calendar.loading"
             :months="yearCalendarMonths"
             :weekdays="yearWeekdays"
             :year-day-aria-label="yearDayAriaLabel"
@@ -222,7 +223,7 @@
         :event="editingMeetingEvent"
         :initial-context="createContext"
         :open="state.meetingModalOpen"
-        :user-options="calendarStore.userOptions"
+        :user-options="calendar.userOptions"
         @close="closeMeetingModal"
         @delete="deleteMeeting"
         @save="saveMeeting"
@@ -231,7 +232,7 @@
         :event="editingMarkEvent"
         :initial-context="createContext"
         :open="state.markModalOpen"
-        :users="calendarStore.users"
+        :users="calendar.users"
         @close="closeMarkModal"
         @delete="deleteMark"
         @save="saveMark"
@@ -280,7 +281,7 @@ import type {
   IYearCalendarDay,
   IYearCalendarMonth
 } from '@/views/Calendar/interfaces/calendar';
-import { useCalendarStore } from '@/stores/calendar';
+import { useCalendarState } from './composables/use-calendar-state';
 import { useAuthStore } from '@/stores/auth';
 import { useTaskBoardStore } from '@/stores/task-board';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
@@ -322,7 +323,7 @@ const CALENDAR_ZOOM_MODES: CalendarViewMode[] = [
 const isBoardTaskCreationEnabled =
   import.meta.env.VITE_CALENDAR_BOARD_TASK_CREATION_ENABLED === 'true';
 
-const calendarStore = useCalendarStore();
+const calendar = useCalendarState();
 const authStore = useAuthStore();
 const taskBoardStore = useTaskBoardStore();
 const taskBoardProjectsStore = useTaskBoardProjectsStore();
@@ -371,7 +372,7 @@ const editingMeetingEvent = computed(getEditingMeetingEvent);
 
 const editingMarkEvent = computed(
   () =>
-    calendarStore.events.find(event => event.id === state.editingMarkEventId) ||
+    calendar.events.find(event => event.id === state.editingMarkEventId) ||
     (deepLinkedEvent.value?.id === state.editingMarkEventId
       ? deepLinkedEvent.value
       : null) ||
@@ -401,14 +402,14 @@ const projectOptions = computed(() =>
 
 const visibleDays = computed(() => {
   if (currentViewMode.value === 'day') {
-    return [startOfDay(calendarStore.selectedDate)];
+    return [startOfDay(calendar.selectedDate)];
   }
 
-  return calendarStore.weekDays;
+  return calendar.weekDays;
 });
 
 const visibleMonthDays = computed(() => {
-  const start = startOfMonthGrid(calendarStore.selectedDate);
+  const start = startOfMonthGrid(calendar.selectedDate);
   return Array.from({ length: 42 }, (_, index) => {
     const day = new Date(start);
     day.setDate(day.getDate() + index);
@@ -417,19 +418,19 @@ const visibleMonthDays = computed(() => {
 });
 
 const selectedMonthName = computed(() => {
-  const month = calendarStore.selectedDate.toLocaleDateString('ru-RU', {
+  const month = calendar.selectedDate.toLocaleDateString('ru-RU', {
     month: 'long'
   });
   return capitalizeFirstLetter(month);
 });
 
 const selectedMonthYear = computed(() =>
-  String(calendarStore.selectedDate.getFullYear())
+  String(calendar.selectedDate.getFullYear())
 );
 
 const visibleMonths = computed(() =>
   Array.from({ length: 12 }, (_, index) => {
-    const month = new Date(calendarStore.selectedDate);
+    const month = new Date(calendar.selectedDate);
     month.setMonth(index, 1);
     month.setHours(0, 0, 0, 0);
     return month;
@@ -459,7 +460,7 @@ const calendarGridStyle = computed(() => ({
   '--calendar-grid-slot-height': `${SLOT_HEIGHT}px`
 }));
 
-const viewRange = computed(() => getViewRange(calendarStore.selectedDate));
+const viewRange = computed(() => getViewRange(calendar.selectedDate));
 
 const currentTimeStyle = computed(() => {
   const now = new Date();
@@ -471,7 +472,7 @@ const currentTimeStyle = computed(() => {
 onMounted(async () => {
   scrollCalendarToWorkday();
   await Promise.all([
-    calendarStore.loadInitialData(),
+    calendar.loadInitialData(),
     // Проекты нужны только включённому сценарию создания Board-задачи.
     isBoardTaskCreationEnabled &&
     permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
@@ -480,11 +481,11 @@ onMounted(async () => {
   ]);
   await openDeepLinkedEvent();
   calendarSocket.connect();
-  calendarSocket.onEventCreated(calendarStore.applyEventForCurrentUser);
-  calendarSocket.onEventUpdated(calendarStore.applyEventForCurrentUser);
-  calendarSocket.onEventDeleted(data => calendarStore.removeEvent(data.id));
+  calendarSocket.onEventCreated(calendar.applyEventForCurrentUser);
+  calendarSocket.onEventUpdated(calendar.applyEventForCurrentUser);
+  calendarSocket.onEventDeleted(data => calendar.removeEvent(data.id));
   calendarSocket.onCommentCreated(data =>
-    calendarStore.applyComment(data.eventId, data.comment)
+    calendar.applyComment(data.eventId, data.comment)
   );
 });
 
@@ -493,13 +494,13 @@ async function openDeepLinkedEvent(): Promise<void> {
   const eventId = getCalendarEventId();
   if (!eventId) return;
 
-  const result = await calendarStore.loadEvent(eventId);
+  const result = await calendar.loadEvent(eventId);
   if (!result.ok || !result.data) {
     notifyError(result.message, 'Не удалось открыть событие по ссылке');
     return;
   }
 
-  calendarStore.setSelectedDate(eventBoundaryDate(result.data, 'startAt'));
+  calendar.setSelectedDate(eventBoundaryDate(result.data, 'startAt'));
   await reloadEvents();
   deepLinkedEvent.value = result.data;
   openEvent(result.data);
@@ -526,10 +527,10 @@ function notifyError(message: unknown, fallback: string) {
 }
 
 async function reloadWithProjectFilter() {
-  calendarStore.setProjectIds(
+  calendar.setProjectIds(
     selectedProjectKey.value ? [Number(selectedProjectKey.value)] : []
   );
-  const result = await calendarStore.loadEvents({
+  const result = await calendar.loadEvents({
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
@@ -539,7 +540,7 @@ async function reloadWithProjectFilter() {
 }
 
 async function reloadWithUserFilter() {
-  calendarStore.setUserIds(
+  calendar.setUserIds(
     selectedUserKeys.value
       .map(Number)
       .filter(userId => Number.isInteger(userId) && userId > 0)
@@ -548,7 +549,7 @@ async function reloadWithUserFilter() {
 }
 
 async function reloadEvents() {
-  const result = await calendarStore.loadEvents({
+  const result = await calendar.loadEvents({
     from: viewRange.value.from.toISOString(),
     to: viewRange.value.to.toISOString()
   });
@@ -559,7 +560,7 @@ async function reloadEvents() {
 
 function shiftPeriod(direction: -1 | 1) {
   closeYearDayPopover();
-  const date = new Date(calendarStore.selectedDate);
+  const date = new Date(calendar.selectedDate);
 
   if (currentViewMode.value === 'day') {
     date.setDate(date.getDate() + direction);
@@ -571,7 +572,7 @@ function shiftPeriod(direction: -1 | 1) {
     date.setDate(date.getDate() + direction * 7);
   }
 
-  calendarStore.setSelectedDate(date);
+  calendar.setSelectedDate(date);
   reloadEvents();
 }
 
@@ -607,7 +608,7 @@ function onCalendarZoomWheel(event: WheelEvent): void {
 
 function goToday() {
   closeYearDayPopover();
-  calendarStore.setSelectedDate(new Date());
+  calendar.setSelectedDate(new Date());
   reloadEvents();
 }
 
@@ -725,7 +726,7 @@ function closeTaskModal() {
 /** Сопоставляет локальные Board user ID с ERP user ID по логину. */
 function getCalendarAssigneeIds(boardAssigneeIds: string[]): number[] {
   const calendarUserIdsByLogin = new Map(
-    calendarStore.users.map(user => [user.login.trim().toLowerCase(), user.id])
+    calendar.users.map(user => [user.login.trim().toLowerCase(), user.id])
   );
   const boardUsersById = new Map(
     taskBoardStore.usersOptions.map(user => [user.key, user.hint || user.value])
@@ -789,7 +790,7 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
   }
 
   const task = taskResult.data;
-  const calendarResult = await calendarStore.upsertTaskRef({
+  const calendarResult = await calendar.upsertTaskRef({
     taskId: task.id,
     taskNumber: task.taskNumber,
     projectId,
@@ -831,7 +832,7 @@ async function handleCreateBoardTask(payload: ITaskSavePayload) {
 }
 
 function openEvent(event: ICalendarEvent) {
-  calendarStore.setSelectedEvent(event.id);
+  calendar.setSelectedEvent(event.id);
   if (event.type === 'meeting') {
     openMeetingModal(event);
     return;
@@ -852,7 +853,7 @@ function closeMarkModal(): void {
   state.markModalOpen = false;
   state.editingMarkEventId = null;
   deepLinkedEvent.value = null;
-  calendarStore.setSelectedEvent(null);
+  calendar.setSelectedEvent(null);
   clearCalendarEventId();
   // Начальная дата использована и не переносится в следующую форму.
   createContext.value = null;
@@ -864,8 +865,8 @@ async function saveMark(payload: ICalendarMarkSubmitPayload): Promise<void> {
   if (!permissionsStore.canRequirement(CALENDAR_MARK_ADMIN_POLICY)) return;
 
   const result = state.editingMarkEventId
-    ? await calendarStore.updateMark(state.editingMarkEventId, payload)
-    : await calendarStore.createMark(payload);
+    ? await calendar.updateMark(state.editingMarkEventId, payload)
+    : await calendar.createMark(payload);
 
   if (!result.ok) {
     notifyError(result.message, 'Не удалось сохранить отметку');
@@ -881,7 +882,7 @@ async function deleteMark(eventId: string): Promise<void> {
   // Архивирование отметки не отправляется без разрешения роли.
   if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
 
-  const result = await calendarStore.deleteMark(eventId);
+  const result = await calendar.deleteMark(eventId);
   if (!result.ok) {
     notifyError(result.message, 'Не удалось архивировать отметку');
     return;
@@ -922,7 +923,7 @@ function openYearPopoverEvent(event: ICalendarEvent) {
 /** Возвращает редактируемую встречу из store или deep-link состояния. */
 function getEditingMeetingEvent(): ICalendarEvent | null {
   // Сначала ищем актуальную версию события в основном списке календаря.
-  const storedEvent = calendarStore.events.find(
+  const storedEvent = calendar.events.find(
     event => event.id === state.editingEventId
   );
   // Store остаётся приоритетным источником данных после socket-обновлений.
@@ -952,7 +953,7 @@ function closeMeetingModal(): void {
   state.editingEventId = null;
   // Очищаем временное deep-link событие и выбор в store.
   deepLinkedEvent.value = null;
-  calendarStore.setSelectedEvent(null);
+  calendar.setSelectedEvent(null);
   // Удаляем идентификатор события из URL после закрытия.
   clearCalendarEventId();
   // Начальный интервал использован и не переносится в следующую форму.
@@ -965,8 +966,8 @@ async function saveMeeting(
 ): Promise<void> {
   // Наличие идентификатора определяет операцию обновления или создания.
   const result = state.editingEventId
-    ? await calendarStore.updateMeeting(state.editingEventId, payload)
-    : await calendarStore.createMeeting(payload);
+    ? await calendar.updateMeeting(state.editingEventId, payload)
+    : await calendar.createMeeting(payload);
 
   // Ошибка API оставляет форму открытой для исправления или повторной попытки.
   if (!result.ok) {
@@ -985,7 +986,7 @@ async function deleteMeeting(eventId: string): Promise<void> {
   if (!permissionsStore.canRequirement(CALENDAR_PERMISSIONS.archive)) return;
 
   // Передаём в store идентификатор, подтверждённый открытым событием модалки.
-  const result = await calendarStore.deleteMeeting(eventId);
+  const result = await calendar.deleteMeeting(eventId);
   // Ошибка API не закрывает модалку и сохраняет пользовательский контекст.
   if (!result.ok) {
     notifyError(result.message, 'Не удалось архивировать встречу');
@@ -1000,7 +1001,7 @@ function eventsForDay(day: Date): ICalendarEvent[] {
   const dayStart = startOfDay(day);
   const dayEnd = new Date(dayStart);
   dayEnd.setDate(dayEnd.getDate() + 1);
-  return calendarStore.events.filter(event => {
+  return calendar.events.filter(event => {
     const eventStart = eventBoundaryDate(event, 'startAt');
     const eventEnd = eventBoundaryDate(event, 'endAt');
     return eventStart < dayEnd && eventEnd > dayStart;
@@ -1193,8 +1194,8 @@ function getViewRange(date: Date): { from: Date; to: Date } {
   }
 
   return {
-    from: calendarStore.weekStart,
-    to: calendarStore.weekEnd
+    from: calendar.weekStart,
+    to: calendar.weekEnd
   };
 }
 
@@ -1234,9 +1235,7 @@ function formatTime(value: string): string {
 function participantLabel(event: ICalendarEvent): string {
   if (event.type === 'board_task') return 'SEP:Проекты';
   if (event.type === 'mark') {
-    const user = calendarStore.users.find(
-      item => item.id === event.ownerUserId
-    );
+    const user = calendar.users.find(item => item.id === event.ownerUserId);
     return user?.initial || user?.login || 'Сотрудник';
   }
   const count = event.participants.length;
@@ -1253,7 +1252,7 @@ function isWeekend(date: Date): boolean {
 }
 
 function isOutsideSelectedMonth(date: Date): boolean {
-  const selectedDate = calendarStore.selectedDate;
+  const selectedDate = calendar.selectedDate;
   return (
     date.getFullYear() !== selectedDate.getFullYear() ||
     date.getMonth() !== selectedDate.getMonth()

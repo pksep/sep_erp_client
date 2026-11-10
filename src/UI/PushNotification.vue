@@ -1,6 +1,13 @@
 <template>
   <template v-if="messages.length">
-    <template v-for="(msg, inx) of messages" :key="msg.id">
+    <template
+      v-for="(msg, inx) of messages"
+      :key="
+        msg.id === 'production-recalculation'
+          ? `${msg.id}:${msg.message}`
+          : msg.id
+      "
+    >
       <YPushNotification
         :class="{
           'push-notification_persistent': msg.persistent,
@@ -29,7 +36,8 @@ const notificationsStore = useNotificationsStore();
 
 const props = withDefaults(defineProps<IPushNotificationProps>(), {});
 
-// Стабильные ключи не переносят таймер закрытого сообщения на постоянный статус.
+// YUI сохраняет текст при создании: смена статуса расчётов требует нового экземпляра.
+// При одинаковом тексте и для обычных сообщений ключи остаются стабильными.
 const messages = computed(() => notificationsStore.getUserActionNotified);
 
 /** Закрывает обычное уведомление и очищает его сохранённую копию. */
@@ -72,7 +80,7 @@ const getMessageType = (type: string): string => {
   color: var(--text-primary, #181818);
 }
 
-/* Статус перерасчёта закрывается только после ответа сервера или выхода из раздела. */
+/* Статус расчётов и просьба обновить данные остаются до перезагрузки или выхода. */
 .push-notification_persistent :deep(.notification-yui-kit__exit) {
   display: none;
 }

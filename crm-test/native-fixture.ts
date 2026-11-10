@@ -63,18 +63,13 @@ export function fixture(): NativeFixture {
         input: RequestInfo | URL,
         options?: RequestInit
       ): Promise<Response> => {
-        const url = new URL(
-          typeof input === 'string'
-            ? input
-            : input instanceof URL
-              ? input.href
-              : input.url
-        );
+        const request = new Request(input, options);
+        const url = new URL(request.url);
         if (url.origin !== 'http://127.0.0.1:54381')
           throw new Error('Unexpected network request in CRM test');
-        const method = (options?.method || 'GET').toUpperCase();
-        const body: unknown =
-          typeof options?.body === 'string' ? JSON.parse(options.body) : null;
+        const method = request.method;
+        const text = await request.text();
+        const body: unknown = text ? JSON.parse(text) : null;
         state.requests.push({ path: url.pathname, method, body });
         if (url.pathname === '/api/companies/pagination')
           return Response.json({ rows: companies, count: companies.length });

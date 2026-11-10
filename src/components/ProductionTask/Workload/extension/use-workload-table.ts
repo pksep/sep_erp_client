@@ -1,58 +1,161 @@
 import useProductionTask from '@/api/production-task';
+import useBoardApi from '@/api/board';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { addBoardTaskWorkload } from './board-task-workload';
+import type { IExecutorWorkloadTask } from '../interface/board-task-workload';
+import { mergeWorkloadWorkdays } from './merge-workload-workdays';
+import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
+import { normalizeWorkloadRange } from '@/components/ProductionTask/Workload/extension/workload-range';
 import {
+  IUseWorkloadTableReturn,
   IWorkloadDay,
+  IWorkloadFilters,
   IWorkloadItem,
-  IWorkloadOperation
+  IWorkloadOperation,
+  IWorkloadTableState
 } from '@/components/ProductionTask/Workload/interface';
 import { getFormatedDate, getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import {
   EnumSubdivision,
-  IWorkloadByEntityResponse,
   IWorkloadByOperationData,
   StockOrderType
 } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { onScopeDispose, reactive } from 'vue';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { showMessage } from '@/utils/helpers/show-message';
+import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
 
-const useWorkloadTable = (options?: IExtenstionOptions) => {
+/** Загружает и подготавливает таблицу через существующий API загрузки ресурсов. */
+const useWorkloadTable = (
+  options?: IExtenstionOptions
+): IUseWorkloadTableReturn => {
+  // Используем общую точку входа без изменения серверных расчётов.
   const { fetchWorkloadByEntity } = useProductionTask();
+  const { fetchExecutorWorkload } = useBoardApi();
+  const permissions = usePermissionsStore();
 
-  const state = reactive<{
-    items: IWorkloadItem[];
-    isFetchError: boolean;
-  }>({
+  const state = reactive<IWorkloadTableState>({
     items: [],
-    isFetchError: false
+    dates: [],
+    pendingDates: [],
+    isFetchError: false,
+    isPaginating: false,
+    isPaginationError: false,
+    hasMoreDates: true
   });
 
+  let filters: IWorkloadFilters | null = null;
+  let requestRevision = 0;
+  let isFetching = false;
+  let lastAllowedDate: string | null = null;
+
+  /** Формирует до двух недель, не выходя за выбранный последний день. */
+  const getPageDates = (start: Date, end: string | null): string[] => {
+    // Календарный шаг сохраняет границы дней при смене месяца и часового пояса.
+    return Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, offset): string => {
+      const date = new Date(start);
+      date.setDate(date.getDate() + offset);
+
+      return getFormatedDate(date).slice(0, 10);
+    }).filter(date => !end || date <= end);
+  };
+
+  /** Запрашивает только новую партию через прежний контракт диапазона дат. */
+  const fetchPage = async (
+    dates: string[],
+    pageFilters: IWorkloadFilters
+  ): Promise<IWorkloadItem[] | null> => {
+    // Сохраняем прежнее преобразование календарных границ для API.
+    const range = getTimeForRequest({
+      start: new Date(`${dates[0]}T00:00:00`),
+      end: new Date(`${dates[dates.length - 1]}T00:00:00`)
+    });
+    const response = await fetchWorkloadByEntity({
+      ...pageFilters,
+      range: {
+        start: getFormatedDate(range.start),
+        end: getFormatedDate(range.end)
+      }
+    });
+
+    if (!response) return null;
+
+    const items = response.map(getTableItem);
+
+    // Оборудование и читатели без доступа к проектам сохраняют прежний ERP-сценарий.
+    if (
+      pageFilters.entityType !== StockOrderType.ass ||
+      !IS_BOARD_SERVICE_ENABLED ||
+      !permissions.canRequirement(PROJECTS_PERMISSIONS.view) ||
+      !items.length
+    )
+      return items;
+
+    const start = new Date(`${dates[0]}T00:00:00`);
+    const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
+    end.setDate(end.getDate() + 1);
+    const ids = items.map(item => item.executer.id);
+    const tasks: IExecutorWorkloadTask[] = [];
+
+    // Пакет по 250 ресурсов ограничивает URL; запросов на каждого сотрудника нет.
+    for (let index = 0; index < ids.length; index += 250) {
+      const result = await fetchExecutorWorkload(
+        ids.slice(index, index + 250),
+        start.toISOString(),
+        end.toISOString()
+      );
+
+      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
+
+      tasks.push(...result.data);
+    }
+
+    return addBoardTaskWorkload(items, tasks, dates);
+  };
+
+  /** Запрашивает загрузку с совместимыми фильтрами подразделения и операции. */
   const fetchWorkload = async (
     type: StockOrderType,
-    subdivision?: EnumSubdivision
-  ) => {
-    // Скрываем ошибку только таблицы загрузки перед новой попыткой.
+    subdivision?: EnumSubdivision | null,
+    typeOperationId?: number | null,
+    range?: IRangeForDatePicker
+  ): Promise<void> => {
+    // Новый набор фильтров отменяет применение незавершённой старой страницы.
+    const revision = ++requestRevision;
+    const pageFilters: IWorkloadFilters = {
+      entityType: type,
+      subdivision,
+      typeOperationId
+    };
+    const selectedRange = normalizeWorkloadRange(
+      range ?? { start: null, end: null }
+    );
+    const start = new Date(selectedRange.start ?? new Date());
+    start.setHours(0, 0, 0, 0);
+
+    const end = selectedRange.end
+      ? getFormatedDate(selectedRange.end).slice(0, 10)
+      : null;
+    const dates = getPageDates(start, end);
+
+    filters = null;
+    isFetching = true;
     state.isFetchError = false;
+    state.isPaginationError = false;
+    state.isPaginating = false;
+    state.hasMoreDates = false;
+    state.pendingDates = dates;
 
     const func = async (): Promise<void> => {
-      const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate());
-      const nextDay = new Date();
-      nextDay.setDate(nextDay.getDate() + 6);
+      // Некорректные границы не превращаются в запрос с неопределёнными датами.
+      const res = dates.length ? await fetchPage(dates, pageFilters) : [];
 
-      const range = getTimeForRequest({
-        start: yeasterday,
-        end: nextDay
-      });
-
-      const res = await fetchWorkloadByEntity({
-        entityType: type,
-        range: {
-          start: getFormatedDate(range.start),
-          end: getFormatedDate(range.end)
-        },
-        subdivision
-      });
+      // Устаревший ответ не меняет строки, даты или ошибки нового запроса.
+      if (revision !== requestRevision) return;
 
       if (!res) {
         // Показываем штатное уведомление при пустом ответе API.
@@ -61,7 +164,11 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
         return;
       }
 
-      state.items = res.map(getTableItem);
+      state.items = res;
+      state.dates = dates;
+      filters = pageFilters;
+      lastAllowedDate = end;
+      state.hasMoreDates = !end || (dates.at(-1) ?? end) < end;
     };
 
     try {
@@ -72,14 +179,100 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
       return await func();
     } catch (error) {
       // Отмененный запрос не должен отображаться как ошибка таблицы.
-      if (isAbortError(error)) return;
+      if (revision !== requestRevision || isAbortError(error)) return;
 
       // Сохраняем текущие строки и включаем возможность повторного запроса.
       state.isFetchError = true;
+    } finally {
+      if (revision === requestRevision) {
+        isFetching = false;
+        state.pendingDates = [];
+      }
     }
   };
 
+  /** Добавляет следующие две недели, сохраняя видимые строки и их задолженность. */
+  const fetchNextDays = async (): Promise<void> => {
+    // Повторные срабатывания observer не создают параллельные запросы страницы.
+    const lastDate = state.dates.at(-1);
+
+    if (
+      isFetching ||
+      state.isPaginating ||
+      state.isFetchError ||
+      !state.hasMoreDates ||
+      !filters ||
+      !lastDate ||
+      state.items.length === 0
+    )
+      return;
+
+    const revision = requestRevision;
+    const start = new Date(`${lastDate}T00:00:00`);
+    start.setDate(start.getDate() + 1);
+
+    const dates = getPageDates(start, lastAllowedDate);
+    state.pendingDates = dates;
+    state.isPaginating = true;
+    state.isPaginationError = false;
+
+    try {
+      const pageItems = await fetchPage(dates, filters);
+
+      if (revision !== requestRevision) return;
+
+      if (!pageItems) {
+        state.isPaginationError = true;
+
+        return;
+      }
+
+      const itemsById = new Map(
+        pageItems.map(item => [item.executer.id, item])
+      );
+
+      // Состав строк и задолженность остаются снимком начальной выборки.
+      state.items = state.items.map(item => {
+        const nextItem = itemsById.get(item.executer.id);
+        const days = new Map(item.days.map(day => [day.workDate, day]));
+
+        for (const day of nextItem?.days || []) {
+          // Дата служит ключом: повторный ответ не удваивает часы.
+          days.set(day.workDate, day);
+        }
+
+        const projects = new Map(
+          (item.projects ?? []).map(project => [project.projectId, project])
+        );
+
+        for (const project of nextItem?.projects ?? [])
+          projects.set(project.projectId, project);
+
+        return {
+          ...item,
+          projects: [...projects.values()],
+          days: [...days.values()]
+        };
+      });
+      state.dates.push(...dates);
+      state.hasMoreDates =
+        !lastAllowedDate || dates[dates.length - 1] < lastAllowedDate;
+    } catch (error) {
+      if (revision !== requestRevision || isAbortError(error)) return;
+
+      // Ошибка следующей партии не скрывает уже загруженные значения.
+      state.isPaginationError = true;
+    } finally {
+      if (revision === requestRevision) {
+        state.isPaginating = false;
+        state.pendingDates = [];
+      }
+    }
+  };
+
+  /** Сохраняет метаданные операции из исходной выборки ресурсов. */
   const getOperation = (item: IWorkloadByOperationData): IWorkloadOperation => {
+    // Тип операции остаётся числом для существующих переходов по таблице.
     return {
       typeOperationId: +item.typeOperationId,
       operationName: item.operationName,
@@ -87,7 +280,9 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     };
   };
 
-  const getTableItem = (item: IWorkloadByEntityResponse): IWorkloadItem => {
+  /** Суммирует серверные показатели операций по календарным дням ресурса. */
+  const getTableItem = (item: IWorkloadCalendarResponse): IWorkloadItem => {
+    // Новые страницы используют тот же расчёт, что и начальная загрузка.
     const aggregateDays: Record<string, IWorkloadDay> = {};
 
     for (const day of item.operationWorkload.flatMap(
@@ -125,16 +320,26 @@ const useWorkloadTable = (options?: IExtenstionOptions) => {
     return {
       executer: {
         id: item.responsibleInfo.id,
-        label: item.responsibleInfo?.login || item.responsibleInfo?.name
+        label: item.responsibleInfo?.login || item.responsibleInfo?.name,
+        // ID ERP не совпадает с Board ID: сохраняем табель для штатного сопоставления.
+        ...(typeof item.responsibleInfo?.tabel === 'string'
+          ? { tabel: item.responsibleInfo.tabel }
+          : {})
       },
       operations: item.operationWorkload.map(getOperation),
-      days: Object.values(aggregateDays)
+      days: mergeWorkloadWorkdays(Object.values(aggregateDays), item.workdays)
     };
   };
 
+  onScopeDispose(() => {
+    // Ответы запросов размонтированного блока больше не применяются.
+    requestRevision++;
+  });
+
   return {
     state,
-    fetchWorkload
+    fetchWorkload,
+    fetchNextDays
   };
 };
 

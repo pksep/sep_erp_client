@@ -25,7 +25,7 @@
         :inert="
           props.readOnly ||
           props.assigneesReadOnly ||
-          !fieldPermissions.canEditAttributes ||
+          !fieldPermissions.canEditAssignees ||
           undefined
         "
         :options="users"

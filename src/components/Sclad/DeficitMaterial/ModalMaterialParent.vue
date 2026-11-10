@@ -445,12 +445,12 @@ import BaseTitle from '@/UI/Labels/BaseTitle.vue';
 import { useModal } from '@/extensions/use-modal';
 
 import { reactive, onMounted } from 'vue';
-import { useDeficitStore } from '@/stores/deficit';
+import useDeficitApi from '@/api/deficit';
 import { IModalMaterialParentProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { IzdType } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount']);
-const deficitStore = useDeficitStore();
+const deficitApi = useDeficitApi();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = withDefaults(defineProps<IModalMaterialParentProps>(), {});
@@ -482,7 +482,7 @@ const returnEz = units => {
 onMounted(async () => {
   if (!props.mat_id) return destroyModalF();
 
-  state.parents = await deficitStore.fetchMatRemParent(props.mat_id);
+  state.parents = await deficitApi.fetchMaterialParents(props.mat_id);
   if (!state.parents) return destroyModalF();
 
   state.products = state.parents.filter(el => el.type == IzdType.product);

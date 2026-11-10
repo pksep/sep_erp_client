@@ -2,7 +2,6 @@ import { ExcelExportReportType } from '@pksep/zod-shared';
 
 /** Подписи истории загрузок; состав столбцов по-прежнему задаёт сервер. */
 const reportTitles: Record<ExcelExportReportType, string> = {
-  [ExcelExportReportType.timeTracking]: 'Учёт времени',
   [ExcelExportReportType.techProcessOperations]: 'Технологический процесс',
   [ExcelExportReportType.operationCard]: 'Операция технологического процесса',
   [ExcelExportReportType.companyCard]: 'Подробная информация о компании',

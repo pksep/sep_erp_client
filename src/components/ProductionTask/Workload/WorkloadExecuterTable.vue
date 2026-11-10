@@ -1,156 +1,191 @@
 <template>
-  <YTable class="workload-executer-table" :data-testid>
-    <template #head>
-      <YHeadTableRow
-        class="workload-executer-table__head-row"
-        :data-testid="`${dataTestid}-HeadRow`"
-      >
-        <YTableTh
-          class="workload-executer-table__th workload-executer-table__th_number"
-          data-tour-id="WorkloadExecuterTable-Th-Number"
-          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+  <div class="workload-executer-table-scroll">
+    <YTable class="workload-executer-table" :data-testid>
+      <template #head>
+        <YHeadTableRow
+          class="workload-executer-table__head-row"
+          :data-testid="`${dataTestid}-HeadRow`"
         >
-          №
-        </YTableTh>
-
-        <YTableTh
-          class="workload-executer-table__th workload-executer-table__th_executer"
-          data-tour-id="WorkloadExecuterTable-Th-Executer"
-          :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
-        >
-          {{ executerLabel }}
-        </YTableTh>
-
-        <YTableTh
-          class="workload-executer-table__th workload-executer-table__th_debt workload-executer-table__th_past"
-          data-tour-id="WorkloadExecuterTable-Th-Debt"
-          :data-testid="`${dataTestid}-HeadRow-ThDebt`"
-        >
-          Задолженность
-        </YTableTh>
-
-        <YTableTh
-          v-for="(date, index) in datesArray"
-          :key="date"
-          class="workload-executer-table__th workload-executer-table__th_date"
-          :data-testid="`${dataTestid}-HeadRow-ThDate`"
-          :data-tour-id="`WorkloadExecuterTable-Th-Date-${index}`"
-        >
-          {{ getLocalDate(date) }}
-
-          <template v-if="getLocalDate(date) === today">
-            <br />
-            (сегодня)
-          </template>
-        </YTableTh>
-      </YHeadTableRow>
-    </template>
-
-    <template #body>
-      <YTableRow
-        v-for="(executer, idx) in itemsPrepared"
-        :key="executer.executer.id"
-        class="workload-executer-table__row"
-        :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
-      >
-        <!-- № -->
-        <YTableTd
-          class="workload-executer-table__td center"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Number`"
-        >
-          {{ idx + 1 }}
-        </YTableTd>
-
-        <!-- Исполнитель / Оборудование -->
-        <YTableTd
-          v-permission-disabled="executerPermission"
-          class="workload-executer-table__td link"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
-          @click="handleClickOnExecuter(executer.executer.id)"
-        >
-          {{ executer.executer.label }}
-        </YTableTd>
-
-        <!-- Задолжность -->
-        <YTableTd
-          class="workload-executer-table__td center"
-          :class="{
-            'workload-executer-table__td_green': !executer.isDebt,
-            'workload-executer-table__td_red': executer.isDebt,
-            color_red: executer.isDebt
-          }"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
-        >
-          <template v-if="executer.isDebt"> Есть </template>
-
-          <template v-else> Нет </template>
-        </YTableTd>
-
-        <!-- Даты -->
-        <YTableTd
-          v-for="date in datesArray"
-          :key="date"
-          v-permission-disabled="executerPermission"
-          class="workload-executer-table__td workload-executer-table__td_date center"
-          :class="[
-            {
-              'workload-executer-table__td_green':
-                executer.daysMap[date]?.deltaTime >= 0 &&
-                executer.daysMap[date]?.normHours > 0,
-              'workload-executer-table__td_red':
-                executer.daysMap[date]?.deltaTime < 0 ||
-                (new Date(date) < new Date() && !(getLocalDate(date) === today))
-            }
-          ]"
-          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
-          :title="`Открыть задания на ${getLocalDate(date)}`"
-        >
-          <span
-            :class="{
-              'workload-executer-table__day-values': showStartWorkload
-            }"
+          <YTableTh
+            class="workload-executer-table__th workload-executer-table__th_number"
+            data-tour-id="WorkloadExecuterTable-Th-Number"
+            :data-testid="`${dataTestid}-HeadRow-ThNumber`"
           >
-            <span
-              class="workload-executer-table__timing"
-              @click="handleClickOnExecuter(executer.executer.id, date)"
-            >
-              <template
-                v-if="
-                  executer.daysMap[date]?.deltaTime !== 0 ||
-                  executer.daysMap[date]?.normHours !== 0
-                "
+            №
+          </YTableTh>
+
+          <YTableTh
+            class="workload-executer-table__th workload-executer-table__th_executer"
+            data-tour-id="WorkloadExecuterTable-Th-Executer"
+            :data-testid="`${dataTestid}-HeadRow-ThExecuter`"
+          >
+            {{ executerLabel }}
+          </YTableTh>
+
+          <YTableTh
+            class="workload-executer-table__th workload-executer-table__th_debt workload-executer-table__th_past"
+            data-tour-id="WorkloadExecuterTable-Th-Debt"
+            :data-testid="`${dataTestid}-HeadRow-ThDebt`"
+          >
+            Задолженность
+          </YTableTh>
+
+          <YTableTh
+            v-for="(date, index) in datesArray"
+            :key="date"
+            class="workload-executer-table__th workload-executer-table__th_date"
+            :class="{
+              'workload-executer-table__th_weekend': isWorkloadWeekend(date)
+            }"
+            :data-testid="`${dataTestid}-HeadRow-ThDate`"
+            :data-tour-id="`WorkloadExecuterTable-Th-Date-${index}`"
+          >
+            {{ getWorkloadWeekday(date) }}<br />
+            {{ getLocalDate(date) }}
+
+            <template v-if="getLocalDate(date) === today">
+              <br />
+              (сегодня)
+            </template>
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          v-for="(executer, idx) in itemsPrepared"
+          :key="executer.executer.id"
+          class="workload-executer-table__row"
+          :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}`"
+        >
+          <!-- № -->
+          <YTableTd
+            class="workload-executer-table__td center"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Number`"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
+
+          <!-- Исполнитель / Оборудование -->
+          <YTableTd
+            v-permission-disabled="executerPermission"
+            class="workload-executer-table__td link"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
+            @click="handleClickOnExecuter(executer.executer.id)"
+          >
+            {{ executer.executer.label }}
+          </YTableTd>
+
+          <!-- Задолжность -->
+          <YTableTd
+            class="workload-executer-table__td center"
+            :class="{
+              'workload-executer-table__td_green': !executer.isDebt,
+              'workload-executer-table__td_red': executer.isDebt,
+              color_red: executer.isDebt
+            }"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Executer`"
+          >
+            <template v-if="executer.isDebt"> Есть </template>
+
+            <template v-else> Нет </template>
+          </YTableTd>
+
+          <!-- Даты -->
+          <YTableTd
+            v-for="date in datesArray"
+            :key="date"
+            v-permission-disabled="executerPermission"
+            class="workload-executer-table__td workload-executer-table__td_date center"
+            :class="[
+              {
+                'workload-executer-table__td_weekend': isWorkloadWeekend(date),
+                'workload-executer-table__td_green':
+                  executer.daysMap[date]?.deltaTime >= 0 &&
+                  executer.daysMap[date]?.normHours > 0,
+                'workload-executer-table__td_red':
+                  executer.daysMap[date]?.deltaTime < 0 ||
+                  (new Date(date) < new Date() &&
+                    !(getLocalDate(date) === today))
+              }
+            ]"
+            :data-testid="`${dataTestid}-TableRowExecuter-${executer.executer.id}-Date`"
+          >
+            <span class="workload-executer-table__day-values">
+              <YTooltip
+                class="workload-executer-table__timing"
+                position="top-center"
+                title=""
+                type="black"
+                :hint="`Время / дельта, ч. Открыть задания на ${getLocalDate(date)}`"
+                @click="handleClickOnExecuter(executer.executer.id, date)"
               >
-                {{
-                  executer.daysMap[date]?.normHours
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.normHours)
-                    : 0
-                }}
-                /
-                {{
+                <template
+                  v-if="
+                    executer.daysMap[date]?.deltaTime !== 0 ||
+                    executer.daysMap[date]?.normHours !== 0
+                  "
+                >
+                  {{
+                    executer.daysMap[date]?.normHours
+                      ? getTimeHoursFromMinutes(
+                          executer.daysMap[date]?.normHours
+                        )
+                      : 0
+                  }}
+                  /
+                  {{
+                    executer.daysMap[date]?.deltaTime
+                      ? getTimeHoursFromMinutes(
+                          executer.daysMap[date]?.deltaTime
+                        )
+                      : 0
+                  }}
+                </template>
+
+                <template v-else> - </template>
+              </YTooltip>
+
+              <span
+                v-if="
+                  showStartWorkload ||
+                  executer.daysMap[date]?.normHours ||
                   executer.daysMap[date]?.deltaTime
-                    ? getTimeHoursFromMinutes(executer.daysMap[date]?.deltaTime)
-                    : 0
-                }}
-              </template>
-
-              <template v-else> - </template>
+                "
+                class="workload-executer-table__day-details"
+              >
+                <WorkloadHoursBadge
+                  v-if="showStartWorkload"
+                  :has-readiness-delay="
+                    executer.daysMap[date]?.hasReadinessDelay
+                  "
+                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @click="
+                    handleClickOnExecuter(executer.executer.id, date, true)
+                  "
+                />
+                <!-- Строка с бейджем или временем всегда содержит редактор. -->
+                <WorkloadWorkdayEditor
+                  :entity-type="type"
+                  :resource-id="executer.executer.id"
+                  :work-date="date"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @saved="emit('workday-updated')"
+                />
+              </span>
             </span>
-
-            <WorkloadHoursBadge
-              v-if="showStartWorkload"
-              :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-              @click="handleClickOnExecuter(executer.executer.id, date, true)"
-            />
-          </span>
-        </YTableTd>
-      </YTableRow>
-    </template>
-  </YTable>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
+  </div>
 </template>
 
 <script setup lang="ts">
 import {
   IWorkloadDay,
+  IWorkloadExecuterTableEmit,
   IWorkloadExecuterTableProps
 } from '@/components/ProductionTask/Workload/interface';
 import { getLocalDate } from '@/utils/date/date-to-locale';
@@ -161,12 +196,18 @@ import { openInNewTab, StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 import { RouteLocationResolved, useRouter } from 'vue-router';
 import WorkloadHoursBadge from '@/components/ProductionTask/Workload/WorkloadHoursBadge.vue';
+import WorkloadWorkdayEditor from './WorkloadWorkdayEditor.vue';
+import {
+  getWorkloadWeekday,
+  isWorkloadWeekend
+} from './extension/workload-date';
 
 defineOptions({
   name: 'WorkloadExecuterTable'
 });
 
 const router = useRouter();
+const emit = defineEmits<IWorkloadExecuterTableEmit>();
 const permissionsStore = usePermissionsStore();
 
 const props = withDefaults(defineProps<IWorkloadExecuterTableProps>(), {
@@ -274,7 +315,12 @@ const handleClickOnExecuter = (
 </script>
 
 <style scoped>
-/* Таблица целиком вписывается в блок и растёт по числу строк без прокрутки. */
+/* Широкие дни прокручиваются внутри мини-таблицы, не растягивая страницу ПЗ. */
+.workload-executer-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 table.workload-executer-table {
   --td-vertical-padding: 3px;
   --td-horizontal-padding: clamp(2px, 0.6vw, 5px);
@@ -309,20 +355,36 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__th_number {
-  width: max(24px, 4.21%);
+  width: 40px;
+  min-width: 40px;
 }
 
 .workload-executer-table__th_executer {
-  width: 16.84%;
+  width: 160px;
+  min-width: 160px;
   border-right: 0.5px solid var(--border-table);
 }
 
 .workload-executer-table__th_debt {
-  width: 10.53%;
+  width: 128px;
+  min-width: 128px;
+}
+
+.workload-executer-table__th_date {
+  width: 180px;
+  min-width: 180px;
 }
 
 .workload-executer-table__th_past {
   background-color: var(--table-surface-ban);
+}
+
+.workload-executer-table__th_weekend {
+  color: var(--text-link);
+}
+
+.workload-executer-table__td_weekend {
+  background-color: var(--table-surface-accent);
 }
 
 .workload-executer-table__td {
@@ -363,14 +425,25 @@ th.workload-executer-table__th {
   color: var(--status-errorDark);
 }
 
+/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
 .workload-executer-table__day-values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.workload-executer-table__day-details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 3px 5px;
+  gap: 5px;
   max-width: 100%;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .workload-executer-table__timing {

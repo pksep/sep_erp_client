@@ -697,7 +697,7 @@ import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import { defineAsyncComponent, onBeforeMount, reactive } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAssembleStore } from '@/stores/assemble';
+import type { ModelAssemble, ModelMarks } from '@pksep/zod-shared';
 import {
   EntityTypes,
   ProductionOperationType,
@@ -744,7 +744,6 @@ const ModalOperationPath = defineAsyncComponent(
 );
 
 const router = useRouter();
-const assembleStore = useAssembleStore();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 
@@ -799,9 +798,11 @@ const state = reactive({
   isShowMarkUpdateModal: false
 });
 
-const unmountMarksUpdate = (res): void => {
+/** Передаёт изменённую отметку владельцу локальной таблицы. */
+const unmountMarksUpdate = (res: ModelMarks | null): void => {
   if (res?.id) {
-    assembleStore.updateOneAssembleMark(res);
+    // Каждая таблица обновляет собственный экземпляр состояния.
+    emits('mark-updated', res);
   }
 };
 
@@ -814,16 +815,20 @@ const unmountCloseModal = (): void => {
   state.showCbed = false;
 };
 
-const unmountMarks = (res): void | boolean => {
+/** Передаёт созданную отметку, сохраняя обработку закрытия модального окна. */
+const unmountMarks = (res: ModelMarks | 'closed' | null): void | boolean => {
   if (res === 'closed') return false;
   if (res) {
-    assembleStore.addMarksForAssembly(res);
+    // Подтверждённая отметка применяется только к таблице-родителю.
+    emits('mark-added', res);
   }
 };
 
-const unmountOperationPath = async (assemble): Promise<void> => {
+/** Передаёт сохранённый техпроцесс владельцу строк сборки. */
+const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
   if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
+    // Прежний пересчёт выполняется в composable таблицы-родителя.
+    emits('process-updated', assemble);
   }
 };
 

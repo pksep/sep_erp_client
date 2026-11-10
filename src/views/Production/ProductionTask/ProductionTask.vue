@@ -238,7 +238,8 @@ const props = defineProps<{
 
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
-const { fetchReorderProductionTasks } = useProductionTaskApi();
+const { fetchReorderProductionTasks, fetchTasksForAllUsers } =
+  useProductionTaskApi();
 const {
   callPagination,
   state: stateTaskTable,
@@ -310,15 +311,10 @@ const unmountCloseModal = (): void => {
 };
 
 /**
- * Обновляет дату выполнения выбранного задания в store и локальном состоянии таблицы
+ * Обновляет дату выполнения выбранного задания в локальном состоянии таблицы
  * @param date - новая дата выполнения
  */
 const unmountChangeDate = (date: Date): void => {
-  productionTaskStore.setDueDateProductionTask(
-    state.selectProductionTaskId,
-    date
-  );
-
   const task = stateTaskTable.items.find(
     task => task.id === state.selectProductionTaskId
   );
@@ -621,14 +617,12 @@ const fetchUsers = async (): Promise<void> => {
 const fetchOrders = async (): Promise<void> => {
   const assembleFetchFunc = async (): Promise<void> => {
     if (state.isOpenUsers)
-      state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
-        EnumSubdivision.Assemble
-      );
+      state.assembles = await fetchTasksForAllUsers(EnumSubdivision.Assemble);
   };
 
   const metalloworkingFetchFunc = async (): Promise<void> => {
     if (state.isOpenUsers)
-      state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
+      state.metaloworkings = await fetchTasksForAllUsers(
         EnumSubdivision.Metaloworking
       );
   };

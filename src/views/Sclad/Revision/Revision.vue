@@ -39,7 +39,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.product"
           @unmount="unmountTable"
-          @unmount-clear-data="productStore.clearProduct"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountProductTable"
           @unmount-scroll="callPagination"
@@ -60,7 +59,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.cbed"
           @unmount="unmountTable"
-          @unmount-clear-data="cbedStore.clearAllCbed"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountCbedTable"
           @unmount-scroll="callPagination"
@@ -81,7 +79,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.detal"
           @unmount="unmountTable"
-          @unmount-clear-data="detalStore.clearDetal"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountDetalTable"
           @unmount-scroll="callPagination"
@@ -102,7 +99,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.material"
           @unmount="unmountTable"
-          @unmount-clear-data="materialStore.clearMaterial"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountMaterialTable"
           @unmount-scroll="callPagination"
@@ -123,7 +119,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.instrument"
           @unmount="unmountTable"
-          @unmount-clear-data="instrumentStore.clearInstrument"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInstrumentTable"
           @unmount-scroll="callPagination"
@@ -145,7 +140,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.equipment"
           @unmount="unmountTable"
-          @unmount-clear-data="equipmentStore.clearEquipment"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountEquipmentTable"
           @unmount-scroll="callPagination"
@@ -167,7 +161,6 @@
           :total-count="state.itemsTotalCount"
           :type-object="RevisionEntityTypes.inventary"
           @unmount="unmountTable"
-          @unmount-clear-data="inventaryStore.clearInventary"
           @unmount-click="unmountClickTable"
           @unmount-dbl-click="unmountInventaryTable"
           @unmount-scroll="callPagination"
@@ -238,7 +231,7 @@ import {
   defineAsyncComponent
 } from 'vue';
 import { showMessage } from '@/utils/';
-import { useScladStore } from '@/stores/sclad';
+
 import useScladApi from '@/api/sclad';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
@@ -336,7 +329,7 @@ const getTypeIndex = (typeObject: RevisionEntityTypes): number => {
 
 const { startThisTour } = useTour('revision', revisionTour);
 
-const scladStore = useScladStore();
+const scladApi = useScladApi();
 const { putRemains } = useScladApi();
 const detalStore = useDetalStore();
 const productStore = useProductStore();
@@ -553,7 +546,7 @@ const updateData = async (entityId: number = null): Promise<void> => {
 
     if (entityId) paginationData.entityId = entityId;
 
-    const result = await scladStore.fetchRemainsPagination(paginationData);
+    const result = await scladApi.fetchRemainsPagination(paginationData);
 
     state.itemsTotalCount = result.count;
     state.items = state.items.concat(
@@ -570,7 +563,6 @@ const updateData = async (entityId: number = null): Promise<void> => {
 const clearPaginationData = (): void => {
   state.page = 0;
   state.searchString = '';
-  scladStore.clearRemains();
   state.items = [];
   state.itemsTotalCount = 0;
 };
@@ -660,7 +652,6 @@ onMounted(async () => {
   );
 
   if (state.entity) {
-    scladStore.clearRevision();
     await unmountClickTable({
       id: entityId,
       name: state.entity.name

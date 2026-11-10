@@ -10,7 +10,8 @@ import {
 import type {
   IMarkByIdResponse,
   IMarkResultsPage,
-  IMarksApi
+  IMarksApi,
+  TCreateMarkRequest
 } from '@/api/interface/marks.interface';
 
 /** Возвращает клиент существующих маршрутов отметок о выполнении. */
@@ -37,7 +38,7 @@ const useMarks = (): IMarksApi => {
       parsed: true
     });
 
-    // Передаём страницу вызывающему store или таблице.
+    // Передаём страницу вызывающей форме или таблице.
     return result;
   };
 
@@ -51,7 +52,19 @@ const useMarks = (): IMarksApi => {
       parsed: true
     });
 
-    // Передаём данные отметки вызывающему store.
+    // Передаём данные отметки вызывающей форме.
+    return result;
+  };
+
+  /** Отправляет создание отметки в существующую серверную очередь. */
+  const fetchCreateMarks = async (
+    data: TCreateMarkRequest
+  ): Promise<QueueResponseType<ModelMarks>> => {
+    // Сохраняем прежний маршрут и тело создания из удалённого store.
+    const result = await serverApi.post('/marks/mark', data, {
+      parsed: true
+    });
+
     return result;
   };
 
@@ -64,7 +77,7 @@ const useMarks = (): IMarksApi => {
       parsed: true
     });
 
-    // Сохраняем ответ очереди для прежней проверки статуса в store.
+    // Сохраняем ответ очереди для проверки статуса в вызывающей форме.
     return result;
   };
 
@@ -79,8 +92,9 @@ const useMarks = (): IMarksApi => {
     return result;
   };
 
-  // Открываем методы маршрутов для store и уже существующей таблицы.
+  // Открываем методы маршрутов для форм и таблицы отметок.
   return {
+    fetchCreateMarks,
     fetchGetDataModelMarkObject,
     fetchResultWorkMarks,
     fetchOneMark,

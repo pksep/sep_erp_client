@@ -194,13 +194,16 @@ import { modalUncomplectKitTour } from './modal-uncomplect-kit.tour';
  */
 
 import { computed, reactive, watch } from 'vue';
-import { useAssembleStore } from '@/stores/assemble';
-import type { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import useAssemble from '@/api/assemble';
+import type {
+  IModalUncomplectKitProps,
+  IModalUncomplectKitEmits
+} from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { WAREHOUSE_COMPLETED_KITS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
-const assembleStore = useAssembleStore();
-const emit = defineEmits(['unmount']);
+const assembleApi = useAssemble();
+const emit = defineEmits<IModalUncomplectKitEmits>();
 const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {});
 const filteredProps = computed(() => {
   const copyProps = { ...props };
@@ -227,13 +230,18 @@ const startToWokring = async (): Promise<void> => {
     const results = await Promise.all(
       state.assemblyKits
         .filter(assemblyKit => assemblyKit.uncomplectQuntity)
-        .map(assemblyKit => {
+        .map(async (assemblyKit): Promise<boolean> => {
           const { uncomplectQuntity, id } = assemblyKit;
 
-          return assembleStore.fetchAssemblyKitUncomplect({
-            kitId: id,
+          const kit = await assembleApi.uncomplectAssembleKit(
+            id,
             uncomplectQuntity
-          });
+          );
+
+          // Сохраняем локальное применение каждого успешного ответа из пачки.
+          if (kit) emit('kit-changed', kit);
+
+          return Boolean(kit);
         })
     );
 

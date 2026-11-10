@@ -3,10 +3,8 @@ import Cookies from 'universal-cookie';
 import { useAuthStore } from '@/stores/auth';
 const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 import {
-  GetUsersDto,
   IGetArchiveEntities,
   CheckTabelUniqueDto,
-  IPaginationReturnData,
   ModelUser
 } from '@pksep/zod-shared';
 import { IUserData, TCroppedUser } from '@/stores/interfaces/users';
@@ -26,17 +24,13 @@ type UsersListApiItem = {
 export const useUsersStore = defineStore('users', {
   state: () => ({
     _users: [] as ModelUser[],
-    _usersFromPaginate: [] as ModelUser[],
     _userBan: [],
-    _usersCount: 0,
 
     _searchUser: [],
     _selectUser: {}
   }),
   getters: {
     getUsers: state => state._users,
-    getUsersPaginate: state => state._usersFromPaginate,
-    getUsersCount: state => state._usersCount,
     getUserBan: state => state._userBan
   },
   actions: {
@@ -175,28 +169,6 @@ export const useUsersStore = defineStore('users', {
         return users;
       }, []);
     },
-    /**
-     * Получаем и возвращаем всех актуальных пользователей с пагинацией
-     * @param {*} data : {
-     *  light: boolean
-     *  checkedCache boolean,
-     *  searchSring: string,
-     *  page: number,
-     *  ids: number[]
-     * }
-     * @returns { count:number, rows:users[] }
-     */
-    async getAllUsersPagination(
-      data: GetUsersDto
-    ): Promise<IPaginationReturnData<ModelUser> | null> {
-      const res = await serverApi.post(`/users/pagination/all`, data, {
-        parsed: true
-      });
-      if (!res) return null;
-
-      this.updateUsersPagination(res);
-      return res;
-    },
     async getAllUsersArchive(data: IGetArchiveEntities) {
       const res = await serverApi.post(`/users/archive/`, data, {
         parsed: true
@@ -259,24 +231,6 @@ export const useUsersStore = defineStore('users', {
       } catch {
         return;
       }
-    },
-
-    clearUsersFromPagination() {
-      this._usersFromPaginate = [];
-      this._usersCount = 0;
-    },
-    updateUsersPagination(users): void {
-      const filterUsers = users.rows.filter(user => {
-        if (this._usersFromPaginate.length === 0) return true;
-
-        const isExist = this._usersFromPaginate.some(
-          existing => existing.id === user.id
-        );
-        return !isExist;
-      });
-
-      this._usersFromPaginate = this._usersFromPaginate.concat(filterUsers);
-      this._usersCount = users.count;
     },
     updateUsers(users) {
       this._users = [];

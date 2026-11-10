@@ -7,6 +7,7 @@
     :loader="state.loader"
     :open="props.open"
     @unmount-close="handleCloseModal"
+    @unmount-end-animation="finishClose"
     @unmount-refresh="loadData"
   >
     <div
@@ -503,11 +504,15 @@ const handleShip = (): void => {
   state.showShipModal = true;
 };
 
-const handleCloseShComlit = (changed: boolean): void => {
+/** Обновляет карточку и уведомляет таблицу после успешной отгрузки позиций. */
+const handleCloseShComlit = async (changed: boolean): Promise<void> => {
   state.showShipModal = false;
-  if (changed) {
-    loadData();
-  }
+
+  if (!changed) return;
+
+  // Внешняя таблица загружает фактические количества независимо от карточки.
+  emit('shipment-dispatched');
+  await loadData();
 };
 
 /**
@@ -784,6 +789,13 @@ const reset = (): void => {
   state.showShipModal = false;
   state.selectedShipments = [];
   state.addedShipments = [];
+};
+
+/** Сохраняет содержимое при выезде и очищает его только после закрытия. */
+const finishClose = (): void => {
+  if (props.open) return;
+  reset();
+  emit('unmount-end-animation');
 };
 
 watch(

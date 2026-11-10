@@ -74,14 +74,7 @@
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useCbedStore } from '@/stores/cbed';
-import { useDetalStore } from '@/stores/detal';
-import { useEquipmentStore } from '@/stores/equipment';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useInventaryStore } from '@/stores/inventary';
-import { useMaterialStore } from '@/stores/material';
-import { useProductStore } from '@/stores/product';
-import { useUsersStore } from '@/stores/users';
+
 import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';
@@ -107,14 +100,6 @@ import {
 } from '@/views/Archive/archive.tour';
 import type { TourStep } from '@/stores/onboarding';
 
-const usersStore = useUsersStore();
-const inventaryStore = useInventaryStore();
-const instrumentStore = useInstrumentStore();
-const equipmentStore = useEquipmentStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
-const materialStore = useMaterialStore();
 const { fetchArchiveFiles } = useDocuments();
 const { fetchUnarchiveProduct } = useProductApi();
 const { fetchUnarchiveCbed } = useCbedApi();
@@ -287,8 +272,8 @@ const loadData = async (): Promise<void> => {
 
   try {
     switch (state.chooseOptions) {
-      case ActionEntityTypes.product:
-        await productStore.getAllProductArchive({
+      case ActionEntityTypes.product: {
+        const archivedProduct = await useProductApi().fetchAllProductArchive({
           searchString: state.searchString
         });
         state.data = {
@@ -299,42 +284,50 @@ const loadData = async (): Promise<void> => {
             { label: 'name' }
           ],
           placeholder: $tt(`archiveTable.placeholders.${state.chooseOptions}`),
-          body: computed(() => productStore.allProduct).value
+          body: archivedProduct
         };
         break;
-      case ActionEntityTypes.cbed:
-        await cbedStore.getAllCbedArchive({ searchString: state.searchString });
-        state.data = {
-          type: state.chooseOptions,
-          header: [{ label: 'designation' }, { label: 'name' }],
-          placeholder: $tt(`archiveTable.placeholders.designationAndName`),
-          body: computed(() => cbedStore.allCbed).value
-        };
-        break;
-      case ActionEntityTypes.detal:
-        await detalStore.getAllDetalsArchive({
+      }
+      case ActionEntityTypes.cbed: {
+        const archivedCbed = await useCbedApi().fetchCbedArchive({
           searchString: state.searchString
         });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
           placeholder: $tt(`archiveTable.placeholders.designationAndName`),
-          body: computed(() => detalStore.allDetal).value
+          body: archivedCbed
         };
         break;
-      case ActionEntityTypes.material:
-        await materialStore.fetchGetArchiveMaterials({
+      }
+      case ActionEntityTypes.detal: {
+        const archivedDetal = await useDetalApi().fetchAllDetalsArchive({
           searchString: state.searchString
         });
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'designation' }, { label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.designationAndName`),
+          body: archivedDetal
+        };
+        break;
+      }
+      case ActionEntityTypes.material: {
+        const archivedMaterial = await useMaterialsApi().fetchArchivedMaterials(
+          {
+            searchString: state.searchString
+          }
+        );
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
           placeholder: $tt(`archiveTable.placeholders.name`),
-          body: computed(() => materialStore.getAllMaterials).value
+          body: archivedMaterial
         };
         break;
-      case ActionEntityTypes.user:
-        await usersStore.getAllUsersArchive({
+      }
+      case ActionEntityTypes.user: {
+        const archivedUsers = await useUsersApi().fetchArchivedUsers({
           searchString: state.searchString
         });
         state.data = {
@@ -347,42 +340,50 @@ const loadData = async (): Promise<void> => {
           placeholder: $tt(
             `archiveTable.placeholders.${ActionEntityTypes.user}`
           ),
-          body: computed(() => usersStore.getUsers).value
+          body: archivedUsers
         };
         break;
-      case ActionEntityTypes.instrument:
-        await instrumentStore.getAllNameInstrumentArchive({
-          searchString: state.searchString
-        });
+      }
+      case ActionEntityTypes.instrument: {
+        const archivedInstrument =
+          await useInstrumentApi().fetchArchivedNameInstruments({
+            searchString: state.searchString
+          });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
           placeholder: $tt(`archiveTable.placeholders.name`),
-          body: computed(() => instrumentStore.allInstruments).value
+          body: archivedInstrument
         };
         break;
-      case ActionEntityTypes.equipment:
-        await equipmentStore.fetchAllEquipmentArchive({
-          searchString: state.searchString
-        });
+      }
+      case ActionEntityTypes.equipment: {
+        const archivedEquipment = await useEquipmentApi().fetchEquipmentArchive(
+          {
+            searchString: state.searchString
+          }
+        );
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
           placeholder: $tt(`archiveTable.placeholders.name`),
-          body: computed(() => equipmentStore.allEquipment).value
+          body: archivedEquipment
         };
         break;
-      case ActionEntityTypes.inventary:
-        await inventaryStore.fetchAllNameInventaryArchive({
-          searchString: state.searchString
-        });
+      }
+      case ActionEntityTypes.inventary: {
+        const archivedInventary =
+          await useInventaryApi().fetchArchivedInventary({
+            searchString: state.searchString
+          });
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
           placeholder: $tt(`archiveTable.placeholders.name`),
-          body: computed(() => inventaryStore.getInventary).value
+          body: archivedInventary
         };
         break;
+      }
       case ActionEntityTypes.document:
         await fetchDocuments(state.searchString);
         break;

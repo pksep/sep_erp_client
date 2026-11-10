@@ -235,6 +235,12 @@ const shipmentComplit = async (result = false) => {
   state.loader = false;
 };
 
+/** Перезапрашивает строки, сохраняя текущие фильтры и сортировку таблицы. */
+const refreshShipments = async (): Promise<void> => {
+  // Используем штатную загрузку таблицы без переключения фильтра на «Отгружено».
+  await shipmentsTableRef.value?.updateClearPagination();
+};
+
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
   state.rangeToTable = {
@@ -305,6 +311,7 @@ defineExpose({
   createShipmentExcelExportRequest,
   createExcelExportRequest,
   isExcelExportDisabled,
+  refreshShipments,
   shipmentComplit,
   deletePosition
 });

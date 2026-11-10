@@ -97,9 +97,7 @@
                       'project-card--dragging':
                         state.draggedProjectId === project.id,
                       'project-card--drag-over':
-                        state.projectDropTargetId === project.id,
-                      'project-card--has-activity':
-                        !!activityStore.counts.projects[project.id]
+                        state.projectDropTargetId === project.id
                     }"
                     :data-testid="
                       section.id === 'Favorites'
@@ -112,11 +110,6 @@
                     @dragstart.stop="onProjectDragStart(project, $event)"
                     @drop.prevent.stop="onProjectDrop(project)"
                   >
-                    <ActivityCounter
-                      class="project-card__counter"
-                      large
-                      :count="activityStore.counts.projects[project.id] || 0"
-                    />
                     <button
                       v-permission-disabled="{
                         resource: 'general.projects',
@@ -176,6 +169,35 @@
                         :width="14"
                       />
                     </button>
+
+                    <YTooltip
+                      v-else-if="
+                        taskBoardProjectsStore.currentBoardUserId &&
+                        Number(taskBoardProjectsStore.currentBoardUserId) !==
+                          project.createdById
+                      "
+                      class="project-card__creator"
+                      data-testid="ProjectsPage-CreatorAvatar"
+                      position="bottom-right"
+                      size="small"
+                      type="black"
+                      :hint="
+                        projectCreators.get(project.createdById)?.value ||
+                        `Пользователь №${project.createdById}`
+                      "
+                      @click.stop
+                    >
+                      <BoardUserAvatar
+                        border-radius="5px"
+                        title=""
+                        :image="projectCreators.get(project.createdById)?.image"
+                        :name="
+                          projectCreators.get(project.createdById)?.value ||
+                          `Пользователь №${project.createdById}`
+                        "
+                        :size="20"
+                      />
+                    </YTooltip>
 
                     <div class="project-card__center">
                       <div class="project-card__name">
@@ -266,12 +288,12 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalProject from '@/views/TaskBoard/ModalProject.vue';
 import ProjectMembersBadge from '@/views/TaskBoard/ProjectMembersBadge.vue';
+import BoardUserAvatar from '@/views/TaskBoard/BoardUserAvatar.vue';
 import ProjectsGantt from '@/views/TaskBoard/ProjectsGantt.vue';
 import ProjectPage from '@/views/TaskBoard/ProjectPage.vue';
 import ProjectsActivity from '@/views/TaskBoard/ProjectsActivity.vue';
 import ProjectsTasksSection from './ProjectsTasksSection.vue';
 import type { IPersonalTaskItem } from './interface/personal-task';
-import ActivityCounter from '@/views/TaskBoard/ActivityCounter.vue';
 import { useTaskActivityStore } from '@/stores/task-activity';
 import type {
   ITaskActivityEvent,
@@ -283,6 +305,7 @@ import type { TagItem } from '@/views/TaskBoard/ModalProject.vue';
 import {
   type IBoardProjectForm,
   type IBoardProjectItem,
+  type IBoardUserOption,
   useTaskBoardProjectsStore
 } from '@/stores/task-board-projects';
 import type { ITaskAttributeDefinition } from '@/views/TaskBoard/interface/task-attribute';
@@ -300,6 +323,11 @@ const taskBoardProjectsStore = useTaskBoardProjectsStore();
 const sectionPreferences = useProjectsSectionPreferences();
 const { projects, favoriteProjects, myProjects, usersOptions } = storeToRefs(
   taskBoardProjectsStore
+);
+
+/** Находит создателей по ID доски в уже загруженном справочнике без новых запросов. */
+const projectCreators = computed<Map<number, IBoardUserOption>>(
+  () => new Map(usersOptions.value.map(user => [Number(user.key), user]))
 );
 
 /** Разделы независимы: избранное и собственные проекты остаются также в общем списке. */
@@ -767,22 +795,6 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
   overflow: hidden;
 }
 
-.project-card__counter {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  transform: translate(50%, -50%);
-}
-
-.project-card--has-activity .project-card__edit {
-  right: 52px;
-}
-
-.project-card--has-activity .project-card__center {
-  padding-top: 20px;
-}
-
 @media (max-width: 1100px) {
   .projects-main-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -932,6 +944,32 @@ const { startThisTour } = useTour('projects-page-tour', projectsPageTour);
 
 .project-card:hover .project-card__edit {
   opacity: 1;
+}
+
+/* В чужом проекте место карандаша занимает тот же аватар, что и в карточке задачи. */
+.project-card__creator {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+}
+
+.project-card:hover .project-card__creator {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Подсказка телепортируется в body; только здесь сохраняем чёрный фон в обеих темах. */
+:global(
+    .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid='ProjectsPage-CreatorAvatar']
+  ) {
+  --tooltip-background-color: var(--text-black);
+  --tooltip-color: var(--text-white);
 }
 
 /* Центральный блок */

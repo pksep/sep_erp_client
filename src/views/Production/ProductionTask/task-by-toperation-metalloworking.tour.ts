@@ -143,7 +143,15 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Оборудование',
       description:
-        'Название оборудования, которое назначено на выполнение операции. Можно изменить на другое оборудование, которое доступно для выполнения данной операции. При наведении на плюсик появляется подсказка «Разделить операцию». Нажатие открывает форму разделения операции между оборудованием.'
+        'Оборудование текущей операции или её доли. Можно выбрать другой станок из справочника операции; название открывает страницу производственных заданий оборудования.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]' },
+    content: {
+      title: 'Исполнитель',
+      description:
+        'Сотрудник текущей операции или её доли. Выбор исполнителя не меняет оборудование. Название открывает страницу производственных заданий исполнителя с учётом прав просмотра; плюс открывает разделение операции.'
     }
   },
   {
@@ -228,7 +236,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию.'
+        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения на ПЗ по Оборудованию. Для автоматического расчёта календарь и пункт меню позволяют задать или сбросить ручное начало. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо.'
     }
   },
   {
@@ -254,7 +262,7 @@ export const taskByTOperationMetalloworkingTour: TourStep[] = [
     content: {
       title: 'Просрочка готовности начала работ, ч',
       description:
-        'Начало работ - Расчётная дата изготовления предыдущей операции'
+        'Для первой операции сборки: начало работ минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Для первой операции металлообработки: начало работ минус самая поздняя планируемая дата незакрытой поставки материала заготовки или материала из спецификации детали. Для второй и последующих операций: начало работ текущей операции минус расчётная дата изготовления на предыдущую операцию. Положительное значение — запас времени; отрицательное — предыдущая операция опаздывает.'
     }
   },
   {
@@ -374,6 +382,8 @@ export const taskByTOperationMetalloworkingColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
   [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:

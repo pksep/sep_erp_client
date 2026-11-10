@@ -1,7 +1,10 @@
 import useCalendar from '@/extensions/use-calendar';
-import { useExpenditureStore } from '@/stores/expenditure';
-import { IFilterTypeOption } from '@/UI/Filters/interface';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
+import useExpenditureApi from '@/api/expenditure';
+import type {
+  IConsumptionTable,
+  IConsumptionTableState,
+  TConsumptionTableOptions
+} from '../interfaces/table';
 import { handleScroll } from '@/utils/pagination';
 import {
   IConsumptionItem,
@@ -10,33 +13,26 @@ import {
 } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
 import {
   ExpenditureTypeEnum,
-  ModelCompany,
   ModelDocuments,
   ModelExpenditureConsumption,
   ModelShComplit,
   ModelWaybill,
   PositionItemType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
-import { nextTick, reactive, watch } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { IRangeForDatePicker } from '@pksep/yui';
 import useFilters from '@/extensions/filters/use-filter';
 
+/** Хранит строки расхода и параметры пагинации одного экрана. */
 const useConsumptionScladTable = (
-  options?: IExtenstionOptions & {
-    filters?: {
-      q?: string;
-      range?: IRangeForDatePicker;
-      type?: ExpenditureTypeEnum[] | null;
-    };
-  }
-) => {
-  const useExpentiture = useExpenditureStore();
+  options?: TConsumptionTableOptions
+): IConsumptionTable => {
+  const expenditureApi = useExpenditureApi();
   const { setQueries } = useFilters();
 
-  const { getExpenditures, getExpendituresCount } = storeToRefs(useExpentiture);
+  const getExpenditures = ref<ModelExpenditureConsumption[]>([]);
+  const getExpendituresCount = ref(0);
 
   const { range, handleChange: handleRange } = useCalendar({
     // При повторном открытии страницы восстанавливаем диапазон из query.
@@ -46,18 +42,7 @@ const useConsumptionScladTable = (
     }
   });
 
-  const state = reactive<{
-    isScrolling: boolean;
-    page: number;
-    searchString: string;
-    consumer: ModelCompany | null;
-    items: IConsumptionOrder[];
-    type: ExpenditureTypeEnum[] | null;
-    optionsType: IFilterTypeOption<ExpenditureTypeEnum>[];
-    loader: boolean;
-    isPaginating: boolean;
-    isErrorFetch: boolean;
-  }>({
+  const state = reactive<IConsumptionTableState>({
     isScrolling: false,
     isPaginating: false,
     loader: false,
@@ -106,6 +91,7 @@ const useConsumptionScladTable = (
     }
   );
 
+  /** Загружает страницу расхода с текущими фильтрами и декораторами. */
   const fetchConsumptions = async (): Promise<
     ModelExpenditureConsumption[] | null
   > => {
@@ -114,7 +100,7 @@ const useConsumptionScladTable = (
 
       const customer: ExpenditureTypeEnum | null = state.type[0] || null;
 
-      const res = await useExpentiture.fetchGetExpenditures({
+      const res = await expenditureApi.fetchGetExpenditures({
         page: state.page,
         customer,
         dateRange: date,
@@ -127,6 +113,9 @@ const useConsumptionScladTable = (
         return null;
       }
 
+      // Добавляем страницу только после успешного ответа.
+      getExpenditures.value.push(...res.rows);
+      getExpendituresCount.value = res.count;
       state.items = getConsumptionOrder(getExpenditures.value);
 
       return res.rows;
@@ -166,7 +155,8 @@ const useConsumptionScladTable = (
     }
   };
 
-  const callPagination = (event: Event) => {
+  /** Запускает догрузку при прокрутке таблицы. */
+  const callPagination = (event: Event): void => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
@@ -177,10 +167,13 @@ const useConsumptionScladTable = (
     });
   };
 
+  /** Сбрасывает пагинацию с поддержкой декоратора экрана. */
   const clearPagination = (): void => {
-    const func = () => {
+    /** Сбрасывает страницу и накопленные строки текущей таблицы. */
+    const func = (): void => {
       state.page = 0;
-      useExpentiture.clearExpenditures();
+      // Счётчик, как и прежде, обновляется следующим ответом API.
+      getExpenditures.value = [];
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее

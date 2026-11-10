@@ -108,109 +108,116 @@
 
       <template #body-group>
         <Draggable
-          v-model="state.positions"
+          v-model="displayRows"
           class="table-yui-kit__body"
           group="positions"
           handle=".drag-handle_active"
-          item-key="operationPositionId"
           style="display: contents"
           tag="tbody"
           :data-testid="`${dataTestid}-Tbody`"
+          :item-key="getPositionKey"
+          :move="canMoveDisplayRow"
           @change="handleChangeOrder"
         >
-          <template #item="{ element: position, index: pIdx }">
+          <template #item="{ element: displayRow, index: pIdx }">
             <YTableRow
               class="executive-table__row"
               is-observed
-              :class="{
-                'executive-table__row_automatic':
-                  position.workStartCalcType === WorkStartCalcType.automatic &&
-                  !position.isManualStartTime,
-                'executive-table__row_nonautomatic': hasNonAutomaticWorkStart(
-                  position.workStartCalcType,
-                  position.isManualStartTime
-                )
-              }"
+              :data-row-key="displayRow.key"
               :data-testid="`${dataTestid}-Tbody-Row${pIdx}`"
               :scrolled-element="tableRef?.scrollWrapperRef?.slotRef"
             >
               <template #default>
-                <!-- drag -->
-                <YTableTd
-                  class="executive-table__td drag-handle"
-                  :class="{
-                    'drag-handle_active':
-                      position.type !== IzdType.detal &&
-                      position?.currentOperation?.typeOperationId !== 26
-                  }"
-                  :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
-                >
-                  <div
-                    class="center_block"
-                    style="height: 100%"
-                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
-                  >
-                    <YIcon
-                      name="move"
-                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
-                    />
-                  </div>
-                </YTableTd>
-
-                <!-- Popopover -->
-                <YTableTd
-                  class="executive-table__td center"
-                  :data-testid="`${dataTestid}-Row${position.id}-Popover`"
-                  @click.stop="
-                    togglePopover(position.operationPositionId, $event)
-                  "
-                >
-                  <div
-                    class="executive-table__wrapper"
-                    :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                  >
-                    <ActionPopover
-                      class="executive-table__popover"
-                      :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
-                      :is-show="
-                        statePopover.popoverOpen[position.operationPositionId]
-                      "
-                      :options="[
-                        {
-                          value: 'Список заказов',
-                          permission: ORDERS_LIST_VIEW_POLICY,
-                          function: () => {
-                            openShipmentsModal(position);
-                          }
-                        },
-
-                        {
-                          value: 'ПЗ по родителям',
-                          disabled: !permissionsStore.canRequirement(
-                            PRODUCTION_TASKS_VIEW_PERMISSION
-                          ),
-                          disabledReason:
-                            PRODUCTION_TASKS_VIEW_PERMISSION.reason,
-                          function: () => {
-                            openModalPTByParents(position);
-                          }
-                        },
-                        ...getDecompositionOptions(position),
-                        ...getManualStartTimeOptions(position)
-                      ]"
-                      @click.stop="
-                        togglePopover(position.operationPositionId, $event)
-                      "
-                      @close="closePopover(position.operationPositionId)"
-                    />
-                  </div>
-                </YTableTd>
-
+                <slot
+                  v-if="displayRow.kind === 'additional'"
+                  :id="displayRow.row.id"
+                  name="additional-row"
+                  :columns="sortedColgroupItems.map(column => column.key)"
+                  :index="pIdx"
+                />
                 <template
-                  v-for="column in sortedColumnItemsBody"
-                  :key="column.key"
+                  v-for="position in displayRow.kind === 'production'
+                    ? [displayRow.position]
+                    : []"
+                  :key="position.assignmentId ?? position.operationPositionId"
                 >
-                  <component :is="column.render({ position, pIdx })" />
+                  <!-- drag -->
+                  <YTableTd
+                    class="executive-table__td drag-handle"
+                    :class="{
+                      'drag-handle_active':
+                        position.type !== IzdType.detal &&
+                        position?.currentOperation?.typeOperationId !== 26
+                    }"
+                    :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
+                  >
+                    <div
+                      class="center_block"
+                      style="height: 100%"
+                      :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
+                    >
+                      <YIcon
+                        name="move"
+                        :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <!-- Popopover -->
+                  <YTableTd
+                    class="executive-table__td center"
+                    :data-testid="`${dataTestid}-Row${position.id}-Popover`"
+                    @click.stop="
+                      togglePopover(position.operationPositionId, $event)
+                    "
+                  >
+                    <div
+                      class="executive-table__wrapper"
+                      :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                    >
+                      <ActionPopover
+                        class="executive-table__popover"
+                        :data-testid="`${dataTestid}-Row${position.id}-Popover-Wrapper`"
+                        :is-show="
+                          statePopover.popoverOpen[position.operationPositionId]
+                        "
+                        :options="[
+                          {
+                            value: 'Список заказов',
+                            permission: ORDERS_LIST_VIEW_POLICY,
+                            function: () => {
+                              openShipmentsModal(position);
+                            }
+                          },
+
+                          {
+                            value: 'ПЗ по родителям',
+                            disabled: !permissionsStore.canRequirement(
+                              PRODUCTION_TASKS_VIEW_PERMISSION
+                            ),
+                            disabledReason:
+                              PRODUCTION_TASKS_VIEW_PERMISSION.reason,
+                            function: () => {
+                              openModalPTByParents(position);
+                            }
+                          },
+                          ...getDecompositionOptions(position),
+                          ...getManualStartTimeOptions(position)
+                        ]"
+                        @click.stop="
+                          togglePopover(position.operationPositionId, $event)
+                        "
+                        @close="closePopover(position.operationPositionId)"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <template
+                    v-for="column in sortedColumnItemsBody"
+                    :key="column.key"
+                  >
+                    <component :is="column.render({ position, pIdx })" />
+                  </template>
                 </template>
               </template>
 
@@ -255,7 +262,9 @@
 
         <tbody>
           <YTableRow
-            v-if="positions.length"
+            v-if="
+              positions.length || hasAdditionalRows || additionalRows.length
+            "
             class="executive-table__row executive-table__row_result no-print"
           >
             <YTableTd
@@ -275,6 +284,12 @@
 
   <!-- Modals -->
   <Teleport to="body">
+    <ModalInformation
+      :id="state.selectedId"
+      :open="state.isShowEquipmentModal"
+      @unmount-close="unmountCloseModal"
+    />
+
     <ModalCbed
       :id="state.selectedId"
       :data-testid="`${dataTestid}-ModalCbed`"
@@ -359,6 +374,11 @@
 </template>
 
 <script setup lang="ts">
+import type {
+  TaskDelaySortField,
+  ExecutiveHeaderItem,
+  ExecutiveResultRowCell
+} from './interface/executive-content-render';
 import {
   isProductionTaskCompletionColumn,
   productionTaskCompletionColumns as markColumns
@@ -368,6 +388,7 @@ import {
   PRODUCTION_TASK_START_TIME_UPDATE_POLICY
 } from '@/utils/permissions/permission-policies';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useRouter } from 'vue-router';
 import { PRODUCTION_TASKS_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import { PARALLEL_ASSIGNMENTS_ENABLED } from '@/utils/production-task-parallel-assignments';
 import {
@@ -406,14 +427,21 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import { getExecutiveDisplayRows } from './utils/executive-display-rows';
+import type {
+  IExecutiveDisplayMoveEvent,
+  IExecutiveDisplayRow
+} from './interface/executive-display-rows';
 import { getTimeFromMinute } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
 import type { IProductionTaskExecuterCellBindings } from './interface/executer-cell';
 import ManualStartTimeCalendarIcon from './ManualStartTimeCalendarIcon.vue';
+import { getManualStartTimeEditorValue } from '@/utils/date/get-manual-start-time-editor-value';
 import WorkStartCalcTypeIcon from './WorkStartCalcTypeIcon.vue';
-import { hasNonAutomaticWorkStart } from '@/utils/work-start-calc-filter';
+import { getOperationPathWorkStartBorderClass } from '@/utils/work-start-calc-filter';
+import './operation-path-work-start.css';
 import { showMessage } from '@/utils';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import usePopover from '@/extensions/popover/use-popover';
@@ -425,6 +453,8 @@ import getAlertDateClass from '@/utils/date/get-alert-date-class';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
+import useEquipemntesFilter from '@/extensions/equipments/use-equipments-filter';
 import { EMPLOYEES_VIEW_PERMISSION } from '@/utils/permissions/permission-policies';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { getOperationStartAlert } from '@/utils/date/get-operation-date-alert';
@@ -461,6 +491,7 @@ import {
 } from '@pksep/yui';
 
 const permissionsStore = usePermissionsStore();
+const router = useRouter();
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
@@ -472,13 +503,24 @@ const { configTables } = storeToRefs(tableStore);
 
 const { loadUsersForFilter, state: stateUsers, getUserById } = useUsersFilter();
 
+const {
+  loadEquipmentForFilter,
+  state: stateEquipment,
+  getEquipmentById,
+  paginate
+} = useEquipemntesFilter(undefined, { includeAllEquipment: true });
+
 const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   dataTestid: 'ExecutiveContent',
   manageManualStartTime: false,
+  additionalRows: () => [],
+  sortByStartTime: false,
+  hasMorePositions: false,
   searchValue: '',
   sortArr: () => [
     tablesEnumConfig.number,
     tablesEnumConfig.productionTaskId,
+    tablesEnumConfig.responsibleEquipment,
     tablesEnumConfig.responsibleUserName,
     tablesEnumConfig.productionTaskDueDate,
     tablesEnumConfig.description,
@@ -504,6 +546,14 @@ const props = withDefaults(defineProps<IExecutiveContentProps>(), {
   ]
 });
 
+/** Возвращает отдельный ключ для каждой доли операции в таблице исполнителя. */
+const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
+
+/** Разрешает переносить только ПЗ на ПЗ, без попадания задач в производственные команды. */
+const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
+  event.draggedContext.element.kind === 'production' &&
+  event.relatedContext.element?.kind !== 'additional';
+
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
  * @param position - Строка производственного задания.
@@ -525,10 +575,23 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки с неподдерживаемым типом расчёта.
   if (!canManageManualStartTime(position)) return;
 
+  // Порядок на экране может отличаться от исходного массива после перетаскивания.
+  const positionIndex = state.positions.findIndex(
+    item =>
+      item.operationPositionId === position.operationPositionId &&
+      (item.assignmentId ?? null) === (position.assignmentId ?? null)
+  );
+  const startTime = getManualStartTimeEditorValue(
+    position.startTimeValue,
+    Boolean(position.isManualStartTime),
+    // В модели пользователя requiredTime хранит расчётную дату изготовления.
+    state.positions[positionIndex - 1]?.requiredTime
+  );
+
   emit(
     'unmount-edit-start-time',
     position.operationPositionId,
-    position.startTimeValue || null,
+    startTime,
     Boolean(position.isManualStartTime),
     position.assignmentId ?? null
   );
@@ -688,10 +751,6 @@ const getExecuterSplitBindings = (
   };
 };
 
-type TaskDelaySortField =
-  | ProductionPlanSortField.productionDelay
-  | ProductionPlanSortField.calculatedStartTimeDelay;
-
 const state = reactive({
   positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
@@ -709,6 +768,7 @@ const state = reactive({
   isShowAssembleOperationModal: false,
   isShowPTByParentModal: false,
   isShowUserModal: false,
+  isShowEquipmentModal: false,
   isShowOrdersModal: false,
   isShowMarkModal: false,
   isShowOperationByPtModal: false,
@@ -730,24 +790,25 @@ const state = reactive({
   >
 });
 
-type ExecutiveHeaderItem =
-  | {
-      column: ITableSortItem<tablesEnumConfig>;
-      key: tablesEnumConfig;
-      type: 'column';
-      dataTestid?: string;
-    }
-  | {
-      key: 'marks';
-      type: 'marks';
-    };
+let previousDisplayRows: IExecutiveDisplayRow[] = [];
 
-type ExecutiveResultRowCell = {
-  classes: string[];
-  colspan: number;
-  key: string;
-  value: number | string;
-};
+/** Модель отображения объединяет строки, а модель переноса содержит только настоящие ПЗ. */
+const displayRows = computed<IExecutiveDisplayRow[]>({
+  get: () =>
+    getExecutiveDisplayRows<IExecutiveContentItem>(
+      state.positions,
+      props.additionalRows,
+      props.sortByStartTime,
+      props.hasMorePositions
+    ),
+  set: rows => {
+    // Индексы события Draggable относятся к общей таблице до перестановки.
+    previousDisplayRows = displayRows.value;
+    state.positions = rows.flatMap(row =>
+      row.kind === 'production' ? [row.position] : []
+    );
+  }
+});
 
 /**
  * Проверяет, относится ли колонка к группе отметок о выполнении.
@@ -1103,7 +1164,7 @@ const renderMarkCell = (
   key: tablesEnumConfig,
   data: { position: IExecutiveContentItem; pIdx: number },
   mark?: IExecutiveMark
-) => {
+): VNodeChild => {
   // Для заполненной отметки test-id содержит id отметки.
   const markTestId = mark
     ? `Mark${mark.id}-${getMarkCellTestSuffix(key)}`
@@ -1119,13 +1180,105 @@ const renderMarkCell = (
   );
 };
 
+/** Рендерит независимый выбор оборудования текущей операции или её доли. */
+const renderEquipmentCell = (data: {
+  position: IExecutiveContentItem;
+}): VNodeChild => {
+  const typeOperationId = data.position.currentOperation?.typeOperationId ?? 0;
+
+  return h(
+    ProductionTaskExecuterCell,
+    getExecuterSplitBindings(data.position),
+    {
+      default: () =>
+        h(
+          BaseFilter,
+          {
+            class: 'executive-table__equipment-filter',
+            isSearch: true,
+            isUseAnchor: true,
+            title: '',
+            dataTestid: `${props.dataTestid}-Row${data.position.id}-Equipment-Filter`,
+            options:
+              stateEquipment.optionsByTypeOperationId[typeOperationId] || [],
+            onUnmountOpenOnce: (): void => {
+              if (
+                !stateEquipment.optionsByTypeOperationId[typeOperationId]
+                  ?.length
+              ) {
+                void loadEquipmentForFilter(typeOperationId);
+              }
+            },
+            onUnmountPagination: (): void => {
+              void paginate(typeOperationId);
+            },
+            onChange: (id: string): void => {
+              const equipment = getEquipmentById(id);
+
+              if (!equipment) return;
+
+              // Сохраняем ресурс той же доли, которую показывает строка.
+              emit(
+                'unmount-change-equipment',
+                data.position.operationPositionId,
+                equipment.id,
+                data.position.assignmentId
+              );
+            }
+          },
+          {
+            body: slotProps =>
+              h('div', { class: 'executive-table__executer-wrapper' }, [
+                data.position.responsibleEquipment
+                  ? h(
+                      'div',
+                      {
+                        class: 'executive-table__executer link',
+                        onClick: (): void => {
+                          // Открываем задания оборудования штатным маршрутом.
+                          void router.push({
+                            name: 'task-by-equipment',
+                            params: {
+                              taskId: 'null',
+                              equipmentId: data.position.responsibleEquipment.id
+                            }
+                          });
+                        }
+                      },
+                      data.position.responsibleEquipment.name
+                    )
+                  : null,
+                h(
+                  Button,
+                  {
+                    class: 'executive-table__executer-button',
+                    size: SizesEnum.little,
+                    type: ButtonTypeEnum.secondary,
+                    onClick: slotProps.closeOpenList
+                  },
+                  () =>
+                    data.position.responsibleEquipment
+                      ? h(Icon, {
+                          name: IconNameEnum.reset,
+                          width: 16,
+                          height: 16
+                        })
+                      : 'Выбрать'
+                )
+              ])
+          }
+        )
+    }
+  );
+};
+
 const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
   const visibleItems: ITableSortItem<tablesEnumConfig>[] = [];
 
   const marksRender = (data: {
     position: IExecutiveContentItem;
     pIdx: number;
-  }) =>
+  }): VNodeChild =>
     h(
       TableTd,
       {
@@ -1187,6 +1340,22 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 
   for (const item of visibleColumns.value) {
     switch (item) {
+      case tablesEnumConfig.responsibleEquipment:
+        visibleItems.push({
+          key: item,
+          headerLabel: data =>
+            renderExecutiveContentHeader(
+              data,
+              'Оборудование',
+              'ExecutiveTable-Th-Equipment',
+              false
+            ),
+          width: 140,
+          dataTestId: 'ExecutiveTable-Th-Equipment',
+          render: renderEquipmentCell
+        });
+        break;
+
       case tablesEnumConfig.responsibleUserName:
         {
           visibleItems.push({
@@ -1195,11 +1364,11 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               renderExecutiveContentHeader(
                 data,
                 'Исполнитель',
-                'ExecutiveTable-Th-Equipment',
+                'ExecutiveTable-Th-ResponsibleUser',
                 false
               ),
             width: 140,
-            dataTestId: 'ExecutiveTable-Th-Equipment',
+            dataTestId: 'ExecutiveTable-Th-ResponsibleUser',
             render: (data: { position: IExecutiveContentItem }) =>
               h(
                 ProductionTaskExecuterCell,
@@ -1423,7 +1592,16 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
 
             return h(
               TableTd,
-              { class: ['executive-table__td center', alert.className] },
+              {
+                class: [
+                  'executive-table__td center',
+                  alert.className,
+                  getOperationPathWorkStartBorderClass(
+                    data.position.workStartCalcType,
+                    data.position.isManualStartTime
+                  )
+                ]
+              },
               () => [
                 data.position.startTime,
                 alert.tooltip
@@ -2407,13 +2585,23 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
 });
 
 const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveContentItem };
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveDisplayRow };
 }): void => {
-  const target = state.oldPositions[val.moved.newIndex];
+  const targetRow = previousDisplayRows[val.moved.newIndex];
 
-  if (val.moved.element.productionTaskId !== target.productionTaskId) {
+  // Внешняя задача не может стать источником или целью производственной очереди.
+  if (
+    val.moved.element.kind !== 'production' ||
+    targetRow?.kind !== 'production'
+  )
+    return;
+
+  const target = targetRow.position;
+  const source = val.moved.element.position;
+
+  if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {
-      sourceProductionTaskId: val.moved.element.productionTaskId,
+      sourceProductionTaskId: source.productionTaskId,
       targetProductionTaskId: target.productionTaskId,
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
     });
@@ -2422,7 +2610,7 @@ const handleChangeOrder = (val: {
 
   emit(
     'unmount-changed-idx',
-    val.moved.element.operationPositionId,
+    source.operationPositionId,
     target.idxByCurrentUser
   );
 };
@@ -2449,7 +2637,7 @@ const unmountChangeUser = (
   );
 };
 
-const unmountCloseModal = () => {
+const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
@@ -2459,6 +2647,7 @@ const unmountCloseModal = () => {
   state.isShowMarkModal = false;
   state.isShowOrdersModal = false;
   state.isShowUserModal = false;
+  state.isShowEquipmentModal = false;
   state.isShowPTByParentModal = false;
   state.selectedMarkItem = null;
   state.selectedMarkId = null;
@@ -2480,7 +2669,7 @@ watch(
   }
 );
 
-const handleClickName = (item: IExecutiveContentItem) => {
+const handleClickName = (item: IExecutiveContentItem): void => {
   state.selectedId = item.entityId;
   state.selectedType = item.type;
   switch (item.type) {
@@ -2496,7 +2685,7 @@ const handleClickName = (item: IExecutiveContentItem) => {
   }
 };
 
-const handleClickOperation = (item: IExecutiveContentItem) => {
+const handleClickOperation = (item: IExecutiveContentItem): void => {
   state.selectedId = item.id;
   // Сохраняем контекст задания при открытии из таблицы пользователя.
   state.selectProductionTaskId = item.productionTaskId;
@@ -2536,7 +2725,7 @@ const handleSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
-const handleClickCreateMark = (item: IExecutiveContentItem) => {
+const handleClickCreateMark = (item: IExecutiveContentItem): void => {
   if (item.type !== IzdType.detal && item.currentOperation?.idx === 1) {
     showMessage('', 'Невозможно создать отметку для данной операции', 'w');
     return;
@@ -2546,7 +2735,10 @@ const handleClickCreateMark = (item: IExecutiveContentItem) => {
   state.isShowMarkModal = true;
 };
 
-const handleClickMark = (item: IExecutiveContentItem, mark: IExecutiveMark) => {
+const handleClickMark = (
+  item: IExecutiveContentItem,
+  mark: IExecutiveMark
+): void => {
   state.selectedMarkId = mark.id;
   handleClickCreateMark(item);
 };
@@ -2560,9 +2752,16 @@ const handleLoadOptionsUsers = (typeOperationId: number): void => {
   }
 };
 
+/**
+ * Открывает страницу заданий выбранного исполнителя.
+ * @param id - Идентификатор назначенного сотрудника.
+ */
 const handleClickOnUser = (id: number): void => {
-  state.selectedId = id;
-  state.isShowUserModal = true;
+  // Используем общий список заданий сотрудника без ограничения по одному ПЗ.
+  void router.push({
+    name: 'task-by-user',
+    params: { taskId: 'null', userId: id }
+  });
 };
 
 /** Открывает родительские ПЗ только при разрешённом просмотре заданий. */

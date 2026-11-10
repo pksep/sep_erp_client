@@ -1,13 +1,14 @@
 <template>
   <ModalRight
     class="operation-path-modal"
+    data-tour-id="ModalOperationPathMetaloworking-Main"
+    width="1935px"
     display-close-btn
     :data-testid="dataTestid"
     :is-error="state.isEntityFetchError"
     :loader="state.loader && !state.fetchedMetaloworking"
-    :on-unmount-support="showProductionPathHelp"
+    :on-unmount-support="startProductionPathTour"
     :open
-    :width="isProductionTaskView ? '1650px' : '1681px'"
     @unmount-close="closeModal"
     @unmount-end-animation="emit('unmount-end-animation')"
     @unmount-refresh="initialize"
@@ -30,17 +31,13 @@
         :production-task-quantity="state.selectedProductionTaskQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
-        <template
-          v-if="isProductionTaskView"
-          #production-tasks="{ warehouseQuantity }"
-        >
+        <template #production-tasks>
           <OperationPathTasks
             ref="productionTasks"
             :entity-id="state.fetchedMetaloworking.detal.id"
             :entity-type="EntityTypes.detal"
             :production-task-id="state.selectedProductionTaskId"
-            :warehouse-quantity="warehouseQuantity"
-            @unmount-refresh="handleHeaderExecuterRefresh"
+            @unmount-refresh="handleHeaderExecuterRefresh(false)"
             @unmount-select="handleSelectProductionTask"
           />
         </template>
@@ -66,8 +63,7 @@
           role="status"
         >
           Для отображения данных выбранного ПЗ необходимо загрузить список ПЗ.
-          При ошибке нажмите «Повторить загрузку ПЗ» или выберите «ЗАКАЗАНО НА
-          СКЛАД».
+          При ошибке нажмите «Повторить загрузку ПЗ».
         </p>
         <OperationPathInfo
           v-else-if="
@@ -84,7 +80,7 @@
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
-          @unmount-refresh="initialize()"
+          @unmount-refresh="handleHeaderExecuterRefresh()"
         />
         <h3
           v-else
@@ -96,6 +92,7 @@
 
       <OperationPathAdditionalProcess
         ref="additionalProcess"
+        data-tour-id="ModalOperationPathMetaloworking-AdditionalProcess"
         :catalog-entity-id="state.fetchedMetaloworking?.detal?.id"
         :catalog-entity-type="EntityTypes.detal"
         :entity-id="props.metaloworkingId"
@@ -109,6 +106,7 @@
 
       <Accordion
         data-testid="ModalOperationPathMetaloworking-Materials"
+        data-tour-id="ModalOperationPathMetaloworking-Materials"
         title="Материалы"
         :open="state.openedTables.materials"
         :type="AccordionTypeEnum.minor"
@@ -119,6 +117,7 @@
         <MiniLoader v-if="state.isComplectationLoading" />
         <ComplectationTableNew
           v-else
+          hide-calculated-complectation-date
           :is-fetch-error="stateComplectTable.isFetchError"
           :items="stateComplectTable.materials"
           :type="IzdType.material"
@@ -138,6 +137,7 @@
         <div class="action-buttons__block">
           <YButton
             data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPathMetaloworking-Cancel"
             type="outline"
             @click="closeModal"
           >
@@ -146,6 +146,7 @@
 
           <YButton
             data-testid="ModalOperationPath-btn-Update"
+            data-tour-id="ModalOperationPathMetaloworking-Refresh"
             @click="handleClickRefresh"
           >
             Обновить
@@ -156,6 +157,7 @@
           <HtmlTablePrintControl
             button-size="medium"
             data-testid="ModalOperationPathMetaloworking-Button-Print"
+            data-tour-id="ModalOperationPathMetaloworking-Print"
             print-target="#spec_table"
             selection-key="components/Metalloworking/ModalOperationPathMetaloworking:print"
             type="outline"
@@ -170,6 +172,7 @@
           >
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-Export"
+              data-tour-id="ModalOperationPathMetaloworking-Export"
               type="outline"
               :aria-label="
                 exportDisabledReason
@@ -184,6 +187,7 @@
           </YTooltip>
           <YButton
             data-testid="ModalOperationPathMetaloworking-Button-History"
+            data-tour-id="ModalOperationPathMetaloworking-History"
             type="outline"
             @click="information?.openHistory()"
           >
@@ -196,6 +200,7 @@
           >
             <YButton
               data-testid="ModalOperationPathMetaloworking-Button-AddMark"
+              data-tour-id="ModalOperationPathMetaloworking-AddMark"
               type="outline"
               :disabled="!state.selectedOperation?.id"
               @click="addMarkChild"
@@ -210,6 +215,8 @@
 </template>
 <script setup lang="ts">
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
+import { useTour } from '@/extensions/use-tour';
+import { modalOperationPathMetaloworkingTour } from './modal-operation-path-metaloworking.tour';
 /**
  * [TemplateDiscovery]:
  * /metalloworkingsclad  Металлообработка склад
@@ -217,8 +224,8 @@ import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintContro
  * Кликнул на "Операции"
  */
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
-import { computed, reactive, ref, watch } from 'vue';
-import { useMetalworkingStore } from '@/stores/metaloworking';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
+
 import {
   IOperationPathHeaderOperation,
   TOperationPathComplectationTable
@@ -251,8 +258,9 @@ import OperationPathAdditionalProcess from '@/components/ProductionTask/Operatio
 import OperationPathTasks from '@/components/ProductionTask/OperationPathTasks.vue';
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { IOperationPathTaskContext } from '@/components/ProductionTask/interface/operation-path-tasks';
+import useMetalloworking from '@/api/metalloworking';
 
-const metalworkingStore = useMetalworkingStore();
+const metalworkingApi = useMetalloworking();
 const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
 
 const {
@@ -265,12 +273,6 @@ const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
   {}
 );
-
-/** Выбирает вид по контексту открытия, независимо от текущего выбора склада/ПЗ. */
-const isProductionTaskView = computed<boolean>(() => {
-  // Наличие ПЗ у сущности само по себе не включает новый вид модалки.
-  return Boolean(props.productionTaskId);
-});
 
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
@@ -323,7 +325,7 @@ const additionalProcess = ref<InstanceType<
   typeof OperationPathAdditionalProcess
 > | null>(null);
 
-/** Переключает производственный путь между складским количеством и выбранным ПЗ. */
+/** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {
@@ -384,18 +386,6 @@ const handleActiveOperationPosition = (
   state.activeProductionTaskId = productionTaskId;
 };
 
-/**
- * Показывает краткую подсказку для заголовка производственного пути.
- */
-const showProductionPathHelp = (): void => {
-  // Иконка поддержки в заголовке соответствует состоянию из макета.
-  showMessage(
-    '',
-    'Здесь отображаются операции, отметки и комплектация производственной позиции',
-    'i'
-  );
-};
-
 const unmountSelectOperation = (operation: ModelOperation): void => {
   if (!operation.id) return;
 
@@ -420,8 +410,7 @@ const unmountChangeOperations = async (
 ): Promise<void> => {
   emit('unmount-change-operations', opreations);
   // Общий запрос техпроцесса не содержит обогащения выбранного ПЗ.
-  await initialize();
-  await productionTasks.value?.refresh();
+  await handleHeaderExecuterRefresh();
 };
 
 const addMarkChild = () => {
@@ -473,6 +462,7 @@ const printPage = async (
         * {
           overflow: visible !important;
           height: auto !important;
+          max-height: none !important;
           max-width: 100% !important;
         }
         body {
@@ -512,7 +502,7 @@ const loadMetalworking = async (
     }
 
     // Выполняем основной запрос, необходимый для отображения модального окна.
-    const work = await metalworkingStore.fetchMetaloworkingById(
+    const work = await metalworkingApi.fetchById(
       props.metaloworkingId,
       productionTaskId
     );
@@ -660,49 +650,30 @@ const initialize = async (
 
 /**
  * Перечитывает заголовок и открытую таблицу ПЗ после смены оборудования.
- * @param productionTaskId ПЗ из события изменения назначения.
  */
 const handleHeaderExecuterRefresh = async (
-  productionTaskId?: number | null
+  refreshProductionTasks = true
 ): Promise<void> => {
-  // Обновляем данные без глобального loader, который размонтирует открытые таблицы.
-  await loadMetalworking(
-    productionTaskId ??
-      (props.productionTaskId
-        ? state.selectedProductionTaskId
-        : state.activeProductionTaskId || props.productionTaskId)
-  );
-
-  // Закрытый аккордеон не выполняет запрос благодаря своему публичному методу.
+  // Сохраняем выбранный контекст и перечитываем даты после серверных пересчётов.
+  // Таблица уведомляет после собственного обновления; не запускаем второй цикл загрузки.
+  if (refreshProductionTasks) await productionTasks.value?.refresh();
+  await loadMetalworking(state.selectedProductionTaskId);
   await additionalProcess.value?.refreshIfOpen();
-};
-
-/**
- * Перечитывает шапку после того, как таблица уже обновила свои данные.
- * @param productionTaskId ПЗ, таблица которого уже обновлена.
- */
-const handleAdditionalProcessExecuterRefresh = async (
-  productionTaskId: number | null
-): Promise<void> => {
-  // Таблица уже обновилась; перечитываем шапку без размонтирования аккордеона.
-  await loadMetalworking(
-    productionTaskId ??
-      (props.productionTaskId ? state.selectedProductionTaskId : undefined)
-  );
-};
-
-/**
- * Повторяет основную загрузку и уже раскрытую таблицу материалов.
- */
-const handleClickRefresh = async (): Promise<void> => {
-  await productionTasks.value?.refresh();
-  // Обновляем основную сущность прежним запросом модального окна.
-  await initialize();
-
-  if (Object.values(state.openedTables).some(Boolean)) {
-    // Раскрытые материалы обновляем и после предыдущей ошибки загрузки.
+  if (Object.values(state.openedTables).some(Boolean))
     await loadComplectation();
-  }
+};
+
+/** Обновляет связанные блоки после локального изменения остальных операций. */
+const handleAdditionalProcessExecuterRefresh = async (): Promise<void> => {
+  await productionTasks.value?.refresh();
+  await loadMetalworking(state.selectedProductionTaskId);
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
+};
+
+/** Обновляет все отображаемые блоки без сброса выбранного ПЗ. */
+const handleClickRefresh = async (): Promise<void> => {
+  await handleHeaderExecuterRefresh();
 };
 
 /**
@@ -750,6 +721,56 @@ watch(
     immediate: true
   }
 );
+
+const { startThisTour } = useTour(
+  'modal-operation-path-metaloworking-tour',
+  modalOperationPathMetaloworkingTour
+);
+
+/** Дожидается серверных данных обеих таблиц перед запуском тура. */
+const startProductionPathTour = async (): Promise<void> => {
+  if (state.loader) {
+    // Основной производственный путь может ещё загружаться.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.loader,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  if (
+    Object.values(state.openedTables).some(Boolean) &&
+    state.isComplectationLoading
+  ) {
+    // Открытая таблица появится в DOM после штатной загрузки комплектации.
+    await new Promise<void>(resolve => {
+      watch(
+        () => state.isComplectationLoading,
+        isLoading => {
+          if (!isLoading) resolve();
+        },
+        { once: true }
+      );
+    });
+  }
+
+  if (!props.open) return;
+
+  try {
+    // Раздел использует штатные запросы списка ПЗ и операций.
+    await additionalProcess.value?.openForTour();
+  } finally {
+    // useTour сохраняет только элементы, смонтированные к моменту запуска.
+    await nextTick();
+    if (props.open) startThisTour();
+  }
+};
 </script>
 
 <style scoped>

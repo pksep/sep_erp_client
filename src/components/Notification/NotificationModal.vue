@@ -71,8 +71,17 @@
     </div>
 
     <template #bottom>
+      <p
+        v-if="notificationStore.markAllReadError"
+        class="notification-modal__error"
+        data-testid="NotificationModal-ReadAllError"
+        role="alert"
+      >
+        {{ notificationStore.markAllReadError }}
+      </p>
+
       <div
-        class="short-information__buttons center_block"
+        class="notification-modal__buttons short-information__buttons center_block"
         data-testid="NotificationModal-Buttons"
       >
         <YButton
@@ -83,6 +92,22 @@
           @click="close"
         >
           Закрыть
+        </YButton>
+        <YButton
+          class="short-information__button"
+          data-testid="NotificationModal-Buttons-ReadAll"
+          data-tour-id="NotificationModal-Button-ReadAll"
+          type="primary"
+          :aria-busy="notificationStore.isMarkingAllRead"
+          :disabled="
+            notificationStore.isMarkingAllRead ||
+            notificationStore.isLoading ||
+            (notificationStore.getUnreadCount === 0 &&
+              notificationStore.unreadNotifications.length === 0)
+          "
+          @click="notificationStore.markAllRead"
+        >
+          {{ notificationStore.isMarkingAllRead ? 'Читаем…' : 'Прочитать все' }}
         </YButton>
       </div>
     </template>
@@ -167,7 +192,7 @@ const observeLoadMoreTrigger = () => {
 const intersectionObserver = new IntersectionObserver(
   entries => {
     entries.forEach(async entry => {
-      if (!entry.isIntersecting) {
+      if (!entry.isIntersecting || !notificationStore.hasMore) {
         return;
       }
       await notificationStore.loadMore();
@@ -246,7 +271,11 @@ const unmountCloseModal = (): void => {
 };
 
 watch(
-  () => [props.open, notificationStore.getNotifications.length],
+  () => [
+    props.open,
+    notificationStore.getNotifications.length,
+    notificationStore.paginationRevision
+  ],
   async ([isOpen]) => {
     intersectionObserver.disconnect();
 
@@ -276,6 +305,15 @@ const { startThisTour } = useTour(
 </script>
 
 <style scoped>
+.notification-modal__error {
+  margin: 0 0 12px;
+  color: var(--status-errorDark);
+}
+
+.notification-modal__buttons {
+  gap: 20px;
+}
+
 .notification-modal {
   min-width: 587px;
 }

@@ -22,11 +22,8 @@ import {
   ICreateProductionOperationPos,
   IzdType,
   WorkloadByEntityDtoZodType,
-  IWorkloadByEntityResponse,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
-  ModelAssemble,
-  ModelMetaloworking,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   OrdersSummaryByEntityRowZodType,
@@ -47,6 +44,7 @@ import {
   IUnicalUsers,
   ModelStartTime
 } from '@pksep/zod-shared';
+import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -62,6 +60,8 @@ import { UpdateProductionTaskREsponsibleDtoZodType } from '@pksep/zod-shared/dis
 import type { IProductionTaskByEntity } from '@/api/interface/production-task-by-entity.interface';
 import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-operation-position-start-time.interface';
 import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
+import type { IProductionTaskPlanResponse } from './interface/production-task-plan.interface';
+import type { IWorkloadCalendarResponse } from './interface/workload-calendar-response.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -77,6 +77,22 @@ export type IOrdersSummaryByEntityResponse = {
 };
 
 const useProductionTask = () => {
+  /** Сохраняет норму одного дня через штатный пересчёт календаря ресурса. */
+  const fetchSetResourceWorkday = async (
+    data: ResourceWorkday
+  ): Promise<ResourceWorkday> => {
+    // Сервер связывает норму с типом ресурса, его ID и конкретной датой.
+    const result = await serverApi.post<ResourceWorkday>(
+      '/production-task/resource-workday',
+      data,
+      {
+        parsed: true
+      }
+    );
+
+    return ResourceWorkdaySchema.parse(result);
+  };
+
   /**
    * Возвращает пользовательские номера ПЗ для пачки внутренних id.
    * @param data - Внутренние идентификаторы производственных заданий.
@@ -101,13 +117,13 @@ const useProductionTask = () => {
    */
   const fetchPlanForProductionTask = async (
     data: PlanForProductionTaskDtoZodType
-  ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> => {
+  ): Promise<IProductionTaskPlanResponse> => {
     // Отправляем параметры плана через единый HTTP-клиент приложения.
     const response = await serverApi.post('/production-task/by-plan', data, {
       parsed: true
     });
 
-    // Возвращаем ответ для обновления состояния production-task store.
+    // Возвращаем плоскую страницу для локального состояния формы ПЗ.
     return response;
   };
 
@@ -621,7 +637,7 @@ const useProductionTask = () => {
 
   const fetchWorkloadByEntity = async (
     data: WorkloadByEntityDtoZodType
-  ): Promise<IWorkloadByEntityResponse[]> => {
+  ): Promise<IWorkloadCalendarResponse[]> => {
     const response = await serverApi.post(
       `/production-task/workload-by-entity`,
       data,
@@ -858,6 +874,7 @@ const useProductionTask = () => {
   };
 
   return {
+    fetchSetResourceWorkday,
     fetchCreateProductionTask,
     fetchProductionTasksWithOperations,
     fetchUpdateProductionTaskDueDate,

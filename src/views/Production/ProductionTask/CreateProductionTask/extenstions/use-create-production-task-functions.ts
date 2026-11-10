@@ -41,6 +41,8 @@ import {
 } from '@/extensions/filters/query-filter-utils';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { IOperationResourceSelection } from '../../interfaces/parallel-assignment';
+import { useTableRows } from '@/extensions/use-table-rows';
+import type { TProductionTaskPlanRow } from '@/api/interface/production-task-plan.interface';
 
 export interface ICreateProductionTaskFunctionsOptions {
   state: ICreateProductionTaskState;
@@ -95,20 +97,23 @@ export const useCreateProductionTaskFunctions = (
   });
 
   const productionTaskStore = useProductionTaskStore();
+  const metalworkingPlan = useTableRows<TProductionTaskPlanRow>();
+  const assemblyPlan = useTableRows<TProductionTaskPlanRow>();
+  const productionTaskApi = useProductionTask();
 
   // Храним независимый снимок фильтров, меняющих серверную рекомендацию.
   let quantityRecommendationFilterKey: string | null = null;
 
   const getProductionTask = computed(() =>
     state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMo
-      : productionTaskStore.getProductionTaskAss
+      ? metalworkingPlan.rows.value
+      : assemblyPlan.rows.value
   );
 
   const getProductionTaskCount = computed(() =>
     state.productionOperationType === StockOrderType.metall
-      ? productionTaskStore.getProductionTaskMoCount
-      : productionTaskStore.getProductionTaskAssCount
+      ? metalworkingPlan.count.value
+      : assemblyPlan.count.value
   );
 
   /**
@@ -213,14 +218,47 @@ export const useCreateProductionTaskFunctions = (
       ? state.uniqueOperationsAss
       : state.uniqueOperationsMo;
 
+  /** Обновляет отметки видимых строк, сохраняя выбор скрытых позиций. */
   const unmountPosition = (selectedItems: IProductionTaskItem[]): void => {
+    // Выбор хранится отдельно от результата текущего фильтра и страниц сервера.
+    const selectedById = new Map(
+      state.selectedAvailablePositions.map(item => [item.id, item])
+    );
+
+    for (const item of selectedItems) {
+      // Только явное снятие галочки у загруженной строки отменяет её выбор.
+      if (item.isSelected) {
+        selectedById.set(item.id, item);
+      } else {
+        selectedById.delete(item.id);
+      }
+    }
+
+    state.selectedAvailablePositions = [...selectedById.values()];
     state.items = selectedItems;
   };
 
+  /** Переносит весь выбор первого шага, включая невидимые сейчас позиции. */
   const handleAddPositions = (): void => {
-    state.selectedPositionPO = state.selectedPositionPO.concat(
-      state.items.filter(item => item.isSelected)
+    // Прямой выбор единственной позиции при разделении также проходит этим путём.
+    unmountPosition(state.items);
+
+    const addedById = new Map(
+      state.selectedPositionPO.map(item => [item.id, item])
     );
+
+    // Сохраняем порядок видимых строк, затем добавляем скрытые, исключая дубли.
+    for (const item of [
+      ...state.items.filter(item => item.isSelected),
+      ...state.selectedAvailablePositions
+    ]) {
+      if (!addedById.has(item.id)) addedById.set(item.id, item);
+    }
+
+    state.selectedPositionPO = [...addedById.values()];
+
+    // Добавленные позиции больше не являются ожидающим выбором первого шага.
+    state.selectedAvailablePositions = [];
     state.items = state.items.map(item => ({ ...item, isSelected: false }));
   };
 
@@ -232,6 +270,9 @@ export const useCreateProductionTaskFunctions = (
     filters: IFilterObjectProdTask,
     newPage = 0
   ): Promise<void> => {
+    // Фиксируем выбор до замены списка первой страницей нового результата.
+    unmountPosition(state.items);
+
     // Скрываем предыдущую ошибку перед новой попыткой загрузки.
     state.isErrorFetch = false;
 
@@ -319,7 +360,7 @@ export const useCreateProductionTaskFunctions = (
 
       state.historySearch = detailSorting;
 
-      const res = await productionTaskStore.fetchPlanForProductionTask(
+      const res = await productionTaskApi.fetchPlanForProductionTask(
         state.filterObject as PlanForProductionTaskDtoZodType
       );
 
@@ -331,6 +372,17 @@ export const useCreateProductionTaskFunctions = (
         state.isErrorFetch = true;
         return;
       }
+
+      // План хранится внутри текущей формы, отдельно для каждого вида работ.
+      const plan =
+        state.productionOperationType === StockOrderType.metall
+          ? metalworkingPlan
+          : assemblyPlan;
+      plan.rows.value = state.filterObject.page
+        ? plan.rows.value.concat(res.rows)
+        : res.rows;
+      // Как и прежде, общее количество фиксируется на первой странице.
+      if (!state.filterObject.page) plan.count.value = res.count;
 
       state.countReadinessToComplectation = res.complect?.length || 0;
       state.readinesstoComplectationIds = res.complect;
@@ -346,14 +398,17 @@ export const useCreateProductionTaskFunctions = (
           const previousItemsById = new Map(
             state.items.map(item => [item.id, item])
           );
+          const selectedIds = new Set(
+            state.selectedAvailablePositions.map(item => item.id)
+          );
 
           state.items = getProductionTask.value.map(item => {
-            // Предыдущее состояние строки нужно для выделения и ручного количества.
+            // Количество переносим по прежним правилам, выбор берём из общего списка.
             const previousItem = previousItemsById.get(item.id);
 
             return {
               ...item,
-              isSelected: previousItem?.isSelected ?? false,
+              isSelected: selectedIds.has(item.id),
               myQuantity: shouldPreserveManualQuantity
                 ? previousItem?.myQuantity ?? item.myQuantity
                 : item.myQuantity,
@@ -363,6 +418,9 @@ export const useCreateProductionTaskFunctions = (
           state.allCount = getProductionTaskCount.value;
         }
       }
+
+      // Обновляем снимки отмеченных строк актуальными данными и количеством сервера.
+      unmountPosition(state.items);
 
       // Обновляем снимок только после успешного ответа и применения новых строк.
       quantityRecommendationFilterKey =

@@ -75,6 +75,7 @@ export interface IOperationAssignmentsEmit {
 }
 
 export interface IModalSplitOperationProps {
+  allowTaskSplit?: boolean;
   task: ProductionTaskWithSubtasksZodType;
   productionOperationPosId: number;
   initialOperationPositionId?: number | null;
@@ -82,6 +83,7 @@ export interface IModalSplitOperationProps {
 }
 
 export interface IModalSplitOperationEmit {
+  (e: 'unmount-split-task'): void;
   (e: 'unmount-close'): void;
   (e: 'unmount-split-completed'): void;
 }

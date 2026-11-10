@@ -104,7 +104,7 @@ import {
   IAssemblyKitByParent,
   ITableAssemblyKitItem
 } from './interfaces/interfaces';
-import { useAssembleStore } from '@/stores/assemble';
+import useAssemble from '@/api/assemble';
 import {
   IGetKitsByParents,
   IzdType,
@@ -117,7 +117,7 @@ import TableAssemblyKits from '@/components/Assembly/TableAssemblyKits.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
 
-const assemblyStore = useAssembleStore();
+const assembleApi = useAssemble();
 
 const props = withDefaults(defineProps<IAssemblyKitByParent>(), {});
 const emits = defineEmits<IYModalEmit>();
@@ -179,7 +179,7 @@ const init = async (): Promise<void> => {
   stateNew.loader = true;
   try {
     // Выполняем основной запрос модального окна.
-    const data = await assemblyStore.getKitsByParents(
+    const data = await assembleApi.fetchKitsByParents(
       props.entityId,
       props.entityType
     );

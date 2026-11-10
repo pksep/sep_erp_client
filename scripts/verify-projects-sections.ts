@@ -350,6 +350,8 @@ await check(
       render,
       setup: () => ({
         ...refs,
+        taskBoardProjectsStore: store,
+        projectCreators: new Map(),
         projectSections: sections,
         projectSectionGroups: groups,
         mainTaskContext: null,
@@ -415,7 +417,10 @@ await check(
       'ProjectsActivity',
       'ModalProject',
       'ProjectMembersBadge',
-      'ActivityCounter'
+      'AccordionButton',
+      'ActivityCounter',
+      'BoardUserAvatar',
+      'YTooltip'
     ]) {
       app.component(
         name,
@@ -427,7 +432,7 @@ await check(
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     app.component(
-      'TaskCard',
+      'YTable',
       defineComponent({ render: (): ReturnType<typeof h> => h('div') })
     );
     const taskTemplate = parse(
@@ -445,8 +450,10 @@ await check(
         setup: (props, { emit }) => ({
           scope: props.scope,
           title: props.title,
-          selectedStatus: null,
+          selectedStatuses: [],
+          setStatuses: (): void => {},
           statusOptions: [{ key: 'all', value: 'Все статусы' }],
+          columns: [],
           visibleItems: [],
           state: { loading: false, hasMore: false },
           sectionPreferences: {

@@ -8,8 +8,6 @@ import {
   CreateInstrumentDtoType,
   CreatePTInstrumentDtoType,
   IGetArchiveEntities,
-  InstansTypeInstrument,
-  InstrumentPaginationDtoType,
   ModelInstrument,
   ModelNameInstrument,
   ModelPInstrument,
@@ -99,80 +97,6 @@ export const useInstrumentStore = defineStore('instrument', {
 
       this.fetchAllInstrumentsType();
       showMessage('', 'Тип успешно обновлен', 's');
-    },
-    /** Загружает страницу типов инструмента. */
-    async fetchAllTypeInstrumentPagination(
-      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
-    ): Promise<void> {
-      // Сохраняем прежнюю нормализацию объекта фильтров store.
-      data.instance_type = data.instans || 0;
-      delete data.instans;
-
-      const res = await instrumentApi.fetchTypeInstrumentPagination(data);
-      if (data.page === 0) {
-        this.setAllTypeInstrumentPagination(res);
-      } else {
-        if (res.rows.length === 0) {
-          this._InstrumentTypeCount = this._InstrumentType?.length || 0;
-        } else {
-          this.pushAllTypeInstrumentPagination(res);
-        }
-      }
-    },
-    /**
-     * Загружает страницу подтипов инструмента и корректирует count,
-     * если API вернул пустую страницу при завышенном общем количестве.
-     * @param data Параметры пагинации и фильтрации подтипов инструмента.
-     */
-    async fetchAllSubtypeInstrumentPagination(
-      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
-    ): Promise<void> {
-      // Приводим значение instance к полю, которое ожидает API.
-      data.instance_type = data.instans || 0;
-      // Удаляем UI-поле, чтобы не отправлять его на backend.
-      delete data.instans;
-      const res = await instrumentApi.fetchSubtypeInstrumentPagination(data);
-      if (data.page === 0) {
-        // Первая страница полностью заменяет текущий список.
-        this.setAllSubtypeInstrumentPagination(res);
-      } else {
-        if (res.rows.length === 0) {
-          // Если следующая страница пустая, ограничиваем count фактической длиной.
-          this._subtypeInstrumentCount = this._subtypeIntstrument?.length || 0;
-        } else {
-          // Непустые страницы добавляем к уже загруженным данным.
-          this.pushAllSubtypeInstrumentPagination(res);
-        }
-      }
-    },
-    /**
-     * Загружает страницу инструментов и корректирует count,
-     * если API вернул пустую страницу при завышенном общем количестве.
-     * @param data Параметры пагинации и фильтрации инструментов.
-     */
-    async fetchAllInstrumentPagination(
-      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
-    ): Promise<void> {
-      // Приводим значение instance к полю, которое ожидает API.
-      data.instance_type = data.instans || 0;
-      // Удаляем UI-поле, чтобы не отправлять его на backend.
-      delete data.instans;
-      const res = await instrumentApi.fetchInstrumentPagination(data);
-
-      if (data.page === 0) {
-        // Первая страница полностью заменяет текущий список.
-        this.setAllInstrumentPagination(res);
-        // Сбрасываем выбранный инструмент после обновления основной страницы.
-        this.addOneNameInstrument(null);
-      } else {
-        if (res.rows.length === 0) {
-          // Если следующая страница пустая, ограничиваем count фактической длиной.
-          this._instrumentCount = this._instrument?.length || 0;
-        } else {
-          // Непустые страницы добавляем к уже загруженным данным.
-          this.pushAllInstrumentPagination(res);
-        }
-      }
     },
     /** Создаёт подтип инструмента и добавляет его в список. */
     async addNewPTInstrument(data: CreatePTInstrumentDtoType): Promise<void> {

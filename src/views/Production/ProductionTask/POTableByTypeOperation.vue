@@ -202,7 +202,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@pksep/zod-shared';
-import { useEquipmentStore } from '@/stores/equipment';
+import useEquipmentApi from '@/api/equipment';
 import TableImage from '@/UI/TableImage.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { showMessage } from '@/utils';
@@ -216,7 +216,7 @@ import type {
 
 const usersStore = useUsersStore();
 const emits = defineEmits<{ (event: 'entity-closed'): void }>();
-const equipmentStore = useEquipmentStore();
+const equipmentApi = useEquipmentApi();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const defaultUser = ref<(IOperationUserOption | null | undefined)[] | null>(
@@ -232,7 +232,6 @@ const state = reactive({
   getEquipmentsForMultiselect: [] as IOperationEquipmentOption[],
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   getUsers: computed(() => usersStore.getUsers),
-  getEquipments: computed(() => equipmentStore.allEquipment),
   entityId: null as number | null,
   isShowDetalModal: false,
   isShowProductModal: false,
@@ -397,7 +396,7 @@ const getEquipmentOptions = (
 };
 
 /**
- * Выставляет позиции первое доступное оборудование по умолчанию.
+ * Выставляет позиции первое доступное оборудование, связанное с типом операции.
  *
  * @param item - Позиция операции, для которой нужно выставить оборудование.
  * @param index - Индекс позиции в таблице для синхронизации v-model фильтра.
@@ -421,12 +420,12 @@ const setDefaultAvailableEquipment = (
     !isEquipmentDisabledForItem(item, selectedEquipmentId);
 
   if (!isSelectedAvailable) {
-    // Ищем первое оборудование, которое не заблокировано для этой позиции.
+    // Автоматически выбираем только привязанный к типу операции свободный станок.
     const firstAvailableEquipment = getEquipmentOptions(item).find(
-      equipment => !equipment.disabled
+      equipment => equipment.used && !equipment.disabled
     );
 
-    // Записываем доступное оборудование или очищаем выбор, если вариантов нет.
+    // Без подходящего станка оставляем выбор пустым для ручного назначения.
     item.selectedEquipments = firstAvailableEquipment
       ? [firstAvailableEquipment.id]
       : [];
@@ -517,11 +516,11 @@ onMounted(async () => {
       );
   }
 
-  // Обновляем общий справочник оборудования перед построением options.
-  await equipmentStore.fetchAllEquipment(true);
+  // Получаем исходный список только для вариантов выбора текущей таблицы.
+  const equipments = await equipmentApi.fetchAllEquipment(true);
 
   // Получаем оборудование, связанное с текущим типом операции.
-  const equipmentResult = await equipmentStore.getEquipmentsByTypeOperation(
+  const equipmentResult = await equipmentApi.fetchByTypeOperation(
     props.typeOperationId
   );
 
@@ -535,7 +534,7 @@ onMounted(async () => {
     );
 
     // Все станки доступны; прикреплённые идут первыми в сохранённом порядке типа операции.
-    state.getEquipmentsForMultiselect = state.getEquipments
+    state.getEquipmentsForMultiselect = equipments
       .map(
         (equipment): IOperationEquipmentOption => ({
           ...equipment,

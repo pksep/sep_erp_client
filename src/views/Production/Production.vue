@@ -182,8 +182,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, onMounted, ref, watch } from 'vue';
-import { useProductionTaskStore } from '@/stores/production-task';
+import { reactive, onMounted, ref, watch } from 'vue';
 import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -203,16 +202,12 @@ import {
   PRODUCTION_TASKS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
 
-const productionTaskStore = useProductionTaskStore();
 const onboardingStore = useOnboardingStore();
 
 const isProductionLoaded = ref(false);
 const isEquipmentLoaded = ref(false);
 
 const state = reactive({
-  getAllTaskForAllUser: computed(
-    () => productionTaskStore.getAllTaskForAllUser
-  ),
   allSubdivisionTypes: [
     EnumSubdivision.Assemble,
     EnumSubdivision.Sclad,

@@ -20,11 +20,11 @@
       :list-detal="props.listDetal"
       :refetch-data="props.refetchData"
       :search-string="props.searchString"
-      :total-items-count="canView ? detalStore.allDetalCount : 0"
+      :total-items-count="canView ? detalTable.allDetalCount : 0"
       :with-operations-items-count="
         canView ? state.withOperationsDetalCount.length : 0
       "
-      @clear-all-items-mutation="detalStore.clearDetal()"
+      @clear-all-items-mutation="detalTable.clearDetal()"
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
@@ -131,8 +131,10 @@ import { showMessage } from '@/utils';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
+import { useDetalTable } from '@/extensions/use-detal-table';
 
 const detalStore = useDetalStore();
+const detalTable = useDetalTable();
 const permissionsStore = usePermissionsStore();
 
 // Закрытая таблица остаётся видимой, но не раскрывает данные и не вызывает API.
@@ -155,7 +157,7 @@ const state = reactive({
   withOperationsDetalCount: [],
   allDetal: computed(() =>
     canView.value
-      ? detalStore.allDetal.filter(item =>
+      ? detalTable.allDetal.filter(item =>
           props.idsToIgnore !== undefined
             ? !props.idsToIgnore.includes(item.id)
             : item
@@ -289,13 +291,13 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   currentFetchId.value = fetchId;
 
   if (!props.refetchData) {
-    detalStore.clearDetal();
+    detalTable.clearDetal();
     return;
   }
 
   if (props.isParentFilterActive && !props.listDetal?.length) {
     state.withOperationsDetalCount = [];
-    detalStore.clearDetal();
+    detalTable.clearDetal();
     return;
   }
 
@@ -331,7 +333,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     });
 
   // Основная страница отправляется сразу при каждом поиске.
-  await detalStore.fetchAllDetalPagination(
+  await detalTable.fetchAllDetalPagination(
     parametrs,
     deleteOlds,
     () => fetchId === currentFetchId.value

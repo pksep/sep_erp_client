@@ -133,7 +133,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { useContactsStore } from '@/stores/contacts';
+
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
 import { EnumCompanyType, ModelContact } from '@pksep/zod-shared';
@@ -142,8 +142,9 @@ import Filter from '@/UI/Filter.vue';
 import { Table } from '@pksep/yui';
 import { useTemplateRef } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useContactTable } from '@/extensions/use-contact-table';
 
-const contactStore = useContactsStore();
+const contactTable = useContactTable();
 
 const emit = defineEmits(['select']);
 const props = withDefaults(defineProps<ISelectContactTableProps>(), {
@@ -154,8 +155,8 @@ const state = reactive({
   currentPage: 0,
   searchString: '',
   loader: false,
-  allContacts: computed(() => contactStore.allContacts),
-  allContactsCount: computed(() => contactStore.allContactsCount),
+  allContacts: computed(() => contactTable.allContacts),
+  allContactsCount: computed(() => contactTable.allContactsCount),
   checkedContacts: [],
   selectedContacts: [],
   params: null
@@ -243,7 +244,7 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async () => {
-  await contactStore.fetchAllContactsPagination({
+  await contactTable.fetchAllContactsPagination({
     page: state.currentPage,
     searchString: state.searchString,
     ...state.params

@@ -1005,11 +1005,22 @@ const renderChildrenCalculateNeedsTimeCell = (
     getLocalDateAndTime(data.item.childrenCalculateNeedsTime, true) || '-'
   );
 
-/**
- * Рендерит фактическую или расчётную просрочку начала работ.
- * @param data - Данные строки таблицы.
- * @returns VNode ячейки просрочки расчётного начала работ.
- */
+/** Показывает просрочку первой операции полного задания; пустое значение остаётся прочерком. */
+const renderWorkStartReadinessDelayCell = (
+  data: OperationRenderData
+): VNodeChild => {
+  const workStartReadinessDelay = data.item.workStartReadinessDelay;
+  const isNumberDelay = typeof workStartReadinessDelay === 'number';
+
+  // Директиву применяем только для фактически полученного числового значения.
+  return renderTextCellWithNumberDirective(
+    'center',
+    'OperationTable-tdWorkStartReadinessDelay',
+    isNumberDelay ? getTimeHoursFromMinutes(workStartReadinessDelay) : '-',
+    isNumberDelay
+  );
+};
+
 const renderCalculatedStartTimeDelayCell = (
   data: OperationRenderData
 ): VNodeChild => {
@@ -1308,6 +1319,22 @@ const visibleItems = computed<OperationColumn[]>(() => {
               getTimeHoursFromMinutes(data.item.productionDelay),
               true
             )
+        });
+        break;
+
+      case tablesEnumConfig.workStartReadinessDelay:
+        items.push({
+          key: item,
+          headerLabel: data =>
+            renderOperationHeader(
+              data,
+              'Просрочка готовности начала работ, ч',
+              'OperationTable-thWorkStartReadinessDelay',
+              'OperationTable-thWorkStartReadinessDelay',
+              false
+            ),
+          width: 100,
+          render: data => renderWorkStartReadinessDelayCell(data)
         });
         break;
 

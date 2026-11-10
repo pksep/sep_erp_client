@@ -6,15 +6,18 @@
     :style="avatarStyle"
     :title="props.name"
   >
+    <span v-if="!state.isImageLoaded" aria-hidden="true">{{ initials }}</span>
     <img
       v-if="imageUrl && !state.isImageBroken"
+      :key="imageUrl"
       alt=""
       decoding="async"
       loading="lazy"
+      :class="{ 'board-user-avatar__photo--loaded': state.isImageLoaded }"
       :src="imageUrl"
       @error="handleImageError"
+      @load="state.isImageLoaded = true"
     />
-    <span v-else aria-hidden="true">{{ initials }}</span>
   </span>
 </template>
 
@@ -33,7 +36,8 @@ const props = withDefaults(defineProps<IBoardUserAvatarProps>(), {
 });
 
 const state = reactive({
-  isImageBroken: false
+  isImageBroken: false,
+  isImageLoaded: false
 });
 
 /**
@@ -84,19 +88,23 @@ const avatarStyle = computed(() => ({
 const handleImageError = (): void => {
   // После первой ошибки больше не пытаемся отображать тот же URL.
   state.isImageBroken = true;
+  state.isImageLoaded = false;
 };
 
 watch(
-  () => props.image,
+  imageUrl,
   () => {
     // Новое изображение должно получить собственную попытку загрузки.
     state.isImageBroken = false;
-  }
+    state.isImageLoaded = false;
+  },
+  { flush: 'sync' }
 );
 </script>
 
 <style scoped>
 .board-user-avatar {
+  position: relative;
   display: inline-flex;
   flex: 0 0 var(--board-user-avatar-size);
   align-items: center;
@@ -114,10 +122,17 @@ watch(
 }
 
 .board-user-avatar img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+}
+
+.board-user-avatar img.board-user-avatar__photo--loaded {
+  opacity: 1;
 }
 
 .board-user-avatar > span {

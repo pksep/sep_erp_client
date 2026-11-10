@@ -16,21 +16,11 @@ export const taskByEquipmentTour: TourStep[] = [
     }
   },
   {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-CbedCalcType"]'
-    },
-    content: {
-      title: 'Тип расчёта сборок и изделий',
-      description:
-        'Независимый фильтр типа расчёта для таблицы сборок и изделий, её итогов и экспорта Excel.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="BasePage-Title"]' },
     content: {
       title: 'Производственные задания по оборудованию',
       description:
-        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Сборочные единицы и изделия показаны отдельно.'
+        'Основная таблица объединяет все типы расчёта заданий выбранного оборудования. По умолчанию строки идут по началу работ, от ранних к поздним. Детали, сборочные единицы и изделия показаны в одной таблице.'
     }
   },
   {
@@ -51,9 +41,9 @@ export const taskByEquipmentTour: TourStep[] = [
   {
     attachTo: { element: '[data-tour-id="TaskByEquipment-Filter-Settings"]' },
     content: {
-      title: 'Конфигурация таблиц',
+      title: 'Конфигурация таблицы',
       description:
-        'Кнопка справа от календарей открывает общую настройку видимости и позиций колонок обеих таблиц.'
+        'Кнопка справа от календарей открывает настройку видимости и позиций колонок единой таблицы.'
     }
   },
   // Workload Accordion
@@ -142,70 +132,13 @@ export const taskByEquipmentTour: TourStep[] = [
     content: {
       title: 'Печать производственных заданий',
       description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
+        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор не меняет настройки видимости таблицы.'
     }
   },
   {
     attachTo: {
       element: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]'
     },
-    content: {
-      title: 'Экспорт в Excel',
-      description:
-        'Откройте выбор столбцов справа, отметьте нужные и нажмите «Экспортировать». Файл появится в загрузках.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]'
-    },
-    content: {
-      title: 'Дата сборок и изделий',
-      description:
-        'Дата начала планирования для таблицы сборочных единиц и изделий.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]'
-    },
-    content: {
-      title: 'Диапазон сборок и изделий',
-      description:
-        'Фильтр сборочных единиц и изделий по выбранному диапазону дат начала работ.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]'
-    },
-    content: {
-      title: 'Требуемая готовность текущей операции',
-      description:
-        'Независимый фильтр по дате, к которой текущая операция должна быть готова. При заполнении обоих календарей отображается пересечение условий; клик по дню загрузки задаёт этот диапазон.'
-    }
-  },
-  {
-    attachTo: {
-      element: '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
-    },
-    content: {
-      title: 'Конфигурация таблиц',
-      description:
-        'Настройки столбцов также доступны рядом с фильтрами сборочных единиц и изделий. Обе кнопки открывают одну панель с общими настройками.'
-    }
-  },
-  ...createExecutiveTableTourSteps('TaskByEquipment-CbedTable'),
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-Cbed-Print"]' },
-    content: {
-      title: 'Печать сборок и изделий',
-      description:
-        'Откройте выбор столбцов справа от этого блока, отметьте нужные и нажмите «Печать». Выбор независим от других таблиц.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]' },
     content: {
       title: 'Экспорт в Excel',
       description:
@@ -226,17 +159,6 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
       printSelector: '[data-tour-id="TaskByEquipment-Automatic-Print"]',
       exportSelector: '[data-tour-id="TaskByEquipment-automatic-ExcelExport"]',
       tourIdPrefix: 'TaskByEquipment-AutomaticTable'
-    },
-    {
-      calendarSelectors: [
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Date"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Range"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-ReadyRange"]',
-        '[data-tour-id="TaskByEquipment-Filter-Cbed-Settings"]'
-      ],
-      printSelector: '[data-tour-id="TaskByEquipment-Cbed-Print"]',
-      exportSelector: '[data-tour-id="TaskByEquipment-cbed-ExcelExport"]',
-      tourIdPrefix: 'TaskByEquipment-CbedTable'
     }
   ];
 
@@ -254,6 +176,8 @@ const taskByEquipmentBaseColumnTourSelectors: Partial<
     '[data-tour-id="ExecutiveTable-Th-NumberPT"]',
   [tablesEnumConfig.responsibleEquipment]:
     '[data-tour-id="ExecutiveTable-Th-Equipment"]',
+  [tablesEnumConfig.responsibleUserName]:
+    '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]',
   [tablesEnumConfig.productionTaskDueDate]:
     '[data-tour-id="ExecutiveTable-Th-DateExecute"]',
   [tablesEnumConfig.description]:
@@ -401,7 +325,17 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Оборудование',
         description:
-          'Название оборудования. При наведении на плюсик в правом верхнем углу ячейки появляется подсказка «Разделить операцию». Нажатие открывает разделение операции между оборудованием.'
+          'Название оборудования открывает страницу его производственных заданий. При наведении на плюсик в правом верхнем углу ячейки появляется подсказка «Разделить операцию». Нажатие открывает разделение операции между оборудованием.'
+      }
+    },
+    {
+      attachTo: {
+        element: '[data-tour-id="ExecutiveTable-Th-ResponsibleUser"]'
+      },
+      content: {
+        title: 'Исполнитель',
+        description:
+          'Сотрудник текущей операции или её доли. Выберите сотрудника из списка; связанные с типом операции отмечены зелёным кружком. Нажатие на имя открывает страницу его производственных заданий при наличии права просмотра. Кнопка «+» открывает «Разделить операцию» для текущей строки.'
       }
     },
     {
@@ -484,7 +418,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Начало работ',
         description:
-          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. У разделённой операции время каждой доли задаётся независимо. Строки с неавтоматическим типом расчёта или вручную заданным началом выделены голубым фоном. Иконка руки показывает тип неавтоматического расчёта или подсказку «Начало работ задано вручную»; календарь редактирования ручной даты остаётся доступен. Вручную заданное начало входит только в группу «Остальные».'
+          'Начало работ по операции текущего оборудования. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо. Строки с неавтоматическим типом расчёта или вручную заданным началом выделены голубым фоном. Иконка руки показывает тип неавтоматического расчёта или подсказку «Начало работ задано вручную»; календарь редактирования ручной даты остаётся доступен. Вручную заданное начало входит только в группу «Остальные».'
       }
     },
     {
@@ -512,7 +446,7 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Просрочка готовности начала работ, ч',
         description:
-          'Начало работ - Расчётная дата изготовления предыдущей операции'
+          'Для первой операции сборки: начало работ минус самая поздняя расчётная дата изготовления ребёнка, дефицитного именно для этой комплектации. Для первой операции металлообработки: начало работ минус самая поздняя планируемая дата незакрытой поставки материала заготовки или материала из спецификации детали. Для второй и последующих операций: начало работ текущей операции минус расчётная дата изготовления на предыдущую операцию. Положительное значение — запас времени; отрицательное — предыдущая операция опаздывает.'
       }
     },
     {

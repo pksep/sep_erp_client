@@ -97,22 +97,6 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventarySubtypePagination(res);
       }
     },
-    /** Загружает страницу карточек инвентаря. */
-    async fetchInventaryPagination(
-      data: InventaryPaginationDtoType
-    ): Promise<void> {
-      // Сохраняем сброс выбранной карточки для первой страницы.
-      const res = await inventaryApi.fetchInventaryPagination(data);
-
-      if (!res) return null;
-
-      if (data.page === 0) {
-        this.setAllInventaryPagination(res);
-        this.addOneInventaryMytation(null);
-      } else {
-        this.pushAllInventaryPagination(res);
-      }
-    },
     /** Загружает все активные типы инвентаря. */
     async fetchAllInventary(): Promise<ModelPInventary[]> {
       // Сохраняем ответ в локальном справочнике типов.

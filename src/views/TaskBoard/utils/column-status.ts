@@ -15,15 +15,9 @@ export const COLUMN_STATUS_OPTIONS = [
   },
   {
     value: 'completed',
-    label: 'Завершено',
+    label: 'Завершено / На проверку',
     type: 'green',
     background: 'var(--tag-green-bg, #D8F2DA)'
-  },
-  {
-    value: 'in_review',
-    label: 'На проверке',
-    type: 'violet',
-    background: 'var(--tag-violet-bg, #E8DFFF)'
   },
   {
     value: 'archived',
@@ -35,6 +29,8 @@ export const COLUMN_STATUS_OPTIONS = [
 
 /** Нормализует сохранённый статус; старые колонки остаются без выбранного статуса. */
 export function normalizeColumnStatus(value: unknown): TColumnStatus | null {
+  if (value === 'in_review') return 'completed';
+
   return (
     COLUMN_STATUS_OPTIONS.find(option => option.value === value)?.value ?? null
   );

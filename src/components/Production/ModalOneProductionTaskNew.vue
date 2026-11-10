@@ -96,14 +96,10 @@
                 :key="type.tOperationId"
                 class="modal-one-product-task__link"
                 :to="{
-                  name:
-                    state.task.working_type === StockOrderType.ass
-                      ? 'production-task-by-toperation'
-                      : 'task-by-toperation-metalloworking',
+                  name: 'production-task-by-toperation',
                   query: {
                     productionTaskIds: state.task.id,
-                    tOperationId: type.tOperationId,
-                    productionOperationType: state.task.working_type
+                    tOperationId: type.tOperationId
                   }
                 }"
               >
@@ -261,12 +257,14 @@
   <Teleport to="body">
     <ModalSplitProductionTaskOperation
       v-if="state.task && selectedOperationSplitPositionId !== null"
+      :allow-task-split="props.allowTaskSplitFromOperation"
       :disabled="state.loader || getHasUnsavedChanges()"
       :initial-operation-position-id="props.initialSplitOperationPositionId"
       :production-operation-pos-id="selectedOperationSplitPositionId"
       :task="state.task"
       @unmount-close="handleCloseOperationSplit"
       @unmount-split-completed="handleOperationAssignmentsUpdated"
+      @unmount-split-task="handleSplitTaskFromOperation"
     />
     <ModalPTSort
       :decomposition-positions="state.decompositionPositions"
@@ -1415,8 +1413,25 @@ const handleOpenOperationSplit = (
   selectedOperationSplitPositionId.value = position.id;
 };
 
+/** Переводит форму ПП в существующий мастер создания под-ПЗ после проверки остатка. */
+const handleSplitTaskFromOperation = (): void => {
+  const position = state.task?.production_operation_pos.find(
+    item => item.id === selectedOperationSplitPositionId.value
+  );
+  if (!props.allowTaskSplitFromOperation || !position) return;
+
+  const entityId =
+    position.type === StockOrderType.ass ? position.ass_id : position.metall_id;
+  // Не закрываем форму операции, если штатные ограничения запрещают разделение ПЗ.
+  if (entityId && handleOpenSplit(entityId))
+    selectedOperationSplitPositionId.value = null;
+};
+
 /** Закрывает также служебную карточку при разделении со страницы исполнителя. */
 const handleCloseOperationSplit = (): void => {
+  // ModalRight повторяет close при размонтировании: переход к мастеру уже очистил позицию.
+  if (selectedOperationSplitPositionId.value === null) return;
+
   selectedOperationSplitPositionId.value = null;
 
   if (props.operationSplitOnly) unmountClose();
@@ -1552,6 +1567,8 @@ const saveChangedPositions = async (): Promise<boolean> => {
   try {
     if (!state.task) return false;
 
+    const draft = state.task;
+    const taskId = props.id;
     const currentOperationOrder = [...state.task.production_operation_pos]
       .sort((a, b) => a.idx - b.idx)
       .map(getEntityIdByOperationPos);
@@ -1624,9 +1641,24 @@ const saveChangedPositions = async (): Promise<boolean> => {
     }
 
     // Endpoint отвечает после постановки в очередь, поэтому ждём commit перед init().
-    await waitForProductionTaskPositionUpdates(
+    const savedTask = await waitForProductionTaskPositionUpdates(
       Array.from(updatedOperationPositionIds)
     );
+
+    // Ответ прежнего сохранения не должен изменять закрытую или новую карточку.
+    if (!props.open || props.id !== taskId || state.task !== draft)
+      return false;
+
+    // Принятие в очередь не подтверждает сохранение quantity и idx в БД.
+    if (updatedOperationPositionIds.size && !savedTask) {
+      showMessage(
+        '',
+        'Сохранение позиций ещё не подтверждено сервером. Введённые изменения оставлены в карточке. Проверьте данные позднее.',
+        'w'
+      );
+
+      return false;
+    }
 
     state.pendingPositionIds = {};
 

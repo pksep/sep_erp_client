@@ -23,16 +23,57 @@ const adapters = [
   ]
 ];
 
-for (const [name, path, mapper] of adapters.slice(0, 2)) {
+for (const [name, path, mapper] of adapters) {
+  if (name !== 'equipment') {
+    test(`${name}: keeps equipment and employee independent in a resource share`, () => {
+      const map = loadAdapter(path, mapper);
+      const source = {
+        ...fixture(1),
+        assignmentId: 82,
+        mainEquipment: { id: 18, name: 'Станок доли' },
+        responsibleUser: { id: 31, login: 'Исполнитель доли' }
+      };
+      const mapped = map(source);
+
+      assert.deepEqual(mapped.responsibleEquipment, source.mainEquipment);
+      assert.deepEqual(mapped.responsibleUser, source.responsibleUser);
+      assert.equal(mapped.assignmentId, 82);
+    });
+  }
+
   test(`${name}: maps assignment identity for independent manual start editing`, () => {
     const map = loadAdapter(path, mapper);
     const source = fixture(1);
     source.assignmentId = 82;
-    assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, 82);
+    source.isManualStartTime = true;
+    source.workStartCalcType = 'automatic';
+    const mapped = map(source, { id: 1, name: 'Станок' });
+    assert.equal(mapped.assignmentId, 82);
+    assert.equal(mapped.isManualStartTime, true);
+    assert.equal(mapped.workStartCalcType, 'automatic');
     delete source.assignmentId;
     assert.equal(map(source, { id: 1, name: 'Станок' }).assignmentId, null);
   });
 }
+
+test('equipment: displays the operation employee independently from the equipment resource', () => {
+  const map = loadAdapter(
+    'extensions/use-task-by-equipment-table.ts',
+    'getTaskByEquipmentItem'
+  );
+  const source = {
+    ...fixture(1),
+    responsibleUser: { id: 18, login: 'Исполнитель операции' }
+  };
+  const mapped = map(source, { id: 25, name: 'Станок' });
+  assert.deepEqual(mapped.responsibleUser, source.responsibleUser);
+  assert.deepEqual(mapped.executerEntity, { id: 25, label: 'Станок' });
+  source.responsibleUser = null;
+  assert.equal(
+    map(source, { id: 25, name: 'Станок' }).responsibleUser,
+    undefined
+  );
+});
 
 /** Loads the actual adapter functions without mounting pages or calling ERP APIs. */
 function loadAdapter(relativePath, mapperName) {

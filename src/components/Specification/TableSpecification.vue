@@ -232,7 +232,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { useSpecificationStore } from '@/stores/specification';
+import useSpecification from '@/api/specification';
 import { mergeAttributes } from '@/utils';
 import { ActionEntityTypes, ModelEdizm } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -246,7 +246,7 @@ const { $tt } = useTransate();
 const { canViewCatalogEntity, getCatalogEntityViewPermission } =
   useCatalogEntityPermissions();
 const edizmStore = useEdizmStore();
-const specificationStore = useSpecificationStore();
+const { fetchGetAttributesFromIds } = useSpecification();
 
 const { allTypeEdizm } = storeToRefs(edizmStore);
 
@@ -327,9 +327,10 @@ watch(
       ? state.tableSpecification[1]?.entities.map(item => item.id) || []
       : [];
     if (cbedIds.length || detalIds.length) {
-      const attributes = await specificationStore.getAttributesFromIds({
+      const attributes = await fetchGetAttributesFromIds({
         cbedIds,
         detalIds,
+        materialIds: [],
         attributes: ['id', 'discontinued', 'attention', 'description']
       });
 

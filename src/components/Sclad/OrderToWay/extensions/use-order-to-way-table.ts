@@ -4,7 +4,7 @@ import {
 } from '@/components/Sclad/OrderToWay/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
-import { useStockOrderStore } from '@/stores/stock-order';
+
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -15,7 +15,7 @@ import {
   ModelStockOrder,
   StockOrderType
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
+
 import { computed, nextTick, reactive, watch } from 'vue';
 import { createJsonPrintTable } from '@/utils/print/create-json-print-table';
 import { printTableSafely } from '@/utils/print/print-html-safely';
@@ -24,9 +24,11 @@ import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
-import { useDeliveriesStore } from '@/stores/deliveries';
+
 import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
+import { useStockOrderTable } from '@/extensions/use-stock-order-table';
+import { useDeliveryTable } from '@/extensions/use-delivery-table';
 
 const useOrderToWayTable = (
   options?: IExtenstionOptions & {
@@ -38,11 +40,12 @@ const useOrderToWayTable = (
     };
   }
 ) => {
-  const useStockOrder = useStockOrderStore();
-  const deliveriesStore = useDeliveriesStore();
-  const { getStockOrders, getStockOrdersCount } = storeToRefs(useStockOrder);
-  const { getAllDeliveries, getAllDeliveriesCount } =
-    storeToRefs(deliveriesStore);
+  const stockOrdersTable = useStockOrderTable();
+
+  const deliveriesTable = useDeliveryTable();
+
+  const { rows: getStockOrders, count: getStockOrdersCount } = stockOrdersTable;
+  const { getAllDeliveries, getAllDeliveriesCount } = deliveriesTable;
 
   const route = useRoute();
   const router = useRouter();
@@ -153,7 +156,7 @@ const useOrderToWayTable = (
               1: StockOrderType.ass,
               2: StockOrderType.metall
             };
-            res = await useStockOrder.fetchAllStockOrdersToWayPagination({
+            res = await stockOrdersTable.fetchAllStockOrdersToWayPagination({
               searchString: state.searchString,
               page: state.page,
               dateRange: date,
@@ -166,7 +169,7 @@ const useOrderToWayTable = (
           }
 
           if (state.type === 3) {
-            res = await deliveriesStore.fetchGetDeliveriesPagination({
+            res = await deliveriesTable.fetchGetDeliveriesPagination({
               dateRange: date,
               page: state.page,
               searchString: state.searchString,
@@ -246,8 +249,8 @@ const useOrderToWayTable = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      useStockOrder.clearStockOrders();
-      deliveriesStore.clearDelivery();
+      stockOrdersTable.clear();
+      deliveriesTable.clearDelivery();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее

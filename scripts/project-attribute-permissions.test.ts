@@ -24,6 +24,7 @@ describe('project custom attribute permissions', () => {
     state.attributesOwnerOnly = false;
     expect(access.value).toEqual({
       canEditFields: false,
+      canEditAssignees: false,
       canEditAttributes: true,
       canEditDescription: true,
       canEditDueDate: true,
@@ -89,6 +90,7 @@ describe('project custom attribute permissions', () => {
           props: { task: { id: 1 } },
           fieldPermissions: ref({
             canEditFields: false,
+            canEditAssignees: false,
             canEditAttributes: allowed,
             canEditDescription: true,
             canEditStartDate: false
@@ -130,7 +132,6 @@ describe('project custom attribute permissions', () => {
               customAttributeValues: { flag: true },
               priority: 'high',
               approvalStatus: 'yes',
-              assigneeIds: ['9'],
               tags: ['4'],
               dueDate: '2026-10-28',
               linkedEntity: { id: 2, type: 'detal', name: 'Part' }

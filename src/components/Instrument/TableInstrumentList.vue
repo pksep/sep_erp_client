@@ -2,6 +2,7 @@
   <Filter
     data-tour-id="TableInstrumentList-Filter-Filtr1-1"
     disable-sort-by-own
+    :hide-sort-by-own="route.name === 'basetools'"
     :initial-filter-params="state.filterParams"
     @unmount="unmountFilterParams"
   />
@@ -90,7 +91,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, reactive, watch } from 'vue';
-import { useInstrumentStore } from '@/stores/instrument';
+
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import Filter from '@/UI/Filter.vue';
@@ -111,12 +112,13 @@ import {
   setQueryBoolean,
   setQueryString
 } from '@/extensions/filters/query-filter-utils';
+import { useInstrumentTable } from '@/extensions/use-instrument-table';
 
 const ModalInstrumentInformation = defineAsyncComponent(
   () => import('@/components/Instrument/ModalInstrumentInformation.vue')
 );
 
-const instrumentStore = useInstrumentStore();
+const instrumentTable = useInstrumentTable();
 const route = useRoute();
 const { setQueries } = useFilters();
 
@@ -180,20 +182,20 @@ const state = reactive({
     subTypeId: null,
     itemId: null
   },
-  allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
-  allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
+  allTypeInstrument: computed(() => instrumentTable.allTypeInstrument),
+  allSubtypeInstrument: computed(() => instrumentTable.allSubtypeInstrument),
   allInstruments: computed(() =>
-    instrumentStore.allInstruments.filter(
+    instrumentTable.allInstruments.filter(
       item => !props.hiddenIds.includes(item.id)
     )
   ),
   allTypeInstrumentCount: computed(
-    () => instrumentStore.allTypeInstrumentCount
+    () => instrumentTable.allTypeInstrumentCount
   ),
   allSubtypeInstrumentCount: computed(
-    () => instrumentStore.allSubtypeInstrumentCount
+    () => instrumentTable.allSubtypeInstrumentCount
   ),
-  allInstrumentCount: computed(() => instrumentStore.allInstrumentCount)
+  allInstrumentCount: computed(() => instrumentTable.allInstrumentCount)
 });
 
 const subtypeInstrument = computed(() => state.instanceType);
@@ -239,13 +241,13 @@ const getInstrumentById = (id: number): ModelNameInstrument | undefined => {
 };
 
 const clearTypeInstrument = () => {
-  instrumentStore.clearTypeInstrument();
+  instrumentTable.clearTypeInstrument();
 };
 const clearSubtypeInstrument = () => {
-  instrumentStore.clearSubtypeInstrument();
+  instrumentTable.clearSubtypeInstrument();
 };
 const clearInstrument = () => {
-  instrumentStore.clearInstrument();
+  instrumentTable.clearInstrument();
 };
 
 /**
@@ -386,17 +388,17 @@ const updateFunction = {
   type: type =>
     updateTableData('type', type, {
       fetch: async parametrs =>
-        await instrumentStore.fetchAllTypeInstrumentPagination(parametrs)
+        await instrumentTable.fetchAllTypeInstrumentPagination(parametrs)
     }),
   subType: subType =>
     updateTableData('subType', subType, {
       fetch: async parametrs =>
-        await instrumentStore.fetchAllSubtypeInstrumentPagination(parametrs)
+        await instrumentTable.fetchAllSubtypeInstrumentPagination(parametrs)
     }),
   instrument: instrument =>
     updateTableData('instrument', instrument, {
       fetch: async parametrs =>
-        await instrumentStore.fetchAllInstrumentPagination(parametrs)
+        await instrumentTable.fetchAllInstrumentPagination(parametrs)
     })
 };
 

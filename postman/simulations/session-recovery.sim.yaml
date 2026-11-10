@@ -1,0 +1,12 @@
+simulation: session-recovery
+routing: path
+mocks:
+  - name: session
+    routeKey: session
+    path: ../mocks/session-recovery/default.js
+  - name: calendar
+    routeKey: calendar-api
+    path: ../mocks/session-recovery/default.js
+  - name: crm
+    routeKey: crm-api
+    path: ../mocks/session-recovery/default.js

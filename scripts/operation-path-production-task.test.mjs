@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import ts from 'typescript';
-import { compile } from '@vue/compiler-dom';
+import { compile, parse } from '@vue/compiler-dom';
 import * as Vue from 'vue';
-import { renderToString } from '@vue/server-renderer';
+import { renderToString } from 'vue/server-renderer';
 
 for (const [file, start, processField, entityField] of [
   ['components/Assembly/ModalOperationPath.vue', '<div data-testid="ModalOperationPath-OperationTable-Wrapper">', 'fetchedAssembleTechProcess', 'fetchedAssemble'],
@@ -232,25 +232,14 @@ for (const [file, load, entityField, processField, storeName, methodName, result
   ['components/Assembly/ModalOperationPath.vue', 'loadAssemble', 'fetchedAssemble', 'fetchedAssembleTechProcess', 'assembleStore', 'fetchAssembleById', { type_izd: 'cbed', cbed: { techProcesses: { id: 10 } } }],
   ['components/Metalloworking/ModalOperationPathMetaloworking.vue', 'loadMetalworking', 'fetchedMetaloworking', 'fetchedMetaloworkingProcess', 'metalworkingStore', 'fetchMetaloworkingById', { number_order: '51_1', detal: { techProcesses: { id: 10 } } }]
 ]) {
-  test(`${file}: only the opening task context enables the task view`, () => {
-    const props = { productionTaskId: undefined };
-    const state = { selectedProductionTaskId: 51 };
-    const { isProductionTaskView } = loadFunctions(file, ['isProductionTaskView'], {
-      props, state, computed: getter => getter
-    });
-    // Даже существующее ПЗ не включает новый вид без контекста открытия.
-    for (const taskId of [undefined, null, 0]) {
-      props.productionTaskId = taskId;
-      assert.equal(isProductionTaskView(), false);
-    }
-    props.productionTaskId = 51;
-    assert.equal(isProductionTaskView(), true);
-    // Выбор склада в модалке по ПЗ оставляет таблицу для возврата к заданию.
-    state.selectedProductionTaskId = null;
-    assert.equal(isProductionTaskView(), true);
-    // Переоткрытие той же модалки без ПЗ возвращает стандартный вид.
-    props.productionTaskId = undefined;
-    assert.equal(isProductionTaskView(), false);
+  test(`${file}: task selection is available from warehouse and task contexts`, () => {
+    const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+    const template = parse(source.slice(source.indexOf('<Information'), source.indexOf('</Information>') + '</Information>'.length));
+    const information = template.children[0];
+    const selectorSlot = information.children.find(node => node.type === 1 && node.tag === 'template');
+    assert.ok(selectorSlot, 'The header must expose the production-task selector');
+    assert.ok(selectorSlot.props.some(prop => prop.type === 7 && prop.name === 'slot' && prop.arg.content === 'production-tasks'));
+    assert.ok(!selectorSlot.props.some(prop => prop.type === 7 && prop.name === 'if'), 'Warehouse opening must also allow selecting a task');
   });
 
   test(`${file}: selected task survives refresh and warehouse explicitly clears the context`, async () => {

@@ -258,12 +258,13 @@ const createExcelExportRequest = (
   filters: getExcelExportFilters()
 });
 
+/** Сохраняет выбор Excel независимо от временного выбора столбцов печати. */
 const handleExcelColumnSelection = (columns: Set<string>): void => {
+  // Печать, Excel и таблица используют единый ключ workpiece для заготовки.
   selectedTableColumns.value = new Set(
-    Array.from(columns, column =>
-      column === 'workpiece'
-        ? 'material'
-        : (column as keyof IMetalloworkingTableOperationItem)
+    Array.from(
+      columns,
+      column => column as keyof IMetalloworkingTableOperationItem
     )
   );
 };

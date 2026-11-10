@@ -18,7 +18,7 @@ const useSupplyApi = (): ISupplyApi => {
     return result;
   };
 
-  // Публикуем существующий маршрут для store.
+  // Публикуем существующий маршрут для потребителей API.
   return { getNewNumberOrder };
 };
 
