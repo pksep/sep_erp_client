@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { WorkStartCalcType } from '@pksep/zod-shared';
+import { ClientError } from '@pksep/reqi';
 import OperationPathStartTimeControl from '@/components/ProductionTask/OperationPathStartTimeControl.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
@@ -16,6 +17,8 @@ vi.mock('@/stores/permissions', () => ({
     canRequirement: (): boolean => api.canUpdate
   })
 }));
+
+vi.mock('@/utils', () => ({ showMessage: vi.fn() }));
 
 enableAutoUnmount(afterEach);
 
@@ -61,6 +64,73 @@ beforeEach((): void => {
 });
 
 describe('Начало работ в производственном пути', () => {
+  it('передаёт прибавку выбранной доле и сохраняет черновик после ошибки API', async (): Promise<void> => {
+    const selectedOperation = {
+      ...operation(),
+      startTimeAssignments: [
+        {
+          id: 82,
+          quantity: 2,
+          startTime: operation().startTime,
+          isManualStartTime: false,
+          isRelevant: true
+        }
+      ]
+    };
+    const wrapper = mount(OperationPathStartTimeControl, {
+      props: { operation: selectedOperation },
+      attachTo: document.body
+    });
+
+    await wrapper
+      .get('button[data-testid="OperationPathStartTime-Edit"]')
+      .trigger('click');
+    const modal = wrapper.getComponent(ManualStartTimeModal);
+    expect(modal.props('useWorkCalendar')).toBe(true);
+    await modal
+      .get('[data-testid="ManualStartTimeModal-Add-hours"]')
+      .trigger('click');
+    await modal
+      .get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
+      .setValue('3');
+    api.save.mockRejectedValueOnce(new ClientError(409, 'Ошибка сохранения'));
+
+    // Сохраняем через кнопку модалки; ошибку перехватывает её родитель.
+    await modal
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.save).toHaveBeenLastCalledWith({
+      operationPositionId: 71,
+      assignmentId: 82,
+      time: new Date(operation().startTime!),
+      additionalMinutes: 180
+    });
+    expect(modal.props('open')).toBe(true);
+    expect(
+      (
+        modal.get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
+          .element as HTMLInputElement
+      ).value
+    ).toBe('3');
+
+    // Повтор сохраняет исходную дату и ту же прибавку ровно один раз.
+    expect(modal.props('submitting')).toBe(false);
+    expect(
+      modal
+        .get('.manual-start-time-modal__actions button:last-child')
+        .attributes('disabled')
+    ).toBeUndefined();
+    await modal
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    await flushPromises();
+    expect(modal.emitted('unmount-submit')).toHaveLength(2);
+    expect(api.save).toHaveBeenCalledTimes(2);
+    expect(modal.props('open')).toBe(false);
+  });
+
   it('сохраняет и сбрасывает дату той же позиции, затем запрашивает обновление пути', async (): Promise<void> => {
     const wrapper = mountControl();
     const date = new Date('2026-10-30T09:00:00Z');
