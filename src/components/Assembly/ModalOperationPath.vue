@@ -310,7 +310,8 @@ const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.assembly,
-    () => props.assembleId
+    () => props.assembleId,
+    () => state.selectedProductionTaskId
   );
 
 const refsOperationTable = ref(null);

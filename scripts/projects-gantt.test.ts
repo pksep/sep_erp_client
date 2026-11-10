@@ -38,6 +38,7 @@ function task(startDate: Date, dueDate: Date | null, id = 1): IGanttTask {
   return {
     boardId: 10,
     columnStatus: null,
+    columnColor: null,
     task: {
       id,
       taskNumber: id,
@@ -58,10 +59,77 @@ function task(startDate: Date, dueDate: Date | null, id = 1): IGanttTask {
   };
 }
 
-describe('column status colors in Gantt', () => {
+describe('task condition colors in Gantt', () => {
   const today = new Date(2026, 9, 5);
+  const backgrounds = {
+    completed:
+      'color-mix(in srgb, var(--status-success) 20%, var(--taskboard-green-bg))',
+    overdue:
+      'color-mix(in srgb, var(--status-error) 20%, var(--taskboard-red-bg))',
+    in_progress:
+      'color-mix(in srgb, var(--text-brand) 20%, var(--taskboard-blue-bg))',
+    queued:
+      'color-mix(in srgb, var(--status-warning) 30%, var(--taskboard-orangeLight-bg))',
+    neutral:
+      'color-mix(in srgb, var(--surface-disabled, #E7E7E7) 20%, var(--surface-overlay))'
+  } as const;
 
-  it('offers four colored types with a shared completion and review type', (): void => {
+  it.each([
+    { status: 'completed', background: backgrounds.completed },
+    { status: 'in_progress', background: backgrounds.in_progress },
+    { status: 'queued', background: backgrounds.queued },
+    { status: 'archived', background: backgrounds.neutral },
+    { status: null, background: backgrounds.neutral }
+  ] as const)(
+    'uses the condition color for status $status before the deadline',
+    ({ status, background }): void => {
+      const entry = task(today, new Date(2026, 9, 6));
+      entry.columnStatus = status;
+      expect(getGanttTaskBackground(entry, today)).toBe(background);
+    }
+  );
+
+  it.each([
+    'var(--calendar-pink-stroke)',
+    'var(--taskboard-purpleLight-bg)',
+    'var(--tag-blue, #3AD8FF)',
+    '#123456'
+  ])(
+    'does not replace condition colors with column color %s',
+    (color): void => {
+      const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 6));
+      entry.columnColor = color;
+
+      for (const status of ['completed', 'in_progress', 'queued'] as const) {
+        entry.columnStatus = status;
+        expect(getGanttTaskBackground(entry, today)).toBe(backgrounds[status]);
+      }
+
+      entry.task.dueDate = new Date(2026, 9, 4);
+      expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.overdue);
+    }
+  );
+
+  it('updates the color when the condition changes, preserving task data', (): void => {
+    const entry = task(today, new Date(2026, 9, 6));
+    const originalTask = { ...entry.task };
+    entry.columnStatus = 'queued';
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.queued);
+
+    entry.columnStatus = 'in_progress';
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.in_progress);
+    expect(getGanttTaskBackground(entry, new Date(2026, 9, 7))).toBe(
+      backgrounds.overdue
+    );
+
+    entry.columnStatus = 'completed';
+    expect(getGanttTaskBackground(entry, new Date(2026, 9, 7))).toBe(
+      backgrounds.completed
+    );
+    expect(entry.task).toEqual(originalTask);
+  });
+
+  it('keeps the existing column status selector and review normalization', (): void => {
     expect(
       COLUMN_STATUS_OPTIONS.map(option => [option.label, option.type])
     ).toEqual([
@@ -76,57 +144,38 @@ describe('column status colors in Gantt', () => {
     expect(normalizeColumnStatus('in_review')).toBe('completed');
   });
 
-  it.each(COLUMN_STATUS_OPTIONS)(
-    'uses the exact $label tag background',
-    (option): void => {
-      const entry = task(today, new Date(2026, 9, 6));
-      entry.columnStatus = option.value;
-      expect(getGanttTaskBackground(entry, today)).toBe(option.background);
-    }
-  );
-
-  it.each([null, 'queued', 'in_progress'] as const)(
+  it.each([null, 'queued', 'in_progress', 'archived'] as const)(
     'marks unfinished overdue status %s red',
     (status): void => {
       const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
       entry.columnStatus = status;
-      expect(getGanttTaskBackground(entry, today)).toBe(
-        'var(--tag-red-bg, #FFD3CA)'
-      );
+      expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.overdue);
     }
   );
 
   it('keeps completed tasks green even after their execution date', (): void => {
     const entry = task(new Date(2026, 9, 1), new Date(2026, 9, 4, 23, 59));
     entry.columnStatus = 'completed';
-
-    expect(getGanttTaskBackground(entry, today)).toBe(
-      COLUMN_STATUS_OPTIONS[2].background
-    );
-    entry.columnStatus = 'in_progress';
-    expect(getGanttTaskBackground(entry, today)).toBe(
-      'var(--tag-red-bg, #FFD3CA)'
-    );
-    entry.columnStatus = 'completed';
-    expect(getGanttTaskBackground(entry, today)).toBe(
-      COLUMN_STATUS_OPTIONS[2].background
-    );
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.completed);
   });
 
   it('does not mark today overdue and handles a task without an end date', (): void => {
     const entry = task(today, today);
-    entry.columnStatus = 'completed';
+    entry.columnStatus = 'in_progress';
     expect(getGanttTaskBackground(entry, new Date(2026, 9, 5, 23, 59))).toBe(
-      COLUMN_STATUS_OPTIONS[2].background
+      backgrounds.in_progress
     );
+
     entry.task.dueDate = null;
-    expect(getGanttTaskBackground(entry, today)).toBe(
-      COLUMN_STATUS_OPTIONS[2].background
-    );
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.in_progress);
     entry.columnStatus = null;
-    expect(getGanttTaskBackground(entry, today)).toBe(
-      'var(--surface-disabled, #E7E7E7)'
-    );
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.neutral);
+  });
+
+  it('does not invent an overdue date from an invalid legacy value', (): void => {
+    const entry = task(today, new Date('invalid'));
+    entry.columnStatus = 'queued';
+    expect(getGanttTaskBackground(entry, today)).toBe(backgrounds.queued);
   });
 });
 
@@ -677,10 +726,18 @@ describe('projects Gantt calendar', () => {
     const gridStyle = gantt.match(
       /\.projects-gantt__grid \{\n {2}background-image:[\s\S]*?\n\}/
     )?.[0];
+    const barGridStyle = gantt.match(
+      /\.projects-gantt__bar::after \{[\s\S]*?\n\}/
+    )?.[0];
+    const gridBackground = gantt.match(
+      /--gantt-grid-background: linear-gradient\([\s\S]*?\);/
+    )?.[0];
     expect(dayStyle).not.toContain('border-right');
-    for (const style of [headerDaysStyle, gridStyle]) {
-      expect(style).toContain('background-image: linear-gradient(');
-      expect(style).toContain('var(--border-table) 1px,');
+    expect(gridBackground).toContain('var(--border-table) 1px,');
+    for (const style of [headerDaysStyle, gridStyle, barGridStyle]) {
+      expect(style).toContain(
+        'background-image: var(--gantt-grid-background);'
+      );
       expect(style).toContain('background-size: var(--gantt-day-width)');
     }
     expect(gantt).toContain('width: 1.5px;');

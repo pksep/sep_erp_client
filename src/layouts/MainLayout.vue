@@ -43,9 +43,10 @@
           </div>
         </div>
 
+        <!-- YUI запоминает текст при монтировании: имя проекта входит в ключ. -->
         <YBreadCrumbs
           v-if="breadcrumbs"
-          :key="route.path"
+          :key="`${route.path}:${projectBreadcrumbTitle}`"
           :items="breadcrumbs"
           @click="routesSelect"
         />
@@ -66,6 +67,7 @@ import Authorization from '@/views/Authorization';
 import PushNotification from '@/UI/NotificationPortal.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalStore } from '@/stores/global';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import {
   hideUnstableConnectionWarning,
@@ -85,6 +87,7 @@ useCentralSessionHeartbeat();
 const route = useRoute();
 const router = useRouter();
 const globalStore = useGlobalStore();
+const projectsStore = useTaskBoardProjectsStore();
 
 // Родительский маршрут охватывает все подразделы, включая общие онлайн-табло.
 const isRecalculationNotificationEnabled = computed(
@@ -102,6 +105,22 @@ const { isLoaded, isLoading } = usePageLoader();
 const state = reactive({
   renderApplication: computed(() => authStore.getAuth),
   isCollapsed: computed(() => globalStore.getCollapsedMenu)
+});
+
+/** Берёт актуальное имя проекта; до загрузки сохраняет название из ссылки. */
+const projectBreadcrumbTitle = computed<string>(() => {
+  // Окно задачи поверх списка проектов не меняет крошки самого списка.
+  if (route.name !== 'project') return '';
+
+  const project = projectsStore.projects.find(
+    item => item.id === Number(route.params.id)
+  );
+
+  return (
+    project?.title ||
+    (typeof route.query.title === 'string' && route.query.title) ||
+    'Проект'
+  );
 });
 
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
@@ -130,9 +149,12 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     return defaultItem;
   }
 
-  const items = routesWithBreadcrumbs.map(route => ({
-    title: route.meta.title,
-    path: route.path
+  const items = routesWithBreadcrumbs.map(record => ({
+    title:
+      record.name === 'project'
+        ? projectBreadcrumbTitle.value
+        : record.meta.title,
+    path: record.path
   }));
 
   if (route.name === 'actions' && route.query.fromSettings === 'true') {

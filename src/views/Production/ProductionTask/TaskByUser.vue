@@ -295,6 +295,7 @@
         />
 
         <ManualStartTimeModal
+          use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
@@ -1273,7 +1274,10 @@ const closeManualStartTimeModal = (): void => {
  * Сохраняет ручное начало либо сбрасывает его и перечитывает общую таблицу.
  * @param time - Новая дата или null для возврата в automatic-очередь.
  */
-const submitManualStartTime = async (time: Date | null): Promise<void> => {
+const submitManualStartTime = async (
+  time: Date | null,
+  additionalMinutes?: number
+): Promise<void> => {
   // Без выбранной позиции запрос нельзя связать со строкой.
   if (!manualStartTimeModal.operationPositionId) return;
 
@@ -1284,7 +1288,8 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
         : {}),
-      time
+      time,
+      ...(additionalMinutes ? { additionalMinutes } : {})
     });
 
     // После сохранения перечитываем общий список с актуальным началом работ.

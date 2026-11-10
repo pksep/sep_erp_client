@@ -61,26 +61,37 @@
           class="modal-notification-title"
           :data-testid="`NotificationMessage-${notification.uuid}-Title`"
         >
-          <YTooltip
-            class="modal-notification-tooltip"
-            position="top-left"
-            :data-testid="`NotificationMessage-${notification.uuid}-Title-Tooltip`"
-            :hint="EVENT_LABELS[notification.event] || ''"
-          >
-            <YIcon
-              class="modal-notification-icon"
-              :class="`modal-notification-icon--${notification.event}`"
-              :data-testid="`NotificationMessage-${notification.uuid}-Title-Icon`"
-              :name="getIconUrl(notification.event)"
-            />
-          </YTooltip>
-          <span
-            v-html="notification.title"
-            class="modal-notification-title-text"
-            :class="`modal-notification-title-text--${notification.event}`"
-            :data-testid="`NotificationMessage-${notification.uuid}-Title-Text`"
-            @click="handleTitleClick"
-          ></span>
+          <slot name="title-icon"
+            ><YTooltip
+              class="modal-notification-tooltip"
+              position="top-left"
+              :data-testid="`NotificationMessage-${notification.uuid}-Title-Tooltip`"
+              :hint="EVENT_LABELS[notification.event] || ''"
+            >
+              <YIcon
+                class="modal-notification-icon"
+                :class="
+                  notification.entityType === 'task'
+                    ? 'modal-notification-icon--info'
+                    : `modal-notification-icon--${notification.event}`
+                "
+                :data-testid="`NotificationMessage-${notification.uuid}-Title-Icon`"
+                :name="getIconUrl(notification.event)"
+              /> </YTooltip
+          ></slot>
+          <slot name="title"
+            ><span
+              v-html="notification.title"
+              class="modal-notification-title-text"
+              :class="
+                notification.entityType === 'task'
+                  ? 'modal-notification-title-text--info'
+                  : `modal-notification-title-text--${notification.event}`
+              "
+              :data-testid="`NotificationMessage-${notification.uuid}-Title-Text`"
+              @click="handleTitleClick"
+            ></span
+          ></slot>
         </div>
         <div class="modal-notification-description">
           <div
@@ -93,40 +104,47 @@
               '--notification-description-collapsed-height': `${collapsedDescriptionHeight}px`
             }"
           >
-            <template v-if="hasNotificationChanges">
-              <div
-                v-if="isCollapsedDiffPreviewVisible"
-                ref="collapsedDiffPreviewRef"
-                class="modal-notification-diff-preview"
-              >
-                <div class="modal-notification-diff-preview__line">
-                  {{ collapsedPreviewText }}
+            <slot name="description"
+              ><template v-if="hasNotificationChanges">
+                <div
+                  v-if="isCollapsedDiffPreviewVisible"
+                  ref="collapsedDiffPreviewRef"
+                  class="modal-notification-diff-preview"
+                >
+                  <div class="modal-notification-diff-preview__line">
+                    {{ collapsedPreviewText }}
+                  </div>
                 </div>
-              </div>
 
-              <NotificationDiff
-                v-else
-                :changes="orderedNotificationChanges"
-                @entity-click="handleEntityClick"
-              />
-            </template>
+                <NotificationDiff
+                  v-else
+                  :changes="orderedNotificationChanges"
+                  @entity-click="handleEntityClick"
+                />
+              </template>
 
-            <template v-else>
-              {{ notification.message }}
-            </template>
+              <template v-else>
+                {{ notification.message }}
+              </template></slot
+            >
           </div>
         </div>
       </div>
       <div class="modal-notification-chevron-overlay">
-        <YIcon
-          v-if="isOverflowing"
-          class="modal-notification-chevron-btn"
-          :class="{
-            'modal-notification-chevron-btn--expanded': isExpanded
-          }"
-          :name="'right-small'"
-          @click.stop="toggleExpand"
-        />
+        <slot
+          name="expand"
+          :expanded="isExpanded"
+          :overflowing="isOverflowing"
+          :toggle="toggleExpand"
+          ><YIcon
+            v-if="isOverflowing"
+            class="modal-notification-chevron-btn"
+            :class="{
+              'modal-notification-chevron-btn--expanded': isExpanded
+            }"
+            :name="'right-small'"
+            @click.stop="toggleExpand"
+        /></slot>
       </div>
     </div>
 
@@ -135,13 +153,15 @@
       ref="actionButtonWrapperRef"
       class="modal-notification-action-button-wrapper"
     >
-      <button
-        class="modal-notification-action-button"
-        :data-testid="`NotificationMessage-${notification.uuid}-ReadButton`"
-        @click.stop="$emit('read')"
+      <slot name="read-action"
+        ><button
+          class="modal-notification-action-button"
+          :data-testid="`NotificationMessage-${notification.uuid}-ReadButton`"
+          @click.stop="$emit('read')"
+        >
+          Отметить прочитанным
+        </button></slot
       >
-        Отметить прочитанным
-      </button>
     </div>
   </div>
 </template>
@@ -564,7 +584,11 @@ const handleContentClick = (event: MouseEvent): void => {
   toggleExpand();
 };
 
+/** Показывает иконку доски для задач, сохраняя иконки событий остальных сущностей. */
 const getIconUrl = (event: string): string => {
+  // Используем ту же иконку, что и карточки событий TaskActivityNotification.
+  if (props.notification.entityType === 'task') return 'project';
+
   return EVENT_ICON_MAP[event] || '';
 };
 
@@ -638,6 +662,9 @@ watch(
   checkOverflow,
   { deep: true }
 );
+
+// Вложенная история сообщает о завершении загрузки подписей и пересчитывает раскрытие.
+defineExpose({ refreshLayout: checkOverflow });
 </script>
 
 <style scoped>

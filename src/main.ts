@@ -15,7 +15,7 @@ import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from '@pksep/yui';
 import '@pksep/yui/styles';
-import '@fontsource-variable/inter';
+import '@/assets/style/typography.css';
 import { isForbiddenError, isServerError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 import vNumberColored from '@/utils/directives/v-number-colored';

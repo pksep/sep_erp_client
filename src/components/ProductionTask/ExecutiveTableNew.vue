@@ -240,6 +240,7 @@
 
       <Teleport to="body">
         <ManualStartTimeModal
+          use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
@@ -596,7 +597,10 @@ const closeManualStartTimeModal = (): void => {
 };
 
 /** Сохраняет или сбрасывает ручное начало через общий endpoint с пересчётом очереди. */
-const submitManualStartTime = async (time: Date | null): Promise<void> => {
+const submitManualStartTime = async (
+  time: Date | null,
+  additionalMinutes?: number
+): Promise<void> => {
   // Без выбранной позиции запрос нельзя связать с операцией.
   if (!manualStartTimeModal.operationPositionId) return;
 
@@ -606,7 +610,8 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
         : {}),
-      time
+      time,
+      ...(additionalMinutes ? { additionalMinutes } : {})
     });
 
     // Страница перечитывает строки и загрузку ресурса своим штатным обработчиком.

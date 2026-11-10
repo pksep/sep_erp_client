@@ -39,6 +39,7 @@
           :read-only="
             props.entityType !== ActionEntityTypes.tasks && props.readOnly
           "
+          :scroll-container-selector="props.scrollContainerSelector"
         />
 
         <slot v-else-if="state.activeView === 'history'" name="history">

@@ -614,7 +614,7 @@ const { startThisTour } = useTour('modal-add-file-tour', modalAddFileTour);
     margin: 0;
 
     & span {
-      font-family: sans-serif;
+      font-family: var(--font-family);
     }
   }
 
