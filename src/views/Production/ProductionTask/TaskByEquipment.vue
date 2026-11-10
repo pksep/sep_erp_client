@@ -274,6 +274,7 @@
         />
 
         <ManualStartTimeModal
+          use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
@@ -1195,7 +1196,10 @@ const closeManualStartTimeModal = (): void => {
  * Сохраняет ручное начало либо сбрасывает его и перечитывает секции страницы.
  * @param time - Новая дата или null для возврата в automatic-очередь.
  */
-const submitManualStartTime = async (time: Date | null): Promise<void> => {
+const submitManualStartTime = async (
+  time: Date | null,
+  additionalMinutes?: number
+): Promise<void> => {
   // Без id позиции серверный запрос не формируем.
   if (!manualStartTimeModal.operationPositionId) return;
 
@@ -1206,7 +1210,8 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
         : {}),
-      time
+      time,
+      ...(additionalMinutes ? { additionalMinutes } : {})
     });
 
     // Перечитываем общую очередь после изменения даты начала работ.
@@ -1619,7 +1624,7 @@ onUnmounted(() => {
 .task-by-equipment__accordion {
   width: 100%;
   min-width: 0;
-  max-width: 980px;
+  max-width: 1516px;
 }
 
 .task-by-equipment__accordion-table {

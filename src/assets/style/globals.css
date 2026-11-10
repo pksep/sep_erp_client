@@ -41,6 +41,11 @@ td.td-popover {
   opacity: 0.65;
 }
 
+/* Запрет по правам сохраняет нативный disabled выключенным ради подсказки. */
+fieldset.input-yui-kit.permission-disabled > textarea.input-yui-kit__input {
+  color: var(--text-input-disabled);
+}
+
 .permission-role-tooltip {
   position: fixed;
   z-index: 20;

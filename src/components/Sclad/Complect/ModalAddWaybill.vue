@@ -241,9 +241,9 @@
                       >
                         <YCircularProgress
                           :data-testid="`${props.dataTestid}-CircleProgress`"
-                          :percent="getPrecentComplect(state.ass)"
+                          :percent="complectationReadiness"
                         />
-                        {{ getPrecentComplect(state.ass) + '%' }}
+                        {{ complectationReadiness + '%' }}
                       </div>
                     </YTableTd>
                   </YTableRow>
@@ -2647,6 +2647,7 @@ import {
   ExcelExportReportType,
   ComplectationWaybillExcelColumnDefinitions,
   createComplectationMaterialCalculations,
+  calculateComplectationReadiness,
   mergeMaterialWithSpecification
 } from '@pksep/zod-shared';
 import { isAbortError, showMessage } from '@/utils/';
@@ -2664,6 +2665,10 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import type {
+  WaybillChildReadiness,
+  WaybillPlannedDelivery
+} from './interfaces/readiness';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { usePermissionsStore } from '@/stores/permissions';
 import useAssemble from '@/api/assemble';
@@ -3069,12 +3074,22 @@ const handleUpdateComment = (comment: ModelComment): void => {
   emits('unmount-update-comment', comment);
 };
 
-const getPrecentComplect = (ass: any): number => {
-  if (!ass?.collected) return 0;
+/** Объединяет строки материалов один раз до изменения состава таблиц. */
+const materialRows = computed(() => state.materialPok.concat(state.material));
 
-  const result = (ass.collected / ass.kolvo_shipments) * 100;
-  return Math.ceil(result);
+/** Показывает долю уже скомплектованного количества в потребности заказов склада. */
+const getPrecentComplect = (): number => {
+  // Числитель и знаменатель совпадают с двумя количествами в шапке накладной.
+  return calculateComplectationReadiness([
+    {
+      available: Number(state.ass?.collected || 0),
+      required: Number(state.allKolvoLeftToDo || 0)
+    }
+  ]);
 };
+
+/** Кэширует общий процент между чтениями в одном рендере. */
+const complectationReadiness = computed(getPrecentComplect);
 
 const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
@@ -3100,12 +3115,13 @@ const {
   getMaterialComplectationDeficit
 } = createComplectationMaterialCalculations(() => ({
   count: Number(state.myCount || 0),
-  rows: state.materialPok.concat(state.material)
+  rows: materialRows.value
 }));
 
-const getMaterialPlannedDeliveryDateLabel = (item: {
-  plannedDeliveryDate?: string | Date;
-}): string => getLocalDate(item?.plannedDeliveryDate, '-') || '-';
+/** Форматирует загруженную дату поставки материала. */
+const getMaterialPlannedDeliveryDateLabel = (
+  item: WaybillPlannedDelivery
+): string => getLocalDate(item?.plannedDeliveryDate, '-') || '-';
 
 const returnFirstDate = shipments => {
   return compareShipmentWorkingDate({ shipment: shipments[0] });
@@ -3157,8 +3173,15 @@ const getCbedOperations = cbed => {
   );
 };
 
-const getCbedReadiness = cbed => {
-  return Number(getCbedAssemble(cbed)?.precentCreated || 0);
+/** Готовность ребёнка — свободное количество относительно потребности комплектации. */
+const getCbedReadiness = (cbed: WaybillChildReadiness): number => {
+  // Резерв в наборах не входит в свободный остаток.
+  return calculateComplectationReadiness([
+    {
+      available: moreMinusNum(cbed.quantity - cbed.in_kit),
+      required: Number(cbed.kolForIzd || 0) * Number(state.myCount || 0)
+    }
+  ]);
 };
 
 const getCbedIsOrderedByStockOrder = cbed => {
@@ -3187,8 +3210,10 @@ const getDetalOperations = detal => {
   );
 };
 
-const getDetalReadiness = detal => {
-  return Number(getDetalMetalworking(detal)?.precentCreated || 0);
+/** Использует тот же расчёт потребности для деталей и сборок. */
+const getDetalReadiness = (detal: WaybillChildReadiness): number => {
+  // Количество по последней производственной операции здесь не заменяет складской остаток.
+  return getCbedReadiness(detal);
 };
 
 const getDetalIsOrderedByStockOrder = detal => {
