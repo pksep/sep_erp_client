@@ -1732,6 +1732,7 @@ onUnmounted(() => {
 .task-by-user__accordion {
   width: 100%;
   min-width: 0;
+  max-width: 1516px;
 }
 
 .task-by-user__accordion_main {

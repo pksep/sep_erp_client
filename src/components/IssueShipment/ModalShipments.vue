@@ -504,11 +504,15 @@ const handleShip = (): void => {
   state.showShipModal = true;
 };
 
-const handleCloseShComlit = (changed: boolean): void => {
+/** Обновляет карточку и уведомляет таблицу после успешной отгрузки позиций. */
+const handleCloseShComlit = async (changed: boolean): Promise<void> => {
   state.showShipModal = false;
-  if (changed) {
-    loadData();
-  }
+
+  if (!changed) return;
+
+  // Внешняя таблица загружает фактические количества независимо от карточки.
+  emit('shipment-dispatched');
+  await loadData();
 };
 
 /**

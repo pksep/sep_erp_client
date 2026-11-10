@@ -150,6 +150,9 @@
               <!-- Свободное кол-во -->
               <col style="width: 80px" />
 
+              <!-- Кол-во готовое к отгрузке -->
+              <col style="width: 90px" />
+
               <!-- Основание -->
               <col style="width: 120px" />
 
@@ -232,6 +235,15 @@
                 >
                   Свободное кол-во
                 </YTableTh>
+
+                <YTableTh
+                  data-excel-column="readyToShipQuantity"
+                  data-testid="ModalShComlit-TableHead-ReadyToShipQuantity"
+                  data-tour-id="ModalShComlit-Column-ReadyToShipQuantity"
+                >
+                  Кол-во готовое к отгрузке
+                </YTableTh>
+
                 <YTableTh
                   data-excel-column="base"
                   data-testid="ModalShComlit-TableHead-Base"
@@ -355,14 +367,18 @@
                 >
                   <YInputNumber
                     v-model="shipmentShildren.countToShipp"
-                    class="minor modal-sh-comlit__input"
+                    class="modal-sh-comlit__input secondary"
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                     size="small"
                     is-integer
-                    :disabled="!shipmentShildren.countToShipp"
+                    :disabled="
+                      state.loader ||
+                      state.isFetchError ||
+                      !shipmentShildren.countToShipp
+                    "
                     :max="
                       Math.min(
-                        shipmentShildren.product?.quantity || 0,
+                        readyShipments(shipmentShildren),
                         shipmentShildren.kol
                       )
                     "
@@ -376,6 +392,14 @@
                   data-testid="ModalShComlit-TableBodyChild-FreeQuantity"
                 >
                   {{ readyShipments(shipmentShildren) }}
+                </YTableTd>
+
+                <!-- Кол-во готовое к отгрузке -->
+                <YTableTd
+                  class="center"
+                  data-testid="ModalShComlit-TableBodyChild-ReadyToShipQuantity"
+                >
+                  {{ shipmentShildren.ready_to_ship_quantity ?? 0 }}
                 </YTableTd>
 
                 <!-- Основание -->
@@ -576,7 +600,7 @@
         selection-key="components/Sclad/IssueToPull/ModalShComlit:print"
         type="outline"
         right-modal
-        :column-definitions="ShipmentDispatchExcelExportColumnDefinitions"
+        :column-definitions="shipmentDispatchPrintColumns"
         :data-testid="`${props.dataTestid}-Button-Print`"
         :disabled="Boolean(excelDisabledReason)"
         :print-action="printModal"
@@ -667,9 +691,12 @@ import { isClientError } from '@pksep/reqi';
 import { computed, reactive, ref, watch } from 'vue';
 import { usePermissionsStore } from '@/stores/permissions';
 import { useShipmentStore } from '@/stores/shipments';
+import useShipments from '@/api/shipments';
 import {
   dateToTimestampFormat,
+  type IShippedShipment,
   ModelCompany,
+  ModelShipments,
   openInNewTab
 } from '@pksep/zod-shared';
 import {
@@ -683,6 +710,7 @@ import { useUsersStore } from '@/stores/users';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { printTableSafely } from '@/utils/print/print-html-safely';
+import type { HtmlPrintColumns } from '@/utils/print/interface/html-table-columns';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
   CreateShipmentDispatchExcelExportSchema,
@@ -700,6 +728,7 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { WAREHOUSE_SHIPPING_TASKS_PERMISSIONS } from '@/utils/permissions/permission-policies';
 
 const shipmentsStore = useShipmentStore();
+const { fetchReadyToShipQuantityAvailability } = useShipments();
 const permissionsStore = usePermissionsStore();
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -709,6 +738,25 @@ const emits = defineEmits(['close']);
 const defaultOptionResponsible = ref(null);
 
 const props = withDefaults(defineProps<IModalShComlitProps>(), {});
+
+// Печать использует столбцы формы, сохраняя прежний контракт Excel.
+const shipmentDispatchPrintColumns: HtmlPrintColumns = Object.fromEntries(
+  Object.entries(ShipmentDispatchExcelExportColumnDefinitions).flatMap(
+    ([key, definition]) =>
+      key === 'free'
+        ? [
+            [key, definition],
+            [
+              'readyToShipQuantity',
+              { header: 'Кол-во готовое к отгрузке', width: 25 }
+            ]
+          ]
+        : [[key, definition]]
+  )
+);
+
+const freeQuantities = ref<Record<number, number>>({});
+let shipmentLoadRequest = 0;
 
 const state = reactive({
   openModal: false,
@@ -757,8 +805,11 @@ const state = reactive({
     )
   ),
 
-  isReadyForShipping: computed((): boolean =>
-    state.childrens.some(element => Boolean(element.countToShipp))
+  isReadyForShipping: computed(
+    (): boolean =>
+      !state.loader &&
+      !state.isFetchError &&
+      state.childrens.some(element => Boolean(element.countToShipp))
   )
 });
 
@@ -862,7 +913,8 @@ const selectUser = (
   state.showModalUser = true;
 };
 
-const save = async () => {
+/** Передаёт серверу выбранное количество для каждой отгружаемой позиции. */
+const save = async (): Promise<void> => {
   const child = state.childrens
     .map(el => ({
       id: el.id,
@@ -872,11 +924,16 @@ const save = async () => {
     }))
     .filter(shipmentChildren => shipmentChildren.shipped);
 
-  await fetchSave(child, child[0]);
+  await fetchSave(child);
 };
 
-const fetchSave = async (child = [], shId = state.shipments.id) => {
-  if (!shId) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
+/** Сохраняет отгрузку и один раз сообщает родителю, изменились ли данные. */
+const fetchSave = async (child: IShippedShipment[]): Promise<void> => {
+  if (!child.length) {
+    showMessage('', 'Выберите задачу, ошибка в ID', 'w');
+
+    return;
+  }
 
   const formData = new FormData();
   formData.append('dateOrder', state.dateOrder);
@@ -891,7 +948,6 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   formData.append('nameCheck', state.nameCheck);
   formData.append('dateCreate', state.dateCreate);
   formData.append('companyId', state.selectedCompany?.id || '');
-  // formData.append('shipments_id', shId);
   formData.append('responsibleUserId', state.responsibleUser?.id || '');
   formData.append('createrUserId', state.createrUser?.id || '');
   formData.append('childrens', JSON.stringify(child));
@@ -901,11 +957,11 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.loader = false;
 
   if (saveResult) {
-    shipmentsStore.setStatusShipments(shId);
+    // Частичная отгрузка может оставить ЗО активным: статус берёт родитель с сервера.
     showMessage('', 'Отгрузка произошла успешно ' + state.numberOrder, 's');
-    closeModal(true);
   } else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
-  closeModal();
+
+  closeModal(Boolean(saveResult));
 };
 
 const openDocuments = async shipments => {
@@ -922,50 +978,76 @@ const openDocuments = async shipments => {
   }
 };
 
-const readyShipments = sh => {
-  if (!sh?.product) return 0;
-  return sh.product.quantity;
+/** Возвращает остаток без готового количества, закреплённого за другими ЗО. */
+const readyShipments = (sh: Pick<ModelShipments, 'id'>): number => {
+  // Собственное назначение сервер оставляет доступным для текущего заказа.
+  return freeQuantities.value[sh.id] ?? 0;
 };
 
 const selectCompany = (company: ModelCompany) => {
   state.selectedCompany = company;
 };
 
-/** Загружает основную отгрузку модального окна. */
+/** Загружает позиции и свободный остаток с учётом всех остальных ЗО изделия. */
 const loadShipment = async (): Promise<boolean> => {
   // Не выполняем запрос без идентификатора отгрузки.
   if (!props.shipmentsId) return false;
-  // Сохраняем текущие данные для восстановления после ошибки обновления.
-  const previousChildren = state.childrens;
+  const request = ++shipmentLoadRequest;
   // Сбрасываем ошибку перед повторным запросом.
   state.isFetchError = false;
   state.loader = true;
   try {
-    // Выполняем основной запрос модального окна.
-    const shipment = await shipmentsStore.fetchAllShipmentsById(
-      props.shipmentsId
-    );
-    if (!shipment) {
-      state.isFetchError = true;
-      return false;
+    // Переданные позиции также требуют актуального расчёта вне текущей страницы.
+    const positions = props.selectedShipments?.length
+      ? props.selectedShipments
+      : [await shipmentsStore.fetchAllShipmentsById(props.shipmentsId)];
+    if (positions.some(position => !position)) {
+      throw new Error('Позиция отгрузки не найдена');
     }
-    state.childrens = [shipment];
+    const availability = await Promise.all(
+      positions.map(position =>
+        fetchReadyToShipQuantityAvailability(position.id)
+      )
+    );
+    // Поздний ответ закрытой или уже обновлённой формы не подменяет данные.
+    if (request !== shipmentLoadRequest || !props.open) return false;
+
+    freeQuantities.value = Object.fromEntries(
+      availability.map(item => [item.id, item.freeQuantity])
+    );
+    state.childrens = positions.map((position, index) => ({
+      ...position,
+      kol: availability[index].kol,
+      status: availability[index].status,
+      // Переданная позиция могла содержать устаревшее назначение.
+      ready_to_ship_quantity: availability[index].ready_to_ship_quantity,
+      countToShipp: availability[index].availableQuantity
+    }));
+    state.shipments = state.childrens[0];
+    // Повторная загрузка остатка не сбрасывает выбранную транспортную компанию.
+    if (!state.openModal) {
+      update();
+      state.openModal = true;
+    }
+
     return true;
   } catch (error) {
-    // Восстанавливаем последние успешно загруженные данные.
-    state.childrens = previousChildren;
+    if (request !== shipmentLoadRequest || !props.open) return false;
     // Отменённый запрос не отображаем как ошибку.
     if (isAbortError(error)) return false;
     state.isFetchError = true;
-    // Сообщение показываем только для клиентской ошибки.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return false;
-    }
-    throw error;
+    // При ошибке не подставляем полный остаток, занятый другими заказами.
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось загрузить свободное количество',
+      'e'
+    );
+
+    return false;
   } finally {
-    // Всегда завершаем состояние загрузки.
-    state.loader = false;
+    if (request === shipmentLoadRequest) state.loader = false;
   }
 };
 
@@ -976,32 +1058,14 @@ watch(
       if (!props.shipmentsId) {
         return closeModal();
       }
+      state.openModal = false;
       state.childrens = [];
+      freeQuantities.value = {};
       try {
         // Список пользователей является вспомогательными данными формы.
         await usersStore.getAllUsers({ light: true, checkedCache: false });
 
-        // При отсутствии переданных строк загружаем основную отгрузку.
-        if (!props.selectedShipments?.length && !(await loadShipment())) return;
-
-        if (props.selectedShipments?.length) {
-          state.childrens = props.selectedShipments;
-        }
-
-        state.childrens = state.childrens.map(children => {
-          const quantityToShipp = children.kol;
-          return {
-            ...children,
-            countToShipp:
-              children.product.quantity < quantityToShipp
-                ? children.product.quantity
-                : quantityToShipp
-          };
-        });
-
-        state.shipments = state.childrens[0];
-        update();
-        state.openModal = true;
+        if (!props.open || !(await loadShipment())) return;
       } catch (error) {
         // Отменённый вспомогательный запрос не отображаем как ошибку.
         if (isAbortError(error)) return;
@@ -1013,6 +1077,9 @@ watch(
         throw error;
       }
     } else {
+      // Закрытие отменяет применение ещё не завершившегося расчёта.
+      shipmentLoadRequest++;
+      state.loader = false;
       // При закрытии сбрасываем ошибку основной загрузки.
       state.isFetchError = false;
     }
@@ -1057,7 +1124,7 @@ const excelDisabledReason = computed(() => {
         item.builder ||
         item.controller ||
         Number(item.countToShipp) !==
-          Math.min(Number(item.product?.quantity || 0), Number(item.kol || 0))
+          Math.min(readyShipments(item), Number(item.kol || 0))
     )
   ) {
     return 'В таблице есть несохранённые изменения. Excel доступен для исходных позиций заказа';

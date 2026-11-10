@@ -146,20 +146,34 @@
                 <template v-else> - </template>
               </YTooltip>
 
-              <WorkloadHoursBadge
-                v-if="showStartWorkload"
-                :has-readiness-delay="executer.daysMap[date]?.hasReadinessDelay"
-                :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-                :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                @click="handleClickOnExecuter(executer.executer.id, date, true)"
-              />
-              <WorkloadWorkdayEditor
-                :entity-type="type"
-                :resource-id="executer.executer.id"
-                :work-date="date"
-                :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                @saved="emit('workday-updated')"
-              />
+              <span
+                v-if="
+                  showStartWorkload ||
+                  executer.daysMap[date]?.normHours ||
+                  executer.daysMap[date]?.deltaTime
+                "
+                class="workload-executer-table__day-details"
+              >
+                <WorkloadHoursBadge
+                  v-if="showStartWorkload"
+                  :has-readiness-delay="
+                    executer.daysMap[date]?.hasReadinessDelay
+                  "
+                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @click="
+                    handleClickOnExecuter(executer.executer.id, date, true)
+                  "
+                />
+                <!-- Строка с бейджем или временем всегда содержит редактор. -->
+                <WorkloadWorkdayEditor
+                  :entity-type="type"
+                  :resource-id="executer.executer.id"
+                  :work-date="date"
+                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                  @saved="emit('workday-updated')"
+                />
+              </span>
             </span>
           </YTableTd>
         </YTableRow>
@@ -411,11 +425,23 @@ th.workload-executer-table__th {
   color: var(--status-errorDark);
 }
 
+/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
 .workload-executer-table__day-values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.workload-executer-table__day-details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 5px;
   max-width: 100%;
   white-space: nowrap;
 }

@@ -201,57 +201,59 @@
                 ></div>
               </div>
 
-              <div
-                v-for="(operation, idx) in executer.operations"
-                :key="operation.typeOperationId"
-                class="workload-table__cells"
-              >
+              <div class="workload-table__cell-rows">
                 <div
-                  class="workload-table__cell workload-table__cell_number center"
+                  v-for="(operation, idx) in executer.operations"
+                  :key="operation.typeOperationId"
+                  class="workload-table__cells"
                 >
-                  {{ idx + 1 }}
-                </div>
+                  <div
+                    class="workload-table__cell workload-table__cell_number center"
+                  >
+                    {{ idx + 1 }}
+                  </div>
 
-                <div
-                  class="workload-table__cell workload-table__cell_operation link"
-                  @click="handleClickOnOperation(operation.typeOperationId)"
-                >
-                  {{ operation.operationName }}
-                </div>
+                  <div
+                    class="workload-table__cell workload-table__cell_operation link"
+                    @click="handleClickOnOperation(operation.typeOperationId)"
+                  >
+                    {{ operation.operationName }}
+                  </div>
 
-                <div
-                  class="workload-table__cell workload-table__cell_debt center"
-                  :class="{
-                    'workload-table__td_green': !operation.isDebt,
-                    'workload-table__td_red': operation.isDebt,
-                    color_red: operation.isDebt
-                  }"
-                >
-                  <template v-if="operation.isDebt"> Есть </template>
+                  <div
+                    class="workload-table__cell workload-table__cell_debt center"
+                    :class="{
+                      'workload-table__td_green': !operation.isDebt,
+                      'workload-table__td_red': operation.isDebt,
+                      color_red: operation.isDebt
+                    }"
+                  >
+                    <template v-if="operation.isDebt"> Есть </template>
 
-                  <template v-else> Нет </template>
-                </div>
-              </div>
-              <div
-                v-for="(project, idx) in executer.projects || []"
-                :key="`project-${project.projectId}`"
-                class="workload-table__cells"
-                data-tour-id="WorkloadTable-Project"
-              >
-                <div
-                  class="workload-table__cell workload-table__cell_number center"
-                >
-                  {{ executer.operations.length + idx + 1 }}
+                    <template v-else> Нет </template>
+                  </div>
                 </div>
                 <div
-                  class="workload-table__cell workload-table__cell_operation"
+                  v-for="(project, idx) in executer.projects || []"
+                  :key="`project-${project.projectId}`"
+                  class="workload-table__cells"
+                  data-tour-id="WorkloadTable-Project"
                 >
-                  {{ project.projectName }}
-                </div>
-                <div
-                  class="workload-table__cell workload-table__cell_debt center"
-                >
-                  —
+                  <div
+                    class="workload-table__cell workload-table__cell_number center"
+                  >
+                    {{ executer.operations.length + idx + 1 }}
+                  </div>
+                  <div
+                    class="workload-table__cell workload-table__cell_operation"
+                  >
+                    {{ project.projectName }}
+                  </div>
+                  <div
+                    class="workload-table__cell workload-table__cell_debt center"
+                  >
+                    —
+                  </div>
                 </div>
               </div>
             </YTableTd>
@@ -283,7 +285,7 @@
                 :data-testid="`${dataTestid}-PendingDate-${executer.executer.id}-${date}`"
               />
 
-              <!-- Сохраняем прежнюю пару; новую загрузку показываем рядом. -->
+              <!-- Время и дельта — сверху, загрузка и редактор — строкой ниже. -->
               <span v-else class="workload-table__day-values">
                 <YTooltip
                   class="workload-table__timing"
@@ -319,23 +321,26 @@
                   </template>
                   <template v-else> - </template>
                 </YTooltip>
-                <WorkloadHoursBadge
-                  :has-readiness-delay="
-                    executer.daysMap[date]?.hasReadinessDelay
-                  "
-                  :minutes="executer.daysMap[date]?.startWorkloadMinutes"
-                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                  @click="
-                    handleClickOnExecuter(executer.executer.id, date, true)
-                  "
-                />
-                <WorkloadWorkdayEditor
-                  :entity-type="type"
-                  :resource-id="executer.executer.id"
-                  :work-date="date"
-                  :workday-minutes="executer.daysMap[date]?.workdayMinutes"
-                  @saved="emit('workday-updated')"
-                />
+                <span class="workload-table__day-details">
+                  <WorkloadHoursBadge
+                    :has-readiness-delay="
+                      executer.daysMap[date]?.hasReadinessDelay
+                    "
+                    :minutes="executer.daysMap[date]?.startWorkloadMinutes"
+                    :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                    @click="
+                      handleClickOnExecuter(executer.executer.id, date, true)
+                    "
+                  />
+                  <!-- Редактор виден рядом с бейджем, включая нулевые часы. -->
+                  <WorkloadWorkdayEditor
+                    :entity-type="type"
+                    :resource-id="executer.executer.id"
+                    :work-date="date"
+                    :workday-minutes="executer.daysMap[date]?.workdayMinutes"
+                    @saved="emit('workday-updated')"
+                  />
+                </span>
               </span>
             </YTableTd>
 
@@ -622,10 +627,21 @@ const handleClickOnExecuter = (
   white-space: nowrap;
 }
 
+/* Обе строки центрируются в ячейке; бейдж и иконка остаются рядом. */
 .workload-table__day-values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.workload-table__day-details {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 5px;
 }
 
 th.workload-table__th {
@@ -635,29 +651,29 @@ th.workload-table__th {
 .workload-table__th_operation {
   position: sticky;
   left: 0;
-  width: 300px;
-  min-width: 300px;
+  width: 230px;
+  min-width: 230px;
 }
 
 .workload-table__th_number {
   position: sticky;
-  left: 300px;
-  width: 64px;
-  min-width: 64px;
+  left: 230px;
+  width: 50px;
+  min-width: 50px;
 }
 
 .workload-table__th_executer {
   position: sticky;
-  left: 364px;
-  width: 285px;
-  min-width: 285px;
+  left: 281px;
+  width: 240px;
+  min-width: 240px;
 }
 
 .workload-table__th_debt,
 .workload-table__th_date,
 .workload-table__th_pagination {
-  width: 122px;
-  min-width: 122px;
+  width: 100px;
+  min-width: 100px;
 }
 
 .workload-table__pagination-sentinel {
@@ -667,7 +683,7 @@ th.workload-table__th {
 
 .workload-table__th_debt {
   position: sticky;
-  left: 649px;
+  left: 527px;
   border-right: 0.5px solid var(--border-table);
 }
 
@@ -681,7 +697,7 @@ th.workload-table__th {
 
 /* Выходные выделяются и в прошлых датах; статусы загрузки остаются в ячейках. */
 .workload-table__th_weekend {
-  color: var(--text-link);
+  color: var(--action-primary-bg);
 }
 
 .workload-table__td_weekend {
@@ -754,17 +770,26 @@ th.workload-table__th {
 
 td.workload-table__td_cells {
   position: sticky;
-  left: 300px;
+  left: 230px;
   z-index: 1;
   background-color: var(--table-surface);
   padding: 0;
   border: none;
   border-top: none;
+  /* Позволяет дочернему блоку занять фактическую высоту строки таблицы. */
+  height: 1px;
+}
+
+/* Распределяем всю высоту между операциями и проектами без зазоров. */
+.workload-table__cell-rows {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .workload-table__cells {
   display: flex;
-  height: 100%;
+  flex: 1 0 auto;
   min-height: 42px;
 }
 
@@ -800,14 +825,22 @@ td.workload-table__td_cells {
   background-color: transparent;
 }
 
-.workload-table__cells:nth-child(2) > .workload-table__cell {
+.workload-table__cells:first-child > .workload-table__cell {
   border-top: none;
 }
 
 .workload-table__row_operation:first-child
-  .workload-table__cells:nth-child(2)
+  .workload-table__cells:first-child
   > .workload-table__cell {
   border-top: 0.5px solid transparent;
+}
+
+/* Разделяем задолженность соседних ресурсов, включая одинаковые статусы. */
+.workload-table__row_operation
+  + .workload-table__row_operation
+  .workload-table__cells:first-child
+  > .workload-table__cell_debt {
+  border-top: 0.5px solid var(--border-table);
 }
 
 /* Цвет каждой операции перекрывает прозрачный фон вложенных ячеек. */
@@ -820,16 +853,16 @@ td.workload-table__td_cells {
 }
 .workload-table__cell_number {
   justify-content: center;
-  flex: 0.135 0 64px;
+  flex: 0.135 0 50px;
 }
 
 .workload-table__cell_operation {
-  flex: 0.605 0 285px;
+  flex: 0.605 0 250px;
 }
 
 .workload-table__cell_debt {
   justify-content: center;
-  flex: 0.26 0 122px;
+  flex: 0.26 0 100px;
   border-right: 0.5px solid var(--border-table);
 }
 
