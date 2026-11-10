@@ -29,6 +29,7 @@
         :operation="displayedOperation"
         :production-task-id="state.selectedProductionTaskId"
         :production-task-quantity="state.selectedProductionTaskQuantity"
+        :required-quantity="requiredQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
         <template #production-tasks>
@@ -74,7 +75,7 @@
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="metaloworkingId"
           :production-task-id="state.selectedProductionTaskId"
-          :production-task-quantity="state.selectedProductionTaskQuantity"
+          :production-task-quantity="requiredQuantity"
           :tp="state.fetchedMetaloworkingProcess"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
@@ -318,6 +319,16 @@ const state = reactive({
 });
 
 const operationTable = ref();
+
+/** Единая потребность пути: количество ПЗ или весь заказ склада. */
+const requiredQuantity = computed<number | null>(() => {
+  // Не подменяем количество ещё загружаемого ПЗ складской потребностью.
+  if (state.selectedProductionTaskId)
+    return state.selectedProductionTaskQuantity;
+
+  return Math.max(Number(state.fetchedMetaloworking?.kolvo_shipments ?? 0), 0);
+});
+
 const information = ref<InstanceType<typeof Information> | null>(null);
 const productionTasks = ref<InstanceType<typeof OperationPathTasks> | null>(
   null
@@ -332,15 +343,33 @@ const handleSelectProductionTask = async (
 ): Promise<void> => {
   const productionTaskId = task?.id || null;
   const changed = state.selectedProductionTaskId !== productionTaskId;
+  const quantityChanged =
+    state.selectedProductionTaskQuantity !== (task?.quantity ?? null);
   // Количество приходит из той же позиции, что и в списке заказов.
   state.selectedProductionTaskId = productionTaskId;
   state.selectedProductionTaskQuantity = task?.quantity ?? null;
-  if (!changed) return;
+  if (!changed && !quantityChanged) return;
+  // Поздние ответы прежнего ПЗ не должны обновить открытую комплектацию.
+  resetComplectationTable();
+  state.complectationRequestVersion += 1;
+  state.isComplectationLoaded = false;
+  state.isComplectationLoading = false;
+  if (!changed) {
+    // Полученное или обновлённое количество требует новой комплектации.
+    if (Object.values(state.openedTables).some(Boolean))
+      await loadComplectation();
+
+    return;
+  }
   state.selectedOperation = null;
   state.markSelected = null;
   state.activeOperationPositionId = null;
   state.activeProductionTaskId = null;
   await initialize();
+  // Открытая комплектация должна соответствовать выбранному ПЗ.
+  state.isComplectationLoaded = false;
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
 /**
@@ -553,13 +582,10 @@ const loadMetalworking = async (
  * Загружает материалы металлообработки для раскрытого аккордеона.
  */
 const loadComplectation = async (): Promise<boolean> => {
-  // Не запускаем второй одинаковый запрос во время текущей загрузки.
-  if (state.isComplectationLoading) return false;
-
   // Сбрасываем ошибку только таблицы материалов перед повторной попыткой.
   stateComplectTable.isFetchError = false;
 
-  if (!state.fetchedMetaloworking?.detal) {
+  if (!state.fetchedMetaloworking?.detal || requiredQuantity.value === null) {
     // Отсутствие основной детали отображаем ошибкой внутри таблицы.
     stateComplectTable.isFetchError = true;
     return false;
@@ -573,7 +599,10 @@ const loadComplectation = async (): Promise<boolean> => {
     // Переиспользуем существующую цепочку расчета комплектации детали.
     const isLoaded = await initComplectationTable(
       IzdType.detal,
-      state.fetchedMetaloworking.detal
+      state.fetchedMetaloworking.detal,
+      0,
+      requiredQuantity.value,
+      state.selectedProductionTaskId
     );
 
     if (currentRequestVersion !== state.complectationRequestVersion) {
