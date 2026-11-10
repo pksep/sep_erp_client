@@ -15,74 +15,78 @@
       <h3 class="short-information__headings">
         Краткая информация об инструменте или оснастке
       </h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">
-          Наименование:
-        </span>
-        <div class="short-information__information-text">
-          <span>{{ state.getOneNameInstrument.name }}</span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.getOneNameInstrument.name" />
-          </YTooltip>
-        </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Тип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.getOneNameInstrument.instrumentType?.name }}
+      <div class="short-information__informations">
+        <div class="short-information__information">
+          <span class="short-information__information-title">
+            Наименование:
           </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon
-              :content="state.getOneNameInstrument.instrumentType?.name"
-            />
-          </YTooltip>
+          <div class="short-information__information-text">
+            <span>{{ state.getOneNameInstrument.name }}</span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.getOneNameInstrument.name" />
+            </YTooltip>
+          </div>
         </div>
-      </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Подтип: </span>
-        <div class="short-information__information-text">
-          <span>
-            {{ state.getOneNameInstrument.parent?.name }}
-          </span>
-          <YTooltip
-            hint="Копировать"
-            position="top-right"
-            size="small"
-            type="black"
-          >
-            <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
-          </YTooltip>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Тип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.getOneNameInstrument.instrumentType?.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon
+                :content="state.getOneNameInstrument.instrumentType?.name"
+              />
+            </YTooltip>
+          </div>
+        </div>
+        <div class="short-information__information">
+          <span class="short-information__information-title"> Подтип: </span>
+          <div class="short-information__information-text">
+            <span>
+              {{ state.getOneNameInstrument.parent?.name }}
+            </span>
+            <YTooltip
+              hint="Копировать"
+              position="top-right"
+              size="small"
+              type="black"
+            >
+              <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
+            </YTooltip>
+          </div>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>
-      <div class="short-information__btns">
-        <YButton
-          v-if="state.getOneNameInstrument"
-          data-tour-id="ModalInstrumentInformation-Button-PolnayaInformaciya-1"
-          type="outline"
-          @click="handleClickFullInformation"
-        >
-          Полная информация
-        </YButton>
+      <div class="short-information__media-content">
+        <div class="short-information__btns">
+          <YButton
+            v-if="state.getOneNameInstrument"
+            data-tour-id="ModalInstrumentInformation-Button-PolnayaInformaciya-1"
+            type="outline"
+            @click="handleClickFullInformation"
+          >
+            Полная информация
+          </YButton>
+        </div>
+        <MediaSlider
+          ref="mediaSliderRef"
+          class="short-information__slider"
+          :data="state.getOneNameInstrument.documents || []"
+        />
       </div>
-      <MediaSlider
-        ref="mediaSliderRef"
-        class="short-information__slider"
-        :data="state.getOneNameInstrument.documents || []"
-      />
       <TableDocument
         v-if="state.getOneNameInstrument?.documents?.length"
         class="short-information__document"

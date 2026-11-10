@@ -1612,6 +1612,7 @@ table.table-yui-kit td {
 
 mark {
   background-color: transparent;
+  color: var(--text-link)
 }
 
 .drag-handle {
@@ -1641,4 +1642,10 @@ button {
 
 h3 {
   font-weight: 400;
+}
+
+h3,
+p {
+  margin: 0;
+
 }

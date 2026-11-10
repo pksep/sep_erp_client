@@ -235,6 +235,7 @@
           :operation-id="state.selectedId"
           :production-task-id="state.selectProductionTaskId"
           @unmount-close="unmountCloseModal"
+          @unmount-end-animation="clearOperationByPtSelection"
         />
 
         <ModalOneProductionTaskNew
@@ -260,6 +261,7 @@ import {
   defineAsyncComponent,
   Fragment,
   h,
+  nextTick,
   reactive,
   withDirectives,
   type VNodeChild,
@@ -1785,16 +1787,28 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
  * Закрывает все связанные модальные окна таблицы.
  */
 const unmountCloseModal = (): void => {
-  // Сбрасываем флаги и выбранные сущности, чтобы не переиспользовать старые id.
+  // Операция должна сохранить тип до завершения анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
+  // Как и раньше, закрываем все окна, открываемые из строки таблицы.
   state.isShowOperationByPtModal = false;
-  state.selectedId = null;
-  state.selecteEntityType = null;
-  state.selectedEntityId = null;
-  state.selectProductionTaskId = null;
   state.isShowProductionTaskModal = false;
   state.openProduct = false;
   state.openCbed = false;
   state.openDetal = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает контекст операции после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторное открытие до окончания перехода сохраняет новый контекст.
+  if (state.isShowOperationByPtModal) return;
+
+  state.selectedId = null;
+  state.selecteEntityType = null;
+  state.selectedEntityId = null;
+  state.selectProductionTaskId = null;
 };
 
 /**
@@ -1923,7 +1937,11 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+
+  // Сначала монтируем окно с open=false, чтобы переход отработал при открытии.
+  nextTick((): void => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**

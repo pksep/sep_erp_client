@@ -7,6 +7,7 @@
     :operation-id="props.operationId"
     :production-task-id="props.productionTaskId"
     @unmount-close="emit('unmount-close')"
+    @unmount-end-animation="emit('unmount-end-animation')"
   />
 
   <ModalOperationPathMetaloworking
@@ -17,6 +18,7 @@
     :operation-id="props.operationId"
     :production-task-id="props.productionTaskId"
     @unmount-close="emit('unmount-close')"
+    @unmount-end-animation="emit('unmount-end-animation')"
   />
 </template>
 

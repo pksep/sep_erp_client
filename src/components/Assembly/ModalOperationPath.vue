@@ -10,6 +10,7 @@
     :on-unmount-support="startProductionPathTour"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-end-animation="emits('unmount-end-animation')"
     @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>

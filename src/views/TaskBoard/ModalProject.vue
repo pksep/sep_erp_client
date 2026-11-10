@@ -43,7 +43,6 @@
             </span>
           </div>
         </div>
-
         <!-- Наименование -->
         <div class="short-information__category">
           <h4 class="short-information__category-title">Наименование</h4>

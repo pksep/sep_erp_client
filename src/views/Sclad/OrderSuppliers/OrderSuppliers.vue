@@ -332,7 +332,7 @@ const { startThisTour } = useTour('order-suppliers-tour', orderSuppliersTour);
 }
 
 .order-suppliers__table-wrapper {
-  height: max(calc(100vh - 273px), 300px);
+  height: max(calc(100vh - 283px), 300px);
   gap: 10px;
   padding: 12px 3px 12px 12px;
   background-color: var(--surface-overlay);

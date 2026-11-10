@@ -18,15 +18,17 @@
           class="deficit-material-table__th deficit-material-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-CheckboxTh`"
         >
-          <YCheckbox
-            v-model="state.isAllSelected"
-            class="deficit-material-table__checkbox"
-            data-tour-id="DeficitMaterial-HeadRow-CheckAllCheckbox"
-            size="small"
-            :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
-            :disabled="isAllSelectDiabled"
-            @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
-          />
+          <div class="deficit-material-table__wrapper">
+            <YCheckbox
+              v-model="state.isAllSelected"
+              class="deficit-material-table__checkbox"
+              data-tour-id="DeficitMaterial-HeadRow-CheckAllCheckbox"
+              size="small"
+              :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
+              :disabled="isAllSelectDiabled"
+              @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
+            />
+          </div>
         </YTableTh>
 
         <YTableTh
@@ -505,7 +507,7 @@
             >
               <YInputNumber
                 v-model="unit.myQuantity"
-                class="deficit-material-table__input minor"
+                class="deficit-material-table__input secondary"
                 size="small"
                 :data-testid="`${dataTestid}-Table-Row${item.id}-UnitRow${unitIdx}-TdMyQuantity-Input`"
                 @update:modelValue="value => handleInputCount(unit, value)"

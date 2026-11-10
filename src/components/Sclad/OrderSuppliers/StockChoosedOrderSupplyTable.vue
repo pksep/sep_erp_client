@@ -99,7 +99,7 @@
         >
           <YInputNumber
             v-model="item.myQuantity"
-            class="stock-choosed-order-supply-table__input minor"
+            class="stock-choosed-order-supply-table__input secondary"
             size="small"
             is-integer
             :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
