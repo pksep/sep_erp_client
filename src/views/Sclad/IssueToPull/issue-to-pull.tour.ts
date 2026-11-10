@@ -189,6 +189,16 @@ export const issueToPullTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="IssueShipment-Table-ReadyToShipQuantity"]'
+    },
+    content: {
+      title: 'Кол-во готовое к отгрузке',
+      description:
+        'Для статуса «Готово к отгрузке» нажмите «Добавить» или сохранённое число, чтобы закрепить количество за этим ЗО в пределах потребности и остатка, не назначенного другим ЗО. При уменьшении остатка сначала сокращается готовое количество у наиболее новых по дате создания ЗО. Для остальных статусов отображается прочерк.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="IssueShipment-Table-StartTime"]'
     },
     content: {
@@ -223,7 +233,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer">Расчётная дата изготовления</a> по последней операции последнего ПЗ сущности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer">Расчётная дата изготовления</a> по последней операции последнего ПЗ изделия.'
     }
   },
   {
@@ -300,7 +310,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Готово к отгрузке',
       description:
-        'Изменение статуса выбранной задачи на «Готово к отгрузке», когда это действие доступно.'
+        'Изменение статуса выбранной задачи на «Готово к отгрузке». Готовность можно установить, если есть количество для прикрепления к этому ЗО. Если остаток занят другими ЗО, выбор статуса недоступен, а задача возвращается в «Заказано» или «Просрочено» по сроку. Собственное закреплённое количество остаётся доступным.'
     }
   },
   {
@@ -319,7 +329,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Отгрузить',
       description:
-        'Открывает оформление отгрузки по выбранной задаче на отгрузку.'
+        'Открывает форму отгрузки выбранного заказа. После успешной отгрузки количества и статусы в таблице обновляются автоматически с сохранением фильтров и сортировки.'
     }
   },
   {

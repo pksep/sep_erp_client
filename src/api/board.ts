@@ -5,6 +5,7 @@ import {
 } from '@/views/TaskBoard/utils/task-description';
 import type { TColumnStatus } from '@/views/TaskBoard/interface/column-status';
 import type { IExecutorBoardTaskPage } from '@/views/Production/ProductionTask/interface/executor-board-tasks';
+import type { IExecutorWorkloadTask } from '@/components/ProductionTask/Workload/interface/board-task-workload';
 import type { IPersonalCommentCounters } from '@/components/Comments/interfaces/comment-counter';
 import type {
   IPersonalTaskPage,
@@ -92,6 +93,23 @@ export function ensureBoardPayloadWithinLimit(
 }
 
 const useBoardApi = () => {
+  /** Читает пакет назначений для видимых ресурсов через общую авторизацию Board. */
+  const fetchExecutorWorkload = (
+    erpUserIds: number[],
+    start: string,
+    end: string
+  ): ReturnType<typeof boardApi.get<IExecutorWorkloadTask[]>> => {
+    const query = new URLSearchParams({
+      erpUserIds: erpUserIds.join(','),
+      start,
+      end
+    });
+
+    return boardApi.get<IExecutorWorkloadTask[]>(
+      `/tasks/executor-workload?${query.toString()}`
+    );
+  };
+
   /** Читает персональную ленту из канонической истории задач. */
   const fetchTaskActivity = (
     query: ITaskActivityQuery = {}
@@ -439,6 +457,7 @@ const useBoardApi = () => {
     fetchTask,
     fetchPersonalTasks,
     fetchExecutorTasks,
+    fetchExecutorWorkload,
     createColumn,
     updateColumn,
     deleteColumn,

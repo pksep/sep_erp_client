@@ -68,7 +68,7 @@
               class="task-by-user__workload-table"
               data-testid="TaskByUser-Content-Accordion-WorkloadTable"
               show-start-workload
-              :executers="stateWorkload.items"
+              :executers="executorWorkload"
               :type="StockOrderType.ass"
               @workday-updated="refreshAfterWorkdayChange"
             />
@@ -78,7 +78,7 @@
         <Loader v-if="isPageLoading" data-testid="TaskByUser-Loader" />
 
         <div
-          v-if="boardTasks.state.loading"
+          v-if="boardTasks.state.loading && !boardTasks.state.initialized"
           data-testid="TaskByUser-BoardTasksLoading"
         >
           Загрузка задач с досок…
@@ -149,6 +149,12 @@
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
                       allow-operation-split
                       manage-manual-start-time
+                      :additional-rows="boardTaskRows"
+                      :has-more-positions="
+                        automaticTable.state.loader ||
+                        automaticTable.state.positions.length <
+                          automaticTable.state.itemsCount
+                      "
                       :positions="automaticTable.state.positions"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
@@ -157,7 +163,10 @@
                           : excelSelection.automatic
                       "
                       :sort-arr="visibleColumns"
-                      :total-info="automaticTable.state.totalInfo"
+                      :sort-by-start-time="
+                        automaticTable.state.sort.length === 0
+                      "
+                      :total-info="totalInfoWithBoardTasks"
                       @reorder-production-tasks="handleReorderProductionTasks"
                       @unmount-change-equipment="handleChangeEquipment"
                       @unmount-change-executer="
@@ -177,18 +186,20 @@
                       @unmount-sort="automaticTable.handleSort"
                       @unmount-split-operation="openOperationSplitModal"
                     >
-                      <template #additional-rows="{ columns }">
+                      <template #additional-row="{ id, index, columns }">
                         <ExecutorBoardTaskRows
                           :columns="columns"
                           :executor-id="Number(props.userId)"
                           :executor-name="userLogin"
-                          :offset="automaticTable.state.positions.length"
-                          :rows="boardTaskRows"
+                          :offset="index"
+                          :rows="boardTaskRowsById.get(id) || []"
                           :selected-columns="
                             isOpen
                               ? settingsState.selectedColumns
                               : excelSelection.automatic
                           "
+                          @edit-start-time="openBoardStartTime"
+                          @open-task="openBoardTask"
                         />
                       </template>
                     </ExecutiveContent>
@@ -290,13 +301,33 @@
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
         />
+        <ManualStartTimeModal
+          title="Начало работ по задаче"
+          :open="Boolean(boardStartTimeTask)"
+          :show-reset="false"
+          :start-time="boardStartTimeTask?.startTimeValue ?? null"
+          :submitting="isBoardStartTimeSaving"
+          @unmount-close="closeBoardStartTime"
+          @unmount-submit="submitBoardStartTime"
+        />
       </div>
+      <ProjectPage
+        v-if="boardTaskProjectId"
+        :key="boardTaskProjectId"
+        modal-only
+        :modal-project-id="boardTaskProjectId"
+      />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import type { TaskByUserTable } from './interfaces/task-by-user-table';
+import { useTaskBoardStore } from '@/stores/task-board';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import type { IManualStartTimeEditorState } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import type { ITaskByUserPageProps } from './interface/task-resource-page';
 import HtmlTablePrintControl from '@/components/ExcelExport/HtmlTablePrintControl.vue';
@@ -308,6 +339,7 @@ import {
   onMounted,
   onUnmounted,
   reactive,
+  ref,
   useTemplateRef,
   watch
 } from 'vue';
@@ -352,7 +384,10 @@ import useTaskByUserTable from '@/views/Production/ProductionTask/extensions/use
 import SectionBlock from '@/UI/Block/SectionBlock.vue';
 import ExecutorBoardTaskRows from './ExecutorBoardTaskRows.vue';
 import { useExecutorBoardTasks } from './extensions/use-executor-board-tasks';
-import { getExecutorBoardTaskRows } from './utils/executor-board-task-rows';
+import {
+  addExecutorBoardTaskWorkload,
+  getExecutorBoardTaskRows
+} from './utils/executor-board-task-rows';
 import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
@@ -360,6 +395,10 @@ import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
 
 const ModalOneProductionTaskNew = defineAsyncComponent(
   () => import('@/components/Production/ModalOneProductionTaskNew.vue')
+);
+
+const ProjectPage = defineAsyncComponent(
+  () => import('@/views/TaskBoard/ProjectPage.vue')
 );
 
 const route = useRoute();
@@ -501,6 +540,103 @@ const automaticTable = useTaskByUserTable({
 
 const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
+const taskBoardStore = useTaskBoardStore();
+const projectsStore = useTaskBoardProjectsStore();
+const permissionsStore = usePermissionsStore();
+const boardStartTimeTask = ref<IExecutorBoardTaskRow | null>(null);
+const isBoardStartTimeSaving = ref(false);
+
+/** Открывает общий календарь для разрешённого поля существующей задачи. */
+const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
+  // Доступ к полю проверяет канонический API при сохранении. Отдельный справочник
+  // пользователей Board не должен скрывать календарь доступной строки задачи.
+  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)) return;
+
+  boardStartTimeTask.value = row;
+};
+
+/** Закрывает черновик даты, когда сохранение завершено. */
+const closeBoardStartTime = (): void => {
+  if (!isBoardStartTimeSaving.value) boardStartTimeTask.value = null;
+};
+
+/** Меняет только startDate через штатную очередь сохранения карточки Board. */
+const submitBoardStartTime = async (time: Date | null): Promise<void> => {
+  const selected = boardStartTimeTask.value;
+
+  if (
+    !selected ||
+    !time ||
+    isBoardStartTimeSaving.value ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+  )
+    return;
+
+  isBoardStartTimeSaving.value = true;
+
+  try {
+    // Сервер повторно проверяет назначение, доступ к проекту и порядок дат.
+    const result = await taskBoardStore.updateTask(selected.id, {
+      startDate: time
+    });
+
+    if (!result.ok) {
+      showMessage('', result.message, 'e');
+      return;
+    }
+
+    boardStartTimeTask.value = null;
+    // Перечитывание обновляет сортировку, фильтры, строку и малую таблицу загрузки.
+    await boardTasks.reload(Number(props.userId));
+  } finally {
+    isBoardStartTimeSaving.value = false;
+  }
+};
+
+// Подтверждение архивации открывается после закрытия карточки и очистки query.task.
+// Сохраняем контекст до ухода со страницы, чтобы штатный ProjectPage завершил действие.
+const boardTaskProjectId = ref<number | null>(null);
+
+watch(
+  () => [route.query.taskProject, route.query.task],
+  () => {
+    const projectId = Number(route.query.taskProject);
+    const taskId = Number(route.query.task);
+
+    if (
+      Number.isSafeInteger(projectId) &&
+      projectId > 0 &&
+      Number.isSafeInteger(taskId) &&
+      taskId > 0
+    ) {
+      boardTaskProjectId.value = projectId;
+    }
+  },
+  { immediate: true }
+);
+
+/** Открывает штатную карточку без перехода на страницу проектов. */
+const openBoardTask = async (row: IExecutorBoardTaskRow): Promise<void> => {
+  if (!row.projectId) return;
+
+  // Сервер карточки повторно проверяет доступ к проекту и самой задаче.
+  await router.push({
+    query: {
+      ...route.query,
+      taskProject: String(row.projectId),
+      task: String(row.id)
+    }
+  });
+};
+
+const executorWorkload = computed(() =>
+  addExecutorBoardTaskWorkload(
+    stateWorkload.items,
+    boardTasks.state.tasks,
+    Number(props.userId),
+    userLogin.value
+  )
+);
 
 const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
   // Задачи досок входят в «Все» и отдельный пункт «Доска задач».
@@ -511,9 +647,31 @@ const boardTaskRows = computed<IExecutorBoardTaskRow[]>(() => {
     boardTasks.state.tasks,
     automaticTable.state.searchString,
     automaticRange.value,
-    automaticTable.requiredReadyRange.value
+    automaticTable.requiredReadyRange.value,
+    projectsStore.currentBoardUserId
   );
 });
+
+/** Передаёт ячейки конкретной задачи в её место общей таблицы за постоянное время. */
+const boardTaskRowsById = computed<Map<number, IExecutorBoardTaskRow[]>>(
+  () => new Map(boardTaskRows.value.map(row => [row.id, [row]]))
+);
+
+const totalInfoWithBoardTasks = computed(() => ({
+  ...automaticTable.state.totalInfo,
+  // Количества остаются производственными, время включает видимые задачи досок.
+  timeToPrepare:
+    automaticTable.state.totalInfo.timeToPrepare +
+    boardTaskRows.value.reduce((sum, row) => sum + row.timeNormMinutes, 0)
+}));
+
+watch(
+  () => route.query.task,
+  () => {
+    // Закрытие/переключение карточки также перечитывает окончательное состояние.
+    void boardTasks.reload(Number(props.userId));
+  }
+);
 
 watch(calcTypeSelection, async (): Promise<void> => {
   // Закрываем ранее открытый выбор колонок экспорта при переходе к задачам досок.
@@ -1438,6 +1596,14 @@ onMounted(async () => {
   }
 
   // Получаем сохраненное время начала работ.
+  if (
+    IS_BOARD_SERVICE_ENABLED &&
+    permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
+  ) {
+    // Общий справочник сопоставляет сессию ERP с Board ID для прав календаря.
+    void projectsStore.loadUsers();
+  }
+
   await reloadStartTime(userId);
 
   // Загружаем общую загрузку оборудования без ожидания открытия таблиц.
@@ -1529,7 +1695,7 @@ onUnmounted(() => {
 .task-by-user__accordion {
   width: 100%;
   min-width: 0;
-  max-width: 980px;
+  max-width: 1516px;
 }
 
 .task-by-user__accordion_main {

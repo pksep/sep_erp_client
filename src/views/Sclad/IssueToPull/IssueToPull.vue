@@ -117,7 +117,7 @@
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
       :open="state.showShipmentModal"
       :shipments-id="state.selectShipments?.id"
-      @close="state.showShipmentModal = false"
+      @close="handleCloseShipmentModal"
     />
     <ModalShComplitList
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
@@ -215,6 +215,14 @@ const state = reactive({
   shipmentComplit: computed(() => shipmentsTableBlockRef.value?.shipmentComplit)
 });
 const shipmentsTableBlockRef = ref(null);
+
+/** Обновляет количества и статусы после подтверждённой сервером отгрузки. */
+const handleCloseShipmentModal = async (changed = false): Promise<void> => {
+  state.showShipmentModal = false;
+
+  // Отмена формы не меняет данные и не требует повторного запроса.
+  if (changed) await shipmentsTableBlockRef.value?.refreshShipments();
+};
 
 /**
  * Сохраняет текущий набор фильтров страницы в query-параметры.

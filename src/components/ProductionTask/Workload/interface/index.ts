@@ -4,6 +4,7 @@ import { IDataTestidProp } from '@/utils/types/types';
 import type { ITaskLocation } from '@/views/TaskBoard/interface/task-location';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import type { IWorkloadCalendarResponse } from '@/api/interface/workload-calendar-response.interface';
+import type { IWorkloadProject } from './board-task-workload';
 import {
   EnumSubdivision,
   StockOrderType,
@@ -84,6 +85,7 @@ export interface IWorkloadResource extends IExecutiveTableItemAbstact {
 export interface IWorkloadItem {
   executer: IWorkloadResource;
   operations: IWorkloadOperation[];
+  projects?: IWorkloadProject[];
   days: IWorkloadDay[];
   daysMap?: Record<string, IWorkloadDay>;
 }
@@ -115,6 +117,7 @@ export interface IWorkloadExecuterTableProps extends IDataTestidProp {
 
 export interface IWorkloadHoursBadgeProps {
   minutes?: number;
+  workdayMinutes?: number;
   hasReadinessDelay?: boolean;
 }
 
