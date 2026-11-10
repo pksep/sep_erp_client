@@ -240,7 +240,10 @@
               />
               <span>Требуемое время готовности</span></template
             >
-            <div class="task-modal__due-date" @click="handleCalendarOpen">
+            <div
+              class="task-modal__due-date task-modal__due-date--with-time"
+              @click="handleCalendarOpen"
+            >
               <YCalendar
                 data-tour-id="ModalTask-ExecutionDate"
                 is-select-time
@@ -548,7 +551,10 @@
             />
             <span>Дата начала работ</span></template
           >
-          <div class="task-modal__due-date" @click="handleCalendarOpen">
+          <div
+            class="task-modal__due-date task-modal__due-date--with-time"
+            @click="handleCalendarOpen"
+          >
             <YCalendar
               data-tour-id="ModalTask-StartDate"
               is-select-time
@@ -3185,6 +3191,17 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   flex: 0 0 var(--task-modal-date-control-width);
   margin-left: auto;
   width: var(--task-modal-date-control-width);
+}
+
+/* Дата, время и очистка занимают полную ширину, а не прежние 140px одной даты. */
+.task-modal__due-date.task-modal__due-date--with-time {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+.task-modal__attr-row:has(.task-modal__due-date--with-time) {
+  flex-wrap: wrap;
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper),
