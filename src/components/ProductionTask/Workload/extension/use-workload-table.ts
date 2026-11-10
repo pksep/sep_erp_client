@@ -74,8 +74,37 @@ const useWorkloadTable = (
       start: new Date(`${dates[0]}T00:00:00`),
       end: new Date(`${dates[dates.length - 1]}T00:00:00`)
     });
+    const tasks: IExecutorWorkloadTask[] = [];
+
+    // Список назначений читается до ERP: иначе сотрудники без ПЗ теряются навсегда.
+    if (
+      pageFilters.entityType === StockOrderType.ass &&
+      IS_BOARD_SERVICE_ENABLED &&
+      permissions.canRequirement(EXECUTOR_PLANNING_VIEW_POLICY)
+    ) {
+      const start = new Date(`${dates[0]}T00:00:00`);
+      const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
+      end.setDate(end.getDate() + 1);
+      const result = await fetchExecutorWorkload(
+        undefined,
+        start.toISOString(),
+        end.toISOString()
+      );
+
+      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
+
+      tasks.push(...result.data);
+    }
+
     const response = await fetchWorkloadByEntity({
       ...pageFilters,
+      ...(tasks.length
+        ? {
+            additionalExecutorIds: [
+              ...new Set(tasks.map(task => task.executorId))
+            ]
+          }
+        : {}),
       range: {
         start: getFormatedDate(range.start),
         end: getFormatedDate(range.end)
@@ -86,34 +115,7 @@ const useWorkloadTable = (
 
     const items = response.map(getTableItem);
 
-    // Планирование зависит от прав производства, а не от участия в проектах Board.
-    if (
-      pageFilters.entityType !== StockOrderType.ass ||
-      !IS_BOARD_SERVICE_ENABLED ||
-      !permissions.canRequirement(EXECUTOR_PLANNING_VIEW_POLICY) ||
-      !items.length
-    )
-      return items;
-
-    const start = new Date(`${dates[0]}T00:00:00`);
-    const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
-    end.setDate(end.getDate() + 1);
-    const ids = items.map(item => item.executer.id);
-    const tasks: IExecutorWorkloadTask[] = [];
-
-    // Пакет по 250 ресурсов ограничивает URL; запросов на каждого сотрудника нет.
-    for (let index = 0; index < ids.length; index += 250) {
-      const result = await fetchExecutorWorkload(
-        ids.slice(index, index + 250),
-        start.toISOString(),
-        end.toISOString()
-      );
-
-      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
-
-      tasks.push(...result.data);
-    }
-
+    // ERP сохраняет фильтры ресурсов, календари и все показатели операций ПЗ.
     return addBoardTaskWorkload(items, tasks, dates);
   };
 
@@ -231,8 +233,13 @@ const useWorkloadTable = (
         pageItems.map(item => [item.executer.id, item])
       );
 
-      // Состав строк и задолженность остаются снимком начальной выборки.
-      state.items = state.items.map(item => {
+      // Сохраняем прежние строки и добавляем сотрудников с задачами на новой странице.
+      const previousIds = new Set(state.items.map(item => item.executer.id));
+      const combinedItems = [
+        ...state.items,
+        ...pageItems.filter(item => !previousIds.has(item.executer.id))
+      ];
+      state.items = combinedItems.map(item => {
         const nextItem = itemsById.get(item.executer.id);
         const days = new Map(item.days.map(day => [day.workDate, day]));
 

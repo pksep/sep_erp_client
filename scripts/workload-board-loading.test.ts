@@ -7,6 +7,7 @@ import { StockOrderType } from '@pksep/zod-shared';
 import { addBoardTaskWorkload } from '../src/components/ProductionTask/Workload/extension/board-task-workload';
 import { mergeWorkloadWorkdays } from '../src/components/ProductionTask/Workload/extension/merge-workload-workdays';
 import type { IWorkloadBoardHarness } from './interface/workload-board-harness';
+import type { IWorkloadCalendarRequest } from '../src/api/interface/workload-calendar-request.interface';
 
 const source = readFileSync(
   new URL(
@@ -17,27 +18,47 @@ const source = readFileSync(
 );
 
 /** Исполняет настоящий загрузчик с настоящим Vue lifecycle и управляемыми ответами API. */
-function harness(allowPlanning = true): IWorkloadBoardHarness {
+function harness(
+  allowPlanning = true,
+  includePzEmployee = true
+): IWorkloadBoardHarness {
   const calls: IWorkloadBoardHarness['calls'] = [];
   const replies: IWorkloadBoardHarness['replies'] = [];
+  const erpCalls: IWorkloadBoardHarness['erpCalls'] = [];
   const imports: Record<string, unknown> = {
     vue: Vue,
     '@pksep/zod-shared': { StockOrderType },
     '@/api/production-task': {
       default: (): object => ({
-        fetchWorkloadByEntity: async (): Promise<object[]> => [
-          {
-            responsibleInfo: { id: 71, login: 'Грибовский' },
-            operationWorkload: [],
-            workdays: []
-          }
-        ]
+        fetchWorkloadByEntity: async (
+          data: IWorkloadCalendarRequest
+        ): Promise<object[]> => {
+          erpCalls.push(data);
+          return [
+            ...(includePzEmployee
+              ? [
+                  {
+                    responsibleInfo: { id: 71, login: 'Грибовский' },
+                    operationWorkload: [],
+                    workdays: []
+                  }
+                ]
+              : []),
+            ...(data.additionalExecutorIds ?? [])
+              .filter(id => id !== 71)
+              .map(id => ({
+                responsibleInfo: { id, login: `Сотрудник ${id}` },
+                operationWorkload: [],
+                workdays: []
+              }))
+          ];
+        }
       })
     },
     '@/api/board': {
       default: (): object => ({
         fetchExecutorWorkload: async (
-          ids: number[],
+          ids: number[] | undefined,
           start: string,
           end: string
         ): Promise<IWorkloadBoardHarness['replies'][number]> => {
@@ -96,7 +117,7 @@ function harness(allowPlanning = true): IWorkloadBoardHarness {
   const scope = Vue.effectScope();
   const model = scope.run(module.exports.default)!;
 
-  return { model, scope, calls, replies };
+  return { model, scope, calls, replies, erpCalls };
 }
 
 describe('Large workload Board loading', () => {
@@ -132,7 +153,11 @@ describe('Large workload Board loading', () => {
         end: null
       });
       await test.model.fetchNextDays();
-      expect(test.calls.map(call => call.ids)).toEqual([[71], [71]]);
+      expect(test.calls.map(call => call.ids)).toEqual([undefined, undefined]);
+      expect(test.erpCalls.map(call => call.additionalExecutorIds)).toEqual([
+        [71],
+        [71]
+      ]);
       expect(test.model.state.dates).toHaveLength(28);
       expect(test.model.state.items[0].projects).toEqual([
         { projectId: 2, projectName: 'Проект' }
@@ -149,6 +174,53 @@ describe('Large workload Board loading', () => {
       ).toBe(60);
       expect(new Date(test.calls[0].start).getHours()).toBe(0);
       expect(new Date(test.calls[0].end).getDate()).toBe(20);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
+  it('includes employees with only Board tasks on initial and subsequent date pages', async (): Promise<void> => {
+    const test = harness(true, false);
+    const task = {
+      executorId: 72,
+      taskId: 10,
+      projectId: 2,
+      projectName: 'Закрытый проект',
+      timeNormMinutes: 60,
+      startDate: '2026-11-06T09:00:00',
+      dueDate: null
+    };
+    test.replies.push(
+      { ok: true, data: [task, task] },
+      {
+        ok: true,
+        data: [
+          {
+            ...task,
+            executorId: 73,
+            taskId: 11,
+            startDate: '2026-11-20T09:00:00'
+          }
+        ]
+      }
+    );
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass, null, null, {
+        start: new Date(2026, 10, 6),
+        end: null
+      });
+      expect(test.erpCalls[0].additionalExecutorIds).toEqual([72]);
+      expect(
+        test.model.state.items.find(item => item.executer.id === 72)?.days[0]
+          .startWorkloadMinutes
+      ).toBe(60);
+      await test.model.fetchNextDays();
+      expect(test.model.state.items.map(item => item.executer.id)).toEqual([
+        72, 73
+      ]);
+      expect(
+        test.model.state.items.find(item => item.executer.id === 73)?.projects
+      ).toEqual([{ projectId: 2, projectName: 'Закрытый проект' }]);
     } finally {
       test.scope.stop();
     }
