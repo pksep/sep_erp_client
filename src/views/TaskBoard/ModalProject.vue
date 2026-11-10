@@ -245,9 +245,7 @@
             }"
             data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="
-              props.isSaving || hasInvalidTaskAttributes || !canManageProject
-            "
+            :disabled="isSaveDisabled"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -316,6 +314,7 @@
 import { useTour } from '@/extensions/use-tour';
 import { modalProjectTour } from './modal-project.tour';
 import { computed, reactive, watch } from 'vue';
+import { isEqual } from 'lodash';
 import { Badges as YBadges } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -458,13 +457,78 @@ const taskAttributeTypeOptions: Array<{
   { key: 'number', value: 'Числовое поле' }
 ];
 
-/** Запрещает сохранение пустых и повторяющихся названий атрибутов. */
-const hasInvalidTaskAttributes = computed(() => {
+/** Запрещает сохранение незаполненных атрибутов и повторяющихся названий. */
+const hasInvalidTaskAttributes = computed((): boolean => {
+  // Пробелы и регистр не делают названия разными для серверной проверки.
   const names = state.form.taskAttributeDefinitions.map(definition =>
     definition.name.trim().toLocaleLowerCase('ru')
   );
 
-  return names.some(name => !name) || new Set(names).size !== names.length;
+  return (
+    names.some(name => !name) ||
+    new Set(names).size !== names.length ||
+    state.form.taskAttributeDefinitions.some(definition => !definition.type)
+  );
+});
+
+/** Сравнивает сохраняемые данные тегов независимо от порядка и фона бейджа. */
+const getComparableProjectTags = (tags: TagItem[]): Omit<TagItem, 'bg'>[] => {
+  // Фон используется только в интерфейсе и не отправляется в API тегов.
+  return tags
+    .map(tag => ({
+      value: tag.value,
+      label: tag.label,
+      color: tag.color,
+      description: tag.description || ''
+    }))
+    .sort((left, right) => left.value.localeCompare(right.value));
+};
+
+/** Определяет изменения всех редактируемых полей относительно сохранённого проекта. */
+const hasProjectChanges = computed((): boolean => {
+  const project = props.project;
+
+  // У нового проекта ещё нет сохранённой версии для сравнения.
+  if (!project) return true;
+
+  return (
+    state.form.name !== project.title ||
+    state.form.description !== project.description ||
+    state.form.attributesOwnerOnly !==
+      (project.attributesOwnerOnly !== false) ||
+    // Порядок выбора участников не изменяет состав проекта.
+    !isEqual(
+      [...state.form.membersIds].sort(),
+      [...project.membersIds].sort()
+    ) ||
+    !isEqual(
+      getComparableProjectTags(state.form.tags),
+      getComparableProjectTags(project.tags || [])
+    ) ||
+    // Сервер обрезает пробелы в названиях, сохраняя порядок атрибутов.
+    !isEqual(
+      state.form.taskAttributeDefinitions.map(definition => ({
+        ...definition,
+        name: definition.name.trim()
+      })),
+      (project.taskAttributeDefinitions || []).map(definition => ({
+        ...definition,
+        name: definition.name.trim()
+      }))
+    )
+  );
+});
+
+/** Объединяет обязательность полей, наличие изменений и существующие ограничения. */
+const isSaveDisabled = computed((): boolean => {
+  // Название из пробелов считается пустым; необязательные поля не блокируют форму.
+  return (
+    props.isSaving ||
+    !canManageProject.value ||
+    !state.form.name.trim() ||
+    hasInvalidTaskAttributes.value ||
+    !hasProjectChanges.value
+  );
 });
 
 watch(
@@ -509,9 +573,11 @@ const handleCancel = (): void => {
   emit('unmount-close');
 };
 
+/** Отправляет форму только при тех же условиях, что разрешают нажатие кнопки. */
 const handleSave = (): void => {
-  if (props.isSaving || !canManageProject.value) return;
-  if (hasInvalidTaskAttributes.value) return;
+  // Защита обработчика сохраняется и при вызове без нажатия кнопки.
+  if (isSaveDisabled.value) return;
+
   emit('unmount-save', { ...state.form });
 };
 

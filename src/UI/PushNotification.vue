@@ -87,9 +87,4 @@ const getMessageType = (type: string): string => {
   --text-brand: var(--text-link, #2563eb);
   color: var(--text-primary, #181818);
 }
-
-/* Статус расчётов и просьба обновить данные остаются до перезагрузки или выхода. */
-.push-notification_persistent :deep(.notification-yui-kit__exit) {
-  display: none;
-}
 </style>
