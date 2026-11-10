@@ -415,7 +415,7 @@
                 :description="item?.parent?.description"
                 :discontinued="item?.parent?.discontinued"
                 :is-show-operations="Boolean(item.parent)"
-                :operations="item.parent?.operations"
+                :operations="item.parent?.operations ?? 0"
                 @unmount-click-operation="handleClickOperation(item.parent)"
               >
                 {{ item?.parent?.name }}
@@ -458,7 +458,7 @@
                 "
                 :is-show-operations="isShowTableNameFooter(item)"
                 :is-show-readness="isShowTableNameFooter(item)"
-                :operations="item.operations"
+                :operations="item.operations ?? 0"
                 :readness="
                   isShowTableNameFooter(item) ? item.reandess : undefined
                 "

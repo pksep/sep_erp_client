@@ -276,7 +276,8 @@ const props = withDefaults(
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.metalworking,
-    () => props.metaloworkingId
+    () => props.metaloworkingId,
+    () => state.selectedProductionTaskId
   );
 
 const taskContext: IOperationPathTaskContext = {

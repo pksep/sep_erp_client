@@ -297,7 +297,17 @@ export const modalDeficitForObjectTour: TourStep[] = [
     },
     content: {
       title: 'Процент готовности',
-      description: ' (число сделанных отметок / "Заказано на складе") * 100%'
+      description:
+        ' Свободный остаток / потребность для необходимого количества наборов × 100%, не более 100%.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="ModalDeficitForObject-CloseButton"]'
+    },
+    content: {
+      title: 'Закрыть',
+      description: 'Закрывает окно краткого дефицита.'
     }
   },
   {
