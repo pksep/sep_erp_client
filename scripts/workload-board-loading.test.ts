@@ -226,6 +226,56 @@ describe('Large workload Board loading', () => {
     }
   });
 
+  it('shows a project and 44 start hours before its due date is loaded on the next calendar page', async (): Promise<void> => {
+    const test = harness();
+    const task = {
+      executorId: 11,
+      taskId: 23,
+      projectId: 8,
+      projectName: 'тест',
+      timeNormMinutes: 2640,
+      startDate: '2026-11-12T00:00:00',
+      dueDate: '2026-11-28T00:00:00'
+    };
+    test.replies.push({ ok: true, data: [task] }, { ok: true, data: [task] });
+
+    try {
+      await test.model.fetchWorkload(StockOrderType.ass, null, null, {
+        start: new Date(2026, 10, 10),
+        end: null
+      });
+      const employee = test.model.state.items.find(
+        item => item.executer.id === 11
+      );
+      expect(employee?.projects).toEqual([
+        { projectId: 8, projectName: 'тест' }
+      ]);
+      expect(
+        employee?.days.find(day => day.workDate === '2026-11-12')
+          ?.startWorkloadMinutes
+      ).toBe(2640);
+      expect(employee?.days.some(day => day.workDate === '2026-11-28')).toBe(
+        false
+      );
+
+      await test.model.fetchNextDays();
+      const paginatedEmployee = test.model.state.items.find(
+        item => item.executer.id === 11
+      );
+      expect(paginatedEmployee?.projects).toEqual(employee?.projects);
+      expect(
+        paginatedEmployee?.days.find(day => day.workDate === '2026-11-28')
+          ?.normHours
+      ).toBe(2640);
+      expect(
+        paginatedEmployee?.days.find(day => day.workDate === '2026-11-12')
+          ?.startWorkloadMinutes
+      ).toBe(2640);
+    } finally {
+      test.scope.stop();
+    }
+  });
+
   it('keeps equipment and readers without production access on the existing ERP path', async (): Promise<void> => {
     for (const [type, access] of [
       [StockOrderType.metall, true],
