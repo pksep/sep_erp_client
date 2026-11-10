@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { WorkStartCalcType } from '@pksep/zod-shared';
 import OperationPathStartTimeControl from '@/components/ProductionTask/OperationPathStartTimeControl.vue';
-import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import type { IOperationPathStartTimeOperation } from '@/components/ProductionTask/interface/operation-path-start-time';
 
 const api = vi.hoisted(() => ({ save: vi.fn(), canUpdate: true }));
@@ -60,56 +60,22 @@ beforeEach((): void => {
   api.save.mockReset().mockResolvedValue(undefined);
 });
 
-describe('Начало работ в производственном пути', () => {
-  it('сохраняет и сбрасывает дату той же позиции, затем запрашивает обновление пути', async (): Promise<void> => {
-    const wrapper = mountControl();
-    const date = new Date('2026-10-30T09:00:00Z');
+describe('Рассчитанное начало работ в производственном пути', () => {
+  it.each([true, false])(
+    'не позволяет вручную менять начало независимо от права записи: %s',
+    (canUpdate): void => {
+      api.canUpdate = canUpdate;
+      const wrapper = mountControl();
 
-    await wrapper
-      .get('button[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    const modal = wrapper.getComponent(ManualStartTimeModal);
-    expect(modal.props('open')).toBe(true);
-    expect(modal.props('startTime')).toBe(operation().startTime);
-    expect(
-      modal
-        .findAll('button')
-        .find(button => button.text() === 'Сбросить')
-        ?.attributes('disabled')
-    ).toBeDefined();
-    modal.vm.$emit('unmount-submit', date);
-    await flushPromises();
+      expect(wrapper.find('button').exists()).toBe(false);
+      expect(
+        wrapper.findComponent({ name: 'ManualStartTimeModal' }).exists()
+      ).toBe(false);
+      expect(api.save).not.toHaveBeenCalled();
+    }
+  );
 
-    expect(api.save).toHaveBeenLastCalledWith({
-      operationPositionId: 71,
-      time: date
-    });
-    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
-    expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
-      false
-    );
-
-    await wrapper.setProps({
-      operation: { ...operation(), isManualStartTime: true, startTime: date }
-    });
-    await wrapper
-      .get('button[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    await wrapper
-      .getComponent(ManualStartTimeModal)
-      .findAll('button')
-      .find(button => button.text() === 'Сбросить')!
-      .trigger('click');
-    await flushPromises();
-
-    expect(api.save).toHaveBeenLastCalledWith({
-      operationPositionId: 71,
-      time: null
-    });
-    expect(wrapper.emitted('unmount-refresh')).toHaveLength(2);
-  });
-
-  it('адресует ручное начало только выбранной доле, показывая её собственную дату', async (): Promise<void> => {
+  it('показывает даты и ресурсы каждой доли без редактора', (): void => {
     const value = operation();
     value.startTimeAssignments = [
       {
@@ -125,163 +91,75 @@ describe('Начало работ в производственном пути',
         id: 82,
         quantity: 3,
         startTime: '2026-10-30T10:00:00Z',
-        isManualStartTime: true,
-        isRelevant: true,
+        isManualStartTime: false,
+        isRelevant: false,
         userLogin: 'Второй',
         equipmentName: 'Станок 2'
       }
     ];
     const wrapper = mountControl(value);
-
-    await wrapper
-      .findAll('button[data-testid="OperationPathStartTime-Edit"]')[1]
-      .trigger('click');
-    const modal = wrapper.getComponent(ManualStartTimeModal);
-    expect(wrapper.text()).toContain('Второй · Станок 2');
-    expect(modal.props('startTime')).toBe(
-      value.startTimeAssignments[1].startTime
+    const rows = wrapper.findAll(
+      '.operation-path-start-time__target_assignment'
     );
-    expect(modal.props('isManualStartTime')).toBe(true);
-    modal.vm.$emit('unmount-submit', null);
-    await flushPromises();
 
-    expect(api.save).toHaveBeenCalledTimes(1);
-    expect(api.save).toHaveBeenCalledWith({
-      operationPositionId: 71,
-      assignmentId: 82,
-      time: null
-    });
+    expect(rows).toHaveLength(2);
+    for (const [index, assignment] of value.startTimeAssignments.entries()) {
+      expect(rows[index].text()).toContain(
+        `Доля ${index + 1}: ${assignment.quantity} шт.`
+      );
+      expect(rows[index].text()).toContain(assignment.userLogin);
+      expect(rows[index].text()).toContain(
+        getLocalDateAndTime(assignment.startTime, true)
+      );
+    }
+    expect(rows[1].text()).toContain('Станок 2');
+    expect(wrapper.find('button').exists()).toBe(false);
+    expect(api.save).not.toHaveBeenCalled();
   });
 
-  it('сохраняет точную долю из компактной строки остального техпроцесса', async (): Promise<void> => {
-    const wrapper = mount(OperationPathStartTimeControl, {
-      props: { operation: operation(), assignmentId: 82 },
-      global: { stubs: { teleport: true } }
-    });
-    await wrapper
-      .get('[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    const date = new Date('2026-10-30T09:00:00Z');
-    wrapper.getComponent(ManualStartTimeModal).vm.$emit('unmount-submit', date);
-    await flushPromises();
-    expect(api.save).toHaveBeenCalledWith({
-      operationPositionId: 71,
-      assignmentId: 82,
-      time: date
-    });
-    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
-  });
-
-  it('после отмены разделения скрывает оформление доли, сохраняя её дату и адрес записи', async (): Promise<void> => {
-    const primary = {
+  it('после отмены разделения убирает подпись доли, сохраняя обычный индикатор', async (): Promise<void> => {
+    const value = operation();
+    const assignment = {
       id: 81,
       quantity: 2,
       startTime: '2026-10-30T10:00:00Z',
-      isManualStartTime: true,
+      isManualStartTime: false,
       isRelevant: true,
       userLogin: 'Первый',
       equipmentName: 'Станок'
     };
-    const value = {
-      ...operation(),
-      startTimeAssignments: [primary, { ...primary, id: 82, quantity: 3 }]
-    };
-    const wrapper = mountControl(value);
+    const wrapper = mountControl({
+      ...value,
+      startTimeAssignments: [assignment, { ...assignment, id: 82, quantity: 3 }]
+    });
     expect(
       wrapper.findAll('.operation-path-start-time__target_assignment')
     ).toHaveLength(2);
-    expect(wrapper.text()).toContain('Доля 1: 2 шт.');
 
     await wrapper.setProps({
       operation: {
         ...value,
-        startTimeAssignments: [{ ...primary, quantity: 5 }]
+        startTimeAssignments: [{ ...assignment, quantity: 5 }]
       }
     });
     expect(
       wrapper.find('.operation-path-start-time__assignment').exists()
     ).toBe(false);
-    expect(
-      wrapper.find('.operation-path-start-time__target_assignment').exists()
-    ).toBe(false);
-    expect(
-      wrapper.findAll('[data-testid="OperationPathStartTime-Edit"]')
-    ).toHaveLength(1);
-    await wrapper
-      .get('[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    const modal = wrapper.getComponent(ManualStartTimeModal);
-    expect(modal.props('startTime')).toBe(primary.startTime);
-    expect(modal.props('isManualStartTime')).toBe(true);
-    modal.vm.$emit('unmount-submit', null);
-    await flushPromises();
-    expect(api.save).toHaveBeenCalledWith({
-      operationPositionId: 71,
-      assignmentId: 81,
-      time: null
-    });
-    expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+    expect(wrapper.findAll('.operation-path-start-time__target')).toHaveLength(
+      1
+    );
+    expect(wrapper.find('button').exists()).toBe(false);
+    expect(api.save).not.toHaveBeenCalled();
   });
 
   it.each([
     { workStartCalcType: WorkStartCalcType.byStockOrderDate },
     { operationPositionId: null },
     { isRelevance: false }
-  ])('не открывает редактор неподдерживаемой позиции %j', (changes): void => {
+  ])('оставляет позицию без ручного редактора: %j', (changes): void => {
     const wrapper = mountControl({ ...operation(), ...changes });
 
-    expect(
-      wrapper.find('button[data-testid="OperationPathStartTime-Edit"]').exists()
-    ).toBe(false);
+    expect(wrapper.find('button').exists()).toBe(false);
     expect(api.save).not.toHaveBeenCalled();
-  });
-
-  it('сохраняет запрет записи без права редактирования ПЗ', async (): Promise<void> => {
-    api.canUpdate = false;
-    const wrapper = mountControl();
-
-    const button = wrapper.get(
-      'button[data-testid="OperationPathStartTime-Edit"]'
-    );
-    expect(button.attributes('disabled')).toBeDefined();
-    await button.trigger('click');
-
-    expect(wrapper.getComponent(ManualStartTimeModal).props('open')).toBe(
-      false
-    );
-    expect(api.save).not.toHaveBeenCalled();
-  });
-
-  it('закрывает старый календарь при переключении ПЗ и исключает повторную запись', async (): Promise<void> => {
-    const wrapper = mountControl();
-    await wrapper
-      .get('button[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    await wrapper.setProps({
-      operation: { ...operation(), operationPositionId: 72 }
-    });
-    const modal = wrapper.getComponent(ManualStartTimeModal);
-    expect(modal.props('open')).toBe(false);
-    modal.vm.$emit('unmount-submit', null);
-    await flushPromises();
-    expect(api.save).not.toHaveBeenCalled();
-
-    let finish: (() => void) | undefined;
-    api.save.mockImplementationOnce(
-      (): Promise<void> =>
-        new Promise(resolve => {
-          finish = resolve;
-        })
-    );
-    await wrapper
-      .get('button[data-testid="OperationPathStartTime-Edit"]')
-      .trigger('click');
-    wrapper
-      .getComponent(ManualStartTimeModal)
-      .vm.$emit('unmount-submit', new Date('2026-10-30T09:00:00Z'));
-    wrapper.getComponent(ManualStartTimeModal).vm.$emit('unmount-submit', null);
-    expect(api.save).toHaveBeenCalledTimes(1);
-    finish!();
-    await flushPromises();
   });
 });

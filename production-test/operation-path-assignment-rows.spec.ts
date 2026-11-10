@@ -7,7 +7,6 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
-import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import type { IOperationPathTaskOperation } from '@/components/Sclad/interfaces/interfaces';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
@@ -343,21 +342,10 @@ describe('Строки назначений основного производ�
       expect(
         rows[1].get('[data-testid="OperationPathInfo-Tbody-Izdeles"]').text()
       ).toContain('60');
-      await rows[1]
-        .get('[data-testid="OperationPathStartTime-Edit"]')
-        .trigger('click');
-      const modal = rows[1].getComponent(ManualStartTimeModal);
-      expect(modal.props('startTime')).toBe(
-        value.startTimeAssignments![1].startTime
-      );
-      modal.vm.$emit('unmount-submit', null);
-      await flushPromises();
-      expect(api.save).toHaveBeenLastCalledWith({
-        operationPositionId: 71,
-        assignmentId: 82,
-        time: null
-      });
-      expect(wrapper.emitted('unmount-refresh')).toHaveLength(1);
+      expect(
+        wrapper.find('[data-testid="OperationPathStartTime-Edit"]').exists()
+      ).toBe(false);
+      expect(api.save).not.toHaveBeenCalled();
       await rows[1].trigger('click');
       expect(wrapper.emitted('unmount-operation')?.at(-1)).toEqual([
         expect.objectContaining({
@@ -392,7 +380,7 @@ describe('Строки назначений основного производ�
     expect(wrapper.text()).not.toContain('Доля');
     expect(
       wrapper.findAll('[data-testid="OperationPathStartTime-Edit"]')
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       wrapper.get('[data-testid="OperationPathInfo-tbodysdelano-sh"]').text()
     ).toBe('1');

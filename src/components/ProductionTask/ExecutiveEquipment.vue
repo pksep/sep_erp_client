@@ -1377,15 +1377,15 @@ const renderImageCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
  * @returns VNode ячейки наименования.
  */
 const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
-  return withDirectives(
-    h(
-      TableTd,
-      {
-        class: 'executive-table__td executive-table__td_name',
-        'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
-        onClick: () => handleClickName(data.item)
-      },
-      () => [
+  return h(
+    TableTd,
+    {
+      class: 'executive-table__td executive-table__td_name',
+      'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
+      onClick: () => handleClickName(data.item)
+    },
+    () => [
+      withDirectives(
         h(
           TableNameCell,
           {
@@ -1407,16 +1407,16 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
             default: () => data.item.name
           }
         ),
-        h(ProductionScheduleNotice, {
-          warning: data.item.scheduleWarning,
-          canSplit:
-            props.allowOperationSplit &&
-            !getExecuterSplitBindings(data.item).splitDisabledReason,
-          onSplit: getExecuterSplitBindings(data.item).onSplit
-        })
-      ]
-    ),
-    [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
+        [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
+      ),
+      h(ProductionScheduleNotice, {
+        warning: data.item.scheduleWarning,
+        canSplit:
+          props.allowOperationSplit &&
+          !getExecuterSplitBindings(data.item).splitDisabledReason,
+        onSplit: getExecuterSplitBindings(data.item).onSplit
+      })
+    ]
   );
 };
 
