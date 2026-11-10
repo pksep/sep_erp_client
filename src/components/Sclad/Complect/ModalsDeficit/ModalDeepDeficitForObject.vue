@@ -82,72 +82,75 @@
     </template>
 
     <template #bottom>
-      <div class="modal-deep-deficit-for-object__buttons">
-        <YButton
-          class="modal-deep-deficit-for-object__button"
-          data-tour-id="ModalDeepDeficitForObject-RefreshButton"
-          type="outline"
-          autofocus
-          @click="handleRefresh"
+      <div
+        class="modal-deep-deficit-for-object__buttons"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
+        <div
+          aria-label="Действия с окном"
+          class="modal-deep-deficit-for-object__actions"
+          role="group"
         >
-          Обновить
-        </YButton>
+          <YButton
+            class="modal-deep-deficit-for-object__button"
+            data-tour-id="ModalDeepDeficitForObject-CloseButton"
+            size="medium"
+            type="outline"
+            :data-testid="`${props.dataTestid}-ButtonClose`"
+            @click="$emit('unmount-close')"
+          >
+            Закрыть
+          </YButton>
 
-        <HtmlTablePrintControl
-          button-size="medium"
-          class="modal-deep-deficit-for-object__button"
-          data-tour-id="ModalDeepDeficitForObject-ComplectationSelectionFilter"
-          print-target=".modal-deep-deficit-for-object__complectation-content"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print"
-          type="outline"
-          right-modal
-          :column-definitions="selectedColumnDefinitions"
-          :disabled="isDisabledComplectationPrintButton"
-          :print-action="handlePrintComplectation"
-        />
+          <YButton
+            class="modal-deep-deficit-for-object__button"
+            data-tour-id="ModalDeepDeficitForObject-RefreshButton"
+            size="medium"
+            type="primary"
+            autofocus
+            @click="handleRefresh"
+          >
+            Обновить
+          </YButton>
+        </div>
 
-        <TableExcelExportControl
-          v-if="props.open"
-          button-label="Экспорт выбранных в EXCEL"
-          button-size="medium"
-          data-tour-id="ModalDeepDeficitForObject-ComplectationExcelExport"
-          disabled-reason="Загрузите комплектацию и выберите позиции для экспорта"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel"
-          right-modal
-          :column-definitions="selectedColumnDefinitions"
-          :create-request="createSelectedExcelRequest"
-          :data-testid="`${props.dataTestid}-ComplectationSelectionFilter-ExcelExport`"
-          :disabled="excelDisabled || isSelectedExportEmpty"
-          @selection-change="selectedComplectationColumns = $event"
-        />
+        <div
+          aria-label="Печать и экспорт"
+          class="modal-deep-deficit-for-object__exports"
+          role="group"
+        >
+          <HtmlTablePrintControl
+            button-size="medium"
+            class="modal-deep-deficit-for-object__button"
+            data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
+            selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
+            type="outline"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :disabled="excelDisabled"
+            :print-action="handlePrintModal"
+            :print-target="
+              hasSelectedItems
+                ? '.modal-deep-deficit-for-object__complectation-content'
+                : '#modal-deep-deficit-for-object-content'
+            "
+          />
 
-        <HtmlTablePrintControl
-          button-size="medium"
-          class="modal-deep-deficit-for-object__button"
-          data-tour-id="ModalDeepDeficitForObject-PrintPageButton"
-          print-target="#modal-deep-deficit-for-object-content"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:print:2"
-          type="outline"
-          right-modal
-          :column-definitions="excelColumnDefinitions"
-          :disabled="excelDisabled"
-          :print-action="handlePrintModal"
-        />
-
-        <TableExcelExportControl
-          v-if="props.open"
-          button-label="Экспорт в EXCEL"
-          button-size="medium"
-          data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
-          disabled-reason="Сначала загрузите таблицы дефицита"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
-          right-modal
-          :column-definitions="excelColumnDefinitions"
-          :create-request="createExcelRequest"
-          :data-testid="`${props.dataTestid}-PrintPageButton-ExcelExport`"
-          :disabled="excelDisabled"
-          @selection-change="selectedPageColumns = $event"
-        />
+          <TableExcelExportControl
+            v-if="props.open"
+            button-label="Экспорт в EXCEL"
+            button-size="medium"
+            data-tour-id="ModalDeepDeficitForObject-PageExcelExport"
+            disabled-reason="Сначала загрузите таблицы дефицита"
+            selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject:excel:2"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-PrintPageButton-ExcelExport`"
+            :disabled="excelDisabled"
+            @selection-change="selectedExcelColumns = $event"
+          />
+        </div>
       </div>
     </template>
   </ModalRight>
@@ -178,6 +181,7 @@ import { IzdType, ModelAssemble, moreMinusNum } from '@pksep/zod-shared';
 import { printTableSafely } from '@/utils/print/print-html-safely';
 import TableExcelExportControl from '@/components/ExcelExport/TableExcelExportControl.vue';
 import {
+  type CreateAssemblyDeficitExcelExport,
   CreateAssemblyDeficitExcelExportSchema,
   ExcelExportReportType,
   getDeficitModalExcelColumnDefinitions,
@@ -236,24 +240,18 @@ const state = reactive<{
   isComplectationFetchError: false
 });
 
-const isSelectedExportEmpty = computed<boolean>(() => {
-  if (state?.selectedItems?.length === 0) return true;
-  return (
-    state.selectedItems?.map(categories => categories?.items).flat().length ===
-    0
-  );
-});
-
-const isDisabledComplectationPrintButton = computed<boolean>(() => {
-  if (state?.selectedItems?.length === 0) return true;
-
-  return (
-    state.selectedItems?.map(categories => categories?.items).flat().length ===
-    0
-  );
-});
+/** Единый признак определяет состав печати, Excel и доступных столбцов. */
+const hasSelectedItems = computed<boolean>(() =>
+  Boolean(state.selectedItems?.some(group => group.items?.length))
+);
 
 const tableComplectationRef = useTemplateRef('tableComplectation');
+
+/** Сбрасывает выбор вместе с таблицей, которую loader удаляет при обновлении. */
+watch(tableComplectationRef, (table): void => {
+  // Новый экземпляр таблицы создаётся без отметок; старые ID больше не выбраны.
+  if (!table) state.selectedItems = [];
+});
 
 const unmountSelectComplectation = (
   items: IDeficitComplectationArrItems<number>[]
@@ -272,11 +270,18 @@ const handleRefresh = async (): Promise<void> => {
 };
 
 /**
- * Печатает прежнее представление полной страницы дефицита.
+ * Печатает выбранные позиции либо прежнее представление всего окна.
  */
 const handlePrintModal = async (
   columnSelection: ReadonlySet<string>
 ): Promise<void> => {
+  // Для отмеченных строк используем прежнюю фильтрацию копии комплектации.
+  if (hasSelectedItems.value) {
+    await handlePrintComplectation(columnSelection);
+
+    return;
+  }
+
   await printTableSafely({
     columnSelection,
     printable: 'modal-deep-deficit-for-object-content',
@@ -363,19 +368,10 @@ const handlePrintComplectation = async (
   });
 };
 
-const selectedPageColumns = ref<Set<string>>(new Set());
-const selectedComplectationColumns = ref<Set<string>>(new Set());
-const selectedExcelColumns = computed(
-  () =>
-    new Set([
-      ...selectedPageColumns.value,
-      ...selectedComplectationColumns.value
-    ])
-);
-const excelColumnDefinitions = getDeficitModalExcelColumnDefinitions(true);
-const selectedColumnDefinitions = getDeficitModalExcelColumnDefinitions(
-  true,
-  true
+const selectedExcelColumns = ref<Set<string>>(new Set());
+// При выделении доступны только столбцы комплектации, как в прежнем экспорте выбранных.
+const excelColumnDefinitions = computed(() =>
+  getDeficitModalExcelColumnDefinitions(true, hasSelectedItems.value)
 );
 const excelDisabled = computed(
   () =>
@@ -384,14 +380,19 @@ const excelDisabled = computed(
     state.isComplectationFetchError ||
     !state.assembly?.id
 );
-const createExcelRequest = (columns: string[], selectedOnly = false) =>
-  CreateAssemblyDeficitExcelExportSchema.parse({
+
+/** Передаёт выбор позиций штатному серверному отчёту без изменения расчётов. */
+const createExcelRequest = (
+  columns: string[]
+): CreateAssemblyDeficitExcelExport => {
+  // Отсутствие selectedItems сохраняет прежний экспорт полного окна.
+  return CreateAssemblyDeficitExcelExportSchema.parse({
     reportType: ExcelExportReportType.assemblyDeficit,
     columns,
     filters: {
       assemblyId: state.assembly?.id,
       deep: true,
-      ...(selectedOnly
+      ...(hasSelectedItems.value
         ? {
             selectedItems: Object.entries(DeficitComplectationGroups).map(
               ([type, label]) => ({
@@ -405,8 +406,7 @@ const createExcelRequest = (columns: string[], selectedOnly = false) =>
         : {})
     }
   });
-const createSelectedExcelRequest = (columns: string[]) =>
-  createExcelRequest(columns, true);
+};
 
 /**
  * Получает, форматирует и устанавливает изделие
@@ -433,8 +433,8 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
-    // Счётчик использует техпроцесс той же сборки, что откроется по иконке.
-    operations: cbed.techProcesses?.operations?.length,
+    // Передаём число операций выбранной сборки, включая ноль без техпроцесса.
+    operations: cbed.techProcesses?.operations?.length ?? 0,
     isOrderedByStockOrder: Boolean(
       cbed?.isOrderedByStockOrder ??
         assembly.product?.isOrderedByStockOrder ??
@@ -682,8 +682,44 @@ watch(
 }
 
 .modal-deep-deficit-for-object__buttons {
+  display: grid;
+  /* Свободные колонки сохраняют центр действий и место для экспорта справа. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.modal-deep-deficit-for-object__actions,
+.modal-deep-deficit-for-object__exports {
   display: flex;
-  justify-content: flex-end;
-  gap: 15px;
+  align-items: center;
+  gap: 20px;
+}
+
+.modal-deep-deficit-for-object__actions {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.modal-deep-deficit-for-object__exports {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.modal-deep-deficit-for-object__buttons :deep(.button-yui-kit) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 50px;
+  min-height: 50px;
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .modal-deep-deficit-for-object__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 </style>
