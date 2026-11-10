@@ -303,6 +303,15 @@ export const modalDeficitForObjectTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalDeficitForObject-CloseButton"]'
+    },
+    content: {
+      title: 'Закрыть',
+      description: 'Закрывает окно краткого дефицита.'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalDeficitForObject-RefreshButton"]'
     },
     content: {
