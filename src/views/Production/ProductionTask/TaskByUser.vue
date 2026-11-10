@@ -100,17 +100,6 @@
                 >
                   <div class="task-by-user__table-filter">
                     <YCalendar
-                      class="task-by-user__date"
-                      data-testid="TaskByUser-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByUser-Filter-Date"
-                      title="Установка начала работ"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
-
-                    <YCalendar
                       data-testid="TaskByUser-Content-Automatic-Range"
                       data-tour-id="TaskByUser-Filter-Range"
                       title="Начало работ по операции"
@@ -148,7 +137,6 @@
                       class="task-by-user__executive-content"
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
                       allow-operation-split
-                      manage-manual-start-time
                       :additional-rows="boardTaskRows"
                       :has-more-positions="
                         automaticTable.state.loader ||

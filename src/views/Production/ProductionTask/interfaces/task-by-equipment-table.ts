@@ -8,6 +8,7 @@ import {
   ModelOperation,
   WorkStartCalcTypeFilter
 } from '@pksep/zod-shared';
+import type { IProductionScheduleWarning } from '@/components/ProductionTask/interface/production-schedule-warning';
 
 export type TaskByEquipmentRequest = GetProductionTaskByEquipmentDtoZodType;
 
@@ -45,6 +46,7 @@ export type TaskByEquipmentOperation = ModelOperation &
   };
 
 export type TaskByEquipmentPosition = IGetByEquipment & {
+  scheduleWarning?: IProductionScheduleWarning | null;
   // Поле приходит из by-equipment; локальное расширение нужно до обновления пакета клиента.
   mainEntity: IGetByEquipment['mainEntity'] & {
     workpiece_characterization?: DetalWorkpieceCharacteristics | null;

@@ -548,16 +548,8 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
 });
 
 /** Проверяет прежнее серверное ограничение ручного начала на automatic-операции. */
-const canManageManualStartTime = (
-  position: IExecutiveTableItemNew
-): boolean => {
-  // Явное включение редактора защищает других потребителей общей таблицы.
-  return Boolean(
-    props.manageManualStartTime &&
-      position.operationPosId &&
-      position.workStartCalcType === WorkStartCalcType.automatic
-  );
-};
+const canManageManualStartTime = (_position: IExecutiveTableItemNew): boolean =>
+  false;
 
 /** Открывает существующий редактор с датой предыдущей строки для ручного начала. */
 const openManualStartTimeEditor = (position: IExecutiveTableItemNew): void => {

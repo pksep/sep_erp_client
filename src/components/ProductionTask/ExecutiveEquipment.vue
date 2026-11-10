@@ -117,6 +117,7 @@
         v-model="state.positions"
         class="executive-table__body"
         group="tasks"
+        :disabled="true"
         handle=".drag-handle_active"
         item-key="operationPosId"
         tag="tbody"
@@ -141,6 +142,7 @@
                   :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div`"
                 >
                   <YIcon
+                    v-if="false"
                     name="move"
                     :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag-Div-IconMove`"
                   />
@@ -401,6 +403,7 @@ import useUsersFilter from '@/extensions/users/use-users-filter';
 import ModalUserInfo from '@/components/Users/ModalUserInfo.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
+import ProductionScheduleNotice from './ProductionScheduleNotice.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
@@ -541,13 +544,8 @@ const emit = defineEmits<IExecutiveEquipmentEmit>();
  * @param item - Строка производственного задания.
  * @returns true для automatic-операции с идентификатором позиции.
  */
-const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
-  // Общие потребители таблицы не получают новый управляющий элемент.
-  if (!props.manageManualStartTime || !item.operationPosId) return false;
-
-  // Сервер принимает ручную дату только для automatic-типа.
-  return item.workStartCalcType === WorkStartCalcType.automatic;
-};
+const canManageManualStartTime = (_position: IExecutiveTableItem): boolean =>
+  false;
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -1383,14 +1381,17 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
     h(
       TableTd,
       {
-        class: 'executive-table__td executive-table__td_name link',
+        class: 'executive-table__td executive-table__td_name',
         'data-testid': `${props.dataTestid}-Row${data.item.id}-Name`,
         onClick: () => handleClickName(data.item)
       },
-      () =>
+      () => [
         h(
           TableNameCell,
           {
+            style: data.item.scheduleWarning
+              ? { height: 'auto', position: 'relative' }
+              : undefined,
             attention: data.item.attention,
             dataTestid: `${props.dataTestid}-Row${data.item.id}-Name-TableNameCell`,
             description: data.item?.description,
@@ -1405,7 +1406,15 @@ const renderNameCell = (data: ExecutiveEquipmentRenderData): VNodeChild => {
           {
             default: () => data.item.name
           }
-        )
+        ),
+        h(ProductionScheduleNotice, {
+          warning: data.item.scheduleWarning,
+          canSplit:
+            props.allowOperationSplit &&
+            !getExecuterSplitBindings(data.item).splitDisabledReason,
+          onSplit: getExecuterSplitBindings(data.item).onSplit
+        })
+      ]
     ),
     [[vPermissionDisabled, getCatalogEntityViewPermission(data.item.type)]]
   );

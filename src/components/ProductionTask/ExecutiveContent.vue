@@ -111,6 +111,7 @@
           v-model="displayRows"
           class="table-yui-kit__body"
           group="positions"
+          :disabled="true"
           handle=".drag-handle_active"
           style="display: contents"
           tag="tbody"
@@ -145,9 +146,7 @@
                   <YTableTd
                     class="executive-table__td drag-handle"
                     :class="{
-                      'drag-handle_active':
-                        position.type !== IzdType.detal &&
-                        position?.currentOperation?.typeOperationId !== 26
+                      'drag-handle_active': false
                     }"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
                   >
@@ -157,6 +156,7 @@
                       :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div`"
                     >
                       <YIcon
+                        v-if="false"
                         name="move"
                         :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag-Div-IconMove`"
                       />
@@ -433,6 +433,7 @@ import type {
   IExecutiveDisplayRow
 } from './interface/executive-display-rows';
 import { getTimeFromMinute } from '@/utils/time';
+import ProductionScheduleNotice from './ProductionScheduleNotice.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import ProductionTaskNumber from '@/components/ProductionTask/ProductionTaskNumber.vue';
 import ProductionTaskExecuterCell from './ProductionTaskExecuterCell.vue';
@@ -559,13 +560,8 @@ const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
  * @param position - Строка производственного задания.
  * @returns true для automatic-операции на целевой странице.
  */
-const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
-  // Общие потребители таблицы не получают новый управляющий элемент.
-  if (!props.manageManualStartTime) return false;
-
-  // Сервер принимает ручную дату только для automatic-типа.
-  return position.workStartCalcType === WorkStartCalcType.automatic;
-};
+const canManageManualStartTime = (_position: IExecutiveContentItem): boolean =>
+  false;
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -1036,7 +1032,7 @@ const tableRef = useTemplateRef<InstanceType<typeof Table>>('table');
 function renderNameCell(data: {
   position: IExecutiveContentItem;
   pIdx: number;
-}) {
+}): VNodeChild {
   // Останавливаем всплытие клика, чтобы открывалась только карточка позиции.
   const handleClick = (event: Event): void => {
     // Блокируем обработчики родительской строки таблицы.
@@ -1049,14 +1045,17 @@ function renderNameCell(data: {
   return h(
     TableTd,
     {
-      class: 'executive-table__td executive-table__td_name link',
+      class: 'executive-table__td executive-table__td_name',
       onClick: handleClick
     },
     {
-      default: () =>
+      default: () => [
         h(
           TableNameCell,
           {
+            style: data.position.scheduleWarning
+              ? { height: 'auto', position: 'relative' }
+              : undefined,
             attention: data.position.attention,
             dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-TdName-TableNameCell`,
             description: data.position.description,
@@ -1071,7 +1070,15 @@ function renderNameCell(data: {
           {
             default: () => data.position.name
           }
-        )
+        ),
+        h(ProductionScheduleNotice, {
+          warning: data.position.scheduleWarning,
+          canSplit:
+            props.allowOperationSplit &&
+            !getExecuterSplitBindings(data.position).splitDisabledReason,
+          onSplit: getExecuterSplitBindings(data.position).onSplit
+        })
+      ]
     }
   );
 }

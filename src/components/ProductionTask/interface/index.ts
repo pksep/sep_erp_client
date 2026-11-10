@@ -1,4 +1,5 @@
 import { IOption } from '@/components/interface';
+import type { IProductionScheduleWarning } from './production-schedule-warning';
 import type { IExecutiveAdditionalRow } from './executive-display-rows';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
@@ -61,6 +62,7 @@ export interface IExecutiveMark {
 }
 
 export interface IExecutiveTableItem {
+  scheduleWarning?: IProductionScheduleWarning;
   id: number;
   type: IzdType;
   entityId: number;
@@ -126,6 +128,7 @@ export interface IExecutiveTableItemAbstact {
 }
 
 export interface IExecutiveTableItemNew extends ITableItemState {
+  scheduleWarning?: IProductionScheduleWarning | null;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   responsibleUser?: Pick<ModelUser, 'id' | 'login'> | null;
   assignmentId?: number | null;
@@ -241,6 +244,7 @@ export interface IExecutiveTableEmit
 export interface IExecutiveContentItem
   extends IAttentionState,
     IDiscontinuedState {
+  scheduleWarning?: IProductionScheduleWarning;
   responsibleEquipment?: Pick<ModelEquipment, 'id' | 'name'> | null;
   id: number;
   numberTask: string;

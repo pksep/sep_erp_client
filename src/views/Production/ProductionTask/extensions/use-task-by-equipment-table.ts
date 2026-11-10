@@ -440,6 +440,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         type === IzdType.detal
           ? item.mainEntity.workpiece_characterization ?? null
           : undefined,
+      scheduleWarning: item.scheduleWarning,
       operationPosId: item.operationPostionsId || 0,
       idxByCurrentEquipment: item.detalIdx,
       entityCalculatedCreateTime: item.entityCalculatedCreateTime?.toString(),

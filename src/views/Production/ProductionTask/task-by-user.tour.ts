@@ -241,7 +241,7 @@ export const taskByUserTour: TourStep[] = [
     content: {
       title: 'Начало работ',
       description:
-        '<a href="https://docs.pksep.ru/erp_docs/guide/formulas/0001-formulas.html#start-time-by-operation" target="_blank" class="link">Очередность</a> выполнения операции. Для автоматического расчёта календарь позволяет задать или сбросить ручное начало для текущего исполнителя. При изменении ручного начала строки из группы «Остальные» календарь подставляет расчётную дату изготовления предыдущей строки в текущем порядке таблицы. Если строки выше или её даты нет, используется текущее начало выбранной строки. У разделённой операции время каждой доли задаётся независимо. Строки с неавтоматическим типом расчёта или вручную заданным началом выделены голубым фоном. Иконка руки показывает тип неавтоматического расчёта или подсказку «Начало работ задано вручную»; календарь редактирования ручной даты остаётся доступен. Вручную заданное начало входит только в группу «Остальные».'
+        'Начало работ рассчитывается автоматически по сроку конечного изделия, маршруту операций и календарям назначенных ресурсов. Для изменения приоритета измените требуемую готовность заказа. Ресурсы и количества долей назначает пользователь.'
     }
   },
   {
@@ -360,14 +360,6 @@ export const taskByUserTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TaskByUser-Filter-Date"]' },
-    content: {
-      title: 'Дата и время начала работ',
-      description:
-        'Здесь можно установить дату и время начала работ по исполнителю.'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="TaskByUser-Filter-Range"]' },
     content: {
       title: 'Фильтр по дате начала работ',
@@ -441,6 +433,5 @@ export const taskByUserFooterTourSelectors = [
   '[data-tour-id="TaskByUser-PrintButton"]',
   '[data-tour-id="TaskByUser-operations-ExcelExport"]',
   '[data-tour-id="TaskByUser-automatic-ExcelExport"]',
-  '[data-tour-id="TaskByUser-Filter-Date"]',
   '[data-tour-id="TaskByUser-Filter-Range"]'
 ];

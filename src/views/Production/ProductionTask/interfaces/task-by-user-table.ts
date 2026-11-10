@@ -1,4 +1,5 @@
 import type useTaskByUserTable from '../extensions/use-task-by-user-table';
+import type { IProductionScheduleWarning } from '@/components/ProductionTask/interface/production-schedule-warning';
 import {
   IGetByUser,
   IOperationReadiness,
@@ -45,6 +46,7 @@ export type TaskByUserOperation = ModelOperation &
   };
 
 export type TaskByUserPosition = IGetByUser & {
+  scheduleWarning?: IProductionScheduleWarning | null;
   assignmentId?: number | null;
   productionPositionQuantity?: number;
   calculatedStartTimeDelay?: number | null;

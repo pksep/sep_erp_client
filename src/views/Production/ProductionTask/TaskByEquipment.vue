@@ -100,17 +100,6 @@
                 >
                   <div class="task-by-equipment__table-filter">
                     <YCalendar
-                      class="task-by-equipment__date"
-                      data-testid="TaskByEquipment-Content-Automatic-DatePicter"
-                      data-tour-id="TaskByEquipment-Filter-Automatic-Date"
-                      title="Установка начала работ"
-                      is-select-time
-                      is-small
-                      :set-date="date"
-                      @change="handleChangeDate"
-                    />
-
-                    <YCalendar
                       data-testid="TaskByEquipment-Content-Automatic-Range"
                       data-tour-id="TaskByEquipment-Filter-Automatic-Range"
                       title="Начало работ по операции"
@@ -148,7 +137,6 @@
                       data-testid="TaskByEquipment-Content-List-AutomaticExecutiveEquipment"
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
                       allow-operation-split
-                      manage-manual-start-time
                       :items="stateAutomatic.tasks"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="

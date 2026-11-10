@@ -131,15 +131,8 @@ const targets = computed((): IOperationPathStartTimeTarget[] => {
 });
 
 /** Сервер принимает ручное начало только для существующих актуальных automatic-позиций. */
-const canEditTarget = (target: IOperationPathStartTimeTarget): boolean => {
-  // Тип расчёта не меняем при закреплении ручной даты.
-  return (
-    Boolean(props.operation.operationPositionId) &&
-    Boolean(props.operation.isRelevance) &&
-    target.isRelevant &&
-    props.operation.workStartCalcType === WorkStartCalcType.automatic
-  );
-};
+const canEditTarget = (_target: IOperationPathStartTimeTarget): boolean =>
+  false;
 
 /** Открывает существующий календарь для точного адресата строки. */
 const openEditor = (target: IOperationPathStartTimeTarget): void => {

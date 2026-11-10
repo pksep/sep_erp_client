@@ -194,6 +194,7 @@ const getProductionTaskProps = (
     createTimeMax: position.timeToPrepare,
     productionOperationpositionId: position.productionOperationPositionId,
     productionTaskDescription: position.productionTaskDescription,
+    scheduleWarning: position.scheduleWarning,
     operationPositionId: position.operationPositionId || 0,
     type,
     typeLabel,
