@@ -45,6 +45,19 @@
         "dist/excel-export/interfaces/deficit-complectation.js",
         "dist/excel-export/interfaces/deficit-complectation.d.ts"
       ]
+    },
+    {
+      "name": "zod-shared-excel-readiness",
+      "file": "zod-shared-excel-readiness-cb77386fe07d6666.tgz",
+      "sha256": "cb77386fe07d6666e5755ded091bdf2d4776c84bbaedee2fecb427fe9c7ef10f",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "e6377740b9739d2c9a216e665ccb5fa2b3b94c78",
+      "sourceDirty": true,
+      "baseArtifact": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "changedFiles": [
+        "dist/excel-export/excel-export.dto.js",
+        "dist/excel-export/excel-export.dto.d.ts"
+      ]
     }
   ]
 }
