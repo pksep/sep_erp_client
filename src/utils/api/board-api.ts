@@ -4,6 +4,7 @@ import { getBoardRequestAction } from '@/utils/permissions/board-request-action'
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER from '@/utils/path';
 import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
+import { getServiceTelemetryRoute } from '@/utils/api/service-telemetry-route';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 
 /**
@@ -88,15 +89,19 @@ async function boardApiFetch<T = unknown>(
 
   let res: Response;
   try {
-    res = await trackedServiceFetch('/board-api', `${BOARD_BASE}${path}`, {
-      credentials: 'include',
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...headers
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      ...rest
-    });
+    res = await trackedServiceFetch(
+      getServiceTelemetryRoute('/board-api', path),
+      `${BOARD_BASE}${path}`,
+      {
+        credentials: 'include',
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...headers
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...rest
+      }
+    );
   } catch {
     // Сетевая ошибка (обрыв соединения, DNS, timeout и т.п.)
     return {
