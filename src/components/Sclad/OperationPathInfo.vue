@@ -1110,12 +1110,23 @@ const returnStatus = (oper: IOperationPathTaskOperation): number => {
     const { kolvo_shipments, kolvo_create } = props.izdeles;
     const created = returnKolvoCreateMark(oper, false);
     const left = kolvo_shipments - kolvo_create;
-    return Math.round((created / left) * 100) || 0;
+
+    // Пустой заказ и превышение плана не выводят Infinity или процент выше 100.
+    return left > 0
+      ? Math.min(100, Math.max(0, Math.round((created / left) * 100)))
+      : 0;
   } else {
-    return Math.round(
-      (returnKolvoCreateMark(oper, false) * 100) /
-        props.izdeles.detal.production_ordered
-    );
+    const ordered = Number(props.izdeles.detal.production_ordered || 0);
+
+    return ordered > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            Math.round((returnKolvoCreateMark(oper, false) * 100) / ordered)
+          )
+        )
+      : 0;
   }
 };
 

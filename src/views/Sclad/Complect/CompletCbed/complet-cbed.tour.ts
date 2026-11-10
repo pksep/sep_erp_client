@@ -134,14 +134,6 @@ export const completCbedTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="TableComplect-Column-Status-13"]' },
-    content: {
-      title: 'Статус',
-      description:
-        '`(кол-во сделанных по текущей операции отметок / "Заказано на складе") * 100%`'
-    }
-  },
-  {
     attachTo: { element: '[data-tour-id="TableComplect-Column-Deficity-14"]' },
     content: {
       title: 'Дефициты',
@@ -155,7 +147,8 @@ export const completCbedTour: TourStep[] = [
     },
     content: {
       title: 'Уровень готовности к комплектации',
-      description: '("собрано" / "Потребность по ЗС") \\* 100'
+      description:
+        'Средний процент обеспеченности детей свободными остатками. Каждый ребёнок имеет равную долю, независимо от количества по спецификации. Его обеспеченность учитывается не выше 100%.'
     }
   },
   {

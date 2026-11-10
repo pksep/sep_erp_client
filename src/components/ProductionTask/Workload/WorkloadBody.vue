@@ -69,6 +69,7 @@
       :initial-location="initialTaskLocation"
       :is-saving="isTaskSaving"
       :open="isTaskModalOpen"
+      :project-member-id="initialAssigneeIds[0] ?? null"
       :users="taskBoardStore.usersOptions"
       @unmount-close="closeTaskModal"
       @unmount-save="createTask"
@@ -217,7 +218,7 @@ const openTaskModal = async (executer: IWorkloadResource): Promise<void> => {
     initialAssigneeIds.value = assignee ? [assignee.key] : [];
     if (!assignee) {
       showWarning(
-        'Не удалось подставить исполнителя. Выберите его в поле «Исполнители».'
+        'Не удалось определить исполнителя и его проекты. Проверьте табельный номер сотрудника.'
       );
     }
 
