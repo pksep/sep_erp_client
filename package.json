@@ -28,7 +28,7 @@
     "@pksep/erp-widgets": "workspace:*",
     "@pksep/reqi": "^0.0.26",
     "@pksep/yui": "0.1.358",
-    "@pksep/zod-shared": "0.0.597",
+    "@pksep/zod-shared": "file:vendor/zod-shared-excel-readiness-cb77386fe07d6666.tgz",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.16.1",
     "@tiptap/core": "^3.29.2",

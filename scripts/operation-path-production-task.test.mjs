@@ -61,7 +61,8 @@ test('header and task slot stay available while completeness is pending or faile
   const pending = new Promise(resolve => { resolvePercent = resolve; });
   const state = { loadingShipments: true, perecentCreated: null };
   const props = { entity: { id: 66 }, entityType: 'product' };
-  const { loadComplectationPercent } = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+  const { loadComplectationPercent } = loadFunctions('components/Assembly/Information.vue', ['complectationPercentRequestVersion', 'loadComplectationPercent'], {
+    GetPercentCreatedByProductionTasksDtoZod: shared.GetPercentCreatedByProductionTasksDtoZod,
     props, state, ordered: { value: 5 },
     productionTaskStore: { fetchCalculatePercentByProductionTask: () => pending }
   });
@@ -76,7 +77,8 @@ test('header and task slot stay available while completeness is pending or faile
 
   state.loadingShipments = true;
   state.perecentCreated = null;
-  const failed = loadFunctions('components/Assembly/Information.vue', ['loadComplectationPercent'], {
+  const failed = loadFunctions('components/Assembly/Information.vue', ['complectationPercentRequestVersion', 'loadComplectationPercent'], {
+    GetPercentCreatedByProductionTasksDtoZod: shared.GetPercentCreatedByProductionTasksDtoZod,
     props, state, ordered: { value: 5 },
     productionTaskStore: { fetchCalculatePercentByProductionTask: async () => { throw new Error('offline'); } }
   });

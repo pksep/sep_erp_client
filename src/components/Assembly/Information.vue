@@ -285,13 +285,22 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, reactive } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  reactive,
+  watch
+} from 'vue';
 import {
   IComplectationTableProps,
   IInformationEmit,
   ILegacyOperationEquipment
 } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes } from '@pksep/zod-shared';
+import {
+  ActionEntityTypes,
+  GetPercentCreatedByProductionTasksDtoZod
+} from '@pksep/zod-shared';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
@@ -638,10 +647,18 @@ const getTypeObject = (is: string): string => {
   }
 };
 
-/** Загружает процент независимо от уже доступной шапки и списка ПЗ. */
+let complectationPercentRequestVersion = 0;
+
+/** Перечитывает процент, не блокируя шапку и не применяя устаревшие ответы. */
 const loadComplectationPercent = async (): Promise<void> => {
+  // Повторный запрос или закрытие модалки делают предыдущий ответ неактуальным.
+  const requestVersion = ++complectationPercentRequestVersion;
+  state.loadingShipments = true;
+  state.perecentCreated = null;
+
   if (!props.entity) {
     // Пустые входные данные не должны оставлять локальный loader активным.
+    state.izd = null;
     state.loadingShipments = false;
     return;
   }
@@ -653,20 +670,36 @@ const loadComplectationPercent = async (): Promise<void> => {
 
   try {
     // Этот запрос больше не задерживает монтирование слота со списком ПЗ.
+    // Общая схема согласует тип каталога с DTO запроса без приведения через any.
+    const request = GetPercentCreatedByProductionTasksDtoZod.parse({
+      id: props.entity.id,
+      productionType: props.entityType
+    });
     const perecentCreated = Number(
-      await productionTaskStore.fetchCalculatePercentByProductionTask({
-        id: props.entity.id,
-        productionType: props.entityType as any
-      })
+      await productionTaskStore.fetchCalculatePercentByProductionTask(request)
     );
+
+    // Быстрое обновление пути не позволяет старому ответу вернуть прежний процент.
+    if (requestVersion !== complectationPercentRequestVersion) return;
+
     state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
   } finally {
     // Ошибка процента не оставляет шапку и выбор ПЗ за вечным loader.
-    state.loadingShipments = false;
+    if (requestVersion === complectationPercentRequestVersion) {
+      state.loadingShipments = false;
+    }
   }
 };
 
-onMounted(loadComplectationPercent);
+// Обе модалки заменяют entity после «Обновить», сохраняя экземпляр шапки.
+watch([() => props.entity, () => props.entityType], loadComplectationPercent, {
+  immediate: true
+});
+
+/** Не применяет результат запроса к уже закрытой шапке. */
+onBeforeUnmount((): void => {
+  complectationPercentRequestVersion += 1;
+});
 
 defineExpose({
   openHistory

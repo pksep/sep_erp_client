@@ -266,7 +266,7 @@ const useDeficitComplectation = () => {
     const designation = 'designation' in entity ? entity.designation : '-';
 
     // Процент готовности
-    let reandess = 0;
+    const reandess = values.readiness;
 
     let assembleId: number,
       metalloworkingId: number = undefined;
@@ -283,14 +283,8 @@ const useDeficitComplectation = () => {
 
       if (entity.metaloworking?.[0]) {
         const metalloworkingEntity = entity.metaloworking[0];
-        const metalloworking = metalloworkingEntity;
 
         metalloworkingId = metalloworkingEntity.id;
-
-        // Получаем процент готовности
-        if (metalloworking && 'precentCreated' in metalloworking) {
-          reandess = +metalloworking.precentCreated;
-        }
       }
     }
 
@@ -301,14 +295,8 @@ const useDeficitComplectation = () => {
 
       if (entity.assemble?.[0]) {
         const assembleEntity = entity.assemble[0];
-        const assemble = assembleEntity;
 
         assembleId = assembleEntity.id;
-
-        // Получаем процент готовности
-        if (assemble && 'precentCreated' in assemble) {
-          reandess = +assemble.precentCreated;
-        }
       }
     }
 
@@ -360,7 +348,7 @@ const useDeficitComplectation = () => {
     const designation = entity.childDesignation;
 
     // Процент готовности
-    let reandess = 0;
+    const reandess = values.readiness;
 
     let assembleId: number = undefined;
     let metalloworkingId: number = undefined;
@@ -380,8 +368,6 @@ const useDeficitComplectation = () => {
       | ActionEntityTypes.detal
       | ActionEntityTypes.cbed
       | ActionEntityTypes.material = assigne[data.type];
-
-    reandess = entity.percentCreated;
 
     let discontinued = false;
 

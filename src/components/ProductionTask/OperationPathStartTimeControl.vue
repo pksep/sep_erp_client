@@ -49,9 +49,11 @@
 
     <Teleport to="body">
       <ManualStartTimeModal
+        use-work-calendar
         :is-manual-start-time="selectedTarget?.isManualStartTime ?? false"
         :open="Boolean(selectedTarget)"
         :start-time="selectedTarget?.startTime ?? null"
+        :submitting="submitting"
         @unmount-close="closeEditor"
         @unmount-submit="submitStartTime"
       />
@@ -158,7 +160,10 @@ const closeEditor = (): void => {
 };
 
 /** Сохраняет или сбрасывает дату через канонический endpoint с пересчётом очереди. */
-const submitStartTime = async (time: Date | null): Promise<void> => {
+const submitStartTime = async (
+  time: Date | null,
+  additionalMinutes?: number
+): Promise<void> => {
   const target = selectedTarget.value;
   const operationPositionId = props.operation.operationPositionId;
 
@@ -178,7 +183,8 @@ const submitStartTime = async (time: Date | null): Promise<void> => {
     await fetchSetOperationPositionStartTime({
       operationPositionId,
       ...(target.assignmentId ? { assignmentId: target.assignmentId } : {}),
-      time
+      time,
+      ...(additionalMinutes ? { additionalMinutes } : {})
     });
 
     // Родитель перечитает обогащённый путь и открытую таблицу остальных операций.
