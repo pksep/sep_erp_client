@@ -21,13 +21,13 @@
               aria-hidden="true"
               fill="none"
               focusable="false"
-              height="20"
+              height="18"
               stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="1.75"
               viewBox="0 0 24 24"
-              width="20"
+              width="18"
             >
               <path d="M18.94 11.5A8.5 8.5 0 1 0 11.5 18.94" />
               <path d="M10.5 5.5V10.5L14 12.25" />
@@ -273,20 +273,15 @@ const save = async (): Promise<void> => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 2px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
-  opacity: 0;
-}
-/* В :global помещаем весь селектор, иначе Vue удаляет селектор кнопки. */
-:global(td:hover .workload-workday-editor__trigger),
-.workload-workday-editor:focus-within .workload-workday-editor__trigger,
-.workload-workday-editor__trigger[aria-expanded='true'] {
+  /* Редактор доступен сразу, без наведения на ячейку. */
   opacity: 1;
 }
 .workload-workday-editor__trigger:hover {
@@ -366,10 +361,5 @@ const save = async (): Promise<void> => {
   min-height: 30px;
   padding: 5px 7px;
   line-height: 18px;
-}
-@media (hover: none) {
-  .workload-workday-editor__trigger {
-    opacity: 1;
-  }
 }
 </style>

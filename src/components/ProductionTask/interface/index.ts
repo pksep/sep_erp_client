@@ -1,4 +1,5 @@
 import { IOption } from '@/components/interface';
+import type { IExecutiveAdditionalRow } from './executive-display-rows';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
 import {
   IAttentionState,
@@ -305,6 +306,12 @@ export interface IExecutiveContentProps<
     ITableSelectProps<T>,
     ITableSortProps<T> {
   isTourEnabled?: boolean;
+  /** Показывает итоги, когда таблица содержит только строки дополнительного слота. */
+  hasAdditionalRows?: boolean;
+  /** Дополнительные строки в общем порядке; их ячейки рендерит слот additional-row. */
+  additionalRows?: IExecutiveAdditionalRow[];
+  sortByStartTime?: boolean;
+  hasMorePositions?: boolean;
   allowOperationSplit?: boolean;
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];

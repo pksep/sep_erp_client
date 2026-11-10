@@ -1,11 +1,20 @@
 // Контракт: TasksController.getExecutorTasks и PersonalTaskPage из board_server.
 // Данные синтетические; отбор по составу досок проверяется интеграционными тестами PostgreSQL.
 const http = require('node:http');
+let completed = false;
 
 /** Возвращает страницу назначений в формате настоящего Board API. */
 function respond(req, res) {
   const url = new URL(req.url, 'http://localhost');
   res.setHeader('Content-Type', 'application/json');
+  if (
+    url.pathname === '/__test/completed' ||
+    url.pathname === '/__test/reset'
+  ) {
+    completed = url.pathname === '/__test/completed';
+    res.end('{}');
+    return;
+  }
   if (url.pathname !== '/tasks/by-executor') {
     res.writeHead(501).end(JSON.stringify({ message: 'Endpoint not modeled' }));
     return;
@@ -19,7 +28,14 @@ function respond(req, res) {
   }
 
   const task = {
-    id: erpUserId === 32 ? 200 : offset ? 102 : 101,
+    id: erpUserId === 32 ? 200 : offset || completed ? 102 : 101,
+    linkedEntity: {
+      type: 'detal',
+      id: 17,
+      name: 'Деталь',
+      designation: 'СТАР-17'
+    },
+    timeNormMinutes: 90,
     title:
       erpUserId === 32
         ? 'Задача другого исполнителя'
@@ -35,9 +51,11 @@ function respond(req, res) {
   // Две страницы гарантируют, что клиент не ограничивается первой порцией.
   res.end(
     JSON.stringify({
-      items: [{ task, projectId: 1, projectPrefix: 'QA' }],
+      items: [
+        { task, projectId: 1, projectPrefix: 'QA', columnStatus: 'queued' }
+      ],
       offset: offset + 1,
-      hasMore: erpUserId === 31 && offset === 0
+      hasMore: erpUserId === 31 && offset === 0 && !completed
     })
   );
 }
