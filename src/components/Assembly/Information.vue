@@ -139,10 +139,10 @@
             >
               <YTooltip
                 class="information__tooltip"
-                hint="Необходимое кол-во по заказу склада"
+                hint="Необходимое кол-во"
                 position="top-center"
               >
-                Необходимое кол-во по заказу склада
+                Необходимое кол-во
               </YTooltip>
             </YTableTh>
             <YTableTh
@@ -191,7 +191,7 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
             >
-              {{ ordered || '-' }}
+              {{ props.requiredQuantity ?? '—' }}
             </YTableTd>
             <!-- Необходимое кол-во -->
             <YTableTd
