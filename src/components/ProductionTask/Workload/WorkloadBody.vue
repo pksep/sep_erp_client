@@ -12,11 +12,10 @@
       />
 
       <FilterSubdivision
-        v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
         class="workload-body__filter"
         data-tour-id="Workload-Subdivision"
-        :disabled="isDisabledSubdivision"
+        :disabled="state.loader"
         @change="handleChangeSubdivision"
       />
 
@@ -307,10 +306,6 @@ const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
     left.executer.label.localeCompare(right.executer.label, 'ru')
   );
 });
-
-const isDisabledSubdivision = computed(
-  () => state.type === StockOrderType.metall || state.loader
-);
 
 /** Переключает режим загрузки оборудования и исполнителей. */
 const handleSwitch = (value: ISwitchEmitItem<StockOrderType>): void => {

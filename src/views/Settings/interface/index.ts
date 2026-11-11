@@ -4,7 +4,11 @@ import {
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
 import { IUser } from '@/stores/interfaces/users';
-import { ModelTypeOperation, WorkStartCalcType } from '@pksep/zod-shared';
+import {
+  EnumSubdivision,
+  ModelTypeOperation,
+  WorkStartCalcType
+} from '@pksep/zod-shared';
 import { IFlatPermissionResource } from '@/components/RoliUser/interface/interface';
 import { IEquipmentSortItem } from '@/utils/types/types';
 import { IListType } from '@/layouts/interfaces/interfaces';
@@ -43,6 +47,7 @@ export interface IOperationTehOption {
 
 export interface IOperationTehTableItem extends ModelTypeOperation {
   id: number;
+  subdivisions: EnumSubdivision[];
   metaloworking: boolean;
   assembly: boolean;
   sclad: boolean;
