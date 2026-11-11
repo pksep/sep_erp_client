@@ -315,9 +315,11 @@ const isQueueOperation = computed(
   () => props.finishedCount === 0 && props.count > 0
 );
 
-const isEmpty = computed(
-  () => props.count === undefined || props.count === null
-);
+/** Пустой столбец может получить количество изделия без самой операции. */
+const isEmpty = computed((): boolean => {
+  // В табло по ПЗ count общий для строки, поэтому проверяем также id операции.
+  return !props.id || props.count === undefined || props.count === null;
+});
 
 /** Объединяет причины подкраски и текст предупреждения окончания операции. */
 const dateAlert = computed(() => {
