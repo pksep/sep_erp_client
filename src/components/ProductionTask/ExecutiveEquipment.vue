@@ -427,8 +427,7 @@ import {
   ProductionPlanSortField,
   productionTaskByEquipmentTableConfig,
   StockOrderType,
-  tablesEnumConfig,
-  WorkStartCalcType
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
   computed,
@@ -539,13 +538,8 @@ const props = withDefaults(defineProps<IExecutiveTableProps>(), {
 });
 const emit = defineEmits<IExecutiveEquipmentEmit>();
 
-/**
- * Проверяет, доступно ли ручное начало для строки текущей страницы.
- * @param item - Строка производственного задания.
- * @returns true для automatic-операции с идентификатором позиции.
- */
-const canManageManualStartTime = (_position: IExecutiveTableItem): boolean =>
-  false;
+/** Ручное начало отключено: очередью управляет автоматический планировщик. */
+const canManageManualStartTime = (): boolean => false;
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -553,7 +547,7 @@ const canManageManualStartTime = (_position: IExecutiveTableItem): boolean =>
  */
 const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   // Защищаем emit от строк без допустимой позиции операции.
-  if (!canManageManualStartTime(item) || !item.operationPosId) return;
+  if (!canManageManualStartTime() || !item.operationPosId) return;
 
   // Берём фактический порядок таблицы, учитывая долю разделённой операции.
   const positionIndex = state.positions.findIndex(
@@ -590,7 +584,7 @@ const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
   });
 
   // Сохраняем прежние права и доступность календаря для автоматических операций.
-  if (!canManageManualStartTime(item)) return indicator;
+  if (!canManageManualStartTime()) return indicator;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -648,7 +642,7 @@ const getManualStartTimeOptions = (
   item: IExecutiveTableItem
 ): ITableItemPopoverOption[] => {
   // Скрываем действие по тем же правилам, что и видимую кнопку календаря.
-  if (!canManageManualStartTime(item)) return [];
+  if (!canManageManualStartTime()) return [];
 
   return [
     {

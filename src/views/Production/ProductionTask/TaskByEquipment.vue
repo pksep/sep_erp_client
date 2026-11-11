@@ -342,8 +342,7 @@ const {
   fetchGetStartTimeDetalByEquipmentId,
   fetchReorderProductionTasks,
   fetchSetOperationPositionStartTime,
-  fetchSetResponsibleToProductionTaskItem,
-  fetchSetStartTimeDetalByEquipmentId
+  fetchSetResponsibleToProductionTaskItem
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 const { fetchWorkload, state: stateWorkload } = useWorkloadExecuterTable();
@@ -491,7 +490,7 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   startTime: null
 });
 
-const { date, handleChange } = useCalendar({
+const { date } = useCalendar({
   defaultDate: new Date()
 });
 
@@ -1037,68 +1036,6 @@ const handleOpenSelectedVisible = (): void => {
 
   // Открываем боковую панель настроек.
   handleOpen();
-};
-
-/**
- * Обновляет дату и время начала работ.
- * @param newDate - Новая дата из календаря.
- */
-const handleChangeDate = async (newDate: Date | null): Promise<void> => {
-  if (newDate) {
-    // Берем часы из выбранной даты.
-    const hours = newDate.getHours();
-
-    // Берем минуты из выбранной даты.
-    const minutes = newDate.getMinutes();
-
-    // Создаем нормализованную дату без лишних секунд и миллисекунд.
-    const formattedDate = new Date(
-      newDate.getFullYear(),
-      newDate.getMonth(),
-      newDate.getDate(),
-      hours,
-      minutes
-    );
-
-    // Передаем дату в calendar composable.
-    handleChange(formattedDate);
-  } else {
-    // Пустое значение сбрасывает дату в calendar composable.
-    handleChange(null);
-  }
-
-  // Сохраняем новое время только после emit change от календаря.
-  await setTime();
-
-  // Верхняя таблица загрузки использует отдельный запрос и сразу должна получить пересчитанные интервалы.
-  reloadWorkload(Number(route.params.equipmentId));
-
-  // Изменение времени влияет на все загруженные таблицы.
-  await reloadTables(Number(route.params.equipmentId));
-};
-
-/**
- * Сохраняет время начала работ оборудования.
- */
-const setTime = async (): Promise<void> => {
-  try {
-    const equipmentId = Number(route.params.equipmentId);
-
-    // Сохраняем выбранное время для оборудования.
-    await fetchSetStartTimeDetalByEquipmentId(
-      equipmentId,
-      date.value?.toString() || undefined
-    );
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
-    throw error;
-  }
 };
 
 /**

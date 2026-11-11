@@ -413,7 +413,6 @@ import {
   ProductionOperationType,
   productionTaskByOperationTableConfig,
   StockOrderType,
-  WorkStartCalcType,
   tablesEnumConfig
 } from '@pksep/zod-shared';
 import {
@@ -548,14 +547,13 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
 });
 
 /** Проверяет прежнее серверное ограничение ручного начала на automatic-операции. */
-const canManageManualStartTime = (_position: IExecutiveTableItemNew): boolean =>
-  false;
+const canManageManualStartTime = (): boolean => false;
 
 /** Открывает существующий редактор с датой предыдущей строки для ручного начала. */
 const openManualStartTimeEditor = (position: IExecutiveTableItemNew): void => {
   // Календарь и пункт меню используют одинаковые ограничения доступа.
   if (
-    !canManageManualStartTime(position) ||
+    !canManageManualStartTime() ||
     !permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)
   )
     return;
@@ -620,7 +618,7 @@ const getManualStartTimeOptions = (
   position: IExecutiveTableItemNew
 ): ITableItemPopoverOption[] => {
   // Неавтоматические типы продолжают рассчитываться сервером.
-  if (!canManageManualStartTime(position)) return [];
+  if (!canManageManualStartTime()) return [];
 
   return [
     {
@@ -647,7 +645,7 @@ const renderStartTimeControl = (
   });
 
   // Редактор доступен только для поддерживаемых сервером операций.
-  if (!canManageManualStartTime(position)) return indicator;
+  if (!canManageManualStartTime()) return indicator;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY

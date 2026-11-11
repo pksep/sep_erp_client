@@ -395,8 +395,7 @@ const {
   fetchGetStartTimeByUserID,
   fetchSetEquipmentToProductionTaskItem,
   fetchReorderProductionTasks,
-  fetchSetOperationPositionStartTime,
-  fetchSetStartTimeByUserId
+  fetchSetOperationPositionStartTime
 } = useProductionTask();
 const { isOpen, handleOpen, handleClose } = useSelectTablePrint();
 
@@ -474,7 +473,7 @@ const manualStartTimeModal = reactive<IManualStartTimeEditorState>({
   startTime: null
 });
 
-const { date, handleChange } = useCalendar({
+const { date } = useCalendar({
   defaultDate: new Date()
 });
 
@@ -1083,46 +1082,6 @@ const handleOpenSelectedVisible = (): void => {
   handleOpen();
 };
 
-/**
- * Обновляет дату и время начала работ.
- * @param newDate - Новая дата из календаря.
- */
-const handleChangeDate = async (newDate: Date): Promise<void> => {
-  // Пустое значение сбрасывает дату в calendar composable.
-  if (!newDate) {
-    handleChange(null);
-    return;
-  }
-
-  // Берем часы из выбранной даты.
-  const hours = newDate.getHours();
-
-  // Берем минуты из выбранной даты.
-  const minutes = newDate.getMinutes();
-
-  // Создаем нормализованную дату без лишних секунд и миллисекунд.
-  const formattedDate = new Date(
-    newDate.getFullYear(),
-    newDate.getMonth(),
-    newDate.getDate(),
-    hours,
-    minutes
-  );
-
-  // Повторный выбор той же минуты не требует пересчёта очереди.
-  if (date.value?.getTime() === formattedDate.getTime()) return;
-
-  // Передаем дату в calendar composable.
-  handleChange(formattedDate);
-
-  // Только выбор в календаре сохраняет начало; чтение API не запускает пересчёт.
-  await setTime();
-  await Promise.all([
-    reloadWorkload(Number(route.params.userId)),
-    reloadTables(Number(route.params.userId))
-  ]);
-};
-
 /** Сохраняет оборудование выбранной операции через штатный API назначения. */
 const handleChangeEquipment = async (
   operationPosId: number,
@@ -1151,30 +1110,6 @@ const handleChangeEquipment = async (
       return;
     }
 
-    throw error;
-  }
-};
-
-/**
- * Сохраняет время начала работ пользователя.
- */
-const setTime = async (): Promise<void> => {
-  const userId = Number(route.params.userId);
-
-  try {
-    // Сохраняем выбранное время для пользователя.
-    await fetchSetStartTimeByUserId({
-      userId,
-      time: date.value.toString()
-    });
-  } catch (error) {
-    // Клиентскую ошибку показываем пользователю.
-    if (isClientError(error)) {
-      showMessage('', error.message, 'e');
-      return;
-    }
-
-    // Неизвестную ошибку пробрасываем выше.
     throw error;
   }
 };

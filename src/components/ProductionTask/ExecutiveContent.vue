@@ -423,8 +423,7 @@ import {
   ProductionPlanSortField,
   ProductionOperationType,
   StockOrderType,
-  tablesEnumConfig,
-  WorkStartCalcType
+  tablesEnumConfig
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
@@ -555,13 +554,8 @@ const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   event.draggedContext.element.kind === 'production' &&
   event.relatedContext.element?.kind !== 'additional';
 
-/**
- * Проверяет, доступно ли ручное начало для строки текущей страницы.
- * @param position - Строка производственного задания.
- * @returns true для automatic-операции на целевой странице.
- */
-const canManageManualStartTime = (_position: IExecutiveContentItem): boolean =>
-  false;
+/** Ручное начало отключено: очередью управляет автоматический планировщик. */
+const canManageManualStartTime = (): boolean => false;
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -569,7 +563,7 @@ const canManageManualStartTime = (_position: IExecutiveContentItem): boolean =>
  */
 const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   // Не отправляем событие для строки с неподдерживаемым типом расчёта.
-  if (!canManageManualStartTime(position)) return;
+  if (!canManageManualStartTime()) return;
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
   const positionIndex = state.positions.findIndex(
@@ -609,7 +603,7 @@ const renderStartTimeControl = (
   });
 
   // Сохраняем прежние права и доступность календаря для автоматических операций.
-  if (!canManageManualStartTime(position)) return indicator;
+  if (!canManageManualStartTime()) return indicator;
 
   const canUpdate = permissionsStore.canRequirement(
     PRODUCTION_TASK_START_TIME_UPDATE_POLICY
@@ -667,7 +661,7 @@ const getManualStartTimeOptions = (
   position: IExecutiveContentItem
 ): ITableItemPopoverOption[] => {
   // Скрываем действие по тем же правилам, что и видимую кнопку календаря.
-  if (!canManageManualStartTime(position)) return [];
+  if (!canManageManualStartTime()) return [];
 
   return [
     {
