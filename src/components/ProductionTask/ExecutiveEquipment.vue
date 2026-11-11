@@ -117,10 +117,10 @@
         v-model="state.positions"
         class="executive-table__body"
         group="tasks"
-        :disabled="true"
         handle=".drag-handle_active"
         item-key="operationPosId"
         tag="tbody"
+        :disabled="true"
         @change="handleChangeOrder"
       >
         <template #item="{ element: item, index: idx }">
