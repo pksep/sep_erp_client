@@ -370,6 +370,8 @@ td.table-yui-kit__td.table-td-operation {
   position: relative;
   vertical-align: top;
   padding: 0;
+  /* Высота td позволяет карточке с height: 100% заполнить всю высоту строки. */
+  height: var(--table-td-operation-min-height, 155px);
   min-height: var(--table-td-operation-min-height, 155px);
 }
 
@@ -385,7 +387,6 @@ td.table-yui-kit__td.table-td-operation {
   padding: 5px;
   margin: 0;
   border: 2px solid var(--operation-border);
-  background-color: var(--table-surface);
   color: var(--text-primary);
 }
 
@@ -426,6 +427,8 @@ td.table-yui-kit__td.table-td-operation {
   padding: 10px;
   overflow: auto;
   text-align: center;
+  /* Фон нужен только при раскрытии; в строке видна подсветка самой таблицы. */
+  background-color: var(--table-surface);
 }
 
 .table-td-operation__wrapper_expanded .table-td-operation__info,
