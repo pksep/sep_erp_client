@@ -144,7 +144,7 @@
             data-testid="MaterialsPage-Content-Buttons-Button-4"
             data-tour-id="MaterialsPage-Button-Arhiv-4"
             size="small"
-            :disabled="isEditDisabled"
+            :disabled="isSelectionDisabled"
             @click="showConfirmRemove"
           >
             <template #left-icon>
@@ -321,10 +321,20 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
-const isEditDisabled = computed<boolean>(
+const isSelectionDisabled = computed<boolean>(
   () =>
     (isTypeMaterialId.value && isSubtypeId.value) || state.isSelectionFetchError
 );
+
+/** Блокирует редактирование до загрузки выбранного подтипа материала. */
+const isEditDisabled = computed<boolean>(() => {
+  // Проверяем ID, чтобы ответ для предыдущего выбора не разблокировал кнопку.
+  const isSubtypeNotLoaded = Boolean(
+    state.subtypeId && state.subtype?.id !== state.subtypeId
+  );
+
+  return isSelectionDisabled.value || isSubtypeNotLoaded;
+});
 
 /** Обрабатывает штатные ошибки API-запросов страницы материалов. */
 const handleKnownRequestError = (error: unknown): boolean => {
