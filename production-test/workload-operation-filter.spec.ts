@@ -137,62 +137,52 @@ describe('Фильтр типа операции в загрузке', () => {
     );
   });
 
-  it.each([
-    ['По исполнителю', StockOrderType.ass],
-    ['По оборудованию', StockOrderType.metall]
-  ] as const)(
-    'совмещает подразделение с типом операции, очисткой и повтором после ошибки в режиме %s',
-    async (label, entityType): Promise<void> => {
-      const wrapper = mountWorkload();
-      expect(wrapper.getComponent(FilterSubdivision).props('disabled')).toBe(
-        true
-      );
-      await flushPromises();
-      wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
-        value: label
-      });
-      await flushPromises();
+  it('совмещает тип операции с подразделением и сохраняет фильтры при повторе после ошибки', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
 
-      const operationFilter = wrapper
-        .getComponent(FilterTypeOperation)
-        .getComponent({ name: 'YBaseFilter' });
-      const subdivisionFilter = wrapper
-        .getComponent(FilterSubdivision)
-        .getComponent({ name: 'YBaseFilter' });
+    const operationFilter = wrapper
+      .getComponent(FilterTypeOperation)
+      .getComponent({ name: 'YBaseFilter' });
+    const subdivisionFilter = wrapper
+      .getComponent(FilterSubdivision)
+      .getComponent({ name: 'YBaseFilter' });
 
-      expect(subdivisionFilter.props('disabled')).toBe(false);
-      await selectFilter(operationFilter, '8');
-      api.fetchWorkloadByEntity.mockRejectedValueOnce(new Error('Сбой сети'));
-      await selectFilter(subdivisionFilter, EnumSubdivision.Assemble);
+    await selectFilter(operationFilter, '8');
+    api.fetchWorkloadByEntity.mockRejectedValueOnce(new Error('Сбой сети'));
+    await selectFilter(subdivisionFilter, EnumSubdivision.Assemble);
 
-      const table = wrapper.getComponent({ name: 'WorkloadTable' });
-      expect(table.props('isFetchError')).toBe(true);
-      table.vm.$emit('unmount-refresh');
-      await flushPromises();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    expect(table.props('isFetchError')).toBe(true);
+    table.vm.$emit('unmount-refresh');
+    await flushPromises();
 
-      expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          entityType,
-          subdivision: EnumSubdivision.Assemble,
-          typeOperationId: 8
-        })
-      );
-      expect(table.props('isFetchError')).toBe(false);
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        entityType: StockOrderType.ass,
+        subdivision: EnumSubdivision.Assemble,
+        typeOperationId: 8
+      })
+    );
+    expect(table.props('isFetchError')).toBe(false);
 
-      await selectFilter(subdivisionFilter, '');
-      expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
-        expect.objectContaining({ subdivision: null, typeOperationId: 8 })
-      );
-      await selectFilter(subdivisionFilter, EnumSubdivision.Assemble);
-      await selectFilter(operationFilter, '');
-      expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          subdivision: EnumSubdivision.Assemble,
-          typeOperationId: null
-        })
-      );
-    }
-  );
+    await selectFilter(subdivisionFilter, '');
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ subdivision: null, typeOperationId: 8 })
+    );
+    await selectFilter(subdivisionFilter, EnumSubdivision.Assemble);
+    await selectFilter(operationFilter, '');
+    expect(api.fetchWorkloadByEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        subdivision: EnumSubdivision.Assemble,
+        typeOperationId: null
+      })
+    );
+  });
 
   it('сбрасывает фильтры при смене режима и сохраняет поисковый запрос', async (): Promise<void> => {
     const wrapper = mountWorkload();
@@ -230,12 +220,7 @@ describe('Фильтр типа операции в загрузке', () => {
         typeOperationId: null
       })
     );
-    expect(
-      wrapper.getComponent(FilterSubdivision).props('modelValue')
-    ).toBeNull();
-    expect(wrapper.getComponent(FilterSubdivision).props('disabled')).toBe(
-      false
-    );
+    expect(wrapper.findComponent(FilterSubdivision).exists()).toBe(false);
     expect(table.props('searchValue')).toBe('станок');
   });
 
@@ -426,66 +411,60 @@ describe('Пагинация дней загрузки', () => {
     expect(table.props('dates')).toHaveLength(42);
   });
 
-  it.each([
-    ['По исполнителю', StockOrderType.ass],
-    ['По оборудованию', StockOrderType.metall]
-  ] as const)(
-    'не дублирует запросы observer и сохраняет фильтры и строки при подгрузке в режиме %s',
-    async (label, entityType): Promise<void> => {
-      const wrapper = mountWorkload();
-      await flushPromises();
-      wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
-        value: label
-      });
-      await flushPromises();
-      await selectFilter(
-        wrapper
-          .getComponent(FilterSubdivision)
-          .getComponent({ name: 'YBaseFilter' }),
-        EnumSubdivision.Assemble
-      );
-      await selectFilter(
-        wrapper
-          .getComponent(FilterTypeOperation)
-          .getComponent({ name: 'YBaseFilter' }),
-        '7'
-      );
+  it('не дублирует запросы observer и сохраняет фильтры и строки во время подгрузки', async (): Promise<void> => {
+    const wrapper = mountWorkload();
+    await flushPromises();
+    wrapper.getComponent({ name: 'YSwitch' }).vm.$emit('change', {
+      value: 'По исполнителю'
+    });
+    await flushPromises();
+    await selectFilter(
+      wrapper
+        .getComponent(FilterSubdivision)
+        .getComponent({ name: 'YBaseFilter' }),
+      EnumSubdivision.Assemble
+    );
+    await selectFilter(
+      wrapper
+        .getComponent(FilterTypeOperation)
+        .getComponent({ name: 'YBaseFilter' }),
+      '7'
+    );
 
-      let resolvePage: (value: IWorkloadByEntityResponse[]) => void;
-      api.fetchWorkloadByEntity.mockImplementationOnce(
-        () =>
-          new Promise<IWorkloadByEntityResponse[]>(resolve => {
-            resolvePage = resolve;
-          })
-      );
-      api.fetchWorkloadByEntity.mockClear();
-      const table = wrapper.getComponent({ name: 'WorkloadTable' });
-      const previousItems = table.props('items');
-      table.vm.$emit('unmount-search', 'станок');
-      table.vm.$emit('unmount-paginate');
-      table.vm.$emit('unmount-paginate');
-      await nextTick();
+    let resolvePage: (value: IWorkloadByEntityResponse[]) => void;
+    api.fetchWorkloadByEntity.mockImplementationOnce(
+      () =>
+        new Promise<IWorkloadByEntityResponse[]>(resolve => {
+          resolvePage = resolve;
+        })
+    );
+    api.fetchWorkloadByEntity.mockClear();
+    const table = wrapper.getComponent({ name: 'WorkloadTable' });
+    const previousItems = table.props('items');
+    table.vm.$emit('unmount-search', 'станок');
+    table.vm.$emit('unmount-paginate');
+    table.vm.$emit('unmount-paginate');
+    await nextTick();
 
-      expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
-      expect(table.props('isLoading')).toBe(false);
-      expect(table.props('isPaginating')).toBe(true);
-      expect(table.props('pendingDates')).toHaveLength(14);
-      expect(table.props('items')).toEqual(previousItems);
-      expect(table.props('searchValue')).toBe('станок');
-      const dto: WorkloadByEntityDtoZodType =
-        api.fetchWorkloadByEntity.mock.calls[0][0];
-      expect(dto).toMatchObject({
-        entityType,
-        subdivision: EnumSubdivision.Assemble,
-        typeOperationId: 7
-      });
+    expect(api.fetchWorkloadByEntity).toHaveBeenCalledTimes(1);
+    expect(table.props('isLoading')).toBe(false);
+    expect(table.props('isPaginating')).toBe(true);
+    expect(table.props('pendingDates')).toHaveLength(14);
+    expect(table.props('items')).toEqual(previousItems);
+    expect(table.props('searchValue')).toBe('станок');
+    const dto: WorkloadByEntityDtoZodType =
+      api.fetchWorkloadByEntity.mock.calls[0][0];
+    expect(dto).toMatchObject({
+      entityType: StockOrderType.ass,
+      subdivision: EnumSubdivision.Assemble,
+      typeOperationId: 7
+    });
 
-      resolvePage(getPageResponse(dto));
-      await flushPromises();
-      expect(table.props('isPaginating')).toBe(false);
-      expect(table.props('pendingDates')).toEqual([]);
-    }
-  );
+    resolvePage(getPageResponse(dto));
+    await flushPromises();
+    expect(table.props('isPaginating')).toBe(false);
+    expect(table.props('pendingDates')).toEqual([]);
+  });
 
   it('повторяет неудавшуюся страницу без пропуска дат и без ошибки всей таблицы', async (): Promise<void> => {
     const wrapper = mountWorkload();
