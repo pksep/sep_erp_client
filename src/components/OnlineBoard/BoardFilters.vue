@@ -315,7 +315,10 @@ const handleSelectUser = (val: string) => {
   state.keyModalUser = null;
 };
 
+/** Согласует выбор панели и фильтр табло, включая автоматический сброс отгрузок. */
 const unmountSelectOrderFilter = (ids: number[]): void => {
+  // Возвращаем панели актуальные ID после ручного или автоматического изменения.
+  state.selectedOrderIds = [...ids];
   state.filterObject.byOrder.orderId = ids.length ? ids : null;
   if (!state.filterObject.byOrder.customer) {
     state.filterObject.byOrder.customer = OrderTypeEnum.buyer;
