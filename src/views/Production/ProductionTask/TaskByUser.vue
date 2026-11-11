@@ -318,6 +318,11 @@
         modal-only
         :modal-project-id="boardTaskProjectId"
       />
+      <ExecutorBoardTaskPreview
+        v-if="readOnlyBoardTask"
+        :task="readOnlyBoardTask"
+        @close="readOnlyBoardTaskId = null"
+      />
     </template>
   </BasePage>
 </template>
@@ -389,7 +394,10 @@ import {
   addExecutorBoardTaskWorkload,
   getExecutorBoardTaskRows
 } from './utils/executor-board-task-rows';
-import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
+import type {
+  IExecutorBoardTask,
+  IExecutorBoardTaskRow
+} from './interface/executor-board-tasks';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
 import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
@@ -400,6 +408,10 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 
 const ProjectPage = defineAsyncComponent(
   () => import('@/views/TaskBoard/ProjectPage.vue')
+);
+
+const ExecutorBoardTaskPreview = defineAsyncComponent(
+  () => import('./ExecutorBoardTaskPreview.vue')
 );
 
 const route = useRoute();
@@ -541,6 +553,13 @@ const automaticTable = useTaskByUserTable({
 
 const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
+const readOnlyBoardTaskId = ref<number | null>(null);
+const readOnlyBoardTask = computed<IExecutorBoardTask | null>(
+  () =>
+    boardTasks.state.tasks.find(
+      task => task.id === readOnlyBoardTaskId.value
+    ) ?? null
+);
 const taskBoardStore = useTaskBoardStore();
 const projectsStore = useTaskBoardProjectsStore();
 const permissionsStore = usePermissionsStore();
@@ -551,7 +570,11 @@ const isBoardStartTimeSaving = ref(false);
 const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
   // Доступ к полю проверяет канонический API при сохранении. Отдельный справочник
   // пользователей Board не должен скрывать календарь доступной строки задачи.
-  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)) return;
+  if (
+    row.canReadTask === false ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+  )
+    return;
 
   boardStartTimeTask.value = row;
 };
@@ -567,6 +590,7 @@ const submitBoardStartTime = async (time: Date | null): Promise<void> => {
 
   if (
     !selected ||
+    selected.canReadTask === false ||
     !time ||
     isBoardStartTimeSaving.value ||
     !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
@@ -619,6 +643,19 @@ watch(
 /** Открывает штатную карточку без перехода на страницу проектов. */
 const openBoardTask = async (row: IExecutorBoardTaskRow): Promise<void> => {
   if (!row.projectId) return;
+
+  // Проекция планирования уже проверена сервером; она не открывает проект или API записи.
+  if (
+    row.canReadTask === false ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
+  ) {
+    readOnlyBoardTaskId.value = row.id;
+    // Актуализируем описание и закрываем просмотр, если назначение/задача исчезли.
+    await boardTasks.reload(Number(props.userId));
+    return;
+  }
+
+  readOnlyBoardTaskId.value = null;
 
   // Сервер карточки повторно проверяет доступ к проекту и самой задаче.
   await router.push({

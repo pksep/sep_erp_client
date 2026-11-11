@@ -323,7 +323,7 @@ import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { generateProjectPrefix } from '@/utils/project-prefix';
 import { getTaskTagBadgeType } from './utils/tag-colors';

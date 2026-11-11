@@ -7,8 +7,21 @@ import type {
 export function getTaskFieldPermissions(
   task: ITaskFieldIdentity | null | undefined,
   userId: string | null,
-  attributesOwnerOnly = true
+  attributesOwnerOnly = true,
+  readOnly = false
 ): ITaskFieldPermissions {
+  // Проекция планирования никогда не передаёт права контроллера или исполнителя.
+  if (readOnly) {
+    return {
+      canEditFields: false,
+      canEditAssignees: false,
+      canEditAttributes: false,
+      canEditDescription: false,
+      canEditDueDate: false,
+      canEditStartDate: false
+    };
+  }
+
   if (!task?.id) {
     return {
       canEditFields: true,

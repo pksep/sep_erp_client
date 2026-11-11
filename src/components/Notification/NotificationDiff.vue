@@ -82,27 +82,15 @@
 <script setup lang="ts">
 import type {
   INotificationStructuredValueItem,
+  INotificationDiffValue,
+  INotificationChangeBlock,
   NotificationDiffFieldValue,
   NotificationEntityModalType
 } from '@/types/notification';
 import NotificationValue from '@/components/Notification/NotificationValue.vue';
 
-type DiffValue = {
-  type: 'update' | 'add' | 'remove';
-  label?: string;
-  groupLabel?: string;
-  before?: NotificationDiffFieldValue;
-  after?: NotificationDiffFieldValue;
-};
-
-type ChangeBlock = {
-  type: 'update' | 'add' | 'remove';
-  label: string;
-  items: DiffValue[];
-};
-
 defineProps<{
-  changes: ChangeBlock[];
+  changes: INotificationChangeBlock[];
 }>();
 
 const emit = defineEmits<{
@@ -154,7 +142,9 @@ const normalizeStructuredValues = (
 /**
  * Определяет, можно ли отрисовать блок изменений как агрегированные таблицы.
  */
-const isGroupedStructuredChange = (change: ChangeBlock): boolean => {
+const isGroupedStructuredChange = (
+  change: INotificationChangeBlock
+): boolean => {
   return (
     change.items.length > 0 &&
     change.items.every(item => {
@@ -170,7 +160,7 @@ const isGroupedStructuredChange = (change: ChangeBlock): boolean => {
  * Собирает структурированные значения "до" в одну таблицу.
  */
 const getGroupedStructuredBeforeValue = (
-  change: ChangeBlock
+  change: INotificationChangeBlock
 ): INotificationStructuredValueItem[] => {
   return change.items.flatMap(item => normalizeStructuredValues(item.before));
 };
@@ -179,7 +169,7 @@ const getGroupedStructuredBeforeValue = (
  * Собирает структурированные значения "после" в одну таблицу.
  */
 const getGroupedStructuredAfterValue = (
-  change: ChangeBlock
+  change: INotificationChangeBlock
 ): INotificationStructuredValueItem[] => {
   return change.items.flatMap(item => normalizeStructuredValues(item.after));
 };
@@ -187,7 +177,10 @@ const getGroupedStructuredAfterValue = (
 /**
  * Проверяет, что строковый label нужно показать отдельно от значения.
  */
-const shouldShowItemLabel = (item: DiffValue, change: ChangeBlock): boolean => {
+const shouldShowItemLabel = (
+  item: INotificationDiffValue,
+  change: INotificationChangeBlock
+): boolean => {
   if (!item.label || item.label === change.label) {
     return false;
   }

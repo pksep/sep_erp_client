@@ -50,7 +50,11 @@
             Установка времени
           </div>
 
-          <div class="manual-start-time-modal__time-editor">
+          <div
+            ref="timeEditor"
+            class="manual-start-time-modal__time-editor"
+            @keydown.enter="handleTimeEnter"
+          >
             <YTimePicker
               ref="timePicker"
               class="manual-start-time-modal__time-picker"
@@ -62,7 +66,10 @@
 
             <div class="manual-start-time-modal__additions">
               <div v-for="field in additionalTimeFields" :key="field.unit">
-                <div class="manual-start-time-modal__addition-label">
+                <div
+                  class="manual-start-time-modal__addition-label"
+                  @click="openAdditionalTime(field.unit)"
+                >
                   <span>{{ field.label }}</span>
                   <YButton
                     class="manual-start-time-modal__add"
@@ -73,9 +80,13 @@
                     :disabled="props.submitting"
                     :size="SizesEnum.little"
                     :type="ButtonTypeEnum.ghost"
-                    @click="openAdditionalTime(field.unit)"
                   >
-                    +
+                    <YIcon
+                      aria-hidden="true"
+                      :height="20"
+                      :name="IconNameEnum.plus"
+                      :width="20"
+                    />
                   </YButton>
                 </div>
 
@@ -169,7 +180,7 @@ import {
   SizesEnum,
   TimePicker as YTimePicker
 } from '@pksep/yui';
-import { reactive, useId, useTemplateRef, watch } from 'vue';
+import { nextTick, reactive, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -186,6 +197,7 @@ const emit = defineEmits<IManualStartTimeModalEmit>();
 const editorId = useId();
 const timePicker =
   useTemplateRef<InstanceType<typeof YTimePicker>>('timePicker');
+const timeEditor = useTemplateRef<HTMLDivElement>('timeEditor');
 const state = reactive<IManualStartTimeDraft>({
   selectedDate: null,
   additions: {
@@ -206,10 +218,20 @@ const calendarIcons = [
   { slot: 'years-icon-right', name: IconNameEnum.chevronRight }
 ];
 
-/** Раскрывает только выбранное поле, сохраняя уже введённую прибавку. */
-const openAdditionalTime = (unit: ManualStartTimeUnit): void => {
+/** Раскрывает выбранное поле и переводит фокус на его числовой инпут. */
+const openAdditionalTime = async (unit: ManualStartTimeUnit): Promise<void> => {
+  if (props.submitting) return;
+
   // Повторный клик не создаёт новый инпут и не сбрасывает его значение.
-  if (!props.submitting) state.additions[unit].isOpen = true;
+  state.additions[unit].isOpen = true;
+  await nextTick();
+
+  // Ждём появления инпута, не возвращая фокус в уже закрытое окно.
+  if (!props.open || props.submitting) return;
+
+  timeEditor.value
+    ?.querySelector<HTMLInputElement>(`[id="${editorId}-${unit}"] input`)
+    ?.focus();
 };
 
 /** Хранит числовую прибавку отдельно от выбранной исходной даты. */
@@ -250,7 +272,7 @@ const closeModal = (): void => {
   emit('unmount-close');
 };
 
-/** Меняет день, сохраняя время из текущего черновика. */
+/** При смене выбранного дня сбрасывает прежнее время на 08:00. */
 const handleCalendarChange = (
   event: CustomEvent<IManualStartTimeCalendarChange>
 ): void => {
@@ -260,11 +282,14 @@ const handleCalendarChange = (
   if (!date || Number.isNaN(date.getTime())) return;
 
   const selectedDate = new Date(date);
+  const previousDate = state.selectedDate;
+  const isDifferentDay =
+    previousDate && previousDate.toDateString() !== selectedDate.toDateString();
 
-  // Календарь возвращает полночь; время задаётся отдельным inline-редактором.
+  // Тот же день сохраняет время; первый выбор без черновика остаётся с полуночи.
   selectedDate.setHours(
-    state.selectedDate?.getHours() ?? 0,
-    state.selectedDate?.getMinutes() ?? 0,
+    isDifferentDay ? 8 : previousDate?.getHours() ?? 0,
+    isDifferentDay ? 0 : previousDate?.getMinutes() ?? 0,
     0,
     0
   );
@@ -303,6 +328,21 @@ const saveStartTime = (): void => {
     'unmount-submit',
     new Date(state.selectedDate.getTime() + additionalMinutes * 60000)
   );
+};
+
+/** Сохраняет текущую дату и прибавку по Enter из числового поля времени. */
+const handleTimeEnter = (event: KeyboardEvent): void => {
+  // Кнопки, автоповтор и подтверждение ввода через IME не запускают сохранение.
+  if (
+    !(event.target instanceof HTMLInputElement) ||
+    event.isComposing ||
+    event.repeat
+  )
+    return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  saveStartTime();
 };
 
 /** Возвращает операцию в automatic-очередь. */
@@ -399,15 +439,23 @@ watch(
   align-items: center;
   gap: 4px;
   color: var(--text-secondary);
+  cursor: pointer;
   font-size: 14px;
+  line-height: normal;
+}
+
+.manual-start-time-modal__addition-label:has(button:disabled) {
+  cursor: default;
 }
 
 .manual-start-time-modal__content .manual-start-time-modal__add {
-  min-width: 24px;
-  min-height: 20px;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
   color: var(--text-link);
-  font-size: 20px;
 }
 
 .manual-start-time-modal__content .manual-start-time-modal__addition-input {

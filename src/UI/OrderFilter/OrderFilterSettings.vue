@@ -74,7 +74,6 @@ import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
-import { IStockOrderWithItems } from '@/stores/interfaces/sclad';
 import {
   IOrderFilterProps,
   IOrderFilterSettingsEmit,
@@ -378,7 +377,7 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
       }
 
       // Добавляем строки только после успешного ответа.
-      for (const order of res.rows as unknown as IStockOrderWithItems[]) {
+      for (const order of res.rows) {
         additionalItems.value.push({
           id: order.id,
           name: order.number_order,

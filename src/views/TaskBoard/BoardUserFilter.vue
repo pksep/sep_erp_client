@@ -160,7 +160,7 @@ import {
   watch
 } from 'vue';
 import BoardUserAvatar from './BoardUserAvatar.vue';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IBoardUserFilterProps } from './interface/user-filter';
 
 defineOptions({ name: 'BoardUserFilter' });

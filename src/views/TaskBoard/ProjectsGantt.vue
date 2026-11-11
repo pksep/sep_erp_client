@@ -248,7 +248,7 @@ import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import type {
   IBoardProjectItem,
   IBoardUserOption
-} from '@/stores/task-board-projects';
+} from '@/stores/interface/task-board-projects';
 import type { ITaskBoardSelectOption } from './interface/task-filters';
 import TaskCard from './TaskCard.vue';
 import BoardUserFilter from './BoardUserFilter.vue';
