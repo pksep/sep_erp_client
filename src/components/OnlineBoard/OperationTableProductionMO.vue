@@ -977,6 +977,7 @@ const renderOperationListCell = (data: OperationTableRenderData): VNodeChild =>
       return h(
         TableTdOperationExtension,
         {
+          operationDelays: operationItem,
           id: operationItem.id,
           key: `oper_${data.item.detalId}_${operInx}`,
           class: [
@@ -2161,7 +2162,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)

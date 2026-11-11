@@ -974,6 +974,7 @@ const getOperation = (
   isHasMaterial: boolean
 ): IShortOperationItem => {
   return {
+    operationDelays: dataOperation,
     id: dataOperation.id,
     typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,

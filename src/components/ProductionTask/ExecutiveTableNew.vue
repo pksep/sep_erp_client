@@ -1640,6 +1640,7 @@ const renderOperationCell = (
   return h(
     TableTdOperationExtension,
     {
+      operationDelays: operation?.operationDelays,
       id: operation?.id,
       class: 'executive-table__td',
       count: operation?.total,

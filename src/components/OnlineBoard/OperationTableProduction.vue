@@ -1148,6 +1148,7 @@ const renderOperationListCell = (
       h(
         TableTdOperationExtension,
         {
+          operationDelays: data.productionItem.operations?.[operInx],
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
@@ -2393,7 +2394,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)
