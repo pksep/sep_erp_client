@@ -253,9 +253,9 @@
       </div>
 
       <ModalUsersList
-        v-if="state.isShowExecuter"
         get-one
         :data-testid="`Metalloworking-PrintControls-ModalUsersList`"
+        :open="state.isShowExecuter"
         :open-modal="state.isShowExecuter"
         :users-list="responsibleUserId"
         @close="state.isShowExecuter = false"

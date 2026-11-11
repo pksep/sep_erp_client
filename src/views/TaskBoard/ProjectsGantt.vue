@@ -521,6 +521,11 @@ onUnmounted(() => {
 .projects-gantt {
   --gantt-row-height: 50px;
   --gantt-day-width: 30px;
+  --gantt-grid-background: linear-gradient(
+    to right,
+    var(--border-table) 1px,
+    transparent 1px
+  );
   display: grid;
   grid-template-columns: 550px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -751,11 +756,7 @@ onUnmounted(() => {
 .projects-gantt__days {
   display: flex;
   height: 30px;
-  background-image: linear-gradient(
-    to right,
-    var(--border-table) 1px,
-    transparent 1px
-  );
+  background-image: var(--gantt-grid-background);
   background-size: var(--gantt-day-width) 30px;
 }
 .projects-gantt__day {
@@ -804,11 +805,7 @@ onUnmounted(() => {
   cursor: grabbing;
 }
 .projects-gantt__grid {
-  background-image: linear-gradient(
-    to right,
-    var(--border-table) 1px,
-    transparent 1px
-  );
+  background-image: var(--gantt-grid-background);
   background-size: var(--gantt-day-width) var(--gantt-row-height);
 }
 .projects-gantt__month-line {
@@ -826,6 +823,7 @@ onUnmounted(() => {
   height: 30px;
 }
 .projects-gantt__bar {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -835,6 +833,18 @@ onUnmounted(() => {
   background: var(--gantt-bar-color);
   cursor: pointer;
 }
+
+/* Сетка остаётся над заливкой условия и совпадает с шагом дней календаря. */
+.projects-gantt__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--gantt-grid-background);
+  background-size: var(--gantt-day-width) 100%;
+}
+
 .projects-gantt__bar:hover {
   filter: brightness(0.96);
 }

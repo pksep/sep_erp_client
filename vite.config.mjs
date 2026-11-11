@@ -1,11 +1,18 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { localDevelopmentLogin } from './scripts/local-development-login';
 import { createDevelopmentLogger } from './scripts/development-logger';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  // Vite 5 tracks bun.lockb only; isolate optimized dependencies by the actual Bun lockfile.
+  const dependencyCacheKey = createHash('sha256')
+    .update(readFileSync(resolve(__dirname, 'bun.lock')))
+    .digest('hex')
+    .slice(0, 16);
   const boardProxyTarget =
     process.env.BOARD_PROXY_TARGET ||
     env.BOARD_PROXY_TARGET ||
@@ -42,6 +49,7 @@ export default defineConfig(({ mode }) => {
   });
 
   return {
+    cacheDir: resolve(__dirname, 'node_modules/.vite', dependencyCacheKey),
     customLogger: createDevelopmentLogger(mode),
     build: {
       outDir: 'build',

@@ -76,43 +76,67 @@
         class="modal-deficit-for-object__buttons"
         :data-testid="`${props.dataTestid}-Buttons`"
       >
-        <YButton
-          class="modal-deficit-for-object__button"
-          data-tour-id="ModalDeficitForObject-RefreshButton"
-          type="outline"
-          :data-testid="`${props.dataTestid}-ButtonRefresh`"
-          @click="handleRefresh"
+        <div
+          aria-label="Действия с окном"
+          class="modal-deficit-for-object__actions"
+          role="group"
         >
-          Обновить
-        </YButton>
+          <YButton
+            class="modal-deficit-for-object__button"
+            data-tour-id="ModalDeficitForObject-CloseButton"
+            size="medium"
+            type="outline"
+            :data-testid="`${props.dataTestid}-ButtonClose`"
+            @click="unmountClose"
+          >
+            Закрыть
+          </YButton>
 
-        <HtmlTablePrintControl
-          button-size="medium"
-          class="modal-deficit-for-object__button"
-          data-tour-id="ModalDeficitForObject-PrintButton"
-          print-target=".modal-deficit-for-object__content"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:print"
-          type="outline"
-          right-modal
-          :column-definitions="excelColumnDefinitions"
-          :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
-          :disabled="excelDisabled"
-          :print-action="handleClickPrint"
-        />
+          <YButton
+            class="modal-deficit-for-object__button"
+            data-tour-id="ModalDeficitForObject-RefreshButton"
+            size="medium"
+            type="primary"
+            :data-testid="`${props.dataTestid}-ButtonRefresh`"
+            @click="handleRefresh"
+          >
+            Обновить
+          </YButton>
+        </div>
 
-        <TableExcelExportControl
-          v-if="props.open"
-          button-size="medium"
-          data-tour-id="ModalDeficitForObject-ExcelExport"
-          disabled-reason="Сначала загрузите таблицы дефицита"
-          selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:excel"
-          right-modal
-          :column-definitions="excelColumnDefinitions"
-          :create-request="createExcelRequest"
-          :data-testid="`${props.dataTestid}-ExcelExport`"
-          :disabled="excelDisabled"
-          @selection-change="selectedExcelColumns = $event"
-        />
+        <div
+          aria-label="Печать и экспорт"
+          class="modal-deficit-for-object__exports"
+          role="group"
+        >
+          <HtmlTablePrintControl
+            button-size="medium"
+            class="modal-deficit-for-object__button"
+            data-tour-id="ModalDeficitForObject-PrintButton"
+            print-target=".modal-deficit-for-object__content"
+            selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:print"
+            type="outline"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
+            :disabled="excelDisabled"
+            :print-action="handleClickPrint"
+          />
+
+          <TableExcelExportControl
+            v-if="props.open"
+            button-size="medium"
+            data-tour-id="ModalDeficitForObject-ExcelExport"
+            disabled-reason="Сначала загрузите таблицы дефицита"
+            selection-key="components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject:excel"
+            right-modal
+            :column-definitions="excelColumnDefinitions"
+            :create-request="createExcelRequest"
+            :data-testid="`${props.dataTestid}-ExcelExport`"
+            :disabled="excelDisabled"
+            @selection-change="selectedExcelColumns = $event"
+          />
+        </div>
       </div>
     </template>
   </ModalRight>
@@ -289,8 +313,8 @@ const setIzd = (): void => {
     id: cbed.id,
     name: cbed.name,
     image: cbed.ava_path,
-    // Счётчик использует техпроцесс той же сборки, что откроется по иконке.
-    operations: cbed.techProcesses?.operations?.length,
+    // Передаём число операций выбранной сборки, включая ноль без техпроцесса.
+    operations: cbed.techProcesses?.operations?.length ?? 0,
     isOrderedByStockOrder: Boolean(
       cbed?.isOrderedByStockOrder ??
         assembly.product?.isOrderedByStockOrder ??
@@ -479,9 +503,45 @@ watch(
 }
 
 .modal-deficit-for-object__buttons {
+  display: grid;
+  /* Свободные колонки сохраняют центр действий и место для экспорта справа. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.modal-deficit-for-object__actions,
+.modal-deficit-for-object__exports {
   display: flex;
-  justify-content: flex-end;
-  gap: 15px;
+  align-items: center;
+  gap: 20px;
+}
+
+.modal-deficit-for-object__actions {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.modal-deficit-for-object__exports {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.modal-deficit-for-object__buttons :deep(.button-yui-kit) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 50px;
+  min-height: 50px;
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .modal-deficit-for-object__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 
 button.modal-deficit-for-object__button {

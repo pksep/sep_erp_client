@@ -8,11 +8,12 @@ enableAutoUnmount(afterEach);
 /** Открывает настоящий редактор с исходной датой строки. */
 const mountEditor = (
   startTime: Date | null = new Date(2026, 10, 16, 8, 30),
-  isManualStartTime = false
+  isManualStartTime = false,
+  useWorkCalendar = false
 ): ReturnType<typeof mount<typeof ManualStartTimeModal>> => {
   // Телепорт изолирован, чтобы проверять действия одного окна.
   return mount(ManualStartTimeModal, {
-    props: { open: true, startTime, isManualStartTime },
+    props: { open: true, startTime, isManualStartTime, useWorkCalendar },
     global: { stubs: { teleport: true } }
   });
 };
@@ -120,5 +121,159 @@ describe('Прямой выбор ручного начала работ', () =>
     await wrapper.get('.manual-start-time-modal__clock').trigger('click');
     expect(wrapper.find('.clock-face').exists()).toBe(true);
     expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+  });
+
+  it.each(['hours', 'minutes'] as const)(
+    'раскрывает только выбранное поле %s без дублирования инпутов',
+    async (unit): Promise<void> => {
+      const wrapper = mountEditor();
+      const button = wrapper.get(
+        `[data-testid="ManualStartTimeModal-Add-${unit}"]`
+      );
+
+      expect(
+        wrapper.findAll('.manual-start-time-modal__addition-input')
+      ).toHaveLength(0);
+      expect(button.attributes('aria-expanded')).toBe('false');
+      await button.trigger('click');
+      await button.trigger('click');
+
+      expect(
+        wrapper.findAll('.manual-start-time-modal__addition-input')
+      ).toHaveLength(1);
+      expect(button.attributes('aria-expanded')).toBe('true');
+      expect(
+        wrapper.get(
+          `[data-testid="ManualStartTimeModal-Additional-${unit}"] input`
+        ).element
+      ).toBeDefined();
+      expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+    }
+  );
+
+  it.each([
+    ['hours', 3, 180],
+    ['minutes', 45, 45]
+  ] as const)(
+    'передаёт %s отдельными рабочими минутами без изменения исходной даты ПЗ',
+    async (unit, value, minutes): Promise<void> => {
+      const date = new Date(2026, 10, 16, 15);
+      const wrapper = mountEditor(date, false, true);
+
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Add-${unit}"]`)
+        .trigger('click');
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Additional-${unit}"] input`)
+        .setValue(String(value));
+      expect(wrapper.getComponent(TimePicker).props('modelValue')).toEqual(
+        date
+      );
+      expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+      await wrapper
+        .get('.manual-start-time-modal__actions button:last-child')
+        .trigger('click');
+
+      expect(wrapper.emitted('unmount-submit')).toEqual([[date, minutes]]);
+      expect(date).toEqual(new Date(2026, 10, 16, 15));
+    }
+  );
+
+  it('суммирует часы и минуты и очищает поля после сохранения и нового открытия', async (): Promise<void> => {
+    const date = new Date(2026, 10, 16, 15);
+    const wrapper = mountEditor(date, false, true);
+
+    for (const [unit, value] of [
+      ['hours', 3],
+      ['minutes', 45]
+    ] as const) {
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Add-${unit}"]`)
+        .trigger('click');
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Additional-${unit}"] input`)
+        .setValue(String(value));
+    }
+    expect(
+      wrapper.findAll('.manual-start-time-modal__addition-input')
+    ).toHaveLength(2);
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')).toEqual([[date, 225]]);
+
+    // Родитель закрывает окно только после успешного ответа сервера.
+    await wrapper.setProps({ open: false });
+    const savedDate = new Date(2026, 10, 17, 10, 15);
+    await wrapper.setProps({ open: true, startTime: savedDate });
+    expect(
+      wrapper.findAll('.manual-start-time-modal__addition-input')
+    ).toHaveLength(0);
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Add-hours"]')
+      .trigger('click');
+    expect(
+      (
+        wrapper.get(
+          '[data-testid="ManualStartTimeModal-Additional-hours"] input'
+        ).element as HTMLInputElement
+      ).value
+    ).toBe('0');
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')?.[1]).toEqual([savedDate]);
+  });
+
+  it('отбрасывает прибавку при отмене и не передаёт её при сбросе', async (): Promise<void> => {
+    const wrapper = mountEditor(new Date(2026, 10, 16, 15), true, true);
+
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Add-hours"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Additional-hours"] input')
+      .setValue('3');
+    await wrapper.get('.manual-start-time-modal__reset').trigger('click');
+    expect(wrapper.emitted('unmount-submit')).toEqual([[null]]);
+
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'Отменить')!
+      .trigger('click');
+    await wrapper.setProps({ open: false });
+    await wrapper.setProps({ open: true });
+    expect(
+      wrapper.findAll('.manual-start-time-modal__addition-input')
+    ).toHaveLength(0);
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')?.[1]).toEqual([
+      new Date(2026, 10, 16, 15)
+    ]);
+  });
+
+  it('для Board прибавляет обычное время с переходом на следующие сутки', async (): Promise<void> => {
+    const wrapper = mountEditor(new Date(2026, 10, 16, 23, 45));
+
+    for (const [unit, value] of [
+      ['hours', 1],
+      ['minutes', 30]
+    ] as const) {
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Add-${unit}"]`)
+        .trigger('click');
+      await wrapper
+        .get(`[data-testid="ManualStartTimeModal-Additional-${unit}"] input`)
+        .setValue(String(value));
+    }
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+
+    expect(wrapper.emitted('unmount-submit')).toEqual([
+      [new Date(2026, 10, 17, 1, 15)]
+    ]);
   });
 });

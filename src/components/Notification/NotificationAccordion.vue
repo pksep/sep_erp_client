@@ -165,6 +165,10 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
   flex-direction: column;
 }
 
+.notification-cell__events {
+  padding-top: 15px;
+}
+
 .notification-accordion__title {
   font-size: 20px;
   font-weight: 700;
@@ -174,7 +178,7 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 .notification-accordion__master-toggles {
   display: flex;
   gap: 35px;
-  padding-top: 25px;
+  padding-top: 15px;
 }
 
 .notification-accordion__master-toggle {
@@ -194,9 +198,19 @@ const updateAllInGroup = (event: NotificationEvent, value: boolean): void => {
 }
 
 .notification-accordion__content-inner {
-  padding-top: 25px;
+  position: relative;
+  padding-top: 30px;
   padding-left: 105px;
-  border-top: 1px solid var(--border-table);
+}
+
+.notification-accordion__content-inner::after {
+  position: absolute;
+  content: '';
+  top: 0;
+  left: 105px;
+  width: 100px;
+  height: 1px;
+  background-color: var(--border-table);
 }
 
 .notification-accordion__grid {

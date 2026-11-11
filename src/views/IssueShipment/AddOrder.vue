@@ -48,7 +48,7 @@
               >
               <YInputNumber
                 v-model="state.kol"
-                class="add-order-component__input minor"
+                class="add-order-component__input secondary"
                 :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
                 :min="1"
               />

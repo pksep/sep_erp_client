@@ -436,7 +436,7 @@
           >
             <YInputNumber
               v-model="cbed.myQuantity"
-              class="deficit-cbed-table__input minor"
+              class="deficit-cbed-table__input secondary"
               size="small"
               is-integer
               :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"

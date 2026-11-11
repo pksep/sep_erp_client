@@ -413,7 +413,7 @@ defineExpose({
   z-index: 100;
   left: var(--tooltip-left);
   top: var(--tooltip-top);
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   transform: translate(
     var(--tooltip-translate-x, 0),
     var(--tooltip-translate-y, 0)

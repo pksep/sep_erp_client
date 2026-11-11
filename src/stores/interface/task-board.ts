@@ -27,6 +27,7 @@ export interface ITaskBoardColumn {
 }
 
 export interface ITaskBoardTask {
+  commentsCount?: number;
   linkedEntity?: ITaskEntity | null;
   isArchived?: boolean;
   id: number;

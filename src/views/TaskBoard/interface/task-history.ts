@@ -67,6 +67,8 @@ export interface ITaskHistoryTagOption {
 }
 
 export interface ITaskCommentsProps {
+  /** Внешняя область прокрутки для догрузки комментариев компактного окна. */
+  scrollContainerSelector?: string;
   entityType?: ActionEntityTypes;
   active?: boolean;
   showTime?: boolean;

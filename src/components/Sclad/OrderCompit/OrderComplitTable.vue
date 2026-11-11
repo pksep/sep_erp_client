@@ -289,9 +289,8 @@
         />
 
         <ModalShipmentComplect
-          v-if="state.isShowComplecationModal"
-          :key="state.keyComplectation"
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
+          :open="state.isShowComplecationModal"
           :shipment="state.selectedShipment"
           @close="state.isShowComplecationModal = false"
         />
@@ -331,7 +330,6 @@ import {
   ModelShComplit,
   ModelShipments
 } from '@pksep/zod-shared';
-import { random } from 'lodash';
 import { defineAsyncComponent, onMounted, reactive, watch } from 'vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
@@ -400,7 +398,6 @@ const state = reactive<{
   isShowComplecationModal: boolean;
   isShowComplitModal: boolean;
   isShowProductModal: boolean;
-  keyComplectation: number;
   searchValue: string;
 }>({
   shComplits: [],
@@ -412,7 +409,6 @@ const state = reactive<{
   isShowComplecationModal: false,
   isShowComplitModal: false,
   isShowProductModal: false,
-  keyComplectation: random(1, 999),
   searchValue: props.searchValue || ''
 });
 
@@ -453,7 +449,6 @@ const handleOpenComplectetion = (shipment: ModelShipments): void => {
   if (!permissionsStore.canRequirement(SHIPMENT_COMPLECTATION_VIEW_POLICY))
     return;
 
-  state.keyComplectation = random(1, 999);
   state.selectedShipment = shipment;
   state.isShowComplecationModal = true;
 };

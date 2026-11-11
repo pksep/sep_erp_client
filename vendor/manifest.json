@@ -20,6 +20,44 @@
         "dist/operations/enums/enums.js",
         "dist/operations/enums/enums.d.ts"
       ]
+    },
+    {
+      "name": "zod-shared-readiness",
+      "file": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "sha256": "37e7a0ea700ae75f2d2aef7bee62d8574a984f6c5f03ffe06da188ed7a12d33c",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "155e8da71355df329d77de804ce49ca1efc69923",
+      "sourceDirty": true,
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "changedFiles": [
+        "dist/utils/operation.js",
+        "dist/utils/operation.d.ts",
+        "dist/excel-export/deficit-complectation-values.js",
+        "dist/excel-export/deficit-complectation-values.d.ts",
+        "dist/assemble/interfaces/complectation-readiness.js",
+        "dist/assemble/interfaces/complectation-readiness.d.ts",
+        "dist/assemble/index.js",
+        "dist/assemble/index.d.ts",
+        "dist/assemble/schemas/assemble.schema.js",
+        "dist/assemble/schemas/assemble.schema.d.ts",
+        "dist/utils/types/production-readiness.js",
+        "dist/utils/types/production-readiness.d.ts",
+        "dist/excel-export/interfaces/deficit-complectation.js",
+        "dist/excel-export/interfaces/deficit-complectation.d.ts"
+      ]
+    },
+    {
+      "name": "zod-shared-excel-readiness",
+      "file": "zod-shared-excel-readiness-cb77386fe07d6666.tgz",
+      "sha256": "cb77386fe07d6666e5755ded091bdf2d4776c84bbaedee2fecb427fe9c7ef10f",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "e6377740b9739d2c9a216e665ccb5fa2b3b94c78",
+      "sourceDirty": true,
+      "baseArtifact": "zod-shared-readiness-37e7a0ea700ae75f.tgz",
+      "changedFiles": [
+        "dist/excel-export/excel-export.dto.js",
+        "dist/excel-export/excel-export.dto.d.ts"
+      ]
     }
   ]
 }

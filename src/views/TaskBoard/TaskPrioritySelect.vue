@@ -9,13 +9,16 @@
       @click="toggle"
     >
       <template v-if="selectedOption">
-        <YIcon :height="16" :name="selectedOption.icon" :width="16" />
+        <YIcon
+          class="priority-select__icon"
+          :class="`priority-select__icon--${selectedOption.value}`"
+          :height="16"
+          :name="selectedOption.icon"
+          :width="16"
+        />
         <span
           class="priority-select__badge"
-          :style="{
-            color: selectedOption.color,
-            backgroundColor: selectedOption.bg
-          }"
+          :class="`priority-select__badge--${selectedOption.value}`"
         >
           {{ selectedOption.label }}
         </span>
@@ -53,10 +56,16 @@
             :data-testid="`${props.dataTestid}-Option-${opt.value}`"
             @click="select(opt.value)"
           >
-            <YIcon :height="16" :name="opt.icon" :width="16" />
+            <YIcon
+              class="priority-select__icon"
+              :class="`priority-select__icon--${opt.value}`"
+              :height="16"
+              :name="opt.icon"
+              :width="16"
+            />
             <span
               class="priority-select__badge"
-              :style="{ color: opt.color, backgroundColor: opt.bg }"
+              :class="`priority-select__badge--${opt.value}`"
             >
               {{ opt.label }}
             </span>
@@ -70,23 +79,12 @@
 <script setup lang="ts">
 import { reactive, computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
 import { closeTaskFieldPopovers } from './utils/task-field-popovers';
+import type {
+  ITaskPrioritySelectProps,
+  PriorityOption
+} from './interface/task-priority-select';
 
-interface PriorityOption {
-  value: string;
-  label: string;
-  color: string;
-  bg: string;
-  icon: string;
-}
-
-interface IProps {
-  modelValue?: string;
-  fixedDropdown?: boolean;
-  placeholder?: string;
-  dataTestid?: string;
-}
-
-const props = withDefaults(defineProps<IProps>(), {
+const props = withDefaults(defineProps<ITaskPrioritySelectProps>(), {
   modelValue: '',
   fixedDropdown: false,
   placeholder: 'Не выбран',
@@ -104,29 +102,21 @@ const options: PriorityOption[] = [
   {
     value: 'low',
     label: 'Низкий',
-    color: 'var(--success-color, #0FBE3F)',
-    bg: 'var(--positive-color, #D8F2DA)',
     icon: 'priority-low'
   },
   {
     value: 'medium',
     label: 'Средний',
-    color: 'var(--warning-color, #FFB833)',
-    bg: 'var(--ava-active-color, #FFEBC1)',
     icon: 'priority-medium'
   },
   {
     value: 'high',
     label: 'Высокий',
-    color: 'var(--error-color, #FF6868)',
-    bg: 'var(--ban-color, #FFEFEE)',
     icon: 'priority-high'
   },
   {
     value: 'urgent',
     label: 'Наивысший',
-    color: 'var(--error-dark-color, #F42C2B)',
-    bg: 'var(--ban-active-color, #FFD3CA)',
     icon: 'priority-urgent'
   }
 ];
@@ -220,6 +210,52 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   white-space: nowrap;
 }
 
+/* Семантические пары сохраняют оттенок и читаемый текст в обеих темах. */
+.priority-select__badge--low {
+  color: var(--tag-green-text);
+  background-color: var(--tag-green-bg);
+}
+
+.priority-select__badge--medium {
+  color: var(--tag-orange-text);
+  background-color: var(--tag-orange-bg);
+}
+
+.priority-select__badge--high {
+  color: var(--tag-redLight-text);
+  background-color: var(--tag-redLight-bg);
+}
+
+.priority-select__badge--urgent {
+  color: var(--tag-red-text);
+  background-color: var(--tag-red-bg);
+}
+
+/* Цвета штатных иконок ограничены этим селектором, общая библиотека не меняется. */
+.priority-select__icon :deep(rect) {
+  fill: var(--text-disabled);
+}
+
+.priority-select__icon--low :deep(rect:first-child) {
+  fill: var(--status-success);
+}
+
+.priority-select__icon--medium :deep(rect:nth-child(-n + 2)) {
+  fill: var(--status-warning);
+}
+
+.priority-select__icon--high :deep(rect) {
+  fill: var(--status-error);
+}
+
+.priority-select__icon--urgent :deep(path:first-child) {
+  fill: var(--status-errorDark);
+}
+
+.priority-select__icon--urgent :deep(path:last-child) {
+  fill: var(--text-on-brand);
+}
+
 .priority-select__clear {
   display: flex;
   align-items: center;
@@ -256,7 +292,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside));
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
   min-width: 160px;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   border: 0.5px solid var(--border-table);
 }
 

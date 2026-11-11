@@ -26,7 +26,7 @@
 
           <YInput
             v-model="state.nameType"
-            class="minor"
+            class="secondary"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
           />

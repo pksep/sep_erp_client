@@ -1,28 +1,26 @@
+import type {
+  ProductionTaskModalPosition,
+  ProductionTaskModalOperation,
+  ProductionTaskModalTable
+} from '../interface/readiness';
 import { IProductionTaskPosition } from '@/components/Production/interface';
 import { getTimeToProductionMyQuantity } from '@/components/Production/extensions/get-time-to-production-my-quantity';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import {
-  ModelProductionOperationPos,
-  ModelProductionTaskAssembly,
-  ModelProductionTaskMetalloworking,
-  ProductionTaskWorkingPositionZodType,
+  precentWorksAsOperation,
   moreMinusNum,
   StockOrderType,
   WorkingItemType
 } from '@pksep/zod-shared';
 
-const useTableProductionTaskModal = () => {
+/** Подготавливает расчёты строк модального окна ПЗ. */
+const useTableProductionTaskModal = (): ProductionTaskModalTable => {
+  /** Подготавливает строку ПЗ с общим производственным процентом готовности. */
   const getTableItem = (
-    item: ProductionTaskWorkingPositionZodType & {
-      ProductionTaskAssembly?: ModelProductionTaskAssembly;
-      ProductionTaskMetalloworking?: ModelProductionTaskMetalloworking;
-    },
+    item: ProductionTaskModalPosition,
     stockOrderType: StockOrderType,
-    productionOperationPos?: ModelProductionOperationPos & {
-      maxAvailable?: number;
-      countByProductionTask?: number;
-    }
+    productionOperationPos?: ProductionTaskModalOperation
   ): IProductionTaskPosition => {
     const entity = item.entity || item.product || item.detal || item.cbed;
     let entityType: WorkingItemType;
@@ -31,9 +29,8 @@ const useTableProductionTaskModal = () => {
     if (item.detal) entityType = WorkingItemType.detal;
     if (item.cbed) entityType = WorkingItemType.cbed;
 
-    const readness = Math.round(
-      (item.kolvo_create / item.kolvo_shipments) * 100
-    );
+    // Готовность производства общая с основными таблицами: отметки последней операции.
+    const readness = Number(precentWorksAsOperation(item));
     const completedQuantity = Math.max(
       0,
       ...(productionOperationPos?.operation_positions || []).map(operation =>

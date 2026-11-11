@@ -13,6 +13,8 @@ export interface IBoardUserFilterProps {
   options?: IBoardUserOption[];
   title?: string;
   variant?: 'default' | 'task-card';
+  /** В варианте task-card показывает список выбранных пользователей без редактора. */
+  readOnly?: boolean;
   isPosibleToClear?: boolean;
   fixedOptions?: boolean;
 }

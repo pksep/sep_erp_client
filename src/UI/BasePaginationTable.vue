@@ -292,7 +292,7 @@ defineExpose({
   padding-right: 0;
 }
 .base-pagination-table__table {
-  height: calc(100vh - 370px);
+  height: calc(100vh - 380px);
   --th-vertical-padding: 13px;
   --th-horizontal-padding: 8px;
   --td-vertical-padding: 11.5px;

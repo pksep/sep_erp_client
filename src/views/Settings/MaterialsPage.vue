@@ -1029,6 +1029,10 @@ const { startThisTour } = useTour('materials-page-tour', materialsPageTour);
   padding: 10px 1px 10px 10px;
 }
 
+:deep(.materials-page__table .base-pagination-table__th) {
+  height: 66px;
+}
+
 :deep(.materials-page__table .table__body) {
   min-height: 300px;
 }

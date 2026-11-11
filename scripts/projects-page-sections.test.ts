@@ -48,26 +48,12 @@ describe('main projects sections', () => {
     expect(style.width).toBe('fit-content');
   });
 
-  it('keeps favourites on one native scrolling row with unshrunk cards and room for corner badges', (): void => {
-    const row = declarations('.projects-grid--favorites[');
-    expect(row['flex-wrap']).toBe('nowrap');
-    expect(row['overflow-x']).toBe('auto');
-    expect(row['overflow-y']).toBe('hidden');
-    expect(row['scrollbar-width']).toBe('none');
-    expect(
-      declarations(
-        '.projects-grid--favorites[data-v-project-sections-test]::-webkit-scrollbar'
-      ).display
-    ).toBe('none');
-    expect(row.padding).toBe('16px 16px 10px 0');
-    expect(row['margin-top']).toBeUndefined();
-    expect(
-      declarations('.projects-grid--favorites .project-card')['flex-shrink']
-    ).toBe('0');
+  it('wraps all project cards in the same grid without a separate favourites strip', (): void => {
     expect(declarations('.projects-grid[')['flex-wrap']).toBe('wrap');
+    expect(declarations('.projects-grid--favorites[')).toEqual({});
   });
 
-  it('scrolls favourites and all sections together while the history panel stays outside that scroll', (): void => {
+  it('scrolls projects and task lists together while the history panel stays outside that scroll', (): void => {
     const section = declarations('.projects-section.accordion-yui-kit[');
     expect(section.background).toBe('var(--surface-overlay)');
     expect(section['--background']).toBe('var(--surface-overlay)');
@@ -81,35 +67,21 @@ describe('main projects sections', () => {
       declarations('.projects-page__sections[')['overflow-y']
     ).toBeUndefined();
     expect(declarations('.projects-page__sections[')['flex-shrink']).toBe('0');
-    expect(declarations('.projects-page__favorites[').overflow).toBe('visible');
-    expect(declarations('.projects-page__favorites[')['flex-shrink']).toBe('0');
+    expect(declarations('.projects-page__favorites[')).toEqual({});
     expect(left['min-height']).toBe('0');
     expect(declarations('.projects-main-layout[').overflow).toBe('hidden');
   });
 
-  it('uses the white themed surface only on favourite cards, not their scrolling row', (): void => {
-    expect(
-      declarations('.projects-grid--favorites .project-card').background
-    ).toBe('var(--surface-overlay)');
-    expect(
-      declarations('.projects-grid--favorites[').background
-    ).toBeUndefined();
+  it('uses the same themed card surface for all projects', (): void => {
     expect(declarations('.project-card[').background).toBe(
       'var(--surface-input-secondary)'
     );
   });
 
-  it('removes the body top inset and leaves favourites without a white panel', (): void => {
+  it('keeps the project grid inset without a separate favourites panel', (): void => {
     expect(declarations('.projects-section__body[').padding).toBe(
       '0 16px 0 15px'
     );
-    const favorites = declarations('.projects-section--favorites[');
-    expect(favorites.background).toBeUndefined();
-    expect(favorites['--background']).toBeUndefined();
-    expect(favorites['border-radius']).toBeUndefined();
-    expect(
-      declarations('.projects-section--favorites .projects-section__body')
-        .padding
-    ).toBe('0');
+    expect(declarations('.projects-section--favorites[')).toEqual({});
   });
 });

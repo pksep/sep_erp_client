@@ -625,6 +625,10 @@ const { startThisTour } = useTour(
   padding: 10px 1px 10px 10px;
 }
 
+:deep(.base-tech-inv-page__table .base-pagination-table__th) {
+  height: 66px;
+}
+
 :deep(.base-tech-inv-page__table .table__body) {
   min-height: 300px;
 }

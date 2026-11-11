@@ -1351,8 +1351,7 @@ onBeforeUnmount(() => {
 }
 
 .tiptap-editor__content :deep(.tiptap code) {
-  font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo',
-    monospace;
+  font-family: var(--font-family);
   font-size: 0.92em;
   background: var(--surface-input-primary, #d6e4ff);
   color: var(--text-brand, #548cf6);
