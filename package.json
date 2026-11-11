@@ -4,6 +4,7 @@
   "packageManager": "bun@1.3.13",
   "private": true,
   "scripts": {
+    "test:typing": "vue-tsc -p tsconfig.typing.json",
     "start:dev": "vite --mode development --open",
     "start:parallel-preview": "cross-env VITE_PATH_TO_SERVER=http://localhost:5055 VITE_PARALLEL_ASSIGNMENTS_PREVIEW=true vite --mode development --port 8090 --open",
     "build": "bun run --cwd packages/erp-widgets build && cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",

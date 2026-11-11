@@ -76,6 +76,8 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
       'http.request.method': 'GET',
       'http.response.status_code': 500,
       duration_ms: 42,
+      'http.server.duration_ms': 30.5,
+      'http.auth.duration_ms': 12.25,
       'http.request_id': 'request-123',
       authorization: 'Bearer secret',
       'request.body': 'personal data'
@@ -98,11 +100,29 @@ test('sends only allowed fields to ERP with session credentials', async (): Prom
         method: 'GET',
         status: 500,
         duration: 42,
+        serverDuration: 30.5,
+        authDuration: 12.25,
         requestId: 'request-123'
       }
     ]
   });
 });
+
+test.each([-1, NaN, Infinity, 86400001, '20'])(
+  'drops invalid server intervals: %s',
+  (value): void => {
+    const event = toClientTelemetryEvent(
+      record({
+        'event.name': 'http.client.response',
+        'http.server.duration_ms': value,
+        'http.auth.duration_ms': value
+      })
+    );
+
+    expect(event).not.toHaveProperty('serverDuration');
+    expect(event).not.toHaveProperty('authDuration');
+  }
+);
 
 test('adds browser context to an exported event', async (): Promise<void> => {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');

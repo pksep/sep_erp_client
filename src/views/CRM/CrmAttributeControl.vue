@@ -42,7 +42,7 @@ import type { CrmAttributeControlProps } from './interface/crm-host';
 import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import TaskTagsSelect from '@/views/TaskBoard/TaskTagsSelect.vue';
 import type { TagOption } from '@/views/TaskBoard/TaskTagsSelect.vue';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import { handleTaskCalendarOpen as handleCalendarOpen } from '@/views/TaskBoard/utils/task-calendar-position';
 
 const props = defineProps<CrmAttributeControlProps>();

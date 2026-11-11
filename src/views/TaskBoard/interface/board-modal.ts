@@ -1,5 +1,5 @@
-import type { ITaskBoardBoard } from '@/stores/task-board';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { ITaskBoardBoard } from '@/stores/interface/task-board';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 
 /** Отсутствие membersIds сохраняет состав при правке либо включает всех при создании. */
 export interface IBoardForm {

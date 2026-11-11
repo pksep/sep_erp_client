@@ -8,11 +8,22 @@ import { installServerApiResponseTiming } from '../src/utils/api/server-api-resp
 test('counts selected requests once and reports HTTP 500 only as error', async (): Promise<void> => {
   const previousTelemetryEnabled = process.env.VITE_OTEL_LOGS_ENABLED;
   const previousServerPath = process.env.VITE_PATH_TO_SERVER;
+  const previousCdnPath = process.env.VITE_PATH_TO_FILE_CDN;
   const originalFetch = globalThis.fetch;
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const originalLocation = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'location'
+  );
   const recorded: boolean[] = [];
-  const sentEvents: Array<{ name: string; level: string; status?: number }> =
-    [];
+  const sentEvents: Array<{
+    name: string;
+    level: string;
+    status?: number;
+    requestId?: string;
+    serverDuration?: number;
+    authDuration?: number;
+  }> = [];
   const recordSpy = spyOn(
     ServerApiFailureRate.prototype,
     'record'
@@ -25,17 +36,28 @@ test('counts selected requests once and reports HTTP 500 only as error', async (
   try {
     process.env.VITE_OTEL_LOGS_ENABLED = 'true';
     process.env.VITE_PATH_TO_SERVER = 'https://erp.example';
-
-    const { isTelemetryEnabled } = await import('../src/telemetry/otel-logs');
-    const { recordHttpFetchFailure, recordHttpResponse, trackedServiceFetch } =
-      await import('../src/utils/api/http-request-telemetry');
-
-    expect(isTelemetryEnabled).toBe(true);
+    // Импорт URL-конфигурации не должен требовать window.location в Node-тесте.
+    process.env.VITE_PATH_TO_FILE_CDN = 'https://cdn.example';
 
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: globalThis
     });
+    Object.defineProperty(globalThis, 'location', {
+      configurable: true,
+      value: new URL('https://erp.example')
+    });
+
+    const { isTelemetryEnabled } = await import('../src/telemetry/otel-logs');
+    const {
+      recordHttpFetchFailure,
+      recordHttpResponse,
+      trackedServiceFetch,
+      readServerTiming
+    } = await import('../src/utils/api/http-request-telemetry');
+
+    expect(isTelemetryEnabled).toBe(true);
+
     globalThis.fetch = async (input, init): Promise<Response> => {
       const url = String(input instanceof Request ? input.url : input);
 
@@ -53,7 +75,14 @@ test('counts selected requests once and reports HTTP 500 only as error', async (
       if (url.endsWith('/abort')) throw abortError;
       if (url.endsWith('/notifications'))
         return new Response(null, { status: 404 });
-      if (url.endsWith('/board')) return new Response(null, { status: 500 });
+      if (url.endsWith('/board'))
+        return new Response('unchanged', {
+          status: 500,
+          headers: {
+            'x-request-id': 'board-request-123',
+            'server-timing': 'app;dur=300.5, auth;dur=210.25'
+          }
+        });
 
       return new Response(null, { status: 200 });
     };
@@ -86,10 +115,26 @@ test('counts selected requests once and reports HTTP 500 only as error', async (
       'status',
       404
     );
+    const boardResponse = await trackedServiceFetch(
+      '/board-api',
+      'https://board.example/board'
+    );
+    expect(boardResponse.status).toBe(500);
+    expect(await boardResponse.text()).toBe('unchanged');
     expect(
-      (await trackedServiceFetch('/board-api', 'https://board.example/board'))
-        .status
-    ).toBe(500);
+      readServerTiming(
+        new Response(null, {
+          headers: {
+            'server-timing': 'app;dur=-1, auth;dur=Infinity, sql;dur=12'
+          }
+        })
+      )
+    ).toEqual({});
+    expect(
+      readServerTiming(
+        new Response(null, { headers: { 'server-timing': 'app;dur=86400001' } })
+      )
+    ).toEqual({});
     expect((await fetch('https://unrelated.example/health')).status).toBe(200);
     await expect(
       trackedServiceFetch(
@@ -104,6 +149,11 @@ test('counts selected requests once and reports HTTP 500 only as error', async (
     await (logs.getLoggerProvider() as LoggerProvider).forceFlush();
 
     expect(recorded).toEqual([false, true, true, true]);
+    expect(sentEvents.find(event => event.status === 500)).toMatchObject({
+      requestId: 'board-request-123',
+      serverDuration: 300.5,
+      authDuration: 210.25
+    });
     expect(
       sentEvents
         .filter(event => event.status === 500)
@@ -128,11 +178,18 @@ test('counts selected requests once and reports HTTP 500 only as error', async (
       delete process.env.VITE_PATH_TO_SERVER;
     else process.env.VITE_PATH_TO_SERVER = previousServerPath;
 
+    if (previousCdnPath === undefined) delete process.env.VITE_PATH_TO_FILE_CDN;
+    else process.env.VITE_PATH_TO_FILE_CDN = previousCdnPath;
+
     recordSpy.mockRestore();
     globalThis.fetch = originalFetch;
 
     if (originalWindow)
       Object.defineProperty(globalThis, 'window', originalWindow);
     else Reflect.deleteProperty(globalThis, 'window');
+
+    if (originalLocation)
+      Object.defineProperty(globalThis, 'location', originalLocation);
+    else Reflect.deleteProperty(globalThis, 'location');
   }
 });

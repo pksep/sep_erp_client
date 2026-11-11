@@ -7,6 +7,8 @@ export interface IClientTelemetryEvent {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
   status?: number;
   duration?: number;
+  serverDuration?: number;
+  authDuration?: number;
   totalRequests?: number;
   failedRequests?: number;
   failureRate?: number;
