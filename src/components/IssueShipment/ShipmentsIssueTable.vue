@@ -539,8 +539,8 @@
         @unmount-close="unmountCloseModal"
       />
       <ModalShipmentComplect
-        v-if="state.showShipmentComplectModal"
         :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
+        :open="state.showShipmentComplectModal"
         :shipment="state.selectedShipment"
         @close="state.showShipmentComplectModal = false"
       />

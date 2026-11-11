@@ -129,7 +129,7 @@
                   data-tour-id="CreateProductionTask-Field-VvediteOpisanie-1"
                   maxlength="250"
                   placeholder="Введите описание"
-                  type="minor"
+                  type="secondary"
                 />
               </div>
             </div>

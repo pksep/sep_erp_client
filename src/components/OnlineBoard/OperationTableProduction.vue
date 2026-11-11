@@ -254,6 +254,7 @@
             :operation-id="state.selectedId"
             :production-task-id="state.selectProductionTaskId"
             @unmount-close="unmountCloseModal"
+            @unmount-end-animation="clearOperationByPtSelection"
           />
 
           <ModalOneProductionTaskNew
@@ -283,7 +284,8 @@ import {
   withDirectives,
   type VNode,
   type VNodeChild,
-  watch
+  watch,
+  nextTick
 } from 'vue';
 import {
   dateToFormat,
@@ -2035,12 +2037,23 @@ const resultRowCells = computed<OperationResultRowCell[]>(() => {
  * Закрывает модальные окна, которые открываются из строки таблицы.
  */
 const unmountCloseModal = (): void => {
+  // При закрытии операции сохраняем ее тип до окончания анимации выхода.
+  const isOperationClosing = state.isShowOperationByPtModal;
+
   // Сначала закрываем флаги отображения, затем очищаем выбранные сущности.
   state.isShowOperationByPtModal = false;
   state.isShowProductionTaskModal = false;
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
+
+  if (!isOperationClosing) clearOperationByPtSelection();
+};
+
+/** Очищает выбранную операцию после завершения анимации закрытия. */
+const clearOperationByPtSelection = (): void => {
+  // Повторно открытое окно должно сохранить новый контекст.
+  if (state.isShowOperationByPtModal) return;
 
   state.selectedId = null;
   state.selecteEntityType = null;
@@ -2206,7 +2219,9 @@ const handleClickOnOperation = (
   state.selecteEntityType = entityType;
   state.selectedEntityId = entityId;
   state.selectProductionTaskId = productionTaskId;
-  state.isShowOperationByPtModal = true;
+  nextTick(() => {
+    state.isShowOperationByPtModal = true;
+  });
 };
 
 /**
@@ -2423,14 +2438,15 @@ td.operation-table__cell_left,
   transition: all 0.2s ease;
 }
 
+/* Подсветка нейтральных ячеек сохраняет статусные цвета операций. */
 .operation-table__row:hover
-  :is(
-    td.operation-table__cell_total,
-    td.operation-table__cell_per-item,
-    td.operation-table__cell_left,
-    .operation-table__row_result > *
-  ) {
-  background-color: var(--table-surface-hover);
+  > td:not(
+    .table-td-operation_started,
+    .table-td-operation_finished,
+    .table-td-operation_queue
+  ),
+.operation-table__row:hover > td.table-td-operation_empty {
+  background-color: var(--action-secondary-pressed-bg);
 }
 
 .operation-table__th_time,

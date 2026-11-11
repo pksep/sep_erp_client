@@ -132,11 +132,13 @@
             data-testid="TaskTable-Td-Number"
             @click.stop
           >
-            <YCheckbox
-              size="small"
-              :model-value="state.selectItem?.id === item.id"
-              @update:model-value="() => click(item)"
-            />
+            <div class="task-table__wrapper">
+              <YCheckbox
+                size="small"
+                :model-value="state.selectItem?.id === item.id"
+                @update:model-value="() => click(item)"
+              />
+            </div>
           </YTableTd>
           <YTableTd
             v-if="props.inModal"

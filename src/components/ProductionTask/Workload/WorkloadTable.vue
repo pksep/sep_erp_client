@@ -866,6 +866,10 @@ td.workload-table__td_cells {
   border-right: 0.5px solid var(--border-table);
 }
 
+.workload-table__cells .workload-table__cell_debt {
+  border-left: 0.5px solid var(--border-table);
+}
+
 .workload-table__skeleton {
   min-height: 1lh;
 }

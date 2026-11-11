@@ -91,6 +91,7 @@ function boardHarness(): IBoardReconciliationHarness {
     }).outputText,
     {
       useBoardSocket: (): typeof socket => socket,
+      useBoardConnectionNotification: ignore,
       state: { isInitialLoading: false, isBoardLoading: false },
       selectedBoardId: { value: 7 },
       projectId: { value: 1 },
@@ -174,7 +175,7 @@ function boardHarness(): IBoardReconciliationHarness {
 }
 
 describe('board background reconciliation', () => {
-  it('makes no snapshot requests during repeated idle ticks with a healthy connection', async (): Promise<void> => {
+  it('refreshes counts through task pages without reloading structure and users during idle ticks', async (): Promise<void> => {
     const board = boardHarness();
     await board.mount();
     expect(board.delays).toEqual([30000]);
@@ -185,7 +186,7 @@ describe('board background reconciliation', () => {
     expect(board.requests).toEqual({
       connection: 1,
       structure: 0,
-      columns: 0,
+      columns: 5,
       users: 0,
       openTasks: 0
     });
@@ -208,7 +209,7 @@ describe('board background reconciliation', () => {
       board.connection.value = 'connected';
       board.tick();
       await board.flush();
-      expect(board.requests.columns).toBe(1);
+      expect(board.requests.columns).toBe(2);
     }
   );
 

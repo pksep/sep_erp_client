@@ -275,6 +275,7 @@
 
         <AttachFileComponent
           v-model="state.files"
+          class="users-block__media"
           permission-resource="files.attachments.user"
           horizontal
           :editable="isEdit || isCreated"
@@ -1008,6 +1009,8 @@ onMounted(async () => {
   padding: 30px;
 
   background-color: var(--surface-overlay);
+
+  border-radius: 5px;
 }
 
 .users-block__fetch-state {
@@ -1077,6 +1080,20 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
+.users-block__media {
+  width: 100%;
+  min-width: 0;
+}
+
+.users-block__media.attach-file-component--horizontal
+  :deep(.attach-file-component__slider),
+.users-block__media.attach-file-component--horizontal
+  :deep(.attach-file-component__functional) {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+
 .users-block__info {
   flex: 1 1 0;
 
@@ -1104,11 +1121,10 @@ onMounted(async () => {
   justify-content: center;
   gap: 20px;
 
-  background-color: var(--surface-overlay);
+  background-color: var(--surface-input-primary);
 
+  border: 0.5px solid var(--border-table);
   border-radius: 10px;
-
-  box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
 }
 
 .users-block__header {

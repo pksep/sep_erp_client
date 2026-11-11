@@ -260,7 +260,7 @@
             <YInputNumber
               v-if="item.isQuantityEditable"
               v-model="item.ownQuantity"
-              class="production-task-family-position-table__input minor"
+              class="production-task-family-position-table__input secondary"
               size="small"
               is-integer
               :max="getMaxOrderedQuantity(item)"

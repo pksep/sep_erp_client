@@ -484,7 +484,7 @@
           >
             <YInputNumber
               v-model="product.myQuantity"
-              class="deficit-izd-table__input minor"
+              class="deficit-izd-table__input secondary"
               size="small"
               is-integer
               :data-testid="`${dataTestid}-Row-MyQuantity-Input`"

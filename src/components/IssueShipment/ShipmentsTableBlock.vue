@@ -235,6 +235,12 @@ const shipmentComplit = async (result = false) => {
   state.loader = false;
 };
 
+/** Перезапрашивает строки, сохраняя текущие фильтры и сортировку таблицы. */
+const refreshShipments = async (): Promise<void> => {
+  // Используем штатную загрузку таблицы без переключения фильтра на «Отгружено».
+  await shipmentsTableRef.value?.updateClearPagination();
+};
+
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
   state.rangeToTable = {
@@ -305,6 +311,7 @@ defineExpose({
   createShipmentExcelExportRequest,
   createExcelExportRequest,
   isExcelExportDisabled,
+  refreshShipments,
   shipmentComplit,
   deletePosition
 });
@@ -343,6 +350,10 @@ defineExpose({
   padding-bottom: 4px;
   background-color: var(--surface-overlay);
   border-radius: 10px;
+}
+
+.shipments-table-block__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 15px 6px 15px 15px;
 }
 
 .shipments-table-block__table {

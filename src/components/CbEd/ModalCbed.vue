@@ -17,92 +17,93 @@
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-Section-Information`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-Information-Title`"
-            >Наименование:
-          </span>
+        <div class="short-information__informations">
           <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-Information-Name`"
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-Section-Information`"
           >
-            <span :data-testid="`${props.dataTestid}-Name-Title`">{{
-              state.selectedCbEd?.name
-            }}</span>
-            <YTooltip
-              hint="Копировать"
-              position="top-right"
-              size="small"
-              type="black"
-              :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Information-Title`"
+              >Наименование:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-Information-Name`"
             >
-              <YCopyIcon
-                :content="state.selectedCbEd?.name"
-                :data-testid="`${props.dataTestid}-Name-CopyIcon`"
-              />
-            </YTooltip>
+              <span :data-testid="`${props.dataTestid}-Name-Title`">{{
+                state.selectedCbEd?.name
+              }}</span>
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.selectedCbEd?.name"
+                  :data-testid="`${props.dataTestid}-Name-CopyIcon`"
+                />
+              </YTooltip>
+            </div>
           </div>
-        </div>
-
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-Information-Designation`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-Designation-Title`"
-          >
-            Обозначение:
-          </span>
 
           <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-Designation-Text`"
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-Information-Designation`"
           >
-            <span> {{ state.selectedCbEd?.designation }}</span>
-
-            <YTooltip
-              hint="Копировать"
-              position="top-right"
-              size="small"
-              type="black"
-              :data-testid="`${props.dataTestid}-Designation-CopyIconTooltip`"
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Designation-Title`"
             >
-              <YCopyIcon
-                :content="state.selectedCbEd?.designation"
-                :data-testid="`${props.dataTestid}-Designation-CopyIcon`"
-              />
-            </YTooltip>
-          </div>
-        </div>
+              Обозначение:
+            </span>
 
-        <div
-          class="short-information__information"
-          :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
-        >
-          <span
-            class="short-information__information-title"
-            :data-testid="`${props.dataTestid}-discontinued-Title`"
-          >
-            Снято с производства:
-          </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-Designation-Text`"
+            >
+              <span> {{ state.selectedCbEd?.designation }}</span>
+
+              <YTooltip
+                hint="Копировать"
+                position="top-right"
+                size="small"
+                type="black"
+                :data-testid="`${props.dataTestid}-Designation-CopyIconTooltip`"
+              >
+                <YCopyIcon
+                  :content="state.selectedCbEd?.designation"
+                  :data-testid="`${props.dataTestid}-Designation-CopyIcon`"
+                />
+              </YTooltip>
+            </div>
+          </div>
 
           <div
-            class="short-information__information-text"
-            :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
           >
-            <YCheckbox
-              v-model="state.selectedCbEd.discontinued"
-              color="red"
-              disabled
-            />
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-discontinued-Title`"
+            >
+              Снято с производства:
+            </span>
+
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+            >
+              <YCheckbox
+                v-model="state.selectedCbEd.discontinued"
+                color="red"
+                disabled
+              />
+            </div>
           </div>
         </div>
-
         <h4
           class="short-information__category-title short-information__media"
           :data-testid="`${props.dataTestid}-MediaTitle`"
@@ -110,54 +111,56 @@
           Медиа файлы
         </h4>
 
-        <div class="short-information__btns">
-          <YButton
-            v-if="state.selectedCbEd"
-            data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"
-            type="outline"
-            :data-testid="`${props.dataTestid}-FullInfoButton`"
-            @click="openInNewTabHandle"
-          >
-            Полная информация
-          </YButton>
+        <div class="short-information__media-content">
+          <div class="short-information__btns">
+            <YButton
+              v-if="state.selectedCbEd"
+              data-tour-id="ModalCbed-Button-PolnayaInformaciya-1"
+              type="outline"
+              :data-testid="`${props.dataTestid}-FullInfoButton`"
+              @click="openInNewTabHandle"
+            >
+              Полная информация
+            </YButton>
 
-          <YButton
-            v-if="state.selectedCbEd?.techProcesses"
-            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"
-            type="outline"
-            :data-testid="`${props.dataTestid}-TechProcessButton`"
-            @click="showTechProcess"
-          >
-            Технологический процесс ({{ countOperation }})
-          </YButton>
+            <YButton
+              v-if="state.selectedCbEd?.techProcesses"
+              data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-2"
+              type="outline"
+              :data-testid="`${props.dataTestid}-TechProcessButton`"
+              @click="showTechProcess"
+            >
+              Технологический процесс ({{ countOperation }})
+            </YButton>
 
-          <YButton
-            v-else
-            data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"
-            type="outline"
-            :data-testid="`${props.dataTestid}-AddTechProcessButton`"
-            @click="createTechProcess"
-          >
-            Технологический процесс
-          </YButton>
+            <YButton
+              v-else
+              data-tour-id="ModalCbed-Button-TehnologicheskiiProcess-3"
+              type="outline"
+              :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+              @click="createTechProcess"
+            >
+              Технологический процесс
+            </YButton>
 
-          <YButton
-            class="short-information__btns-icon"
-            data-tour-id="ModalCbed-Button-Deistvie4-4"
-            type="outline"
-            disabled
-            @click="openDrafts"
-          >
-            <YIcon name="external-link" />
-          </YButton>
+            <YButton
+              class="short-information__btns-icon"
+              data-tour-id="ModalCbed-Button-Deistvie4-4"
+              type="outline"
+              disabled
+              @click="openDrafts"
+            >
+              <YIcon name="external-link" />
+            </YButton>
+          </div>
+
+          <MediaSlider
+            ref="mediaSliderRef"
+            class="short-information__slider"
+            :data="state.selectedCbEd.documents || []"
+            :data-testid="`${props.dataTestid}-MediaSlider`"
+          />
         </div>
-
-        <MediaSlider
-          ref="mediaSliderRef"
-          class="short-information__slider"
-          :data="state.selectedCbEd.documents || []"
-          :data-testid="`${props.dataTestid}-MediaSlider`"
-        />
 
         <TableDocument
           :key="state.selectedCbEd.id"

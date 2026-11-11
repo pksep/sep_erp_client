@@ -22,6 +22,7 @@ export function usePersonalTaskList(
   const auth = useAuthStore();
   const { showError } = useBoardNotifications();
   const state = reactive<IPersonalTaskListState>({
+    total: null,
     items: [],
     offset: 0,
     hasMore: true,
@@ -61,6 +62,9 @@ export function usePersonalTaskList(
             task: mapTaskBoardTask(item.task)
           }))
       );
+      // Общее число приходит с той же страницей, без отдельного запроса.
+      if (state.offset === 0 && result.data.total !== undefined)
+        state.total = result.data.total;
       state.offset = result.data.offset;
       state.hasMore = result.data.hasMore;
     } catch (error) {
@@ -81,6 +85,7 @@ export function usePersonalTaskList(
   async function reload(): Promise<void> {
     generation += 1;
     Object.assign(state, {
+      total: null,
       items: [],
       offset: 0,
       hasMore: true,

@@ -1582,7 +1582,6 @@ const { startThisTour } = useTour('complect-kit-tour', complectKitTour);
 
 .complect-kit__content {
   overflow: auto;
-  height: calc(100vh - 285px);
   background-color: var(--surface-overlay);
   padding: 10px;
   border-radius: 10px;

@@ -1,17 +1,29 @@
 <template>
   <Transition>
     <div
-      v-if="props.open && visibleNotifications.length"
+      v-if="
+        props.open &&
+        (visibleNotifications.length || visibleTaskNotifications.length)
+      "
       class="notification-push-message"
       data-testid="NotificationPushMessage"
+      :class="{
+        'notification-push-message--tasks': visibleTaskNotifications.length > 0
+      }"
     >
+      <TaskActivityNotification
+        v-for="event in visibleTaskNotifications"
+        :key="`board-${event.id}`"
+        :event="event"
+      />
       <div
         v-for="(notification, index) in visibleNotifications"
         :key="notification.uuid"
         :class="[
           'notification-push-message__item',
           {
-            'notification-push-message__item--primary': index === 0
+            'notification-push-message__item--primary':
+              index === 0 && !visibleTaskNotifications.length
           }
         ]"
         :data-testid="`NotificationPushMessage-${notification.uuid}`"
@@ -69,16 +81,20 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import NotificationMessage from '@/components/Notification/NotificationMessage.vue';
+import TaskActivityNotification from '@/views/TaskBoard/TaskActivityNotification.vue';
+import type { INotificationPushMessageProps } from './interface/notification-push-message';
 import { useAuthStore } from '@/stores/auth';
 import type {
   INotification,
   NotificationEntityModalType
 } from '@/types/notification';
 
-const props = defineProps<{
-  open: boolean;
-  notifications: INotification[];
-}>();
+const props = defineProps<INotificationPushMessageProps>();
+
+// Очередь остаётся в истории, одновременно показываем не более трёх карточек доски.
+const visibleTaskNotifications = computed(
+  () => props.taskNotifications?.slice(0, 3) ?? []
+);
 
 const emit = defineEmits<{
   (e: 'read', notificationUuid: string): void;
@@ -175,6 +191,14 @@ const unmountCloseModal = (): void => {
   width: 100%;
 }
 
+.notification-push-message--tasks {
+  left: auto;
+  right: 15px;
+  width: min(527px, calc(100vw - 30px));
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+}
+
 .notification-push-message__item--primary {
   position: relative;
 }
@@ -209,5 +233,9 @@ const unmountCloseModal = (): void => {
   border-radius: 10px;
   border: 1px solid var(--text-brand);
   box-sizing: border-box;
+}
+
+.notification-push-message :deep(.task-activity-notification) {
+  gap: 0;
 }
 </style>

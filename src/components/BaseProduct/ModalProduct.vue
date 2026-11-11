@@ -18,91 +18,92 @@
           class="short-information"
           :data-testid="`${props.dataTestid}-Section`"
         >
-          <div
-            class="short-information__information"
-            :data-testid="`${props.dataTestid}-Information-Title`"
-          >
-            <span
-              class="short-information__information-title"
-              :data-testid="`${props.dataTestid}-Information-Name`"
-              >Наименование:
-            </span>
+          <div class="short-information__informations">
             <div
-              class="short-information__information-text"
-              :data-testid="`${props.dataTestid}-Information-Copy`"
+              class="short-information__information"
+              :data-testid="`${props.dataTestid}-Information-Title`"
             >
               <span
-                :data-testid="`${props.dataTestid}-Information-CopyTitle`"
-                >{{ state.selectedProduct.name }}</span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-Information-Name`"
+                >Наименование:
+              </span>
+              <div
+                class="short-information__information-text"
+                :data-testid="`${props.dataTestid}-Information-Copy`"
               >
-              <YTooltip
-                hint="Копировать"
-                position="top-right"
-                size="small"
-                type="black"
-                :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
-              >
-                <YCopyIcon
-                  :content="state.selectedProduct.name"
-                  :data-testid="`${props.dataTestid}-Name-CopyIcon`"
-                />
-              </YTooltip>
+                <span
+                  :data-testid="`${props.dataTestid}-Information-CopyTitle`"
+                  >{{ state.selectedProduct.name }}</span
+                >
+                <YTooltip
+                  hint="Копировать"
+                  position="top-right"
+                  size="small"
+                  type="black"
+                  :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
+                >
+                  <YCopyIcon
+                    :content="state.selectedProduct.name"
+                    :data-testid="`${props.dataTestid}-Name-CopyIcon`"
+                  />
+                </YTooltip>
+              </div>
             </div>
-          </div>
-          <div
-            class="short-information__information"
-            :data-testid="`${props.dataTestid}-Information-Articl`"
-          >
-            <span
-              class="short-information__information-title"
-              :data-testid="`${props.dataTestid}-Articl-Title`"
-              >Артикул:
-            </span>
             <div
-              class="short-information__information-text"
-              :data-testid="`${props.dataTestid}-ArticlInformationText-Title`"
+              class="short-information__information"
+              :data-testid="`${props.dataTestid}-Information-Articl`"
             >
-              <span :data-testid="`${props.dataTestid}-Articl-Title`">{{
-                state.selectedProduct.articl
-              }}</span>
-              <YTooltip
-                hint="Копировать"
-                position="top-right"
-                size="small"
-                type="black"
-                :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-Articl-Title`"
+                >Артикул:
+              </span>
+              <div
+                class="short-information__information-text"
+                :data-testid="`${props.dataTestid}-ArticlInformationText-Title`"
               >
-                <YCopyIcon
-                  :content="state.selectedProduct.articl"
-                  :data-testid="`${props.dataTestid}-Articl-CopyIcon`"
-                />
-              </YTooltip>
+                <span :data-testid="`${props.dataTestid}-Articl-Title`">{{
+                  state.selectedProduct.articl
+                }}</span>
+                <YTooltip
+                  hint="Копировать"
+                  position="top-right"
+                  size="small"
+                  type="black"
+                  :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
+                >
+                  <YCopyIcon
+                    :content="state.selectedProduct.articl"
+                    :data-testid="`${props.dataTestid}-Articl-CopyIcon`"
+                  />
+                </YTooltip>
+              </div>
             </div>
-          </div>
-
-          <div
-            class="short-information__information"
-            :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
-          >
-            <span
-              class="short-information__information-title"
-              :data-testid="`${props.dataTestid}-discontinued-Title`"
-            >
-              Снято с производства:
-            </span>
 
             <div
-              class="short-information__information-text"
-              :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+              class="short-information__information"
+              :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
             >
-              <YCheckbox
-                v-model="state.selectedProduct.discontinued"
-                color="red"
-                disabled
-              />
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-discontinued-Title`"
+              >
+                Снято с производства:
+              </span>
+
+              <div
+                class="short-information__information-text"
+                :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+              >
+                <YCheckbox
+                  v-model="state.selectedProduct.discontinued"
+                  color="red"
+                  disabled
+                />
+              </div>
             </div>
           </div>
-
           <h4
             class="short-information__category-title short-information__media"
             :data-testid="`${props.dataTestid}-MediaSlider-Information`"
@@ -110,57 +111,59 @@
             Медиа файлы
           </h4>
 
-          <div
-            class="short-information__btns"
-            :data-testid="`${props.dataTestid}-FullInfoButton`"
-          >
-            <YButton
-              v-if="state.selectedProduct"
-              data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"
-              type="outline"
-              :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
-              @click="openInNewTabHandle"
+          <div class="short-information__media-content">
+            <div
+              class="short-information__btns"
+              :data-testid="`${props.dataTestid}-FullInfoButton`"
             >
-              Полная информация
-            </YButton>
+              <YButton
+                v-if="state.selectedProduct"
+                data-tour-id="ModalProduct-Button-PolnayaInformaciya-1"
+                type="outline"
+                :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
+                @click="openInNewTabHandle"
+              >
+                Полная информация
+              </YButton>
 
-            <YButton
-              v-if="state.selectedProduct?.techProcesses"
-              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"
-              type="outline"
-              :data-testid="`${props.dataTestid}-TechProcessButton`"
-              @click="showTechProcess"
-            >
-              Технологический процесс ({{ countOperation }})
-            </YButton>
+              <YButton
+                v-if="state.selectedProduct?.techProcesses"
+                data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-2"
+                type="outline"
+                :data-testid="`${props.dataTestid}-TechProcessButton`"
+                @click="showTechProcess"
+              >
+                Технологический процесс ({{ countOperation }})
+              </YButton>
 
-            <YButton
-              v-else
-              data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"
-              type="outline"
-              :data-testid="`${props.dataTestid}-AddTechProcessButton`"
-              @click="createTechProcess"
-            >
-              Технологический процесс
-            </YButton>
+              <YButton
+                v-else
+                data-tour-id="ModalProduct-Button-TehnologicheskiiProcess-3"
+                type="outline"
+                :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+                @click="createTechProcess"
+              >
+                Технологический процесс
+              </YButton>
 
-            <YButton
-              class="short-information__btns-icon"
-              data-tour-id="ModalProduct-Button-Deistvie4-4"
-              type="outline"
-              disabled
-              :data-testid="`${props.dataTestid}-ExternalLinkButton`"
-            >
-              <YIcon name="external-link" />
-            </YButton>
+              <YButton
+                class="short-information__btns-icon"
+                data-tour-id="ModalProduct-Button-Deistvie4-4"
+                type="outline"
+                disabled
+                :data-testid="`${props.dataTestid}-ExternalLinkButton`"
+              >
+                <YIcon name="external-link" />
+              </YButton>
+            </div>
+
+            <MediaSlider
+              ref="mediaSliderRef"
+              class="short-information__slider"
+              :data="state.selectedProduct.documents || []"
+              :data-testid="`${props.dataTestid}-MediaSlider`"
+            />
           </div>
-
-          <MediaSlider
-            ref="mediaSliderRef"
-            class="short-information__slider"
-            :data="state.selectedProduct.documents || []"
-            :data-testid="`${props.dataTestid}-MediaSlider`"
-          />
 
           <TableDocument
             class="short-information__document"

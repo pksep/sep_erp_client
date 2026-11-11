@@ -6,6 +6,7 @@ import type { ITaskEntity } from './task-entity';
 import type { ICommentCounter } from '@/components/Comments/interfaces/comment-counter';
 
 export interface ITask {
+  commentsCount?: number;
   linkedEntity?: ITaskEntity | null;
   createdById?: number;
   controllerIds?: string[];
@@ -33,10 +34,16 @@ export interface TagOption {
   bg: string;
 }
 
+export interface ITaskCardSubtaskCounter {
+  total: number;
+  completed: number;
+}
+
 export interface ITaskCardProps {
   attributesOwnerOnly?: boolean;
   columnStatus?: TColumnStatus | null;
   commentCounter?: ICommentCounter;
+  subtaskCounter?: ITaskCardSubtaskCounter;
   hideBottom?: boolean;
   tags?: string[];
   singleTag?: boolean;

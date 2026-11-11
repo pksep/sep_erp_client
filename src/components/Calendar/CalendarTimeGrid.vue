@@ -173,7 +173,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   padding: 5px 6px;
   gap: 4px;
   border-right: 2px solid var(--border-table);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0;
 }
 
@@ -264,7 +264,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   padding: 0;
   color: var(--text-primary);
   border-bottom: 2px solid var(--border-table);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
   line-height: 17px;
@@ -382,7 +382,7 @@ defineExpose<ICalendarTimeGridExpose>({ scrollToOffset });
   border-radius: 0 10px 10px 0;
   box-shadow: none;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-family);
   letter-spacing: 0;
 }
 

@@ -228,7 +228,7 @@
             <template #label
               ><YIcon
                 color="var(--text-secondary)"
-                name="task-due-date"
+                name="calendar"
                 :height="16"
                 :width="16"
               />
@@ -326,15 +326,16 @@
             class="task-modal__attr-row"
             :inert="!fieldPermissions.canEditFields || undefined"
           >
-            <template #label
-              ><YIcon
+            <template #label>
+              <YIcon
+                aria-hidden="true"
                 color="var(--text-secondary)"
-                name="task-assignees"
+                name="task-controller"
                 :height="16"
                 :width="16"
               />
-              <span>Контроллер</span></template
-            >
+              <span>Контроллер</span>
+            </template>
             <BoardUserFilter
               class="task-modal__compact-filter"
               data-tour-id="ModalTask-Controllers"
@@ -411,6 +412,7 @@
             >
             <TaskTagsSelect
               v-model="state.form.tags"
+              semantic-colors
               :data-testid="`${props.dataTestid}-TagsSelect`"
               :options="tagOptions"
             />
@@ -535,7 +537,7 @@
           <template #label
             ><YIcon
               color="var(--text-secondary)"
-              name="task-due-date"
+              name="calendar"
               :height="16"
               :width="16"
             />
@@ -678,6 +680,7 @@
                   <TaskTagsSelect
                     v-permission-disabled="PROJECTS_PERMISSIONS.update"
                     fixed-dropdown
+                    semantic-colors
                     :model-value="sub.tags"
                     :options="tagOptions"
                     @update:model-value="
@@ -753,6 +756,9 @@
           :mention-participants="mentionParticipants"
           :project-id="props.projectId"
           :read-only="isArchived"
+          :scroll-container-selector="
+            state.isExpanded ? undefined : '.task-modal'
+          "
           :tags="props.tagOptions"
           :task-id="props.task?.id"
           :users="props.users"
@@ -865,7 +871,8 @@ import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNot
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import type {
   ITaskLocation,
-  ITaskLocationOption
+  ITaskLocationOption,
+  ITaskLocationProject
 } from '@/views/TaskBoard/interface/task-location';
 import type {
   ISubtaskGroup,
@@ -949,6 +956,8 @@ export interface IModalTaskProps {
   initialLocation?: ITaskModalLocationContext | null;
   /** Исполнители новой задачи, явно заданные экраном открытия. */
   initialAssigneeIds?: string[];
+  /** Фильтр проектов по Board ID участника: undefined — все доступные, null — ни одного. */
+  projectMemberId?: string | null;
   draftKind?: 'task' | 'subtask';
   draftParentTaskId?: number | null;
   tagOptions?: TagOption[];
@@ -1595,14 +1604,25 @@ const hydrateLocation = async (): Promise<void> => {
     if (!result.ok) {
       throw new Error('fetch projects failed');
     }
-    locationState.projects = Array.isArray(result.data)
-      ? result.data.map((project: any) => ({
-          key: String(project.id),
-          value: String(project.title)
-        }))
+    const projects: ITaskLocationProject[] = Array.isArray(result.data)
+      ? result.data
       : [];
 
-    // Удалённый или недоступный проект не мешает выбрать другое расположение.
+    // Для строки загрузки пересекаем доступные проекты с участием её исполнителя.
+    locationState.projects = projects
+      .filter(
+        project =>
+          props.projectMemberId === undefined ||
+          project.members?.some(
+            member => String(member.userId) === props.projectMemberId
+          )
+      )
+      .map(project => ({
+        key: String(project.id),
+        value: String(project.title)
+      }));
+
+    // Проект без выбранного участника также не восстанавливаем из подстановки.
     if (
       hasSuggestedLocation &&
       !locationState.projects.some(
@@ -2505,6 +2525,7 @@ watch(
     props.task ? null : props.initialLocation?.boardId,
     props.task ? null : props.initialLocation?.columnId,
     props.task ? null : props.initialAssigneeIds,
+    props.projectMemberId,
     props.task ? null : props.columnId,
     props.task ? null : props.draftParentTaskId
   ],
@@ -2848,6 +2869,42 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 }
 
 /* === Секции === */
+/* В компактном режиме всё содержимое растёт внутри единственной прокрутки dialog. */
+.task-modal:not(.task-modal--expanded) {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.modal-yui-kit__modal-content),
+.task-modal:not(.task-modal--expanded) :deep(.modal-right__content),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__body) {
+  height: auto;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.modal-yui-kit__modal-content),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__columns),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left) {
+  overflow: visible;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__columns),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left) {
+  flex: 0 0 auto;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__left > section) {
+  flex-shrink: 0;
+}
+
+.task-modal:not(.task-modal--expanded) :deep(.task-comments),
+.task-modal:not(.task-modal--expanded) :deep(.task-modal__comments-section),
+.task-modal:not(.task-modal--expanded) :deep(.comments-container),
+.task-modal:not(.task-modal--expanded) :deep(.modal-comment__content),
+.task-modal:not(.task-modal--expanded) :deep(.comment-content) {
+  height: auto;
+  overflow: visible;
+}
+
 .task-modal__section {
   padding: 16px 0;
 }
@@ -2869,7 +2926,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   display: contents;
 }
 
-/* В обычном режиме список растёт по контенту и прокручивается вместе с левой колонкой. */
+/* В компактном режиме список растёт по контенту и прокручивается вместе со всем окном. */
 .task-modal__comments-section :deep(.comments-container) {
   height: auto;
 }
