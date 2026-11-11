@@ -1,6 +1,6 @@
 <template>
   <Teleport :to="target || 'body'">
-    <PushNotification v-bind="props" />
+    <PushNotification v-bind="props" defer-popover />
   </Teleport>
 </template>
 
@@ -12,23 +12,39 @@ import type { IPushNotificationProps } from './interfaces/interfaces';
 const props = defineProps<IPushNotificationProps>();
 const target = shallowRef<HTMLDialogElement | null>(null);
 let observer: MutationObserver | undefined;
+let mounted = false;
+const shownNotifications = new WeakSet<HTMLElement>();
 
 /** Уведомление должно быть внутри активного dialog, иначе браузер считает его inert. */
 const updateTarget = async (): Promise<void> => {
   const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog:modal');
   const active = dialogs.item(dialogs.length - 1);
-  if (target.value === active) return;
-  target.value = active;
+  const moved = target.value !== active;
+
+  // При закрытии dialog сначала переносим уведомления обратно в живой документ.
+  if (moved) target.value = active;
+
   await nextTick();
-  // Перенос в DOM закрывает native popover; восстановление не создаёт нового сообщения.
-  (active || document.body)
+
+  // Наблюдатель мог дождаться уже размонтированного layout.
+  if (!mounted) return;
+
+  (target.value || document.body)
     .querySelectorAll<HTMLElement>('.push-notification-yui-kit')
     .forEach(notification => {
+      // YUI не показывает popover в mounted: при смене dialog элемент ещё отсоединён.
+      if (!notification.isConnected) return;
+
+      // Уже скрытое обычное сообщение не открываем заново при изменениях страницы.
+      if (!moved && shownNotifications.has(notification)) return;
+
       if (!notification.matches(':popover-open')) notification.showPopover();
+      shownNotifications.add(notification);
     });
 };
 
-onMounted(() => {
+onMounted((): void => {
+  mounted = true;
   void updateTarget();
   observer = new MutationObserver(() => void updateTarget());
   observer.observe(document.body, {
@@ -38,7 +54,11 @@ onMounted(() => {
     attributeFilter: ['open']
   });
 });
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount((): void => {
+  // Отменяем также продолжение уже начавшегося updateTarget после nextTick.
+  mounted = false;
+  observer?.disconnect();
+});
 </script>
 
 <style>

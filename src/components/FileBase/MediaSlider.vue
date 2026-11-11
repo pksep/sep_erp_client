@@ -1,6 +1,14 @@
 <template>
+  <p
+    v-if="
+      !IS_FILE_SERVICE_ENABLED && props.data?.length && !filesForPreview?.length
+    "
+    role="status"
+  >
+    Файловое хранилище отключено на этом стенде
+  </p>
   <YSlider
-    v-if="state.show"
+    v-else-if="state.show"
     :key="state.files.length"
     ref="sliderRef"
     :data-testid="props.dataTestid"
@@ -9,7 +17,8 @@
   />
 </template>
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
 import type {
   IMediaSliderPreparedFile,
   IMediaSliderPreloadResult,
@@ -35,6 +44,13 @@ const state = reactive<{
 });
 
 const sliderRef = ref(null);
+
+/** В автономном стенде сохраняет локальные превью, исключая запросы к хранилищу. */
+const filesForPreview = computed(() =>
+  IS_FILE_SERVICE_ENABLED
+    ? props.data
+    : props.data?.filter(file => /^(?:blob:|data:)/i.test(file.path || ''))
+);
 
 /**
  * Переключает слайдер на файл по id.
@@ -155,10 +171,10 @@ const processFile = async (file: any): Promise<IMediaSliderPreparedFile> => {
  */
 const setFiles = async (): Promise<number | void> => {
   // Если документов нет, оставляем текущий список без изменений.
-  if (!props.data?.length) return 0;
+  if (!filesForPreview.value?.length) return 0;
 
   // Убираем архивные и запрещенные файлы из входного списка.
-  const filteredData = props.data.filter(
+  const filteredData = filesForPreview.value.filter(
     file =>
       !file.ban &&
       file.name?.indexOf('_archive_', 1) === -1 &&

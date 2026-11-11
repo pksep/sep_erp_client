@@ -153,7 +153,6 @@ export const taskByEquipmentTableTourConfigs: ITaskByEquipmentTableTourConfig[] 
   ];
 
 export const taskByEquipmentTableServiceTourSelectors = {
-  drag: '[data-tour-id="ExecutiveTable-Th-Drag"]',
   popup: '[data-tour-id="ExecutiveTable-Th-Popup"]',
   search: '[data-tour-id="ExecutiveTable-Search"]'
 } as const;
@@ -236,10 +235,6 @@ export const createTaskByEquipmentOrderedTourSelectors = (
         config.tourIdPrefix
       ),
       createPrefixedTourSelector(
-        taskByEquipmentTableServiceTourSelectors.drag,
-        config.tourIdPrefix
-      ),
-      createPrefixedTourSelector(
         taskByEquipmentTableServiceTourSelectors.popup,
         config.tourIdPrefix
       )
@@ -278,14 +273,6 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       content: {
         title: 'Поиск',
         description: 'Поиск по обозначению и наименованию сущности.'
-      }
-    },
-    {
-      attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Drag"]' },
-      content: {
-        title: 'Перетаскивание',
-        description:
-          'Изменение порядка операций в очереди оборудования. Измененный порядок не сохраняется между сессиями.'
       }
     },
     {
@@ -374,7 +361,8 @@ function getBaseExecutiveTableTourSteps(): TourStep[] {
       attachTo: { element: '[data-tour-id="ExecutiveTable-Th-Name"]' },
       content: {
         title: 'Наименование',
-        description: 'Наименование сущности.'
+        description:
+          'Наименование сущности открывает краткую информацию. Под ним показываются опоздание операции и его причина. Если проверено, что разделение сократит опоздание, здесь появятся подходящий ресурс, количество и ожидаемое сокращение опоздания. Кнопка «Разделить операцию» открывает существующую форму; распределение подтверждает пользователь.'
       }
     },
     {

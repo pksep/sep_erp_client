@@ -305,6 +305,8 @@ export interface IFilterProps extends IDataTestidProp {
 }
 
 export interface IPushNotificationProps {
+  /** Портал показывает уведомление после его подключения к документу. */
+  deferPopover?: boolean;
   isNotApp?: boolean;
 }
 

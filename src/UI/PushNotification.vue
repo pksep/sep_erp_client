@@ -16,6 +16,7 @@
         }"
         :description="msg.message"
         :push-key="msg.id"
+        :show-popover="!props.deferPopover"
         :style="style(inx)"
         :timeout="msg.persistent ? 0 : notificationsStore.getTimeout"
         :title="msg.title"

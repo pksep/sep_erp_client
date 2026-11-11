@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: 'localhost',
-      port: 8080,
+      port: 8000,
       strictPort: true,
       proxy: {
         '/crm-api': {

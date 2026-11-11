@@ -8,8 +8,9 @@ export function parseServiceEnabled(value?: string, fallback = true): boolean {
 
 /** Применяет общий и индивидуальный dev-флаги доступности сервиса. */
 export function isDevelopmentServiceEnabled(value?: string): boolean {
-  // Production не зависит от локальных переключателей разработки.
-  if (!import.meta.env.DEV) return true;
+  // Изолированный стенд собирается Vite в production, но использует локальные сервисы.
+  // Обычная production-сборка по-прежнему не зависит от dev-переключателей.
+  if (!import.meta.env.DEV && import.meta.env.MODE !== 'scheduler') return true;
 
   return (
     parseServiceEnabled(import.meta.env.VITE_DEV_EXTERNAL_SERVICES_ENABLED) &&
