@@ -1,7 +1,8 @@
 import type { IWorkloadDay, IWorkloadItem } from '../interface';
 import type {
   IBoardTaskWorkloadDates,
-  IExecutorWorkloadTask
+  IExecutorWorkloadTask,
+  IWorkloadProject
 } from '../interface/board-task-workload';
 
 /** Добавляет полную норму задачи к началу и готовности только видимых локальных дней. */
@@ -53,6 +54,16 @@ export const addBoardTaskWorkload = (
   return items.map(item => {
     const assigned = [...(byExecutor.get(item.executer.id)?.values() ?? [])];
     const days = new Map(item.days.map(day => [day.workDate, day]));
+    const projects = new Map<number, IWorkloadProject>();
+
+    // Достаточно одной задолженной задачи, независимо от порядка задач проекта.
+    for (const task of assigned) {
+      projects.set(task.projectId, {
+        projectId: task.projectId,
+        projectName: task.projectName,
+        isDebt: Boolean(projects.get(task.projectId)?.isDebt || task.isDebt)
+      });
+    }
 
     for (const workDate of dates) {
       if (!days.has(workDate))
@@ -67,14 +78,7 @@ export const addBoardTaskWorkload = (
 
     return {
       ...item,
-      projects: [
-        ...new Map(
-          assigned.map(task => [
-            task.projectId,
-            { projectId: task.projectId, projectName: task.projectName }
-          ])
-        ).values()
-      ],
+      projects: [...projects.values()],
       days: addBoardTaskWorkloadDays([...days.values()], assigned)
     };
   });

@@ -91,15 +91,19 @@ export function ensureBoardPayloadWithinLimit(
 const useBoardApi = () => {
   /** Читает пакет назначений для видимых ресурсов через общую авторизацию Board. */
   const fetchExecutorWorkload = (
-    erpUserIds: number[],
+    erpUserIds: number[] | undefined,
     start: string,
-    end: string
+    end: string,
+    debtBefore?: string
   ): ReturnType<typeof boardApi.get<IExecutorWorkloadTask[]>> => {
     const query = new URLSearchParams({
-      erpUserIds: erpUserIds.join(','),
       start,
       end
     });
+
+    // Без фильтра Board возвращает также назначения сотрудников без операций ПЗ.
+    if (erpUserIds) query.set('erpUserIds', erpUserIds.join(','));
+    if (debtBefore) query.set('debtBefore', debtBefore);
 
     return boardApi.get<IExecutorWorkloadTask[]>(
       `/tasks/executor-workload?${query.toString()}`

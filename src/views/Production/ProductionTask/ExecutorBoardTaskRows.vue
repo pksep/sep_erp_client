@@ -60,6 +60,7 @@
       >
         <span>{{ row.cells[column] || '-' }}</span>
         <YButton
+          v-if="row.canReadTask !== false"
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
           aria-label="Изменить дату начала работ задачи"
           class="executor-board-task__start-time-button"

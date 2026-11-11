@@ -267,6 +267,8 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
       description: payload.description,
       linkedEntity: payload.linkedEntity,
       controllerIds: payload.controllerIds,
+      responsibleIds: payload.responsibleIds,
+      timeNormMinutes: payload.timeNormMinutes,
       assigneeIds: payload.assigneeIds,
       priority: payload.priority,
       approvalStatus: payload.approvalStatus,

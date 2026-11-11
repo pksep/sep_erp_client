@@ -21,7 +21,6 @@ import {
   CreateProductionOperationPosZodType,
   ICreateProductionOperationPos,
   IzdType,
-  WorkloadByEntityDtoZodType,
   OnlineBoardWorkingDtoZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   PlanForProductionTaskDtoZodType,
@@ -62,6 +61,7 @@ import type { ISetOperationPositionStartTimePayload } from '@/api/interface/set-
 import type { OperationAssignmentsPayload } from '@/components/Production/interface/operation-assignment-split';
 import type { IProductionTaskPlanResponse } from './interface/production-task-plan.interface';
 import type { IWorkloadCalendarResponse } from './interface/workload-calendar-response.interface';
+import type { IWorkloadCalendarRequest } from './interface/workload-calendar-request.interface';
 
 export type IOrdersSummaryByEntityRow = OrdersSummaryByEntityRowZodType & {
   shipmentWarehouseReadinessDate?: string | Date | null;
@@ -636,7 +636,7 @@ const useProductionTask = () => {
   };
 
   const fetchWorkloadByEntity = async (
-    data: WorkloadByEntityDtoZodType
+    data: IWorkloadCalendarRequest
   ): Promise<IWorkloadCalendarResponse[]> => {
     const response = await serverApi.post(
       `/production-task/workload-by-entity`,
