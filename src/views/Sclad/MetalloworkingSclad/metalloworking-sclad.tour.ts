@@ -32,8 +32,9 @@ export const metalloworkingScladTour: TourStep[] = [
       element: '[data-tour-id="MetalloworkingSclad-OrderFilter"]'
     },
     content: {
-      title: 'Фильтр по заказам',
-      description: 'Фильтр позиций по выбранным заказам.'
+      title: 'Фильтр по заказу',
+      description:
+        'Фильтрует по <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-3-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D0%BC-%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B0-isfilteringbystockorder" target="_blank" rel="noopener noreferrer">заказам склада и заказам покупателей</a> из задач на отгрузку.'
     }
   },
   {
@@ -43,7 +44,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Фильтр по родителям',
       description:
-        'Определяет <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">выборку</a> дочерних ПЗ, необходимых для обеспечения комплектующими конкретных родительских изделий, сборок или деталей.'
+        'Фильтрует по выбранным <a href="https://pksep.github.io/erp_docs/guide/decisions/010-production-task-filters.html#%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80-2-%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F-%D0%BF%D0%BE-%D1%80%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%BC-%D1%8D%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BC-dto-byparents" target="_blank" rel="noopener noreferrer">родительским изделиям, сборкам или деталям</a>, для которых нужны комплектующие.'
     }
   },
   {
@@ -52,7 +53,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Исполнитель',
-      description: 'Фильтрация по назначенному исполнителю.'
+      description: 'Фильтрует по назначенному исполнителю.'
     }
   },
   {
@@ -63,7 +64,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Несоответствие требуемой дате',
       description:
-        'Показывает позиции, у которых дата требуемой готовности склада ранее текущего момента.'
+        'Фильтрует по несоответствию требуемой дате: оставляет позиции, у которых дата требуемой готовности склада ранее текущего момента.'
     }
   },
   {
@@ -72,7 +73,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Снято с производства',
-      description: 'Фильтр по элементам, которые были сняты с производства.'
+      description: 'Фильтрует по деталям, снятым с производства.'
     }
   },
   {
@@ -108,7 +109,8 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Меню действий',
-      description: 'Список заказов и операции, связанные с сущностью.'
+      description:
+        'В меню по троеточию доступны: «Список заказов» и «Редактирование».'
     }
   },
   {
@@ -126,7 +128,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Изображение',
-      description: 'Превью сущности.'
+      description: 'Изображение детали.'
     }
   },
   {
@@ -164,7 +166,7 @@ export const metalloworkingScladTour: TourStep[] = [
         '[data-tour-id="MetalloworkingScladTable-CalculatedStartTimeDelay"]'
     },
     content: {
-      title: 'Просрочка начала работ, ч',
+      title: 'Просрочка расчётного начала работ, ч',
       description:
         'Просрочка начала работ по операции в рабочих часах: <a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#delay-calculated-start-time" target="_blank" rel="noopener noreferrer">Расчётное начало работ − Начало работ</a>.'
     }
@@ -187,7 +189,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Дата требуемой готовности склада',
       description:
-        'Необходимая дата производства сущности для отгрузки на склад.'
+        'Дата, к которой деталь должна быть готова для отгрузки на склад.'
     }
   },
   {
@@ -198,7 +200,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer">Расчётная дата изготовления</a> по последней операции последнего ПЗ сущности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#calculate-needs-time" target="_blank" rel="noopener noreferrer">Расчётная дата изготовления</a> по последней операции последнего ПЗ детали.'
     }
   },
   {
@@ -219,7 +221,7 @@ export const metalloworkingScladTour: TourStep[] = [
     },
     content: {
       title: 'Заказано по ПЗ',
-      description: 'Заказанное по текущему ПЗ количество.'
+      description: 'Заказанное по ПЗ количество.'
     }
   },
   {
@@ -239,7 +241,7 @@ export const metalloworkingScladTour: TourStep[] = [
     content: {
       title: 'Потребность по заказам склада',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#potrebnost-po-zakazam-sklada" target="_blank" rel="noopener noreferrer">Потребность по заказам склада</a> указанной сущности.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#potrebnost-po-zakazam-sklada" target="_blank" rel="noopener noreferrer">Потребность по заказам склада</a> указанной детали.'
     }
   },
   {
