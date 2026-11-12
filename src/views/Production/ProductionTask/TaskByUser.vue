@@ -140,6 +140,11 @@
                       data-testid="TaskByUser-Content-Settings"
                       data-tour-id="TaskByUser-Filter-Settings"
                     />
+                    <YButton
+                      :disabled="resourceQueue.busy.value || !permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)"
+                      data-tour-id="TaskByUser-ResetQueue"
+                      @click="resetLocalQueue"
+                    >Сбросить ручные даты и порядок</YButton>
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -149,6 +154,8 @@
                       data-testid="TaskByUser-Content-List-AutomaticExecutiveContent"
                       allow-operation-split
                       manage-manual-start-time
+                      resource-queue-enabled
+                      :queue-busy="resourceQueue.busy.value"
                       :additional-rows="boardTaskRows"
                       :has-more-positions="
                         automaticTable.state.loader ||
@@ -168,6 +175,7 @@
                       "
                       :total-info="totalInfoWithBoardTasks"
                       @reorder-production-tasks="handleReorderProductionTasks"
+                      @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-equipment="handleChangeEquipment"
                       @unmount-change-executer="
                         (operationPosId, userId, _label, assignmentId) =>
@@ -296,11 +304,15 @@
 
         <ManualStartTimeModal
           use-work-calendar
+          queue-enabled
+          :queue-snapshot="resourceQueue.snapshot.value"
+          :submitting="resourceQueue.busy.value"
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
           :start-time="manualStartTimeModal.startTime"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
+          @queue-submit="submitLocalQueue"
         />
         <ManualStartTimeModal
           title="Начало работ по задаче"
@@ -355,6 +367,10 @@ import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
+import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
+import { Button as YButton } from '@pksep/yui';
+import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import {
   ReorderProductionTasksDtoZodType,
   type IWorkloadByOperationData,
@@ -415,6 +431,10 @@ const ExecutorBoardTaskPreview = defineAsyncComponent(
 );
 
 const route = useRoute();
+const resourceQueue = useResourceProductionQueue(
+  () => ({ entityType: StockOrderType.ass, resourceId: Number(route.params.userId) }),
+  async (): Promise<void> => { await handleProductionTaskUpdated(); }
+);
 const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
@@ -1283,18 +1303,55 @@ const reloadTables = async (userId: number): Promise<void> => {
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего исполнителя для разделённой операции.
  */
-const openManualStartTimeModal = (
+const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
   assignmentId: number | null = null
-): void => {
+): Promise<void> => {
   // Сохраняем контекст строки до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
+  try {
+    await resourceQueue.load({ operationPositionId, assignmentId });
+  } catch (error) {
+    closeManualStartTimeModal();
+    showMessage('', isClientError(error) ? error.message : 'Не удалось загрузить очередь', 'e');
+  }
+};
+
+/** Сохраняет выбранную в модалке связь с предыдущей операцией. */
+const submitLocalQueue = async (after: ResourceQueueRef | null): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId) return;
+  try {
+    await resourceQueue.move({ operationPositionId: manualStartTimeModal.operationPositionId, assignmentId: manualStartTimeModal.assignmentId }, after);
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage('', isClientError(error) ? error.message : 'Не удалось изменить очередь', 'e');
+    await resourceQueue.load({ operationPositionId: manualStartTimeModal.operationPositionId, assignmentId: manualStartTimeModal.assignmentId });
+  }
+};
+
+/** Перенос строки изменяет только сборочную очередь текущего исполнителя. */
+const moveLocalQueueByDrag = async (change: ResourceQueueDrag): Promise<void> => {
+  try {
+    await resourceQueue.drag(change);
+  } catch (error) {
+    showMessage('', isClientError(error) ? error.message : 'Не удалось изменить очередь', 'e');
+    await handleProductionTaskUpdated();
+  }
+};
+
+/** Очищает все ручные даты и связи automatic-сборки выбранного исполнителя. */
+const resetLocalQueue = async (): Promise<void> => {
+  try {
+    await resourceQueue.reset();
+  } catch (error) {
+    showMessage('', isClientError(error) ? error.message : 'Не удалось сбросить очередь', 'e');
+  }
 };
 
 /** Закрывает редактор и очищает контекст строки. */
@@ -1316,7 +1373,9 @@ const submitManualStartTime = async (
   additionalMinutes?: number
 ): Promise<void> => {
   // Без выбранной позиции запрос нельзя связать со строкой.
-  if (!manualStartTimeModal.operationPositionId) return;
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value) return;
+
+  resourceQueue.busy.value = true;
 
   try {
     // Сервер сохраняет дату и завершает пересчёт очереди в одной транзакции.
@@ -1331,7 +1390,7 @@ const submitManualStartTime = async (
 
     // После сохранения перечитываем общий список с актуальным началом работ.
     closeManualStartTimeModal();
-    await reloadTables(Number(route.params.userId));
+    await handleProductionTaskUpdated();
   } catch (error) {
     // Ошибку валидации или конфликт типа операции показываем пользователю.
     if (isClientError(error)) {
@@ -1341,6 +1400,8 @@ const submitManualStartTime = async (
 
     // Неизвестную ошибку передаём глобальному обработчику.
     throw error;
+  } finally {
+    resourceQueue.busy.value = false;
   }
 };
 

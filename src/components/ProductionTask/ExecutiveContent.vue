@@ -109,8 +109,9 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
+          :disabled="props.queueBusy"
           class="table-yui-kit__body"
-          group="positions"
+          :group="props.resourceQueueEnabled ? { name: 'local-user-queue', pull: false, put: false } : 'positions'"
           handle=".drag-handle_active"
           style="display: contents"
           tag="tbody"
@@ -146,8 +147,9 @@
                     class="executive-table__td drag-handle"
                     :class="{
                       'drag-handle_active':
-                        position.type !== IzdType.detal &&
-                        position?.currentOperation?.typeOperationId !== 26
+                        props.resourceQueueEnabled
+                          ? canMoveQueuePosition(position)
+                          : position.type !== IzdType.detal && position?.currentOperation?.typeOperationId !== 26
                     }"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
                   >
@@ -427,6 +429,7 @@ import {
   WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import type {
   IExecutiveDisplayMoveEvent,
@@ -552,7 +555,16 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 /** Разрешает переносить только ПЗ на ПЗ, без попадания задач в производственные команды. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   event.draggedContext.element.kind === 'production' &&
-  event.relatedContext.element?.kind !== 'additional';
+  event.relatedContext.element?.kind !== 'additional' &&
+  (!props.resourceQueueEnabled || (
+    canMoveQueuePosition(event.draggedContext.element.position) &&
+    event.relatedContext.element?.kind === 'production' &&
+    canMoveQueuePosition(event.relatedContext.element.position)
+  ));
+
+/** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
+const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
+  position.type !== IzdType.detal && position.workStartCalcType === WorkStartCalcType.automatic && !position.isManualStartTime && permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
@@ -564,7 +576,7 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
   if (!props.manageManualStartTime) return false;
 
   // Сервер принимает ручную дату только для automatic-типа.
-  return position.workStartCalcType === WorkStartCalcType.automatic;
+  return (!props.resourceQueueEnabled || position.type !== IzdType.detal) && position.workStartCalcType === WorkStartCalcType.automatic;
 };
 
 /**
@@ -576,17 +588,11 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   if (!canManageManualStartTime(position)) return;
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
-  const positionIndex = state.positions.findIndex(
-    item =>
-      item.operationPositionId === position.operationPositionId &&
-      (item.assignmentId ?? null) === (position.assignmentId ?? null)
-  );
-  const startTime = getManualStartTimeEditorValue(
-    position.startTimeValue,
-    Boolean(position.isManualStartTime),
-    // В модели пользователя requiredTime хранит расчётную дату изготовления.
-    state.positions[positionIndex - 1]?.requiredTime
-  );
+  const positionIndex = state.positions.findIndex(item =>
+    item.operationPositionId === position.operationPositionId &&
+    (item.assignmentId ?? null) === (position.assignmentId ?? null));
+  const startTime = props.resourceQueueEnabled ? position.startTimeValue : getManualStartTimeEditorValue(
+    position.startTimeValue, Boolean(position.isManualStartTime), state.positions[positionIndex - 1]?.requiredTime);
 
   emit(
     'unmount-edit-start-time',
@@ -2584,9 +2590,8 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
   return cells;
 });
 
-const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveDisplayRow };
-}): void => {
+/** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
+const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
   const targetRow = previousDisplayRows[val.moved.newIndex];
 
   // Внешняя задача не может стать источником или целью производственной очереди.
@@ -2598,6 +2603,17 @@ const handleChangeOrder = (val: {
 
   const target = targetRow.position;
   const source = val.moved.element.position;
+
+  if (props.resourceQueueEnabled) {
+    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
+    emit('resource-queue-move', {
+      source: { operationPositionId: source.operationPositionId, assignmentId: source.assignmentId ?? null },
+      target: { operationPositionId: target.operationPositionId, assignmentId: target.assignmentId ?? null },
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+
+    return;
+  }
 
   if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {

@@ -1,4 +1,5 @@
 import type { IYModal } from '@/UI/interfaces/interfaces';
+import type { ResourceQueueRef, ResourceQueueSnapshot } from '@pksep/zod-shared';
 
 export interface IManualStartTimeCalendarChange {
   date: Date | null;
@@ -34,9 +35,13 @@ export interface IManualStartTimeModalProps extends IYModal {
   submitting?: boolean;
   /** Передаёт рабочие минуты серверу ПЗ вместо прибавления календарного времени. */
   useWorkCalendar?: boolean;
+  /** Включает выбор сохранённой точки только на страницах локальной очереди. */
+  queueEnabled?: boolean;
+  queueSnapshot?: ResourceQueueSnapshot | null;
 }
 
 export interface IManualStartTimeModalEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-submit', time: Date | null, additionalMinutes?: number): void;
+  (e: 'queue-submit', after: ResourceQueueRef | null): void;
 }
