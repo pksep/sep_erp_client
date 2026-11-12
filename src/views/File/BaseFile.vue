@@ -14,10 +14,42 @@
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
             save-filters-to-query
+            search-in-toolbar
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
             @get-files-to-click="getFilesToClick"
-          />
+          >
+            <template #before-search>
+              <YButton
+                v-permission-disabled="{
+                  resource: 'files.library',
+                  action: 'create'
+                }"
+                aria-label="Добавить файлы"
+                class="base-file-page__add-button"
+                data-testid="BaseFile-AddFile"
+                data-tour-id="BaseFile-AddFile"
+                size="small"
+                title="Добавить файлы"
+                @click="fileLoaderRef?.openFileDialog()"
+              >
+                <YIcon :height="16" :name="IconNameEnum.plus" :width="16" />
+              </YButton>
+            </template>
+
+            <template #before-filters>
+              <!-- Пока переключается только активная иконка, таблица остаётся прежней. -->
+              <YSwitch
+                aria-label="Вид отображения файлов: плитка или список"
+                class="base-file-page__view-switch"
+                data-testid="BaseFile-ViewSwitch"
+                data-tour-id="BaseFile-ViewSwitch"
+                is-icons
+                :default-value="IconNameEnum.listView"
+                :items="[IconNameEnum.gridView, IconNameEnum.listView]"
+              />
+            </template>
+          </FileWindow>
           <div data-testid="BaseFile-DnD">
             <div
               v-permission-disabled="{
@@ -29,6 +61,7 @@
               data-tour-id="BaseFile-FileLoader"
             >
               <FileLoader
+                ref="fileLoader"
                 data-testid="BaseFile-FileLoader-Component"
                 @unmount="unmount"
               />
@@ -159,6 +192,7 @@ import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
+import { IconNameEnum } from '@pksep/yui';
 
 const ModalOpenFile = defineAsyncComponent(
   () => import('@/components/FileBase/ModalOpenFile.vue')
@@ -191,6 +225,7 @@ const state = reactive({
 });
 
 const fileWindowRef = useTemplateRef('fileWindow');
+const fileLoaderRef = useTemplateRef('fileLoader');
 
 const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
@@ -329,6 +364,33 @@ section.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 1fr;
   gap: 20px;
+}
+
+.base-file-page__view-switch {
+  flex-shrink: 0;
+  gap: 0;
+  width: max-content;
+}
+
+.base-file-page__add-button {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.base-file-page__view-switch :deep(.switch-yui-kit-item) {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+}
+
+.base-file-page__view-switch :deep(.icon-yui-kit) {
+  width: 16px;
+  height: 16px;
 }
 
 div.base-file-page__dnd {

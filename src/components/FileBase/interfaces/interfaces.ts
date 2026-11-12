@@ -92,6 +92,8 @@ export interface IPropsFileWindow extends IDataTestidProp {
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
   saveFiltersToQuery?: boolean;
+  /** Переносит штатный поиск из таблицы в верхнюю панель фильтров. */
+  searchInToolbar?: boolean;
 }
 
 export interface ISelectUniTableEmits extends IUniTableEmits<ModelDocuments> {

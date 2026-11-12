@@ -3,8 +3,25 @@
     <div
       class="file-window__filters"
       data-tour-id="BaseFile-Filters"
+      :class="{ 'file-window__filters_with-search': props.searchInToolbar }"
       :data-testid="props.dataTestid"
     >
+      <slot name="before-search" />
+
+      <YSearch
+        v-if="props.searchInToolbar"
+        class="file-window__toolbar-search"
+        data-tour-id="BaseFile-Search"
+        height="44px"
+        show-history
+        :data-testid="`${props.dataTestid}-Search`"
+        :model-value="state.data.searchString"
+        :placeholder="state.data.placeholder"
+        @enter="keySearch"
+      />
+
+      <slot name="before-filters" />
+
       <YSwitch
         ref="allFilesLink"
         class="file-window__switch"
@@ -34,6 +51,7 @@
       :is-error-fetch="state.isErrorFetch"
       :is-loading="state.isLoading"
       :is-paginating="state.isPaginating"
+      :show-search="!props.searchInToolbar"
       @unmount-click="getFilesToClick"
       @unmount-dbl-click="dbPushFile"
       @unmount-refresh="unmountRefresh"
@@ -91,7 +109,8 @@ const props = withDefaults(defineProps<IPropsFileWindow>(), {
   inModal: false,
   dataTestid: 'FileWindow',
   selectedDocuments: () => [],
-  saveFiltersToQuery: false
+  saveFiltersToQuery: false,
+  searchInToolbar: false
 });
 
 const route = useRoute();
@@ -335,8 +354,12 @@ const changeParams = async (
   }
 };
 
+/** Применяет поиск из таблицы или панели с прежними фильтрами и query. */
 const keySearch = async (str: string): Promise<void> => {
+  // Повторный Enter с тем же запросом не должен загружать список заново.
   if (str === state.searchData) return;
+
+  // Меняем только поисковую строку, сохраняя выбранные категорию и тип файла.
   state.searchData = str;
   if (props.saveFiltersToQuery) {
     setQueries({
@@ -582,6 +605,27 @@ defineExpose({
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+}
+
+.file-window__filters_with-search {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 15px;
+}
+
+.file-window__toolbar-search {
+  flex: 1 1 260px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.file-window__toolbar-search :deep(.search-yui-kit__input) {
+  background-color: var(--surface-overlay);
+}
+
+.file-window__filters_with-search .file-window__dropdown {
+  margin-left: 0;
 }
 
 .file-window__dropdown {

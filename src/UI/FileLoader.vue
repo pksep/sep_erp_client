@@ -7,6 +7,15 @@
     @file-dropped="fileDropped"
   />
 
+  <input
+    ref="filePicker"
+    type="file"
+    hidden
+    :data-testid="`${props.dataTestid}-FilePicker`"
+    :multiple="!props.singleFileMode"
+    @change="selectFiles"
+  />
+
   <ModalAddFile
     v-if="state.openAddFile"
     :attachment-entity-type="props.attachmentEntityType"
@@ -26,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, reactive } from 'vue';
+import { defineAsyncComponent, reactive, useTemplateRef } from 'vue';
 import { FileDropPayload, IFileLoaderProps } from '@/UI/interfaces/interfaces';
 import DropZone from '@/UI/DropZone.vue';
 
@@ -44,6 +53,24 @@ const state = reactive({
   docFiles: [] as File[],
   openAddFile: false
 });
+
+const filePickerRef = useTemplateRef('filePicker');
+
+/** Открывает выбор файлов для внешней кнопки через тот же загрузчик. */
+const openFileDialog = (): void => {
+  // После закрытия загрузчика его поле выбора больше недоступно.
+  if (!filePickerRef.value) return;
+
+  // Сброс позволяет повторно выбрать тот же файл после отмены формы добавления.
+  filePickerRef.value.value = '';
+  filePickerRef.value.click();
+};
+
+/** Передаёт выбранные кнопкой файлы в общий сценарий drag-and-drop. */
+const selectFiles = (): void => {
+  // Общий обработчик игнорирует пустой выбор и открывает существующую форму.
+  fileDropped(filePickerRef.value?.files || null);
+};
 
 /** Передаёт результат загрузки родительскому файловому редактору. */
 const unmount = (res: any): void => emits('unmount', res);
@@ -87,6 +114,8 @@ const closeModal = (): void => {
   // Закрытие не удаляет уже переданный родителю результат загрузки.
   state.openAddFile = false;
 };
+
+defineExpose({ openFileDialog });
 </script>
 
 <style scoped>

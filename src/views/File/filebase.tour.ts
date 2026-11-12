@@ -10,6 +10,22 @@ export const fileBaseTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BaseFile-AddFile"]' },
+    content: {
+      title: 'Добавить файлы',
+      description:
+        'Нажмите «+», выберите один или несколько файлов и заполните существующую форму добавления.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="BaseFile-Search"]' },
+    content: {
+      title: 'Поиск',
+      description:
+        'Введите наименование файла в верхней панели и нажмите Enter. Поиск учитывает выбранные категорию и тип файла.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="BaseFile-Switch"]' },
     content: {
       title: 'Категории',
@@ -58,13 +74,6 @@ export const fileBaseTour: TourStep[] = [
     content: {
       title: 'Описание',
       description: 'Дополнительное описание содержимого файла.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="BaseFile-Table-Search"]' },
-    content: {
-      title: 'Поиск',
-      description: 'Поиск файлов по наименованию.'
     }
   },
   {
