@@ -1377,7 +1377,7 @@ const visibleItems = computed<OperationTableColumn[]>(() => {
               'OperationTableProductionMO-thOperations',
               false
             ),
-          width: 135,
+          width: 162,
           dataTestId: 'OperationTable-thOperations',
           dataTourId: 'OperationTableProductionMO-thOperations',
           render: renderOperationListCell
@@ -1546,7 +1546,7 @@ const sortedColgroupItems = computed<OperationColgroupItem[]>(() => {
         items.push({
           columnKey: column.key,
           key: `${column.key}_${index}`,
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 

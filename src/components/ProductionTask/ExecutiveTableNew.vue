@@ -2264,7 +2264,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
                   : 'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId:
             item === tablesEnumConfig.prevOperation
               ? 'ExecutiveTable-Th-PrevOperation'

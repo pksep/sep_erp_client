@@ -2056,7 +2056,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
@@ -2098,7 +2098,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
@@ -2142,7 +2142,7 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(

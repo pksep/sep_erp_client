@@ -130,7 +130,7 @@
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 134px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -202,7 +202,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 140px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"

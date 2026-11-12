@@ -1632,7 +1632,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 135,
+          width: 162,
           dataTestId: 'OperationTableProduction-thOperations',
           dataTourId: 'OperationTableProduction-thOperations',
           render: renderOperationListCell
@@ -1838,7 +1838,7 @@ const sortedColgroupItems = computed<OperationProductionColgroupItem[]>(() => {
           columnKey: column.key,
           key: `${column.key}_${index}`,
           type: 'column',
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 

@@ -370,6 +370,7 @@ td.table-yui-kit__td.table-td-operation {
   position: relative;
   vertical-align: top;
   padding: 0;
+  min-width: 162px;
   /* Высота td позволяет карточке с height: 100% заполнить всю высоту строки. */
   height: var(--table-td-operation-min-height, 155px);
   min-height: var(--table-td-operation-min-height, 155px);
@@ -381,6 +382,7 @@ td.table-yui-kit__td.table-td-operation {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 5px;
   width: 100%;
+  min-width: 162px;
   min-height: var(--table-td-operation-min-height, 155px);
   height: 100%;
   box-sizing: border-box;
@@ -446,6 +448,8 @@ td.table-yui-kit__td.table-td-operation {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-table);
 }
 
 .table-td-operation__delays-title,
@@ -461,11 +465,15 @@ td.table-yui-kit__td.table-td-operation {
 
 .table-td-operation__delay-short {
   font-size: 10px;
+  font-weight: 600;
 }
 
 .table-td-operation__delay-value {
   font-size: 12px;
+  font-weight: 600;
   overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
 }
 
 .table-td-operation__delay-value_overdue {
