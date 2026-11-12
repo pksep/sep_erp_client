@@ -2,7 +2,7 @@ import useProductionTask from '@/api/production-task';
 import useBoardApi from '@/api/board';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 import { usePermissionsStore } from '@/stores/permissions';
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import { EXECUTOR_PLANNING_VIEW_POLICY } from '@/utils/permissions/permission-policies';
 import { addBoardTaskWorkload } from './board-task-workload';
 import type { IExecutorWorkloadTask } from '../interface/board-task-workload';
 import { mergeWorkloadWorkdays } from './merge-workload-workdays';
@@ -67,15 +67,46 @@ const useWorkloadTable = (
   /** Запрашивает только новую партию через прежний контракт диапазона дат. */
   const fetchPage = async (
     dates: string[],
-    pageFilters: IWorkloadFilters
+    pageFilters: IWorkloadFilters,
+    debtStart: string
   ): Promise<IWorkloadItem[] | null> => {
     // Сохраняем прежнее преобразование календарных границ для API.
     const range = getTimeForRequest({
       start: new Date(`${dates[0]}T00:00:00`),
       end: new Date(`${dates[dates.length - 1]}T00:00:00`)
     });
+    const tasks: IExecutorWorkloadTask[] = [];
+
+    // Список назначений читается до ERP: иначе сотрудники без ПЗ теряются навсегда.
+    if (
+      pageFilters.entityType === StockOrderType.ass &&
+      IS_BOARD_SERVICE_ENABLED &&
+      permissions.canRequirement(EXECUTOR_PLANNING_VIEW_POLICY)
+    ) {
+      const start = new Date(`${dates[0]}T00:00:00`);
+      const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
+      end.setDate(end.getDate() + 1);
+      const result = await fetchExecutorWorkload(
+        undefined,
+        start.toISOString(),
+        end.toISOString(),
+        new Date(`${debtStart}T00:00:00`).toISOString()
+      );
+
+      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
+
+      tasks.push(...result.data);
+    }
+
     const response = await fetchWorkloadByEntity({
       ...pageFilters,
+      ...(tasks.length
+        ? {
+            additionalExecutorIds: [
+              ...new Set(tasks.map(task => task.executorId))
+            ]
+          }
+        : {}),
       range: {
         start: getFormatedDate(range.start),
         end: getFormatedDate(range.end)
@@ -86,34 +117,7 @@ const useWorkloadTable = (
 
     const items = response.map(getTableItem);
 
-    // Оборудование и читатели без доступа к проектам сохраняют прежний ERP-сценарий.
-    if (
-      pageFilters.entityType !== StockOrderType.ass ||
-      !IS_BOARD_SERVICE_ENABLED ||
-      !permissions.canRequirement(PROJECTS_PERMISSIONS.view) ||
-      !items.length
-    )
-      return items;
-
-    const start = new Date(`${dates[0]}T00:00:00`);
-    const end = new Date(`${dates[dates.length - 1]}T00:00:00`);
-    end.setDate(end.getDate() + 1);
-    const ids = items.map(item => item.executer.id);
-    const tasks: IExecutorWorkloadTask[] = [];
-
-    // Пакет по 250 ресурсов ограничивает URL; запросов на каждого сотрудника нет.
-    for (let index = 0; index < ids.length; index += 250) {
-      const result = await fetchExecutorWorkload(
-        ids.slice(index, index + 250),
-        start.toISOString(),
-        end.toISOString()
-      );
-
-      if (!result.ok) throw new Error('Не удалось загрузить нормы задач досок');
-
-      tasks.push(...result.data);
-    }
-
+    // ERP сохраняет фильтры ресурсов, календари и все показатели операций ПЗ.
     return addBoardTaskWorkload(items, tasks, dates);
   };
 
@@ -152,7 +156,9 @@ const useWorkloadTable = (
 
     const func = async (): Promise<void> => {
       // Некорректные границы не превращаются в запрос с неопределёнными датами.
-      const res = dates.length ? await fetchPage(dates, pageFilters) : [];
+      const res = dates.length
+        ? await fetchPage(dates, pageFilters, dates[0])
+        : [];
 
       // Устаревший ответ не меняет строки, даты или ошибки нового запроса.
       if (revision !== requestRevision) return;
@@ -217,7 +223,8 @@ const useWorkloadTable = (
     state.isPaginationError = false;
 
     try {
-      const pageItems = await fetchPage(dates, filters);
+      // Долг относится к началу выбранного периода, а не к очередной странице.
+      const pageItems = await fetchPage(dates, filters, state.dates[0]);
 
       if (revision !== requestRevision) return;
 
@@ -231,8 +238,13 @@ const useWorkloadTable = (
         pageItems.map(item => [item.executer.id, item])
       );
 
-      // Состав строк и задолженность остаются снимком начальной выборки.
-      state.items = state.items.map(item => {
+      // Сохраняем прежние строки и добавляем сотрудников с задачами на новой странице.
+      const previousIds = new Set(state.items.map(item => item.executer.id));
+      const combinedItems = [
+        ...state.items,
+        ...pageItems.filter(item => !previousIds.has(item.executer.id))
+      ];
+      state.items = combinedItems.map(item => {
         const nextItem = itemsById.get(item.executer.id);
         const days = new Map(item.days.map(day => [day.workDate, day]));
 
@@ -245,8 +257,14 @@ const useWorkloadTable = (
           (item.projects ?? []).map(project => [project.projectId, project])
         );
 
-        for (const project of nextItem?.projects ?? [])
-          projects.set(project.projectId, project);
+        for (const project of nextItem?.projects ?? []) {
+          projects.set(project.projectId, {
+            ...project,
+            isDebt: Boolean(
+              projects.get(project.projectId)?.isDebt || project.isDebt
+            )
+          });
+        }
 
         return {
           ...item,

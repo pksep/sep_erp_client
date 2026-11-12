@@ -95,9 +95,9 @@ export const modalOperationPathTour: TourStep[] = [
         '[data-tour-id="ModalOperationPath-Main"] [data-tour-id="Information-RequiredQuantity"]'
     },
     content: {
-      title: 'Необходимое кол-во по заказу склада',
+      title: 'Необходимое кол-во',
       description:
-        'Остаток заказа склада: заказанное количество минус изготовленное, не ниже нуля.'
+        'Количество выбранного ПЗ. Если ПЗ не выбрано — общее количество заказов склада. От этого количества рассчитываются сроки и потребность по спецификации.'
     }
   },
   {

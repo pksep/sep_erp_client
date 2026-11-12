@@ -129,7 +129,7 @@ dialog.modal-confirm {
 
   display: flex;
   align-items: center;
-  background-color: transparent;
+  background-color: var(--surface-overlay, #fff);
 }
 
 .modal-confirm__content,
@@ -147,8 +147,6 @@ dialog.modal-confirm {
   width: 100%;
   height: 100%;
   gap: 25px;
-
-  background-color: var(--surface-overlay, #fff);
 
   border-radius: 15px;
 }

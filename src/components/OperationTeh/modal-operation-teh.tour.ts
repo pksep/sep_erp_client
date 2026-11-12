@@ -33,6 +33,16 @@ export const modalOperationTehTour: TourStep[] = [
   },
   {
     attachTo: {
+      element: '[data-tour-id="ModalOperationTeh-Subdivisions"]'
+    },
+    content: {
+      title: 'Выбор подразделения',
+      description:
+        'Выберите одно или несколько подразделений для типа операции: «Сборка», «Металлообработка» или «Склад».'
+    }
+  },
+  {
+    attachTo: {
       element: '[data-tour-id="ModalOperationTeh-Filter-Otvetstvennye-2"]'
     },
     content: {

@@ -46,7 +46,7 @@
 
           <YInput
             v-model="state.value"
-            class="exception-modal__input"
+            class="exception-modal__input secondary"
             data-tour-id="ModalException-ValueInput"
             placeholder="Введите исключение"
           />

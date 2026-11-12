@@ -502,7 +502,7 @@
 
           <YTextarea
             v-model="state.description"
-            class="initial modal-add-operation__textarea"
+            class="secondary modal-add-operation__textarea"
             maxlength="250"
             placeholder="Введите примечание"
             :data-testid="`${dataTestid}-DescriptionInput`"
@@ -1019,7 +1019,7 @@ onUnmounted(() => {
   padding: 30px;
   display: grid;
   gap: 15px;
-  background-color: var(--surface-input-secondary);
+  background-color: var(--table-surface-accent);
 
   & > div {
     display: flex;

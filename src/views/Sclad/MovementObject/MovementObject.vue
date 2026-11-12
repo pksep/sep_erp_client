@@ -11,357 +11,161 @@
     </template>
 
     <template #default>
-      <div class="movement-object__content">
-        <div class="movement-object__filters">
-          <ParentFilter
-            data-testid="MovementObject-ParentFilter"
-            data-tour-id="MovementObject-Filter-Filtr1-1"
-            multiple
-            :initial-ids="initialParentIds"
-            @unmount-select="unmountParentFilter"
-          />
+      <div class="movement-object__filters">
+        <ParentFilter
+          data-testid="MovementObject-ParentFilter"
+          data-tour-id="MovementObject-Filter-Filtr1-1"
+          multiple
+          :initial-ids="initialParentIds"
+          @unmount-select="unmountParentFilter"
+        />
 
-          <YCalendar
-            class="movement-object__calendar"
-            data-testid="MovementObject-MovementObject-DatePicterRange"
-            data-tour-id="MovementObject-Filter-DateRange"
-            is-range
-            :range
-            @change="handleChange"
-          />
-        </div>
+        <YCalendar
+          class="movement-object__calendar"
+          data-testid="MovementObject-MovementObject-DatePicterRange"
+          data-tour-id="MovementObject-Filter-DateRange"
+          is-range
+          :range
+          @change="handleChange"
+        />
+      </div>
 
-        <div class="movement-object__table-section">
-          <section class="movement-object__section">
-            <YTable
-              class="movement-object__table"
-              data-testid="MovementObject-MovementObject-Table"
-              @unmount-scroll="callPagination"
-            >
-              <template #head>
-                <YHeadTableRow
-                  class="movement-object__table-row"
-                  data-testid="MovementObject-MovementObject-TableHeaderRow"
+      <div class="movement-object__table-section">
+        <section class="movement-object__section">
+          <YTable
+            class="movement-object__table"
+            data-testid="MovementObject-MovementObject-Table"
+            @unmount-scroll="callPagination"
+          >
+            <template #head>
+              <YHeadTableRow
+                class="movement-object__table-row"
+                data-testid="MovementObject-MovementObject-TableHeaderRow"
+              >
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th-number"
+                  data-excel-column="number"
+                  data-testid="MovementObject-MovementObject-TableHeaderNumber"
+                  data-tour-id="MovementObject-Column-Element-1"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('number')
+                  }"
                 >
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th-number"
-                    data-excel-column="number"
-                    data-testid="MovementObject-MovementObject-TableHeaderNumber"
-                    data-tour-id="MovementObject-Column-Element-1"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('number')
-                    }"
-                  >
-                    №
-                  </YTableTh>
+                  №
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_date"
-                    data-excel-column="date"
-                    data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('date')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Date`"
-                  >
-                    Дата и время создания
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_date"
+                  data-excel-column="date"
+                  data-tour-id="MovementObject-Column-DataIVremyaSozdaniya-2"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('date')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Date`"
+                >
+                  Дата и время создания
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_name"
-                    data-excel-column="name"
-                    data-tour-id="MovementObject-Column-Naimenovanie-3"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('name')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Name`"
-                  >
-                    Наименование
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_name"
+                  data-excel-column="name"
+                  data-tour-id="MovementObject-Column-Naimenovanie-3"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('name')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Name`"
+                >
+                  Наименование
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_responseble"
-                    data-excel-column="user"
-                    data-tour-id="MovementObject-Column-Otvetstvennyi-4"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('user')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Responseble`"
-                  >
-                    Ответственный
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_responseble"
+                  data-excel-column="user"
+                  data-tour-id="MovementObject-Column-Otvetstvennyi-4"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('user')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Responseble`"
+                >
+                  Ответственный
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_type"
-                    data-excel-column="type"
-                    data-tour-id="MovementObject-Column-Tip-5"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('type')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Type`"
-                  >
-                    Тип
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_type"
+                  data-excel-column="type"
+                  data-tour-id="MovementObject-Column-Tip-5"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('type')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Type`"
+                >
+                  Тип
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_start-remaining"
-                    data-excel-column="before"
-                    data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('before')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
-                  >
-                    Начальный остаток
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_start-remaining"
+                  data-excel-column="before"
+                  data-tour-id="MovementObject-Column-NachalnyiOstatok-6"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('before')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-StartRemaining`"
+                >
+                  Начальный остаток
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_income"
-                    data-excel-column="movement"
-                    data-tour-id="MovementObject-Column-PrihodRashod-7"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('movement')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Income`"
-                  >
-                    Приход / Расход
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_income"
+                  data-excel-column="movement"
+                  data-tour-id="MovementObject-Column-PrihodRashod-7"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('movement')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Income`"
+                >
+                  Приход / Расход
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_end-remaining"
-                    data-excel-column="remainder"
-                    data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('remainder')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
-                  >
-                    Конечный остаток
-                  </YTableTh>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_end-remaining"
+                  data-excel-column="remainder"
+                  data-tour-id="MovementObject-Column-KonechnyiOstatok-8"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('remainder')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-EndRemaining`"
+                >
+                  Конечный остаток
+                </YTableTh>
 
-                  <YTableTh
-                    class="movement-object-table__th movement-object-table__th_base"
-                    data-excel-column="base"
-                    data-tour-id="MovementObject-Column-Osnovanie-9"
-                    :class="{
-                      'excel-export-column-selected':
-                        selectedExcelColumns.has('base')
-                    }"
-                    :data-testid="`DeficitCbed-TableHeader-Base`"
-                  >
-                    Основание
-                  </YTableTh>
-                </YHeadTableRow>
-              </template>
+                <YTableTh
+                  class="movement-object-table__th movement-object-table__th_base"
+                  data-excel-column="base"
+                  data-tour-id="MovementObject-Column-Osnovanie-9"
+                  :class="{
+                    'excel-export-column-selected':
+                      selectedExcelColumns.has('base')
+                  }"
+                  :data-testid="`DeficitCbed-TableHeader-Base`"
+                >
+                  Основание
+                </YTableTh>
+              </YHeadTableRow>
+            </template>
 
-              <template #body>
-                <template v-if="state.loader">
-                  <YTableRow
-                    v-for="l in 25"
-                    :key="l"
-                    class="movement-object-table__row"
-                  >
-                    <YTableTd
-                      v-for="i in 9"
-                      :key="i"
-                      class="movement-object-table__td"
-                    >
-                      <YSkeleton class="movement-object-table__skeleton" />
-                    </YTableTd>
-                  </YTableRow>
-                </template>
-
-                <template v-else>
-                  <YTableRow
-                    v-for="(hist, inx) of state.movementObjectsHistory"
-                    :key="hist.id"
-                    :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
-                  >
-                    <YTableTd
-                      class="center"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
-                    >
-                      {{ inx + 1 }}
-                    </YTableTd>
-
-                    <!-- Дата и время создания -->
-                    <YTableTd
-                      :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
-                    >
-                      {{ getLocalDateAndTime(hist.createdAt) }}
-                    </YTableTd>
-
-                    <!-- Наименование -->
-                    <YTableTd
-                      v-permission-disabled="
-                        getCatalogEntityViewPermission(hist.type)
-                      "
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                      @click="handleClickOnName(hist)"
-                    >
-                      {{
-                        hist?.product?.name ||
-                        hist?.cbed?.name ||
-                        hist?.detal?.name ||
-                        hist?.material?.name
-                      }}
-                    </YTableTd>
-
-                    <!-- Ответственный -->
-                    <YTableTd
-                      v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
-                      class="link"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
-                      @click="handleClickOnUser(hist?.user?.id)"
-                    >
-                      {{ hist?.user?.login || '' }}
-                    </YTableTd>
-
-                    <!-- Тип -->
-                    <YTableTd
-                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                    >
-                      <div class="movement-object__wrapper">
-                        <YBadges
-                          class="movement-object__badges"
-                          type="contrast-blue"
-                          disabled
-                          :text="assigneType[hist.type]"
-                        />
-                      </div>
-                    </YTableTd>
-
-                    <!-- Начальный остаток -->
-                    <YTableTd
-                      class="center"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
-                    >
-                      {{ hist.remindsBefore }}
-                    </YTableTd>
-
-                    <!-- Приход / Расход -->
-                    <YTableTd
-                      class="center"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
-                      @click="openComing(hist.waybill_id)"
-                    >
-                      <template v-if="hist.coming && hist.coming > 0">
-                        <span
-                          :class="[
-                            `movement-object__table__td-coming`,
-                            {
-                              'text-underline': hist.waybill_id
-                            }
-                          ]"
-                        >
-                          {{ hist.coming }}
-                          <YIcon height="16" name="arrow-up" width="16" />
-                        </span>
-                      </template>
-
-                      <span
-                        v-else-if="hist.consumption && hist.consumption > 0"
-                        class="movement-object__table__td-consumption"
-                      >
-                        {{ hist.consumption }}
-                        <YIcon height="16" name="arrow-down" width="16" />
-                      </span>
-
-                      <template v-else> 0 </template>
-                    </YTableTd>
-
-                    <!-- Конечный остаток -->
-                    <YTableTd
-                      class="movement-object__table__td-outgoing center"
-                      :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
-                    >
-                      {{ hist.remainder || 0 }}
-                    </YTableTd>
-
-                    <!-- Основание -->
-                    <template v-if="hist.sh_complit_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="handleClickShComplit(hist.sh_complit_id)"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else-if="hist.waybill_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="openComing(hist.waybill_id)"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else-if="hist.revision_id && hist.cbed_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="handleClickRevision(hist.cbed_id, hist.type)"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else-if="hist.revision_id && hist.detal_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="handleClickRevision(hist.detal_id, hist.type)"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else-if="hist.revision_id && hist.product_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="handleClickRevision(hist.product_id, hist.type)"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else-if="hist.revision_id && hist.material_id">
-                      <YTableTd
-                        class="link"
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                        @click="
-                          handleClickRevision(hist.material_id, hist.type)
-                        "
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-
-                    <template v-else>
-                      <YTableTd
-                        :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                      >
-                        {{ hist.base }}
-                      </YTableTd>
-                    </template>
-                  </YTableRow>
-                </template>
-
+            <template #body>
+              <template v-if="state.loader">
                 <YTableRow
-                  v-if="state.isPaginating"
+                  v-for="l in 25"
+                  :key="l"
                   class="movement-object-table__row"
                 >
                   <YTableTd
@@ -373,38 +177,230 @@
                   </YTableTd>
                 </YTableRow>
               </template>
-            </YTable>
-          </section>
 
-          <div class="movement-object__buttons">
-            <HtmlTablePrintControl
-              button-size="small"
-              class="editor-buttons__button"
-              data-tour-id="MovementObject-Button-Pechat-1"
-              print-target="#movement-object"
-              selection-key="views/Sclad/MovementObject/MovementObject:print"
-              side-panel-target=".movement-object__section"
-              type="primary"
-              :column-definitions="MovementObjectExcelExportColumnDefinitions"
-              :data-testid="`MovementObject-ButtonsRight-Print`"
-              :disabled="state.loader || !state.isCanFetch"
-              :print-action="printPage"
-            />
+              <template v-else>
+                <YTableRow
+                  v-for="(hist, inx) of state.movementObjectsHistory"
+                  :key="hist.id"
+                  :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
+                >
+                  <YTableTd
+                    class="center"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </YTableTd>
 
-            <TableExcelExportControl
-              class="editor-buttons__button"
-              data-testid="MovementObject-ExcelExport"
-              data-tour-id="MovementObject-ExcelExport"
-              selection-key="views/Sclad/MovementObject/MovementObject:excel"
-              side-panel-target=".movement-object__section"
-              type="primary"
-              side-panel
-              :column-definitions="MovementObjectExcelExportColumnDefinitions"
-              :create-request="createExcelExportRequest"
-              :disabled="state.loader || !state.isCanFetch"
-              @selection-change="selectedExcelColumns = $event"
-            />
-          </div>
+                  <!-- Дата и время создания -->
+                  <YTableTd
+                    :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+                  >
+                    {{ getLocalDateAndTime(hist.createdAt) }}
+                  </YTableTd>
+
+                  <!-- Наименование -->
+                  <YTableTd
+                    v-permission-disabled="
+                      getCatalogEntityViewPermission(hist.type)
+                    "
+                    class="link"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                    @click="handleClickOnName(hist)"
+                  >
+                    {{
+                      hist?.product?.name ||
+                      hist?.cbed?.name ||
+                      hist?.detal?.name ||
+                      hist?.material?.name
+                    }}
+                  </YTableTd>
+
+                  <!-- Ответственный -->
+                  <YTableTd
+                    v-permission-disabled="EMPLOYEES_VIEW_PERMISSION"
+                    class="link"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Responseble${hist.id}`"
+                    @click="handleClickOnUser(hist?.user?.id)"
+                  >
+                    {{ hist?.user?.login || '' }}
+                  </YTableTd>
+
+                  <!-- Тип -->
+                  <YTableTd
+                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                  >
+                    <div class="movement-object__wrapper">
+                      <YBadges
+                        class="movement-object__badges"
+                        type="contrast-blue"
+                        disabled
+                        :text="assigneType[hist.type]"
+                      />
+                    </div>
+                  </YTableTd>
+
+                  <!-- Начальный остаток -->
+                  <YTableTd
+                    class="center"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Name${hist.id}`"
+                  >
+                    {{ hist.remindsBefore }}
+                  </YTableTd>
+
+                  <!-- Приход / Расход -->
+                  <YTableTd
+                    class="center"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
+                    @click="openComing(hist.waybill_id)"
+                  >
+                    <template v-if="hist.coming && hist.coming > 0">
+                      <span
+                        :class="[
+                          `movement-object__table__td-coming`,
+                          {
+                            'text-underline': hist.waybill_id
+                          }
+                        ]"
+                      >
+                        {{ hist.coming }}
+                        <YIcon height="16" name="arrow-up" width="16" />
+                      </span>
+                    </template>
+
+                    <span
+                      v-else-if="hist.consumption && hist.consumption > 0"
+                      class="movement-object__table__td-consumption"
+                    >
+                      {{ hist.consumption }}
+                      <YIcon height="16" name="arrow-down" width="16" />
+                    </span>
+
+                    <template v-else> 0 </template>
+                  </YTableTd>
+
+                  <!-- Конечный остаток -->
+                  <YTableTd
+                    class="movement-object__table__td-outgoing center"
+                    :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
+                  >
+                    {{ hist.remainder || 0 }}
+                  </YTableTd>
+
+                  <!-- Основание -->
+                  <template v-if="hist.sh_complit_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickShComplit(hist.sh_complit_id)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else-if="hist.waybill_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="openComing(hist.waybill_id)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else-if="hist.revision_id && hist.cbed_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickRevision(hist.cbed_id, hist.type)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else-if="hist.revision_id && hist.detal_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickRevision(hist.detal_id, hist.type)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else-if="hist.revision_id && hist.product_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickRevision(hist.product_id, hist.type)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else-if="hist.revision_id && hist.material_id">
+                    <YTableTd
+                      class="link"
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                      @click="handleClickRevision(hist.material_id, hist.type)"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+
+                  <template v-else>
+                    <YTableTd
+                      :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                    >
+                      {{ hist.base }}
+                    </YTableTd>
+                  </template>
+                </YTableRow>
+              </template>
+
+              <YTableRow
+                v-if="state.isPaginating"
+                class="movement-object-table__row"
+              >
+                <YTableTd
+                  v-for="i in 9"
+                  :key="i"
+                  class="movement-object-table__td"
+                >
+                  <YSkeleton class="movement-object-table__skeleton" />
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+        </section>
+
+        <div class="movement-object__buttons">
+          <HtmlTablePrintControl
+            button-size="small"
+            class="editor-buttons__button"
+            data-tour-id="MovementObject-Button-Pechat-1"
+            print-target="#movement-object"
+            selection-key="views/Sclad/MovementObject/MovementObject:print"
+            side-panel-target=".movement-object__section"
+            type="primary"
+            :column-definitions="MovementObjectExcelExportColumnDefinitions"
+            :data-testid="`MovementObject-ButtonsRight-Print`"
+            :disabled="state.loader || !state.isCanFetch"
+            :print-action="printPage"
+          />
+
+          <TableExcelExportControl
+            class="editor-buttons__button"
+            data-testid="MovementObject-ExcelExport"
+            data-tour-id="MovementObject-ExcelExport"
+            selection-key="views/Sclad/MovementObject/MovementObject:excel"
+            side-panel-target=".movement-object__section"
+            type="primary"
+            side-panel
+            :column-definitions="MovementObjectExcelExportColumnDefinitions"
+            :create-request="createExcelExportRequest"
+            :disabled="state.loader || !state.isCanFetch"
+            @selection-change="selectedExcelColumns = $event"
+          />
         </div>
       </div>
 
@@ -835,8 +831,7 @@ const { startThisTour } = useTour('movement-object-tour', movementObjectTour);
 }
 
 .movement-object__filters {
-  display: grid;
-  grid-template-columns: 400px 1fr;
+  display: flex;
   justify-content: start;
   gap: 10px;
   margin-bottom: 15px;
@@ -878,7 +873,7 @@ th.movement-object-table__th {
 }
 
 .movement-object__table {
-  height: calc(100vh - 308px);
+  height: calc(100vh - 296px);
 
   & th {
     height: 66px;

@@ -50,6 +50,7 @@ function snapshot(ids: number[]): IGanttProjectSnapshot {
       columnId: 20,
       boardId: 10,
       columnStatus: 'completed',
+      columnColor: 'var(--calendar-pink-stroke)',
       createdById: 1,
       order: id,
       updatedAt: '2026-10-07T00:00:00Z',
@@ -163,6 +164,9 @@ describe('Gantt lightweight loading', () => {
         2, 1
       ]);
       expect(data.projectStates[1].tasks[0].columnStatus).toBe('completed');
+      expect(data.projectStates[1].tasks[0].columnColor).toBe(
+        'var(--calendar-pink-stroke)'
+      );
       expect(data.projectStates[3]).toMatchObject({
         count: 3,
         loaded: false,
@@ -226,7 +230,7 @@ describe('Gantt lightweight loading', () => {
         fetchProject: async (_id, query) =>
           query.assigneeIds.includes('7')
             ? old.promise
-          : { ok: true, data: { items: [], total: 9 } }
+            : { ok: true, data: { items: [], total: 9 } }
       })
     )!;
 

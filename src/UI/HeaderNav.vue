@@ -66,7 +66,10 @@
 
   <NotificationPushMessage
     :notifications="pushNotifications"
-    :open="isNotificationPushVisible"
+    :open="
+      isNotificationPushVisible || taskActivity.pushNotifications.length > 0
+    "
+    :task-notifications="taskActivity.pushNotifications"
     @read="handleNotificationRead"
   />
 
@@ -96,6 +99,7 @@
 import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNotificationStore } from '@/stores/erp-notifications';
+import { useTaskActivityStore } from '@/stores/task-activity';
 import { useThemeStore } from '@/stores/theme';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
@@ -121,6 +125,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 const permissionsStore = usePermissionsStore();
 const notificationStore = useNotificationStore();
+const taskActivity = useTaskActivityStore();
 const themeStore = useThemeStore();
 const downloads = useExcelDownloadsStore();
 
@@ -490,7 +495,7 @@ onUnmounted(() => {
 }
 
 .logo__title {
-  font-family: 'Rubic Mono One', serif;
+  font-family: var(--font-family);
   font-weight: 400;
   font-size: 8.6px;
   line-height: 11px;

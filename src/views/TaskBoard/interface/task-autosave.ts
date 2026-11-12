@@ -1,4 +1,7 @@
-import type { ITaskBoardTask, ITaskFormPayload } from '@/stores/task-board';
+import type {
+  ITaskBoardTask,
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
 
 /** Независимый снимок формы использует строки дат и полностью определённые списки ролей. */
 export interface ITaskSyncSnapshot

@@ -4,21 +4,11 @@ import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
 import { EntityTypes } from '@pksep/zod-shared';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 
-type TQueryValue = string | string[] | undefined;
-
-export interface IOnlineBoardQueryProps {
-  q?: string;
-  rangeStart?: string;
-  rangeEnd?: string;
-  typeOperationIds?: string | string[];
-  employeIds?: string | string[];
-  parentIds?: string;
-  ordersIds?: string | string[];
-  orderFilterType?: OrderTypeEnum;
-  childrenByProductionTaskIds?: string | string[];
-  userIdByProductionTask?: string;
-  isReadnessToComplectation?: string;
-}
+import type {
+  IOnlineBoardQueryProps,
+  TQueryValue,
+  IOnlineBoardQueryOptions
+} from './interface/query';
 
 /**
  * Приводит query параметр к массиву строк.
@@ -77,7 +67,11 @@ export const parseOnlineBoardFilters = (
     employeIds: toNumberArray(query.employeIds),
     byParents,
     byOrder: {
-      customer: query.orderFilterType || null,
+      customer:
+        query.orderFilterType === OrderTypeEnum.buyer ||
+        query.orderFilterType === OrderTypeEnum.sclad
+          ? query.orderFilterType
+          : null,
       orderId: orderIds.length ? orderIds : null
     },
     childrenByProductionTaskIds: toNumberArray(
@@ -123,11 +117,9 @@ const serializeParents = (
 /**
  * Приводит фильтры онлайн-табло к query параметрам маршрута.
  */
-export const buildOnlineBoardQueries = (options: {
-  searchString: string;
-  filters: IFilterObject | null;
-  orderType?: string;
-}): Record<string, string | string[] | undefined> => {
+export const buildOnlineBoardQueries = (
+  options: IOnlineBoardQueryOptions
+): Record<string, string | string[] | undefined> => {
   const { filters, searchString, orderType } = options;
 
   if (!filters) {

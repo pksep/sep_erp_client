@@ -23,6 +23,7 @@ import {
 } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
+  requiredQuantity?: number | null;
   entity: any;
   collected?: number;
   metalloworkin?: ModelMetaloworking & IProductionTaskOrdered;

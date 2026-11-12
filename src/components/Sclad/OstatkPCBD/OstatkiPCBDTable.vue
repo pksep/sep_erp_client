@@ -268,7 +268,7 @@ onMounted(async () => {
 </script>
 <style scoped>
 .ostatkipcbd-table__table {
-  height: calc(100vh - 221px);
+  height: calc(100vh - 240px);
   width: 100%;
 }
 

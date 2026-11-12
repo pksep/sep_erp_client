@@ -1,9 +1,13 @@
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
+import {
+  EXECUTOR_PLANNING_VIEW_POLICY,
+  PROJECTS_PERMISSIONS
+} from '@/utils/permissions/permission-policies';
 import { guardPermissionRequest } from '@/utils/permissions/permission-request-guard';
 import { getBoardRequestAction } from '@/utils/permissions/board-request-action';
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER from '@/utils/path';
 import { trackedServiceFetch } from '@/utils/api/http-request-telemetry';
+import { getServiceTelemetryRoute } from '@/utils/api/service-telemetry-route';
 import { IS_BOARD_SERVICE_ENABLED } from '@/utils/development-services';
 
 /**
@@ -81,22 +85,32 @@ async function boardApiFetch<T = unknown>(
   const sessionRevision = authStore._sessionRevision;
 
   // Запрещённый запрос не должен достигать внешнего Board API.
+  // Только два GET планирования читают межпроектную нагрузку по правам производства.
+  const isExecutorPlanning =
+    (!options.method || options.method === 'GET') &&
+    /^\/tasks\/(by-executor|executor-workload)(?:\?|$)/.test(path);
   const deniedResult = guardPermissionRequest<T>(
-    PROJECTS_PERMISSIONS[getBoardRequestAction(options.method, path)]
+    isExecutorPlanning
+      ? EXECUTOR_PLANNING_VIEW_POLICY
+      : PROJECTS_PERMISSIONS[getBoardRequestAction(options.method, path)]
   );
   if (deniedResult) return deniedResult;
 
   let res: Response;
   try {
-    res = await trackedServiceFetch('/board-api', `${BOARD_BASE}${path}`, {
-      credentials: 'include',
-      headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...headers
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      ...rest
-    });
+    res = await trackedServiceFetch(
+      getServiceTelemetryRoute('/board-api', path),
+      `${BOARD_BASE}${path}`,
+      {
+        credentials: 'include',
+        headers: {
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...headers
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...rest
+      }
+    );
   } catch {
     // Сетевая ошибка (обрыв соединения, DNS, timeout и т.п.)
     return {

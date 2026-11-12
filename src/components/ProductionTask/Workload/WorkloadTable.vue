@@ -251,8 +251,13 @@
                   </div>
                   <div
                     class="workload-table__cell workload-table__cell_debt center"
+                    :class="{
+                      'workload-table__td_green': !project.isDebt,
+                      'workload-table__td_red': project.isDebt,
+                      color_red: project.isDebt
+                    }"
                   >
-                    —
+                    {{ project.isDebt ? 'Есть' : 'Нет' }}
                   </div>
                 </div>
               </div>
@@ -864,6 +869,10 @@ td.workload-table__td_cells {
   justify-content: center;
   flex: 0.26 0 100px;
   border-right: 0.5px solid var(--border-table);
+}
+
+.workload-table__cells .workload-table__cell_debt {
+  border-left: 0.5px solid var(--border-table);
 }
 
 .workload-table__skeleton {

@@ -2,7 +2,7 @@
   <ModalRight
     class="modal-history-action"
     data-tour-id="ModalHistoryAction-Main"
-    width="760px"
+    width="755px"
     :data-testid="props.dataTestid"
     :open="props.open"
     @unmount-close="handleClose"

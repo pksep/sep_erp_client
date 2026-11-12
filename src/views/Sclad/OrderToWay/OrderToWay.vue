@@ -281,7 +281,7 @@ const { startThisTour } = useTour('order-to-way-tour', orderToWayTour);
 }
 
 .order-to-way__table {
-  height: calc(100vh - 336px);
+  height: calc(100vh - 346px);
 
   border-radius: 10px;
 }

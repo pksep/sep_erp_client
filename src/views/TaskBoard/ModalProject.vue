@@ -2,6 +2,7 @@
   <ModalRight
     class="project-modal short-information__modal"
     data-tour-id="ModalProject-Main"
+    display-close-btn
     :data-testid="props.dataTestid"
     :open="
       props.open &&
@@ -12,38 +13,39 @@
     @unmount-close="handleCancel"
     @unmount-support="startThisTour"
   >
+    <template #title>
+      {{ isEditMode ? 'Редактирование проекта' : 'Создание проекта' }}
+    </template>
+
     <template #default>
       <section
         class="short-information"
         :data-testid="`${props.dataTestid}-Section`"
       >
-        <h3 class="short-information__headings">
-          {{ isEditMode ? 'Редактирование проекта' : 'Создание проекта' }}
-        </h3>
+        <div class="project-modal__metadata">
+          <!-- Администратор -->
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Администратор:</span
+            >
+            <span class="short-information__information-text">
+              {{ adminName }}
+            </span>
+          </div>
 
-        <!-- Администратор -->
-        <div class="short-information__information">
-          <span class="short-information__information-title"
-            >Администратор:</span
-          >
-          <span class="short-information__information-text">
-            {{ adminName }}
-          </span>
+          <!-- Дата создания -->
+          <div class="short-information__information">
+            <span class="short-information__information-title"
+              >Дата создания:</span
+            >
+            <span class="short-information__information-text">
+              {{ createdDate }}
+            </span>
+          </div>
         </div>
-
-        <!-- Дата создания -->
-        <div class="short-information__information">
-          <span class="short-information__information-title"
-            >Дата создания:</span
-          >
-          <span class="short-information__information-text">
-            {{ createdDate }}
-          </span>
-        </div>
-
         <!-- Наименование -->
         <div class="short-information__category">
-          <h4 class="short-information__category-title">Наименование:</h4>
+          <h4 class="short-information__category-title">Наименование</h4>
           <YInput
             v-model="state.form.name"
             class="minor project-modal__name"
@@ -54,26 +56,14 @@
           />
         </div>
 
-        <!-- Ключ (префикс) -->
-        <div class="short-information__category">
-          <h4 class="short-information__category-title">Ключ проекта:</h4>
-          <YInput
-            v-model="state.form.prefix"
-            class="minor"
-            data-tour-id="ModalProject-Field-Pole2-2"
-            disabled
-            hide-clear-button
-            :data-testid="`${props.dataTestid}-PrefixInput`"
-          />
-        </div>
-
         <!-- Участники -->
         <div class="short-information__category">
+          <h4 class="short-information__category-title">Участники</h4>
           <BoardUserFilter
             v-model="state.form.membersIds"
             class="project-modal__filter"
             data-tour-id="ModalProject-Filter-Uchastniki-1"
-            default-option="Не выбран"
+            default-option="Не выбраны"
             title="Участники:"
             :data-testid="`${props.dataTestid}-MembersFilter`"
             :options="usersOptions"
@@ -82,87 +72,74 @@
 
         <!-- Теги -->
         <div class="short-information__category">
-          <h4 class="short-information__category-title">Теги:</h4>
+          <h4 class="short-information__category-title">Теги</h4>
           <div class="project-modal__tags">
             <div
               v-for="tag in state.form.tags"
               :key="tag.value"
               class="project-modal__tag"
-              :style="{ color: tag.color, backgroundColor: tag.bg }"
             >
-              <span
+              <YBadges
                 v-permission-disabled="PROJECTS_PERMISSIONS.update"
                 class="project-modal__tag-label"
+                choosed
+                disabled
+                :text="tag.label"
+                :type="getTaskTagBadgeType(tag.color)"
                 @click="openEditTag(tag)"
-                >{{ tag.label }}</span
-              >
+              />
               <button
                 v-permission-disabled="tagArchivePermission"
                 class="project-modal__tag-remove"
                 data-tour-id="ModalProject-Button-Element-1"
-                :style="{ color: tag.color }"
+                type="button"
+                :aria-label="`Удалить тег ${tag.label}`"
                 @click.stop="confirmDeleteTag(tag)"
               >
-                ✕
+                <YIcon name="cross-small" :height="10" :width="10" />
               </button>
             </div>
-            <button
+            <YButton
               v-permission-disabled="PROJECTS_PERMISSIONS.create"
               class="project-modal__tag-add"
               data-tour-id="ModalProject-Button-DobavitTeg-2"
+              size="little"
+              type="outline"
               :data-testid="`${props.dataTestid}-AddTagBtn`"
               @click="openCreateTag"
             >
-              + Добавить тег
-            </button>
+              <template #left-icon>
+                <YIcon name="plus" :height="16" :width="16" />
+              </template>
+              Добавить тег
+            </YButton>
           </div>
-        </div>
-
-        <div class="short-information__category">
-          <h4 class="short-information__category-title">
-            Атрибуты можно менять только владельцу
-          </h4>
-          <YBaseFilter
-            default-option="Да"
-            title=""
-            is-use-anchor
-            :data-testid="`${props.dataTestid}-AttributesOwnerOnly`"
-            :is-posible-to-clear="false"
-            :model-value="state.form.attributesOwnerOnly ? 'yes' : 'no'"
-            :options="[
-              { key: 'yes', value: 'Да' },
-              { key: 'no', value: 'Нет' }
-            ]"
-            @update:model-value="
-              value => (state.form.attributesOwnerOnly = value !== 'no')
-            "
-          />
         </div>
 
         <!-- Атрибуты задач -->
         <div class="short-information__category project-modal__attributes">
-          <h4 class="short-information__category-title">Атрибуты:</h4>
+          <h4 class="short-information__category-title">Атрибуты</h4>
           <div
             v-for="definition in state.form.taskAttributeDefinitions"
             :key="definition.id"
             class="project-modal__attribute-row"
           >
+            <YBaseFilter
+              v-model="definition.type"
+              class="project-modal__attribute-type"
+              default-option="Не выбрано"
+              title="Атрибут:"
+              is-use-anchor
+              :data-testid="`${props.dataTestid}-AttributeType-${definition.id}`"
+              :options="taskAttributeTypeOptions"
+            />
             <YInput
               v-model="definition.name"
               class="minor project-modal__attribute-name"
               maxlength="100"
-              placeholder="Название атрибута"
+              placeholder="Введите наименование"
               hide-clear-button
               :data-testid="`${props.dataTestid}-AttributeName-${definition.id}`"
-            />
-            <YBaseFilter
-              v-model="definition.type"
-              class="project-modal__attribute-type"
-              default-option="Тип атрибута"
-              title=""
-              is-use-anchor
-              :data-testid="`${props.dataTestid}-AttributeType-${definition.id}`"
-              :options="taskAttributeTypeOptions"
             />
             <button
               v-permission-disabled="taskAttributePermission"
@@ -171,20 +148,24 @@
               :aria-label="`Удалить атрибут ${definition.name}`"
               @click="removeTaskAttribute(definition.id)"
             >
-              ✕
+              <YIcon name="cross-small" :height="16" :width="16" />
             </button>
           </div>
 
           <div class="project-modal__tags">
-            <button
+            <YButton
               v-permission-disabled="taskAttributePermission"
               class="project-modal__tag-add"
-              type="button"
+              size="little"
+              type="outline"
               :data-testid="`${props.dataTestid}-AddAttributeBtn`"
               @click="addTaskAttribute"
             >
-              + Добавить атрибут
-            </button>
+              <template #left-icon>
+                <YIcon name="plus" :height="16" :width="16" />
+              </template>
+              Добавить атрибут
+            </YButton>
           </div>
         </div>
 
@@ -201,6 +182,46 @@
             :data-testid="`${props.dataTestid}-DescriptionTextarea`"
           />
         </div>
+
+        <!-- Сохраняем настройки, отсутствующие на макете, в доступном раскрываемом разделе. -->
+        <details class="project-modal__settings">
+          <summary :data-testid="`${props.dataTestid}-SettingsToggle`">
+            Дополнительные настройки
+          </summary>
+          <div class="project-modal__settings-content">
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">Ключ проекта</h4>
+              <YInput
+                v-model="state.form.prefix"
+                class="minor"
+                data-tour-id="ModalProject-Field-Pole2-2"
+                disabled
+                hide-clear-button
+                :data-testid="`${props.dataTestid}-PrefixInput`"
+              />
+            </div>
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">
+                Атрибуты можно менять только владельцу
+              </h4>
+              <YBaseFilter
+                default-option="Да"
+                title=""
+                is-use-anchor
+                :data-testid="`${props.dataTestid}-AttributesOwnerOnly`"
+                :is-posible-to-clear="false"
+                :model-value="state.form.attributesOwnerOnly ? 'yes' : 'no'"
+                :options="[
+                  { key: 'yes', value: 'Да' },
+                  { key: 'no', value: 'Нет' }
+                ]"
+                @update:model-value="
+                  value => (state.form.attributesOwnerOnly = value !== 'no')
+                "
+              />
+            </div>
+          </div>
+        </details>
       </section>
     </template>
 
@@ -223,9 +244,7 @@
             }"
             data-tour-id="ModalProject-Button-Sohranit-4"
             :data-testid="`${props.dataTestid}-SaveBtn`"
-            :disabled="
-              props.isSaving || hasInvalidTaskAttributes || !canManageProject
-            "
+            :disabled="isSaveDisabled"
             @click="handleSave"
           >
             {{ isEditMode ? 'Сохранить' : 'Создать' }}
@@ -250,7 +269,10 @@
           "
           @click="state.isConfirmOpen = true"
         >
-          В Архив
+          <template #left-icon>
+            <YIcon name="archive" :height="16" :width="16" />
+          </template>
+          Архив
         </YButton>
       </div>
 
@@ -291,6 +313,8 @@
 import { useTour } from '@/extensions/use-tour';
 import { modalProjectTour } from './modal-project.tour';
 import { computed, reactive, watch } from 'vue';
+import { isEqual } from 'lodash';
+import { Badges as YBadges } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalTag from './ModalTag.vue';
@@ -299,9 +323,10 @@ import type { ITagForm } from './ModalTag.vue';
 import { useAuthStore } from '@/stores/auth';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
 import { generateProjectPrefix } from '@/utils/project-prefix';
+import { getTaskTagBadgeType } from './utils/tag-colors';
 import type {
   ITaskAttributeDefinition,
   TTaskAttributeType
@@ -431,13 +456,78 @@ const taskAttributeTypeOptions: Array<{
   { key: 'number', value: 'Числовое поле' }
 ];
 
-/** Запрещает сохранение пустых и повторяющихся названий атрибутов. */
-const hasInvalidTaskAttributes = computed(() => {
+/** Запрещает сохранение незаполненных атрибутов и повторяющихся названий. */
+const hasInvalidTaskAttributes = computed((): boolean => {
+  // Пробелы и регистр не делают названия разными для серверной проверки.
   const names = state.form.taskAttributeDefinitions.map(definition =>
     definition.name.trim().toLocaleLowerCase('ru')
   );
 
-  return names.some(name => !name) || new Set(names).size !== names.length;
+  return (
+    names.some(name => !name) ||
+    new Set(names).size !== names.length ||
+    state.form.taskAttributeDefinitions.some(definition => !definition.type)
+  );
+});
+
+/** Сравнивает сохраняемые данные тегов независимо от порядка и фона бейджа. */
+const getComparableProjectTags = (tags: TagItem[]): Omit<TagItem, 'bg'>[] => {
+  // Фон используется только в интерфейсе и не отправляется в API тегов.
+  return tags
+    .map(tag => ({
+      value: tag.value,
+      label: tag.label,
+      color: tag.color,
+      description: tag.description || ''
+    }))
+    .sort((left, right) => left.value.localeCompare(right.value));
+};
+
+/** Определяет изменения всех редактируемых полей относительно сохранённого проекта. */
+const hasProjectChanges = computed((): boolean => {
+  const project = props.project;
+
+  // У нового проекта ещё нет сохранённой версии для сравнения.
+  if (!project) return true;
+
+  return (
+    state.form.name !== project.title ||
+    state.form.description !== project.description ||
+    state.form.attributesOwnerOnly !==
+      (project.attributesOwnerOnly !== false) ||
+    // Порядок выбора участников не изменяет состав проекта.
+    !isEqual(
+      [...state.form.membersIds].sort(),
+      [...project.membersIds].sort()
+    ) ||
+    !isEqual(
+      getComparableProjectTags(state.form.tags),
+      getComparableProjectTags(project.tags || [])
+    ) ||
+    // Сервер обрезает пробелы в названиях, сохраняя порядок атрибутов.
+    !isEqual(
+      state.form.taskAttributeDefinitions.map(definition => ({
+        ...definition,
+        name: definition.name.trim()
+      })),
+      (project.taskAttributeDefinitions || []).map(definition => ({
+        ...definition,
+        name: definition.name.trim()
+      }))
+    )
+  );
+});
+
+/** Объединяет обязательность полей, наличие изменений и существующие ограничения. */
+const isSaveDisabled = computed((): boolean => {
+  // Название из пробелов считается пустым; необязательные поля не блокируют форму.
+  return (
+    props.isSaving ||
+    !canManageProject.value ||
+    !state.form.name.trim() ||
+    hasInvalidTaskAttributes.value ||
+    !hasProjectChanges.value
+  );
 });
 
 watch(
@@ -482,9 +572,11 @@ const handleCancel = (): void => {
   emit('unmount-close');
 };
 
+/** Отправляет форму только при тех же условиях, что разрешают нажатие кнопки. */
 const handleSave = (): void => {
-  if (props.isSaving || !canManageProject.value) return;
-  if (hasInvalidTaskAttributes.value) return;
+  // Защита обработчика сохраняется и при вызове без нажатия кнопки.
+  if (isSaveDisabled.value) return;
+
   emit('unmount-save', { ...state.form });
 };
 
@@ -601,15 +693,114 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 <style scoped>
 @import url('@/assets/style/short-information.css');
 
+.project-modal {
+  --modal-right-horizontal-padding: 18px;
+  --modal-right-vertical-padding: 30px;
+  width: min(562px, 100vw);
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.project-modal.modal-yui-kit {
+  border-radius: 0;
+}
+
+.project-modal :deep(.modal-yui-kit__modal-content) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.project-modal :deep(.modal-right__content_with-bottom) {
+  box-sizing: border-box;
+  height: 100dvh;
+  gap: 20px;
+  padding-top: 40px;
+}
+
+/* Прокручивается форма; действия остаются доступны внизу окна. */
+.project-modal :deep(.modal-right__main_with-bottom) {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow-y: auto;
+}
+
+.project-modal :deep(.modal-right__header) {
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.project-modal :deep(.base-title__title) {
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.project-modal :deep(.base-title__icon) {
+  width: 20px;
+  height: 20px;
+}
+
+.project-modal :deep(.modal-right__button) {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.project-modal :deep(.modal-right__button .icon-yui-kit) {
+  width: 16px;
+  height: 16px;
+}
+
+.project-modal :deep(.modal-right__bottom) {
+  position: static;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-main-modal);
+  box-shadow: none;
+}
+
+.project-modal .short-information {
+  gap: 20px;
+}
+
+.project-modal__metadata {
+  display: grid;
+  gap: 15px;
+}
+
+.project-modal .short-information__information {
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-top: 0;
+  line-height: 22px;
+}
+
+.project-modal .short-information__category {
+  min-width: 0;
+  gap: 10px;
+}
+
+.project-modal .short-information__category-title {
+  line-height: 22px;
+}
+
 .project-modal__filter {
   --options-max-height: 280px;
+  justify-self: start;
 }
 
 .project-modal__buttons {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: flex-end;
+  gap: 46px;
 }
 
 .project-modal__buttons-left {
@@ -617,34 +808,64 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   gap: 20px;
 }
 
-.project-modal :deep(.modal-right__main_with-bottom) {
-  padding-bottom: 0;
+.project-modal__buttons :deep(.button-yui-kit) {
+  justify-content: center;
+  min-width: 94px;
+  height: 50px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
-.project-modal :deep(.modal-right__content_with-bottom) {
-  gap: 15px;
+.project-modal__buttons-left :deep(.primary-yui-kit) {
+  min-width: 100px;
 }
 
 :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
   font-size: 14px;
-  line-height: 21px;
+  line-height: 20px;
 }
 
-/* Поля проекта используют тот же голубой фон, что стандартные minor-поля. */
+/* Фон minor-полей берётся из текущей темы без изменения общей библиотеки. */
 .project-modal__name.input-yui-kit,
+.project-modal__attribute-name.input-yui-kit,
 .project-modal__description.input-yui-kit {
-  background-color: var(--table-surface-header);
+  background-color: var(--surface-input-secondary);
 }
 
-/* Описание остаётся многострочным и допускает увеличение высоты. */
+.project-modal__name.input-yui-kit,
+.project-modal__attribute-name.input-yui-kit {
+  height: 44px;
+}
+
+.project-modal__name :deep(input.input-yui-kit__input),
+.project-modal__attribute-name :deep(input.input-yui-kit__input) {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px 15px;
+}
+
+.project-modal__filter :deep(.filter__header) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
+}
+
+.project-modal__description.input-yui-kit {
+  height: auto;
+}
+
+/* Описание остаётся многострочным с фиксированной высотой. */
 .project-modal__description :deep(textarea.input-yui-kit__input) {
   min-height: 120px;
-  height: auto;
-  resize: vertical;
+  height: 120px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
   border: 0;
   border-radius: 5px;
   font-size: 14px;
-  line-height: 21px;
+  line-height: 20px;
   padding: 10px 15px;
 }
 
@@ -670,12 +891,11 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 }
 
 .project-modal__tag {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 3px;
   border-radius: 5px;
-  background-color: var(--surface-overlay, #eef4ff);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -685,16 +905,20 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 }
 
 .project-modal__tag-label {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 6px 3px 6px;
-  border-radius: 5px;
   white-space: nowrap;
-  line-height: 1;
+}
+
+/* Штатный choosed сохраняет фон и место крестика; отдельная кнопка проверяет право удаления. */
+.project-modal__tag-label :deep(.close-icon) {
+  visibility: hidden;
 }
 
 .project-modal__tag-remove {
   --width: 10px;
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
   width: var(--width);
   height: var(--width);
   display: flex;
@@ -714,32 +938,19 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
 }
 
 .project-modal__tag-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border: 1px dashed #ccc;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--text-secondary, var(--text-secondary));
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.project-modal__tag-add:hover {
-  border-color: var(--text-brand);
-  color: var(--text-brand);
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
 }
 
 /* === Атрибуты задач === */
 .project-modal__attribute-row {
   display: grid;
-  grid-template-columns: minmax(0, 60%) minmax(0, 1fr) 24px;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 24px;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
 .project-modal__attribute-name {
@@ -752,13 +963,15 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
-  padding-block: 1px;
 }
 
 .project-modal__attribute-type :deep(.filter__header) {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  padding-block: 0;
 }
 
 .project-modal__attribute-type :deep(.filter__options) {
@@ -774,9 +987,66 @@ const { startThisTour } = useTour('modal-project-tour', modalProjectTour);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
 }
 
 .project-modal__attribute-remove:hover {
   color: var(--text-brand);
+}
+
+.project-modal__settings {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.project-modal__settings summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.project-modal__settings-content {
+  display: grid;
+  gap: 20px;
+  margin-top: 15px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 420px) {
+  .project-modal {
+    --modal-right-horizontal-padding: 16px;
+  }
+
+  .project-modal :deep(.modal-right__title) {
+    --base-title-font-size: 18px;
+  }
+
+  .project-modal :deep(.modal-right__bottom) {
+    padding-inline: 0;
+  }
+
+  .project-modal__buttons {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .project-modal__buttons-left {
+    gap: 10px;
+  }
+
+  .project-modal__buttons :deep(.button-yui-kit) {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .project-modal__attribute-row {
+    grid-template-columns: minmax(0, 1fr) 24px;
+  }
+
+  .project-modal__attribute-type {
+    grid-column: 1 / -1;
+  }
 }
 </style>

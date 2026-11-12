@@ -249,7 +249,7 @@
         >
           <YInputNumber
             v-model="coming.countParish"
-            class="coming-table__input minor"
+            class="coming-table__input secondary"
             size="small"
             is-integer
             :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"

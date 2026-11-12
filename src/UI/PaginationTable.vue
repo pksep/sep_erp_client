@@ -108,6 +108,7 @@ import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import AlertTriangle from './AlertTriangle.vue';
+import { Table } from '@pksep/yui';
 
 const emit = defineEmits([
   'unmountClearItems',
@@ -136,7 +137,7 @@ const state = reactive({
   isTableScrolling: false
 });
 
-const table = useTemplateRef('table');
+const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
@@ -195,7 +196,7 @@ const clearSelectedTypes = (): void => {
 
 const scrollToTop = (): void => {
   if (table.value) {
-    (table.value as unknown as { scrollToTop: () => void }).scrollToTop();
+    table.value.scrollToTop();
   }
 };
 

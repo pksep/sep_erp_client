@@ -447,7 +447,7 @@ const { startThisTour } = useTour('complect-metall-tour', complectMetallTour);
 }
 
 .complect-metalloworking__select-column {
-  --export-table-offset: 365px;
+  --export-table-offset: 405px;
   max-width: 312px;
   grid-area: columns;
 }

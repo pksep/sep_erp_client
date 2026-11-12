@@ -9,13 +9,41 @@
     @click.capture="handleTaskFieldClickCapture"
     @keyup.capture="handleTaskFieldClickCapture"
   >
-    <!-- Верхняя строка: номер + аватарки -->
+    <!-- Верхняя строка: номер, срок выполнения и исполнители. -->
     <div class="task-card__top">
       <span class="task-card__number">{{
         number ?? `${prefix}-${task?.taskNumber}`
       }}</span>
+      <div
+        v-if="!hideBottom && !summaryOnly && task?.dueDate"
+        class="task-card__date"
+        :inert="props.readOnly || !fieldPermissions.canEditDueDate || undefined"
+        @click.stop="handleTaskCalendarOpen"
+      >
+        <span v-if="readOnly && view === 'list'" class="task-card__date-label">
+          <YIcon name="calendar" :height="16" :width="16" />
+          {{ dateFormatter.format(task.dueDate) }}
+        </span>
+        <YCalendar
+          v-else
+          v-permission-disabled="PROJECTS_PERMISSIONS.update"
+          is-small
+          :set-date="task.dueDate"
+          @change="val => $emit('update:dueDate', val)"
+        />
+      </div>
       <BoardUserFilter
-        v-if="!summaryOnly && assignees.length"
+        v-if="readOnly && view === 'list' && !summaryOnly && assignees.length"
+        class="task-card__assignees"
+        data-testid="TaskCard-Assignees"
+        data-tour-id="TaskCard-Filter-Filtr1-1"
+        variant="task-card"
+        read-only
+        :model-value="assigneeIdsModel"
+        :options="users"
+      />
+      <BoardUserFilter
+        v-else-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
         v-permission-disabled="PROJECTS_PERMISSIONS.update"
         class="task-card__assignees"
@@ -50,13 +78,7 @@
       "
     />
 
-    <!-- Нижняя строка: приоритет + теги + дата -->
-    <CommentCounter
-      v-if="commentCounter"
-      v-bind="commentCounter"
-      class="task-card__comments"
-    />
-    <!-- Нижняя строка: приоритет + теги + дата -->
+    <!-- Нижняя строка: приоритет, теги и показатели задачи. -->
     <div
       v-if="!hideBottom"
       class="task-card__bottom"
@@ -96,6 +118,7 @@
               :disallow-null="disallowNullTag"
               :model-value="task?.tags ?? tags"
               :options="tagOptions"
+              :semantic-colors="Boolean(task)"
               :single="singleTag"
               @update:model-value="val => $emit('update:tags', val)"
             />
@@ -103,22 +126,36 @@
         </slot>
       </div>
 
-      <!-- Дата -->
-      <slot name="bottom-right">
-        <div
-          v-if="!summaryOnly && task?.dueDate"
-          class="task-card__date"
-          :inert="!fieldPermissions.canEditDueDate || undefined"
-          @click.stop="handleTaskCalendarOpen"
-        >
-          <YCalendar
-            v-permission-disabled="PROJECTS_PERMISSIONS.update"
-            is-small
-            :set-date="task.dueDate"
-            @change="val => $emit('update:dueDate', val)"
+      <div class="task-card__bottom-right">
+        <slot name="bottom-right">
+          <span
+            v-if="!summaryOnly && (task?.parentTaskId || subtaskCounter?.total)"
+            class="task-card__subtasks"
+            role="img"
+            :aria-label="
+              task?.parentTaskId
+                ? 'Подзадача'
+                : `Подзадачи: выполнено ${subtaskCounter?.completed} из ${subtaskCounter?.total}`
+            "
+          >
+            <YIcon
+              color="var(--text-secondary)"
+              name="git-pull-request"
+              :height="16"
+              :width="16"
+            />
+            <span v-if="!task?.parentTaskId && subtaskCounter">
+              {{ subtaskCounter.completed }}/{{ subtaskCounter.total }}
+            </span>
+          </span>
+          <CommentCounter
+            v-if="!summaryOnly && task"
+            class="task-card__comments"
+            :total="task.commentsCount ?? 0"
+            :unread="commentCounter?.unread ?? 0"
           />
-        </div>
-      </slot>
+        </slot>
+      </div>
     </div>
   </KanbanCard>
 </template>
@@ -163,6 +200,8 @@ const props = withDefaults(defineProps<ITaskCardProps>(), {
   dataTestid: 'TaskCard'
 });
 
+const dateFormatter = new Intl.DateTimeFormat('ru-RU');
+
 const statusOption = computed(() =>
   COLUMN_STATUS_OPTIONS.find(option => option.value === props.columnStatus)
 );
@@ -206,6 +245,40 @@ const assignees = computed(() =>
 }
 
 /* === Top === */
+.task-card__top {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-card__top > .task-card__number {
+  margin-right: auto;
+}
+
+.task-card__bottom-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.task-card__subtasks,
+.task-card__comments {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  min-height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--border-table);
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 .task-card__avatars {
   display: flex;
   align-items: center;
@@ -284,7 +357,14 @@ const assignees = computed(() =>
   min-width: 0;
 }
 
+.task-card__tags :deep(.tags-select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .task-card__tags :deep(.tags-select__trigger) {
+  min-width: 0;
+  max-width: 100%;
   height: 20px;
   padding: 0 4px;
   border-radius: 5px;
@@ -295,6 +375,14 @@ const assignees = computed(() =>
 }
 
 .task-card__tags :deep(.tags-select__trigger > .tags-select__badge) {
+  min-width: 0;
+}
+
+.task-card__tags :deep(.tags-select__trigger > span.tags-select__badge),
+.task-card__tags
+  :deep(.tags-select__trigger > .tags-select__badge .badges-text) {
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 6px 3px;
   font-size: 12px;
   font-weight: 700;
@@ -321,6 +409,7 @@ const assignees = computed(() =>
   flex-shrink: 0;
 }
 
+.task-card__date-label,
 .task-card__date :deep(.date-picker-yui-kit__header-btn) {
   height: 20px;
   padding: 0 6px;
@@ -349,6 +438,12 @@ const assignees = computed(() =>
   font-size: 11px;
 }
 
+.task-card__date-label {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
 /* Те же поля и редакторы в одной строке; высота не зависит от длины названия. */
 /* Модификатор сильнее базового KanbanCard при любом порядке CSS-чанков сборки. */
 .task-card.task-card--list {
@@ -363,9 +458,14 @@ const assignees = computed(() =>
   border-bottom: 1px solid var(--border-table, #e7e7e7);
 }
 
+.task-card.task-card--list:hover {
+  box-shadow: none;
+}
+
 .task-card.task-card--list .task-card__top,
 .task-card.task-card--list .task-card__bottom,
-.task-card.task-card--list .task-card__bottom-left {
+.task-card.task-card--list .task-card__bottom-left,
+.task-card.task-card--list .task-card__bottom-right {
   display: contents;
 }
 
@@ -394,7 +494,7 @@ const assignees = computed(() =>
 }
 
 .task-card.task-card--list .task-card__tags {
-  order: 3;
+  order: 6;
   max-width: 140px;
   margin-left: 12px;
 }
@@ -404,18 +504,23 @@ const assignees = computed(() =>
   margin-left: 12px;
 }
 
-.task-card.task-card--list .task-card__assignees {
+.task-card.task-card--list .task-card__subtasks {
   order: 5;
   margin-left: 12px;
 }
 
 .task-card.task-card--list .task-card__comments {
-  order: 6;
+  order: 7;
+  margin-left: 12px;
+}
+
+.task-card.task-card--list .task-card__assignees {
+  order: 8;
   margin-left: 12px;
 }
 
 .task-card.task-card--list .task-card__column-status {
-  order: 5;
+  order: 3;
   flex-shrink: 0;
   margin-left: 12px;
   white-space: nowrap;

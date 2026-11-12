@@ -60,9 +60,24 @@ describe('Board task workload in the large executor table', () => {
     expect(result[0].days[1].normHours).toBe(120);
     expect(result[1].days[1].normHours).toBe(60);
     expect(result[0].projects).toEqual([
-      { projectId: 2, projectName: 'Проект' }
+      { projectId: 2, projectName: 'Проект', isDebt: false }
     ]);
     expect(result[1].projects).toEqual(result[0].projects);
+  });
+
+  it('marks a unique project as indebted for any assigned task, even without a time norm', () => {
+    for (const tasks of [
+      [task, { ...task, taskId: 11, isDebt: true, timeNormMinutes: null }],
+      [{ ...task, taskId: 11, isDebt: true, timeNormMinutes: null }, task]
+    ]) {
+      const result = addBoardTaskWorkload(items, tasks, dates);
+      expect(result[0].projects).toEqual([
+        { projectId: 2, projectName: 'Проект', isDebt: true }
+      ]);
+      expect(result[1].projects).toEqual([]);
+      expect(result[0].operations).toEqual(items[0].operations);
+      expect(result[0].days[1].normHours).toBe(60);
+    }
   });
 
   it('uses local calendar days, limits the page, and supports tasks without a due date', () => {

@@ -160,7 +160,6 @@ import { handleScroll } from '@/utils/pagination';
 import useFilters from '@/extensions/filters/use-filter';
 import {
   buildOnlineBoardQueries,
-  IOnlineBoardQueryProps,
   parseOnlineBoardFilters
 } from '@/views/OnlineBoard/query';
 import { ITableSettingsItems } from '@/UI/Table/interface';
@@ -213,9 +212,7 @@ const props = withDefaults(
   }
 );
 
-const initialFilters = parseOnlineBoardFilters(
-  props as unknown as IOnlineBoardQueryProps
-);
+const initialFilters = parseOnlineBoardFilters(props);
 
 /**
  * Создает дефолтные настройки колонок для текущего типа работ.

@@ -189,7 +189,7 @@ const { startThisTour } = useTour('order-complit-tour', orderComplitTour);
 }
 
 .order-complect__table {
-  height: calc(100vh - 290px);
+  height: calc(100vh - 295px);
 }
 
 :deep(.order-complect__calendar button button) {

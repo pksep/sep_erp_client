@@ -353,6 +353,10 @@ defineExpose({
   border-radius: 10px;
 }
 
+.shipments-table-block__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 15px 6px 15px 15px;
+}
+
 .shipments-table-block__table {
   height: calc(100vh - 304px);
 

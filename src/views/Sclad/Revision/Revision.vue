@@ -5,7 +5,7 @@
     @unmount-support="startThisTour"
   >
     <template #title>{{ $tt('revision.title') }}</template>
-    <section data-testid="Revision-Section">
+    <section class="revision__section" data-testid="Revision-Section">
       <div class="revision__switch">
         <YSwitch
           data-testid="Revision-Switch"
@@ -688,6 +688,12 @@ onMounted(async () => {
   &:deep(.switch-yui-kit-list) {
     gap: 6px;
   }
+}
+
+.revision__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 :deep(li.switch-yui-kit-item) {

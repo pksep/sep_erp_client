@@ -71,23 +71,26 @@ export const getExecutorBoardTaskRows = (
         id: task.id,
         // Контекст нужен штатной карточке поверх текущей страницы.
         projectId: task.projectId,
+        canReadTask: task.canReadTask,
         image: task.linkedEntityImage,
         timeNormMinutes: task.timeNormMinutes || 0,
         startTimeValue: task.startDate,
         // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
-        canEditStartDate: getTaskFieldPermissions(
-          {
-            id: task.id,
-            createdById: task.createdById,
-            controllerIds: task.controllerIds?.map(String),
-            responsibleIds: task.responsibleIds?.map(String),
-            assigneeIds: task.assignees.map(assignment =>
-              String(assignment.userId)
-            )
-          },
-          currentBoardUserId,
-          task.attributesOwnerOnly
-        ).canEditStartDate,
+        canEditStartDate:
+          task.canReadTask !== false &&
+          getTaskFieldPermissions(
+            {
+              id: task.id,
+              createdById: task.createdById,
+              controllerIds: task.controllerIds?.map(String),
+              responsibleIds: task.responsibleIds?.map(String),
+              assigneeIds: task.assignees.map(assignment =>
+                String(assignment.userId)
+              )
+            },
+            currentBoardUserId,
+            task.attributesOwnerOnly
+          ).canEditStartDate,
         cells: {
           [tablesEnumConfig.name]: task.title,
           [tablesEnumConfig.description]: description,
