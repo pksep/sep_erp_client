@@ -32,7 +32,7 @@ export const ostatkPCBDTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по обозначению и наименованию изделия.'
+      description: 'Поиск по обозначению, артикулу и наименованию изделия.'
     }
   },
   {
