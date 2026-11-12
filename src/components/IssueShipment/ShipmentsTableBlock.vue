@@ -33,6 +33,7 @@
       <Chip
         v-if="props.isSclad"
         class="shipments_filter__warehouse-readiness"
+        data-tour-id="IssueShipment-Filters-WarehouseReadinessDate"
         name="warehouseReadinessDateFilter"
         :data-testid="`${props.dataTestid}-WarehouseReadinessDateFilter`"
         :model-value="

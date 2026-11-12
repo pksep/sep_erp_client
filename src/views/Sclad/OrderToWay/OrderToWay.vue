@@ -19,6 +19,7 @@
           <YCalendar
             class="order-to-way__calendar"
             data-testid="OrderToWay-Main-Tooltip-Calendar"
+            data-tour-id="OrderToWay-Filter-CreationDate"
             is-range
             :range
             @change="handleRange"
@@ -36,6 +37,7 @@
             <YSwitch
               class="order-to-way__switch"
               data-testid="OrderSuppliers-Main-Content-TableWrapper-Switch"
+              data-tour-id="OrderToWay-Switch-OrderType"
               theme="contrast"
               :default-value="selecteSwitchLabel"
               :disabled="isDiabledFilter"

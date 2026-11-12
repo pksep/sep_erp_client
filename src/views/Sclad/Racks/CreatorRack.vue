@@ -25,7 +25,8 @@
             <YInputNumber
               id="deept"
               v-model="state.deept"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Depth"
               :data-testid="`${props.dataTestid}-Input-Depth`"
               :min="1"
               @keyup.enter="validateDeeptSize"
@@ -39,7 +40,8 @@
             {{ $tt('creator.racks.inputs.xSize') }}
             <YInputNumber
               id="x-size"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Columns"
               :data-testid="`${props.dataTestid}-Input-XSize`"
               :max="MAX_RACK_AXIS_SIZE"
               :min="1"
@@ -56,7 +58,8 @@
             {{ $tt('creator.racks.inputs.ySize') }}
             <YInputNumber
               id="y-size"
-              class="racks-creator__inputs-input minor"
+              class="racks-creator__inputs-input secondary"
+              data-tour-id="CreatorRack-Rows"
               :data-testid="`${props.dataTestid}-Input-YSize`"
               :max="MAX_RACK_AXIS_SIZE"
               :min="1"
@@ -81,6 +84,7 @@
           >
             <table
               class="table-yui-kit racks-creator-table"
+              data-tour-id="CreatorRack-Layout"
               :data-testid="`${props.dataTestid}-Table`"
             >
               <thead :data-testid="`${props.dataTestid}-Thead`">
@@ -99,7 +103,8 @@
                         №{{ index - 1 }}
                         <YInputNumber
                           id="y-size"
-                          class="minor"
+                          class="secondary"
+                          data-tour-id="CreatorRack-Width"
                           size="small"
                           is-integer
                           :data-testid="`${props.dataTestid}-Input-Width`"
@@ -128,11 +133,13 @@
                     :key="`${xIndex}-x`"
                     class="racks-creator__td"
                     :data-testid="`${props.dataTestid}-Td${yIndex}-Body${xIndex}`"
+                    :data-tour-id="xIndex > 1 ? 'CreatorRack-Cell' : undefined"
                   >
                     <template v-if="xIndex === 1">
                       <YInputNumber
                         id="y-size"
-                        class="table-input minor"
+                        class="table-input secondary"
+                        data-tour-id="CreatorRack-Height"
                         size="small"
                         :data-testid="`${props.dataTestid}-Input-Height`"
                         :min="1"
