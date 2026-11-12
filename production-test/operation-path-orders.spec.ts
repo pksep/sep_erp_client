@@ -86,7 +86,7 @@ beforeEach((): void => {
 });
 
 describe('Заказы в производственном пути', () => {
-  it('суммирует только видимые ЗС и обновляет сумму после перечитывания', async (): Promise<void> => {
+  it('суммирует остатки видимых ЗС и обновляет сумму после перечитывания', async (): Promise<void> => {
     api.stock.mockResolvedValue([
       { id: 1, count_shipments: 5, count_create: 0, stock_order: { id: 31 } },
       { id: 2, count_shipments: 12, count_create: 12, stock_order: { id: 32 } },
@@ -102,10 +102,10 @@ describe('Заказы в производственном пути', () => {
     ]);
     const wrapper = mountOrders();
     await flushPromises();
-    expect(wrapper.text()).toContain('Заказы склада (17)');
+    expect(wrapper.text()).toContain('Заказы склада (5)');
     expect(
       wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
-    ).toBe('17');
+    ).toBe('5');
     expect(
       wrapper.find('[data-testid="OperationPathOrders-Stock-3"]').exists()
     ).toBe(false);
@@ -123,6 +123,84 @@ describe('Заказы в производственном пути', () => {
       wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
     ).toBe('0');
   });
+
+  it.each([EntityTypes.detal, EntityTypes.cbed, EntityTypes.product])(
+    'показывает 10 из оставшихся 25 − 15 и обновляет приход в строке и сумме: %s',
+    async (entityType): Promise<void> => {
+      const stockItem = {
+        id: 1,
+        count_shipments: 25,
+        count_create: 15,
+        warehouse_readiness_date: null,
+        stock_order: {
+          id: 31,
+          number_order: '26-8326',
+          date_order: '2026-05-19'
+        }
+      };
+      api.stock.mockResolvedValue([stockItem]);
+      const wrapper = mountOrders();
+      await wrapper.setProps({ entityType });
+      await flushPromises();
+
+      expect(wrapper.text()).toContain('Заказы склада (10)');
+      const cells = wrapper
+        .get('[data-testid="OperationPathOrders-Stock-1"]')
+        .findAll('td');
+      expect(cells.slice(3, 7).map(cell => cell.text())).toEqual([
+        '26-8326',
+        '19.05.2026',
+        '-',
+        '10'
+      ]);
+      expect(cells[7].text()).toBe('Не готово');
+      expect(stockItem.count_shipments).toBe(25);
+      expect(stockItem.count_create).toBe(15);
+
+      // Смена выбранного ПЗ не меняет остаток самого заказа склада.
+      await wrapper.setProps({ productionTaskId: 679 });
+      expect(wrapper.text()).toContain('Заказы склада (10)');
+
+      api.stock.mockResolvedValue([{ ...stockItem, count_create: 20 }]);
+      await wrapper.vm.refresh();
+      await flushPromises();
+      expect(wrapper.text()).toContain('Заказы склада (5)');
+      expect(
+        wrapper
+          .get('[data-testid="OperationPathOrders-Stock-1"]')
+          .findAll('td')[6]
+          .text()
+      ).toBe('5');
+    }
+  );
+
+  it.each([
+    [0, 25, 'Не готово'],
+    [25, 0, 'Готово'],
+    [30, 0, 'Готово']
+  ])(
+    'сохраняет неотрицательный остаток и статус при приходе %s из 25',
+    async (received, remaining, status): Promise<void> => {
+      api.stock.mockResolvedValue([
+        {
+          id: 1,
+          count_shipments: 25,
+          count_create: received,
+          stock_order: { id: 31 }
+        }
+      ]);
+      const wrapper = mountOrders();
+      await flushPromises();
+      expect(
+        wrapper.get('[data-testid="OperationPathOrders-Stock-Total"]').text()
+      ).toBe(String(remaining));
+      const cells = wrapper
+        .get('[data-testid="OperationPathOrders-Stock-1"]')
+        .findAll('td');
+      expect(cells[6].text()).toBe(String(remaining));
+      expect(cells[7].text()).toBe(status);
+    }
+  );
 
   it('выбирает общий контекст флажком заголовка, не открывая карточки заказов', async (): Promise<void> => {
     const wrapper = mountOrders();

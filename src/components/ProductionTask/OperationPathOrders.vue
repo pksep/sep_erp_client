@@ -243,7 +243,7 @@ watch(
   { immediate: true, flush: 'sync' }
 );
 
-/** Суммирует заказанное количество только видимых, не удалённых заказов склада. */
+/** Суммирует остаток производства по видимым, не удалённым заказам склада. */
 const stockQuantity = computed<number>(() =>
   rows.value.reduce(
     (total, row) => total + (row.group === 'stock' ? row.quantity : 0),
@@ -294,7 +294,8 @@ const refresh = async (): Promise<void> => {
         ),
         createdAt: item.stock_order?.date_order || null,
         date: item.warehouse_readiness_date,
-        quantity: item.count_shipments,
+        // В пути нужен остаток производства; исходный объём сохраняется в карточке ЗС.
+        quantity: Math.max(item.count_shipments - item.count_create, 0),
         ready: item.count_create >= item.count_shipments
       });
     }

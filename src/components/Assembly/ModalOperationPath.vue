@@ -357,13 +357,18 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
-/** Единая потребность пути: количество ПЗ или весь заказ склада. */
+/** Единая потребность пути: количество ПЗ или ещё не оприходованный заказ. */
 const requiredQuantity = computed<number | null>(() => {
   // Не заменяем ещё не загруженное количество ПЗ общим заказом.
   if (state.selectedProductionTaskId)
     return state.selectedProductionTaskQuantity;
 
-  return Math.max(Number(state.fetchedAssemble?.kolvo_shipments ?? 0), 0);
+  // Отметки уже исключают оприходованные изделия: знаменатель должен их исключать тоже.
+  return Math.max(
+    Number(state.fetchedAssemble?.kolvo_shipments ?? 0) -
+      Number(state.fetchedAssemble?.kolvo_create ?? 0),
+    0
+  );
 });
 
 /** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
