@@ -62,7 +62,7 @@ export const rackTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="Rack-Button-ViewsButtonsArchive-3"]' },
     content: {
       title: 'Архив',
-      description: 'Открывает подтверждение переноса стеллажа в архив.'
+      description: 'Открывает модальное окно переноса стеллажа в архив.'
     }
   }
 ];
