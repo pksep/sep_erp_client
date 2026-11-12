@@ -31,7 +31,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Поиск',
-      description: 'Поиск по номеру заказа, артикулу или наименованию изделия.'
+      description: 'Поиск по номеру заказа или наименованию изделия.'
     }
   },
   {
@@ -39,9 +39,8 @@ export const orderComplitTour: TourStep[] = [
       element: '[data-tour-id="OrderComplitTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Примечание',
-      description:
-        'При клике по троеточию доступно открытие модального окна «Примечание».'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны: «Примечание».'
     }
   },
   {
@@ -78,8 +77,8 @@ export const orderComplitTour: TourStep[] = [
       element: '[data-tour-id="OrderComplitTable-Column-Stolbec5-5"]'
     },
     content: {
-      title: 'Комплектация',
-      description: 'Открывает состав выбранного заказа.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны: «Комплектация».'
     }
   },
   {

@@ -33,7 +33,8 @@ export const movementObjectTour: TourStep[] = [
     },
     content: {
       title: 'Период',
-      description: 'Фильтрует историю движения по выбранному периоду дат.'
+      description:
+        'Фильтрует по дате создания записи о движении на складе за выбранный период.'
     }
   },
   {
