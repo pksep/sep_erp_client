@@ -609,15 +609,14 @@ defineExpose({
 
 .file-window__filters_with-search {
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-start;
-  gap: 15px;
+  gap: 8px;
 }
 
 .file-window__toolbar-search {
-  flex: 1 1 260px;
-  min-width: 200px;
-  max-width: 320px;
+  flex: 1 1 180px;
+  min-width: 80px;
 }
 
 .file-window__toolbar-search :deep(.search-yui-kit__input) {
@@ -625,7 +624,37 @@ defineExpose({
 }
 
 .file-window__filters_with-search .file-window__dropdown {
+  --width: 280px;
+  flex: 1 1 180px;
+  width: 180px;
+  min-width: 100px;
   margin-left: 0;
+}
+
+.file-window__filters_with-search
+  .file-window__dropdown
+  :deep(.select-list-yui-kit__current) {
+  width: 100%;
+  padding-inline: 8px;
+}
+
+.file-window__filters_with-search
+  .file-window__dropdown
+  :deep(.dropdown-yui-kit__text) {
+  min-width: 0;
+}
+
+.file-window__filters_with-search .file-window__switch {
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 4px;
+}
+
+.file-window__filters_with-search
+  .file-window__switch
+  :deep(.switch-yui-kit-item) {
+  padding-inline: 6px;
+  white-space: nowrap;
 }
 
 .file-window__dropdown {

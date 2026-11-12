@@ -370,6 +370,7 @@ section.base-file-page {
   flex-shrink: 0;
   gap: 0;
   width: max-content;
+  padding: 4px;
 }
 
 .base-file-page__add-button {
@@ -383,9 +384,9 @@ section.base-file-page {
 
 .base-file-page__view-switch :deep(.switch-yui-kit-item) {
   box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  padding: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
 }
 
 .base-file-page__view-switch :deep(.icon-yui-kit) {
