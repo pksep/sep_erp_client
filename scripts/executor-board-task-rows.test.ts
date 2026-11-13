@@ -193,7 +193,7 @@ describe('Board tasks in executor production table', () => {
     const result = addExecutorBoardTaskWorkload([], [task], 31, 'Иванов');
     expect(result).toHaveLength(1);
     expect(result[0].executer).toEqual({ id: 31, label: 'Иванов' });
-    expect(result[0].days).toHaveLength(5);
+    expect(result[0].days).toHaveLength(14);
     expect(result[0].days[0]).toMatchObject({
       normHours: 90,
       startWorkloadMinutes: 90,
