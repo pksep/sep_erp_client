@@ -4,7 +4,11 @@ import { WidgetDashboard } from '@pksep/erp-widgets';
 import TimeTrackingAnalytics from '@/views/TimeTracking/TimeTrackingAnalytics.vue';
 import { buildTimeAnalytics } from '@/views/TimeTracking/time-analytics';
 import { getTimeDays } from '@/views/TimeTracking/time-tracking';
-import { timeAnalyticsChart } from '@/views/TimeTracking/time-analytics-charts';
+import {
+  getTimeChartSelection,
+  timeAnalyticsChart
+} from '@/views/TimeTracking/time-analytics-charts';
+import { filterTimeSelection } from '@/views/TimeTracking/time-tracking';
 import type { ITimeEntry } from '@/views/TimeTracking/interface/time-tracking';
 
 enableAutoUnmount(afterEach);
@@ -126,7 +130,14 @@ describe('Time analytics over the existing filtered report', () => {
       '1ч'
     ]);
     await wrapper.setProps({ loading: true });
-    expect(wrapper.findComponent(WidgetDashboard).exists()).toBe(false);
+    expect(wrapper.findComponent(WidgetDashboard).exists()).toBe(true);
+    expect(
+      wrapper.findAll('[data-testid="TimeTracking-MetricSkeleton"]')
+    ).toHaveLength(5);
+    expect(
+      wrapper.findAll('[data-testid="TimeTracking-ChartSkeleton"]')
+    ).toHaveLength(3);
+    expect(wrapper.findAll('dd').every(item => !item.text())).toBe(true);
     expect(wrapper.get('[role="status"]').attributes('aria-label')).toBe(
       'Загрузка аналитики'
     );
@@ -159,9 +170,15 @@ describe('Time analytics over the existing filtered report', () => {
       data: ['Перов Д.А.', 'Абрамов И.В.']
     });
     expect(timeAnalyticsChart('daily', data, '#fff').series).toMatchObject([
-      { name: 'Задачи', data: [90, 30, 0] },
-      { name: 'Результаты работ', data: [60, 0, 0] },
-      { name: 'Записи времени', data: [15, 0, 0] }
+      { name: 'Задачи', data: [{ value: 90 }, { value: 30 }, { value: 0 }] },
+      {
+        name: 'Результаты работ',
+        data: [{ value: 60 }, { value: 0 }, { value: 0 }]
+      },
+      {
+        name: 'Записи времени',
+        data: [{ value: 15 }, { value: 0 }, { value: 0 }]
+      }
     ]);
     const withoutWork = buildTimeAnalytics(
       entries.filter(item => item.source !== 'work'),
@@ -178,5 +195,81 @@ describe('Time analytics over the existing filtered report', () => {
         ]
       }
     ]);
+  });
+
+  it('opens only records of the clicked employee and source despite sorted bars, ignoring zero and legend clicks', async (): Promise<void> => {
+    const wrapper = mount(TimeTrackingAnalytics, {
+      props: { entries, days, employees, loading: false, error: '' },
+      global: { stubs: { DashboardChart: true } }
+    });
+    const data = buildTimeAnalytics(entries, days, employees);
+    const chart = timeAnalyticsChart('employees', data, '#fff');
+    if (!Array.isArray(chart.series) || !Array.isArray(chart.series[1].data))
+      throw new Error('Expected source series');
+    const point = chart.series[1].data[1];
+    const scope = getTimeChartSelection({
+      componentType: 'series',
+      data: point
+    });
+    expect(scope).toEqual({ employeeKey: 'erp:7', source: 'work' });
+    expect(filterTimeSelection(entries, scope).map(item => item.key)).toEqual([
+      'work:1'
+    ]);
+    const graph = wrapper.findAllComponents({ name: 'DashboardChart' })[1];
+    graph.vm.$emit('click', { componentType: 'series', data: point });
+    expect(wrapper.emitted('select')).toEqual([[scope]]);
+    graph.vm.$emit('click', { componentType: 'legend', data: point });
+    graph.vm.$emit('click', {
+      componentType: 'series',
+      data: chart.series[1].data[0]
+    });
+    expect(wrapper.emitted('select')).toHaveLength(1);
+  });
+
+  it('keeps day and source scopes consistent with the visible records across all four charts', (): void => {
+    const data = buildTimeAnalytics(entries, days, employees);
+    const cases = [
+      {
+        id: 'daily',
+        series: 0,
+        point: 0,
+        expected: ['task:1', 'task:2', 'task:4']
+      },
+      { id: 'daily', series: 1, point: 0, expected: ['work:1'] },
+      { id: 'activity', series: 0, point: 1, expected: ['task:3'] },
+      { id: 'activity', series: 1, point: 0, expected: ['work:1'] },
+      { id: 'sources', series: 0, point: 2, expected: ['manual:1'] }
+    ];
+    for (const testCase of cases) {
+      const option = timeAnalyticsChart(testCase.id, data, '#fff');
+      if (
+        !Array.isArray(option.series) ||
+        !Array.isArray(option.series[testCase.series].data)
+      )
+        throw new Error('Expected chart data');
+      const point = option.series[testCase.series].data[testCase.point];
+      const scope = getTimeChartSelection({
+        componentType: 'series',
+        data: point
+      });
+      expect(filterTimeSelection(entries, scope).map(item => item.key)).toEqual(
+        testCase.expected
+      );
+    }
+    const scoped = entries.filter(item => item.employeeKey === 'erp:19');
+    expect(filterTimeSelection(scoped, { source: 'work' })).toEqual([]);
+    expect(
+      getTimeChartSelection({
+        componentType: 'series',
+        data: { timeSelection: { source: 'unknown' } }
+      })
+    ).toBeNull();
+    expect(
+      getTimeChartSelection({
+        componentType: 'series',
+        data: { timeSelection: { source: 'task', employeeKey: 7 } }
+      })
+    ).toBeNull();
+    expect(getTimeChartSelection(new MouseEvent('click'))).toBeNull();
   });
 });

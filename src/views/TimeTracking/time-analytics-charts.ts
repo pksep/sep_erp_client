@@ -1,5 +1,6 @@
 import type { DashboardChartProps, DashboardWidget } from '@pksep/erp-widgets';
 import type { ITimeAnalytics } from './interface/time-analytics';
+import type { ITimeSelection } from './interface/time-tracking';
 import { formatTrackedTime } from './time-tracking';
 
 export const TIME_ANALYTICS_WIDGETS: DashboardWidget[] = [
@@ -75,6 +76,7 @@ export function timeAnalyticsChart(
           data: SOURCES.map((source, index) => ({
             name: source.label,
             value: data[source.key],
+            timeSelection: { source: source.key },
             itemStyle: { color: palette[index] }
           })).filter(source => source.value > 0)
         }
@@ -107,7 +109,10 @@ export function timeAnalyticsChart(
         name: source.label,
         type: 'bar',
         stack: 'time',
-        data: employees.map(employee => employee[source.key])
+        data: employees.map(employee => ({
+          value: employee[source.key],
+          timeSelection: { employeeKey: employee.key, source: source.key }
+        }))
       }))
     };
   }
@@ -136,9 +141,19 @@ export function timeAnalyticsChart(
         {
           name: 'Задачи с записью времени',
           type: 'line',
-          data: data.days.map(day => day.tasks)
+          data: data.days.map(day => ({
+            value: day.tasks,
+            timeSelection: { date: day.key, source: 'task' }
+          }))
         },
-        { name: 'Отметки', type: 'line', data: data.days.map(day => day.marks) }
+        {
+          name: 'Отметки',
+          type: 'line',
+          data: data.days.map(day => ({
+            value: day.marks,
+            timeSelection: { date: day.key, source: 'work' }
+          }))
+        }
       ]
     };
   }
@@ -150,7 +165,56 @@ export function timeAnalyticsChart(
       name: source.label,
       type: 'bar',
       stack: 'time',
-      data: data.days.map(day => day[source.key])
+      data: data.days.map(day => ({
+        value: day[source.key],
+        timeSelection: { date: day.key, source: source.key }
+      }))
     }))
+  };
+}
+
+/** Читает принадлежность точки из её данных, независимо от сортировки и подписей. */
+export function getTimeChartSelection(event: unknown): ITimeSelection | null {
+  if (
+    !event ||
+    typeof event !== 'object' ||
+    !('componentType' in event) ||
+    event.componentType !== 'series' ||
+    !('data' in event) ||
+    !event.data ||
+    typeof event.data !== 'object' ||
+    !('timeSelection' in event.data)
+  )
+    return null;
+
+  const scope = event.data.timeSelection;
+  if (
+    !scope ||
+    typeof scope !== 'object' ||
+    !('source' in scope) ||
+    (scope.source !== 'task' &&
+      scope.source !== 'work' &&
+      scope.source !== 'manual')
+  )
+    return null;
+  if (
+    'employeeKey' in scope &&
+    (typeof scope.employeeKey !== 'string' || !scope.employeeKey)
+  )
+    return null;
+  if (
+    'date' in scope &&
+    (typeof scope.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(scope.date))
+  )
+    return null;
+
+  return {
+    source: scope.source,
+    ...('employeeKey' in scope && typeof scope.employeeKey === 'string'
+      ? { employeeKey: scope.employeeKey }
+      : {}),
+    ...('date' in scope && typeof scope.date === 'string'
+      ? { date: scope.date }
+      : {})
   };
 }
