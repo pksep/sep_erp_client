@@ -172,7 +172,7 @@ const filteredContacts = computed(() =>
 
 const scrollToTop = (): void => {
   if (tableRef.value) {
-    (tableRef.value as unknown as { scrollToTop: () => void })?.scrollToTop();
+    tableRef.value?.scrollToTop();
   }
 };
 

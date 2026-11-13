@@ -810,12 +810,12 @@ import {
   deleteTaskDraft,
   ITaskDraftContext
 } from '@/views/TaskBoard/composables/useTaskDrafts';
-import {
+import { useTaskBoardStore } from '@/stores/task-board';
+import type {
   ITaskBoardBoard,
-  type ITaskFormPayload,
   ITaskBoardTask,
-  useTaskBoardStore
-} from '@/stores/task-board';
+  ITaskFormPayload
+} from '@/stores/interface/task-board';
 import {
   type IBoardProjectForm,
   useTaskBoardProjectsStore

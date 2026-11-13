@@ -1315,9 +1315,9 @@ onMounted(async () => {
 }
 
 .task-by-operation__accordion {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: 1516px;
 }
 
 .task-by-operation__row-table,

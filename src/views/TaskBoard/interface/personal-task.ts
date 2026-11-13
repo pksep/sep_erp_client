@@ -1,4 +1,4 @@
-import type { ITaskBoardTask } from '@/stores/task-board';
+import type { ITaskBoardTask } from '@/stores/interface/task-board';
 import type { TColumnStatus } from './column-status';
 import type { ITaskCardSubtaskCounter } from './task-card';
 

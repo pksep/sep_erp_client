@@ -3,6 +3,9 @@ import type { TourStep } from '@/stores/onboarding';
 /**
  * @title Заказано/в пути
  * @type Страница
+ * Общие описания: erp_docs/src/guide/glossary.md и guide/formulas/0001-formulas.md.
+ * Фильтры и экспорт: тур страницы «Приход на склад от поставщиков и производства».
+ * Реквизиты: туры «Заказаны у поставщиков» и «Заказ поставщику».
  */
 export const orderToWayTour: TourStep[] = [
   {
@@ -13,11 +16,26 @@ export const orderToWayTour: TourStep[] = [
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OrderToWay-Button-Pechat-1"]' },
+    attachTo: { element: '[data-tour-id="OrderToWay-Filter-CreationDate"]' },
     content: {
-      title: 'Печать',
+      title: 'Дата создания',
       description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+        'Фильтрует список заказов по выбранному периоду дат создания.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OrderToWay-Switch-OrderType"]' },
+    content: {
+      title: 'Тип заказа',
+      description:
+        'Переключает список заказов по типу: Сборка, Металлообработка и Компания.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OrderToWayTable-Filter-Filtr1-1"]' },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по номеру заказа, обозначению и наименованию.'
     }
   },
   {
@@ -52,7 +70,7 @@ export const orderToWayTour: TourStep[] = [
     },
     content: {
       title: 'Дата создания',
-      description: 'Дата создания производственного задания.'
+      description: 'Дата создания заказа.'
     }
   },
   {
@@ -72,7 +90,8 @@ export const orderToWayTour: TourStep[] = [
     },
     content: {
       title: '№ счёта и дата',
-      description: '№ счёта и дата для текущей записи.'
+      description:
+        'Номер и дата счёта поставщика. Для заказов склада отображается дата создания заказа.'
     }
   },
   {
@@ -82,14 +101,7 @@ export const orderToWayTour: TourStep[] = [
     },
     content: {
       title: 'Сумма, руб',
-      description: 'Сумма заказа в рублях.'
-    }
-  },
-  {
-    attachTo: { element: '[data-tour-id="OrderToWayTable-Filter-Filtr1-1"]' },
-    content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      description: 'Сумма заказа в рублях. Для заказов склада не реализовано.'
     }
   },
   {
@@ -98,7 +110,7 @@ export const orderToWayTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение сущности.'
     }
   },
   {
@@ -107,7 +119,7 @@ export const orderToWayTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование сущности.'
     }
   },
   {
@@ -121,28 +133,44 @@ export const orderToWayTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description: 'Тип документа (Медиа, КД, ЧЖ и т.д.).'
+      description: 'Тип сущности.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-KolVo-5"]' },
     content: {
       title: 'Кол-во',
-      description: 'Заказанное кол-во по ЗП и по ЗС'
+      description:
+        'Заказанное кол-во по ЗП и по ЗС. Для заказа поставщику отображается оставшееся к приходу количество.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Primechanie-6"]' },
     content: {
       title: 'Примечание',
-      description: 'Дополнительное описание содержимого файла'
+      description: 'Примечание к позиции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Summa-7"]' },
     content: {
       title: 'Сумма',
-      description: 'не реализовано'
+      description:
+        'Сумма позиции заказа у поставщика. Для заказов склада не реализовано.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OrderToWay-Button-Pechat-1"]' },
+    content: {
+      title: 'Печать',
+      description: 'Печать списка заказов.'
+    }
+  },
+  {
+    attachTo: { element: '[data-tour-id="OrderToWay-ExcelExport"]' },
+    content: {
+      title: 'Экспорт в Excel',
+      description: 'Выгрузка списка заказов в Excel.'
     }
   }
 ];

@@ -1,4 +1,4 @@
-import type { IBoardProjectItem } from '@/stores/task-board-projects';
+import type { IBoardProjectItem } from '@/stores/interface/task-board-projects';
 
 /** Единый раздел проектов; избранное задаёт порядок без отдельных копий карточек. */
 export interface IProjectsSection {

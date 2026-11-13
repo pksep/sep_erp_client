@@ -62,6 +62,23 @@
 
         <div
           class="modal-operation-teh__block"
+          data-testid="ModalOperationTeh-Content-Block-Subdivisions"
+        >
+          <div class="modal-operation-teh__block-title">
+            Выбор подразделения:
+          </div>
+
+          <FilterSubdivision
+            v-model="state.form.subdivisions"
+            class="modal-operation-teh__filter-subdivisions"
+            data-testid="ModalOperationTeh-Subdivisions"
+            data-tour-id="ModalOperationTeh-Subdivisions"
+            default-option="Не выбрано"
+          />
+        </div>
+
+        <div
+          class="modal-operation-teh__block"
           data-testid="ModalOperationTeh-Content-Block-2"
         >
           <div
@@ -434,6 +451,7 @@ import useOperation from '@/api/operation';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { usePermissionsStore } from '@/stores/permissions';
 import ModalRight from '@/UI/ModalRight.vue';
+import FilterSubdivision from '@/UI/Filters/FilterSubdivision.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { WorkStartCalcTypeLabelEnum } from '@/utils/enums';
 import { SETTINGS_OPERATIONS_PERMISSIONS } from '@/utils/permissions/permission-policies';
@@ -506,6 +524,7 @@ const state = reactive<{
     preparatory: false,
     cut: null,
     usersId: [],
+    subdivisions: [],
     metaloworking: false,
     assembly: false,
     sclad: false,
@@ -534,6 +553,7 @@ watch(
       state.form.name = '';
       state.form.equipmentIds = [];
       state.form.equipmentSort = [];
+      state.form.subdivisions = [];
       state.equipments = [];
     }
   }
@@ -687,6 +707,8 @@ const setForm = (): void => {
         ? OperationTehCutType.square
         : null,
     usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
+    // Копия списка не меняет исходную запись при выборе и отмене формы.
+    subdivisions: [...(props.typeOperation?.subdivisions ?? [])],
     metaloworking: Boolean(props.typeOperation?.metaloworking),
     assembly: Boolean(props.typeOperation?.assembly),
     sclad: Boolean(props.typeOperation?.sclad),
@@ -726,6 +748,10 @@ const { startThisTour } = useTour(
 
 .modal-operation-teh__block-title {
   font-size: 18px;
+}
+
+.modal-operation-teh__filter-subdivisions {
+  align-self: flex-start;
 }
 
 .modal-operation-teh__box {

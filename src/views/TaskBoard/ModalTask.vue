@@ -2,6 +2,7 @@
   <TaskDetailLayout
     class="task-modal short-information__modal"
     data-tour-id="ModalTask-Main"
+    :class="{ 'task-modal--read-only': props.readOnly }"
     :data-save-state="saveStatus"
     :data-testid="props.dataTestid"
     :expanded="state.isExpanded"
@@ -20,6 +21,7 @@
       <TaskDetailHeader
         :can-share="hasPersistedTask"
         :data-testid="props.dataTestid"
+        :disabled="props.readOnly"
         @share="copyTaskLink"
         @toggle-expanded="toggleExpanded"
       >
@@ -56,6 +58,7 @@
               class="task-modal__header-action"
               type="secondary"
               :data-testid="`${props.dataTestid}-OpenOnBoard`"
+              :disabled="props.readOnly"
               @click.stop="emit('open-on-board')"
             >
               <YIcon
@@ -100,7 +103,7 @@
             size="small"
             type="outline"
             :data-testid="`${props.dataTestid}-RestoreBtn`"
-            :disabled="props.boardArchived || props.isSaving"
+            :disabled="props.readOnly || props.boardArchived || props.isSaving"
             @click.stop="emit('unmount-restore', props.task!.id)"
           >
             Вернуть из архива
@@ -112,7 +115,10 @@
               data-tour-id="ModalTask-Button-DobavitPodzadachu-4"
               type="secondary"
               :data-testid="`${props.dataTestid}-DeleteBtn`"
-              @click.stop="emit('unmount-delete', state.taskNumber)"
+              :disabled="props.readOnly"
+              @click.stop="
+                !props.readOnly && emit('unmount-delete', state.taskNumber)
+              "
             >
               <YIcon
                 color="var(--text-disabled)"
@@ -128,7 +134,7 @@
     <!-- === Секция 1: Заголовок + атрибуты === -->
     <section
       class="task-modal__section task-modal__attributes"
-      :inert="isArchived || undefined"
+      :inert="props.readOnly || isArchived || undefined"
     >
       <!-- Наименование задачи -->
       <input
@@ -162,7 +168,7 @@
             :board-options="locationState.boards"
             :column-options="locationState.columns"
             :data-testid="`${props.dataTestid}-LocationPicker`"
-            :disabled="!canChangeLocation"
+            :disabled="!canChangeLocation && !props.readOnly"
             :is-boards-loading="locationState.isBoardsLoading"
             :is-columns-loading="locationState.isColumnsLoading"
             :is-projects-loading="locationState.isProjectsLoading"
@@ -234,9 +240,13 @@
               />
               <span>Требуемое время готовности</span></template
             >
-            <div class="task-modal__due-date" @click="handleCalendarOpen">
+            <div
+              class="task-modal__due-date task-modal__due-date--with-time"
+              @click="handleCalendarOpen"
+            >
               <YCalendar
                 data-tour-id="ModalTask-ExecutionDate"
+                is-select-time
                 :data-testid="`${props.dataTestid}-DueDate`"
                 :set-date="state.form.dueDate"
                 @change="val => (state.form.dueDate = val)"
@@ -543,9 +553,13 @@
             />
             <span>Дата начала работ</span></template
           >
-          <div class="task-modal__due-date" @click="handleCalendarOpen">
+          <div
+            class="task-modal__due-date task-modal__due-date--with-time"
+            @click="handleCalendarOpen"
+          >
             <YCalendar
               data-tour-id="ModalTask-StartDate"
+              is-select-time
               :data-testid="`${props.dataTestid}-StartDate`"
               :set-date="state.form.startDate"
               @change="val => (state.form.startDate = val)"
@@ -594,6 +608,7 @@
           size="small"
           type="primary"
           :data-testid="`${props.dataTestid}-AddSubtaskBtn`"
+          :disabled="props.readOnly"
           @click="handleAddSubtask"
         >
           <template v-slot:left-icon>
@@ -641,7 +656,9 @@
               <!-- Inline-контролы -->
               <div
                 class="task-modal__subtask-controls"
-                :inert="isArchived || sub.isArchived || undefined"
+                :inert="
+                  props.readOnly || isArchived || sub.isArchived || undefined
+                "
                 @click.stop
               >
                 <!-- Приоритет -->
@@ -742,7 +759,7 @@
     ></template>
     <template #portals
       ><Teleport
-        v-if="props.open && activeCommentsTarget"
+        v-if="props.open && activeCommentsTarget && !props.readOnly"
         :to="activeCommentsTarget"
       >
         <TaskComments
@@ -877,6 +894,7 @@ import type {
 import type {
   ISubtaskGroup,
   ITaskModalLocationContext,
+  ITaskReadOnlyContext,
   ITaskParentOption
 } from '@/views/TaskBoard/interface/task-modal';
 import {
@@ -943,6 +961,9 @@ const writeExpandedPreference = (value: boolean): void => {
 };
 
 export interface IModalTaskProps {
+  /** Штатная карточка без редактирования и запросов к закрытым каталогам. */
+  readOnly?: boolean;
+  readOnlyContext?: ITaskReadOnlyContext;
   showOpenOnBoard?: boolean;
   boardArchived?: boolean;
   open: boolean;
@@ -982,7 +1003,7 @@ export interface IModalTaskProps {
     priority: string;
     tags: string[];
     dueDate: Date | null;
-    startDate: Date;
+    startDate: Date | null;
     customAttributeValues: TTaskAttributeValues;
     approvalStatus: string;
     columnId: number | null;
@@ -991,6 +1012,7 @@ export interface IModalTaskProps {
 }
 
 const props = withDefaults(defineProps<IModalTaskProps>(), {
+  readOnly: false,
   boardArchived: false,
   dataTestid: 'ModalTask',
   isSaving: false,
@@ -1064,7 +1086,8 @@ const fieldPermissions = computed(() =>
   getTaskFieldPermissions(
     props.task,
     projectsStore.currentBoardUserId,
-    props.attributesOwnerOnly
+    props.attributesOwnerOnly,
+    props.readOnly
   )
 );
 const canEditCustomAttributes = computed(
@@ -1107,8 +1130,9 @@ const shouldLockProjectAndBoard = computed(
 );
 const canChangeLocation = computed(
   () =>
-    (props.draftKind === 'task' && !props.task?.parentTaskId) ||
-    canChangeSubtaskColumn.value
+    !props.readOnly &&
+    ((props.draftKind === 'task' && !props.task?.parentTaskId) ||
+      canChangeSubtaskColumn.value)
 );
 const canCreateSubtasks = computed(
   () => Boolean(props.task?.id) && !props.task?.parentTaskId
@@ -1216,6 +1240,7 @@ const isTaskContentUploading = ref(false);
  * Загружает файл описания напрямую в MinIO и возвращает постоянный публичный URL.
  */
 const uploadTaskContentFile = async (file: File): Promise<string> => {
+  if (props.readOnly) throw new Error('Задача доступна только для просмотра');
   try {
     // Board API выдаёт одноразовый адрес именно для бакета текущего сервиса.
     const ticket = await boardApi.createTaskContentUpload({
@@ -1453,6 +1478,7 @@ const focusCreateTaskTitle = async (): Promise<void> => {
  * Обновляет описание и отмечает только пользовательское изменение редактора.
  */
 const handleDescriptionUpdate = (value: string): void => {
+  if (props.readOnly) return;
   // Синхронизируем форму для черновика и последующего сохранения.
   state.form.description = value;
 
@@ -1596,6 +1622,14 @@ const hydrateLocation = async (): Promise<void> => {
   locationState.projects = [];
   locationState.boards = [];
   locationState.columns = [];
+  if (props.readOnly) {
+    // Используем подписи из разрешённого снимка, не запрашивая чужой проект.
+    const context = props.readOnlyContext;
+    locationState.projects = context ? [context.project] : [];
+    locationState.boards = context ? [context.board] : [];
+    locationState.columns = context ? [context.column] : [];
+    return;
+  }
   locationState.isProjectsLoading = true;
 
   try {
@@ -1937,7 +1971,8 @@ watch(
     onCleanup(() => {
       cancelled = true;
     });
-    loadedParentTask.value = null;
+    loadedParentTask.value = props.readOnlyContext?.parentTask ?? null;
+    if (props.readOnly) return;
     if (!open || !parentId || parentTask.value) return;
     const result = await boardApi.fetchTask(Number(parentId));
     if (!cancelled && result.ok && result.data) {
@@ -1969,10 +2004,16 @@ const applyBaseFormState = (): void => {
     state.form.assigneeIds = [...props.task.assigneeIds];
     state.form.responsibleIds = [...(props.task.responsibleIds ?? [])];
     state.form.timeNormMinutes = props.task.timeNormMinutes ?? null;
-    state.form.dueDate = props.task.dueDate
-      ? new Date(props.task.dueDate)
-      : new Date(props.task.startDate);
-    state.form.startDate = new Date(props.task.startDate);
+    state.form.dueDate =
+      props.readOnly && !props.task.dueDate
+        ? null
+        : props.task.dueDate
+          ? new Date(props.task.dueDate)
+          : new Date(props.task.startDate ?? createDefaultTaskDate());
+    state.form.startDate =
+      props.readOnly && !props.task.startDate
+        ? null
+        : new Date(props.task.startDate ?? createDefaultTaskDate());
     state.form.customAttributeValues = selectConfiguredCustomAttributeValues(
       props.task.customAttributeValues
     );
@@ -2183,6 +2224,7 @@ const cloneTaskField = (value: unknown): unknown => {
 
 /** Выбирает только локальные отличия от последнего подтверждённого серверного снимка. */
 const getPendingTaskPatch = (): ITaskFormPatch => {
+  if (props.readOnly) return {};
   const baseline = lastSyncedTaskSnapshot;
   if (!baseline || baseline.id !== props.task?.id) return {};
   const patch: ITaskFormPatch = {};
@@ -2227,6 +2269,7 @@ const isTaskDateOrderInvalid = (): boolean => {
 
 /** Сохраняет все накопленные правки по очереди, включая введённые во время предыдущего запроса. */
 const flushChanges = async (includeDescription = true): Promise<boolean> => {
+  if (props.readOnly) return true;
   if (isArchived.value) return true;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = null;
@@ -2383,6 +2426,7 @@ const flushChanges = async (includeDescription = true): Promise<boolean> => {
 
 /** Сохраняет атрибуты сразу, а описание оставляет в черновике до завершения редактирования. */
 const scheduleTaskAutosave = (): void => {
+  if (props.readOnly) return;
   if (isArchived.value) return;
   if (
     !props.open ||
@@ -2712,6 +2756,7 @@ const copyTaskLink = async () => {
 
 /** Передаёт форму родителю только один раз за цикл сохранения. */
 const handleSave = (): void => {
+  if (props.readOnly) return;
   if (props.task) {
     void flushChanges();
     return;
@@ -2776,6 +2821,7 @@ const handleSaveShortcut = (event: KeyboardEvent): void => {
 };
 
 const handleAddSubtask = async () => {
+  if (props.readOnly) return;
   if (!canCreateSubtasks.value || !props.task?.id) return;
   if (!(await flushChanges())) return;
   // Закрываем текущий модал и просим ProjectPage открыть новый с parentTaskId
@@ -2912,6 +2958,12 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
 .task-modal__attributes {
   padding-top: 20px;
   border-bottom: 1px solid var(--border-table);
+}
+
+/* Просмотр сохраняет обычный контраст текста и позволяет выделять описание. */
+.task-modal--read-only :deep(.tiptap-editor--readonly) {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .task-modal__comments-section {
@@ -3196,6 +3248,17 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   flex: 0 0 var(--task-modal-date-control-width);
   margin-left: auto;
   width: var(--task-modal-date-control-width);
+}
+
+/* Дата, время и очистка занимают полную ширину, а не прежние 140px одной даты. */
+.task-modal__due-date.task-modal__due-date--with-time {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+.task-modal__attr-row:has(.task-modal__due-date--with-time) {
+  flex-wrap: wrap;
 }
 
 .task-modal__due-date :deep(.date-picker-yui-kit__wrapper),

@@ -2,6 +2,7 @@ import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import {
   InstansMaterial,
   ModelMaterial,
+  ModelSubtypeMaterial,
   ModelTypeMaterial
 } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -30,27 +31,16 @@ export type TCharacter =
 
 export interface ICharacteristics {
   edizmId: number;
-  znach: null | MaterialCharacterTypeEnum;
-  shortName: 'string';
+  znach?: null | MaterialCharacterTypeEnum;
+  shortName: string;
 }
 
 export type TItemCharacteristics = Record<TCharacter, ICharacteristics>;
 
-export interface ITypeMaterial {
-  name: string;
-  id: number;
-  ban: boolean;
-  characteristics: TItemCharacteristics | null;
-  workpieceMassFormulaKey?: string | null;
-}
+export type ITypeMaterial = ModelTypeMaterial;
 
-export interface ISubtypeMaterial {
-  name: string;
-  id: number;
-  ban: boolean;
-  instance_type: number;
-  density: number;
-  typeMaterials: ITypeMaterial[];
+export interface ISubtypeMaterial extends ModelSubtypeMaterial {
+  typeMaterials?: ITypeMaterial[];
 }
 export interface IModalTypeProps extends IYModal {
   typeMaterial: ITypeMaterial | null;

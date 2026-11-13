@@ -74,7 +74,6 @@ import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
-import { IStockOrderWithItems } from '@/stores/interfaces/sclad';
 import {
   IOrderFilterProps,
   IOrderFilterSettingsEmit,
@@ -83,7 +82,7 @@ import {
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
 import { isAbortError, showMessage } from '@/utils';
 import { isClientError } from '@pksep/reqi';
-import { OrderTypeEnum } from '@pksep/zod-shared';
+import { ModelShipmentListItem, OrderTypeEnum } from '@pksep/zod-shared';
 import { defineAsyncComponent, ref, useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -294,7 +293,7 @@ const loadDate = async (): Promise<void> => {
  */
 const fetchMissingSelectedItems = async (): Promise<void> => {
   // Используем локальный выбор: при смене типа он очищается раньше обновления props.
-  const selectedIds = state.selectedIds;
+  const selectedIds = [...state.selectedIds];
 
   if (selectedIds.length === 0) {
     // При отсутствии выбранных строк очищаем ошибки дополнительных запросов.
@@ -331,27 +330,42 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
 
   try {
     if (orderType.value === OrderTypeEnum.buyer) {
-      // Загружаем отсутствующие выбранные отгрузки с текущими параметрами.
-      const res = await fetchAllShipmentsListPagination(
-        {
-          attributes: ['buyerName', 'productName'],
-          page: 1,
-          modelsInclude: JSON.stringify(props.subtypeEntity),
-          searchString: '',
-          shipmentIds: missingIds
-        },
-        true
-      );
+      const restoredShipments: ModelShipmentListItem[] = [];
 
-      if (!res?.rows?.length) {
-        // Пустой ответ для ожидаемых идентификаторов считаем ошибкой.
-        state.isShipmentSelectedFetchError = true;
-        showMessage('', 'Сообщение об ошибке', 'e');
+      // Сервер возвращает не более 40 строк: проверяем ID пакетами без потери активных заказов.
+      for (let offset = 0; offset < missingIds.length; offset += 40) {
+        const res = await fetchAllShipmentsListPagination(
+          {
+            attributes: ['buyerName', 'productName'],
+            page: 1,
+            modelsInclude: JSON.stringify(props.subtypeEntity),
+            searchString: '',
+            shipmentIds: missingIds.slice(offset, offset + 40)
+          },
+          true
+        );
+
+        if (!Array.isArray(res?.rows)) {
+          // Отсутствие корректного ответа остаётся ошибкой и не сбрасывает выбор.
+          state.isShipmentSelectedFetchError = true;
+          showMessage('', 'Сообщение об ошибке', 'e');
+          return;
+        }
+
+        restoredShipments.push(...res.rows);
+      }
+
+      if (
+        orderType.value !== OrderTypeEnum.buyer ||
+        selectedIds.length !== state.selectedIds.length ||
+        selectedIds.some((id, index) => id !== state.selectedIds[index])
+      ) {
+        // Ответ прежнего выбора не должен менять заказы после действий пользователя.
         return;
       }
 
-      // Добавляем строки только после успешного ответа.
-      for (const order of res.rows) {
+      // Добавляем строки только после успешной проверки всех пакетов.
+      for (const order of restoredShipments) {
         additionalItems.value.push({
           id: order.id,
           name: order.number_order,
@@ -359,6 +373,16 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
           buyerName: order.company?.name,
           productName: order.product?.name
         });
+      }
+
+      const restoredIds = new Set(restoredShipments.map(order => order.id));
+      const unavailableIds = new Set(
+        missingIds.filter(id => !restoredIds.has(id))
+      );
+
+      if (unavailableIds.size) {
+        // Завершённые отгрузки исключены сервером: событие обновит URL и перезапросит табло.
+        unmountSelect(selectedIds.filter(id => !unavailableIds.has(id)));
       }
     } else {
       // Загружаем отсутствующие выбранные складские заказы.
@@ -378,7 +402,7 @@ const fetchMissingSelectedItems = async (): Promise<void> => {
       }
 
       // Добавляем строки только после успешного ответа.
-      for (const order of res.rows as unknown as IStockOrderWithItems[]) {
+      for (const order of res.rows) {
         additionalItems.value.push({
           id: order.id,
           name: order.number_order,

@@ -4,7 +4,7 @@
     class="metalloworking-sclad"
     data-testid="MetalloworkingSclad"
     data-tour-id="MetalloworkingSclad-Main"
-    @unmount-support="startCalculatedStartDelayTour(), startThisTour()"
+    @unmount-support="startThisTour"
   >
     <template #title>Заказ склада на металлообработку</template>
 
@@ -23,6 +23,7 @@
             "
             class="metalloworking-sclad__button"
             data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
+            data-tour-id="MetalloworkingSclad-DetalByOperation"
             size="small"
             type="outline"
             @click="handleClickDetalByOperation"
@@ -40,6 +41,7 @@
               :key="state.keyModal"
               class="metalloworking-sclad__order"
               data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
+              data-tour-id="MetalloworkingSclad-OrderFilter"
               :selected-ids="
                 stateMetalloworkinTable.typeEntity === OrderTypeEnum.buyer
                   ? stateMetalloworkinTable.shipmentsIds || []
@@ -61,6 +63,7 @@
                 :key="state.keyModal"
                 class="metalloworking-sclad__objects"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
+                data-tour-id="MetalloworkingSclad-ParentFilter"
                 multiple
                 :initial-ids="state.keyModal ? [] : initialParentIds"
                 @unmount-select="unmountChangePrantData"
@@ -70,6 +73,7 @@
                 v-model="stateMetalloworkinTable.usersId"
                 class="metalloworking-sclad__executor"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
+                data-tour-id="MetalloworkingSclad-ExecutorFilter"
                 default-option="Все"
                 title="Исполнитель:"
                 is-posible-to-clear
@@ -83,6 +87,7 @@
               <Chip
                 class="metalloworking-sclad__warehouse-readiness"
                 data-testid="MetalloworkingSclad-Filters-WarehouseReadinessDate"
+                data-tour-id="MetalloworkingSclad-WarehouseReadinessDateFilter"
                 name="warehouseReadinessDateFilter"
                 :model-value="
                   stateMetalloworkinTable.warehouseReadinessDateFilter ===
@@ -108,6 +113,7 @@
               <YButton
                 class="metalloworking-sclad__reset-button"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ResetButton"
+                data-tour-id="MetalloworkingSclad-ResetFilters"
                 size="small"
                 pill
                 :disabled="isResetFiltersDisabled"
@@ -170,6 +176,7 @@
                 <YButton
                   class="metalloworking-sclad__button"
                   data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ColumnButton"
+                  data-tour-id="MetalloworkingSclad-PrintColumns"
                   size="small"
                   :disabled="isPrintColumnsOpen"
                   @click="isPrintColumnsOpen = true"
@@ -190,6 +197,7 @@
               <TableExcelExportControl
                 class="metalloworking-sclad__button"
                 data-testid="MetalloworkingSclad-Content-WithFilters-ExcelExport"
+                data-tour-id="MetalloworkingSclad-ExcelExport"
                 disabled-reason="Дождитесь загрузки заказов склада"
                 selection-key="views/Sclad/MetalloworkingSclad/MetalloworkingSclad:excel"
                 side-panel-target=".metalloworking-sclad__table-wrapper"
@@ -206,6 +214,7 @@
                 "
                 class="metalloworking-sclad__button"
                 data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
+                data-tour-id="MetalloworkingSclad-Archive"
                 size="small"
                 :disabled="state.selectedMetalloworkingIds.length === 0"
                 @click="handleClickArchive"
@@ -314,10 +323,6 @@ import {
   WarehouseReadinessDateFilterEnum
 } from '@/utils/filters/warehouse-readiness-date-filter';
 import { isEqual } from 'lodash';
-const { startThisTour: startCalculatedStartDelayTour } = useTour(
-  'metalloworking-sclad',
-  metalloworkingScladTour
-);
 import useFilters from '@/extensions/filters/use-filter';
 import {
   PRODUCTION_OPERATION_METALWORKING_PERMISSIONS,

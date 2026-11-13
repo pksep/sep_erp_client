@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { createPopper, type Instance } from '@popperjs/core';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IProjectMembersBadgeProps } from './interface/project-members-badge';
 
 const props = withDefaults(defineProps<IProjectMembersBadgeProps>(), {

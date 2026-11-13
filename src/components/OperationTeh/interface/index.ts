@@ -5,7 +5,7 @@ import {
   IOperationTehOption,
   IOperationTehTableItem
 } from '@/views/Settings/interface';
-import { WorkStartCalcType } from '@pksep/zod-shared';
+import { EnumSubdivision, WorkStartCalcType } from '@pksep/zod-shared';
 import { IEquipmentSortItem } from '@/utils/types/types';
 
 export interface IModalOperationTehProps extends IYModal {
@@ -20,6 +20,7 @@ export interface IModalOperationTehForm
     'id' | 'usersId' | 'workStartCalcTypeLabel'
   > {
   usersId: string[];
+  subdivisions: EnumSubdivision[];
   workStartCalcType: WorkStartCalcType;
   equipmentSort: IEquipmentSortItem[];
 }
