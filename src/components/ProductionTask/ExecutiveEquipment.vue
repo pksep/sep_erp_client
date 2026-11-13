@@ -1645,6 +1645,7 @@ const renderOperationCell = (
   return h(
     TableTdOperationExtension,
     {
+      operationDelays: operation?.operationDelays,
       id: operation?.id,
       class: 'executive-table__td',
       count: operation?.total,
@@ -2251,7 +2252,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.prevOperation)
@@ -2268,7 +2269,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.currentOperation)
@@ -2285,7 +2286,7 @@ const visibleItems = computed<ExecutiveEquipmentColumn[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: ExecutiveEquipmentRenderData) =>
             renderOperationCell(data, tablesEnumConfig.nextOperation)

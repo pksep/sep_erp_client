@@ -111,6 +111,7 @@ const getOperation = (
 ): IShortOperationItem => {
   // Собираем только поля, которые нужны таблице.
   return {
+    operationDelays: dataOperation,
     id: dataOperation.id,
     typeOperationId: Number(dataOperation.name),
     name: String(dataOperation.fullName || dataOperation.name),

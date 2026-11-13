@@ -331,6 +331,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
   ): IShortOperationItem => {
     // Собираем только поля, которые реально читает таблица.
     return {
+      operationDelays: dataOperation,
       id: dataOperation.id,
       typeOperationId: Number(dataOperation.name),
       name: String(dataOperation.fullName || dataOperation.name),

@@ -1049,6 +1049,7 @@ const renderOperationListCell = (data: OperationRenderData): VNodeChild =>
       h(
         TableTdOperationExtension,
         {
+          operationDelays: operation,
           id: operation.id,
           key: `oper_${data.item.id}_${operInx}`,
           class: 'operation-table__td operation-table__td_operation',
@@ -1405,7 +1406,7 @@ const visibleItems = computed<OperationColumn[]>(() => {
               'OperationTable-thOperations',
               false
             ),
-          width: 134,
+          width: 162,
           render: renderOperationListCell
         });
         break;
@@ -1572,7 +1573,7 @@ const sortedColgroupItems = computed<OperationColgroupItem[]>(() => {
         items.push({
           columnKey: column.key,
           key: `${column.key}_${index}`,
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 
@@ -2180,7 +2181,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)
