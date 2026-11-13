@@ -222,10 +222,10 @@
           />
 
           <ModalShipmentsToIzed
-            v-if="state.shipmentKey"
             :id="state.entityIdForShipment"
-            :key="state.shipmentKey"
+            :open="state.isShowOrdersModal"
             :type="state.entityTypeForShipment"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalOperationPathMetaloworking
@@ -412,7 +412,7 @@ const state = reactive({
   openProduct: false,
   openDetal: false,
   openCbed: false,
-  shipmentKey: null,
+  isShowOrdersModal: false,
   entityTypeForShipment: null,
   entityIdForShipment: null,
   searchString: props.searchString,
@@ -2047,6 +2047,7 @@ const unmountCloseModal = (): void => {
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
+  state.isShowOrdersModal = false;
 
   if (!isOperationClosing) clearOperationByPtSelection();
 };
@@ -2330,14 +2331,16 @@ const openModal = item => {
  * Открывает список отгрузок для строки.
  * @param item - Строка таблицы.
  */
-const openShipments = item => {
+const openShipments = (item: IOnlineBoardProductionItem): void => {
   // Для МО тип сущности всегда деталировка, иначе берем тип из строки.
   if (props.workingType === StockOrderType.metall) {
     state.entityTypeForShipment = ActionEntityTypes.detal;
   } else state.entityTypeForShipment = item?.type_izd;
 
-  state.shipmentKey = random(1, 999);
   state.entityIdForShipment = item.entity.id;
+
+  // Открываем список заказов для выбранной строки через существующий экземпляр модалки.
+  state.isShowOrdersModal = true;
 };
 
 /**
