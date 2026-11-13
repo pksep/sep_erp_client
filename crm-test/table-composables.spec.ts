@@ -245,6 +245,27 @@ describe('локальные данные таблиц без Pinia', () => {
   });
 });
 
+/** Читает проверяемый файл также в jsdom, где у Blob может отсутствовать text(). */
+async function readBackupText(blob: Blob): Promise<string> {
+  if (typeof blob.text === 'function') return blob.text();
+
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = (): void =>
+      reject(reader.error || new Error('Не удалось прочитать резервную копию'));
+    reader.onload = (): void => {
+      if (typeof reader.result !== 'string') {
+        reject(new Error('Ожидалось текстовое содержимое резервной копии'));
+
+        return;
+      }
+
+      resolve(reader.result);
+    };
+    reader.readAsText(blob);
+  });
+}
+
 describe('формы настроек и резервные копии', () => {
   it('сохраняет независимый список, условие удаления и скачивание blob', async (): Promise<void> => {
     const first = useDb();
@@ -266,7 +287,9 @@ describe('формы настроек и резервные копии', () => {
       expect.objectContaining({ size: 8 }),
       backup.name
     );
-    expect(await mocks.loadFile.mock.calls[0][0].text()).toBe('sql dump');
+    expect(await readBackupText(mocks.loadFile.mock.calls[0][0])).toBe(
+      'sql dump'
+    );
     await first.dropDB();
     expect(first.getDB.value).toEqual([]);
     expect(first.choosedDb.value).toBeNull();
@@ -330,12 +353,23 @@ describe('версионирование прав роли', () => {
   it('кэширует каталог в пределах страницы и передаёт актуальную версию при сохранении', async (): Promise<void> => {
     const first = useRolePermissions();
     const second = useRolePermissions();
+    const resource = {
+      code: 'settings.roles',
+      parent_id: null,
+      title: 'Роли',
+      description: '',
+      sort_order: 0,
+      is_active: true,
+      permissions: []
+    };
+    const role = { roleId: 4, roleName: 'Тестовая роль', isSystem: false };
+
     responses.push(
-      Response.json([{ id: 1 }]),
-      Response.json([{ id: 2 }]),
-      Response.json({ roleId: 4, permissionsVersion: 7, permissionIds: [1] }),
+      Response.json([{ ...resource, id: 1 }]),
+      Response.json([{ ...resource, id: 2 }]),
+      Response.json({ ...role, permissionsVersion: 7, permissionIds: [1] }),
       Response.json({
-        roleId: 4,
+        ...role,
         permissionsVersion: 8,
         permissionIds: [1, 3]
       }),
