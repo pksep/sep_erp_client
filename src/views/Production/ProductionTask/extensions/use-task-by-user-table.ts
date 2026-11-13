@@ -252,6 +252,7 @@ const getProductionTaskProps = (
       : '-',
     startTimeValue: position.startTime,
     isManualStartTime: position.isManualStartTime,
+    isManualQueuePosition: position.isManualQueuePosition,
     assignmentId: position.assignmentId ?? null,
     workStartCalcType: position.workStartCalcType,
     calculatedTime: String(position.planReadyTime || ''),

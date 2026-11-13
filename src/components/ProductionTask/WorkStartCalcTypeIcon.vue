@@ -42,6 +42,17 @@ const indicator = computed<IWorkStartCalcTypeIndicator | null>(
       };
     }
 
+    // Перемещение не фиксирует дату и не меняет автоматический тип расчёта.
+    if (
+      props.isManualQueuePosition &&
+      props.workStartCalcType === WorkStartCalcType.automatic
+    ) {
+      return {
+        icon: IconNameEnum.hand,
+        label: 'Положение в очереди задано вручную'
+      };
+    }
+
     // Подписи совпадают с настройками техоперации; неизвестный тип не угадываем.
     switch (props.workStartCalcType) {
       case WorkStartCalcType.prevOperationReadinessDate:

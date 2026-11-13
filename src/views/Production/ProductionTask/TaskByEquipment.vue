@@ -140,10 +140,16 @@
                       data-tour-id="TaskByEquipment-Filter-Settings"
                     />
                     <YButton
-                      :disabled="resourceQueue.busy.value || !permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY)"
+                      :disabled="
+                        resourceQueue.busy.value ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                        )
+                      "
                       data-tour-id="TaskByEquipment-ResetQueue"
                       @click="resetLocalQueue"
-                    >Сбросить ручные даты и порядок</YButton>
+                      >Сбросить ручные даты и порядок</YButton
+                    >
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -292,6 +298,7 @@
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
           @queue-submit="submitLocalQueue"
+          @queue-reset="resetLocalQueue"
         />
       </div>
     </template>
@@ -369,8 +376,13 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 const route = useRoute();
 const permissionsStore = usePermissionsStore();
 const resourceQueue = useResourceProductionQueue(
-  () => ({ entityType: StockOrderType.metall, resourceId: Number(route.params.equipmentId) }),
-  async (): Promise<void> => { await handleProductionTaskUpdated(); }
+  () => ({
+    entityType: StockOrderType.metall,
+    resourceId: Number(route.params.equipmentId)
+  }),
+  async (): Promise<void> => {
+    await handleProductionTaskUpdated();
+  }
 );
 const router = useRouter();
 const {
@@ -1206,28 +1218,53 @@ const openManualStartTimeModal = async (
     await resourceQueue.load({ operationPositionId, assignmentId });
   } catch (error) {
     closeManualStartTimeModal();
-    showMessage('', isClientError(error) ? error.message : 'Не удалось загрузить очередь', 'e');
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось загрузить очередь',
+      'e'
+    );
   }
 };
 
 /** Сохраняет выбранную точку в локальной очереди оборудования. */
-const submitLocalQueue = async (after: ResourceQueueRef | null): Promise<void> => {
+const submitLocalQueue = async (
+  after: ResourceQueueRef | null
+): Promise<void> => {
   if (!manualStartTimeModal.operationPositionId) return;
   try {
-    await resourceQueue.move({ operationPositionId: manualStartTimeModal.operationPositionId, assignmentId: manualStartTimeModal.assignmentId }, after);
+    await resourceQueue.move(
+      {
+        operationPositionId: manualStartTimeModal.operationPositionId,
+        assignmentId: manualStartTimeModal.assignmentId
+      },
+      after
+    );
     closeManualStartTimeModal();
   } catch (error) {
-    showMessage('', isClientError(error) ? error.message : 'Не удалось изменить очередь', 'e');
-    await resourceQueue.load({ operationPositionId: manualStartTimeModal.operationPositionId, assignmentId: manualStartTimeModal.assignmentId });
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await resourceQueue.load({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      assignmentId: manualStartTimeModal.assignmentId
+    });
   }
 };
 
 /** Перенос меняет только автоматические операции деталей выбранного станка. */
-const moveLocalQueueByDrag = async (change: ResourceQueueDrag): Promise<void> => {
+const moveLocalQueueByDrag = async (
+  change: ResourceQueueDrag
+): Promise<void> => {
   try {
     await resourceQueue.drag(change);
   } catch (error) {
-    showMessage('', isClientError(error) ? error.message : 'Не удалось изменить очередь', 'e');
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
     await handleProductionTaskUpdated();
   }
 };
@@ -1236,8 +1273,13 @@ const moveLocalQueueByDrag = async (change: ResourceQueueDrag): Promise<void> =>
 const resetLocalQueue = async (): Promise<void> => {
   try {
     await resourceQueue.reset();
+    closeManualStartTimeModal();
   } catch (error) {
-    showMessage('', isClientError(error) ? error.message : 'Не удалось сбросить очередь', 'e');
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сбросить очередь',
+      'e'
+    );
   }
 };
 
@@ -1260,7 +1302,8 @@ const submitManualStartTime = async (
   additionalMinutes?: number
 ): Promise<void> => {
   // Без id позиции серверный запрос не формируем.
-  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value) return;
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
 
   resourceQueue.busy.value = true;
 

@@ -1,13 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { StockOrderType, type ResourceQueueSnapshot, type ResourceQueueScope } from '@pksep/zod-shared';
+import {
+  StockOrderType,
+  type ResourceQueueSnapshot,
+  type ResourceQueueScope
+} from '@pksep/zod-shared';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 import type { IResourceProductionQueue } from '@/components/ProductionTask/interface/resource-production-queue';
 
 const api = vi.hoisted(() => ({
-  fetchResourceQueue: vi.fn(), fetchMoveResourceQueue: vi.fn(),
-  fetchResetResourceQueue: vi.fn(), message: vi.fn()
+  fetchResourceQueue: vi.fn(),
+  fetchMoveResourceQueue: vi.fn(),
+  fetchResetResourceQueue: vi.fn(),
+  message: vi.fn()
 }));
 vi.mock('@/api/production-task', () => ({ default: (): object => api }));
 vi.mock('@/utils', () => ({ showMessage: api.message }));
@@ -23,37 +29,66 @@ describe('локальная производственная очередь', (
 
   /** Создаёт полный ответ, включая строку, скрытую фильтром таблицы. */
   const snapshot = (pending = false): ResourceQueueSnapshot => ({
-    ...scope, revision: 5, pending, queueStart: new Date(2026, 10, 16, 8), sourceAfter: null,
-    items: [hidden, target].map(ref => ({ ...ref, label: 'ПЗ', productionTaskId: 1, availableStart: new Date(2026, 10, 16, 9) }))
+    ...scope,
+    revision: 5,
+    pending,
+    queueStart: new Date(2026, 10, 16, 8),
+    sourceAfter: null,
+    items: [hidden, target].map(ref => ({
+      ...ref,
+      label: 'ПЗ',
+      productionTaskId: 1,
+      availableStart: new Date(2026, 10, 16, 9)
+    }))
   });
 
   beforeEach((): void => {
     vi.clearAllMocks();
     scope = { entityType: StockOrderType.ass, resourceId: 12 };
     changed.mockResolvedValue(undefined);
-    api.fetchResourceQueue.mockImplementation(async (): Promise<ResourceQueueSnapshot> => snapshot());
-    api.fetchMoveResourceQueue.mockImplementation(async (): Promise<ResourceQueueSnapshot> => snapshot());
-    api.fetchResetResourceQueue.mockImplementation(async (): Promise<ResourceQueueSnapshot> => snapshot());
-    mount(defineComponent({
-      setup(): () => ReturnType<typeof h> {
-        queue = useResourceProductionQueue(() => ({ ...scope }), changed);
-        return (): ReturnType<typeof h> => h('div');
-      }
-    }));
+    api.fetchResourceQueue.mockImplementation(
+      async (): Promise<ResourceQueueSnapshot> => snapshot()
+    );
+    api.fetchMoveResourceQueue.mockImplementation(
+      async (): Promise<ResourceQueueSnapshot> => snapshot()
+    );
+    api.fetchResetResourceQueue.mockImplementation(
+      async (): Promise<ResourceQueueSnapshot> => snapshot()
+    );
+    mount(
+      defineComponent({
+        setup(): () => ReturnType<typeof h> {
+          queue = useResourceProductionQueue(() => ({ ...scope }), changed);
+          return (): ReturnType<typeof h> => h('div');
+        }
+      })
+    );
   });
 
-  afterEach((): void => { vi.useRealTimers(); });
+  afterEach((): void => {
+    vi.useRealTimers();
+  });
 
   it('вставляет перед видимой строкой после её предшественника из полной очереди', async (): Promise<void> => {
     await queue.drag({ source, target, placement: 'before' });
-    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({ ...scope, revision: 5, source, after: hidden });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5,
+      source,
+      after: hidden
+    });
     expect(changed).toHaveBeenCalledOnce();
   });
 
   it('использует один контракт для точки вставки из модалки', async (): Promise<void> => {
     await queue.load(source);
     await queue.move(source, target);
-    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({ ...scope, revision: 5, source, after: target });
+    expect(api.fetchMoveResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5,
+      source,
+      after: target
+    });
   });
 
   it('не отправляет второй перенос до завершения первого расчёта', async (): Promise<void> => {
@@ -83,15 +118,20 @@ describe('локальная производственная очередь', (
   it('сбрасывает настройки только выбранного оборудования с актуальной ревизией', async (): Promise<void> => {
     scope = { entityType: StockOrderType.metall, resourceId: 22 };
     await queue.reset();
-    expect(api.fetchResetResourceQueue).toHaveBeenCalledWith({ ...scope, revision: 5 });
+    expect(api.fetchResetResourceQueue).toHaveBeenCalledWith({
+      ...scope,
+      revision: 5
+    });
   });
 
   it('не отправляет команду в другой ресурс после смены страницы во время чтения', async (): Promise<void> => {
     const old = snapshot();
-    api.fetchResourceQueue.mockImplementationOnce(async (): Promise<ResourceQueueSnapshot> => {
-      scope = { ...scope, resourceId: 99 };
-      return old;
-    });
+    api.fetchResourceQueue.mockImplementationOnce(
+      async (): Promise<ResourceQueueSnapshot> => {
+        scope = { ...scope, resourceId: 99 };
+        return old;
+      }
+    );
     await queue.drag({ source, target, placement: 'after' });
     expect(queue.snapshot.value).toBeNull();
     expect(api.fetchMoveResourceQueue).not.toHaveBeenCalled();

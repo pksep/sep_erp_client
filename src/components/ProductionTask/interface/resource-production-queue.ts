@@ -1,5 +1,9 @@
 import type { Ref } from 'vue';
-import type { ResourceQueueRef, ResourceQueueSnapshot, ResourceQueueDrag } from '@pksep/zod-shared';
+import type {
+  ResourceQueueRef,
+  ResourceQueueSnapshot,
+  ResourceQueueDrag
+} from '@pksep/zod-shared';
 import type { IExecutiveTableItem } from './index';
 import type { IExecutiveDisplayRow } from './executive-display-rows';
 
@@ -16,7 +20,10 @@ export interface IResourceProductionQueue {
   snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
   load: (source?: ResourceQueueRef) => Promise<void>;
-  move: (source: ResourceQueueRef, after: ResourceQueueRef | null) => Promise<void>;
+  move: (
+    source: ResourceQueueRef,
+    after: ResourceQueueRef | null
+  ) => Promise<void>;
   drag: (change: ResourceQueueDrag) => Promise<void>;
   reset: () => Promise<void>;
 }

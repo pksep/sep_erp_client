@@ -117,9 +117,13 @@
         :disabled="props.queueBusy"
         v-model="state.positions"
         class="executive-table__body"
-        :group="props.resourceQueueEnabled ? { name: 'local-equipment-queue', pull: false, put: false } : 'tasks'"
+        :group="
+          props.resourceQueueEnabled
+            ? { name: 'local-equipment-queue', pull: false, put: false }
+            : 'tasks'
+        "
         handle=".drag-handle_active"
-        item-key="operationPosId"
+        :item-key="getEquipmentQueueKey"
         tag="tbody"
         :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
@@ -135,7 +139,10 @@
               <!-- drag -->
               <YTableTd
                 class="executive-table__td drag-handle no-print"
-                :class="{ 'drag-handle_active': props.resourceQueueEnabled && canMoveQueuePosition(item) }"
+                :class="{
+                  'drag-handle_active':
+                    props.resourceQueueEnabled && canMoveQueuePosition(item)
+                }"
                 :data-testid="`${dataTestid}-Tbody-Row${idx}-TdDrag`"
               >
                 <div
@@ -444,7 +451,10 @@ import {
 } from 'vue';
 import vNumberColored from '@/utils/directives/v-number-colored';
 import draggableComponent from 'vuedraggable';
-import type { IEquipmentQueueMoveEvent, IResourceQueueOrderChange } from './interface/resource-production-queue';
+import type {
+  IEquipmentQueueMoveEvent,
+  IResourceQueueOrderChange
+} from './interface/resource-production-queue';
 import getDateTooltip from '@/utils/date/get-date-tooltip';
 import { DateAlertMessage } from '@/utils/enums';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
@@ -550,16 +560,31 @@ const canManageManualStartTime = (item: IExecutiveTableItem): boolean => {
   if (!props.manageManualStartTime || !item.operationPosId) return false;
 
   // Сервер принимает ручную дату только для automatic-типа.
-  return (!props.resourceQueueEnabled || item.productionOperationType === ProductionOperationType.metalworking) && item.workStartCalcType === WorkStartCalcType.automatic;
+  return (
+    (!props.resourceQueueEnabled ||
+      item.productionOperationType === ProductionOperationType.metalworking) &&
+    item.workStartCalcType === WorkStartCalcType.automatic
+  );
 };
 
 /** Ручные даты и сборочные операции не являются участниками очереди станка. */
 const canMoveQueuePosition = (item: IExecutiveTableItem): boolean =>
-  canManageManualStartTime(item) && !item.isManualStartTime && permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
+  canManageManualStartTime(item) &&
+  !item.isManualStartTime &&
+  permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
+
+/** Несколько долей одной операции имеют независимые строки на одном станке. */
+const getEquipmentQueueKey = (item: IExecutiveTableItem): string =>
+  `${item.operationPosId}:${item.assignmentId ?? 0}`;
 
 /** Не позволяет вставить автоматическую строку относительно неучастника очереди. */
 const canMoveEquipmentRow = (event: IEquipmentQueueMoveEvent): boolean =>
-  !props.resourceQueueEnabled || (canMoveQueuePosition(event.draggedContext.element) && Boolean(event.relatedContext.element && canMoveQueuePosition(event.relatedContext.element)));
+  !props.resourceQueueEnabled ||
+  (canMoveQueuePosition(event.draggedContext.element) &&
+    Boolean(
+      event.relatedContext.element &&
+        canMoveQueuePosition(event.relatedContext.element)
+    ));
 
 /**
  * Передаёт выбранную строку в модальное окно страницы.
@@ -570,11 +595,18 @@ const openManualStartTimeEditor = (item: IExecutiveTableItem): void => {
   if (!canManageManualStartTime(item) || !item.operationPosId) return;
 
   // Берём фактический порядок таблицы, учитывая долю разделённой операции.
-  const positionIndex = state.positions.findIndex(position =>
-    position.operationPosId === item.operationPosId &&
-    (position.assignmentId ?? null) === (item.assignmentId ?? null));
-  const startTime = props.resourceQueueEnabled ? item.startTimeValue : getManualStartTimeEditorValue(
-    item.startTimeValue, Boolean(item.isManualStartTime), state.positions[positionIndex - 1]?.calculatedTime);
+  const positionIndex = state.positions.findIndex(
+    position =>
+      position.operationPosId === item.operationPosId &&
+      (position.assignmentId ?? null) === (item.assignmentId ?? null)
+  );
+  const startTime = props.resourceQueueEnabled
+    ? item.startTimeValue
+    : getManualStartTimeEditorValue(
+        item.startTimeValue,
+        Boolean(item.isManualStartTime),
+        state.positions[positionIndex - 1]?.calculatedTime
+      );
 
   emit(
     'unmount-edit-start-time',
@@ -595,6 +627,7 @@ const renderStartTimeControl = (item: IExecutiveTableItem): VNodeChild => {
   const indicator = h(WorkStartCalcTypeIcon, {
     workStartCalcType: item.workStartCalcType,
     isManualStartTime: item.isManualStartTime,
+    isManualQueuePosition: item.isManualQueuePosition,
     dataTestid: `${props.dataTestid}-Row${item.id}-WorkStartCalcType`
   });
 
@@ -1470,7 +1503,8 @@ const renderStartTimeCell = (
         alert.className,
         getOperationPathWorkStartBorderClass(
           data.item.workStartCalcType,
-          data.item.isManualStartTime
+          data.item.isManualStartTime,
+          data.item.isManualQueuePosition
         )
       ],
       'data-testid': `${props.dataTestid}-Row${data.item.id}-RequiredTime`
@@ -2857,15 +2891,23 @@ const handleClickMark = (
 };
 
 /** Передаёт перенос одной строки в локальную очередь выбранного оборудования. */
-const handleChangeOrder = (val: IResourceQueueOrderChange<IExecutiveTableItem>): void => {
+const handleChangeOrder = (
+  val: IResourceQueueOrderChange<IExecutiveTableItem>
+): void => {
   const target = props.items[val.moved.newIndex];
 
   if (props.resourceQueueEnabled) {
     const source = val.moved.element;
     if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
     emit('resource-queue-move', {
-      source: { operationPositionId: source.operationPosId, assignmentId: source.assignmentId ?? null },
-      target: { operationPositionId: target.operationPosId, assignmentId: target.assignmentId ?? null },
+      source: {
+        operationPositionId: source.operationPosId,
+        assignmentId: source.assignmentId ?? null
+      },
+      target: {
+        operationPositionId: target.operationPosId,
+        assignmentId: target.assignmentId ?? null
+      },
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
     });
 

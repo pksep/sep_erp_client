@@ -104,6 +104,7 @@ export interface IExecutiveTableItem {
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  isManualQueuePosition?: boolean;
   assignmentId?: number | null;
   workStartCalcType?: string;
   prevOperation?: IShortOperationItem;
@@ -272,6 +273,7 @@ export interface IExecutiveContentItem
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  isManualQueuePosition?: boolean;
   assignmentId?: number | null;
   workStartCalcType?: string;
   workStartReadinessDelay?: string;

@@ -111,7 +111,11 @@
           v-model="displayRows"
           :disabled="props.queueBusy"
           class="table-yui-kit__body"
-          :group="props.resourceQueueEnabled ? { name: 'local-user-queue', pull: false, put: false } : 'positions'"
+          :group="
+            props.resourceQueueEnabled
+              ? { name: 'local-user-queue', pull: false, put: false }
+              : 'positions'
+          "
           handle=".drag-handle_active"
           style="display: contents"
           tag="tbody"
@@ -146,10 +150,10 @@
                   <YTableTd
                     class="executive-table__td drag-handle"
                     :class="{
-                      'drag-handle_active':
-                        props.resourceQueueEnabled
-                          ? canMoveQueuePosition(position)
-                          : position.type !== IzdType.detal && position?.currentOperation?.typeOperationId !== 26
+                      'drag-handle_active': props.resourceQueueEnabled
+                        ? canMoveQueuePosition(position)
+                        : position.type !== IzdType.detal &&
+                          position?.currentOperation?.typeOperationId !== 26
                     }"
                     :data-testid="`${dataTestid}-Tbody-Row${pIdx}-TdDrag`"
                   >
@@ -556,15 +560,17 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   event.draggedContext.element.kind === 'production' &&
   event.relatedContext.element?.kind !== 'additional' &&
-  (!props.resourceQueueEnabled || (
-    canMoveQueuePosition(event.draggedContext.element.position) &&
-    event.relatedContext.element?.kind === 'production' &&
-    canMoveQueuePosition(event.relatedContext.element.position)
-  ));
+  (!props.resourceQueueEnabled ||
+    (canMoveQueuePosition(event.draggedContext.element.position) &&
+      event.relatedContext.element?.kind === 'production' &&
+      canMoveQueuePosition(event.relatedContext.element.position)));
 
 /** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
 const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
-  position.type !== IzdType.detal && position.workStartCalcType === WorkStartCalcType.automatic && !position.isManualStartTime && permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
+  position.type !== IzdType.detal &&
+  position.workStartCalcType === WorkStartCalcType.automatic &&
+  !position.isManualStartTime &&
+  permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /**
  * Проверяет, доступно ли ручное начало для строки текущей страницы.
@@ -576,7 +582,10 @@ const canManageManualStartTime = (position: IExecutiveContentItem): boolean => {
   if (!props.manageManualStartTime) return false;
 
   // Сервер принимает ручную дату только для automatic-типа.
-  return (!props.resourceQueueEnabled || position.type !== IzdType.detal) && position.workStartCalcType === WorkStartCalcType.automatic;
+  return (
+    (!props.resourceQueueEnabled || position.type !== IzdType.detal) &&
+    position.workStartCalcType === WorkStartCalcType.automatic
+  );
 };
 
 /**
@@ -588,11 +597,18 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
   if (!canManageManualStartTime(position)) return;
 
   // Порядок на экране может отличаться от исходного массива после перетаскивания.
-  const positionIndex = state.positions.findIndex(item =>
-    item.operationPositionId === position.operationPositionId &&
-    (item.assignmentId ?? null) === (position.assignmentId ?? null));
-  const startTime = props.resourceQueueEnabled ? position.startTimeValue : getManualStartTimeEditorValue(
-    position.startTimeValue, Boolean(position.isManualStartTime), state.positions[positionIndex - 1]?.requiredTime);
+  const positionIndex = state.positions.findIndex(
+    item =>
+      item.operationPositionId === position.operationPositionId &&
+      (item.assignmentId ?? null) === (position.assignmentId ?? null)
+  );
+  const startTime = props.resourceQueueEnabled
+    ? position.startTimeValue
+    : getManualStartTimeEditorValue(
+        position.startTimeValue,
+        Boolean(position.isManualStartTime),
+        state.positions[positionIndex - 1]?.requiredTime
+      );
 
   emit(
     'unmount-edit-start-time',
@@ -615,6 +631,7 @@ const renderStartTimeControl = (
   const indicator = h(WorkStartCalcTypeIcon, {
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
+    isManualQueuePosition: position.isManualQueuePosition,
     dataTestid: `${props.dataTestid}-Row${position.id}-WorkStartCalcType`
   });
 
@@ -1604,7 +1621,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                   alert.className,
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
-                    data.position.isManualStartTime
+                    data.position.isManualStartTime,
+                    data.position.isManualQueuePosition
                   )
                 ]
               },
@@ -2607,8 +2625,14 @@ const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
   if (props.resourceQueueEnabled) {
     if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
     emit('resource-queue-move', {
-      source: { operationPositionId: source.operationPositionId, assignmentId: source.assignmentId ?? null },
-      target: { operationPositionId: target.operationPositionId, assignmentId: target.assignmentId ?? null },
+      source: {
+        operationPositionId: source.operationPositionId,
+        assignmentId: source.assignmentId ?? null
+      },
+      target: {
+        operationPositionId: target.operationPositionId,
+        assignmentId: target.assignmentId ?? null
+      },
       placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
     });
 

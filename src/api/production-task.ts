@@ -44,7 +44,12 @@ import {
   ModelStartTime
 } from '@pksep/zod-shared';
 import { ResourceWorkdaySchema, type ResourceWorkday } from '@pksep/zod-shared';
-import type { ResourceQueuePreview, ResourceQueueMove, ResourceQueueReset, ResourceQueueSnapshot } from '@pksep/zod-shared';
+import type {
+  ResourceQueuePreview,
+  ResourceQueueMove,
+  ResourceQueueReset,
+  ResourceQueueSnapshot
+} from '@pksep/zod-shared';
 import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
@@ -526,22 +531,40 @@ const useProductionTask = () => {
   };
 
   /** Получает полную очередь ресурса с точками вставки выбранной строки. */
-  const fetchResourceQueue = async (data: ResourceQueuePreview): Promise<ResourceQueueSnapshot> => {
-    const result = await serverApi.post('/production-task/resource-queue/preview', data, { parsed: true });
+  const fetchResourceQueue = async (
+    data: ResourceQueuePreview
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.post(
+      '/production-task/resource-queue/preview',
+      data,
+      { parsed: true }
+    );
 
     return ResourceQueueSnapshotSchema.parse(result);
   };
 
   /** Вставляет строку в локальную последовательность без перестановки целых ПЗ. */
-  const fetchMoveResourceQueue = async (data: ResourceQueueMove): Promise<ResourceQueueSnapshot> => {
-    const result = await serverApi.put('/production-task/resource-queue/order', data, { parsed: true });
+  const fetchMoveResourceQueue = async (
+    data: ResourceQueueMove
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/order',
+      data,
+      { parsed: true }
+    );
 
     return ResourceQueueSnapshotSchema.parse(result);
   };
 
   /** Снимает ручные начала и порядок только выбранной производственной очереди. */
-  const fetchResetResourceQueue = async (data: ResourceQueueReset): Promise<ResourceQueueSnapshot> => {
-    const result = await serverApi.put('/production-task/resource-queue/reset', data, { parsed: true });
+  const fetchResetResourceQueue = async (
+    data: ResourceQueueReset
+  ): Promise<ResourceQueueSnapshot> => {
+    const result = await serverApi.put(
+      '/production-task/resource-queue/reset',
+      data,
+      { parsed: true }
+    );
 
     return ResourceQueueSnapshotSchema.parse(result);
   };

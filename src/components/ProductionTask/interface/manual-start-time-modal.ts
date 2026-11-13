@@ -1,9 +1,14 @@
 import type { IYModal } from '@/UI/interfaces/interfaces';
-import type { ResourceQueueRef, ResourceQueueSnapshot } from '@pksep/zod-shared';
+import type {
+  ResourceQueueRef,
+  ResourceQueueSnapshot
+} from '@pksep/zod-shared';
 
 export interface IManualStartTimeCalendarChange {
   date: Date | null;
 }
+
+export type ManualStartTimeMode = 'automatic' | 'manual';
 
 export type ManualStartTimeUnit = 'hours' | 'minutes';
 
@@ -44,4 +49,5 @@ export interface IManualStartTimeModalEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-submit', time: Date | null, additionalMinutes?: number): void;
   (e: 'queue-submit', after: ResourceQueueRef | null): void;
+  (e: 'queue-reset'): void;
 }

@@ -503,6 +503,7 @@ const useTaskByEquipmentTable = (options: ITaskByEquipmentTableOptions) => {
         : '-',
       startTimeValue: item.startTime,
       isManualStartTime: item.isManualStartTime,
+      isManualQueuePosition: item.isManualQueuePosition,
       assignmentId: item.assignmentId ?? null,
       workStartCalcType: item.workStartCalcType,
       workStartReadinessDelay:
