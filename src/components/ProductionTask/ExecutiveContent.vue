@@ -109,17 +109,17 @@
       <template #body-group>
         <Draggable
           v-model="displayRows"
-          :disabled="props.queueBusy"
           class="table-yui-kit__body"
+          handle=".drag-handle_active"
+          style="display: contents"
+          tag="tbody"
+          :data-testid="`${dataTestid}-Tbody`"
+          :disabled="props.queueBusy"
           :group="
             props.resourceQueueEnabled
               ? { name: 'local-user-queue', pull: false, put: false }
               : 'positions'
           "
-          handle=".drag-handle_active"
-          style="display: contents"
-          tag="tbody"
-          :data-testid="`${dataTestid}-Tbody`"
           :item-key="getPositionKey"
           :move="canMoveDisplayRow"
           @change="handleChangeOrder"

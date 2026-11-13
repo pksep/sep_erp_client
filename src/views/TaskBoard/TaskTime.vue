@@ -107,6 +107,7 @@
       :data-testid="`${props.dataTestid}-Modal`"
       :is-saving="state.isSaving"
       :open="state.isFormOpen"
+      :users="props.users"
       @unmount-close="state.isFormOpen = false"
       @unmount-save="createTimeEntry"
     />

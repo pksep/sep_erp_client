@@ -97,6 +97,12 @@ export const TIME_TRACKING_VIEW_PERMISSION = {
   action: 'view'
 } as const satisfies IPermissionRequirement;
 
+/** Независимое управление добавлением самостоятельных записей времени. */
+export const TIME_TRACKING_CREATE_PERMISSION = {
+  resource: 'general.time-tracking',
+  action: 'create'
+} as const satisfies IPermissionRequirement;
+
 /** Разрешение на просмотр истории изменений. */
 export const ACTION_HISTORY_VIEW_PERMISSION = {
   resource: 'control.actions',

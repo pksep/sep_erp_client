@@ -114,17 +114,17 @@
 
     <template #body-group>
       <draggableComponent
-        :disabled="props.queueBusy"
         v-model="state.positions"
         class="executive-table__body"
+        handle=".drag-handle_active"
+        tag="tbody"
+        :disabled="props.queueBusy"
         :group="
           props.resourceQueueEnabled
             ? { name: 'local-equipment-queue', pull: false, put: false }
             : 'tasks'
         "
-        handle=".drag-handle_active"
         :item-key="getEquipmentQueueKey"
-        tag="tbody"
         :move="canMoveEquipmentRow"
         @change="handleChangeOrder"
       >

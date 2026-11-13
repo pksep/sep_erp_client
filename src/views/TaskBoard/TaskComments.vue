@@ -58,6 +58,7 @@
           :data-testid="`${props.dataTestid}-Time`"
           :read-only="props.readOnly"
           :task-id="props.taskId"
+          :users="props.users"
         />
       </KeepAlive>
     </div>
