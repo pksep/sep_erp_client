@@ -89,7 +89,17 @@ describe('Встраивание в автоматическую очередь'
   it('разрешает календарь и прибавки только после выбора «Остальные»', async (): Promise<void> => {
     const wrapper = mountEditor();
     await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
-    await wrapper.get('select').setValue('manual');
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    expect(
+      wrapper
+        .get('[data-testid="ManualStartTimeModal-Mode-OptionsList"]')
+        .isVisible()
+    ).toBe(true);
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-1"]')
+      .trigger('click');
     expect(wrapper.find('col-cal').exists()).toBe(true);
     expect(wrapper.findComponent(TimePicker).exists()).toBe(true);
     expect(
@@ -101,6 +111,39 @@ describe('Встраивание в автоматическую очередь'
       .trigger('click');
     expect(wrapper.emitted('unmount-submit')).toBeDefined();
     expect(wrapper.emitted('queue-submit')).toBeUndefined();
+
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-0"]')
+      .trigger('click');
+    expect(wrapper.find('col-cal').exists()).toBe(false);
+    expect(wrapper.findComponent(TimePicker).exists()).toBe(false);
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
+    expect(wrapper.get('.manual-start-time-modal__mode').text()).toContain(
+      'Автоматический'
+    );
+  });
+
+  it('блокирует смену режима при сохранении, даже если меню уже открыто', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    await wrapper.setProps({ submitting: true });
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-1"]')
+      .trigger('click');
+
+    expect(wrapper.find('col-cal').exists()).toBe(false);
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
+    expect(
+      wrapper
+        .get('[data-testid="ManualStartTimeModal-Mode-OptionsList"]')
+        .isVisible()
+    ).toBe(false);
   });
 });
 

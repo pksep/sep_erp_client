@@ -2,14 +2,14 @@
   <YModal
     aria-labelledby="manual-start-time-modal-title"
     class="manual-start-time-modal"
-    :class="{ 'manual-start-time-modal_queue': props.queueEnabled }"
     position="center"
+    :class="{ 'manual-start-time-modal_queue': props.queueEnabled }"
+    :open="props.open"
     :width="
       props.queueEnabled
         ? 'min(600px, calc(100vw - 32px))'
         : 'min(586px, calc(100vw - 32px))'
     "
-    :open="props.open"
     @close="closeModal"
   >
     <section class="manual-start-time-modal__content">
@@ -20,17 +20,18 @@
         {{ props.title }}
       </h3>
 
-      <label v-if="props.queueEnabled" class="manual-start-time-modal__mode">
-        <span>Тип расчета:</span>
-        <select
-          v-model="queueMode"
-          :disabled="props.submitting"
-          aria-label="Тип расчёта"
-        >
-          <option value="automatic">Автоматический</option>
-          <option value="manual">Остальные</option>
-        </select>
-      </label>
+      <YBaseFilter
+        v-if="props.queueEnabled"
+        aria-label="Тип расчёта"
+        class="manual-start-time-modal__mode"
+        data-testid="ManualStartTimeModal-Mode"
+        role="group"
+        title="Тип расчета:"
+        :disabled="props.submitting"
+        :model-value="queueMode"
+        :options="queueModeOptions"
+        @update:model-value="changeQueueMode"
+      />
 
       <div
         v-if="isAutomaticQueue"
@@ -38,9 +39,9 @@
       >
         <div class="manual-start-time-modal__queue-label">Выбор даты</div>
         <div
+          aria-label="Точка вставки в очередь"
           class="manual-start-time-modal__queue"
           role="radiogroup"
-          aria-label="Точка вставки в очередь"
           :aria-busy="props.queueSnapshot?.pending || !props.queueSnapshot"
         >
           <p v-if="!props.queueSnapshot" role="status">
@@ -55,11 +56,14 @@
               <input
                 v-model="selectedQueueKey"
                 type="radio"
-                :name="editorId"
                 value="start"
                 :disabled="props.submitting || props.queueSnapshot.pending"
+                :name="editorId"
               />
-              <span>В начало списка</span>
+              <span>
+                В начало списка
+                {{ formatQueueOption(props.queueSnapshot.queueStart) }}
+              </span>
             </label>
             <label
               v-for="item in props.queueSnapshot.items"
@@ -71,16 +75,16 @@
               <input
                 v-model="selectedQueueKey"
                 type="radio"
-                :name="editorId"
-                :value="queueKey(item)"
                 :aria-label="`${formatQueueTime(item.availableStart)} · после ${item.label}`"
                 :disabled="props.submitting || props.queueSnapshot.pending"
+                :name="editorId"
+                :value="queueKey(item)"
               />
               <span>{{ formatQueueOption(item.availableStart) }}</span>
             </label>
           </template>
         </div>
-        <div class="manual-start-time-modal__queue-result" aria-live="polite">
+        <div aria-live="polite" class="manual-start-time-modal__queue-result">
           <div
             class="manual-start-time-modal__queue-card manual-start-time-modal__queue-card_new"
           >
@@ -204,9 +208,9 @@
       <div class="manual-start-time-modal__actions">
         <YButton
           aria-label="Переключить ввод времени"
-          :disabled="isAutomaticQueue || props.submitting"
           class="manual-start-time-modal__clock"
           :aria-pressed="timePicker?.isClockOpen ?? false"
+          :disabled="isAutomaticQueue || props.submitting"
           :size="SizesEnum.little"
           :type="ButtonTypeEnum.ghost"
           @click="toggleClock"
@@ -237,12 +241,12 @@
               ? !props.queueSnapshot || props.queueSnapshot.pending
               : !props.isManualStartTime)
           "
+          :size="SizesEnum.little"
           :title="
             props.queueEnabled
               ? 'Сбросить все ручные даты и порядок текущего исполнителя или станка'
               : undefined
           "
-          :size="SizesEnum.little"
           :type="ButtonTypeEnum.secondary"
           @click="resetStartTime"
         >
@@ -278,6 +282,7 @@ import type {
   ManualStartTimeUnit
 } from '@/components/ProductionTask/interface/manual-start-time-modal';
 import {
+  BaseFilter as YBaseFilter,
   Button as YButton,
   ButtonTypeEnum,
   Icon as YIcon,
@@ -287,6 +292,7 @@ import {
   SizesEnum,
   TimePicker as YTimePicker
 } from '@pksep/yui';
+import type { IOption } from '@/components/interface';
 import {
   computed,
   nextTick,
@@ -296,7 +302,10 @@ import {
   useTemplateRef,
   watch
 } from 'vue';
-import type { ResourceQueueRef } from '@pksep/zod-shared';
+import type {
+  ResourceQueueRef,
+  ResourceQueueSnapshot
+} from '@pksep/zod-shared';
 
 defineOptions({ name: 'ManualStartTimeModal' });
 
@@ -312,6 +321,19 @@ const props = withDefaults(defineProps<IManualStartTimeModalProps>(), {
 const emit = defineEmits<IManualStartTimeModalEmit>();
 const editorId = useId();
 const queueMode = ref<ManualStartTimeMode>('automatic');
+const queueModeOptions: IOption<ManualStartTimeMode>[] = [
+  { key: 'automatic', value: 'Автоматический' },
+  { key: 'manual', value: 'Остальные' }
+];
+
+/** Принимает только одиночный режим и сохраняет блокировку на время отправки. */
+const changeQueueMode = (value: string | string[]): void => {
+  // Общий dropdown поддерживает множественный выбор; здесь разрешены два режима.
+  if (!props.submitting && (value === 'automatic' || value === 'manual')) {
+    queueMode.value = value;
+  }
+};
+
 const isAutomaticQueue = computed((): boolean =>
   Boolean(props.queueEnabled && queueMode.value === 'automatic')
 );
@@ -320,12 +342,14 @@ const selectedQueueKey = ref('start');
 /** Различает назначения даже при одинаковой дате окончания. */
 const queueKey = (item: ResourceQueueRef): string =>
   `${item.operationPositionId}:${item.assignmentId ?? 0}`;
-const selectedQueueItem = computed(() =>
+const selectedQueueItem = computed<
+  ResourceQueueSnapshot['items'][number] | undefined
+>(() =>
   props.queueSnapshot?.items.find(
     item => queueKey(item) === selectedQueueKey.value
   )
 );
-const selectedQueueTime = computed(() =>
+const selectedQueueTime = computed<Date | null | undefined>(() =>
   selectedQueueKey.value === 'start'
     ? props.queueSnapshot?.queueStart
     : selectedQueueItem.value?.availableStart
@@ -576,28 +600,14 @@ watch(
 }
 
 .manual-start-time-modal__mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
+  width: fit-content;
   margin-bottom: 16px;
-  border: 1px solid var(--border-table);
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-size: 14px;
 }
 
-.manual-start-time-modal__mode select {
-  width: 120px;
-  padding: 2px 4px;
-  border: 0;
-  border-radius: 3px;
-  background: var(--action-secondary-bg);
-  color: var(--text-link);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+/* Штатный список привязан к полю через CSS anchor, а не к ширине окна. */
+.manual-start-time-modal__mode :deep(.filter__options) {
+  box-sizing: border-box;
+  width: anchor-size(width);
 }
 
 .manual-start-time-modal__queue-layout {
@@ -620,7 +630,8 @@ watch(
   align-content: start;
   gap: 10px 6px;
   overflow-y: auto;
-  padding-right: 8px;
+  /* Оставляем место для рамки и фокуса у краёв прокручиваемой области. */
+  padding: 3px 8px 3px 3px;
   scrollbar-color: var(--text-link) transparent;
   scrollbar-width: thin;
 }
