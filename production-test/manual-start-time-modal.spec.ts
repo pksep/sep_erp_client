@@ -2,8 +2,150 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { TimePicker } from '@pksep/yui';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { StockOrderType, type ResourceQueueSnapshot } from '@pksep/zod-shared';
 
 enableAutoUnmount(afterEach);
+
+describe('Встраивание в автоматическую очередь', (): void => {
+  const snapshot: ResourceQueueSnapshot = {
+    entityType: StockOrderType.ass,
+    resourceId: 1,
+    revision: 2,
+    pending: false,
+    queueStart: new Date(2026, 10, 16, 8),
+    sourceAfter: null,
+    items: [
+      {
+        operationPositionId: 10,
+        assignmentId: 21,
+        productionTaskId: 101,
+        label: 'ПЗ №101',
+        availableStart: new Date(2026, 10, 16, 9)
+      },
+      {
+        operationPositionId: 10,
+        assignmentId: 22,
+        productionTaskId: 101,
+        label: 'ПЗ №101 · доля 2',
+        availableStart: new Date(2026, 10, 16, 9)
+      }
+    ]
+  };
+
+  it('выбирает по идентичности доли, скрывает ручные прибавки и передаёт связь вместо даты', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    expect(wrapper.find('col-cal').exists()).toBe(false);
+    expect(wrapper.findComponent(TimePicker).exists()).toBe(false);
+    expect(
+      wrapper.find('[data-testid="ManualStartTimeModal-Add-hours"]').exists()
+    ).toBe(false);
+    expect(wrapper.find('.manual-start-time-modal__reset').exists()).toBe(true);
+    await wrapper.findAll('input[type="radio"]')[2].setValue();
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('queue-submit')).toEqual([
+      [{ operationPositionId: 10, assignmentId: 22 }]
+    ]);
+    expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+    expect(wrapper.get('output').attributes('title')).toContain('16.11.2026');
+  });
+
+  it('сохраняет прежнее место строки при открытии и блокирует сохранение незавершённого расчёта', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({
+      queueEnabled: true,
+      queueSnapshot: {
+        ...snapshot,
+        pending: true,
+        sourceAfter: { operationPositionId: 10, assignmentId: 21 }
+      }
+    });
+    expect(wrapper.findAll('input[type="radio"]')[1].element.checked).toBe(
+      true
+    );
+    expect(
+      wrapper
+        .get('.manual-start-time-modal__actions button:last-child')
+        .attributes('disabled')
+    ).toBeDefined();
+  });
+
+  it('сбрасывает всю очередь отдельным событием и сохраняет прежнее начало рядом с новым', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    expect(
+      wrapper.findAll('.manual-start-time-modal__queue-card')
+    ).toHaveLength(2);
+    expect(
+      wrapper.findAll('.manual-start-time-modal__queue-card')[1].text()
+    ).toContain('08:30');
+    await wrapper.get('.manual-start-time-modal__reset').trigger('click');
+    expect(wrapper.emitted('queue-reset')).toEqual([[]]);
+    expect(wrapper.emitted('unmount-submit')).toBeUndefined();
+  });
+
+  it('разрешает календарь и прибавки только после выбора «Остальные»', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    expect(
+      wrapper
+        .get('[data-testid="ManualStartTimeModal-Mode-OptionsList"]')
+        .isVisible()
+    ).toBe(true);
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-1"]')
+      .trigger('click');
+    expect(wrapper.find('col-cal').exists()).toBe(true);
+    expect(wrapper.findComponent(TimePicker).exists()).toBe(true);
+    expect(
+      wrapper.find('[data-testid="ManualStartTimeModal-Add-hours"]').exists()
+    ).toBe(true);
+    expect(wrapper.find('input[type="radio"]').exists()).toBe(false);
+    await wrapper
+      .get('.manual-start-time-modal__actions button:last-child')
+      .trigger('click');
+    expect(wrapper.emitted('unmount-submit')).toBeDefined();
+    expect(wrapper.emitted('queue-submit')).toBeUndefined();
+
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-0"]')
+      .trigger('click');
+    expect(wrapper.find('col-cal').exists()).toBe(false);
+    expect(wrapper.findComponent(TimePicker).exists()).toBe(false);
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
+    expect(wrapper.get('.manual-start-time-modal__mode').text()).toContain(
+      'Автоматический'
+    );
+  });
+
+  it('блокирует смену режима при сохранении, даже если меню уже открыто', async (): Promise<void> => {
+    const wrapper = mountEditor();
+    await wrapper.setProps({ queueEnabled: true, queueSnapshot: snapshot });
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Current"]')
+      .trigger('click');
+    await wrapper.setProps({ submitting: true });
+    await wrapper
+      .get('[data-testid="ManualStartTimeModal-Mode-Options-1"]')
+      .trigger('click');
+
+    expect(wrapper.find('col-cal').exists()).toBe(false);
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(3);
+    expect(
+      wrapper
+        .get('[data-testid="ManualStartTimeModal-Mode-OptionsList"]')
+        .isVisible()
+    ).toBe(false);
+  });
+});
 
 /** Открывает настоящий редактор с исходной датой строки. */
 const mountEditor = (
