@@ -48,13 +48,23 @@
             <YIcon name="plus" :height="14" :width="14" />
           </YButton>
         </div>
-        <YSwitch
-          data-testid="TimeTracking-Source"
-          theme="default"
-          :default-value="sourceMode"
-          :items="sourceModes"
-          @change="changeSource"
-        />
+        <div class="time-sheet__switches">
+          <YSwitch
+            data-testid="TimeTracking-Source"
+            theme="default"
+            :default-value="sourceMode"
+            :items="sourceModes"
+            @change="changeSource"
+          />
+          <YSwitch
+            data-testid="TimeTracking-View"
+            data-tour-id="TimeTracking-View"
+            theme="default"
+            :default-value="viewMode"
+            :items="viewModes"
+            @change="changeView"
+          />
+        </div>
       </div>
       <p v-if="!canReadTasks" class="time-sheet__access-note">
         Время задач недоступно для вашей роли
@@ -63,7 +73,24 @@
         Время результатов работ недоступно для вашей роли
       </p>
 
-      <div ref="tableWrapper" class="time-sheet__table-wrapper">
+      <KeepAlive>
+        <TimeTrackingAnalytics
+          v-if="viewMode === 'Аналитика'"
+          :days="days"
+          :employees="rows"
+          :entries="visibleEntries"
+          :error="
+            error || (!canReadReport ? 'Нет доступа к учёту времени' : '')
+          "
+          :loading="loading"
+          @select="openChartSelection"
+        />
+      </KeepAlive>
+      <div
+        v-show="viewMode === 'Таблица'"
+        ref="tableWrapper"
+        class="time-sheet__table-wrapper"
+      >
         <YTable
           class="time-sheet__table"
           data-testid="TimeTracking-Table"
@@ -219,7 +246,7 @@
           </template>
         </YTable>
       </div>
-      <div class="time-sheet__actions">
+      <div v-show="viewMode === 'Таблица'" class="time-sheet__actions">
         <TableExcelExportControl
           data-testid="TimeTracking-ExcelExport"
           data-tour-id="TimeTracking-ExcelExport"
@@ -242,24 +269,41 @@
       :open="Boolean(selection)"
       @unmount-close="selection = null"
     >
-      <template #title>Учёт времени сотрудника</template>
-      <p class="time-details__metadata">Сотрудник: {{ selection?.employee }}</p>
+      <template #title>{{
+        selection?.employeeKey ? 'Учёт времени сотрудника' : 'Учёт времени'
+      }}</template>
+      <p class="time-details__metadata">
+        {{ selection?.employeeKey ? 'Сотрудник' : 'Сотрудники' }}:
+        {{ selection?.employee || 'Все выбранные' }}
+      </p>
       <p class="time-details__metadata">Период: {{ selectedPeriodLabel }}</p>
+      <p v-if="selection?.source" class="time-details__metadata">
+        Источник: {{ sourceLabel(selection.source) }}
+      </p>
       <YTable
         class="time-details__table"
         data-testid="TimeTracking-DetailsTable"
-        :column-count="4"
+        :column-count="selection?.employeeKey ? 5 : 6"
       >
         <template #colspan>
           <col class="time-details__date-col" />
+          <col
+            v-if="!selection?.employeeKey"
+            class="time-details__employee-col"
+          />
           <col class="time-details__type-col" />
+          <col class="time-details__record-col" />
           <col />
           <col class="time-details__time-col" />
         </template>
         <template #head>
           <YHeadTableRow>
             <YTableTh scope="col">Дата</YTableTh>
+            <YTableTh v-if="!selection?.employeeKey" scope="col"
+              >Сотрудник</YTableTh
+            >
             <YTableTh scope="col">Тип</YTableTh>
+            <YTableTh scope="col">Запись</YTableTh>
             <YTableTh scope="col">Комментарий</YTableTh>
             <YTableTh scope="col">Время</YTableTh>
           </YHeadTableRow>
@@ -267,7 +311,17 @@
         <template #body>
           <YTableRow v-for="entry in selectedEntries" :key="entry.key">
             <YTableTd>{{ formatEntryDate(entry.date) }}</YTableTd>
-            <YTableTd>
+            <YTableTd v-if="!selection?.employeeKey">{{
+              entry.employee
+            }}</YTableTd>
+            <YTableTd>{{
+              entry.source === 'task'
+                ? 'Задача'
+                : entry.source === 'work'
+                  ? 'Отметка'
+                  : 'Запись времени'
+            }}</YTableTd>
+            <YTableTd class="time-details__record">
               <span v-if="entry.source === 'manual'">Запись времени</span>
               <button
                 v-else
@@ -278,8 +332,9 @@
                 "
                 @click="openRecord(entry)"
               >
-                {{ entry.source === 'task' ? 'Задача' : 'Отметка' }}
+                {{ entry.title }}
               </button>
+              <span v-if="entry.context">{{ entry.context }}</span>
             </YTableTd>
             <YTableTd class="time-details__comment">{{
               entry.comment
@@ -290,7 +345,9 @@
             class="time-sheet__summary"
             data-testid="TimeTracking-DetailsTotal"
           >
-            <YTableTd class="time-sheet__summary-label" colspan="3"
+            <YTableTd
+              class="time-sheet__summary-label"
+              :colspan="selection?.employeeKey ? 4 : 5"
               >Итого:</YTableTd
             >
             <YTableTd>{{ formatTrackedTime(selectedTotal) }}</YTableTd>
@@ -330,7 +387,6 @@ import {
   defineAsyncComponent,
   nextTick,
   onBeforeUnmount,
-  onMounted,
   ref,
   watch
 } from 'vue';
@@ -350,6 +406,7 @@ import type {
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalTaskTime from '@/views/TaskBoard/ModalTaskTime.vue';
+import TimeTrackingAnalytics from './TimeTrackingAnalytics.vue';
 import useBoardApi, { extractBoardApiError } from '@/api/board';
 import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
 import type { ICreateTaskTimeEntryPayload } from '@/views/TaskBoard/interface/task-time';
@@ -368,6 +425,7 @@ import {
 import { loadTaskTime, loadWorkTime } from './load-time-entries';
 import {
   buildTimeRows,
+  filterTimeSelection,
   formatTrackedTime,
   getTimeDays,
   getTimeMonthRange,
@@ -385,6 +443,7 @@ import type {
   ITimeRow,
   ITimeSelection
 } from './interface/time-tracking';
+import type { TimeSource } from './interface/time-tracking';
 
 const ProjectPage = defineAsyncComponent(
   () => import('@/views/TaskBoard/ProjectPage.vue')
@@ -405,6 +464,8 @@ const { range, handleChange } = useCalendar({
 });
 const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
 const sourceMode = ref('Все записи');
+const viewModes = ['Таблица', 'Аналитика'];
+const viewMode = ref('Аналитика');
 const tableWrapper = ref<HTMLElement | null>(null);
 const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
@@ -579,17 +640,19 @@ const dayTotals = computed(() =>
   )
 );
 const selectedEntries = computed(() =>
-  visibleEntries.value
-    .filter(entry => entry.employeeKey === selection.value?.employeeKey)
-    .sort((left, right) => left.date.localeCompare(right.date))
+  filterTimeSelection(visibleEntries.value, selection.value).sort(
+    (left, right) => left.date.localeCompare(right.date)
+  )
 );
 const selectedTotal = computed(() =>
   selectedEntries.value.reduce((sum, entry) => sum + entry.minutes, 0)
 );
 const selectedPeriodLabel = computed(() =>
-  days.value.length
-    ? `${formatEntryDate(days.value[0].key)} – ${formatEntryDate(days.value[days.value.length - 1].key)}`
-    : ''
+  selection.value?.date
+    ? formatEntryDate(selection.value.date)
+    : days.value.length
+      ? `${formatEntryDate(days.value[0].key)} – ${formatEntryDate(days.value[days.value.length - 1].key)}`
+      : ''
 );
 let requestId = 0;
 
@@ -621,9 +684,7 @@ async function load(keepSelection = false): Promise<void> {
       entries.value = [...work, ...tasks, ...manual];
       if (
         selection.value &&
-        !entries.value.some(
-          entry => entry.employeeKey === selection.value?.employeeKey
-        )
+        !filterTimeSelection(entries.value, selection.value).length
       ) {
         selection.value = null;
       }
@@ -683,9 +744,40 @@ function changeSource({ value }: ISwitchEmitItem<string>): void {
   sourceRecord.value = null;
 }
 
+/** Меняет представление уже загруженного отчёта, сохраняя период и фильтры. */
+function changeView({ value }: ISwitchEmitItem<string>): void {
+  if (viewModes.includes(value)) viewMode.value = value;
+}
+
 /** Открывает записи сотрудника за весь период календаря с текущим фильтром источника. */
 function openCell(row: ITimeRow): void {
   selection.value = { employeeKey: row.key, employee: row.employee };
+}
+
+/** Использует то же окно расшифровки, уточняя его до выбранного сегмента графика. */
+function openChartSelection(scope: ITimeSelection): void {
+  if (
+    loading.value ||
+    error.value ||
+    !canReadReport.value ||
+    !filterTimeSelection(visibleEntries.value, scope).length
+  )
+    return;
+
+  sourceRecord.value = null;
+  selection.value = {
+    ...scope,
+    employee: employees.value.find(
+      employee => employee.key === scope.employeeKey
+    )?.employee
+  };
+}
+
+/** Сохраняет одинаковые названия источников в фильтре и расшифровке графика. */
+function sourceLabel(source: TimeSource): string {
+  return { task: 'Задачи', work: 'Результаты работ', manual: 'Записи времени' }[
+    source
+  ];
 }
 
 /** Открывает штатное окно исходной сущности поверх отчёта, сохраняя текущий путь. */
@@ -705,7 +797,7 @@ async function openRecord(entry: ITimeEntry): Promise<void> {
   if (!canReadTasks.value) return;
 
   const sessionRevision = auth._sessionRevision;
-  const employeeKey = selection.value?.employeeKey;
+  const selectedScope = selection.value;
   // ProjectPage уже управляет загрузкой, правами, автосохранением и закрытием задачи.
   await router.replace({
     query: {
@@ -716,7 +808,7 @@ async function openRecord(entry: ITimeEntry): Promise<void> {
   });
   if (
     sessionRevision !== auth._sessionRevision ||
-    selection.value?.employeeKey !== employeeKey ||
+    selection.value !== selectedScope ||
     !canReadReport.value ||
     !canReadTasks.value
   )
@@ -756,10 +848,14 @@ async function goToday(): Promise<void> {
   scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'smooth');
 }
 
-onMounted(async (): Promise<void> => {
-  // Заголовок доступен уже во время загрузки строк; повторные загрузки не сбивают прокрутку.
+let hasCenteredTable = false;
+
+watch(viewMode, async (view): Promise<void> => {
+  if (view !== 'Таблица' || hasCenteredTable) return;
+  // При первом показе таблица уже видима и может измерить положение сегодняшнего дня.
   await nextTick();
   scrollTimeDayIntoView(tableWrapper.value, todayKey.value, 'instant');
+  hasCenteredTable = true;
 });
 
 /** Запускает подсказки для экрана учёта времени. */
@@ -770,6 +866,11 @@ function startTour(): void {
 
 watch([canReadReport, () => auth._sessionRevision], () => {
   isTimeFormOpen.value = false;
+});
+
+watch(selectedEmployeeKeys, () => {
+  selection.value = null;
+  sourceRecord.value = null;
 });
 watch(
   [canReadDirectory, () => auth._sessionRevision],
@@ -855,6 +956,13 @@ onBeforeUnmount(() => {
 }
 .time-sheet__employee-actions {
   display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.time-sheet__switches {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -983,13 +1091,26 @@ th.time-sheet__today {
   font-weight: 400;
 }
 .time-details__table {
-  width: min(640px, calc(100vw - 60px));
+  width: min(900px, calc(100vw - 60px));
   max-height: calc(100vh - 190px);
   --th-vertical-padding: 10px;
   --th-horizontal-padding: 8px;
 }
 .time-details__date-col {
   width: 100px;
+}
+.time-details__employee-col {
+  width: 130px;
+}
+.time-details__record-col {
+  width: 210px;
+}
+.time-details__record {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.time-details__record span {
+  display: block;
 }
 .time-details__time-col,
 .time-details__type-col {

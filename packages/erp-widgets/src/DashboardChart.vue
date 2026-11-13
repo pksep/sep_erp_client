@@ -1,9 +1,15 @@
 <template>
-  <VChart class="dashboard-chart" autoresize :option="option" />
+  <VChart
+    class="dashboard-chart"
+    autoresize
+    :option="option"
+    @click="event => emit('click', event)"
+  />
 </template>
 <script setup lang="ts">
 import VChart from 'vue-echarts';
 import { use } from 'echarts/core';
+import type { ECElementEvent } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import {
   GaugeChart,
@@ -31,6 +37,8 @@ use([
   LegendComponent
 ]);
 defineProps<DashboardChartProps>();
+
+const emit = defineEmits<{ click: [event: ECElementEvent] }>();
 </script>
 <style scoped>
 .dashboard-chart {

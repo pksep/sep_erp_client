@@ -13,12 +13,31 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import permissionDisabled from '@/utils/directives/v-permission-disabled';
 import editorSource from '@/components/ProductionTask/Workload/WorkloadWorkdayEditor.vue?raw';
 import { compileStyle, parse } from '@vue/compiler-sfc';
+import type useBoardApi from '@/api/board';
 
-const { saveWorkday, canEdit, fetchWorkload } = vi.hoisted(() => ({
-  saveWorkday: vi.fn(),
-  canEdit: vi.fn(() => true),
-  fetchWorkload: vi.fn()
-}));
+const { saveWorkday, canEdit, fetchWorkload, fetchExecutorWorkload } =
+  vi.hoisted(() => ({
+    saveWorkday: vi.fn(),
+    canEdit: vi.fn(() => true),
+    fetchWorkload: vi.fn(),
+    fetchExecutorWorkload:
+      vi.fn<ReturnType<typeof useBoardApi>['fetchExecutorWorkload']>()
+  }));
+
+vi.mock(
+  '@/api/board',
+  async (importOriginal): Promise<typeof import('@/api/board')> => {
+    const original = await importOriginal<typeof import('@/api/board')>();
+
+    return {
+      ...original,
+      default: (): ReturnType<typeof original.default> => ({
+        ...original.default(),
+        fetchExecutorWorkload
+      })
+    };
+  }
+);
 
 vi.mock('@/api/production-task', () => ({
   default: () => ({
@@ -93,12 +112,14 @@ describe('Дневная норма загрузки', () => {
     vi.clearAllMocks();
     canEdit.mockReturnValue(true);
     saveWorkday.mockResolvedValue({});
+    fetchExecutorWorkload.mockResolvedValue({ ok: true, data: [] });
   });
 
   afterEach(() => {
     // Снимаем обработчики и порталы реального YPopover между сценариями.
     wrappers.splice(0).forEach(wrapper => wrapper.unmount());
     document.body.innerHTML = '';
+    vi.useRealTimers();
   });
 
   /** Открывает редактор с нормой из ответа API. */
@@ -597,6 +618,9 @@ describe('Дневная норма загрузки', () => {
   );
 
   it('сохраняет рабочие дни без операций и не суммирует норму с загрузкой', async () => {
+    // Фиксируем дату только для расчёта периода, не затрагивая сценарии кликов YPopover.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 1, 12));
     const workdays = [
       { workDate: '2026-11-07', minutes: 240 },
       { workDate: '2026-11-08', minutes: 0 }
@@ -617,7 +641,12 @@ describe('Дневная норма загрузки', () => {
     expect(getWorkloadExecuters(data)[0].days).toEqual(days);
     fetchWorkload.mockResolvedValue(data);
     const table = useWorkloadTable();
-    await table.fetchWorkload(StockOrderType.ass);
+    await table.fetchWorkload(StockOrderType.ass, undefined, undefined, {
+      start: new Date(2026, 10, 7),
+      end: new Date(2026, 10, 8)
+    });
+    expect(table.state.isFetchError).toBe(false);
+    expect(table.state.dates).toEqual(['2026-11-07', '2026-11-08']);
     expect(table.state.items[0].days).toEqual(days);
     expect(
       mergeWorkloadWorkdays(
@@ -634,6 +663,8 @@ describe('Дневная норма загрузки', () => {
   it.each([StockOrderType.ass, StockOrderType.metall])(
     'передаёт просрочку только своей даты в большую и мини-таблицу, ресурс %s',
     async (type): Promise<void> => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 10, 1, 12));
       const data = [
         {
           responsibleInfo: { id: 7, login: 'Исполнитель' },
@@ -647,7 +678,12 @@ describe('Дневная норма загрузки', () => {
       ];
       fetchWorkload.mockResolvedValue(data);
       const table = useWorkloadTable();
-      await table.fetchWorkload(type);
+      await table.fetchWorkload(type, undefined, undefined, {
+        start: new Date(2026, 10, 3),
+        end: new Date(2026, 10, 4)
+      });
+      expect(table.state.isFetchError).toBe(false);
+      expect(table.state.dates).toEqual(['2026-11-03', '2026-11-04']);
       const mini = getWorkloadExecuters(data);
 
       for (const item of [table.state.items[0], mini[0]]) {
