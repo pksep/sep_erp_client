@@ -27,8 +27,24 @@ vi.mock('@/api/assemble', () => ({
         listCbed: [{ id: 11, quantity: 1 }],
         listDetal: [{ id: 12, quantity: 1 }]
       },
-      cbeds: [{ id: 11, name: 'Дочерняя сборка', quantity: 10, in_kit: 0 }],
-      detal: [{ id: 12, name: 'Дочерняя деталь', quantity: 9, in_kit: 0 }],
+      cbeds: [
+        {
+          id: 11,
+          designation: 'СБ-11',
+          name: 'Дочерняя сборка',
+          quantity: 10,
+          in_kit: 0
+        }
+      ],
+      detal: [
+        {
+          id: 12,
+          designation: 'Д-12',
+          name: 'Дочерняя деталь',
+          quantity: 9,
+          in_kit: 0
+        }
+      ],
       material: [],
       materialPok: [],
       documents: [],
@@ -152,6 +168,36 @@ describe('Накладная: отрисовка готовности', (): void
       );
       expect(wrapper.text()).toContain('Дочерняя сборка');
       expect(wrapper.text()).toContain('Дочерняя деталь');
+
+      // Ошибка рендера имени удаляла весь td: норма занимала колонку наименования.
+      for (const [table, id, designation, name, columns] of [
+        ['CbedTable', 11, 'СБ-11', 'Дочерняя сборка', 17],
+        ['DetailsTable', 12, 'Д-12', 'Дочерняя деталь', 18]
+      ] as const) {
+        const row = wrapper.get(
+          `[data-testid="ModalAddWaybill-${table}-TableRow-${id}"]`
+        );
+        const cells = row.findAll(':scope > td');
+
+        expect(cells).toHaveLength(columns);
+        expect(
+          wrapper
+            .get(`[data-testid="ModalAddWaybill-${table}-Table"]`)
+            .findAll('colgroup > col')
+        ).toHaveLength(columns);
+        expect(cells[3].text()).toBe(designation);
+        expect(cells[4].attributes('data-testid')).toBe(
+          `ModalAddWaybill-${table}-Row${id}-NameCell`
+        );
+        expect(cells[4].text()).toContain(name);
+        expect(cells[5].attributes('data-testid')).toBe(
+          `ModalAddWaybill-${table}-Row${id}-QuantityPerUnitCell`
+        );
+        expect(cells[5].text()).toBe('1');
+        expect(cells.at(-1)?.attributes('data-testid')).toBe(
+          `ModalAddWaybill-${table}-Row${id}-OrderedCell`
+        );
+      }
 
       // «Свое кол-во» меняет только покрытие потребности детей.
       const ownQuantity = wrapper.findComponent(
