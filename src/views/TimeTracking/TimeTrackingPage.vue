@@ -48,21 +48,23 @@
             <YIcon name="plus" :height="14" :width="14" />
           </YButton>
         </div>
-        <YSwitch
-          data-testid="TimeTracking-View"
-          data-tour-id="TimeTracking-View"
-          theme="default"
-          :default-value="viewMode"
-          :items="viewModes"
-          @change="changeView"
-        />
-        <YSwitch
-          data-testid="TimeTracking-Source"
-          theme="default"
-          :default-value="sourceMode"
-          :items="sourceModes"
-          @change="changeSource"
-        />
+        <div class="time-sheet__switches">
+          <YSwitch
+            data-testid="TimeTracking-Source"
+            theme="default"
+            :default-value="sourceMode"
+            :items="sourceModes"
+            @change="changeSource"
+          />
+          <YSwitch
+            data-testid="TimeTracking-View"
+            data-tour-id="TimeTracking-View"
+            theme="default"
+            :default-value="viewMode"
+            :items="viewModes"
+            @change="changeView"
+          />
+        </div>
       </div>
       <p v-if="!canReadTasks" class="time-sheet__access-note">
         Время задач недоступно для вашей роли
@@ -890,6 +892,13 @@ onBeforeUnmount(() => {
 }
 .time-sheet__employee-actions {
   display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.time-sheet__switches {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }

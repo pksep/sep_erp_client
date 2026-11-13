@@ -30,15 +30,9 @@
           class="time-analytics__metric"
         >
           <dt>{{ metric.label }}</dt>
-          <dd>
-            <BaseTitle>{{ metric.value }}</BaseTitle>
-          </dd>
+          <dd>{{ metric.value }}</dd>
         </div>
       </dl>
-      <p class="time-analytics__note">
-        Показаны фактические записи времени. Количество задач не означает
-        количество завершённых задач.
-      </p>
       <WidgetDashboard
         v-model:layout="layout"
         :widgets="TIME_ANALYTICS_WIDGETS"
@@ -155,22 +149,41 @@ onActivated(updateChartTheme);
   min-width: 0;
 }
 .time-analytics__summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
   margin: 0;
 }
 .time-analytics__metric {
-  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 160px;
+  box-sizing: border-box;
+  text-align: center;
   padding: 15px;
   border-radius: 10px;
   background: var(--surface-overlay);
 }
-.time-analytics__metric dd {
-  margin: 10px 0 0;
+.time-analytics__metric dt {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 3.9em;
+  line-height: 1.3;
 }
-.time-analytics__note {
+.time-analytics__metric dd {
+  display: flex;
+  flex: 1;
+  order: -1;
+  align-items: center;
+  justify-content: center;
   margin: 0;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 .time-analytics__chart {
   height: 100%;
@@ -186,6 +199,9 @@ onActivated(updateChartTheme);
   border-radius: 10px;
 }
 @media (max-width: 700px) {
+  .time-analytics__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .time-analytics__loading {
     grid-template-columns: 1fr;
   }
