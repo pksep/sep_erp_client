@@ -5,10 +5,11 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
-const scenario = vi.hoisted(() => ({ collected: 0 }));
+const scenario = vi.hoisted(() => ({ collected: 0, warehouseDemand: 39 }));
 
 beforeEach((): void => {
   scenario.collected = 0;
+  scenario.warehouseDemand = 39;
 });
 
 vi.mock('@/api/assemble', () => ({
@@ -17,7 +18,7 @@ vi.mock('@/api/assemble', () => ({
       id: 95600,
       cbed_id: 1281,
       type_izd: ActionEntityTypes.cbed,
-      kolvo_shipments: 44,
+      kolvo_shipments: scenario.warehouseDemand + 5,
       kolvo_create: 5,
       collected: scenario.collected,
       cbed: {
@@ -71,7 +72,7 @@ vi.mock('@/api/assemble', () => ({
       stockOrders: [
         {
           id: 100,
-          count_shipments: 44,
+          count_shipments: scenario.warehouseDemand + 5,
           count_create: 5,
           stock_order: { id: 100, number_order: 100, ban: false }
         }
@@ -111,10 +112,16 @@ describe('Накладная: отрисовка готовности', (): void
     }
   );
 
-  it.each([0, 7, 39])(
-    'показывает уровень комплектации при %s из 39 и сохраняет готовность детей',
-    async (collected): Promise<void> => {
+  it.each([
+    { collected: 0, demand: 39, header: 0 },
+    { collected: 7, demand: 39, header: 18 },
+    { collected: 39, demand: 39, header: 100 },
+    { collected: 0, demand: 10, header: 0 }
+  ])(
+    'показывает $header процентов при $collected из $demand и сохраняет готовность детей',
+    async ({ collected, demand, header }): Promise<void> => {
       scenario.collected = collected;
+      scenario.warehouseDemand = demand;
       const errors: unknown[] = [];
       const wrapper = mount(ModalAddWaybill, {
         props: {
@@ -170,9 +177,17 @@ describe('Накладная: отрисовка готовности', (): void
       await wrapper.setProps({ open: true });
       await flushPromises();
       expect(errors).toEqual([]);
-      expect(
-        wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
-      ).toContain(`${Math.round((collected / 39) * 100)}%`);
+      /** Проверяет реальный текст шапки, включая отсутствие undefined и NaN. */
+      const assertHeader = (): void => {
+        const percent = wrapper.get(
+          '[data-testid="Waybill-CircleProgress-Wrapper"]'
+        );
+
+        expect(percent.isVisible()).toBe(true);
+        expect(percent.text()).toBe(`${header}%`);
+      };
+
+      assertHeader();
 
       const children = [
         [
@@ -200,11 +215,13 @@ describe('Накладная: отрисовка готовности', (): void
       };
 
       const initialExpected =
-        collected === 0
-          ? [100, 31, 46, 100]
-          : collected === 7
-            ? [100, 38, 56, 100]
-            : [0, 0, 0, 0];
+        demand === 10
+          ? [100, 100, 100, 100]
+          : collected === 0
+            ? [100, 31, 46, 100]
+            : collected === 7
+              ? [100, 38, 56, 100]
+              : [0, 0, 0, 0];
 
       assertChildPercentages(initialExpected);
 
@@ -249,9 +266,7 @@ describe('Накладная: отрисовка готовности', (): void
         await flushPromises();
 
         assertChildPercentages(expected);
-        expect(
-          wrapper.get('[data-testid="Waybill-CircleProgress-Wrapper"]').text()
-        ).toContain(`${Math.round((collected / 39) * 100)}%`);
+        assertHeader();
       }
 
       // «Обновить» перечитывает остатки и возвращает потребность на оставшиеся 32 набора.
@@ -261,6 +276,7 @@ describe('Накладная: отрисовка готовности', (): void
           .trigger('click');
         await flushPromises();
         assertChildPercentages(initialExpected);
+        assertHeader();
       }
 
       // Повторное открытие не теряет проценты дочерних строк.
@@ -269,6 +285,7 @@ describe('Накладная: отрисовка готовности', (): void
       await wrapper.setProps({ open: true });
       await flushPromises();
       assertChildPercentages(initialExpected);
+      assertHeader();
       expect(errors).toEqual([]);
     }
   );
