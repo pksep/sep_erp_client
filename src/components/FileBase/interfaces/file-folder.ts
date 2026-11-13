@@ -7,6 +7,8 @@ export interface IFileFolder {
   parent_id: number | null;
   owner_id: number | null;
   files_count: number;
+  /** Включает файлы во всей ветке; заполняется детальным запросом папки. */
+  total_files_count?: number;
   access_user_ids: number[];
   can_edit: boolean;
 }

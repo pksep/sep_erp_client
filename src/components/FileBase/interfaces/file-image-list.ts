@@ -11,6 +11,8 @@ export interface IFileImageListProps extends IDataTestidProp {
   isLoading?: boolean;
   isPaginating?: boolean;
   isErrorFetch?: boolean;
+  /** Отличает пустую папку от отсутствия результатов поиска или фильтрации. */
+  isFiltered?: boolean;
   hasMore?: boolean;
   canMoveFiles?: boolean;
 }

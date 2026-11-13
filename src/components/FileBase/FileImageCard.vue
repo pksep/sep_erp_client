@@ -53,12 +53,13 @@
       />
 
       <button
-        aria-label="Присвоить файл"
+        v-if="props.file.has_ties"
+        aria-label="Принадлежность файла"
         class="file-image-card__assign"
-        title="Присвоить файл"
+        title="Принадлежность"
         type="button"
-        :data-testid="`${props.dataTestid}-Assign`"
-        @click="handleAction('assign')"
+        :data-testid="`${props.dataTestid}-Accessories`"
+        @click.stop="handleAction('accessories')"
       >
         <YIcon :height="16" :name="IconNameEnum.link" :width="16" />
       </button>
@@ -592,6 +593,7 @@ onMounted(async (): Promise<void> => {
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .file-image-card__menu > button:hover:not(:disabled) {
@@ -608,5 +610,11 @@ onMounted(async (): Promise<void> => {
 .file-image-card__menu > button:focus-visible {
   outline: 2px solid var(--border-hover);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-image-card__menu > button {
+    transition: none;
+  }
 }
 </style>

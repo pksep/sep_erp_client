@@ -1,6 +1,6 @@
 <template>
   <YModal
-    aria-label="Переименовать папку"
+    aria-label="Редактирование папки"
     position="center"
     width="370px"
     open
@@ -10,7 +10,7 @@
   >
     <form class="file-folder-edit" :aria-busy="isSaving" @submit.prevent="save">
       <div class="file-folder-edit__heading">
-        <strong>Переименовать</strong>
+        <strong>Редактирование</strong>
         <button
           aria-label="Закрыть"
           class="file-folder-edit__close"

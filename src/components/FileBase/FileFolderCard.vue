@@ -88,7 +88,7 @@
               :height="16"
               :name="IconNameEnum.editing"
               :width="16"
-            />Переименовать
+            />Редактирование
           </button>
           <button
             v-if="props.folder.can_edit"
@@ -262,7 +262,8 @@ const share = async (): Promise<void> => {
   await copyToClipboard(
     new URL(location.href, window.location.origin).href,
     'Ссылка на папку',
-    'скопирована'
+    'скопирована',
+    { successType: 's' }
   );
 };
 
@@ -290,6 +291,7 @@ onUnmounted((): void => {
   padding: 5px;
   border-radius: 5px;
   color: var(--text-primary);
+  transition: background-color 0.2s ease;
 }
 .file-folder-card:hover,
 .file-folder-card:focus-within {
@@ -360,6 +362,7 @@ onUnmounted((): void => {
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 .file-folder-card__menu button:hover {
   background: var(--action-secondary-hover-bg);
@@ -372,5 +375,12 @@ onUnmounted((): void => {
 .file-folder-card__menu button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-folder-card,
+  .file-folder-card__menu button {
+    transition: none;
+  }
 }
 </style>

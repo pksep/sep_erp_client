@@ -27,6 +27,24 @@
         :disabled="isSaving"
         :maxlength="255"
       />
+      <fieldset
+        class="file-folder-create__access"
+        :disabled="isSaving || !usersLoaded"
+        :inert="isSaving || !usersLoaded || undefined"
+      >
+        <BoardUserFilter
+          v-model="members"
+          default-option="Не выбран"
+          title="Доступ к папке:"
+          fixed-options
+          :data-testid="`${props.dataTestid}-Members`"
+          :options="users"
+          :read-only="isSaving || !usersLoaded"
+        />
+      </fieldset>
+      <span v-if="!usersLoaded && !errorMessage" role="status">
+        Загрузка пользователей…
+      </span>
       <span
         v-if="errorMessage"
         class="file-folder-create__error"
@@ -35,6 +53,14 @@
       >
         {{ errorMessage }}
       </span>
+      <YButton
+        v-if="!usersLoaded && errorMessage"
+        size="small"
+        :data-testid="`${props.dataTestid}-RetryUsers`"
+        @click.prevent="loadUsers"
+      >
+        Повторить загрузку
+      </YButton>
       <div class="file-folder-create__buttons">
         <YButton
           size="small"
@@ -52,7 +78,7 @@
           }"
           size="small"
           :data-testid="`${props.dataTestid}-Save`"
-          :disabled="isSaving || !name.trim()"
+          :disabled="isSaving || !usersLoaded || !name.trim()"
           @click.prevent="save"
         >
           {{ isSaving ? 'Создание…' : 'Создать' }}
@@ -63,10 +89,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { isClientError } from '@pksep/reqi';
 import useDocuments from '@/api/documents';
+import useUsers from '@/api/users';
+import { useAuthStore } from '@/stores/auth';
+import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type {
   IFileAddActionsProps,
   IFileFolderCreateEmit
@@ -77,9 +107,43 @@ const props = withDefaults(defineProps<IFileAddActionsProps>(), {
 });
 const emit = defineEmits<IFileFolderCreateEmit>();
 const { createFolder } = useDocuments();
+const { fetchGetAllUsers } = useUsers();
+const authStore = useAuthStore();
 const name = ref('');
+const members = ref<string[]>([]);
+const users = ref<IBoardUserOption[]>([]);
+const usersLoaded = ref(false);
 const isSaving = ref(false);
 const errorMessage = ref('');
+
+/** Загружает тот же справочник пользователей, что и редактирование доступа. */
+const loadUsers = async (): Promise<void> => {
+  errorMessage.value = '';
+
+  try {
+    const result = await fetchGetAllUsers({
+      light: true,
+      includeRole: false,
+      checkedCache: false
+    });
+    // Создатель имеет доступ по владению и не добавляется в список получателей.
+    users.value = result
+      .filter(user => user.id !== authStore.getAuth?.id)
+      .map(user => ({
+        key: String(user.id),
+        value: user.initial || user.login || String(user.id),
+        hint: user.login || '',
+        fullName: user.initial || '',
+        serviceNumber: user.tabel || '',
+        image: user.image || null
+      }));
+    usersLoaded.value = true;
+  } catch (error) {
+    errorMessage.value = isClientError(error)
+      ? error.message
+      : 'Не удалось загрузить пользователей';
+  }
+};
 
 /** Не закрывает форму, пока сервер сохраняет папку. */
 const close = (): void => {
@@ -93,18 +157,18 @@ const save = async (): Promise<void> => {
   const normalizedName = name.value.trim();
 
   // Проверка нужна и для Enter, который не проходит через disabled кнопки.
-  if (!normalizedName || isSaving.value) return;
+  if (!normalizedName || isSaving.value || !usersLoaded.value) return;
 
   isSaving.value = true;
   errorMessage.value = '';
 
   try {
-    await createFolder(normalizedName);
+    await createFolder(normalizedName, members.value.map(Number));
     showMessage('', 'Папка создана', 's');
     emit('created');
     emit('close');
   } catch (error) {
-    // Не теряем название папки при отказе сервера или сетевом сбое.
+    // Не теряем название и выбранный доступ при отказе сервера или сетевом сбое.
     errorMessage.value = isClientError(error)
       ? error.message
       : 'Не удалось создать папку. Попробуйте ещё раз.';
@@ -112,6 +176,8 @@ const save = async (): Promise<void> => {
     isSaving.value = false;
   }
 };
+
+onMounted(loadUsers);
 </script>
 
 <style scoped>
@@ -125,6 +191,13 @@ const save = async (): Promise<void> => {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.file-folder-create__access {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .file-folder-create__error {

@@ -10,6 +10,16 @@ export interface IAssignProps extends IDataTestidProp {
   modelValue: ModelDocuments;
 }
 
+export interface IAssignEmit {
+  (event: 'close', value: false): void;
+  (event: 'attached', documentId: number): void;
+}
+
+/** Обновление строки сохраняет остальные поля, загруженные списком файлов. */
+export interface IFileDocumentUpdate extends Partial<ModelDocuments> {
+  has_ties?: boolean;
+}
+
 export interface IMediaSliderProps extends IDataTestidProp {
   data: any[];
   width?: string;
@@ -97,6 +107,8 @@ export interface IPropsFileWindow extends IDataTestidProp {
   folderId?: number;
   /** Включается только в библиотеке, где есть папки для переноса. */
   canMoveFiles?: boolean;
+  /** Блокирует повторные групповые действия до завершения текущего. */
+  selectionBusy?: boolean;
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
   saveFiltersToQuery?: boolean;

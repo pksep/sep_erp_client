@@ -27,6 +27,7 @@
             :draggable="props.canMoveFiles"
             :file="file"
             :model-value="file.id != null && selected.has(file.id)"
+            @accessories="emit('action', 'accessories', file)"
             @archive="emit('action', 'archive', file)"
             @assign="emit('action', 'assign', file)"
             @edit="emit('action', 'edit', file)"
@@ -39,9 +40,20 @@
           v-else-if="!props.isErrorFetch"
           class="file-image-list__message"
           role="status"
+          :class="{ 'file-image-list__message_empty': !props.isFiltered }"
           :data-testid="`${props.dataTestid}-Empty`"
         >
-          Файлы не найдены
+          <template v-if="!props.isFiltered">
+            <YIcon
+              aria-hidden="true"
+              :data-testid="`${props.dataTestid}-EmptyIcon`"
+              :height="35"
+              :name="IconNameEnum.file"
+              :width="35"
+            />
+            <span>Нажмите «Создать»<br />и загрузите файл</span>
+          </template>
+          <template v-else>Файлы не найдены</template>
         </div>
 
         <div
@@ -76,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { ScrollWrapper } from '@pksep/yui';
+import { IconNameEnum, ScrollWrapper } from '@pksep/yui';
 import FileImageCard from './FileImageCard.vue';
 import type { IFileImageCardFile } from './interfaces/file-image-card';
 import type {
@@ -89,6 +101,7 @@ const props = withDefaults(defineProps<IFileImageListProps>(), {
   isLoading: false,
   isPaginating: false,
   isErrorFetch: false,
+  isFiltered: false,
   hasMore: false
 });
 const emit = defineEmits<IFileImageListEmit>();
@@ -177,5 +190,17 @@ const setSelected = (file: IFileImageCardFile, value: boolean): void => {
 .file-image-list__message {
   min-height: 120px;
   flex-direction: column;
+}
+
+.file-image-list__message_empty {
+  box-sizing: border-box;
+  padding: 12px 0;
+  /* Учитываем рамку ScrollWrapper, чтобы пустое состояние не создавало скролл. */
+  min-height: max(
+    0px,
+    calc(var(--file-image-list-max-height, calc(100vh - 380px)) - 2px)
+  );
+  color: var(--text-disabled);
+  text-align: center;
 }
 </style>

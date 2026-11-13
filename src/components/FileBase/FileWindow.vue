@@ -1,45 +1,106 @@
 <template>
   <div>
-    <div
-      class="file-window__filters"
-      data-tour-id="BaseFile-Filters"
-      :class="{ 'file-window__filters_with-search': props.searchInToolbar }"
-      :data-testid="props.dataTestid"
-    >
-      <slot name="before-search" />
+    <div class="file-window__toolbar">
+      <div
+        class="file-window__filters"
+        data-tour-id="BaseFile-Filters"
+        :class="{ 'file-window__filters_with-search': props.searchInToolbar }"
+        :data-testid="props.dataTestid"
+      >
+        <slot name="before-search" />
 
-      <YSearch
-        v-if="props.searchInToolbar"
-        class="file-window__toolbar-search"
-        data-tour-id="BaseFile-Search"
-        height="44px"
-        show-history
-        :data-testid="`${props.dataTestid}-Search`"
-        :model-value="state.data.searchString"
-        :placeholder="state.data.placeholder"
-        @enter="keySearch"
-      />
+        <YSearch
+          v-if="props.searchInToolbar"
+          class="file-window__toolbar-search"
+          data-tour-id="BaseFile-Search"
+          height="44px"
+          show-history
+          :data-testid="`${props.dataTestid}-Search`"
+          :model-value="state.data.searchString"
+          :placeholder="state.data.placeholder"
+          @enter="keySearch"
+        />
 
-      <slot name="before-filters" />
+        <slot name="before-filters" />
 
-      <YSwitch
-        ref="allFilesLink"
-        class="file-window__switch"
-        data-tour-id="BaseFile-Switch"
-        :data-testid="`${props.dataTestid}-Switch`"
-        :default-value="state.defaultCategory"
-        :items="state.category"
-        @change="({ index }) => changeParams('categoryFilter', index)"
-      />
+        <YSwitch
+          ref="allFilesLink"
+          class="file-window__switch"
+          data-tour-id="BaseFile-Switch"
+          :data-testid="`${props.dataTestid}-Switch`"
+          :default-value="state.defaultCategory"
+          :items="state.category"
+          @change="({ index }) => changeParams('categoryFilter', index)"
+        />
 
-      <YDropdown
-        class="file-window__dropdown"
-        data-tour-id="BaseFile-Dropdown"
-        :data-testid="`${props.dataTestid}-Dropdown`"
-        :default-option="state.dropdownDefaultValue"
-        :options="Object.values(state.fileTypeMap)"
-        @change="item => changeParams('typeFile', item)"
-      />
+        <YDropdown
+          class="file-window__dropdown"
+          data-tour-id="BaseFile-Dropdown"
+          :data-testid="`${props.dataTestid}-Dropdown`"
+          :default-option="state.dropdownDefaultValue"
+          :options="Object.values(state.fileTypeMap)"
+          @change="item => changeParams('typeFile', item)"
+        />
+      </div>
+
+      <div
+        v-if="
+          props.viewMode === 'grid' && !props.inModal && checkedFiles.length
+        "
+        aria-label="Действия с выбранными файлами"
+        class="file-window__selection"
+        data-tour-id="BaseFile-Selection"
+        role="group"
+        :aria-busy="props.selectionBusy"
+        :data-testid="`${props.dataTestid}-Selection`"
+      >
+        <YButton
+          size="little"
+          :data-testid="`${props.dataTestid}-Selection-Download`"
+          :disabled="props.selectionBusy"
+          @click="emits('downloadSelected', checkedFiles)"
+          @keydown.enter.prevent
+        >
+          <template #left-icon>
+            <YIcon height="16" name="download" width="16" />
+          </template>
+          Скачать
+        </YButton>
+        <YButton
+          v-permission-disabled="{
+            resource: 'files.library',
+            action: 'archive'
+          }"
+          size="little"
+          :data-testid="`${props.dataTestid}-Selection-Archive`"
+          :disabled="props.selectionBusy"
+          @click="emits('archiveSelected', checkedFiles)"
+          @keydown.enter.prevent
+        >
+          <template #left-icon>
+            <YIcon height="16" name="archive" width="16" />
+          </template>
+          Архив
+        </YButton>
+        <span
+          aria-live="polite"
+          :data-testid="`${props.dataTestid}-Selection-Count`"
+        >
+          {{ selectionLabel }}
+        </span>
+        <YButton
+          aria-label="Сбросить выбор файлов"
+          class="file-window__selection-clear"
+          size="little"
+          type="ghost"
+          :data-testid="`${props.dataTestid}-Selection-Clear`"
+          :disabled="props.selectionBusy"
+          @click="clearSelection()"
+          @keydown.enter.prevent
+        >
+          <YIcon height="16" name="cross-small" width="16" />
+        </YButton>
+      </div>
     </div>
 
     <slot
@@ -56,6 +117,13 @@
       :files="state.filesByParams"
       :has-more="state.filesByParams.length < state.filesByParamsCount"
       :is-error-fetch="state.isErrorFetch"
+      :is-filtered="
+        Boolean(
+          state.searchData.trim() ||
+            state.filterOptions.category ||
+            state.filterOptions.typeFile
+        )
+      "
       :is-loading="state.isLoading"
       :is-paginating="state.isPaginating"
       @action="(action, file) => emits('fileAction', action, file)"
@@ -99,7 +167,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
   FileType,
   FileCategory,
@@ -109,7 +177,11 @@ import {
 import UniTable from '@/UI/UniTable.vue';
 import FileImageList from './FileImageList.vue';
 import type { IFileFolderMoveResult } from './interfaces/file-folder';
-import type { IPropsFileWindow } from './interfaces/interfaces';
+import type { IFileImageCardFile } from './interfaces/file-image-card';
+import type {
+  IFileDocumentUpdate,
+  IPropsFileWindow
+} from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 import { useRoute } from 'vue-router';
 import useFilters from '@/extensions/filters/use-filter';
@@ -128,7 +200,9 @@ const emits = defineEmits([
   'dbPushFile',
   'changeCategoryFilter',
   'setFiles',
-  'fileAction'
+  'fileAction',
+  'downloadSelected',
+  'archiveSelected'
 ]);
 
 const props = withDefaults(defineProps<IPropsFileWindow>(), {
@@ -244,6 +318,47 @@ const state = reactive({
 
 const allFilesLink = ref();
 
+/** Табличный поиск охватывает файлы внутри папок и без папки. */
+const isGlobalSearch = computed(
+  (): boolean =>
+    !props.inModal &&
+    props.viewMode === 'list' &&
+    Boolean(state.searchData.trim())
+);
+
+/** В действие входят только выбранные документы текущего списка, каждый один раз. */
+const checkedFiles = computed((): IFileImageCardFile[] => {
+  const files = new Map<number, IFileImageCardFile>();
+
+  // Повторная загрузка страницы пагинации не должна дублировать скачивание файла.
+  for (const file of state.filesByParams) {
+    if (file.id != null && state.checkedDocuments.has(file.id))
+      files.set(file.id, file);
+  }
+
+  return [...files.values()];
+});
+
+/** Склоняет счётчик для одного файла, нескольких файлов и больших наборов. */
+const selectionLabel = computed((): string => {
+  const count = checkedFiles.value.length;
+  const form = new Intl.PluralRules('ru').select(count);
+  const word = form === 'one' ? 'файл' : form === 'few' ? 'файла' : 'файлов';
+
+  return `${form === 'one' ? 'Выбран' : 'Выбрано'} ${count} ${word}`;
+});
+
+/** Сбрасывает весь выбор или только успешно обработанные документы. */
+const clearSelection = (ids?: readonly number[]): void => {
+  // Частичный сброс сохраняет файлы, выбранные уже после запуска операции.
+  const next = new Set(state.checkedDocuments);
+
+  if (ids) ids.forEach(id => next.delete(id));
+  else next.clear();
+
+  state.checkedDocuments = next;
+};
+
 const getFilesToClick = file => {
   const { setActiveStyleClass } = useFileTable(state);
   state.data.body = setActiveStyleClass(state.data.body, file.id);
@@ -283,10 +398,14 @@ const ensureModalCheckboxHeader = (): void => {
   state.data.header = [{ label: 'checkbox' }, ...state.data.header];
 };
 
+let filesRequest = 0;
+
+/** Загружает документы в текущей области поиска и применяет только последний запрос. */
 const fetchFiles = async (filterOptions: {
   typeFile: FileType | null;
   category: FileCategory | null;
 }): Promise<boolean> => {
+  const request = ++filesRequest;
   // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
   state.isPaginationError = false;
@@ -296,15 +415,22 @@ const fetchFiles = async (filterOptions: {
       searchString: state.searchData,
       page: state.currentPage,
       filterOptions,
-      // В окне привязки файлы из папок остаются доступны для выбора.
-      ...(!props.inModal && props.folderId === undefined
+      // Таблица остаётся смонтированной: при переходе в сетку признак уже загружен.
+      ...(!props.inModal ? { includeTies: true } : {}),
+      // Только табличный поиск и окно привязки охватывают всю базу файлов.
+      ...(!props.inModal &&
+      props.folderId === undefined &&
+      !isGlobalSearch.value
         ? { rootOnly: true }
         : {})
     };
     const res =
-      props.folderId === undefined
+      props.folderId === undefined || isGlobalSearch.value
         ? await fetchFilesByParams(query)
         : await fetchFolderFiles(props.folderId, query);
+
+    // Смена вида или поисковой строки могла запустить запрос в другой области.
+    if (request !== filesRequest) return true;
 
     // Первую страницу заменяем только после успешного ответа, сохраняя старые строки при ошибке.
     state.filesByParams =
@@ -316,6 +442,9 @@ const fetchFiles = async (filterOptions: {
     updateFilesParams();
     return true;
   } catch (error) {
+    // Ошибка предыдущего вида не должна менять новый список и его пагинацию.
+    if (request !== filesRequest) return true;
+
     // Показываем встроенное состояние ошибки и не очищаем текущие файлы.
     state.isErrorFetch = true;
 
@@ -324,6 +453,12 @@ const fetchFiles = async (filterOptions: {
     }
 
     return false;
+  } finally {
+    // Более ранний ответ не снимает индикаторы текущего запроса.
+    if (request === filesRequest) {
+      state.isLoading = false;
+      state.isPaginating = false;
+    }
   }
 };
 
@@ -382,23 +517,19 @@ const changeParams = async (
 
   // Показываем полный skeleton, пока первая страница загружается с новыми фильтрами.
   state.isLoading = true;
-  try {
-    // Загружаем список файлов уже с обновленными параметрами фильтрации.
-    await fetchFiles(state.filterOptions);
-  } finally {
-    // Снимаем skeleton независимо от результата запроса.
-    state.isLoading = false;
-  }
+  await fetchFiles(state.filterOptions);
 };
 
 /** Применяет поиск из таблицы или панели с прежними фильтрами и query. */
-const keySearch = async (str: string): Promise<void> => {
+const keySearch = async (str: string, force = false): Promise<void> => {
+  const hasChanged = str !== state.searchData;
   // Повторный Enter с тем же запросом не должен загружать список заново.
-  if (str === state.searchData) return;
+  // При смене вида тот же текст ищется в другой области и требует перезагрузки.
+  if (!hasChanged && !force) return;
 
   // Меняем только поисковую строку, сохраняя выбранные категорию и тип файла.
   state.searchData = str;
-  if (props.saveFiltersToQuery) {
+  if (props.saveFiltersToQuery && hasChanged) {
     setQueries({
       fileQ: setQueryString(str)
     });
@@ -406,14 +537,10 @@ const keySearch = async (str: string): Promise<void> => {
   state.currentPage = 0;
 
   // Поиск перезагружает первую страницу, поэтому показываем полный skeleton.
+  // Новый поисковый текст сбрасывает выбор; смена вида сохраняет чекбоксы.
+  if (!props.inModal && hasChanged) clearSelection();
   state.isLoading = true;
-  try {
-    // Получаем файлы по новой поисковой строке.
-    await fetchFiles(state.filterOptions);
-  } finally {
-    // Возвращаем таблицу в обычное состояние после завершения запроса.
-    state.isLoading = false;
-  }
+  await fetchFiles(state.filterOptions);
 };
 
 const clearPagination = (): void => {
@@ -432,36 +559,28 @@ const paginationFetch = async (): Promise<void> => {
   state.isPaginating = true;
   state.currentPage++;
 
-  try {
-    // Добавляем следующую страницу к уже загруженным файлам.
-    const isLoaded = await fetchFiles(state.filterOptions);
+  // Добавляем следующую страницу к уже загруженным файлам.
+  const isLoaded = await fetchFiles(state.filterOptions);
 
-    // Возвращаем страницу назад, если пагинация завершилась ошибкой.
-    if (!isLoaded) {
-      state.currentPage = Math.max(0, state.currentPage - 1);
-      // Сетка должна повторить неудачную догрузку, а не добавить прошлую страницу.
-      state.isPaginationError = true;
-    }
-  } finally {
-    // Снимаем skeleton пагинации после завершения запроса.
-    state.isPaginating = false;
+  // Возвращаем страницу назад, если пагинация завершилась ошибкой.
+  if (!isLoaded) {
+    state.currentPage = Math.max(0, state.currentPage - 1);
+    // Сетка должна повторить неудачную догрузку, а не добавить прошлую страницу.
+    state.isPaginationError = true;
   }
 };
 
 /**
  * Повторно загружает текущую страницу файлов после ошибки.
  */
-const unmountRefresh = async (): Promise<void> => {
+const unmountRefresh = async (fromStart = false): Promise<void> => {
+  // После архивации ветки прежние страницы могут содержать уже архивные файлы.
+  if (fromStart === true) state.currentPage = 0;
   // Показываем skeleton до завершения повторного запроса.
   state.isLoading = true;
 
-  try {
-    // Повторяем запрос с текущим поиском, фильтрами и страницей.
-    await fetchFiles(state.filterOptions);
-  } finally {
-    // Снимаем skeleton независимо от результата повторного запроса.
-    state.isLoading = false;
-  }
+  // Повторяем запрос с текущим поиском, фильтрами и страницей.
+  await fetchFiles(state.filterOptions);
 };
 
 /**
@@ -501,11 +620,27 @@ const callGridPagination = async (event: Event): Promise<void> => {
   if (remaining < element.clientHeight * 0.15) await paginationFetch();
 };
 
+/** Удаляет документ из обоих представлений и из набора группового выбора. */
 const deleteDocument = (id: number): void => {
+  const isLoaded = state.filesByParams.some(item => item.id === id);
   state.data.body = state.data.body.filter(item => item.id !== id);
   state.filesByParams = state.filesByParams.filter(item => item.id !== id);
-  if (state.filterOptions.category !== FileCategory.ban) {
+  clearSelection([id]);
+  if (isLoaded && state.filterOptions.category !== FileCategory.ban) {
     state.filesByParamsCount--;
+  }
+};
+
+/** Применяет явное архивирование с учётом фильтра на момент ответа сервера. */
+const applyArchivedDocument = (document: ModelDocuments): void => {
+  if (document.id == null) return;
+
+  if (state.filterOptions.category === FileCategory.ban) {
+    // Уже архивные файлы остаются видимыми и не восстанавливаются повторным нажатием.
+    updateDocument({ ...document, has_ties: false });
+    clearSelection([document.id]);
+  } else {
+    deleteDocument(document.id);
   }
 };
 
@@ -541,7 +676,7 @@ const addedDocument = (files: ModelDocuments[]): void => {
 /**
  * Обновляет загруженный документ и отображаемую строку таблицы.
  */
-const updateDocument = (document: ModelDocuments): void => {
+const updateDocument = (document: IFileDocumentUpdate): void => {
   // Документ без идентификатора нельзя сопоставить с загруженной строкой.
   if (document.id == null) return;
 
@@ -583,6 +718,15 @@ const setSelected = () => {
 };
 
 watch(
+  () => props.viewMode,
+  async (): Promise<void> => {
+    // Без поискового текста оба вида используют прежнюю область и общий набор.
+    if (!props.inModal && state.searchData.trim())
+      await keySearch(state.searchData, true);
+  }
+);
+
+watch(
   () => props.selectedDocuments,
   () => {
     state.selectedDocuments = props.selectedDocuments;
@@ -596,19 +740,15 @@ onMounted(async (): Promise<void> => {
 
   // При первом открытии таблицы показываем skeleton до получения файлов.
   state.isLoading = true;
-  try {
-    // Загружаем первую страницу файлов с начальными фильтрами.
-    await fetchFiles(state.filterOptions);
-  } finally {
-    // Снимаем начальный skeleton после завершения запроса.
-    state.isLoading = false;
-  }
+  await fetchFiles(state.filterOptions);
 
   state.selectedDocuments = props.selectedDocuments;
 });
 
 defineExpose({
+  applyArchivedDocument,
   applyFileMove,
+  clearSelection,
   refresh: unmountRefresh,
   deleteDocument,
   addedDocument,
@@ -617,6 +757,31 @@ defineExpose({
 </script>
 
 <style scoped>
+.file-window__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.file-window__selection {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--text-brand);
+}
+
+.file-window__selection .file-window__selection-clear {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  color: var(--text-brand);
+}
+
 .file-window__table-wrapper {
   display: grid;
   justify-items: center;
@@ -708,7 +873,7 @@ defineExpose({
 .file-window__filters {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 15px;
+  min-width: 0;
 }
 
 .file-window__filters_with-search {
@@ -773,6 +938,15 @@ button.button__add {
 }
 
 @media screen and (width <= 1300px) {
+  /* На узком экране действия занимают вторую строку общей панели. */
+  .file-window__toolbar:has(.file-window__selection)
+    ~ .file-image-list
+    :deep(.file-image-list__scroll) {
+    max-height: calc(
+      var(--file-image-list-max-height, calc(100vh - 380px)) - 40px
+    );
+  }
+
   :deep(.uni-table__table) {
     width: calc(100vw - 289px);
   }

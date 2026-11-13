@@ -116,9 +116,13 @@ import {
   type ModelUser,
   type ModelMaterial,
   type ModelDocuments,
+  type AttachDocumentToEntityDtoType,
   ModuleIncludeForDocumentEnum
 } from '@pksep/zod-shared';
-import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+import type {
+  IAssignEmit,
+  IAssignProps
+} from '@/components/FileBase/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
@@ -151,11 +155,25 @@ const ModalListCompany = defineAsyncComponent(
   () => import('@/components/Company/ModalListCompany.vue')
 );
 
-const { attachFileByIdToEntity } = useDocuments();
+const { attachFileByIdToEntity: attachFileRequest } = useDocuments();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 
-const emits = defineEmits(['close']);
+const emits = defineEmits<IAssignEmit>();
+
+/** Сообщает карточке о принадлежности только после успешного серверного присвоения. */
+const attachFileByIdToEntity = async (
+  data: AttachDocumentToEntityDtoType
+): Promise<ModelDocuments[] | null> => {
+  const documents = await attachFileRequest(data);
+
+  // Сохраняем прежние сценарии выбора, порядок запросов и обработку их ошибок.
+  for (const document of documents ?? []) {
+    if (document.id != null) emits('attached', document.id);
+  }
+
+  return documents;
+};
 
 type AssignableDocument = ModelDocuments & {
   companies: ModelCompany[];
@@ -358,6 +376,7 @@ const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
   exitModal();
 };
 
+/** Дожидается сохранения связей с материалами перед закрытием формы. */
 const responsMaterials = async (materials: ModelMaterial[]): Promise<void> => {
   if (!materials || !files.value?.id) return;
   if (isEqualItems(materials, files.value.materials)) {
@@ -391,7 +410,7 @@ const responsMaterials = async (materials: ModelMaterial[]): Promise<void> => {
     promises.push(func());
   }
 
-  Promise.all(promises);
+  await Promise.all(promises);
 
   exitModal();
 };
@@ -452,7 +471,8 @@ const responsInventary = async (inventary: ModelInventary[]): Promise<void> => {
   exitModal();
 };
 
-const responsUser = (users: ModelUser[]): void => {
+/** Завершает форму после подтверждения всех связей с пользователями сервером. */
+const responsUser = async (users: ModelUser[]): Promise<void> => {
   if (!users || !files.value?.id) return;
   if (isEqualItems(users, files.value.users)) {
     showMessage('', 'Документ уже прикреплен к пользователю(-ям)', 'i');
@@ -487,7 +507,7 @@ const responsUser = (users: ModelUser[]): void => {
     promises.push(func());
   }
 
-  Promise.all(promises);
+  await Promise.all(promises);
   exitModal();
 };
 

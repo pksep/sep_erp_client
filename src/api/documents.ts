@@ -8,6 +8,7 @@ import type {
   IPresignDocumentPutRequest,
   IPresignedDocumentPutResponse
 } from '@/api/interface/documents-presign.interface';
+import type { IBanDocumentRequest } from '@/api/interface/document-archive.interface';
 import {
   AttachDocumentToEntityDtoType,
   IPaginationReturnData,
@@ -138,10 +139,17 @@ const useDocuments = () => {
     return response;
   };
 
-  /** Создаёт корневую папку в базе файлов. */
-  const createFolder = async (name: string): Promise<void> => {
+  /** Создаёт корневую папку и её доступ одним запросом. */
+  const createFolder = async (
+    name: string,
+    accessUserIds: number[] = []
+  ): Promise<void> => {
     // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
-    await serverApi.post('/documents/folders', { name }, { parsed: true });
+    await serverApi.post(
+      '/documents/folders',
+      { name, access_user_ids: accessUserIds },
+      { parsed: true }
+    );
   };
 
   /**
@@ -218,20 +226,22 @@ const useDocuments = () => {
   };
 
   /**
-   * Переключает архивный статус документа.
+   * Переключает архивный статус или явно задаёт его для повторяемого действия.
    * @param data идентификатор документа и флаг открепления
    */
-  const bannedFiles = async (data: {
-    id: number;
-    unpin?: boolean;
-  }): Promise<ModelDocuments | null> => {
+  const bannedFiles = async (
+    data: IBanDocumentRequest
+  ): Promise<ModelDocuments | null> => {
     // Приводим необязательный флаг к boolean для совместимости с текущим URL.
     const unpin = Boolean(data.unpin);
+    const query =
+      data.archived === undefined ? '' : `?archived=${data.archived}`;
 
     // Отправляем DELETE-запрос на архивирование или возврат из архива.
-    const res = await serverApi.delete(`/documents/${data.id}/${unpin}`, {
-      parsed: true
-    });
+    const res = await serverApi.delete(
+      `/documents/${data.id}/${unpin}${query}`,
+      { parsed: true }
+    );
 
     // Возвращаем ответ сервера для обновления состояния и сообщения.
     return res;

@@ -14,6 +14,7 @@ import type { TFileDragTestTransfer } from './interface/file-drag';
 import { FILE_CARD_DRAG_TYPE } from '@/components/FileBase/extenstions/file-drag';
 import FileImageCard from '@/components/FileBase/FileImageCard.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileLoader from '@/UI/FileLoader.vue';
 import DropZone from '@/UI/DropZone.vue';
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
@@ -21,6 +22,7 @@ import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
 import type { IFileFolder } from '@/components/FileBase/interfaces/file-folder';
 import FileImageList from '@/components/FileBase/FileImageList.vue';
 import { usePermissionsStore } from '@/stores/permissions';
+import { useNotificationsStore } from '@/stores/notifications';
 import vPermissionDisabled from '@/utils/directives/v-permission-disabled';
 import { permissions } from './native-fixture';
 
@@ -37,14 +39,28 @@ const api = vi.hoisted(() => ({
   fetchGetAllUsers: vi.fn(),
   moveFileToFolder: vi.fn(),
   checkNameUniq: vi.fn(),
-  pushDocuments: vi.fn()
+  pushDocuments: vi.fn(),
+  getFile: vi.fn(),
+  headFile: vi.fn()
+}));
+
+vi.mock('@/utils/api/image-api', () => ({
+  default: { get: api.getFile, head: api.headFile }
+}));
+vi.mock('@/utils/development-services', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/utils/development-services')>()),
+  IS_FILE_SERVICE_ENABLED: true
 }));
 
 vi.mock('@/api/users', () => ({ default: () => api }));
 
 vi.mock('@/api/documents', () => ({ default: () => api }));
 vi.mock('@/components/FileBase/NodeTable.vue', () => ({
-  default: { name: 'NodeTable', template: '<aside>Принадлежность</aside>' }
+  default: {
+    name: 'NodeTable',
+    props: ['file'],
+    template: '<aside>Принадлежность</aside>'
+  }
 }));
 vi.mock('@/components/FileBase/Assign.vue', () => ({
   default: { name: 'Assign', props: ['modelValue'], template: '<div />' }
@@ -102,6 +118,17 @@ beforeEach((): void => {
     configurable: true,
     value: vi.fn()
   });
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    value: vi.fn((): string => 'blob:download-fixture')
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+    (): void => {}
+  );
+  api.getFile.mockImplementation(
+    async (): Promise<Response> => new Response(new Blob(['file']))
+  );
+  api.headFile.mockResolvedValue(new Response(null, { status: 404 }));
   api.fetchFilesByParams.mockResolvedValue({
     rows: [fileDocument(1), fileDocument(2)],
     count: 2
@@ -239,7 +266,10 @@ describe('File library view query', (): void => {
   });
 
   it('follows browser history without refetching files or losing checked cards', async (): Promise<void> => {
-    const { wrapper, router } = await page(undefined, { viewMode: 'grid' });
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      fileQ: ''
+    });
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
       .setValue(true);
@@ -279,6 +309,7 @@ describe('File library view query', (): void => {
     async ({ value, expected }): Promise<void> => {
       const { wrapper, router } = await page(undefined, {
         folderId: '1',
+        fileQ: '',
         viewMode: value
       });
 
@@ -356,7 +387,7 @@ describe('File library display modes', () => {
   });
 
   it('creates a named folder once and prevents closing during the request', async (): Promise<void> => {
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
 
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -366,6 +397,7 @@ describe('File library display modes', () => {
     await wrapper
       .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
       .trigger('click');
+    await flushPromises();
     const input = wrapper.get(
       '[data-testid="BaseFile-CreateFolder-Name-Input"]'
     );
@@ -392,7 +424,7 @@ describe('File library display modes', () => {
       true
     );
     expect(api.createFolder).toHaveBeenCalledTimes(1);
-    expect(api.createFolder).toHaveBeenCalledWith('Чертежи');
+    expect(api.createFolder).toHaveBeenCalledWith('Чертежи', []);
     expect(save.attributes('disabled')).toBeDefined();
     api.fetchRootFolders.mockResolvedValue([folder(9)]);
     resolveCreate!();
@@ -405,7 +437,7 @@ describe('File library display modes', () => {
     );
   });
 
-  it('keeps the folder name after a failed request and allows retrying', async (): Promise<void> => {
+  it('keeps the folder name and selected users after a failed request and allows retrying', async (): Promise<void> => {
     const { wrapper } = await page();
 
     await wrapper
@@ -416,11 +448,14 @@ describe('File library display modes', () => {
     await wrapper
       .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
       .trigger('click');
+    await flushPromises();
     const input = wrapper.get<HTMLInputElement>(
       '[data-testid="BaseFile-CreateFolder-Name-Input"]'
     );
 
     await input.setValue('Чертежи');
+    const members = wrapper.getComponent({ name: 'BoardUserFilter' });
+    members.vm.$emit('update:modelValue', ['2']);
     api.createFolder.mockRejectedValueOnce(new Error('Offline'));
     await wrapper
       .get('[data-testid="BaseFile-CreateFolder-Save"]')
@@ -430,6 +465,8 @@ describe('File library display modes', () => {
       wrapper.get('[data-testid="BaseFile-CreateFolder-Error"]').text()
     ).toContain('Не удалось создать папку');
     expect(input.element.value).toBe('Чертежи');
+    expect(members.props('modelValue')).toEqual(['2']);
+    expect(api.createFolder).toHaveBeenLastCalledWith('Чертежи', [2]);
     await wrapper
       .get('[data-testid="BaseFile-CreateFolder-Save"]')
       .trigger('click');
@@ -438,6 +475,107 @@ describe('File library display modes', () => {
     expect(wrapper.find('[data-testid="BaseFile-CreateFolder"]').exists()).toBe(
       false
     );
+  });
+
+  it('creates a folder with selected users and leaves its creator outside the recipient list', async (): Promise<void> => {
+    api.fetchGetAllUsers.mockResolvedValue([
+      { id: 17, initial: 'Создатель', login: 'owner' },
+      { id: 2, initial: 'Иванов', login: 'ivanov', tabel: '002' },
+      { id: 3, initial: 'Петров', login: 'petrov', tabel: '003' }
+    ]);
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+      .trigger('click');
+    await flushPromises();
+    const members = wrapper.getComponent({ name: 'BoardUserFilter' });
+    expect(members.props('options').map(user => user.key)).toEqual(['2', '3']);
+    expect(wrapper.text()).toContain('Доступ к папке:');
+    expect(members.props('modelValue')).toEqual([]);
+    members.vm.$emit('update:modelValue', ['2', '3']);
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Name-Input"]')
+      .setValue('Общая');
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Save"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.createFolder).toHaveBeenCalledWith('Общая', [2, 3]);
+    expect(api.updateFolder).not.toHaveBeenCalled();
+    expect(api.fetchGetAllUsers).toHaveBeenCalledWith({
+      light: true,
+      includeRole: false,
+      checkedCache: false
+    });
+    expect(wrapper.find('[data-testid="BaseFile-CreateFolder"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('waits for users before creating a private folder', async (): Promise<void> => {
+    let complete!: (value: []) => void;
+    api.fetchGetAllUsers.mockImplementationOnce(
+      () =>
+        new Promise<[]>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Name-Input"]')
+      .setValue('Личная');
+    const save = wrapper.get('[data-testid="BaseFile-CreateFolder-Save"]');
+    expect(save.attributes('disabled')).toBeDefined();
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder"] form')
+      .trigger('submit');
+    expect(api.createFolder).not.toHaveBeenCalled();
+    complete([]);
+    await flushPromises();
+    expect(save.attributes('disabled')).toBeUndefined();
+    await save.trigger('click');
+    await flushPromises();
+    expect(api.createFolder).toHaveBeenCalledWith('Личная', []);
+  });
+
+  it('retries loading users without losing the folder name or silently creating a private folder', async (): Promise<void> => {
+    api.fetchGetAllUsers.mockRejectedValueOnce(new Error('offline'));
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+      .trigger('click');
+    await flushPromises();
+    const input = wrapper.get<HTMLInputElement>(
+      '[data-testid="BaseFile-CreateFolder-Name-Input"]'
+    );
+    await input.setValue('Черновик');
+    expect(
+      wrapper.get('[data-testid="BaseFile-CreateFolder-Error"]').text()
+    ).toContain('Не удалось загрузить пользователей');
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-CreateFolder-Save"]')
+        .attributes('disabled')
+    ).toBeDefined();
+    expect(api.createFolder).not.toHaveBeenCalled();
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-RetryUsers"]')
+      .trigger('click');
+    await flushPromises();
+    expect(input.element.value).toBe('Черновик');
+    expect(api.fetchGetAllUsers).toHaveBeenCalledTimes(2);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-CreateFolder-Save"]')
+        .attributes('disabled')
+    ).toBeUndefined();
   });
 
   it('closes the action menu with Escape and cancels creation without a request', async (): Promise<void> => {
@@ -491,7 +629,7 @@ describe('File library display modes', () => {
   });
 
   it('switches the same files without requests and hides ownership only in grid mode', async (): Promise<void> => {
-    const { wrapper, router } = await page();
+    const { wrapper, router } = await page(undefined, { fileQ: '' });
     const table = wrapper.get(
       '[data-testid="BaseFile-FileWindow-Table-Wrapper"]'
     );
@@ -529,9 +667,9 @@ describe('File library display modes', () => {
     ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
     expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-      expect.objectContaining({ searchString: 'Изображение', rootOnly: true })
+      expect.objectContaining({ searchString: '', rootOnly: true })
     );
-    expect(router.currentRoute.value.query.fileQ).toBe('Изображение');
+    expect(router.currentRoute.value.query.fileQ).toBe('');
   });
 
   it('opens and assigns the clicked file, then archives only after the existing confirmation', async (): Promise<void> => {
@@ -556,7 +694,7 @@ describe('File library display modes', () => {
     ).toBe('true');
 
     await wrapper
-      .get('[data-testid="BaseFile-FileWindow-Grid-Card2-Assign"]')
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
       .trigger('click');
     await flushPromises();
     expect(
@@ -632,7 +770,7 @@ describe('File library display modes', () => {
       rows: [fileDocument(1)],
       count: 2
     });
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -679,7 +817,7 @@ describe('File library display modes', () => {
       rows: [fileDocument(1)],
       count: 2
     });
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -714,7 +852,7 @@ describe('File library display modes', () => {
       rows: [fileDocument(1)],
       count: 2
     });
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -750,7 +888,7 @@ describe('File library display modes', () => {
   });
 
   it('keeps uploaded files in both views and uses the actual archived status from an initial URL', async (): Promise<void> => {
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -774,7 +912,7 @@ describe('File library display modes', () => {
     });
     api.fetchFileById.mockResolvedValue(fileDocument(1, true));
     // При начальном URL событие смены категории ещё не отправлялось.
-    const second = await page(FileCategory.ban);
+    const second = await page(FileCategory.ban, { fileQ: '' });
     await second.wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -815,6 +953,536 @@ describe('File library display modes', () => {
   });
 });
 
+describe('File library search scope', (): void => {
+  const row = '[data-testid^="BaseFile-FileWindow-Table-TableRow-"]';
+  const input = '[data-testid="BaseFile-FileWindow-Search"] input';
+  const files = [
+    { ...fileDocument(1), folder_id: null },
+    { ...fileDocument(2), folder_id: 7 },
+    { ...fileDocument(3), folder_id: 8 }
+  ];
+
+  beforeEach((): void => {
+    // Сеть повторяет серверную область выборки: корень, вся база или одна папка.
+    api.fetchFilesByParams.mockImplementation(async query => {
+      const rows = files.filter(
+        file => !query.rootOnly || file.folder_id === null
+      );
+
+      return { rows, count: rows.length };
+    });
+    api.fetchFolderFiles.mockImplementation(async (id: number) => {
+      const rows = files.filter(file => file.folder_id === id);
+
+      return { rows, count: rows.length };
+    });
+  });
+
+  it('searches files inside and outside folders in the table, preserving category and type', async (): Promise<void> => {
+    const { wrapper } = await page(FileCategory.ban, {
+      viewMode: 'list',
+      fileQ: '',
+      fileType: FileType.MD
+    });
+    expect(wrapper.findAll(row)).toHaveLength(1);
+    await wrapper.get(input).setValue('Изображение');
+    await wrapper.get(input).trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+
+    expect(wrapper.findAll(row)).toHaveLength(3);
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
+      page: 0,
+      searchString: 'Изображение',
+      includeTies: true,
+      filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
+    });
+  });
+
+  it('restores a global table search from a link even with a selected folder', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'list',
+      folderId: '7'
+    });
+    expect(wrapper.findAll(row)).toHaveLength(3);
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
+    expect(api.fetchFolderFiles).not.toHaveBeenCalled();
+    expect(router.currentRoute.value.query.folderId).toBe('7');
+  });
+
+  it.each([undefined, '7'])(
+    'keeps grid searches within the current location (folder %s)',
+    async (folderId): Promise<void> => {
+      const { wrapper } = await page(undefined, { viewMode: 'grid', folderId });
+
+      expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+      if (folderId) {
+        expect(api.fetchFolderFiles).toHaveBeenCalledWith(
+          7,
+          expect.objectContaining({ searchString: 'Изображение' })
+        );
+        expect(api.fetchFilesByParams).not.toHaveBeenCalled();
+      } else {
+        expect(api.fetchFilesByParams).toHaveBeenCalledWith(
+          expect.objectContaining({
+            searchString: 'Изображение',
+            rootOnly: true
+          })
+        );
+      }
+    }
+  );
+
+  it('reloads the matching scope when switching between table and grid', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'list' });
+    expect(wrapper.findAll(row)).toHaveLength(3);
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ rootOnly: true, page: 0 })
+    );
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
+      .setValue(true);
+
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item1"]')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll(row)).toHaveLength(3);
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ rootOnly: true })
+    );
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(4);
+  });
+
+  it('paginates global table results without adding a root-only restriction', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: [files[0]],
+      count: 3
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'list' });
+    api.fetchFilesByParams.mockResolvedValueOnce({
+      rows: files.slice(1),
+      count: 3
+    });
+    const scroll = wrapper.get(
+      '[data-testid="BaseFile-FileWindow-Table-Wrapper"] .scroll-wrapper__slot'
+    );
+    Object.defineProperties(scroll.element, {
+      scrollHeight: { value: 500, configurable: true },
+      clientHeight: { value: 200, configurable: true },
+      scrollTop: { value: 300, configurable: true, writable: true }
+    });
+    await scroll.trigger('scroll');
+    await flushPromises();
+
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
+      page: 1,
+      searchString: 'Изображение',
+      includeTies: true,
+      filterOptions: { category: null, typeFile: null }
+    });
+    expect(wrapper.findAll(row)).toHaveLength(3);
+  });
+
+  it.each([undefined, '7'])(
+    'restores the ordinary location after clearing table search (folder %s)',
+    async (folderId): Promise<void> => {
+      const { wrapper, router } = await page(undefined, {
+        viewMode: 'list',
+        folderId
+      });
+      expect(wrapper.findAll(row)).toHaveLength(3);
+      await wrapper.get(input).setValue('');
+      await wrapper.get(input).trigger('keydown', { key: 'Enter' });
+      await flushPromises();
+
+      expect(wrapper.findAll(row)).toHaveLength(1);
+      expect(wrapper.get(row).text()).toContain(
+        `Изображение ${folderId ? 2 : 1}.jpg`
+      );
+      expect(router.currentRoute.value.query.fileQ).toBeUndefined();
+    }
+  );
+
+  it('ignores an older search response and keeps loading the new view', async (): Promise<void> => {
+    let complete!: (result: { rows: typeof files; count: number }) => void;
+    api.fetchFilesByParams.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'list' });
+    let completeGrid!: (result: { rows: typeof files; count: number }) => void;
+    api.fetchFilesByParams.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          completeGrid = resolve;
+        })
+    );
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+    complete({ rows: files, count: files.length });
+    await flushPromises();
+    expect(
+      wrapper.findAll('[data-testid="BaseFile-FileWindow-Grid-Skeleton"]')
+        .length
+    ).toBeGreaterThan(0);
+
+    completeGrid({ rows: [files[0]], count: 1 });
+    await flushPromises();
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card2"]').exists()
+    ).toBe(false);
+  });
+});
+
+/** Выбирает карточки через настоящие checkbox сетки. */
+async function selectGridFiles(
+  wrapper: ReturnType<typeof mount>,
+  ids: readonly number[]
+): Promise<void> {
+  for (const id of ids) {
+    await wrapper
+      .get(`[data-testid="BaseFile-FileWindow-Grid-Card${id}-Checkbox"]`)
+      .setValue(true);
+  }
+}
+
+describe('Selected file actions', (): void => {
+  const selection = '[data-testid="BaseFile-FileWindow-Selection"]';
+  const download = '[data-testid="BaseFile-FileWindow-Selection-Download"]';
+  const archive = '[data-testid="BaseFile-FileWindow-Selection-Archive"]';
+  const confirm =
+    '[data-testid="BaseFile-Selection-BanDialog-Content-Buttons-Yes"]';
+
+  it('shows actions only with a selection and clears every checkbox with the cross', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    expect(wrapper.find(selection).exists()).toBe(false);
+
+    await selectGridFiles(wrapper, [1]);
+    expect(wrapper.get(selection).text()).toContain('Выбран 1 файл');
+    expect(wrapper.get(download).text()).toBe('Скачать');
+    expect(wrapper.get(archive).text()).toBe('Архив');
+    await selectGridFiles(wrapper, [2]);
+    expect(wrapper.get(selection).text()).toContain('Выбрано 2 файла');
+
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Selection-Clear"]')
+      .trigger('click');
+    expect(wrapper.find(selection).exists()).toBe(false);
+    for (const id of [1, 2]) {
+      expect(
+        wrapper.get<HTMLInputElement>(
+          `[data-testid="BaseFile-FileWindow-Grid-Card${id}-Checkbox"]`
+        ).element.checked
+      ).toBe(false);
+    }
+    expect(api.getFile).not.toHaveBeenCalled();
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [5, 'Выбрано 5 файлов'],
+    [11, 'Выбрано 11 файлов'],
+    [21, 'Выбран 21 файл'],
+    [22, 'Выбрано 22 файла']
+  ])('counts a selection of %i files', async (count, label): Promise<void> => {
+    const ids = Array.from({ length: Number(count) }, (_, index) => index + 1);
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: ids.map(id => fileDocument(id)),
+      count
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, ids);
+    expect(wrapper.get(selection).text()).toContain(label);
+  });
+
+  it('downloads every selected file through the existing binary pipeline with its name', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(download).trigger('click');
+    await flushPromises();
+
+    expect(api.getFile.mock.calls).toEqual([
+      ['fixture/1.jpg'],
+      ['fixture/2.jpg']
+    ]);
+    const click = vi.mocked(HTMLAnchorElement.prototype.click);
+    expect(click.mock.instances.map(anchor => anchor.download)).toEqual([
+      'Изображение 1.jpg',
+      'Изображение 2.jpg'
+    ]);
+    expect(wrapper.get(selection).text()).toContain('Выбрано 2 файла');
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+  });
+
+  it('continues downloading after a failed file and reports the failure', async (): Promise<void> => {
+    api.getFile.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(download).trigger('click');
+    await flushPromises();
+
+    expect(api.getFile).toHaveBeenCalledTimes(2);
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(1);
+    expect(
+      useNotificationsStore(wrapper.vm.$pinia).getUserActionNotified.at(-1)
+        ?.message
+    ).toContain('Изображение 1.jpg');
+    expect(
+      useNotificationsStore(wrapper.vm.$pinia).getUserActionNotified.at(-1)
+        ?.message
+    ).toContain('403');
+    expect(wrapper.get(selection).text()).toContain('Выбрано 2 файла');
+  });
+
+  it('blocks duplicate actions and uses a snapshot while downloads are pending', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [1, 2, 3].map(id => fileDocument(id)),
+      count: 3
+    });
+    let complete!: (response: Response) => void;
+    api.getFile.mockImplementationOnce(
+      () =>
+        new Promise<Response>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(download).trigger('click');
+    await flushPromises();
+    expect(wrapper.get(download).attributes('disabled')).toBeDefined();
+    expect(wrapper.get(archive).attributes('disabled')).toBeDefined();
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FileWindow-Selection-Clear"]')
+        .attributes('disabled')
+    ).toBeDefined();
+    await wrapper.get(download).trigger('click');
+    await selectGridFiles(wrapper, [3]);
+    complete(new Response(new Blob(['one'])));
+    await flushPromises();
+
+    expect(api.getFile.mock.calls).toEqual([
+      ['fixture/1.jpg'],
+      ['fixture/2.jpg']
+    ]);
+    expect(wrapper.get(download).attributes('disabled')).toBeUndefined();
+    expect(wrapper.get(selection).text()).toContain('Выбрано 3 файла');
+  });
+
+  it('archives all confirmed files and cancels without requests', async (): Promise<void> => {
+    api.bannedFiles.mockImplementation(
+      async ({ id }): Promise<ModelDocuments> => fileDocument(id, true)
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-Selection-BanDialog-Content-Text"]')
+        .text()
+    ).toContain('(2)');
+    await wrapper
+      .get('[data-testid="BaseFile-Selection-BanDialog-Content-Buttons-No"]')
+      .trigger('click');
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+    expect(api.bannedFiles.mock.calls).toEqual([
+      [{ id: 1, unpin: false, archived: true }],
+      [{ id: 2, unpin: false, archived: true }]
+    ]);
+    expect(wrapper.find(selection).exists()).toBe(false);
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(0);
+    expect(wrapper.text()).toContain('Файлы не найдены');
+  });
+
+  it('keeps only failed files selected and retries them without repeating successes', async (): Promise<void> => {
+    api.bannedFiles.mockImplementation(
+      async ({ id }): Promise<ModelDocuments> => fileDocument(id, true)
+    );
+    api.bannedFiles.mockRejectedValueOnce(new Error('Нет доступа'));
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+
+    expect(api.bannedFiles).toHaveBeenCalledTimes(2);
+    expect(wrapper.get(selection).text()).toContain('Выбран 1 файл');
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card2"]').exists()
+    ).toBe(false);
+    expect(
+      useNotificationsStore(wrapper.vm.$pinia).getUserActionNotified.at(-1)
+        ?.message
+    ).toContain('Нет доступа');
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+    expect(api.bannedFiles).toHaveBeenCalledTimes(3);
+    expect(api.bannedFiles).toHaveBeenLastCalledWith({
+      id: 1,
+      unpin: false,
+      archived: true
+    });
+    expect(wrapper.find(selection).exists()).toBe(false);
+  });
+
+  it('preserves archive permissions for the panel and its handler', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    // Асинхронные действия других страниц могут сменить глобально активную Pinia.
+    usePermissionsStore(wrapper.vm.$pinia).$patch({
+      _permissionKeys: ['files.library:view']
+    });
+    await selectGridFiles(wrapper, [1]);
+    expect(wrapper.get(archive).attributes('aria-disabled')).toBe('true');
+    await wrapper.get(archive).trigger('click');
+    wrapper
+      .getComponent(FileWindow)
+      .vm.$emit('archiveSelected', [fileDocument(1)]);
+    await flushPromises();
+    expect(wrapper.find(confirm).exists()).toBe(false);
+    expect(api.bannedFiles).not.toHaveBeenCalled();
+    expect(wrapper.get(download).attributes('disabled')).toBeUndefined();
+  });
+
+  it('archives the confirmed snapshot once and keeps new choices for the next action', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [1, 2, 3].map(id => fileDocument(id)),
+      count: 3
+    });
+    let complete!: (file: ModelDocuments) => void;
+    api.bannedFiles.mockImplementation(
+      async ({ id }): Promise<ModelDocuments> => fileDocument(id, true)
+    );
+    api.bannedFiles.mockImplementationOnce(
+      () =>
+        new Promise<ModelDocuments>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+    expect(wrapper.get(archive).attributes('disabled')).toBeDefined();
+    await selectGridFiles(wrapper, [3]);
+    wrapper
+      .getComponent(FileWindow)
+      .vm.$emit('archiveSelected', [fileDocument(3)]);
+    complete(fileDocument(1, true));
+    await flushPromises();
+
+    expect(api.bannedFiles.mock.calls).toEqual([
+      [{ id: 1, unpin: false, archived: true }],
+      [{ id: 2, unpin: false, archived: true }]
+    ]);
+    expect(wrapper.get(selection).text()).toContain('Выбран 1 файл');
+    expect(
+      wrapper.get<HTMLInputElement>(
+        '[data-testid="BaseFile-FileWindow-Grid-Card3-Checkbox"]'
+      ).element.checked
+    ).toBe(true);
+    expect(wrapper.get(archive).attributes('disabled')).toBeUndefined();
+  });
+
+  it('keeps already archived files in the archive and never requests a restore', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [fileDocument(1, true), fileDocument(2, true)],
+      count: 2
+    });
+    api.bannedFiles.mockImplementation(
+      async ({ id }): Promise<ModelDocuments> => fileDocument(id, true)
+    );
+    const { wrapper } = await page(FileCategory.ban, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1, 2]);
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(2);
+    expect(wrapper.find(selection).exists()).toBe(false);
+    expect(
+      api.bannedFiles.mock.calls.every(([data]) => data.archived === true)
+    ).toBe(true);
+  });
+
+  it('keeps responses in the source list when navigation happens during archival', async (): Promise<void> => {
+    let complete!: (file: ModelDocuments) => void;
+    api.bannedFiles.mockImplementationOnce(
+      () =>
+        new Promise<ModelDocuments>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper, router } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1]);
+    await wrapper.get(archive).trigger('click');
+    await flushPromises();
+    await wrapper.get(confirm).trigger('click');
+    await flushPromises();
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [fileDocument(2)],
+      count: 1
+    });
+    await router.push({ query: { viewMode: 'grid', folderId: '1' } });
+    await flushPromises();
+    await selectGridFiles(wrapper, [2]);
+    complete(fileDocument(1, true));
+    await flushPromises();
+    expect(wrapper.get(selection).text()).toContain('Выбран 1 файл');
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+    expect(api.bannedFiles).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the selection when searching', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await selectGridFiles(wrapper, [1]);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Search"] input')
+      .setValue('Другой');
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Search"] input')
+      .trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(wrapper.find(selection).exists()).toBe(false);
+  });
+});
+
 /** Строит ответ папочного API с доступом создателя. */
 function folder(id: number, overrides: Partial<IFileFolder> = {}): IFileFolder {
   return {
@@ -824,6 +1492,7 @@ function folder(id: number, overrides: Partial<IFileFolder> = {}): IFileFolder {
     parent_id: null,
     owner_id: 1,
     files_count: 24,
+    total_files_count: 24,
     access_user_ids: [],
     can_edit: true,
     ...overrides
@@ -832,7 +1501,7 @@ function folder(id: number, overrides: Partial<IFileFolder> = {}): IFileFolder {
 
 describe('Root folders', () => {
   it('hides the empty block and displays only roots in the grid', async (): Promise<void> => {
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -865,7 +1534,7 @@ describe('Root folders', () => {
       configurable: true,
       value: { writeText }
     });
-    const { wrapper, router } = await page();
+    const { wrapper, router } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -897,7 +1566,7 @@ describe('Root folders', () => {
   });
 
   it('shows access errors for unavailable shared folders', async (): Promise<void> => {
-    const { wrapper, router } = await page();
+    const { wrapper, router } = await page(undefined, { fileQ: '' });
     api.fetchFolderById.mockRejectedValue(new Error('denied'));
     await router.push('/files?folderId=5');
     await flushPromises();
@@ -909,7 +1578,7 @@ describe('Root folders', () => {
     api.fetchRootFolders.mockResolvedValue([
       folder(1, { access_user_ids: [2] })
     ]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -949,7 +1618,7 @@ describe('Root folders', () => {
 
   it('requires confirmation to archive and keeps the dialog on failure', async (): Promise<void> => {
     api.fetchRootFolders.mockResolvedValue([folder(1)]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -957,6 +1626,7 @@ describe('Root folders', () => {
     await wrapper
       .get('[data-testid="FileFolderList-Card1-Archive"]')
       .trigger('click');
+    await flushPromises();
     expect(api.archiveFolder).not.toHaveBeenCalled();
     api.archiveFolder.mockRejectedValueOnce(new Error('offline'));
     await wrapper
@@ -975,9 +1645,184 @@ describe('Root folders', () => {
     expect(wrapper.find('[data-testid="FileFolderList"]').exists()).toBe(false);
   });
 
+  it('warns about files in descendants even when the card has no direct files', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1, { files_count: 0 })]);
+    api.fetchFolderById.mockResolvedValue(
+      folder(1, { files_count: 0, total_files_count: 3 })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+    await flushPromises();
+
+    const warning = wrapper.get(
+      '[data-testid="BaseFile-FolderArchive-FilesWarning"]'
+    );
+    expect(warning.text()).toContain('(3)');
+    expect(warning.text()).toContain('вложенных папках');
+    expect(warning.text()).toContain('откреплены');
+    expect(api.archiveFolder).not.toHaveBeenCalled();
+  });
+
+  it('waits for the complete tree preview and omits the file warning for an empty tree', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    let complete!: (value: IFileFolder) => void;
+    api.fetchFolderById.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+    const confirm = wrapper.get(
+      '[data-testid="BaseFile-ConfirmFolderArchive"]'
+    );
+    expect(confirm.attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[role="status"]').text()).toContain('Проверяем');
+    await confirm.trigger('click');
+    expect(api.archiveFolder).not.toHaveBeenCalled();
+
+    complete(folder(1, { files_count: 0, total_files_count: 0 }));
+    await flushPromises();
+    expect(confirm.attributes('disabled')).toBeUndefined();
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FolderArchive-FilesWarning"]')
+        .exists()
+    ).toBe(false);
+    expect(
+      wrapper.get('[data-testid="BaseFile-FolderArchive"]').text()
+    ).toContain('Все вложенные папки и файлы');
+  });
+
+  it('blocks confirmation after a preview failure and retries the preview', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolderById.mockRejectedValueOnce(new Error('offline'));
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+    await flushPromises();
+    const confirm = wrapper.get(
+      '[data-testid="BaseFile-ConfirmFolderArchive"]'
+    );
+    expect(confirm.attributes('disabled')).toBeDefined();
+    expect(wrapper.text()).toContain('Не удалось проверить содержимое папки');
+    await confirm.trigger('click');
+    expect(api.archiveFolder).not.toHaveBeenCalled();
+
+    await wrapper
+      .get('[data-testid="BaseFile-FolderArchive-Retry"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.fetchFolderById).toHaveBeenCalledTimes(2);
+    expect(confirm.attributes('disabled')).toBeUndefined();
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FolderArchive-FilesWarning"]')
+        .exists()
+    ).toBe(true);
+  });
+
+  it('keeps a cancelled preview closed when its response arrives', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    let complete!: (value: IFileFolder) => void;
+    api.fetchFolderById.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>(resolve => {
+          complete = resolve;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-CancelFolderArchive"]')
+      .trigger('click');
+    complete(folder(1));
+    await flushPromises();
+
+    expect(
+      wrapper.find('[data-testid="BaseFile-FolderArchive"]').exists()
+    ).toBe(false);
+    expect(api.archiveFolder).not.toHaveBeenCalled();
+  });
+
+  it('preserves the archive intent and refreshes files from the first page after success', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFilesByParams
+      .mockResolvedValueOnce({
+        rows: [fileDocument(1), fileDocument(2)],
+        count: 3
+      })
+      .mockResolvedValueOnce({ rows: [fileDocument(3)], count: 3 });
+    // Другой запрос уже архивировал папку, но подтверждение не должно её восстанавливать.
+    api.fetchFolderById.mockResolvedValue(folder(1, { ban: true }));
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-LoadMore"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1 })
+    );
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+    await flushPromises();
+    api.fetchFilesByParams.mockResolvedValue({ rows: [], count: 0 });
+    api.fetchRootFolders.mockResolvedValue([]);
+    await wrapper
+      .get('[data-testid="BaseFile-ConfirmFolderArchive"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.archiveFolder).toHaveBeenCalledWith(1, true);
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0 })
+    );
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
+    ).toBe(false);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FolderArchive"]').exists()
+    ).toBe(false);
+  });
+
+  it('restores a folder through the existing action without a cascade preview', async (): Promise<void> => {
+    api.fetchRootFolders.mockResolvedValue([folder(1, { ban: true })]);
+    const { wrapper } = await page(FileCategory.ban, {
+      viewMode: 'grid',
+      fileQ: ''
+    });
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Archive"]')
+      .trigger('click');
+
+    expect(api.fetchFolderById).not.toHaveBeenCalled();
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FolderArchive-FilesWarning"]')
+        .exists()
+    ).toBe(false);
+    expect(
+      wrapper.get('[data-testid="BaseFile-FolderArchive"]').text()
+    ).toContain('из архива');
+    await wrapper
+      .get('[data-testid="BaseFile-ConfirmFolderArchive"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.archiveFolder).toHaveBeenCalledWith(1, false);
+  });
+
   it('hides owner actions on shared folder cards', async (): Promise<void> => {
     api.fetchRootFolders.mockResolvedValue([folder(1, { can_edit: false })]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -991,6 +1836,262 @@ describe('Root folders', () => {
     expect(
       wrapper.find('[data-testid="FileFolderList-Card1-Archive"]').exists()
     ).toBe(false);
+  });
+});
+
+describe('Folder name search', (): void => {
+  const input = '[data-testid="BaseFile-FileWindow-Search"] input';
+
+  beforeEach((): void => {
+    api.fetchRootFolders.mockResolvedValue([
+      folder(1, { name: 'Чертежи для сборки' }),
+      folder(2, { name: 'Фото деталей', can_edit: false }),
+      folder(3, { name: 'Чертежи вложенные', parent_id: 1 })
+    ]);
+  });
+
+  it.each(['чертеж', 'ЧЕРТЕЖ', '  ЧеРтЕж  '])(
+    'restores the folder name filter from query %s and keeps only accessible roots',
+    async (fileQ): Promise<void> => {
+      const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ });
+
+      expect(
+        wrapper.find('[data-testid="FileFolderList-Card1"]').exists()
+      ).toBe(true);
+      expect(
+        wrapper.find('[data-testid="FileFolderList-Card2"]').exists()
+      ).toBe(false);
+      expect(
+        wrapper.find('[data-testid="FileFolderList-Card3"]').exists()
+      ).toBe(false);
+      expect(api.fetchFilesByParams).toHaveBeenCalledWith(
+        expect.objectContaining({ searchString: fileQ, rootOnly: true })
+      );
+      expect(api.fetchRootFolders).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('applies one submitted search to files and folders, then restores the folder list when cleared', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      fileQ: ''
+    });
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+    await wrapper.get(input).setValue('фОТо');
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      true
+    );
+    await wrapper.get(input).trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+
+    expect(router.currentRoute.value.query.fileQ).toBe('фОТо');
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ searchString: 'фОТо' })
+    );
+    await wrapper.get(input).setValue('Нет совпадений');
+    await wrapper.get(input).trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(wrapper.find('[data-testid="FileFolderList"]').exists()).toBe(false);
+    expect(
+      wrapper.getComponent(FileWindow).attributes('style') ?? ''
+    ).not.toContain('--file-image-list-max-height');
+
+    await wrapper.get(input).setValue('');
+    await wrapper.get(input).trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(router.currentRoute.value.query.fileQ).toBeUndefined();
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+    expect(api.fetchRootFolders).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the name filter for archived folders and preserves file category and type', async (): Promise<void> => {
+    api.fetchRootFolders.mockImplementation(async (archived: boolean) => [
+      folder(1, { name: 'Чертежи', ban: archived }),
+      folder(2, { name: 'Фото', ban: archived })
+    ]);
+    const { wrapper } = await page(FileCategory.ban, {
+      viewMode: 'grid',
+      fileQ: 'фото',
+      fileType: FileType.MD
+    });
+    expect(api.fetchRootFolders).toHaveBeenLastCalledWith(true);
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(
+      wrapper.get('[data-testid="FileFolderList-Card2"]').text()
+    ).toContain('Фото');
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        filterOptions: { category: FileCategory.ban, typeFile: FileType.MD }
+      })
+    );
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Switch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.fetchRootFolders).toHaveBeenLastCalledWith(false);
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('restores the same folder filter when switching from the table to the grid inside a folder', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, {
+      viewMode: 'list',
+      fileQ: 'фото',
+      folderId: '1'
+    });
+    expect(wrapper.find('[data-testid="FileFolderList"]').exists()).toBe(false);
+    await wrapper
+      .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+    expect(api.fetchFolderFiles).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ searchString: 'фото' })
+    );
+  });
+});
+
+describe('File card accessories', (): void => {
+  it('shows a link only for linked files restored from the list response', async (): Promise<void> => {
+    api.fetchFilesByParams.mockResolvedValue({
+      rows: [
+        { ...fileDocument(1), has_ties: true },
+        { ...fileDocument(2), has_ties: false },
+        fileDocument(3)
+      ],
+      count: 3
+    });
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+
+    expect(api.fetchFilesByParams).toHaveBeenCalledWith(
+      expect.objectContaining({ includeTies: true })
+    );
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+        .exists()
+    ).toBe(true);
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card2-Accessories"]')
+        .exists()
+    ).toBe(false);
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card3-Accessories"]')
+        .exists()
+    ).toBe(false);
+    expect(api.fetchFileById).not.toHaveBeenCalled();
+  });
+
+  it('adds the link only after saved assignment and opens fresh accessories rather than the assign form', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    const link = '[data-testid="BaseFile-FileWindow-Grid-Card2-Accessories"]';
+
+    expect(wrapper.find(link).exists()).toBe(false);
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card2-MenuAssign"]')
+      .trigger('click');
+    await flushPromises();
+    const assign = wrapper.getComponent({ name: 'Assign' });
+
+    expect(wrapper.find(link).exists()).toBe(false);
+    assign.vm.$emit('attached', 2);
+    assign.vm.$emit('close', false);
+    await flushPromises();
+    expect(wrapper.find(link).exists()).toBe(true);
+    expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
+    const document = {
+      ...fileDocument(2),
+      products: [{ id: 15, name: 'Новое изделие' }]
+    };
+    api.fetchFileById.mockResolvedValue(document);
+    await wrapper.get(link).trigger('click');
+    await flushPromises();
+
+    expect(api.fetchFileById).toHaveBeenLastCalledWith(2);
+    expect(wrapper.findComponent({ name: 'Assign' }).exists()).toBe(false);
+    expect(
+      wrapper.get('[data-testid="BaseFile-Accessories"]').isVisible()
+    ).toBe(true);
+    expect(wrapper.getComponent(NodeTable).props('file')).toEqual(document);
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-ModalOpenFile"]')
+        .attributes('data-open')
+    ).toBe('false');
+    wrapper.getComponent({ name: 'ModalAnimated' }).vm.$emit('close');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="BaseFile-Accessories"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('keeps an unassigned card without a link after cancelling the assign form', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid' });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-MenuAssign"]')
+      .trigger('click');
+    await flushPromises();
+    wrapper.getComponent({ name: 'Assign' }).vm.$emit('close', false);
+    await flushPromises();
+
+    expect(
+      wrapper
+        .find('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+        .exists()
+    ).toBe(false);
+  });
+
+  it('keeps links and folder filters when displaying assigned files inside a folder', async (): Promise<void> => {
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [{ ...fileDocument(1), has_ties: true }],
+      count: 1
+    });
+    const { wrapper } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '5'
+    });
+    await wrapper
+      .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Accessories"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(api.fetchFolderFiles).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({ includeTies: true })
+    );
+    expect(wrapper.getComponent(NodeTable).props('file').id).toBe(1);
   });
 });
 
@@ -1179,7 +2280,7 @@ function fileTransfer(
 describe('Dragging files into folders', (): void => {
   it('moves the dragged ERP card out of the root list and updates its folder count', async (): Promise<void> => {
     api.fetchRootFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
-    const { wrapper, router } = await page();
+    const { wrapper, router } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Table-TableRow-0"]')
       .trigger('click');
@@ -1262,7 +2363,7 @@ describe('Dragging files into folders', (): void => {
 
   it('keeps the original state on failure and prevents repeated drops while saving', async (): Promise<void> => {
     api.fetchRootFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -1306,7 +2407,7 @@ describe('Dragging files into folders', (): void => {
       folder_id: 2,
       previous_folder_id: 1
     });
-    const { wrapper, router } = await page();
+    const { wrapper, router } = await page(undefined, { fileQ: '' });
     await router.push('/files?folderId=1');
     await flushPromises();
     await wrapper
@@ -1340,7 +2441,7 @@ describe('Dragging files into folders', (): void => {
       folder(3, { ban: true }),
       folder(4)
     ]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -1374,7 +2475,7 @@ describe('Dragging files into folders', (): void => {
       count: 1
     });
     api.fetchRootFolders.mockResolvedValue([folder(2)]);
-    const { wrapper } = await page();
+    const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');

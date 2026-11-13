@@ -26,6 +26,7 @@
             search-in-toolbar
             :can-move-files="canMoveFiles"
             :folder-id="folderId"
+            :selection-busy="isSelectionBusy"
             :style="
               hasFolders && isGridView
                 ? {
@@ -36,17 +37,19 @@
                 : undefined
             "
             :view-mode="viewMode"
+            @archive-selected="requestArchiveSelected"
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
+            @download-selected="downloadSelected"
             @file-action="handleCardAction"
             @get-files-to-click="getFilesToClick"
           >
             <template #before-grid>
               <FileFolderList
                 :can-receive-files="canMoveFiles"
-                :folders="folders"
+                :folders="visibleFolders"
                 :moving-folder-id="movingFolderId"
-                @archive="archivingFolder = $event"
+                @archive="openFolderArchive"
                 @edit="editingFolder = $event"
                 @move-file="moveFileToFolder"
                 @open="openFolder"
@@ -197,6 +200,7 @@
               v-if="state.showMiniModal && state.itemFiles"
               v-model="state.itemFiles"
               data-testid="BaseFile-Assign"
+              @attached="documentAttached"
               @close="exitModalAttach"
             />
           </div>
@@ -209,6 +213,20 @@
           :file="state.itemFiles"
         />
       </section>
+      <YModal
+        v-if="accessoriesFile"
+        class="base-file-page__accessories"
+        data-testid="BaseFile-Accessories"
+        position="center"
+        width="655px"
+        open
+        @close="accessoriesFile = null"
+      >
+        <NodeTable
+          data-testid="BaseFile-Accessories-NodeTable"
+          :file="accessoriesFile"
+        />
+      </YModal>
       <FileFolderCreate
         v-if="isFolderDialogOpen"
         data-testid="BaseFile-CreateFolder"
@@ -225,6 +243,7 @@
       <YModal
         v-if="archivingFolder"
         aria-label="Архив папки"
+        data-testid="BaseFile-FolderArchive"
         position="center"
         width="490px"
         open
@@ -240,11 +259,37 @@
               archivingFolder.name
             }}» {{ archivingFolder.ban ? 'из архива' : 'в архив' }}?</span
           >
+          <span v-if="!archivingFolder.ban">
+            Все вложенные папки и файлы также будут перенесены в архив.
+          </span>
+          <span v-if="isFolderArchiveLoading" role="status">
+            Проверяем содержимое папки…
+          </span>
+          <span
+            v-if="!archivingFolder.ban && archivingFolder.total_files_count"
+            data-testid="BaseFile-FolderArchive-FilesWarning"
+            role="alert"
+          >
+            В папке и её вложенных папках есть файлы ({{
+              archivingFolder.total_files_count
+            }}). Они будут перенесены в архив и откреплены от связанных
+            объектов.
+          </span>
+          <span v-if="folderArchivePreviewError" role="alert">
+            {{ folderArchivePreviewError }}
+            <YButton
+              data-testid="BaseFile-FolderArchive-Retry"
+              size="small"
+              @click="openFolderArchive(archivingFolder)"
+              >Повторить</YButton
+            >
+          </span>
           <span v-if="folderArchiveError" role="alert">{{
             folderArchiveError
           }}</span>
           <div class="base-file-page__folder-heading">
             <YButton
+              data-testid="BaseFile-CancelFolderArchive"
               size="small"
               type="outline"
               :disabled="isFolderArchiving"
@@ -258,7 +303,11 @@
               }"
               data-testid="BaseFile-ConfirmFolderArchive"
               size="small"
-              :disabled="isFolderArchiving"
+              :disabled="
+                isFolderArchiving ||
+                isFolderArchiveLoading ||
+                Boolean(folderArchivePreviewError)
+              "
               @click="confirmFolderArchive"
               >Да</YButton
             >
@@ -274,6 +323,18 @@
         @unmount-close="unmountCloseModal"
         @unmount-status="unmount"
       />
+      <ModalConfirm
+        data-testid="BaseFile-Selection-BanDialog"
+        :open="selectionArchiveDialogOpen"
+        @unmount-close="selectionArchiveDialogOpen = false"
+        @unmount-confirm="archiveSelected"
+      >
+        <template #title>Архив</template>
+        <template #default>
+          Перенести выбранные файлы в архив ({{ filesToArchive.length }})? Файлы
+          будут откреплены от связанных объектов.
+        </template>
+      </ModalConfirm>
       <ModalConfirm
         data-testid="BaseFile-BanDialog"
         :open="state.banDialogOpen"
@@ -322,12 +383,14 @@ import type {
 
 import { useTour } from '@/extensions/use-tour';
 import useFilters from '@/extensions/filters/use-filter';
+import { getQueryString } from '@/extensions/filters/query-filter-utils';
 import { fileBaseTour } from './filebase.tour';
 
 import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
 import type { IFileUploadResult } from '@/UI/interfaces/interfaces';
 import useDocuments from '@/api/documents';
+import useFile from '@/extensions/file/use-file';
 import { isClientError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
@@ -362,16 +425,33 @@ const { setQueries } = useFilters();
 const folders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
 const selectedFolder = ref<IFileFolder | null>(null);
+const accessoriesFile = ref<ModelDocuments | null>(null);
 const editingFolder = ref<IFileFolder | null>(null);
 const archivingFolder = ref<IFileFolder | null>(null);
 const folderError = ref('');
 const folderArchiveError = ref('');
+const folderArchivePreviewError = ref('');
+const isFolderArchiveLoading = ref(false);
 const isFolderArchiving = ref(false);
 const movingFolderId = ref<number | null>(null);
 const permissionsStore = usePermissionsStore();
-const hasFolders = computed((): boolean =>
-  folders.value.some(folder => folder.parent_id === null)
-);
+const { downloadFile } = useFile();
+const isSelectionBusy = ref(false);
+const selectionArchiveDialogOpen = ref(false);
+const filesToArchive = ref<IFileImageCardFile[]>([]);
+
+/** Ищет по названиям уже доступных корневых папок тем же запросом, что и файлы. */
+const visibleFolders = computed((): IFileFolder[] => {
+  const search = getQueryString(route.query.fileQ)
+    .trim()
+    .toLocaleLowerCase('ru-RU');
+
+  // Полный список сохраняется для очистки поиска и обновления карточек после действий.
+  return folders.value.filter(folder =>
+    folder.name.toLocaleLowerCase('ru-RU').includes(search)
+  );
+});
+const hasFolders = computed((): boolean => visibleFolders.value.length > 0);
 const folderId = computed((): number | undefined => {
   const value = route.query.folderId;
   return typeof value === 'string' &&
@@ -525,16 +605,65 @@ const moveFileToFolder = async (
   }
 };
 
-/** Сохраняет диалог на экране до завершения запроса. */
-const closeFolderArchive = (): void => {
-  if (isFolderArchiving.value) return;
-  archivingFolder.value = null;
+let folderArchiveRequest = 0;
+
+/** Проверяет всё содержимое до подтверждения, включая файлы во вложенных папках. */
+const openFolderArchive = async (folder: IFileFolder): Promise<void> => {
+  if (
+    isFolderArchiving.value ||
+    !folder.can_edit ||
+    !permissionsStore.can('files.library', 'archive')
+  )
+    return;
+
+  const request = ++folderArchiveRequest;
+  archivingFolder.value = folder;
   folderArchiveError.value = '';
+  folderArchivePreviewError.value = '';
+  isFolderArchiveLoading.value = !folder.ban;
+
+  // Восстановление сохраняет прежний сценарий и не восстанавливает содержимое.
+  if (folder.ban) return;
+
+  try {
+    const details = await fetchFolderById(folder.id);
+
+    if (request !== folderArchiveRequest) return;
+    if (details.id !== folder.id || details.total_files_count == null)
+      throw new Error('Нет сведений о содержимом папки');
+
+    // Свежее состояние не меняет выбранное пользователем действие на восстановление.
+    archivingFolder.value = { ...details, ban: folder.ban };
+  } catch (error) {
+    if (request === folderArchiveRequest)
+      folderArchivePreviewError.value = isClientError(error)
+        ? error.message
+        : 'Не удалось проверить содержимое папки';
+  } finally {
+    if (request === folderArchiveRequest) isFolderArchiveLoading.value = false;
+  }
 };
 
-/** Архивирует папку после подтверждения, не архивируя её содержимое. */
+/** Сохраняет диалог на экране до завершения архивирования. */
+const closeFolderArchive = (): void => {
+  if (isFolderArchiving.value) return;
+  ++folderArchiveRequest;
+  archivingFolder.value = null;
+  folderArchiveError.value = '';
+  folderArchivePreviewError.value = '';
+  isFolderArchiveLoading.value = false;
+};
+
+/** Архивирует папку вместе с содержимым после предупреждения и подтверждения. */
 const confirmFolderArchive = async (): Promise<void> => {
-  if (!archivingFolder.value || isFolderArchiving.value) return;
+  if (
+    !archivingFolder.value ||
+    isFolderArchiving.value ||
+    isFolderArchiveLoading.value ||
+    folderArchivePreviewError.value ||
+    !permissionsStore.can('files.library', 'archive')
+  )
+    return;
   isFolderArchiving.value = true;
   folderArchiveError.value = '';
 
@@ -551,6 +680,8 @@ const confirmFolderArchive = async (): Promise<void> => {
       's'
     );
     await loadFolders();
+    // Статусы содержимого могли измениться в открытой папке или общем поиске.
+    await fileWindowRef.value?.refresh(true);
   } catch (error) {
     folderArchiveError.value = isClientError(error)
       ? error.message
@@ -571,6 +702,9 @@ watch(
 watch(
   () => route.query.folderId,
   async (value): Promise<void> => {
+    // Подтверждение относится к выбору в исходной папке.
+    selectionArchiveDialogOpen.value = false;
+    filesToArchive.value = [];
     selectedFolder.value = null;
     folderError.value = '';
     state.itemFiles = null;
@@ -656,6 +790,105 @@ const updateFile = async (file: ModelDocuments): Promise<void> => {
   }
 };
 
+/** Скачивает снимок выбора через тот же защищённый маршрут, что и карточка. */
+const downloadSelected = async (files: IFileImageCardFile[]): Promise<void> => {
+  if (isSelectionBusy.value || !files.length) return;
+
+  const selected = [...files];
+  const failures: string[] = [];
+  isSelectionBusy.value = true;
+
+  try {
+    // Последовательная загрузка ограничивает число запросов к хранилищу.
+    for (const file of selected) {
+      try {
+        if (!file.path) throw new Error('Не указан путь к файлу');
+
+        await downloadFile(file.path, file.name);
+      } catch (error) {
+        failures.push(
+          `${file.name}: ${error instanceof Error ? error.message : 'ошибка скачивания'}`
+        );
+      }
+    }
+
+    if (failures.length)
+      showMessage('', `Не удалось скачать файлы: ${failures.join('; ')}`, 'e');
+  } finally {
+    isSelectionBusy.value = false;
+  }
+};
+
+/** Фиксирует выбор перед подтверждением, независимо от последующих чекбоксов. */
+const requestArchiveSelected = (files: IFileImageCardFile[]): void => {
+  if (
+    isSelectionBusy.value ||
+    !files.length ||
+    !permissionsStore.can('files.library', 'archive')
+  )
+    return;
+
+  filesToArchive.value = [...files];
+  selectionArchiveDialogOpen.value = true;
+};
+
+/** Архивирует весь подтверждённый выбор; неудавшиеся файлы остаются выбранными. */
+const archiveSelected = async (): Promise<void> => {
+  if (
+    isSelectionBusy.value ||
+    !filesToArchive.value.length ||
+    !permissionsStore.can('files.library', 'archive')
+  )
+    return;
+
+  const files = [...filesToArchive.value];
+  // Ответы относятся к исходной папке даже при переходе во время запроса.
+  const fileWindow = fileWindowRef.value;
+  const failures: string[] = [];
+  isSelectionBusy.value = true;
+  selectionArchiveDialogOpen.value = false;
+
+  try {
+    for (const file of files) {
+      try {
+        if (file.id == null) throw new Error('Не указан идентификатор файла');
+
+        const result = await bannedFiles({
+          id: file.id,
+          unpin: false,
+          archived: true
+        });
+
+        if (result?.id !== file.id || result.ban !== true)
+          throw new Error('Сервер не подтвердил архивирование');
+
+        // Снимаем выбор только после успешной серверной транзакции документа.
+        fileWindow?.applyArchivedDocument(result);
+        if (state.itemFiles?.id === result.id) {
+          state.itemFiles = null;
+          state.isDisabled = true;
+        }
+      } catch (error) {
+        failures.push(
+          `${file.name}: ${error instanceof Error ? error.message : 'ошибка архивирования'}`
+        );
+      }
+    }
+
+    if (failures.length)
+      showMessage(
+        '',
+        `Не удалось архивировать файлы: ${failures.join('; ')}. Они остались выбранными.`,
+        'e'
+      );
+
+    if (isGridView.value) void loadFolders();
+  } finally {
+    isSelectionBusy.value = false;
+    filesToArchive.value = [];
+  }
+};
+
 const banned = async (): Promise<void> => {
   try {
     const result = await bannedFiles({
@@ -725,12 +958,35 @@ const editFile = (): void => {
   dbPushFile(state.itemFiles);
 };
 
+/** Отражает успешно сохранённую связь без перезагрузки списка и сброса выбора. */
+const documentAttached = (documentId: number): void => {
+  fileWindowRef.value?.updateDocument({ id: documentId, has_ties: true });
+};
+
+let accessoriesRequest = 0;
+
 /** Подключает действия карточки к существующим сценариям страницы. */
 const handleCardAction = async (
   action: TFileImageCardAction,
   file: IFileImageCardFile
 ): Promise<void> => {
   if (file.id == null) return;
+
+  if (action === 'accessories') {
+    const request = ++accessoriesRequest;
+
+    try {
+      // Просмотр показывает актуальные связи, включая присвоения из других разделов.
+      const document = await fetchFileById(file.id);
+
+      if (request === accessoriesRequest) accessoriesFile.value = document;
+    } catch (error) {
+      if (isClientError(error)) showMessage('', error.message, 'e');
+      else throw error;
+    }
+
+    return;
+  }
 
   // Для модальных окон нужны полные данные документа с его текущими связями.
   await getFilesToClick(file);
@@ -759,6 +1015,14 @@ const exitModalAttach = (): void => {
 </script>
 
 <style scoped>
+.base-file-page__accessories {
+  max-width: calc(100vw - 30px);
+}
+
+.base-file-page__accessories :deep(.node-table) {
+  height: max(160px, 60dvh);
+}
+
 .base-file-page__folder-heading {
   display: flex;
   align-items: center;
@@ -801,9 +1065,10 @@ section.base-file-page_grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Панель сохраняет ширину колонки списка; сетка файлов занимает обе колонки. */
-section.base-file-page_grid :deep(.file-window__filters) {
-  max-width: calc((100% - 20px) * 7 / 17);
+/* Фильтры сохраняют ширину колонки списка; действия занимают место справа. */
+section.base-file-page_grid :deep(.file-window__toolbar) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 10fr);
+  column-gap: 20px;
 }
 
 .base-file-page__files {
@@ -871,8 +1136,8 @@ div.base-file-page__btns {
     grid-template-rows: 1fr;
   }
 
-  section.base-file-page_grid :deep(.file-window__filters) {
-    max-width: 100%;
+  section.base-file-page_grid :deep(.file-window__toolbar) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

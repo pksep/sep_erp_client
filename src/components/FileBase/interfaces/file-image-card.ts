@@ -9,6 +9,7 @@ export interface IFileImageCardFile
   createdAt?: string | Date | null;
   updatedAt?: string | Date | null;
   folder_id?: number | null;
+  has_ties?: boolean;
 }
 
 export interface IFileImageCardProps extends IDataTestidProp {
@@ -16,7 +17,12 @@ export interface IFileImageCardProps extends IDataTestidProp {
   draggable?: boolean;
 }
 
-export type TFileImageCardAction = 'open' | 'edit' | 'assign' | 'archive';
+export type TFileImageCardAction =
+  | 'open'
+  | 'edit'
+  | 'assign'
+  | 'accessories'
+  | 'archive';
 
 export interface IFileImageCardEmit {
   (event: TFileImageCardAction, file: IFileImageCardFile): void;
