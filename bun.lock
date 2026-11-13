@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.365",
-        "@pksep/zod-shared": "0.0.597",
+        "@pksep/zod-shared": "file:vendor/zod-shared-time-entries-cc70204d30656069.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1675,19 +1675,7 @@
       "sha512-9jhhVz5YdwbHyijAVTizS5qxZ5achjCUXIwfihDb0Aqe1eWBw4msPLSlch2O/eSa5MnhVdC6haRZJ74w3HMhpA=="
     ],
 
-    "@pksep/zod-shared": [
-      "@pksep/zod-shared@0.0.597",
-      "",
-      {
-        "dependencies": {
-          "@types/lodash": "^4.17.7",
-          "lodash": "^4.17.21",
-          "lz-string": "^1.5.0",
-          "zod": "^3.23.8"
-        }
-      },
-      "sha512-yGIDr2xHo1scIcy6ZyX3cygsk6Zyz3T8v34+BUKc5w63jDsVMdQQSWJOih729bZWz6nSPVqSOzvlEU9PAXwQbA=="
-    ],
+    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-time-entries-cc70204d30656069.tgz", { "dependencies": { "@types/lodash": "^4.17.7", "lodash": "^4.17.21", "lz-string": "^1.5.0", "zod": "^3.23.8" } }, "sha512-o0QrFDX5cmM+gg8d3bhnj8r0rVEO8Q+P31FCQEdOqGm+3lRG1cXN6yetDi/LJFqgIIoOuJnc/FQqqfkGfUxPCw=="],
 
     "@pnpm/config.env-replace": [
       "@pnpm/config.env-replace@1.1.0",
