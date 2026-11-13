@@ -49,6 +49,14 @@
           </YButton>
         </div>
         <YSwitch
+          data-testid="TimeTracking-View"
+          data-tour-id="TimeTracking-View"
+          theme="default"
+          :default-value="viewMode"
+          :items="viewModes"
+          @change="changeView"
+        />
+        <YSwitch
           data-testid="TimeTracking-Source"
           theme="default"
           :default-value="sourceMode"
@@ -63,7 +71,23 @@
         Время результатов работ недоступно для вашей роли
       </p>
 
-      <div ref="tableWrapper" class="time-sheet__table-wrapper">
+      <KeepAlive>
+        <TimeTrackingAnalytics
+          v-if="viewMode === 'Аналитика'"
+          :days="days"
+          :employees="rows"
+          :entries="visibleEntries"
+          :error="
+            error || (!canReadReport ? 'Нет доступа к учёту времени' : '')
+          "
+          :loading="loading"
+        />
+      </KeepAlive>
+      <div
+        v-show="viewMode === 'Таблица'"
+        ref="tableWrapper"
+        class="time-sheet__table-wrapper"
+      >
         <YTable
           class="time-sheet__table"
           data-testid="TimeTracking-Table"
@@ -219,7 +243,7 @@
           </template>
         </YTable>
       </div>
-      <div class="time-sheet__actions">
+      <div v-show="viewMode === 'Таблица'" class="time-sheet__actions">
         <TableExcelExportControl
           data-testid="TimeTracking-ExcelExport"
           data-tour-id="TimeTracking-ExcelExport"
@@ -390,6 +414,10 @@ const ProjectPage = defineAsyncComponent(
   () => import('@/views/TaskBoard/ProjectPage.vue')
 );
 
+const TimeTrackingAnalytics = defineAsyncComponent(
+  () => import('./TimeTrackingAnalytics.vue')
+);
+
 const auth = useAuthStore();
 const boardApi = useBoardApi();
 const { showError } = useBoardNotifications();
@@ -405,6 +433,8 @@ const { range, handleChange } = useCalendar({
 });
 const sourceModes = ['Все записи', 'Задачи', 'Результаты работ'];
 const sourceMode = ref('Все записи');
+const viewModes = ['Таблица', 'Аналитика'];
+const viewMode = ref('Таблица');
 const tableWrapper = ref<HTMLElement | null>(null);
 const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
@@ -681,6 +711,11 @@ function changeSource({ value }: ISwitchEmitItem<string>): void {
   if (sourceModes.includes(value)) sourceMode.value = value;
   selection.value = null;
   sourceRecord.value = null;
+}
+
+/** Меняет представление уже загруженного отчёта, сохраняя период и фильтры. */
+function changeView({ value }: ISwitchEmitItem<string>): void {
+  if (viewModes.includes(value)) viewMode.value = value;
 }
 
 /** Открывает записи сотрудника за весь период календаря с текущим фильтром источника. */

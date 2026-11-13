@@ -6,6 +6,14 @@ import type { TourStep } from '@/stores/onboarding';
  */
 export const timeTrackingTour: TourStep[] = [
   {
+    attachTo: { element: '[data-tour-id="TimeTracking-View"]' },
+    content: {
+      title: 'Таблица и аналитика',
+      description:
+        'Переключайтесь между таблицей и графиками времени по дням, сотрудникам и источникам. Период, сотрудники и источник применяются к обоим видам. В аналитике можно менять размер и расположение графиков, убирать и добавлять их, как на панели CRM.'
+    }
+  },
+  {
     attachTo: { element: '[data-tour-id="TimeTracking-Today"]' },
     content: {
       title: 'Сегодня',

@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { setRoutePageTitle } from '@/extensions/use-page-title';
 import {
   createRouter,
   createWebHistory,
@@ -68,7 +68,7 @@ router.beforeEach(
 
 router.afterEach(async (to: RouteLocationNormalized) => {
   const title = to.meta.title || to.name;
-  nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
+  setRoutePageTitle(title ? String(title) : 'NPO Автоматив');
 });
 
 router.isReady().then(async () => {
