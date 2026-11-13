@@ -51,6 +51,7 @@ import type {
   ResourceQueueSnapshot
 } from '@pksep/zod-shared';
 import { ResourceQueueSnapshotSchema } from '@pksep/zod-shared';
+import type { IResourceQueueSnapshot } from './interface/resource-queue-snapshot';
 import type { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import type { IProductionTaskEquipmentOverview } from '@/api/interface/production-task-equipment-overview.interface';
 import type { TOrdersSummaryByEntityResponse } from './interface/orders-summary-by-entity-response.type';
@@ -533,14 +534,18 @@ const useProductionTask = () => {
   /** Получает полную очередь ресурса с точками вставки выбранной строки. */
   const fetchResourceQueue = async (
     data: ResourceQueuePreview
-  ): Promise<ResourceQueueSnapshot> => {
+  ): Promise<IResourceQueueSnapshot> => {
     const result = await serverApi.post(
       '/production-task/resource-queue/preview',
       data,
       { parsed: true }
     );
 
-    return ResourceQueueSnapshotSchema.parse(result);
+    // Старый общий пакет удаляет новое поле при разборе; сохраняем его явно.
+    return {
+      ...ResourceQueueSnapshotSchema.parse(result),
+      hasResettableChanges: result.hasResettableChanges === true
+    };
   };
 
   /** Вставляет строку в локальную последовательность без перестановки целых ПЗ. */
