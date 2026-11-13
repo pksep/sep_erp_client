@@ -133,23 +133,30 @@
                       :disabled="stateAutomatic.loader"
                     />
 
-                    <SettingsChip
-                      v-model="isOpen"
-                      class="task-by-equipment__settings no-print"
-                      data-testid="TaskByEquipment-Content-Settings"
-                      data-tour-id="TaskByEquipment-Filter-Settings"
-                    />
                     <YButton
+                      class="task-by-equipment__reset-queue no-print"
+                      data-testid="TaskByEquipment-ResetQueue"
+                      data-tour-id="TaskByEquipment-ResetQueue"
+                      size="small"
+                      title="Сбросить ручные даты и порядок текущего оборудования"
+                      pill
                       :disabled="
                         resourceQueue.busy.value ||
                         !permissionsStore.canRequirement(
                           PRODUCTION_TASK_START_TIME_UPDATE_POLICY
                         )
                       "
-                      data-tour-id="TaskByEquipment-ResetQueue"
+                      :type="ButtonTypeEnum.reject"
                       @click="resetLocalQueue"
-                      >Сбросить ручные даты и порядок</YButton
                     >
+                      Сбросить
+                    </YButton>
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-equipment__settings no-print"
+                      data-testid="TaskByEquipment-Content-Settings"
+                      data-tour-id="TaskByEquipment-Filter-Settings"
+                    />
                   </div>
 
                   <div class="task-by-equipment__table-layout">
@@ -337,7 +344,7 @@ import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.v
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
-import { Button as YButton } from '@pksep/yui';
+import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
 import { usePermissionsStore } from '@/stores/permissions';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import useCalendar from '@/extensions/use-calendar';
@@ -1700,6 +1707,11 @@ onUnmounted(() => {
 
 .task-by-equipment__settings {
   flex-shrink: 0;
+}
+
+.task-by-equipment__reset-queue {
+  flex-shrink: 0;
+  min-height: 44px;
 }
 
 .task-by-equipment__operations {

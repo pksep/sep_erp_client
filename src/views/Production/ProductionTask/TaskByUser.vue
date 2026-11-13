@@ -134,23 +134,30 @@
                       :disabled="automaticTable.state.loader"
                     />
 
-                    <SettingsChip
-                      v-model="isOpen"
-                      class="task-by-user__settings no-print"
-                      data-testid="TaskByUser-Content-Settings"
-                      data-tour-id="TaskByUser-Filter-Settings"
-                    />
                     <YButton
+                      class="task-by-user__reset-queue no-print"
+                      data-testid="TaskByUser-ResetQueue"
+                      data-tour-id="TaskByUser-ResetQueue"
+                      size="small"
+                      title="Сбросить ручные даты и порядок текущего исполнителя"
+                      pill
                       :disabled="
                         resourceQueue.busy.value ||
                         !permissionsStore.canRequirement(
                           PRODUCTION_TASK_START_TIME_UPDATE_POLICY
                         )
                       "
-                      data-tour-id="TaskByUser-ResetQueue"
+                      :type="ButtonTypeEnum.reject"
                       @click="resetLocalQueue"
-                      >Сбросить ручные даты и порядок</YButton
                     >
+                      Сбросить
+                    </YButton>
+                    <SettingsChip
+                      v-model="isOpen"
+                      class="task-by-user__settings no-print"
+                      data-testid="TaskByUser-Content-Settings"
+                      data-tour-id="TaskByUser-Filter-Settings"
+                    />
                   </div>
 
                   <div class="task-by-user__table-layout">
@@ -376,7 +383,7 @@ import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
-import { Button as YButton } from '@pksep/yui';
+import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
 import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import {
   ReorderProductionTasksDtoZodType,
@@ -1802,6 +1809,11 @@ onUnmounted(() => {
 
 .task-by-user__settings {
   flex-shrink: 0;
+}
+
+.task-by-user__reset-queue {
+  flex-shrink: 0;
+  min-height: 44px;
 }
 
 .task-by-user__operations {
