@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.365",
-        "@pksep/zod-shared": "0.0.598",
+        "@pksep/zod-shared": "0.0.599",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -1676,7 +1676,7 @@
     ],
 
     "@pksep/zod-shared": [
-      "@pksep/zod-shared@0.0.598",
+      "@pksep/zod-shared@0.0.599",
       "",
       {
         "dependencies": {
@@ -1686,7 +1686,7 @@
           "zod": "^3.23.8"
         }
       },
-      "sha512-V20KbSzZ9QQJxai6FtaEM/gJP2oCt2DUc2uTYj+a4xSrzoMZ5RJy3EF1qkzMLzYODFiW08QsI/BJbs+RwDEyIA=="
+      "sha512-0pqLpaWRRjvXuPL3E0D8zb412SwNZTYclRhxwwxQKCeRylkNSetTo1aOkBgNwyaDhLBoTXVpNWZBuSAHZJ5LPQ=="
     ],
 
     "@pnpm/config.env-replace": [

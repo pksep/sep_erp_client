@@ -58,6 +58,22 @@
         "dist/excel-export/excel-export.dto.js",
         "dist/excel-export/excel-export.dto.d.ts"
       ]
+    },
+    {
+      "name": "zod-shared-resource-queue",
+      "file": "zod-shared-resource-queue-6e1c18718b5aa287.tgz",
+      "sha256": "6e1c18718b5aa287d1f370a6f5c0874927a78c30d0cc0cc4ee4acff83e2830b3",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "f412a5efb9d9f3c0eaf4cbad7be81b2a36b97f03",
+      "sourceDirty": true,
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "changedFiles": [
+        "dist/production-tasks/dto/resource-queue.dto.js",
+        "dist/production-tasks/dto/resource-queue.dto.d.ts",
+        "dist/production-tasks/interfaces/production-tasks.d.ts",
+        "dist/index.js",
+        "dist/index.d.ts"
+      ]
     }
   ]
 }
