@@ -183,6 +183,47 @@ const mountPath = (
 
 describe('Строки назначений основного производственного пути', () => {
   it.each([IzdType.detal, IzdType.cbed, IzdType.product])(
+    'показывает 100% оставшихся 10 шт. после прихода 15 из 25: %s',
+    async (entityType): Promise<void> => {
+      const wrapper = mountPath(
+        { ...operation(), startTimeAssignments: [] },
+        entityType !== IzdType.detal,
+        entityType
+      );
+      const completedOperation = {
+        ...operation(),
+        startTimeAssignments: [],
+        marks: [
+          { id: 91, kol: 25, quantity_shipped: 15, brak: false, ban: false },
+          { id: 92, kol: 99, quantity_shipped: 0, brak: true, ban: false },
+          { id: 93, kol: 99, quantity_shipped: 0, brak: false, ban: true }
+        ]
+      };
+      await wrapper.setProps({
+        productionTaskId: null,
+        productionTaskQuantity: 10,
+        izdeles: {
+          id: 2,
+          kolvo_shipments: 25,
+          kolvo_create: 15,
+          [entityType]: { id: 4, production_ordered: 10 }
+        },
+        tp: { id: 3, operations: [completedOperation] }
+      });
+      await flushPromises();
+      expect(
+        wrapper.get('[data-testid="OperationPathInfo-Tbody-Status"]').text()
+      ).toContain('100%');
+      expect(
+        wrapper.get('[data-testid="OperationPathInfo-tbodysdelano-sh"]').text()
+      ).toBe('10');
+      expect(
+        wrapper.get('[data-testid="OperationPathInfo-Tbody-MakeSh"]').text()
+      ).toBe('0');
+    }
+  );
+
+  it.each([IzdType.detal, IzdType.cbed, IzdType.product])(
     'открывает задания ресурсов с поиском по сущности %s и учитывает исключения',
     async (entityType): Promise<void> => {
       // Исключение обозначения находится на второй странице; артикул не влияет на поиск.

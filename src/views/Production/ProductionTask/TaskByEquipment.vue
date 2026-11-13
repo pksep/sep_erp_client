@@ -168,8 +168,8 @@
                       allow-operation-split
                       manage-manual-start-time
                       resource-queue-enabled
-                      :queue-busy="resourceQueue.busy.value"
                       :items="stateAutomatic.tasks"
+                      :queue-busy="resourceQueue.busy.value"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -295,17 +295,17 @@
         />
 
         <ManualStartTimeModal
-          use-work-calendar
           queue-enabled
-          :queue-snapshot="resourceQueue.snapshot.value"
-          :submitting="resourceQueue.busy.value"
+          use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
+          :submitting="resourceQueue.busy.value"
+          @queue-reset="resetLocalQueue"
+          @queue-submit="submitLocalQueue"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
-          @queue-submit="submitLocalQueue"
-          @queue-reset="resetLocalQueue"
         />
       </div>
     </template>

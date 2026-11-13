@@ -829,11 +829,22 @@ const useProductionTask = () => {
 
   /** Возвращает процент готовности производственного задания. */
   const fetchProductionTaskPercent = async (
-    data: GetPercentCreatedByProductionTasksDtoZodType
+    data: GetPercentCreatedByProductionTasksDtoZodType,
+    productionTaskId?: number | null,
+    requiredQuantity?: number | null
   ): Promise<number> => {
-    // Путь содержит прежние тип производства и идентификатор.
+    // Необходимое количество одинаково для строки шапки и расчёта готовности.
+    const query = new URLSearchParams();
+
+    if (productionTaskId)
+      query.set('productionTaskId', String(productionTaskId));
+    if (requiredQuantity != null)
+      query.set('requiredQuantity', String(requiredQuantity));
+
+    const queryString = query.toString();
+    const productionTaskQuery = queryString ? `?${queryString}` : '';
     const result = await serverApi.get(
-      `/production-task/percent/${data.productionType}/${data.id}`,
+      `/production-task/percent/${data.productionType}/${data.id}${productionTaskQuery}`,
       { parsed: true }
     );
 
