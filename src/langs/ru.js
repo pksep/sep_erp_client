@@ -465,6 +465,7 @@ export default {
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
     [ActionEntityTypes.document]: 'Документ',
+    [ActionEntityTypes.document_folder]: 'Папка',
     [ActionEntityTypes.material]: 'Материалы',
     [ActionEntityTypes.instrument]: 'Инструмент',
     [ActionEntityTypes.tech_process]: 'Технологический процесс',

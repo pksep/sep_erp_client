@@ -35,6 +35,7 @@
         <BoardUserFilter
           v-model="members"
           default-option="Не выбран"
+          options-align="start"
           title="Доступ к папке:"
           fixed-options
           :data-testid="`${props.dataTestid}-Members`"

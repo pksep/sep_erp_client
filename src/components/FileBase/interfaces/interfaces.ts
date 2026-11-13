@@ -101,9 +101,9 @@ export interface ITableDocumentProps extends IDataTestidProp {
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {
-  /** Переключает представление того же загруженного списка документов. */
+  /** Переключает сетку текущей папки и таблицу всей библиотеки. */
   viewMode?: TFileDisplayMode;
-  /** Ограничивает штатный список содержимым доступной папки. */
+  /** Ограничивает сетку содержимым доступной папки. */
   folderId?: number;
   /** Включается только в библиотеке, где есть папки для переноса. */
   canMoveFiles?: boolean;

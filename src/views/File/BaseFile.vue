@@ -28,7 +28,7 @@
             :folder-id="folderId"
             :selection-busy="isSelectionBusy"
             :style="
-              hasFolders && isGridView
+              (hasFolders || isFoldersLoading) && isGridView
                 ? {
                     '--file-image-list-max-height': selectedFolder
                       ? 'max(120px, calc(100vh - 620px))'
@@ -48,6 +48,7 @@
               <FileFolderList
                 :can-receive-files="canMoveFiles"
                 :folders="visibleFolders"
+                :is-loading="isFoldersLoading"
                 :moving-folder-id="movingFolderId"
                 @archive="openFolderArchive"
                 @edit="editingFolder = $event"
@@ -424,6 +425,7 @@ const router = useRouter();
 const { setQueries } = useFilters();
 const folders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
+const isFoldersLoading = ref(false);
 const selectedFolder = ref<IFileFolder | null>(null);
 const accessoriesFile = ref<ModelDocuments | null>(null);
 const editingFolder = ref<IFileFolder | null>(null);
@@ -452,7 +454,21 @@ const visibleFolders = computed((): IFileFolder[] => {
   );
 });
 const hasFolders = computed((): boolean => visibleFolders.value.length > 0);
+/** Восстанавливает режим из ссылки, сохраняя прежний вид ссылок без параметра. */
+const viewMode = computed((): TFileDisplayMode => {
+  const value = route.query.viewMode;
+
+  if (value === 'grid' || value === 'list') return value;
+
+  // Старые ссылки на папку открываются сеткой, общий список — таблицей.
+  return route.query.folderId === undefined ? 'list' : 'grid';
+});
+const isGridView = computed((): boolean => viewMode.value === 'grid');
+
+/** Учитывает папку только в сетке; таблица и её загрузчик работают со всей базой. */
 const folderId = computed((): number | undefined => {
+  if (!isGridView.value) return undefined;
+
   const value = route.query.folderId;
   return typeof value === 'string' &&
     /^[1-9]\d*$/.test(value) &&
@@ -467,17 +483,7 @@ const canMoveFiles = computed(
     (folderId.value === undefined ||
       Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
 );
-/** Восстанавливает режим из ссылки, сохраняя прежний вид ссылок без параметра. */
-const viewMode = computed((): TFileDisplayMode => {
-  const value = route.query.viewMode;
-
-  if (value === 'grid' || value === 'list') return value;
-
-  // Старые ссылки на папку открываются сеткой, общий список — таблицей.
-  return route.query.folderId === undefined ? 'list' : 'grid';
-});
 const isFolderDialogOpen = ref(false);
-const isGridView = computed((): boolean => viewMode.value === 'grid');
 const { startThisTour } = useTour('filebase-tour', () => {
   // Таблица и загрузчик сохраняются в DOM, но их скрытые элементы не нужны в туре сетки.
   return fileBaseTour.filter(
@@ -489,7 +495,7 @@ const { startThisTour } = useTour('filebase-tour', () => {
   );
 });
 
-/** Сохраняет режим в URL, не перезагружая файлы и не сбрасывая фильтры. */
+/** Сохраняет режим в URL; список обновляет область выборки с прежними фильтрами. */
 const changeViewMode = (value: string): void => {
   // Общий механизм объединяет быстрые изменения режима, поиска и фильтров.
   setQueries({ viewMode: value === IconNameEnum.gridView ? 'grid' : 'list' });
@@ -511,8 +517,12 @@ let folderListRequest = 0;
 
 /** Обновляет только корневые папки текущего архивного статуса. */
 const loadFolders = async (): Promise<void> => {
+  // Завершившееся действие с папкой не запускает её обновление в режиме списка.
+  if (!isGridView.value) return;
+
   const request = ++folderListRequest;
   foldersError.value = '';
+  isFoldersLoading.value = true;
 
   try {
     const result = await fetchRootFolders(
@@ -525,6 +535,9 @@ const loadFolders = async (): Promise<void> => {
       foldersError.value = isClientError(error)
         ? error.message
         : 'Не удалось загрузить папки';
+  } finally {
+    // Завершение старого запроса не должно скрывать skeleton нового списка.
+    if (request === folderListRequest) isFoldersLoading.value = false;
   }
 };
 
@@ -695,13 +708,22 @@ watch(
   [isGridView, () => state.isBanCategory],
   async ([grid]): Promise<void> => {
     if (grid) await loadFolders();
+    else {
+      // Ответ начатой в сетке загрузки больше не относится к текущему режиму.
+      folderListRequest++;
+      isFoldersLoading.value = false;
+    }
   },
   { immediate: true }
 );
 
+let folderDetailsRequest = 0;
+
 watch(
-  () => route.query.folderId,
+  () => (isGridView.value ? route.query.folderId : undefined),
   async (value): Promise<void> => {
+    const request = ++folderDetailsRequest;
+
     // Подтверждение относится к выбору в исходной папке.
     selectionArchiveDialogOpen.value = false;
     filesToArchive.value = [];
@@ -719,9 +741,9 @@ watch(
 
     try {
       const folder = await fetchFolderById(folderId.value);
-      if (route.query.folderId === value) selectedFolder.value = folder;
+      if (request === folderDetailsRequest) selectedFolder.value = folder;
     } catch (error) {
-      if (route.query.folderId === value)
+      if (request === folderDetailsRequest)
         folderError.value = isClientError(error)
           ? error.message
           : 'Папка не найдена или недоступна';
@@ -749,7 +771,8 @@ const unmount = (res: IFileUploadResult | undefined): void => {
   if (res.files) {
     // За время загрузки пользователь мог перейти в другую папку или общий список.
     const visibleFiles = res.files.filter(
-      file => (file.folder_id ?? undefined) === folderId.value
+      file =>
+        !isGridView.value || (file.folder_id ?? undefined) === folderId.value
     );
 
     if (visibleFiles.length) {

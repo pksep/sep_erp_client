@@ -318,12 +318,9 @@ const state = reactive({
 
 const allFilesLink = ref();
 
-/** Табличный поиск охватывает файлы внутри папок и без папки. */
-const isGlobalSearch = computed(
-  (): boolean =>
-    !props.inModal &&
-    props.viewMode === 'list' &&
-    Boolean(state.searchData.trim())
+/** Таблица библиотеки охватывает все файлы независимо от поиска и папки. */
+const isGlobalList = computed(
+  (): boolean => !props.inModal && props.viewMode === 'list'
 );
 
 /** В действие входят только выбранные документы текущего списка, каждый один раз. */
@@ -417,15 +414,13 @@ const fetchFiles = async (filterOptions: {
       filterOptions,
       // Таблица остаётся смонтированной: при переходе в сетку признак уже загружен.
       ...(!props.inModal ? { includeTies: true } : {}),
-      // Только табличный поиск и окно привязки охватывают всю базу файлов.
-      ...(!props.inModal &&
-      props.folderId === undefined &&
-      !isGlobalSearch.value
+      // Корневое ограничение применяется только к сетке библиотеки.
+      ...(!props.inModal && props.folderId === undefined && !isGlobalList.value
         ? { rootOnly: true }
         : {})
     };
     const res =
-      props.folderId === undefined || isGlobalSearch.value
+      props.folderId === undefined || isGlobalList.value
         ? await fetchFilesByParams(query)
         : await fetchFolderFiles(props.folderId, query);
 
@@ -644,13 +639,13 @@ const applyArchivedDocument = (document: ModelDocuments): void => {
   }
 };
 
-/** Убирает перенесённый файл из корня или из открытой исходной папки. */
+/** Убирает перенесённый файл из сетки исходной папки, сохраняя его в общей таблице. */
 const applyFileMove = (result: IFileFolderMoveResult): void => {
   const isLoaded = state.filesByParams.some(
     file => file.id === result.document_id
   );
 
-  if (props.folderId !== result.folder_id) {
+  if (!isGlobalList.value && props.folderId !== result.folder_id) {
     // Файлы внутри папок не дублируются в корневом списке библиотеки.
     if (isLoaded) deleteDocument(result.document_id);
     state.checkedDocuments.delete(result.document_id);
@@ -720,9 +715,8 @@ const setSelected = () => {
 watch(
   () => props.viewMode,
   async (): Promise<void> => {
-    // Без поискового текста оба вида используют прежнюю область и общий набор.
-    if (!props.inModal && state.searchData.trim())
-      await keySearch(state.searchData, true);
+    // Сетка учитывает папку, таблица — всю библиотеку, в том числе без поиска.
+    if (!props.inModal) await keySearch(state.searchData, true);
   }
 );
 

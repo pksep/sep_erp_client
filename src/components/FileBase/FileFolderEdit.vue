@@ -39,6 +39,7 @@
           v-model="members"
           data-testid="FileFolderEdit-Members"
           default-option="Не выбран"
+          options-align="start"
           title="Доступ к папке:"
           fixed-options
           :options="users"

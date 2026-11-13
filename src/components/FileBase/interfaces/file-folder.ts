@@ -21,6 +21,7 @@ export interface IFileFolderProps extends IDataTestidProp {
 
 export interface IFileFolderListProps extends IDataTestidProp {
   folders: IFileFolder[];
+  isLoading?: boolean;
   canReceiveFiles?: boolean;
   movingFolderId?: number | null;
 }

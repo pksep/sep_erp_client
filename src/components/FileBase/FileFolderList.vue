@@ -1,26 +1,38 @@
 <template>
   <div
-    v-if="rootFolders.length"
+    v-if="props.isLoading || rootFolders.length"
     class="file-folder-list"
     data-tour-id="BaseFile-Folders"
+    :aria-busy="props.isLoading"
     :data-testid="props.dataTestid"
   >
     <ScrollWrapper class="file-folder-list__scroll">
       <div class="file-folder-list__items">
-        <FileFolderCard
-          v-for="folder in rootFolders"
-          :key="folder.id"
-          :can-receive-files="props.canReceiveFiles"
-          :data-testid="`${props.dataTestid}-Card${folder.id}`"
-          :folder="folder"
-          :is-moving-file="props.movingFolderId === folder.id"
-          @archive="emit('archive', $event)"
-          @edit="emit('edit', $event)"
-          @move-file="
-            (folder, documentId) => emit('moveFile', folder, documentId)
-          "
-          @open="emit('open', $event)"
-        />
+        <template v-if="props.isLoading">
+          <YSkeleton
+            v-for="item in 6"
+            :key="item"
+            aria-hidden="true"
+            class="file-folder-list__skeleton"
+            :data-testid="`${props.dataTestid}-Skeleton`"
+          />
+        </template>
+        <template v-else>
+          <FileFolderCard
+            v-for="folder in rootFolders"
+            :key="folder.id"
+            :can-receive-files="props.canReceiveFiles"
+            :data-testid="`${props.dataTestid}-Card${folder.id}`"
+            :folder="folder"
+            :is-moving-file="props.movingFolderId === folder.id"
+            @archive="emit('archive', $event)"
+            @edit="emit('edit', $event)"
+            @move-file="
+              (folder, documentId) => emit('moveFile', folder, documentId)
+            "
+            @open="emit('open', $event)"
+          />
+        </template>
       </div>
     </ScrollWrapper>
   </div>
@@ -36,7 +48,8 @@ import type {
 } from './interfaces/file-folder';
 
 const props = withDefaults(defineProps<IFileFolderListProps>(), {
-  dataTestid: 'FileFolderList'
+  dataTestid: 'FileFolderList',
+  isLoading: false
 });
 const emit = defineEmits<IFileFolderEmit>();
 const rootFolders = computed(() =>
@@ -49,6 +62,7 @@ const rootFolders = computed(() =>
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
   padding: 15px;
   margin-bottom: 15px;
   border-radius: 15px;
@@ -74,5 +88,12 @@ const rootFolders = computed(() =>
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
   gap: 10px;
+}
+
+/* Сохраняем размеры карточек и высоту блока до получения списка папок. */
+.file-folder-list .file-folder-list__skeleton {
+  width: 180px;
+  max-width: 100%;
+  height: 190px;
 }
 </style>
