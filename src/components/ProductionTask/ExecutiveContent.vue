@@ -2056,13 +2056,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.prevOperation?.id,
+                operationDelays: data.position.prevOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.prevOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
@@ -2097,13 +2098,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.currentOperation?.id,
+                operationDelays:
+                  data.position.currentOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.currentOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
@@ -2139,13 +2142,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.nextOperation?.id,
+                operationDelays: data.position.nextOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.nextOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,

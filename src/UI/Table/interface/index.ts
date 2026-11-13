@@ -20,6 +20,20 @@ export interface ITableTdOperationProps extends IDataTestidProp {
   finishedCount: number | undefined;
 }
 
+/** Просрочки конкретной операции в минутах, рассчитанные сервером. */
+export interface ITableOperationDelays {
+  workStartReadinessDelay?: number | null;
+  calculatedStartTimeDelay?: number | null;
+  productionDelay?: number | null;
+}
+
+export interface ITableOperationDelayItem {
+  field: keyof ITableOperationDelays;
+  label: string;
+  shortLabel: string;
+  value?: number | null;
+}
+
 export interface ITableTdOperationExtensionProps
   extends ITableTdOperationProps {
   id: number | undefined;
@@ -33,6 +47,7 @@ export interface ITableTdOperationExtensionProps
   isShowMaterialInfo?: boolean;
   isHasMaterial?: boolean;
   positionTooltip?: string;
+  operationDelays?: ITableOperationDelays | null;
 }
 
 export interface ITableTdOperationEmit {

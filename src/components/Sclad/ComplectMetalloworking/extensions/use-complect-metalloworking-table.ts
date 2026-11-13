@@ -453,6 +453,7 @@ const useComplectMetalloworkingTable = (
     }
 
     return {
+      operationDelays: operation,
       id: operation.id,
       typeOperationId: operation.tOperationId,
       name: operation.full_name,

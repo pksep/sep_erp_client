@@ -1,3 +1,4 @@
+import type { ITableOperationDelays } from '@/UI/Table/interface';
 import { IOption } from '@/components/interface';
 import type { IExecutiveAdditionalRow } from './executive-display-rows';
 import { ExecutiveTypeEnum } from '@/components/ProductionTask/enums';
@@ -39,6 +40,8 @@ import type {
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
+  /** Исходные просрочки API без изменения серверных расчётов. */
+  operationDelays?: ITableOperationDelays;
   id: number;
   idx?: number;
   name: string;
