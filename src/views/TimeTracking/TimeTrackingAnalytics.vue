@@ -105,11 +105,11 @@ const employeeChartHeight = computed(() =>
 );
 const metrics = computed(() => [
   { label: 'Всего времени', value: formatTrackedTime(analytics.value.total) },
-  { label: 'Задач с записью времени', value: analytics.value.tasks },
-  { label: 'Отметок о выполнении', value: analytics.value.marks },
+  { label: 'Задач с записями', value: analytics.value.tasks },
+  { label: 'Отметок', value: analytics.value.marks },
   { label: 'Дней с записями', value: analytics.value.activeDays },
   {
-    label: 'В среднем за активный день сотрудника',
+    label: 'Среднее за день',
     value: formatTrackedTime(analytics.value.averageMinutes)
   }
 ]);
@@ -169,7 +169,7 @@ onActivated(updateChartTheme);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 3.9em;
+  min-height: 2.6em;
   line-height: 1.3;
 }
 .time-analytics__metric dd {
