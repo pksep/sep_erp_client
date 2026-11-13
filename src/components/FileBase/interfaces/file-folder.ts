@@ -1,0 +1,47 @@
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IFileFolder {
+  id: number;
+  name: string;
+  ban: boolean;
+  parent_id: number | null;
+  owner_id: number | null;
+  files_count: number;
+  access_user_ids: number[];
+  can_edit: boolean;
+}
+
+export interface IFileFolderProps extends IDataTestidProp {
+  folder: IFileFolder;
+  canReceiveFiles?: boolean;
+  isMovingFile?: boolean;
+}
+
+export interface IFileFolderListProps extends IDataTestidProp {
+  folders: IFileFolder[];
+  canReceiveFiles?: boolean;
+  movingFolderId?: number | null;
+}
+
+export interface IFileFolderEmit {
+  (event: 'open' | 'edit' | 'archive', folder: IFileFolder): void;
+  (event: 'moveFile', folder: IFileFolder, documentId: number): void;
+}
+
+export interface IFileFolderEditEmit {
+  (event: 'close'): void;
+  (event: 'saved', folder: IFileFolder): void;
+}
+
+export interface IFileFolderUpdate {
+  name: string;
+  access_user_ids: number[];
+}
+
+export type TFileFolderAction = 'edit' | 'archive';
+
+export interface IFileFolderMoveResult {
+  document_id: number;
+  folder_id: number;
+  previous_folder_id: number | null;
+}

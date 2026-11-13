@@ -8,10 +8,12 @@ export interface IFileImageCardFile
   ban?: ModelDocuments['ban'];
   createdAt?: string | Date | null;
   updatedAt?: string | Date | null;
+  folder_id?: number | null;
 }
 
 export interface IFileImageCardProps extends IDataTestidProp {
   file: IFileImageCardFile;
+  draggable?: boolean;
 }
 
 export type TFileImageCardAction = 'open' | 'edit' | 'assign' | 'archive';

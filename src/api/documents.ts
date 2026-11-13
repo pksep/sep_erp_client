@@ -1,5 +1,10 @@
 import serverApi from '@/utils/api/server-api';
 import type {
+  IFileFolder,
+  IFileFolderMoveResult,
+  IFileFolderUpdate
+} from '@/components/FileBase/interfaces/file-folder';
+import type {
   IPresignDocumentPutRequest,
   IPresignedDocumentPutResponse
 } from '@/api/interface/documents-presign.interface';
@@ -28,6 +33,111 @@ export const presignDocumentPut = async (
  * Возвращает методы API для работы с документами.
  */
 const useDocuments = () => {
+  /** Переносит существующий файл в папку с серверной проверкой владельца. */
+  const moveFileToFolder = async (
+    folderId: number,
+    documentId: number
+  ): Promise<IFileFolderMoveResult> => {
+    const response = await serverApi.patch<IFileFolderMoveResult>(
+      `/documents/folders/${folderId}/files`,
+      { document_id: documentId },
+      { parsed: true }
+    );
+
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      !('document_id' in response) ||
+      !('folder_id' in response)
+    )
+      throw new Error('Некорректный результат переноса файла');
+
+    return response;
+  };
+
+  /** Загружает корневые папки, доступные текущему пользователю. */
+  const fetchRootFolders = async (archived = false): Promise<IFileFolder[]> => {
+    const response = await serverApi.get<IFileFolder[]>(
+      `/documents/folders?archived=${archived}`,
+      {
+        parsed: true
+      }
+    );
+
+    if (!Array.isArray(response)) throw new Error('Некорректный список папок');
+
+    return response;
+  };
+
+  /** Проверяет доступ при переходе по ссылке на папку. */
+  const fetchFolderById = async (id: number): Promise<IFileFolder> => {
+    const response = await serverApi.get<IFileFolder>(
+      `/documents/folders/${id}`,
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Использует штатную фильтрацию документов в выбранной папке. */
+  const fetchFolderFiles = async (
+    id: number,
+    data: QueryPaginationDtoType
+  ): Promise<IPaginationReturnData<ModelDocuments>> => {
+    const response = await serverApi.post<
+      IPaginationReturnData<ModelDocuments>
+    >(`/documents/folders/${id}/files`, data, {
+      parsed: true
+    });
+
+    if (
+      !response ||
+      typeof response !== 'object' ||
+      !('rows' in response) ||
+      !('count' in response)
+    )
+      throw new Error('Некорректный список файлов');
+
+    return response;
+  };
+
+  /** Сохраняет название и список пользователей одной операцией. */
+  const updateFolder = async (
+    id: number,
+    data: IFileFolderUpdate
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}`,
+      data,
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Задаёт архивный статус папки без изменения её содержимого. */
+  const archiveFolder = async (
+    id: number,
+    ban: boolean
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}/archive`,
+      { ban },
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
   /** Создаёт корневую папку в базе файлов. */
   const createFolder = async (name: string): Promise<void> => {
     // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
@@ -178,6 +288,12 @@ const useDocuments = () => {
   };
 
   return {
+    moveFileToFolder,
+    fetchRootFolders,
+    fetchFolderById,
+    fetchFolderFiles,
+    updateFolder,
+    archiveFolder,
     createFolder,
     fetchFilesByParams,
     fetchArchiveFiles,

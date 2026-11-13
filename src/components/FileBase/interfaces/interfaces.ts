@@ -38,6 +38,7 @@ export interface IMiniTableProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileProps extends IDataTestidProp {
+  folderId?: number;
   attachmentEntityType?: ModuleIncludeForDocumentEnum;
   parametrs: any;
   open?: boolean;
@@ -92,6 +93,10 @@ export interface ITableDocumentProps extends IDataTestidProp {
 export interface IPropsFileWindow extends IDataTestidProp {
   /** Переключает представление того же загруженного списка документов. */
   viewMode?: TFileDisplayMode;
+  /** Ограничивает штатный список содержимым доступной папки. */
+  folderId?: number;
+  /** Включается только в библиотеке, где есть папки для переноса. */
+  canMoveFiles?: boolean;
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
   saveFiltersToQuery?: boolean;

@@ -24,6 +24,7 @@
             v-for="file in props.files"
             :key="file.id"
             :data-testid="`${props.dataTestid}-Card${file.id}`"
+            :draggable="props.canMoveFiles"
             :file="file"
             :model-value="file.id != null && selected.has(file.id)"
             @archive="emit('action', 'archive', file)"
@@ -123,7 +124,7 @@ const setSelected = (file: IFileImageCardFile, value: boolean): void => {
   --scroll-slot-border: transparent;
   --scroll-border-radius: 0;
   --scroll-track-margin-top: 0px;
-  max-height: calc(100vh - 380px);
+  max-height: var(--file-image-list-max-height, calc(100vh - 380px));
   min-width: 0;
 }
 

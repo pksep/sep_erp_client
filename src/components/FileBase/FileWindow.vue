@@ -42,10 +42,16 @@
       />
     </div>
 
+    <slot
+      v-if="props.viewMode === 'grid' && !props.inModal"
+      name="before-grid"
+    />
+
     <FileImageList
       v-if="props.viewMode === 'grid' && !props.inModal"
       v-model="state.checkedDocuments"
       data-tour-id="BaseFile-Grid"
+      :can-move-files="props.canMoveFiles"
       :data-testid="`${props.dataTestid}-Grid`"
       :files="state.filesByParams"
       :has-more="state.filesByParams.length < state.filesByParamsCount"
@@ -102,6 +108,7 @@ import {
 } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import FileImageList from './FileImageList.vue';
+import type { IFileFolderMoveResult } from './interfaces/file-folder';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 import { useRoute } from 'vue-router';
@@ -114,7 +121,7 @@ import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import { showMessage } from '@/utils';
 
-const { fetchFilesByParams } = useDocuments();
+const { fetchFilesByParams, fetchFolderFiles } = useDocuments();
 
 const emits = defineEmits([
   'getFilesToClick',
@@ -285,11 +292,19 @@ const fetchFiles = async (filterOptions: {
   state.isPaginationError = false;
 
   try {
-    const res = await fetchFilesByParams({
+    const query = {
       searchString: state.searchData,
       page: state.currentPage,
-      filterOptions
-    });
+      filterOptions,
+      // В окне привязки файлы из папок остаются доступны для выбора.
+      ...(!props.inModal && props.folderId === undefined
+        ? { rootOnly: true }
+        : {})
+    };
+    const res =
+      props.folderId === undefined
+        ? await fetchFilesByParams(query)
+        : await fetchFolderFiles(props.folderId, query);
 
     // Первую страницу заменяем только после успешного ответа, сохраняя старые строки при ошибке.
     state.filesByParams =
@@ -494,6 +509,26 @@ const deleteDocument = (id: number): void => {
   }
 };
 
+/** Убирает перенесённый файл из корня или из открытой исходной папки. */
+const applyFileMove = (result: IFileFolderMoveResult): void => {
+  const isLoaded = state.filesByParams.some(
+    file => file.id === result.document_id
+  );
+
+  if (props.folderId !== result.folder_id) {
+    // Файлы внутри папок не дублируются в корневом списке библиотеки.
+    if (isLoaded) deleteDocument(result.document_id);
+    state.checkedDocuments.delete(result.document_id);
+    return;
+  }
+
+  state.filesByParams = state.filesByParams.map(file =>
+    file.id === result.document_id
+      ? { ...file, folder_id: result.folder_id }
+      : file
+  );
+};
+
 /** Добавляет загруженные файлы в общий набор и синхронизирует оба вида. */
 const addedDocument = (files: ModelDocuments[]): void => {
   state.filesByParams = state.filesByParams.concat(files);
@@ -573,6 +608,8 @@ onMounted(async (): Promise<void> => {
 });
 
 defineExpose({
+  applyFileMove,
+  refresh: unmountRefresh,
   deleteDocument,
   addedDocument,
   updateDocument

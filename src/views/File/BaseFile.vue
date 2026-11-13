@@ -17,17 +17,51 @@
           data-testid="BaseFile-Section-Wrapper"
         >
           <FileWindow
+            v-show="!folderError"
+            :key="folderId ?? 'all'"
             ref="fileWindow"
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
             save-filters-to-query
             search-in-toolbar
+            :can-move-files="canMoveFiles"
+            :folder-id="folderId"
+            :style="
+              hasFolders && isGridView
+                ? {
+                    '--file-image-list-max-height': selectedFolder
+                      ? 'max(120px, calc(100vh - 620px))'
+                      : 'max(120px, calc(100vh - 560px))'
+                  }
+                : undefined
+            "
             :view-mode="viewMode"
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
             @file-action="handleCardAction"
             @get-files-to-click="getFilesToClick"
           >
+            <template #before-grid>
+              <FileFolderList
+                :can-receive-files="canMoveFiles"
+                :folders="folders"
+                :moving-folder-id="movingFolderId"
+                @archive="archivingFolder = $event"
+                @edit="editingFolder = $event"
+                @move-file="moveFileToFolder"
+                @open="openFolder"
+              />
+              <div v-if="selectedFolder" class="base-file-page__folder-heading">
+                <span>{{ selectedFolder.name }}</span>
+                <YButton size="small" type="outline" @click="leaveFolder"
+                  >Все файлы</YButton
+                >
+              </div>
+              <p v-if="foldersError" role="alert">
+                {{ foldersError }}
+                <YButton size="small" @click="loadFolders">Повторить</YButton>
+              </p>
+            </template>
             <template #before-search>
               <FileAddActions
                 v-if="isGridView"
@@ -68,6 +102,10 @@
               />
             </template>
           </FileWindow>
+          <div v-if="folderError" role="alert">
+            {{ folderError }}
+            <YButton size="small" @click="leaveFolder">Все файлы</YButton>
+          </div>
           <div data-testid="BaseFile-DnD">
             <div
               v-permission-disabled="{
@@ -81,6 +119,7 @@
               <FileLoader
                 ref="fileLoader"
                 data-testid="BaseFile-FileLoader-Component"
+                :folder-id="folderId"
                 @unmount="unmount"
               />
             </div>
@@ -174,7 +213,58 @@
         v-if="isFolderDialogOpen"
         data-testid="BaseFile-CreateFolder"
         @close="isFolderDialogOpen = false"
+        @created="loadFolders"
       />
+      <FileFolderEdit
+        v-if="editingFolder"
+        :key="editingFolder.id"
+        :folder="editingFolder"
+        @close="editingFolder = null"
+        @saved="folderSaved"
+      />
+      <YModal
+        v-if="archivingFolder"
+        aria-label="Архив папки"
+        position="center"
+        width="490px"
+        open
+        :disable-close-on-outside-click="isFolderArchiving"
+        @cancel.prevent="closeFolderArchive"
+        @close="closeFolderArchive"
+      >
+        <div class="base-file-page__folder-archive">
+          <strong>Архив</strong>
+          <span
+            >Вы уверены, что хотите
+            {{ archivingFolder.ban ? 'вернуть папку' : 'перенести папку' }} «{{
+              archivingFolder.name
+            }}» {{ archivingFolder.ban ? 'из архива' : 'в архив' }}?</span
+          >
+          <span v-if="folderArchiveError" role="alert">{{
+            folderArchiveError
+          }}</span>
+          <div class="base-file-page__folder-heading">
+            <YButton
+              size="small"
+              type="outline"
+              :disabled="isFolderArchiving"
+              @click="closeFolderArchive"
+              >Нет</YButton
+            >
+            <YButton
+              v-permission-disabled="{
+                resource: 'files.library',
+                action: 'archive'
+              }"
+              data-testid="BaseFile-ConfirmFolderArchive"
+              size="small"
+              :disabled="isFolderArchiving"
+              @click="confirmFolderArchive"
+              >Да</YButton
+            >
+          </div>
+        </div>
+      </YModal>
       <ModalOpenFile
         data-testid="BaseFile-ModalOpenFile"
         editable
@@ -209,9 +299,11 @@ import {
   defineAsyncComponent,
   reactive,
   ref,
+  watch,
   useTemplateRef
 } from 'vue';
 import type { LocationQueryValue } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
@@ -219,6 +311,9 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import FileAddActions from '@/components/FileBase/FileAddActions.vue';
 import FileFolderCreate from '@/components/FileBase/FileFolderCreate.vue';
+import FileFolderList from '@/components/FileBase/FileFolderList.vue';
+import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
+import type { IFileFolder } from '@/components/FileBase/interfaces/file-folder';
 import type { TFileDisplayMode } from '@/components/FileBase/interfaces/file-image-list';
 import type {
   IFileImageCardFile,
@@ -226,13 +321,16 @@ import type {
 } from '@/components/FileBase/interfaces/file-image-card';
 
 import { useTour } from '@/extensions/use-tour';
+import useFilters from '@/extensions/filters/use-filter';
 import { fileBaseTour } from './filebase.tour';
 
 import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
+import type { IFileUploadResult } from '@/UI/interfaces/interfaces';
 import useDocuments from '@/api/documents';
 import { isClientError } from '@pksep/reqi';
 import { IconNameEnum } from '@pksep/yui';
+import { usePermissionsStore } from '@/stores/permissions';
 
 const ModalOpenFile = defineAsyncComponent(
   () => import('@/components/FileBase/ModalOpenFile.vue')
@@ -250,8 +348,54 @@ defineProps<{
   fileQ?: QueryProp;
 }>();
 
-const { bannedFiles, fetchFileById } = useDocuments();
-const viewMode = ref<TFileDisplayMode>('list');
+const {
+  bannedFiles,
+  fetchFileById,
+  fetchRootFolders,
+  fetchFolderById,
+  archiveFolder,
+  moveFileToFolder: moveFileToFolderRequest
+} = useDocuments();
+const route = useRoute();
+const router = useRouter();
+const { setQueries } = useFilters();
+const folders = ref<IFileFolder[]>([]);
+const foldersError = ref('');
+const selectedFolder = ref<IFileFolder | null>(null);
+const editingFolder = ref<IFileFolder | null>(null);
+const archivingFolder = ref<IFileFolder | null>(null);
+const folderError = ref('');
+const folderArchiveError = ref('');
+const isFolderArchiving = ref(false);
+const movingFolderId = ref<number | null>(null);
+const permissionsStore = usePermissionsStore();
+const hasFolders = computed((): boolean =>
+  folders.value.some(folder => folder.parent_id === null)
+);
+const folderId = computed((): number | undefined => {
+  const value = route.query.folderId;
+  return typeof value === 'string' &&
+    /^[1-9]\d*$/.test(value) &&
+    Number.isSafeInteger(Number(value))
+    ? Number(value)
+    : undefined;
+});
+const canMoveFiles = computed(
+  (): boolean =>
+    permissionsStore.can('files.library', 'update') &&
+    movingFolderId.value === null &&
+    (folderId.value === undefined ||
+      Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
+);
+/** Восстанавливает режим из ссылки, сохраняя прежний вид ссылок без параметра. */
+const viewMode = computed((): TFileDisplayMode => {
+  const value = route.query.viewMode;
+
+  if (value === 'grid' || value === 'list') return value;
+
+  // Старые ссылки на папку открываются сеткой, общий список — таблицей.
+  return route.query.folderId === undefined ? 'list' : 'grid';
+});
 const isFolderDialogOpen = ref(false);
 const isGridView = computed((): boolean => viewMode.value === 'grid');
 const { startThisTour } = useTour('filebase-tour', () => {
@@ -265,15 +409,16 @@ const { startThisTour } = useTour('filebase-tour', () => {
   );
 });
 
-/** Переключает только представление, сохраняя загруженные файлы и фильтры. */
+/** Сохраняет режим в URL, не перезагружая файлы и не сбрасывая фильтры. */
 const changeViewMode = (value: string): void => {
-  // Значения переключателя соответствуют уже используемым иконкам YUI.
-  viewMode.value = value === IconNameEnum.gridView ? 'grid' : 'list';
+  // Общий механизм объединяет быстрые изменения режима, поиска и фильтров.
+  setQueries({ viewMode: value === IconNameEnum.gridView ? 'grid' : 'list' });
 };
 
 const state = reactive({
   itemFiles: null,
-  isBanCategory: '',
+  isBanCategory:
+    route.query.fileCategory === FileCategory.ban ? FileCategory.ban : '',
   showModalOpenFile: false,
   nodeTableKey: random(10, 999),
   isDisabled: true,
@@ -281,6 +426,175 @@ const state = reactive({
   banDialogOpen: false,
   actionWord: ''
 });
+
+let folderListRequest = 0;
+
+/** Обновляет только корневые папки текущего архивного статуса. */
+const loadFolders = async (): Promise<void> => {
+  const request = ++folderListRequest;
+  foldersError.value = '';
+
+  try {
+    const result = await fetchRootFolders(
+      state.isBanCategory === FileCategory.ban
+    );
+    if (request === folderListRequest)
+      folders.value = result.filter(folder => folder.parent_id === null);
+  } catch (error) {
+    if (request === folderListRequest)
+      foldersError.value = isClientError(error)
+        ? error.message
+        : 'Не удалось загрузить папки';
+  }
+};
+
+/** Открывает папку по тому же маршруту, который копирует «Поделиться». */
+const openFolder = async (folder: IFileFolder): Promise<void> => {
+  await router.push({
+    path: route.path,
+    query: { ...route.query, folderId: String(folder.id) }
+  });
+};
+
+/** Возвращает общую библиотеку, сохраняя фильтры и текущий режим. */
+const leaveFolder = async (): Promise<void> => {
+  const query = { ...route.query };
+  delete query.folderId;
+
+  // Сохраняем и режим старой ссылки на папку, в которой ещё нет viewMode.
+  await router.push({
+    path: route.path,
+    query: { ...query, viewMode: viewMode.value }
+  });
+};
+
+/** Сразу обновляет название в карточке и заголовке открытой папки. */
+const folderSaved = (folder: IFileFolder): void => {
+  folders.value = folders.value.map(item =>
+    item.id === folder.id ? folder : item
+  );
+  if (selectedFolder.value?.id === folder.id) selectedFolder.value = folder;
+};
+
+/** Сохраняет перенос до изменения списка и счётчиков; ошибка оставляет файл на месте. */
+const moveFileToFolder = async (
+  folder: IFileFolder,
+  documentId: number
+): Promise<void> => {
+  if (!canMoveFiles.value || !folder.can_edit || folder.ban) return;
+
+  movingFolderId.value = folder.id;
+  const sourceWindow = fileWindowRef.value;
+  const sourceFolderId = folderId.value;
+
+  try {
+    const result = await moveFileToFolderRequest(folder.id, documentId);
+
+    // Переход в другую папку во время запроса не должен менять её текущий список.
+    if (sourceWindow === fileWindowRef.value) {
+      sourceWindow?.applyFileMove(result);
+      if (state.itemFiles?.id === result.document_id) {
+        if (sourceFolderId !== result.folder_id) {
+          state.itemFiles = null;
+          state.isDisabled = true;
+          state.showMiniModal = false;
+        } else {
+          state.itemFiles = { ...state.itemFiles, folder_id: result.folder_id };
+        }
+      }
+    }
+
+    showMessage(
+      '',
+      result.previous_folder_id === result.folder_id
+        ? 'Файл уже находится в этой папке'
+        : `Файл перемещён в папку «${folder.name}»`,
+      's'
+    );
+    await loadFolders();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error)
+        ? error.message
+        : 'Не удалось перенести файл в папку',
+      'e'
+    );
+  } finally {
+    movingFolderId.value = null;
+  }
+};
+
+/** Сохраняет диалог на экране до завершения запроса. */
+const closeFolderArchive = (): void => {
+  if (isFolderArchiving.value) return;
+  archivingFolder.value = null;
+  folderArchiveError.value = '';
+};
+
+/** Архивирует папку после подтверждения, не архивируя её содержимое. */
+const confirmFolderArchive = async (): Promise<void> => {
+  if (!archivingFolder.value || isFolderArchiving.value) return;
+  isFolderArchiving.value = true;
+  folderArchiveError.value = '';
+
+  try {
+    const folder = await archiveFolder(
+      archivingFolder.value.id,
+      !archivingFolder.value.ban
+    );
+    if (selectedFolder.value?.id === folder.id) selectedFolder.value = folder;
+    archivingFolder.value = null;
+    showMessage(
+      '',
+      folder.ban ? 'Папка перенесена в архив' : 'Папка возвращена из архива',
+      's'
+    );
+    await loadFolders();
+  } catch (error) {
+    folderArchiveError.value = isClientError(error)
+      ? error.message
+      : 'Не удалось изменить архивный статус папки';
+  } finally {
+    isFolderArchiving.value = false;
+  }
+};
+
+watch(
+  [isGridView, () => state.isBanCategory],
+  async ([grid]): Promise<void> => {
+    if (grid) await loadFolders();
+  },
+  { immediate: true }
+);
+
+watch(
+  () => route.query.folderId,
+  async (value): Promise<void> => {
+    selectedFolder.value = null;
+    folderError.value = '';
+    state.itemFiles = null;
+    state.isDisabled = true;
+    state.showMiniModal = false;
+    if (value === undefined) return;
+
+    if (folderId.value === undefined) {
+      folderError.value = 'Некорректная ссылка на папку';
+      return;
+    }
+
+    try {
+      const folder = await fetchFolderById(folderId.value);
+      if (route.query.folderId === value) selectedFolder.value = folder;
+    } catch (error) {
+      if (route.query.folderId === value)
+        folderError.value = isClientError(error)
+          ? error.message
+          : 'Папка не найдена или недоступна';
+    }
+  },
+  { immediate: true }
+);
 
 const fileWindowRef = useTemplateRef('fileWindow');
 const fileLoaderRef = useTemplateRef('fileLoader');
@@ -292,18 +606,29 @@ const unmountCloseModal = (): void => {
 /**
  * Показывает результат загрузки или сохранения и добавляет только новые файлы.
  */
-const unmount = (res): void => {
+const unmount = (res: IFileUploadResult | undefined): void => {
   if (!res) {
     return;
   }
 
   // Список файлов приходит при загрузке; сохранение карточки содержит только статус.
   if (res.files) {
-    fileWindowRef.value?.addedDocument(res.files);
+    // За время загрузки пользователь мог перейти в другую папку или общий список.
+    const visibleFiles = res.files.filter(
+      file => (file.folder_id ?? undefined) === folderId.value
+    );
+
+    if (visibleFiles.length) {
+      if (folderId.value !== undefined) void fileWindowRef.value?.refresh();
+      else fileWindowRef.value?.addedDocument(visibleFiles);
+    }
+
+    // Счётчики папок обновляются независимо от текущего места просмотра.
+    if (isGridView.value) void loadFolders();
     state.itemFiles = null;
   }
 
-  showMessage('', res.message, res.type);
+  showMessage('', res.message ?? '', res.type);
 };
 
 /**
@@ -339,6 +664,7 @@ const banned = async (): Promise<void> => {
     });
 
     fileWindowRef.value?.deleteDocument(result.id);
+    if (isGridView.value) void loadFolders();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -433,6 +759,32 @@ const exitModalAttach = (): void => {
 </script>
 
 <style scoped>
+.base-file-page__folder-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.base-file-page__folder-heading > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.base-file-page__folder-archive {
+  display: grid;
+  gap: 25px;
+  padding: 20px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.base-file-page__folder-archive .base-file-page__folder-heading {
+  justify-content: center;
+  margin: 0;
+}
+
 h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 8px;

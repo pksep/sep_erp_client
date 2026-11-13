@@ -20,6 +20,7 @@
     v-if="state.openAddFile"
     :attachment-entity-type="props.attachmentEntityType"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
+    :folder-id="state.uploadFolderId"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
     :upload-permission="props.uploadPermission"
@@ -51,6 +52,7 @@ const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [] as File[],
+  uploadFolderId: undefined as number | undefined,
   openAddFile: false
 });
 
@@ -101,11 +103,13 @@ const fileDropped = (payload: FileDropPayload): void => {
   // Нормализуем формат события до изменения состояния интерфейса.
   const files = normalizeDroppedFiles(payload);
 
-  // Игнорируем отменённый выбор файла и пустой drop.
-  if (!files.length) return;
+  // Повторный drop не должен менять папку уже открытой формы.
+  if (!files.length || state.openAddFile) return;
 
   // Передаём файлы форме и открываем её в рамках одного пользовательского действия.
   state.docFiles = files;
+  // Навигация после открытия формы не должна менять папку назначения.
+  state.uploadFolderId = props.folderId;
   state.openAddFile = true;
 };
 

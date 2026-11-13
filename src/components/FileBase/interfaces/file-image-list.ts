@@ -12,6 +12,7 @@ export interface IFileImageListProps extends IDataTestidProp {
   isPaginating?: boolean;
   isErrorFetch?: boolean;
   hasMore?: boolean;
+  canMoveFiles?: boolean;
 }
 
 export interface IFileImageListEmit {

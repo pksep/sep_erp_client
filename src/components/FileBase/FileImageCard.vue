@@ -1,5 +1,12 @@
 <template>
-  <article class="file-image-card" :data-testid="props.dataTestid">
+  <article
+    class="file-image-card"
+    :class="{ 'file-image-card_dragging': isDragging }"
+    :data-testid="props.dataTestid"
+    :draggable="canDrag"
+    @dragend="isDragging = false"
+    @dragstart="startDrag"
+  >
     <div class="file-image-card__preview">
       <button
         class="file-image-card__open"
@@ -11,6 +18,7 @@
         <YPdfPreview
           v-if="isPdfPreview"
           class="file-image-card__pdf"
+          draggable="false"
           :data-testid="`${props.dataTestid}-Pdf`"
           :page="1"
           :src="getFileReadUrl(props.file.path)"
@@ -18,6 +26,7 @@
         <BaseImage
           v-else
           class="file-image-card__image"
+          draggable="false"
           :alt="props.file.name"
           :data-testid="`${props.dataTestid}-Image`"
           :src="props.file.path"
@@ -58,6 +67,7 @@
     <div class="file-image-card__details">
       <YTooltip
         class="file-image-card__name-tooltip"
+        hint-class="file-image-card__name-hint"
         position="top-center"
         :data-testid="`${props.dataTestid}-NameTooltip`"
         :hint="props.file.name"
@@ -204,6 +214,7 @@ import BaseImage from '@/UI/Files/BaseImage.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
+import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
 import type {
   IFileImageCardEmit,
   IFileImageCardProps,
@@ -211,16 +222,49 @@ import type {
 } from './interfaces/file-image-card';
 
 const props = withDefaults(defineProps<IFileImageCardProps>(), {
-  dataTestid: 'FileImageCard'
+  dataTestid: 'FileImageCard',
+  draggable: false
 });
 const emit = defineEmits<IFileImageCardEmit>();
 const selected = defineModel<boolean>({ default: false });
 const isMenuOpen = ref(false);
+const isDragging = ref(false);
+const canDrag = computed((): boolean =>
+  Boolean(props.draggable && !props.file.ban && props.file.id)
+);
 const isNameTruncated = ref(false);
 const isNameFocused = ref(false);
 const nameElementRef = useTemplateRef('nameElement');
 const menuElementRef = useTemplateRef('menuElement');
 const menuButtonRef = useTemplateRef('menuButton');
+
+/** Передаёт папке ID существующего файла, не запуская загрузку с компьютера. */
+const startDrag = (event: DragEvent): void => {
+  if (!canDrag.value || !event.dataTransfer) {
+    event.preventDefault();
+    return;
+  }
+
+  closeMenu();
+  // Убираем нативный URL изображения: перенос относится к карточке ERP.
+  event.dataTransfer.clearData();
+  event.dataTransfer.setData(FILE_CARD_DRAG_TYPE, String(props.file.id));
+  event.dataTransfer.effectAllowed = 'move';
+
+  // Образ переноса включает превью, название и подписи всей карточки.
+  const card = event.currentTarget;
+
+  if (card instanceof HTMLElement) {
+    const bounds = card.getBoundingClientRect();
+    event.dataTransfer.setDragImage(
+      card,
+      event.clientX - bounds.left,
+      event.clientY - bounds.top
+    );
+  }
+
+  isDragging.value = true;
+};
 
 /** Использует штатное ленивое превью первой страницы для PDF-документов. */
 const isPdfPreview = computed((): boolean => {
@@ -348,6 +392,22 @@ onMounted(async (): Promise<void> => {
 </script>
 
 <style scoped>
+.file-image-card[draggable='true'],
+.file-image-card[draggable='true'] .file-image-card__open {
+  cursor: grab;
+  user-select: none;
+}
+
+.file-image-card__image,
+.file-image-card__pdf {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.file-image-card_dragging {
+  opacity: 0.5;
+}
+
 .file-image-card {
   box-sizing: border-box;
   width: 180px;
@@ -463,6 +523,12 @@ onMounted(async (): Promise<void> => {
   display: block;
   width: 100%;
   min-width: 0;
+}
+
+/* Подсказка телепортируется в body; класс ограничивает перенос названием файла. */
+:global(.tooltip-yui-kit__hint.file-image-card__name-hint) {
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .file-image-card__name {

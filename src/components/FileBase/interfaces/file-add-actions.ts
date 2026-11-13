@@ -8,6 +8,7 @@ export interface IFileAddActionsEmit {
 
 export interface IFileFolderCreateEmit {
   (event: 'close'): void;
+  (event: 'created'): void;
 }
 
 export type IFileAddActionsProps = IDataTestidProp;

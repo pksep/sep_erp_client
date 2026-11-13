@@ -101,6 +101,7 @@ const save = async (): Promise<void> => {
   try {
     await createFolder(normalizedName);
     showMessage('', 'Папка создана', 's');
+    emit('created');
     emit('close');
   } catch (error) {
     // Не теряем название папки при отказе сервера или сетевом сбое.
