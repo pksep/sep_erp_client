@@ -14,26 +14,40 @@
           :range="range"
           @change="handleChange"
         />
-        <YButton
-          data-testid="TimeTracking-Today"
-          data-tour-id="TimeTracking-Today"
-          size="small"
-          type="primary"
-          @click="goToday"
-        >
-          Сегодня
-        </YButton>
-        <YBaseFilter
-          v-model="selectedEmployeeKeys"
-          data-testid="TimeTracking-EmployeeFilter"
-          data-tour-id="TimeTracking-Employees"
-          default-option="Все"
-          title="Сотрудники:"
-          is-posible-to-clear
-          is-search
-          is-show-mini-options
-          :options="employeeOptions"
-        />
+        <div class="time-sheet__employee-actions">
+          <YButton
+            data-testid="TimeTracking-Today"
+            data-tour-id="TimeTracking-Today"
+            size="small"
+            type="primary"
+            @click="goToday"
+          >
+            Сегодня
+          </YButton>
+          <YBaseFilter
+            v-model="selectedEmployeeKeys"
+            data-testid="TimeTracking-EmployeeFilter"
+            data-tour-id="TimeTracking-Employees"
+            default-option="Все"
+            title="Сотрудники:"
+            is-posible-to-clear
+            is-search
+            is-show-mini-options
+            :options="employeeOptions"
+          />
+          <YButton
+            v-if="canReadReport"
+            v-permission-disabled="TIME_TRACKING_CREATE_PERMISSION"
+            aria-label="Добавить время"
+            data-testid="TimeTracking-AddTime"
+            data-tour-id="TimeTracking-AddTime"
+            size="small"
+            type="primary"
+            @click="isTimeFormOpen = true"
+          >
+            <YIcon name="plus" :height="14" :width="14" />
+          </YButton>
+        </div>
         <YSwitch
           data-testid="TimeTracking-Source"
           theme="default"
@@ -254,7 +268,9 @@
           <YTableRow v-for="entry in selectedEntries" :key="entry.key">
             <YTableTd>{{ formatEntryDate(entry.date) }}</YTableTd>
             <YTableTd>
+              <span v-if="entry.source === 'manual'">Запись времени</span>
               <button
+                v-else
                 class="link time-sheet__cell"
                 type="button"
                 :title="
@@ -297,6 +313,14 @@
       @close="sourceRecord = null"
       @unmount="load(true)"
     />
+    <ModalTaskTime
+      data-testid="TimeTracking-TimeModal"
+      standalone
+      :is-saving="isSavingTime"
+      :open="isTimeFormOpen"
+      @unmount-close="isTimeFormOpen = false"
+      @unmount-save="createStandaloneTimeEntry"
+    />
   </BasePage>
 </template>
 
@@ -325,6 +349,10 @@ import type {
 } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalTaskTime from '@/views/TaskBoard/ModalTaskTime.vue';
+import useBoardApi, { extractBoardApiError } from '@/api/board';
+import { useBoardNotifications } from '@/views/TaskBoard/composables/useBoardNotifications';
+import type { ICreateTaskTimeEntryPayload } from '@/views/TaskBoard/interface/task-time';
 import useCalendar from '@/extensions/use-calendar';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -334,6 +362,7 @@ import {
   EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS,
   TIME_TRACKING_VIEW_PERMISSION,
+  TIME_TRACKING_CREATE_PERMISSION,
   WORK_RESULTS_VIEW_PERMISSION
 } from '@/utils/permissions/permission-policies';
 import { loadTaskTime, loadWorkTime } from './load-time-entries';
@@ -362,6 +391,10 @@ const ProjectPage = defineAsyncComponent(
 );
 
 const auth = useAuthStore();
+const boardApi = useBoardApi();
+const { showError } = useBoardNotifications();
+const isTimeFormOpen = ref(false);
+const isSavingTime = ref(false);
 const users = useUsersStore();
 const route = useRoute();
 const router = useRouter();
@@ -418,7 +451,9 @@ const days = computed(() =>
 const weeks = computed(() => getTimeWeeks(days.value));
 
 const excelFilters = computed((): TimeTrackingExportFilters | null => {
-  const sources: Array<'task' | 'work'> = [];
+  const sources: Array<'task' | 'work' | 'manual'> = [];
+
+  if (sourceMode.value === 'Все записи') sources.push('manual');
 
   if (canReadTasks.value && sourceMode.value !== 'Результаты работ')
     sources.push('task');
@@ -573,16 +608,17 @@ async function load(keepSelection = false): Promise<void> {
   if (!selectedPeriod || !canReadReport.value) return;
 
   try {
-    const [work, tasks] = await Promise.all([
+    const [work, tasks, manual] = await Promise.all([
       canReadWork.value
         ? loadWorkTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
         : Promise.resolve([]),
       canReadTasks.value
         ? loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent)
-        : Promise.resolve([])
+        : Promise.resolve([]),
+      loadTaskTime(selectedPeriod.start, selectedPeriod.end, isCurrent, true)
     ]);
     if (isCurrent()) {
-      entries.value = [...work, ...tasks];
+      entries.value = [...work, ...tasks, ...manual];
       if (
         selection.value &&
         !entries.value.some(
@@ -603,6 +639,40 @@ async function load(keepSelection = false): Promise<void> {
     }
   } finally {
     if (isCurrent()) loading.value = false;
+  }
+}
+
+/** Сохраняет самостоятельное время и перечитывает итог из общего серверного отчёта. */
+async function createStandaloneTimeEntry(
+  payload: ICreateTaskTimeEntryPayload
+): Promise<void> {
+  if (
+    isSavingTime.value ||
+    !canReadReport.value ||
+    !permissions.canRequirement(TIME_TRACKING_CREATE_PERMISSION)
+  )
+    return;
+
+  const revision = auth._sessionRevision;
+  isSavingTime.value = true;
+
+  try {
+    const result = await boardApi.createStandaloneTimeEntry(payload);
+
+    if (revision !== auth._sessionRevision) return;
+    if (!result.ok) {
+      showError(extractBoardApiError(result.data, 'Не удалось добавить время'));
+
+      return;
+    }
+
+    isTimeFormOpen.value = false;
+    await load(true);
+  } catch {
+    if (revision === auth._sessionRevision)
+      showError('Не удалось добавить время');
+  } finally {
+    isSavingTime.value = false;
   }
 }
 
@@ -631,6 +701,7 @@ async function openRecord(entry: ITimeEntry): Promise<void> {
 
     return;
   }
+  if (entry.record.kind === 'manual') return;
   if (!canReadTasks.value) return;
 
   const sessionRevision = auth._sessionRevision;
@@ -697,6 +768,9 @@ function startTour(): void {
   onboarding.runTour('time-tracking');
 }
 
+watch([canReadReport, () => auth._sessionRevision], () => {
+  isTimeFormOpen.value = false;
+});
 watch(
   [canReadDirectory, () => auth._sessionRevision],
   async (_current, _previous, onCleanup): Promise<void> => {
@@ -778,6 +852,11 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+.time-sheet__employee-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .time-sheet__access-note {
   margin: 0;

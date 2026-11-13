@@ -403,7 +403,28 @@ const useBoardApi = () => {
   ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntry }> =>
     boardApi.post<ITaskTimeEntry>(`/tasks/${taskId}/time-entries`, body);
 
+  /** Добавляет время сотруднику без связи с задачей. */
+  const createStandaloneTimeEntry = (
+    body: ICreateTaskTimeEntryPayload
+  ): Promise<{ ok: boolean; status: number; data: ITaskTimeEntry }> =>
+    boardApi.post<ITaskTimeEntry>('/time-entries', body);
+
+  /** Читает самостоятельные записи с теми же границами и курсором, что время задач. */
+  const fetchStandaloneTimeReport = (
+    start: string,
+    end: string,
+    beforeId?: number | null
+  ): Promise<{ ok: boolean; status: number; data: unknown }> => {
+    const query = new URLSearchParams({ start, end, limit: '500' });
+
+    if (beforeId) query.set('beforeId', String(beforeId));
+
+    return boardApi.get(`/time-entries?${query}`);
+  };
+
   return {
+    createStandaloneTimeEntry,
+    fetchStandaloneTimeReport,
     fetchTaskActivity,
     /** Метаданные всего списка без загрузки комментариев каждой задачи. */
     fetchPersonalCommentCounters: (

@@ -10,6 +10,20 @@
     <div class="task-time-modal__content">
       <h3 class="task-time-modal__title">Добавить время</h3>
 
+      <div class="task-time-modal__field">
+        <span>Сотрудник</span>
+        <YBaseFilter
+          v-model="state.userId"
+          default-option="Выберите сотрудника"
+          title=""
+          is-search
+          :data-testid="`${props.dataTestid}-Employee`"
+          :disabled="props.isSaving"
+          :options="employeeOptions"
+        />
+      </div>
+      <p v-if="usersError" role="alert">{{ usersError }}</p>
+
       <div class="task-time-modal__duration">
         <label class="task-time-modal__field">
           <span>Часы</span>
@@ -51,12 +65,12 @@
           Отменить
         </YButton>
         <YButton
-          v-permission-disabled="PROJECTS_PERMISSIONS.create"
+          v-permission-disabled="savePermission"
           size="small"
           type="primary"
           :aria-busy="props.isSaving"
           :data-testid="`${props.dataTestid}-SaveBtn`"
-          :disabled="props.isSaving || !durationMinutes"
+          :disabled="props.isSaving || !durationMinutes || !selectedEmployee"
           @click="handleSave"
         >
           Добавить
@@ -67,21 +81,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
-import { PROJECTS_PERMISSIONS } from '@/utils/permissions/permission-policies';
-import type { ICreateTaskTimeEntryPayload } from '@/views/TaskBoard/interface/task-time';
+import { computed, reactive, ref, watch } from 'vue';
+import {
+  PROJECTS_PERMISSIONS,
+  TIME_TRACKING_CREATE_PERMISSION
+} from '@/utils/permissions/permission-policies';
+import { useTaskBoardProjectsStore } from '@/stores/task-board-projects';
+import type {
+  ICreateTaskTimeEntryPayload,
+  IModalTaskTimeProps
+} from '@/views/TaskBoard/interface/task-time';
 
 defineOptions({ name: 'ModalTaskTime' });
 
-interface IModalTaskTimeProps {
-  dataTestid?: string;
-  isSaving?: boolean;
-  open: boolean;
-}
-
 const props = withDefaults(defineProps<IModalTaskTimeProps>(), {
   dataTestid: 'ModalTaskTime',
-  isSaving: false
+  isSaving: false,
+  standalone: false
 });
 
 const emit = defineEmits<{
@@ -90,10 +106,35 @@ const emit = defineEmits<{
 }>();
 
 const state = reactive({
+  userId: '',
   comment: '',
   hours: 0,
   minutes: 0
 });
+
+const projects = useTaskBoardProjectsStore();
+const usersError = ref('');
+const employeeOptions = computed(() => {
+  if (!props.users) return projects.usersOptions;
+
+  const self = projects.usersOptions.find(
+    user => user.key === projects.currentBoardUserId
+  );
+  const options = [...props.users];
+
+  if (self && !options.some(user => user.key === self.key))
+    options.unshift(self);
+
+  return options;
+});
+const selectedEmployee = computed(() =>
+  employeeOptions.value.find(user => user.key === state.userId)
+);
+const savePermission = computed(() =>
+  props.standalone
+    ? TIME_TRACKING_CREATE_PERMISSION
+    : PROJECTS_PERMISSIONS.create
+);
 
 const durationMinutes = computed((): number => {
   const hours = Math.max(0, Number(state.hours) || 0);
@@ -109,10 +150,12 @@ const handleClose = (): void => {
 
 /** Передаёт нормализованную длительность родительскому компоненту. */
 const handleSave = (): void => {
-  if (!durationMinutes.value || props.isSaving) return;
+  if (!durationMinutes.value || props.isSaving || !selectedEmployee.value)
+    return;
   const comment = state.comment.trim();
 
   emit('unmount-save', {
+    userId: Number(selectedEmployee.value.key),
     durationMinutes: durationMinutes.value,
     ...(comment ? { comment } : {})
   });
@@ -126,6 +169,28 @@ watch(
     state.comment = '';
     state.hours = 0;
     state.minutes = 0;
+    state.userId = projects.currentBoardUserId ?? '';
+    usersError.value = '';
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.open,
+  async open => {
+    if (!open || projects.usersOptions.length) return;
+
+    const result = await projects.loadUsers();
+
+    if (props.open && !result.ok) usersError.value = result.message;
+  },
+  { immediate: true }
+);
+
+watch(
+  () => projects.currentBoardUserId,
+  self => {
+    if (props.open && !state.userId && self) state.userId = self;
   }
 );
 </script>

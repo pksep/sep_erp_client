@@ -74,6 +74,19 @@
         "dist/index.js",
         "dist/index.d.ts"
       ]
+    },
+    {
+      "name": "zod-shared-time-and-queue",
+      "file": "zod-shared-time-and-queue-6aa110e50139452f.tgz",
+      "sha256": "6aa110e50139452f6a7b973edd655094e1f923e53b5e32abaf458607c1d67d95",
+      "sourceRepository": "pksep/sep_erp_server",
+      "sourceRevision": "69d38a79bc6a58f2d8dd9bffe764b5dc587e4ee9",
+      "sourceDirty": false,
+      "basePackage": "@pksep/zod-shared@0.0.597",
+      "includes": [
+        "standalone-time-entries",
+        "resource-production-queue"
+      ]
     }
   ]
 }
