@@ -6,6 +6,33 @@ import {
   telemetryLog
 } from '@/telemetry/otel-logs';
 import { ServerApiFailureRate } from '@/utils/api/server-api-failure-rate';
+import type { TelemetryAttributes } from '@/telemetry/interface/otel-logs.interface';
+
+/** Читает только числовые app/auth метрики из диагностического заголовка. */
+export const readServerTiming = (response: Response): TelemetryAttributes => {
+  const header = response.headers.get('server-timing');
+  const attributes: TelemetryAttributes = {};
+
+  if (!header || header.length > 512) return attributes;
+
+  for (const metric of header.split(',')) {
+    const match = /^(app|auth);dur=(\d+(?:\.\d+)?)$/.exec(metric.trim());
+
+    if (!match) continue;
+
+    const duration = Number(match[2]);
+
+    if (Number.isFinite(duration) && duration <= 86400000) {
+      const key =
+        match[1] === 'app'
+          ? 'http.server.duration_ms'
+          : 'http.auth.duration_ms';
+      attributes[key] = duration;
+    }
+  }
+
+  return attributes;
+};
 
 /** Общая доля ошибок HTTP-клиентов ERP и подключённых сервисов. */
 const failureRate = new ServerApiFailureRate(snapshot => {
@@ -34,13 +61,16 @@ export const recordHttpResponse = (
 
   failureRate.record(response.status >= 400);
 
+  const responseRequestId = requestId ?? response.headers.get('x-request-id');
+
   const attributes = {
     'http.request.method': method.toUpperCase(),
     'http.route': route,
     'http.response.status_code': response.status,
-    ...(requestId && /^[a-zA-Z0-9_.:-]{1,128}$/.test(requestId)
-      ? { 'http.request_id': requestId }
+    ...(responseRequestId && /^[a-zA-Z0-9_.:-]{1,128}$/.test(responseRequestId)
+      ? { 'http.request_id': responseRequestId }
       : {}),
+    ...readServerTiming(response),
     duration_ms: Math.min(Math.max(0, duration), 86400000)
   };
 

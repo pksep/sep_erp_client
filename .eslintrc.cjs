@@ -12,6 +12,27 @@ module.exports = {
   ],
   overrides: [
     {
+      files: ['src/**/*.ts', 'src/**/*.vue', 'packages/**/*.{ts,vue}'],
+      excludedFiles: [
+        '**/tests/**',
+        '**/test/**',
+        '**/*.spec.ts',
+        '**/*.test.ts',
+        '**/dist/**'
+      ],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector:
+              ':matches(TSAsExpression, TSTypeAssertion) > :matches(TSAsExpression, TSTypeAssertion).expression',
+            message:
+              'Цепочки приведений скрывают несовместимость типов. Исправьте контракт или проверьте неизвестные данные.'
+          }
+        ]
+      }
+    },
+    {
       env: {
         node: true
       },

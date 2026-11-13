@@ -12,11 +12,10 @@
       />
 
       <FilterSubdivision
-        v-if="state.type === StockOrderType.ass"
         v-model="state.subdivision"
         class="workload-body__filter"
         data-tour-id="Workload-Subdivision"
-        :disabled="isDisabledSubdivision"
+        :disabled="state.loader"
         @change="handleChangeSubdivision"
       />
 
@@ -267,6 +266,8 @@ const createTask = async (payload: ITaskSavePayload): Promise<void> => {
       description: payload.description,
       linkedEntity: payload.linkedEntity,
       controllerIds: payload.controllerIds,
+      responsibleIds: payload.responsibleIds,
+      timeNormMinutes: payload.timeNormMinutes,
       assigneeIds: payload.assigneeIds,
       priority: payload.priority,
       approvalStatus: payload.approvalStatus,
@@ -307,10 +308,6 @@ const sortedItems = computed<IWorkloadItem[]>((): IWorkloadItem[] => {
     left.executer.label.localeCompare(right.executer.label, 'ru')
   );
 });
-
-const isDisabledSubdivision = computed(
-  () => state.type === StockOrderType.metall || state.loader
-);
 
 /** Переключает режим загрузки оборудования и исполнителей. */
 const handleSwitch = (value: ISwitchEmitItem<StockOrderType>): void => {

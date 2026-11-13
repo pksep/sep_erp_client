@@ -97,12 +97,23 @@ export const useExecutorBoardTasks = (): IExecutorBoardTasksModel => {
 
         // Статус и проект нужны для видимости и штатного модального окна.
         response.data.items.forEach(
-          ({ task, projectId, columnStatus, attributesOwnerOnly }) =>
+          ({
+            task,
+            projectId,
+            projectPrefix,
+            displayContext,
+            columnStatus,
+            attributesOwnerOnly,
+            canReadTask
+          }) =>
             tasks.set(task.id, {
               ...task,
               projectId,
+              projectPrefix,
+              displayContext,
               columnStatus,
-              attributesOwnerOnly
+              attributesOwnerOnly,
+              canReadTask
             })
         );
 

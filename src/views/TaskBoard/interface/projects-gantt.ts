@@ -1,5 +1,5 @@
-import type { IBoardProjectItem } from '@/stores/task-board-projects';
-import type { ITaskBoardTask } from '@/stores/task-board';
+import type { IBoardProjectItem } from '@/stores/interface/task-board-projects';
+import type { ITaskBoardTask } from '@/stores/interface/task-board';
 import type { TColumnStatus } from './column-status';
 import type { Ref } from 'vue';
 

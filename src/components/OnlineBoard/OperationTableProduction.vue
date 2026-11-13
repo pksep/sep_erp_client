@@ -222,10 +222,10 @@
           />
 
           <ModalShipmentsToIzed
-            v-if="state.shipmentKey"
             :id="state.entityIdForShipment"
-            :key="state.shipmentKey"
+            :open="state.isShowOrdersModal"
             :type="state.entityTypeForShipment"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalOperationPathMetaloworking
@@ -412,7 +412,7 @@ const state = reactive({
   openProduct: false,
   openDetal: false,
   openCbed: false,
-  shipmentKey: null,
+  isShowOrdersModal: false,
   entityTypeForShipment: null,
   entityIdForShipment: null,
   searchString: props.searchString,
@@ -1148,6 +1148,7 @@ const renderOperationListCell = (
       h(
         TableTdOperationExtension,
         {
+          operationDelays: data.productionItem.operations?.[operInx],
           id: data.productionItem.operations?.[operInx]?.id,
           key: `oper_${data.productionItem.id}_${operInx}`,
           class: 'operation-table-production__td operation-table__td_operation',
@@ -1631,7 +1632,7 @@ const visibleItems = computed<OperationProductionColumn[]>(() => {
 
               false
             ),
-          width: 135,
+          width: 162,
           dataTestId: 'OperationTableProduction-thOperations',
           dataTourId: 'OperationTableProduction-thOperations',
           render: renderOperationListCell
@@ -1837,7 +1838,7 @@ const sortedColgroupItems = computed<OperationProductionColgroupItem[]>(() => {
           columnKey: column.key,
           key: `${column.key}_${index}`,
           type: 'column',
-          width: column.width || 135
+          width: column.width || 162
         });
       }
 
@@ -2046,6 +2047,7 @@ const unmountCloseModal = (): void => {
   state.openCbed = false;
   state.openDetal = false;
   state.openProduct = false;
+  state.isShowOrdersModal = false;
 
   if (!isOperationClosing) clearOperationByPtSelection();
 };
@@ -2329,14 +2331,16 @@ const openModal = item => {
  * Открывает список отгрузок для строки.
  * @param item - Строка таблицы.
  */
-const openShipments = item => {
+const openShipments = (item: IOnlineBoardProductionItem): void => {
   // Для МО тип сущности всегда деталировка, иначе берем тип из строки.
   if (props.workingType === StockOrderType.metall) {
     state.entityTypeForShipment = ActionEntityTypes.detal;
   } else state.entityTypeForShipment = item?.type_izd;
 
-  state.shipmentKey = random(1, 999);
   state.entityIdForShipment = item.entity.id;
+
+  // Открываем список заказов для выбранной строки через существующий экземпляр модалки.
+  state.isShowOrdersModal = true;
 };
 
 /**
@@ -2393,7 +2397,7 @@ td {
 
 .operation-table__row:not(.operation-table__row_result)
   > td.table-td-operation {
-  height: var(--table-td-operation-min-height, 125px);
+  height: var(--table-td-operation-min-height, 155px);
 }
 
 .operation-table__row:not(.operation-table__row_result)

@@ -138,7 +138,7 @@
 
       <!-- Предыдущая операция -->
       <col
-        style="width: 134px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('prevOperation')
         }"
@@ -210,7 +210,7 @@
 
       <!-- Следущая операция -->
       <col
-        style="width: 160px"
+        style="width: 162px"
         :class="{
           'no-print': !selectedColumns.has('nextOperation')
         }"
@@ -905,6 +905,7 @@
             :is-has-material="item.prevOperation.isHasMaterial"
             :is-show-material-info="item.prevOperation.idx === 1"
             :main-time="item.prevOperation.mainTime"
+            :operation-delays="item.prevOperation.operationDelays"
             @click.stop="handleClickNewOperation(item.prevOperation)"
           >
             {{ item.prevOperation.name }}
@@ -1026,6 +1027,7 @@
             :is-has-material="item.nextOperation.isHasMaterial"
             :is-show-material-info="item.nextOperation.idx === 1"
             :main-time="item.nextOperation.mainTime"
+            :operation-delays="item.nextOperation.operationDelays"
             @click.stop="handleClickNewOperation(item.nextOperation)"
           >
             {{ item.nextOperation.name }}

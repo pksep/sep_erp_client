@@ -3,21 +3,35 @@ import type { TourStep } from '@/stores/onboarding';
 /**
  * @title Отгруженные заказы
  * @type Страница
+ * Общие описания: erp_docs/src/guide/glossary.md и guide/formulas/0001-formulas.md.
+ * Действия: складские туры и штатные меню примечания и комплектации.
  */
 export const orderComplitTour: TourStep[] = [
   {
-    attachTo: { element: '[data-tour-id="OrderComplit-Main"]' },
+    attachTo: {
+      element: '[data-tour-id="OrderComplit-Main"]'
+    },
     content: {
       title: 'Отгруженные заказы',
       description: 'Основные элементы страницы «Отгруженные заказы».'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OrderComplit-Button-Pechat-1"]' },
+    attachTo: {
+      element: '[data-tour-id="OrderComplit-Filter-ShipmentDate"]'
+    },
     content: {
-      title: 'Печать',
-      description:
-        'Откройте «Выбор столбцов», отметьте нужные поля и нажмите «Печатать». На печать попадут только выбранные столбцы этой таблицы; экранные данные и экспорт Excel не изменяются.'
+      title: 'Дата фактической отгрузки',
+      description: 'Фильтрует список отгрузок по выбранному периоду дат.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OrderComplitTable-Filter-Filtr1-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description: 'Поиск по номеру заказа или наименованию изделия.'
     }
   },
   {
@@ -25,9 +39,8 @@ export const orderComplitTour: TourStep[] = [
       element: '[data-tour-id="OrderComplitTable-Column-Stolbec1-1"]'
     },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны: «Примечание».'
     }
   },
   {
@@ -46,7 +59,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Дата фактической отгрузки',
-      description: 'Дата фактической отгрузки для текущей записи.'
+      description: 'Реальная дата отгрузки заказа.'
     }
   },
   {
@@ -56,7 +69,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: '№ Отгрузки',
-      description: '№ Отгрузки для текущей записи.'
+      description: 'Номер отгрузки.'
     }
   },
   {
@@ -64,9 +77,8 @@ export const orderComplitTour: TourStep[] = [
       element: '[data-tour-id="OrderComplitTable-Column-Stolbec5-5"]'
     },
     content: {
-      title: 'Служебный столбец',
-      description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+      title: 'Меню действий',
+      description: 'В меню по троеточию доступны: «Комплектация».'
     }
   },
   {
@@ -76,7 +88,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Покупатель',
-      description: 'Отбор задач по выбранному покупателю.'
+      description: 'Контрагент, оформивший заказ.'
     }
   },
   {
@@ -86,7 +98,7 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: '№ заказа и дата',
-      description: '№ заказа и дата для текущей записи.'
+      description: 'Номер заказа и дата его создания.'
     }
   },
   {
@@ -97,7 +109,7 @@ export const orderComplitTour: TourStep[] = [
     content: {
       title: 'Артикул',
       description:
-        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем'
+        'Уникальное обозначение изделия, предназначенное для использования внешним покупателем.'
     }
   },
   {
@@ -107,14 +119,25 @@ export const orderComplitTour: TourStep[] = [
     },
     content: {
       title: 'Наименование изделия',
-      description: 'Наименование изделия для текущей записи.'
+      description: 'Наименование изделия.'
     }
   },
   {
-    attachTo: { element: '[data-tour-id="OrderComplitTable-Filter-Filtr1-1"]' },
+    attachTo: {
+      element: '[data-tour-id="OrderComplit-Button-Pechat-1"]'
+    },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Печать',
+      description: 'Печать списка отгруженных заказов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OrderComplit-ExcelExport"]'
+    },
+    content: {
+      title: 'Экспорт в Excel',
+      description: 'Выгрузка списка отгруженных заказов в Excel.'
     }
   }
 ];

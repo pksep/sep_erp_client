@@ -1,6 +1,16 @@
 import { IEquipmentSortItem } from '@/utils/types/types';
-import { UpdateTypeOperationDto } from '@pksep/zod-shared';
+import {
+  CreateTypeOperationDto,
+  EnumSubdivision,
+  UpdateTypeOperationDto
+} from '@pksep/zod-shared';
+
+/** Новое поле API до обновления установленной версии общих контрактов. */
+export type ICreateTypeOperationRequest = CreateTypeOperationDto & {
+  subdivisions?: EnumSubdivision[];
+};
 
 export interface IUpdateTypeOperationRequest extends UpdateTypeOperationDto {
   equipmentSort?: IEquipmentSortItem[];
+  subdivisions?: EnumSubdivision[];
 }

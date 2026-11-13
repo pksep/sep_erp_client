@@ -1640,6 +1640,7 @@ const renderOperationCell = (
   return h(
     TableTdOperationExtension,
     {
+      operationDelays: operation?.operationDelays,
       id: operation?.id,
       class: 'executive-table__td',
       count: operation?.total,
@@ -2263,7 +2264,7 @@ const visibleItems = computed<ExecutiveTableSortItem[]>(() => {
                   : 'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId:
             item === tablesEnumConfig.prevOperation
               ? 'ExecutiveTable-Th-PrevOperation'

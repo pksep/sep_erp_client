@@ -1,3 +1,8 @@
+import {
+  parseUserPermissionsResponse,
+  parseRolePermissionsResponse,
+  parsePermissionCatalogResponse
+} from '@/api/extensions/authorization-response';
 import serverApi from '@/utils/api/server-api';
 import {
   IPermissionCatalogItem,
@@ -59,7 +64,7 @@ const useAuthorizationApi = () => {
   /** Загружает эффективные разрешения текущего пользователя. */
   const getMyPermissions = async (): Promise<IUserPermissionsResponse> => {
     const response = await serverApi.get('/authorization/me', { parsed: true });
-    return response as unknown as IUserPermissionsResponse;
+    return parseUserPermissionsResponse(response);
   };
 
   /** Загружает полный каталог ресурсов и разрешений для управления ролями. */
@@ -67,7 +72,7 @@ const useAuthorizationApi = () => {
     const response = await serverApi.get('/authorization/catalog', {
       parsed: true
     });
-    return response as unknown as IPermissionCatalogItem[];
+    return parsePermissionCatalogResponse(response);
   };
 
   /** Загружает назначенные разрешения выбранной роли. */
@@ -77,7 +82,7 @@ const useAuthorizationApi = () => {
     const response = await serverApi.get(`/authorization/roles/${roleId}`, {
       parsed: true
     });
-    return response as unknown as IRolePermissionsResponse;
+    return parseRolePermissionsResponse(response);
   };
 
   /** Полностью заменяет набор разрешений роли с проверкой версии. */
@@ -93,7 +98,7 @@ const useAuthorizationApi = () => {
         }
       }
     });
-    return response as unknown as IRolePermissionsResponse;
+    return parseRolePermissionsResponse(response);
   };
 
   /** Загружает персональные доступы сотрудников к разделам Чата. */

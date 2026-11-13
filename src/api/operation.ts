@@ -1,7 +1,6 @@
 import serverApi from '@/utils/api/server-api';
 import {
   CheckNameUniqueOperationDtoZodType,
-  CreateTypeOperationDto,
   GetTypeOperationByIdDtoType,
   ITypeOperationInWork,
   ModelOperation,
@@ -9,7 +8,10 @@ import {
   ProductionOperationType,
   StockOrderType
 } from '@pksep/zod-shared';
-import { IUpdateTypeOperationRequest } from './interface/operation.interface';
+import {
+  ICreateTypeOperationRequest,
+  IUpdateTypeOperationRequest
+} from './interface/operation.interface';
 
 const useOperation = () => {
   /**
@@ -42,7 +44,7 @@ const useOperation = () => {
 
   /** Создаёт новый тип технологической операции. */
   const fetchCreateTypeOperation = async (
-    data: CreateTypeOperationDto
+    data: ICreateTypeOperationRequest
   ): Promise<ModelTypeOperation> => {
     // Отправляем данные нового типа операции напрямую в API.
     const response = await serverApi.post(`/operation/typeoperation`, data, {

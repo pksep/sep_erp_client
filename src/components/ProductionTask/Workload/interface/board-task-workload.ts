@@ -11,9 +11,11 @@ export interface IExecutorWorkloadTask extends IBoardTaskWorkloadDates {
   taskId: number;
   projectId: number;
   projectName: string;
+  isDebt?: boolean;
 }
 
 export interface IWorkloadProject {
   projectId: number;
   projectName: string;
+  isDebt: boolean;
 }
