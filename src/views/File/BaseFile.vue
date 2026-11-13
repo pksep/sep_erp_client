@@ -7,20 +7,36 @@
     <template #title>База файлов</template>
 
     <template #default>
-      <section class="base-file-page" data-testid="BaseFile-Section">
-        <div data-testid="BaseFile-Section-Wrapper">
+      <section
+        class="base-file-page"
+        data-testid="BaseFile-Section"
+        :class="{ 'base-file-page_grid': isGridView }"
+      >
+        <div
+          class="base-file-page__files"
+          data-testid="BaseFile-Section-Wrapper"
+        >
           <FileWindow
             ref="fileWindow"
             data-testid="BaseFile-FileWindow"
             data-tour-id="BaseFile-FileWindow"
             save-filters-to-query
             search-in-toolbar
+            :view-mode="viewMode"
             @change-category-filter="changeBannedFilterType"
             @db-push-file="dbPushFile"
+            @file-action="handleCardAction"
             @get-files-to-click="getFilesToClick"
           >
             <template #before-search>
+              <FileAddActions
+                v-if="isGridView"
+                data-testid="BaseFile-AddFile"
+                @create-folder="isFolderDialogOpen = true"
+                @upload="fileLoaderRef?.openFileDialog()"
+              />
               <YButton
+                v-else
                 v-permission-disabled="{
                   resource: 'files.library',
                   action: 'create'
@@ -38,15 +54,17 @@
             </template>
 
             <template #before-filters>
-              <!-- Пока переключается только активная иконка, таблица остаётся прежней. -->
               <YSwitch
                 aria-label="Вид отображения файлов: плитка или список"
                 class="base-file-page__view-switch"
                 data-testid="BaseFile-ViewSwitch"
                 data-tour-id="BaseFile-ViewSwitch"
                 is-icons
-                :default-value="IconNameEnum.listView"
+                :default-value="
+                  isGridView ? IconNameEnum.gridView : IconNameEnum.listView
+                "
                 :items="[IconNameEnum.gridView, IconNameEnum.listView]"
+                @change="({ value }) => changeViewMode(value)"
               />
             </template>
           </FileWindow>
@@ -66,7 +84,11 @@
                 @unmount="unmount"
               />
             </div>
-            <div class="base-file-page__btns" data-testid="BaseFile-Buttons">
+            <div
+              v-if="!isGridView"
+              class="base-file-page__btns"
+              data-testid="BaseFile-Buttons"
+            >
               <YButton
                 v-permission-disabled="{
                   resource: 'files.library',
@@ -141,13 +163,18 @@
           </div>
         </div>
         <NodeTable
-          v-if="state.itemFiles"
+          v-if="state.itemFiles && !isGridView"
           :key="state.nodeTableKey"
           data-tour-id="BaseFile-NodeTable"
           :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
           :file="state.itemFiles"
         />
       </section>
+      <FileFolderCreate
+        v-if="isFolderDialogOpen"
+        data-testid="BaseFile-CreateFolder"
+        @close="isFolderDialogOpen = false"
+      />
       <ModalOpenFile
         data-testid="BaseFile-ModalOpenFile"
         editable
@@ -177,13 +204,26 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { defineAsyncComponent, reactive, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  reactive,
+  ref,
+  useTemplateRef
+} from 'vue';
 import type { LocationQueryValue } from 'vue-router';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
+import FileAddActions from '@/components/FileBase/FileAddActions.vue';
+import FileFolderCreate from '@/components/FileBase/FileFolderCreate.vue';
+import type { TFileDisplayMode } from '@/components/FileBase/interfaces/file-image-list';
+import type {
+  IFileImageCardFile,
+  TFileImageCardAction
+} from '@/components/FileBase/interfaces/file-image-card';
 
 import { useTour } from '@/extensions/use-tour';
 import { fileBaseTour } from './filebase.tour';
@@ -211,7 +251,25 @@ defineProps<{
 }>();
 
 const { bannedFiles, fetchFileById } = useDocuments();
-const { startThisTour } = useTour('filebase-tour', fileBaseTour);
+const viewMode = ref<TFileDisplayMode>('list');
+const isFolderDialogOpen = ref(false);
+const isGridView = computed((): boolean => viewMode.value === 'grid');
+const { startThisTour } = useTour('filebase-tour', () => {
+  // Таблица и загрузчик сохраняются в DOM, но их скрытые элементы не нужны в туре сетки.
+  return fileBaseTour.filter(
+    step =>
+      !isGridView.value ||
+      !['BaseFile-Table-', 'BaseFile-FileLoader'].some(target =>
+        step.attachTo.element.includes(target)
+      )
+  );
+});
+
+/** Переключает только представление, сохраняя загруженные файлы и фильтры. */
+const changeViewMode = (value: string): void => {
+  // Значения переключателя соответствуют уже используемым иконкам YUI.
+  viewMode.value = value === IconNameEnum.gridView ? 'grid' : 'list';
+};
 
 const state = reactive({
   itemFiles: null,
@@ -297,7 +355,9 @@ const changeBannedFilterType = (val: FileCategory | null): void => {
   state.isBanCategory = val;
 };
 
-const getFilesToClick = async (file: ModelDocuments): Promise<void> => {
+const getFilesToClick = async (
+  file: Pick<ModelDocuments, 'id'>
+): Promise<void> => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     try {
@@ -339,9 +399,28 @@ const editFile = (): void => {
   dbPushFile(state.itemFiles);
 };
 
+/** Подключает действия карточки к существующим сценариям страницы. */
+const handleCardAction = async (
+  action: TFileImageCardAction,
+  file: IFileImageCardFile
+): Promise<void> => {
+  if (file.id == null) return;
+
+  // Для модальных окон нужны полные данные документа с его текущими связями.
+  await getFilesToClick(file);
+
+  // Ошибка загрузки или смена выбранного файла не должны открыть чужую карточку.
+  if (state.itemFiles?.id !== file.id) return;
+
+  if (action === 'open' || action === 'edit') editFile();
+  else if (action === 'assign') state.showMiniModal = true;
+  else if (action === 'archive') changeBanned();
+};
+
 const changeBanned = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
-  if (state.isBanCategory == FileCategory.ban) {
+  // Статус выбранного документа достоверен и при начальном фильтре из URL.
+  if (state.itemFiles?.ban ?? state.isBanCategory === FileCategory.ban) {
     state.actionWord = 'вернуть из архива';
   } else {
     state.actionWord = 'перенести в архив';
@@ -364,6 +443,19 @@ section.base-file-page {
   display: grid;
   grid-template-columns: 0.7fr 1fr;
   gap: 20px;
+}
+
+section.base-file-page_grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Панель сохраняет ширину колонки списка; сетка файлов занимает обе колонки. */
+section.base-file-page_grid :deep(.file-window__filters) {
+  max-width: calc((100% - 20px) * 7 / 17);
+}
+
+.base-file-page__files {
+  min-width: 0;
 }
 
 .base-file-page__view-switch {
@@ -399,6 +491,15 @@ div.base-file-page__dnd {
   margin-top: 10px;
 }
 
+section.base-file-page_grid .base-file-page__dnd {
+  height: 0;
+  margin-top: 0;
+}
+
+section.base-file-page_grid .base-file-page__dnd :deep(.drag-and-drop) {
+  display: none;
+}
+
 div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
@@ -416,6 +517,10 @@ div.base-file-page__btns {
   section.base-file-page {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr;
+  }
+
+  section.base-file-page_grid :deep(.file-window__filters) {
+    max-width: 100%;
   }
 }
 </style>

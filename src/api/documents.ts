@@ -28,6 +28,12 @@ export const presignDocumentPut = async (
  * Возвращает методы API для работы с документами.
  */
 const useDocuments = () => {
+  /** Создаёт корневую папку в базе файлов. */
+  const createFolder = async (name: string): Promise<void> => {
+    // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
+    await serverApi.post('/documents/folders', { name }, { parsed: true });
+  };
+
   /**
    * Получает список документов по параметрам пагинации и фильтрации.
    * @param data параметры пагинации и фильтрации документов
@@ -172,6 +178,7 @@ const useDocuments = () => {
   };
 
   return {
+    createFolder,
     fetchFilesByParams,
     fetchArchiveFiles,
     checkNameUniq,

@@ -4,6 +4,7 @@ import type { TPermissionPolicy } from '@/stores/interfaces/permissions/interfac
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import type { TFileDisplayMode } from './file-image-list';
 
 export interface IAssignProps extends IDataTestidProp {
   modelValue: ModelDocuments;
@@ -89,6 +90,8 @@ export interface ITableDocumentProps extends IDataTestidProp {
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {
+  /** Переключает представление того же загруженного списка документов. */
+  viewMode?: TFileDisplayMode;
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
   saveFiltersToQuery?: boolean;

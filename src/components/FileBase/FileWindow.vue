@@ -42,7 +42,24 @@
       />
     </div>
 
+    <FileImageList
+      v-if="props.viewMode === 'grid' && !props.inModal"
+      v-model="state.checkedDocuments"
+      data-tour-id="BaseFile-Grid"
+      :data-testid="`${props.dataTestid}-Grid`"
+      :files="state.filesByParams"
+      :has-more="state.filesByParams.length < state.filesByParamsCount"
+      :is-error-fetch="state.isErrorFetch"
+      :is-loading="state.isLoading"
+      :is-paginating="state.isPaginating"
+      @action="(action, file) => emits('fileAction', action, file)"
+      @load-more="paginationFetch"
+      @refresh="state.isPaginationError ? paginationFetch() : unmountRefresh()"
+      @scroll="callGridPagination"
+    />
+
     <UniTable
+      v-show="props.viewMode !== 'grid' || props.inModal"
       data-tour-id="BaseFile-Table"
       translation-prefix="fileTable"
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
@@ -84,6 +101,7 @@ import {
   ModelDocuments
 } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
+import FileImageList from './FileImageList.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 import { useRoute } from 'vue-router';
@@ -102,7 +120,8 @@ const emits = defineEmits([
   'getFilesToClick',
   'dbPushFile',
   'changeCategoryFilter',
-  'setFiles'
+  'setFiles',
+  'fileAction'
 ]);
 
 const props = withDefaults(defineProps<IPropsFileWindow>(), {
@@ -110,7 +129,8 @@ const props = withDefaults(defineProps<IPropsFileWindow>(), {
   dataTestid: 'FileWindow',
   selectedDocuments: () => [],
   saveFiltersToQuery: false,
-  searchInToolbar: false
+  searchInToolbar: false,
+  viewMode: 'list'
 });
 
 const route = useRoute();
@@ -187,6 +207,7 @@ const state = reactive({
   currentParam: '',
   isLoading: false,
   isPaginating: false,
+  isPaginationError: false,
   isErrorFetch: false,
   isScrolling: false,
   currentPage: 0,
@@ -196,7 +217,7 @@ const state = reactive({
   defaultCategory: getCategoryLabel(getInitialCategory()),
   dropdownDefaultValue: fileTypeMap[getInitialFileType() || ''],
   selectedDocuments: [],
-  checkedDocuments: new Set(),
+  checkedDocuments: new Set<number>(),
   data: {
     type: ActionEntityTypes.document,
     placeholder: 'Поиск по наименованию',
@@ -261,6 +282,7 @@ const fetchFiles = async (filterOptions: {
 }): Promise<boolean> => {
   // Скрываем предыдущую ошибку перед новой попыткой загрузки.
   state.isErrorFetch = false;
+  state.isPaginationError = false;
 
   try {
     const res = await fetchFilesByParams({
@@ -388,6 +410,9 @@ const clearPagination = (): void => {
  * Загружает следующую страницу файлов и показывает skeleton пагинации.
  */
 const paginationFetch = async (): Promise<void> => {
+  // Кнопка и прокрутка сетки могут сработать одновременно для одной страницы.
+  if (state.isPaginating || state.isLoading) return;
+
   // Догрузка следующей страницы должна показывать skeleton внизу таблицы.
   state.isPaginating = true;
   state.currentPage++;
@@ -397,7 +422,11 @@ const paginationFetch = async (): Promise<void> => {
     const isLoaded = await fetchFiles(state.filterOptions);
 
     // Возвращаем страницу назад, если пагинация завершилась ошибкой.
-    if (!isLoaded) state.currentPage = Math.max(0, state.currentPage - 1);
+    if (!isLoaded) {
+      state.currentPage = Math.max(0, state.currentPage - 1);
+      // Сетка должна повторить неудачную догрузку, а не добавить прошлую страницу.
+      state.isPaginationError = true;
+    }
   } finally {
     // Снимаем skeleton пагинации после завершения запроса.
     state.isPaginating = false;
@@ -436,6 +465,27 @@ const callPagination = async (event: Event): Promise<void> => {
   });
 };
 
+/** Догружает сетку тем же запросом, не обращаясь к скроллеру таблицы. */
+const callGridPagination = async (event: Event): Promise<void> => {
+  const element = event.target;
+
+  // Не запрашиваем лишние страницы во время поиска или после конца списка.
+  if (
+    !(element instanceof HTMLElement) ||
+    state.isLoading ||
+    state.isPaginating ||
+    state.isErrorFetch ||
+    state.filesByParams.length >= state.filesByParamsCount
+  )
+    return;
+
+  const remaining =
+    element.scrollHeight - element.clientHeight - element.scrollTop;
+
+  // Добавление карточек сохраняет позицию нативной прокрутки даже при смене вида.
+  if (remaining < element.clientHeight * 0.15) await paginationFetch();
+};
+
 const deleteDocument = (id: number): void => {
   state.data.body = state.data.body.filter(item => item.id !== id);
   state.filesByParams = state.filesByParams.filter(item => item.id !== id);
@@ -444,9 +494,13 @@ const deleteDocument = (id: number): void => {
   }
 };
 
+/** Добавляет загруженные файлы в общий набор и синхронизирует оба вида. */
 const addedDocument = (files: ModelDocuments[]): void => {
   state.filesByParams = state.filesByParams.concat(files);
   state.filesByParamsCount = state.filesByParamsCount + files.length;
+
+  // Таблица остаётся смонтированной в режиме сетки и должна увидеть новые строки.
+  updateFilesParams();
 };
 
 /**
@@ -540,6 +594,19 @@ defineExpose({
       width: 165px;
     }
   }
+}
+
+/* Широкие столбцы прокручиваются в штатном ScrollWrapper внутри белого блока. */
+.file-window__table-wrapper:not(.in-modal) :deep(.uni-table__table) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.file-window__table-wrapper:not(.in-modal)
+  :deep(.scroll-wrapper__horizont-wrapper) {
+  min-width: 0;
 }
 
 :deep(.uni-table__table) {
