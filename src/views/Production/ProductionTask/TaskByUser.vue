@@ -1517,8 +1517,8 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуального пользователя из маршрута на момент завершения запроса.
   const userId = Number(route.params.userId);
 
-  // Повторно загружаем общую таблицу, поскольку операции могли перераспределиться.
-  await reloadTables(userId);
+  // Обновляем все видимые страницы без очистки строк и общего загрузчика.
+  await automaticTable.reload(userId, true);
 
   // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
   await resourceQueue.refreshResetAvailability();
@@ -1780,6 +1780,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-user__table-layout {
+  /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
+  overflow-anchor: none;
+}
+
 .task-by-user__content,
 .task-by-user__list {
   display: flex;

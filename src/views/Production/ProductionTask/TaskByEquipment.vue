@@ -1404,8 +1404,8 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
   // Получаем актуальное оборудование из маршрута на момент завершения запроса.
   const equipmentId = Number(route.params.equipmentId);
 
-  // Обновляем единую таблицу, поскольку операции могли перераспределиться.
-  await reloadTables(equipmentId);
+  // Обновляем все видимые страницы без очистки строк и общего загрузчика.
+  await reloadAutomatic(equipmentId, true);
 
   // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
   await resourceQueue.refreshResetAvailability();
@@ -1671,6 +1671,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.task-by-equipment__table-layout {
+  /* Перестановка строк не должна переносить прокрутку вслед за якорем браузера. */
+  overflow-anchor: none;
+}
+
 .task-by-equipment__content,
 .task-by-equipment__list {
   display: flex;
