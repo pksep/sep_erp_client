@@ -9,6 +9,58 @@ import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const shared = require('@pksep/zod-shared');
 
+test('client installs the pinned numeric npm release with readiness exports', () => {
+  const packageJson = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+  );
+  const dependency = packageJson.dependencies['@pksep/zod-shared'];
+
+  assert.match(dependency, /^\d+\.\d+\.\d+$/);
+  assert.equal(require('@pksep/zod-shared/package.json').version, dependency);
+  assert.equal(typeof shared.precentWorksAsOperation, 'function');
+  assert.equal(typeof shared.calculateComplectationReadiness, 'function');
+  // Примеры исходного отчёта и повторной проверки в комментариях.
+  for (const [free, required, expected] of [
+    [42, 32, 100],
+    [12, 32, 38],
+    [18, 32, 56],
+    [62, 32, 100],
+    [7, 32, 22],
+    [28, 32, 88],
+    [10, 11, 91],
+    [62, 44, 100],
+    [17, 22, 77],
+    [0, 32, 0],
+    [42, 0, 0]
+  ]) {
+    for (const type of [
+      shared.SpetificationEntityKeys.listCbed,
+      shared.SpetificationEntityKeys.listDetal
+    ]) {
+      assert.equal(
+        shared.getShortDeficitValues(
+          {
+            entity: { quantity: free + 7, in_kit: 7 },
+            type,
+            unit: 1,
+            quantity: 1
+          },
+          required
+        ).readiness,
+        expected
+      );
+      assert.equal(
+        shared.getDeepDeficitValues({
+          entity: { freeQuantity: free, needsTotal: required },
+          type,
+          unit: 1
+        }).readiness,
+        expected
+      );
+    }
+  }
+});
+
 /** Executes the real modal calculations with reactive state and shared material conversion. */
 function modalCalculations(
   state,
@@ -164,6 +216,29 @@ test('production task modal uses last operation marks rather than warehouse rece
     calculation.getTableItem(item, shared.StockOrderType.ass).readness,
     90
   );
+
+  // Проверяем именно установленный пакет и реальную подготовку строки модалки.
+  for (const [ordered, firstCompleted, lastCompleted, expected] of [
+    [1, 1, 0, 0],
+    [14, 14, 6, 43],
+    [27, 27, 24, 89],
+    [24, 24, 24, 100],
+    [6, 6, 1, 17],
+    [28, 28, 5, 18],
+    [60, 60, 6, 10],
+    [24, 24, 30, 100],
+    [0, 0, 0, 0]
+  ]) {
+    item.kolvo_shipments = ordered;
+    operations[0].marks[0].kol = lastCompleted;
+    operations[1].marks[0].kol = firstCompleted;
+
+    assert.equal(
+      calculation.getTableItem(item, shared.StockOrderType.ass).readness,
+      expected,
+      `${lastCompleted}/${ordered} on last active operation`
+    );
+  }
 });
 
 test('waybill caches completion level and invalidates it only on collected quantity or total demand changes', () => {

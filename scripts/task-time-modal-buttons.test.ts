@@ -70,12 +70,10 @@ describe('task time modal standard buttons', () => {
   it('preserves cancel, save, permission and submission guards', (): void => {
     expect(buttons[0]).toContain('@click="handleClose"');
     expect(buttons[1]).toContain('@click="handleSave"');
-    expect(buttons[1]).toContain(
-      'v-permission-disabled="PROJECTS_PERMISSIONS.create"'
-    );
+    expect(buttons[1]).toContain('v-permission-disabled="savePermission"');
     expect(buttons[1]).toContain(':aria-busy="props.isSaving"');
     expect(buttons[1]).toContain(
-      ':disabled="props.isSaving || !durationMinutes"'
+      ':disabled="props.isSaving || !durationMinutes || !selectedEmployee"'
     );
   });
 });

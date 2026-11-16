@@ -311,6 +311,7 @@
 
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import { usePageTitle } from '@/extensions/use-page-title';
 import { modalProjectTour } from './modal-project.tour';
 import { computed, reactive, watch } from 'vue';
 import { isEqual } from 'lodash';
@@ -444,6 +445,10 @@ const state = reactive({
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
 });
+
+usePageTitle(() =>
+  props.open ? state.form.name || props.project?.title || 'Новый проект' : null
+);
 
 const taskAttributeTypeOptions: Array<{
   key: TTaskAttributeType;

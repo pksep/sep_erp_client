@@ -766,6 +766,7 @@ import {
   watch
 } from 'vue';
 import { storeToRefs } from 'pinia';
+import { usePageTitle } from '@/extensions/use-page-title';
 import { BadgesTypeEnum } from '@pksep/yui';
 import {
   COLUMN_STATUS_OPTIONS,
@@ -901,6 +902,14 @@ const taskUsersOptions = computed(() => {
 const projectTitle = computed(
   () => currentProject.value?.title || (route.query.title as string) || 'Проект'
 );
+
+usePageTitle(() => {
+  if (props.modalOnly) return null;
+  const board = boards.value.find(item => item.id === selectedBoardId.value);
+
+  return board ? `${projectTitle.value} / ${board.title}` : projectTitle.value;
+});
+
 const projectOptions = computed(() => {
   const options = projects.value.map(project => ({
     key: String(project.id),

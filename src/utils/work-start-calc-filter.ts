@@ -4,10 +4,18 @@ import type { WorkStartCalcTypeSelection } from '@/UI/Filters/interface';
 /** Выбирает обводку единственной ячейки начала работ в ПЗ по легенде Figma. */
 export const getOperationPathWorkStartBorderClass = (
   workStartCalcType?: string | null,
-  isManualStartTime = false
+  isManualStartTime = false,
+  isManualQueuePosition = false
 ): string => {
   // Закреплённая вручную дата остаётся в существующей группе «Остальные».
   if (isManualStartTime) return 'operation-path-work-start--other';
+
+  // Ручной перенос выделяем, сохраняя automatic-расчёт и связь с очередью.
+  if (
+    isManualQueuePosition &&
+    workStartCalcType === WorkStartCalcType.automatic
+  )
+    return 'operation-path-work-start--other';
 
   switch (workStartCalcType) {
     case WorkStartCalcType.automatic:

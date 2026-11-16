@@ -4938,8 +4938,10 @@ watch(
   }
 );
 
-onMounted(async () => {
-  if (props.open === undefined) {
+/** Открывает окно при монтировании с учетом начального значения open. */
+onMounted(async (): Promise<void> => {
+  // Сохраняем открытие без open и поддерживаем начальное open=true с выбранной сущностью.
+  if (props.open === undefined || (props.open && props.id)) {
     state.openModal = true;
     state.loader = true;
     await computedShipments();

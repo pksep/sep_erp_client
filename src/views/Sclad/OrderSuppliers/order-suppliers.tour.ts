@@ -9,31 +9,64 @@ export const orderSuppliersTour: TourStep[] = [
     attachTo: { element: '[data-tour-id="OrderSuppliers-Main"]' },
     content: {
       title: 'Заказаны у поставщиков',
-      description: 'Основные элементы страницы «Заказаны у поставщиков».'
+      description:
+        'Заказы на сборку и металлообработку, а также заказы у компаний-поставщиков. Здесь можно проверить состав, суммы, сроки и статус заказов.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OrderSuppliers-Filter-CreationDate"]'
+    },
+    content: {
+      title: 'Период',
+      description:
+        'Фильтрует по дате заказа за выбранный период в режимах «Сборка» и «Металлообработка». В режиме «Компания» фильтрует по дате создания заказа у поставщика.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderSuppliers-Filter-Filtr1-1"]' },
     content: {
-      title: 'Фильтр 1',
-      description: 'Фильтрация данных по значению «Фильтр 1».'
+      title: 'Статус',
+      description:
+        'Фильтрует по статусу: «В пути», «Отгружено» или «В архиве». В режиме «Компания» также доступен статус «Просрочено».'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OrderSuppliers-Filter-WarehouseReadinessDate"]'
+    },
+    content: {
+      title: 'Несоответствие требуемой дате',
+      description:
+        'Фильтрует по дате ранее текущего момента: для сборки и металлообработки — по дате требуемой готовности склада, для компании — по планируемой дате прихода.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderSuppliers-Button-Sbrosit-1"]' },
     content: {
       title: 'Сбросить',
-      description: 'Выполняет действие «Сбросить».'
+      description: 'Сброс всех установленных фильтров.'
     }
   },
   {
     attachTo: {
-      element: '[data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"]'
+      element: '[data-tour-id="OrderSuppliers-SupplierType"]'
     },
     content: {
-      title: 'Создать заказ',
+      title: 'Тип поставщика',
       description:
-        'Создание заказа для выбранных позиций (требуется выбор строк в таблице).'
+        'Фильтрует по типу поставщика: «Сборка», «Металлообработка» или «Компания».'
+    }
+  },
+  {
+    attachTo: {
+      element:
+        '[data-tour-id="OrderSuppliersTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuINomeruZakaza-1"]'
+    },
+    content: {
+      title: 'Поиск',
+      description:
+        'Поиск по номеру заказа и наименованию позиции. В режимах «Сборка» и «Металлообработка» — также по обозначению; в режиме «Компания» — по альтернативному наименованию материала.'
     }
   },
   {
@@ -52,7 +85,7 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Дата создания',
-      description: 'Дата создания производственного задания.'
+      description: 'Дата создания заказа.'
     }
   },
   {
@@ -61,7 +94,8 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Поставщик',
-      description: 'Поставщик по текущему заказу.'
+      description:
+        'Компания-поставщик либо подразделение «Сборка» или «Металлообработка». Нажмите на название компании, чтобы открыть её карточку.'
     }
   },
   {
@@ -70,7 +104,8 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: '№ счета и дата',
-      description: 'Номер и дата счёта поставщика.'
+      description:
+        'Для компании — номер счёта и дата создания заказа. Для сборки и металлообработки — дата заказа.'
     }
   },
   {
@@ -79,7 +114,8 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Сумма, руб',
-      description: 'Сумма заказа в рублях.'
+      description:
+        'Сумма заказа у компании в рублях. Для заказов сборки и металлообработки отображается 0.'
     }
   },
   {
@@ -87,9 +123,9 @@ export const orderSuppliersTour: TourStep[] = [
       element: '[data-tour-id="OrderSuppliersTable-Column-Stolbec6-6"]'
     },
     content: {
-      title: 'Служебный столбец',
+      title: 'Дата требуемой готовности склада / Планируемая дата прихода',
       description:
-        'Выбор записи или доступ к дополнительным действиям со строкой.'
+        'В режимах «Сборка» и «Металлообработка» — самая поздняя дата требуемой готовности склада среди позиций заказа. В режиме «Компания» — планируемая дата прихода заказа.'
     }
   },
   {
@@ -98,18 +134,7 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Статус',
-      description: 'Фильтрация списка изделий по статусу.'
-    }
-  },
-  {
-    attachTo: {
-      element:
-        '[data-tour-id="OrderSuppliersTable-Filter-PoiskPoOboznacheniyuNaimenovaniyuINomeruZakaza-1"]'
-    },
-    content: {
-      title: 'Поиск по обозначению, наименованию и номеру заказа',
-      description:
-        'Фильтрация данных по значению «Поиск по обозначению, наименованию и номеру заказа».'
+      description: 'Текущий статус заказа.'
     }
   },
   {
@@ -118,7 +143,7 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Обозначение',
-      description: '"Обозначение сущности."'
+      description: 'Обозначение изделия, сборки или детали в составе заказа.'
     }
   },
   {
@@ -127,42 +152,55 @@ export const orderSuppliersTour: TourStep[] = [
     },
     content: {
       title: 'Наименование',
-      description: 'Наименование детали'
+      description: 'Наименование заказанной позиции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Ei-3"]' },
     content: {
       title: 'ЕИ',
-      description: 'Единица измерения сущности.'
+      description: 'Единица измерения заказанной позиции.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Tip-4"]' },
     content: {
       title: 'Тип',
-      description: 'Тип документа (Медиа, КД, ЧЖ и т.д.).'
+      description:
+        'Тип позиции заказа: изделие, сборка, деталь, материал, оборудование, инструмент или инвентарь.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-KolVo-5"]' },
     content: {
       title: 'Кол-во',
-      description: '"Заказано на складе" по текущему ЗС'
+      description:
+        'Количество, заказанное у производства. Для компании — количество, которое осталось получить; для полностью полученного заказа — заказанное количество.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Primechanie-6"]' },
     content: {
       title: 'Примечание',
-      description: 'Дополнительное описание содержимого файла'
+      description: 'Примечание к позиции заказа.'
     }
   },
   {
     attachTo: { element: '[data-tour-id="OrderTooltip-Column-Summa-7"]' },
     content: {
       title: 'Сумма',
-      description: 'не реализовано'
+      description:
+        'Сумма позиции заказа у компании. Для заказов сборки и металлообработки отображается 0.'
+    }
+  },
+  {
+    attachTo: {
+      element: '[data-tour-id="OrderSuppliers-Button-SozdatZakaz-2"]'
+    },
+    content: {
+      title: 'Создать заказ',
+      description:
+        'Открывает выбор нового заказа: у поставщика, на сборку, изделие или детали.'
     }
   }
 ];

@@ -14,11 +14,15 @@ import type { ITimeEntry } from '../src/views/TimeTracking/interface/time-tracki
 
 const fetchMarks = mock();
 const fetchReport = mock();
+const fetchStandaloneReport = mock();
 mock.module('../src/api/marks', () => ({
   default: () => ({ fetchResultWorkMarks: fetchMarks })
 }));
 mock.module('../src/api/board', () => ({
-  default: () => ({ fetchTimeReport: fetchReport })
+  default: () => ({
+    fetchTimeReport: fetchReport,
+    fetchStandaloneTimeReport: fetchStandaloneReport
+  })
 }));
 const { loadWorkTime, loadTaskTime } = await import(
   '../src/views/TimeTracking/load-time-entries'
@@ -134,6 +138,51 @@ describe('time tracking aggregation', () => {
 describe('time tracking reads', () => {
   const start = new Date('2026-10-18T21:00:00Z');
   const end = new Date('2026-10-25T21:00:00Z');
+
+  it('credits independent entries to the selected employee without inventing a task', async (): Promise<void> => {
+    fetchStandaloneReport
+      .mockReset()
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          items: [
+            {
+              id: 5,
+              userId: 19,
+              createdById: 7,
+              taskId: null,
+              erpUserId: '39',
+              serviceNumber: '0039',
+              createdAt: '2026-10-20T10:00:00Z',
+              durationMinutes: 75,
+              comment: 'Помощь коллеге',
+              actor: { login: 'Коллега К.К.' }
+            }
+          ],
+          nextCursor: null
+        }
+      });
+    const result = await loadTaskTime(start, end, () => true, true);
+    expect(result).toMatchObject([
+      {
+        key: 'manual:5',
+        employeeKey: 'erp:39',
+        employee: 'Коллега К.К.',
+        source: 'manual',
+        minutes: 75,
+        comment: 'Помощь коллеге',
+        record: { kind: 'manual' }
+      }
+    ]);
+    expect(buildTimeRows(result)[0].total).toBe(75);
+  });
+
+  it('does not turn a denied independent report into zero hours', async (): Promise<void> => {
+    fetchStandaloneReport
+      .mockReset()
+      .mockResolvedValue({ ok: false, status: 403 });
+    await expect(loadTaskTime(start, end, () => true, true)).rejects.toThrow();
+  });
   const mark = {
     id: 1,
     user_id: 42,

@@ -9,6 +9,7 @@ import {
   EMPLOYEES_VIEW_PERMISSION,
   PROJECTS_PERMISSIONS,
   TIME_TRACKING_VIEW_PERMISSION,
+  TIME_TRACKING_CREATE_PERMISSION,
   WORK_RESULTS_VIEW_PERMISSION
 } from '../src/utils/permissions/permission-policies';
 import type { IPermissionRequirement } from '../src/stores/interfaces/permissions/interface';
@@ -62,6 +63,9 @@ function fixture(
       PROJECTS_PERMISSIONS,
       EMPLOYEES_VIEW_PERMISSION,
       TIME_TRACKING_VIEW_PERMISSION,
+      TIME_TRACKING_CREATE_PERMISSION,
+      useBoardApi: () => ({}),
+      useBoardNotifications: () => ({ showError: (): void => {} }),
       WORK_RESULTS_VIEW_PERMISSION,
       useRoute: (): ITimeHarnessRoute => route,
       useRouter: (): ITimeHarnessRouter => ({
@@ -97,8 +101,13 @@ function fixture(
         calls.work += 1;
         return workResult ?? Promise.resolve([]);
       },
-      loadTaskTime: (): Promise<ITimeEntry[]> => {
-        calls.task += 1;
+      loadTaskTime: (
+        _start: Date,
+        _end: Date,
+        _current: () => boolean,
+        standalone = false
+      ): Promise<ITimeEntry[]> => {
+        if (!standalone) calls.task += 1;
         return Promise.resolve([]);
       }
     })

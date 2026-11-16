@@ -6,7 +6,8 @@ import {
   IzdType,
   StockOrderType,
   tablesEnumConfig,
-  UserTableConfigSchema
+  UserTableConfigSchema,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
@@ -150,6 +151,10 @@ describe('Оборудование: назначение исполнителя 
                       productionTaskId: 11,
                       operationPostionsId: 71,
                       assignmentId: shareId,
+                      workStartCalcType: WorkStartCalcType.automatic,
+                      isManualStartTime: false,
+                      isManualQueuePosition: !isShowCbed && shareId !== 83,
+                      startTime: '2026-11-16T09:00:00Z',
                       userId: assignedUsers.get(shareId),
                       ...(format === 'current'
                         ? {
@@ -200,7 +205,8 @@ describe('Оборудование: назначение исполнителя 
         production_task_by_user: [],
         production_task_by_operation: [],
         production_task_by_equipment: [
-          { columnName: tablesEnumConfig.responsibleUserName }
+          { columnName: tablesEnumConfig.responsibleUserName },
+          { columnName: tablesEnumConfig.startTime }
         ]
       });
       const router = createRouter({
@@ -240,6 +246,19 @@ describe('Оборудование: назначение исполнителя 
         .findAllComponents(ExecutiveEquipment)
         .find(component => component.props('items').length > 0)!;
       expect(table).toBeDefined();
+      // Отметка доходит из API через модель до реальной ячейки и подсказки.
+      expect(table.findAll('td.operation-path-work-start--other')).toHaveLength(
+        isShowCbed ? 0 : 1
+      );
+      if (!isShowCbed) {
+        expect(
+          table
+            .find(
+              '[aria-label="Тип расчёта начала работ: Положение в очереди задано вручную"]'
+            )
+            .exists()
+        ).toBe(true);
+      }
 
       if (initialUserId !== null) {
         expect(table.text()).toContain('Прежний исполнитель');

@@ -133,6 +133,24 @@
                       :disabled="stateAutomatic.loader"
                     />
 
+                    <YButton
+                      class="task-by-equipment__reset-queue no-print"
+                      data-testid="TaskByEquipment-ResetQueue"
+                      data-tour-id="TaskByEquipment-ResetQueue"
+                      size="small"
+                      title="Сбросить ручные даты и порядок текущего оборудования"
+                      pill
+                      :disabled="
+                        resourceQueue.busy.value ||
+                        !permissionsStore.canRequirement(
+                          PRODUCTION_TASK_START_TIME_UPDATE_POLICY
+                        )
+                      "
+                      :type="ButtonTypeEnum.reject"
+                      @click="resetLocalQueue"
+                    >
+                      Сбросить
+                    </YButton>
                     <SettingsChip
                       v-model="isOpen"
                       class="task-by-equipment__settings no-print"
@@ -149,7 +167,9 @@
                       tour-id-prefix="TaskByEquipment-AutomaticTable"
                       allow-operation-split
                       manage-manual-start-time
+                      resource-queue-enabled
                       :items="stateAutomatic.tasks"
+                      :queue-busy="resourceQueue.busy.value"
                       :search-value="stateAutomatic.searchString"
                       :selected-columns="
                         isOpen
@@ -161,6 +181,7 @@
                       :sort-arr="visibleColumns"
                       :total-info="stateAutomatic.totalInfo"
                       @reorder-production-tasks="handleReorderProductionTasks"
+                      @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-executer="
                         (operationPosId, equipmentId, _label, assignmentId) =>
                           handleChangeEquipment(
@@ -274,10 +295,15 @@
         />
 
         <ManualStartTimeModal
+          queue-enabled
           use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
+          :submitting="resourceQueue.busy.value"
+          @queue-reset="resetLocalQueue"
+          @queue-submit="submitLocalQueue"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
         />
@@ -316,6 +342,11 @@ import {
 } from '@pksep/zod-shared';
 import ExecutiveEquipment from '@/components/ProductionTask/ExecutiveEquipment.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
+import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
+import { Button as YButton, ButtonTypeEnum } from '@pksep/yui';
+import { usePermissionsStore } from '@/stores/permissions';
+import { PRODUCTION_TASK_START_TIME_UPDATE_POLICY } from '@/utils/permissions/permission-policies';
 import useCalendar from '@/extensions/use-calendar';
 import useProductionTask from '@/api/production-task';
 import { isClientError } from '@pksep/reqi';
@@ -350,6 +381,16 @@ const ModalOneProductionTaskNew = defineAsyncComponent(
 );
 
 const route = useRoute();
+const permissionsStore = usePermissionsStore();
+const resourceQueue = useResourceProductionQueue(
+  () => ({
+    entityType: StockOrderType.metall,
+    resourceId: Number(route.params.equipmentId)
+  }),
+  async (): Promise<void> => {
+    await handleProductionTaskUpdated();
+  }
+);
 const router = useRouter();
 const {
   fetchGetStartTimeDetalByEquipmentId,
@@ -1168,18 +1209,85 @@ const reloadTables = async (equipmentId: number): Promise<void> => {
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего оборудования для разделённой операции.
  */
-const openManualStartTimeModal = (
+const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
   assignmentId: number | null = null
-): void => {
+): Promise<void> => {
   // Сохраняем выбранную строку до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
+  try {
+    await resourceQueue.load({ operationPositionId, assignmentId });
+  } catch (error) {
+    closeManualStartTimeModal();
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось загрузить очередь',
+      'e'
+    );
+  }
+};
+
+/** Сохраняет выбранную точку в локальной очереди оборудования. */
+const submitLocalQueue = async (
+  after: ResourceQueueRef | null
+): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId) return;
+  try {
+    await resourceQueue.move(
+      {
+        operationPositionId: manualStartTimeModal.operationPositionId,
+        assignmentId: manualStartTimeModal.assignmentId
+      },
+      after
+    );
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await resourceQueue.load({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      assignmentId: manualStartTimeModal.assignmentId
+    });
+  }
+};
+
+/** Перенос меняет только автоматические операции деталей выбранного станка. */
+const moveLocalQueueByDrag = async (
+  change: ResourceQueueDrag
+): Promise<void> => {
+  try {
+    await resourceQueue.drag(change);
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await handleProductionTaskUpdated();
+  }
+};
+
+/** Снимает ручные настройки только очереди выбранного оборудования. */
+const resetLocalQueue = async (): Promise<void> => {
+  try {
+    await resourceQueue.reset();
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сбросить очередь',
+      'e'
+    );
+  }
 };
 
 /** Закрывает редактор и очищает выбранную строку. */
@@ -1201,7 +1309,10 @@ const submitManualStartTime = async (
   additionalMinutes?: number
 ): Promise<void> => {
   // Без id позиции серверный запрос не формируем.
-  if (!manualStartTimeModal.operationPositionId) return;
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+
+  resourceQueue.busy.value = true;
 
   try {
     // Endpoint сохраняет дату и пересчитывает очередь оборудования атомарно.
@@ -1216,7 +1327,7 @@ const submitManualStartTime = async (
 
     // Перечитываем общую очередь после изменения даты начала работ.
     closeManualStartTimeModal();
-    await reloadTables(Number(route.params.equipmentId));
+    await handleProductionTaskUpdated();
   } catch (error) {
     // Конфликт актуального типа операции показываем в контексте страницы.
     if (isClientError(error)) {
@@ -1226,6 +1337,8 @@ const submitManualStartTime = async (
 
     // Неизвестные ошибки остаются на глобальном обработчике приложения.
     throw error;
+  } finally {
+    resourceQueue.busy.value = false;
   }
 };
 
@@ -1596,6 +1709,11 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
+.task-by-equipment__reset-queue {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
 .task-by-equipment__operations {
   display: flex;
   flex-wrap: wrap;
@@ -1622,9 +1740,9 @@ onUnmounted(() => {
 }
 
 .task-by-equipment__accordion {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: 1516px;
 }
 
 .task-by-equipment__accordion-table {

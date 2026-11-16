@@ -845,6 +845,7 @@
 </template>
 <script setup lang="ts">
 import { useTour } from '@/extensions/use-tour';
+import { usePageTitle } from '@/extensions/use-page-title';
 import { modalTaskTour } from './modal-task.tour';
 import { TASK_DESCRIPTION_MAX_LENGTH } from './utils/task-description';
 import {
@@ -1315,6 +1316,11 @@ const state = reactive({
     tags: [] as string[]
   }
 });
+
+usePageTitle(() =>
+  props.open ? state.form.title || props.task?.title || 'Новая задача' : null
+);
+
 const entityPickerOpen = ref(false);
 const entityInfo = ref<ITaskEntity | null>(null);
 const entityInfoOpen = ref(false);

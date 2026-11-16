@@ -320,13 +320,18 @@ const state = reactive({
 
 const operationTable = ref();
 
-/** Единая потребность пути: количество ПЗ или весь заказ склада. */
+/** Единая потребность пути: количество ПЗ или ещё не оприходованный заказ. */
 const requiredQuantity = computed<number | null>(() => {
   // Не подменяем количество ещё загружаемого ПЗ складской потребностью.
   if (state.selectedProductionTaskId)
     return state.selectedProductionTaskQuantity;
 
-  return Math.max(Number(state.fetchedMetaloworking?.kolvo_shipments ?? 0), 0);
+  // Отметки уже исключают оприходованные детали: считаем готовность оставшегося объёма.
+  return Math.max(
+    Number(state.fetchedMetaloworking?.kolvo_shipments ?? 0) -
+      Number(state.fetchedMetaloworking?.kolvo_create ?? 0),
+    0
+  );
 });
 
 const information = ref<InstanceType<typeof Information> | null>(null);

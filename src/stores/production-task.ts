@@ -255,10 +255,16 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     /** Возвращает процент готовности ПЗ. */
     async fetchCalculatePercentByProductionTask(
-      data: GetPercentCreatedByProductionTasksDtoZodType
+      data: GetPercentCreatedByProductionTasksDtoZodType,
+      productionTaskId?: number | null,
+      requiredQuantity?: number | null
     ): Promise<number> {
-      // Процент рассчитывается прежним серверным методом.
-      const result = await productionTaskApi.fetchProductionTaskPercent(data);
+      // Шапка и строки пути используют одно выбранное ПЗ.
+      const result = await productionTaskApi.fetchProductionTaskPercent(
+        data,
+        productionTaskId,
+        requiredQuantity
+      );
       if (!result) return 0;
 
       return result;

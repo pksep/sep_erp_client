@@ -1,140 +1,199 @@
 <template>
-  <YTableTd class="table-td-operation" :class="tdClass" :data-testid>
-    <div
-      class="table-td-operation__wrapper"
-      :data-testid="`${dataTestid}-Wrapper`"
-    >
-      <div class="table-td-operation__info">
-        <div v-if="id" class="table-td-operation__time-wrapper">
-          <YIcon
-            class="table-td-operation__icon"
-            height="12"
-            name="time"
-            width="12"
-          />
-
-          <YTooltip
-            class="table-td-operation__tootlip table-td-operation__tootlip"
-            hint-class="table-td-operation__hint_planed"
-            :hint="tooltipPlannedTime"
-            :position="positionTooltip"
-          >
-            <div class="table-td-operation__time">
-              {{ getTimeFromMinute(executionTime || 0) }}
-            </div>
-          </YTooltip>
-        </div>
-
-        <div v-if="id" class="table-td-operation__tootlip_count-wrapper">
-          <YTooltip
-            class="table-td-operation__tootlip table-td-operation__tootlip_count"
-            :hint="tootlipCount"
-            :position="positionTooltip"
-          >
-            <div class="table-td-operation__count-ellipsis-wrapper">
-              <div
-                class="table-td-operation__count"
-                :data-testid="`${dataTestid}-Wrapper-Count`"
-              >
-                {{ finishedCount }}/{{ count }}
-              </div>
-            </div>
-          </YTooltip>
-        </div>
-      </div>
-
+  <YTableTd
+    class="table-td-operation"
+    :class="tdClass"
+    :data-testid
+    :style="{ height: cellHeight }"
+    @mouseenter="openPreview"
+  >
+    <Teleport :disabled="!isExpanded" :to="previewTarget">
       <div
-        class="table-td-operation__name"
-        :class="{ link: !isEmpty }"
-        @click="!isEmpty && handleClickOnOperation()"
+        v-if="isExpanded"
+        class="table-td-operation__backdrop"
+        :data-testid="`${dataTestid}-Backdrop`"
+      />
+      <div
+        ref="card"
+        class="table-td-operation__wrapper"
+        :class="[
+          tdClass,
+          { 'table-td-operation__wrapper_expanded': isExpanded }
+        ]"
+        :data-testid="`${dataTestid}-Wrapper`"
+        :style="previewStyle"
+        @click="forwardPreviewClick"
+        @mouseleave="closePreview"
       >
-        <div class="table-td-operation__name-content">
-          <slot v-if="!isEmpty"></slot>
-
-          <template v-else> - </template>
-        </div>
-      </div>
-
-      <div class="table-td-operation__bottom">
-        <div
-          v-if="dateExecute"
-          class="table-td-operation__date"
-          :class="{
-            'table-td-operation__date_red':
-              dateAlert.className || isNotExistTime
-          }"
-        >
-          {{ getLocalDateAndTime(dateExecute, true) }}
-        </div>
-
-        <div class="table-td-operation__icons">
-          <template v-if="id">
-            <div class="table-td-operation__icon-wrapper">
-              <TableTimeAttentionIcon
-                v-if="dateAlert.tooltip"
-                class="table-td-operation__tooltip"
-                :position-tooltip="positionTooltip"
-                :tooltip="dateAlert.tooltip"
-              />
-            </div>
+        <div class="table-td-operation__info">
+          <div v-if="id" class="table-td-operation__time-wrapper">
+            <YIcon
+              class="table-td-operation__icon"
+              height="12"
+              name="time"
+              width="12"
+            />
 
             <YTooltip
-              v-if="isShowMaterialInfo"
-              class="table-td-operation__tootlip"
-              :hint="tooltipStorage"
+              class="table-td-operation__tootlip table-td-operation__tootlip"
+              hint-class="table-td-operation__hint_planed"
+              :hint="tooltipPlannedTime"
               :position="positionTooltip"
             >
-              <div class="table-td-operation__icon-wrapper">
-                <YIcon
-                  class="table-td-operation__icon"
-                  height="18"
-                  name="materials"
-                  width="18"
-                />
-
-                <YIcon
-                  v-if="isHasMaterial"
-                  class="table-td-operation__icon table-td-operation__icon_plus"
-                  height="18"
-                  name="plus"
-                  width="18"
-                />
-
-                <YIcon
-                  v-else
-                  class="table-td-operation__icon table-td-operation__icon_cross"
-                  height="18"
-                  name="cross-large"
-                  width="18"
-                />
+              <div class="table-td-operation__time">
+                {{ getTimeFromMinute(executionTime || 0) }}
               </div>
             </YTooltip>
+          </div>
 
-            <div class="table-td-operation__icon-wrapper">
-              <TableIsNotExistTimeIcon
-                v-if="isNotExistTime"
-                class="table-td-operation__tooltip"
-                :position-tooltip
-              />
+          <div v-if="id" class="table-td-operation__tootlip_count-wrapper">
+            <YTooltip
+              class="table-td-operation__tootlip table-td-operation__tootlip_count"
+              :hint="tootlipCount"
+              :position="positionTooltip"
+            >
+              <div class="table-td-operation__count-ellipsis-wrapper">
+                <div
+                  class="table-td-operation__count"
+                  :data-testid="`${dataTestid}-Wrapper-Count`"
+                >
+                  {{ finishedCount }}/{{ count }}
+                </div>
+              </div>
+            </YTooltip>
+          </div>
+        </div>
+
+        <div
+          class="table-td-operation__name"
+          :class="{ link: !isEmpty }"
+          @click="!isEmpty && handleClickOnOperation()"
+        >
+          <div class="table-td-operation__name-content">
+            <slot v-if="!isEmpty"></slot>
+
+            <template v-else> - </template>
+          </div>
+        </div>
+
+        <div class="table-td-operation__bottom">
+          <div
+            v-if="dateExecute"
+            class="table-td-operation__date"
+            :class="{
+              'table-td-operation__date_red':
+                dateAlert.className || isNotExistTime
+            }"
+          >
+            {{ getLocalDateAndTime(dateExecute, true) }}
+          </div>
+
+          <div class="table-td-operation__icons">
+            <template v-if="id">
+              <div class="table-td-operation__icon-wrapper">
+                <TableTimeAttentionIcon
+                  v-if="dateAlert.tooltip"
+                  class="table-td-operation__tooltip"
+                  :position-tooltip="positionTooltip"
+                  :tooltip="dateAlert.tooltip"
+                />
+              </div>
+
+              <YTooltip
+                v-if="isShowMaterialInfo"
+                class="table-td-operation__tootlip"
+                :hint="tooltipStorage"
+                :position="positionTooltip"
+              >
+                <div class="table-td-operation__icon-wrapper">
+                  <YIcon
+                    class="table-td-operation__icon"
+                    height="18"
+                    name="materials"
+                    width="18"
+                  />
+
+                  <YIcon
+                    v-if="isHasMaterial"
+                    class="table-td-operation__icon table-td-operation__icon_plus"
+                    height="18"
+                    name="plus"
+                    width="18"
+                  />
+
+                  <YIcon
+                    v-else
+                    class="table-td-operation__icon table-td-operation__icon_cross"
+                    height="18"
+                    name="cross-large"
+                    width="18"
+                  />
+                </div>
+              </YTooltip>
+
+              <div class="table-td-operation__icon-wrapper">
+                <TableIsNotExistTimeIcon
+                  v-if="isNotExistTime"
+                  class="table-td-operation__tooltip"
+                  :position-tooltip
+                />
+              </div>
+            </template>
+          </div>
+
+          <div v-if="id && !isEmpty" class="table-td-operation__delays">
+            <div class="table-td-operation__delays-title">Просрочка:</div>
+
+            <div
+              v-for="delay in delayItems"
+              :key="delay.field"
+              class="table-td-operation__delay"
+              :data-testid="`${dataTestid}-Delay-${delay.field}`"
+              :title="`${delay.label}: ${typeof delay.value === 'number' && Number.isFinite(delay.value) ? getTimeHoursFromMinutes(delay.value) : '—'}`"
+            >
+              <span class="table-td-operation__delay-short">{{
+                delay.shortLabel
+              }}</span>
+              <span class="table-td-operation__delay-label">{{
+                delay.label
+              }}</span>
+              <span
+                class="table-td-operation__delay-value"
+                :class="{
+                  'table-td-operation__delay-value_overdue':
+                    typeof delay.value === 'number' && delay.value < 0,
+                  'table-td-operation__delay-value_ready':
+                    typeof delay.value === 'number' && delay.value >= 0
+                }"
+              >
+                {{
+                  typeof delay.value === 'number' &&
+                  Number.isFinite(delay.value)
+                    ? getTimeHoursFromMinutes(delay.value)
+                    : '—'
+                }}
+              </span>
             </div>
-          </template>
+          </div>
         </div>
       </div>
-    </div>
+    </Teleport>
   </YTableTd>
 </template>
 
 <script setup lang="ts">
 import {
   ITableTdOperationEmit,
-  ITableTdOperationExtensionProps
+  ITableTdOperationExtensionProps,
+  ITableOperationDelayItem
 } from '@/UI/Table/interface';
 import TableIsNotExistTimeIcon from '@/UI/Table/TableIsNotExistTimeIcon.vue';
 import TableTimeAttentionIcon from '@/UI/Table/TableTimeAttentionIcon.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { getTimeHoursFromMinutes } from '@/utils/date/default-date';
 import { getOperationEndAlert } from '@/utils/date/get-operation-date-alert';
 import { getTimeFromMinute } from '@/utils/time';
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import type { CSSProperties } from 'vue';
 
 defineOptions({
   name: 'TableTdOperation'
@@ -150,6 +209,99 @@ const props = withDefaults(defineProps<ITableTdOperationExtensionProps>(), {
 
 const emit = defineEmits<ITableTdOperationEmit>();
 
+const card = ref<HTMLElement | null>(null);
+const cell = ref<HTMLElement | null>(null);
+const cellHeight = ref<string>();
+const isExpanded = ref(false);
+const previewStyle = ref<CSSProperties>({});
+const previewTarget = ref<string | HTMLElement>('body');
+
+/** Использует просрочки операции из API без повторного расчёта дат на клиенте. */
+const delayItems = computed<ITableOperationDelayItem[]>(() => [
+  {
+    field: 'workStartReadinessDelay',
+    label: 'Готовности начала работ,ч',
+    shortLabel: 'Гот.',
+    value: props.operationDelays?.workStartReadinessDelay
+  },
+  {
+    field: 'calculatedStartTimeDelay',
+    label: 'Расчётного начала работ,ч',
+    shortLabel: 'Расч.',
+    value: props.operationDelays?.calculatedStartTimeDelay
+  },
+  {
+    field: 'productionDelay',
+    label: 'Изготовления,ч',
+    shortLabel: 'Изг.',
+    value: props.operationDelays?.productionDelay
+  }
+]);
+
+/** Возвращает карточку в таблицу и снимает обработчики открытого просмотра. */
+const closePreview = (): void => {
+  // Подписки существуют только у раскрытой карточки, а не у каждой строки таблицы.
+  window.removeEventListener('scroll', closePreview, true);
+  window.removeEventListener('resize', closePreview);
+  window.removeEventListener('keydown', handlePreviewKeydown);
+  isExpanded.value = false;
+  previewStyle.value = {};
+  cellHeight.value = undefined;
+};
+
+/** Закрывает просмотр с клавиатуры, сохраняя остальные сочетания приложения. */
+const handlePreviewKeydown = (event: KeyboardEvent): void => {
+  // Escape позволяет убрать затемнение без перемещения указателя.
+  if (event.key === 'Escape') closePreview();
+};
+
+/** Раскрывает ту же карточку поверх прокручиваемой таблицы в пределах окна. */
+const openPreview = async (event: MouseEvent): Promise<void> => {
+  // Пустые позиции не раскрываются и не получают статусную рамку.
+  if (!props.id || isEmpty.value || isExpanded.value) return;
+
+  const target = event.currentTarget;
+
+  if (!(target instanceof HTMLElement)) return;
+
+  const rect = target.getBoundingClientRect();
+  const width = Math.min(Math.max(rect.width, 310), window.innerWidth - 16);
+
+  // Сохраняем высоту строки до переноса содержимого, включая высокий соседний контент.
+  cell.value = target;
+  cellHeight.value = `${rect.height}px`;
+  previewTarget.value = target.closest('dialog') || 'body';
+  previewStyle.value = {
+    width: `${width}px`,
+    left: `${Math.max(8, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 8))}px`,
+    top: `${Math.max(8, rect.top - 20)}px`
+  };
+  isExpanded.value = true;
+
+  await nextTick();
+
+  if (!isExpanded.value || !card.value) return;
+
+  // Измеряем реальный текст, чтобы карточка оставалась видна у нижнего края окна.
+  const height = card.value.getBoundingClientRect().height;
+  previewStyle.value.top = `${Math.max(8, Math.min(rect.top - 20, window.innerHeight - height - 8))}px`;
+  window.addEventListener('scroll', closePreview, true);
+  window.addEventListener('resize', closePreview);
+  window.addEventListener('keydown', handlePreviewKeydown);
+};
+
+/** Сохраняет обработчики клика по td после переноса карточки через Teleport. */
+const forwardPreviewClick = (event: MouseEvent): void => {
+  // Клик названия уже испускает unmount-click; здесь восстанавливаем только DOM-всплытие.
+  if (isExpanded.value) {
+    cell.value?.dispatchEvent(new MouseEvent('click', event));
+  }
+};
+
+// Виртуальная таблица может переиспользовать компонент для другой операции.
+watch(() => props.id, closePreview);
+onBeforeUnmount(closePreview);
+
 const isStartedOperation = computed(
   () =>
     props.count > 0 &&
@@ -163,9 +315,11 @@ const isQueueOperation = computed(
   () => props.finishedCount === 0 && props.count > 0
 );
 
-const isEmpty = computed(
-  () => props.count === undefined || props.count === null
-);
+/** Пустой столбец может получить количество изделия без самой операции. */
+const isEmpty = computed((): boolean => {
+  // В табло по ПЗ count общий для строки, поэтому проверяем также id операции.
+  return !props.id || props.count === undefined || props.count === null;
+});
 
 /** Объединяет причины подкраски и текст предупреждения окончания операции. */
 const dateAlert = computed(() => {
@@ -202,32 +356,40 @@ const tdClass = computed(() => [
   }
 ]);
 
+/** Передаёт существующее событие открытия операции её потребителю. */
 const handleClickOnOperation = (): void => {
+  // Идентификатор и контракт события остаются прежними.
   emit('unmount-click', props.id);
 };
 </script>
 
 <style scoped>
-:deep(td.table-td.table-td-operation),
-:deep(td.table-yui-kit__td.table-td-operation) {
+td.table-td.table-td-operation,
+td.table-yui-kit__td.table-td-operation {
   text-align: center;
   position: relative;
   vertical-align: top;
   padding: 0;
-  min-height: var(--table-td-operation-min-height, 125px);
+  min-width: 162px;
+  /* Высота td позволяет карточке с height: 100% заполнить всю высоту строки. */
+  height: var(--table-td-operation-min-height, 155px);
+  min-height: var(--table-td-operation-min-height, 155px);
 }
 
 .table-td-operation__wrapper {
+  --operation-border: transparent;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 5px;
   width: 100%;
-  min-height: var(--table-td-operation-min-height, 125px);
+  min-width: 162px;
+  min-height: var(--table-td-operation-min-height, 155px);
   height: 100%;
   box-sizing: border-box;
-  padding: max(0px, calc(5px - var(--td-vertical-padding, 0px)))
-    max(0px, calc(5px - var(--td-horizontal-padding, 0px)));
+  padding: 5px;
   margin: 0;
+  border: 2px solid var(--operation-border);
+  color: var(--text-primary);
 }
 
 .table-td-operation__count {
@@ -235,19 +397,120 @@ const handleClickOnOperation = (): void => {
 }
 
 .table-td-operation_finished {
-  background-color: var(--table-surface-card-green);
+  --operation-border: var(--status-success);
 }
 
 .table-td-operation_started {
-  background-color: var(--table-surface-card-blue);
+  --operation-border: var(--calendar-link-stroke);
 }
 
 .table-td-operation_queue {
-  background-color: var(--table-surface-card-orange);
+  --operation-border: var(--calendar-orange-stroke, var(--orange-color));
 }
 
 .table-td-operation_empty {
+  --operation-border: transparent;
+}
+
+.table-td-operation__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: rgb(24 32 44 / 40%);
+  pointer-events: none;
+}
+
+.table-td-operation__wrapper_expanded {
+  position: fixed;
+  z-index: 19;
+  height: auto;
+  min-height: 220px;
+  max-height: calc(100vh - 16px);
+  padding: 10px;
+  overflow: auto;
+  text-align: center;
+  /* Фон нужен только при раскрытии; в строке видна подсветка самой таблицы. */
   background-color: var(--table-surface);
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__info,
+.table-td-operation__wrapper_expanded .table-td-operation__date {
+  font-size: 14px;
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__name-content {
+  display: block;
+  overflow: visible;
+  font-size: 16px;
+}
+
+.table-td-operation__delays {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-table);
+}
+
+.table-td-operation__delays-title,
+.table-td-operation__delay-label {
+  display: none;
+}
+
+.table-td-operation__delay {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.table-td-operation__delay-short {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.table-td-operation__delay-value {
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.table-td-operation__delay-value_overdue {
+  color: var(--status-errorDark);
+}
+
+.table-td-operation__delay-value_ready {
+  color: var(--status-success);
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__delays {
+  grid-template-columns: 1fr;
+  gap: 5px;
+  text-align: left;
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__delays-title,
+.table-td-operation__wrapper_expanded .table-td-operation__delay-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__delay {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__delay-short {
+  display: none;
+}
+
+.table-td-operation__wrapper_expanded .table-td-operation__delay-value {
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .table-td-operation__info {
@@ -303,6 +566,7 @@ const handleClickOnOperation = (): void => {
 }
 
 .table-td-operation__date {
+  color: var(--status-success);
   font-size: 12px;
 }
 
@@ -311,6 +575,10 @@ const handleClickOnOperation = (): void => {
   justify-content: space-between;
   align-items: center;
   min-height: 18px;
+}
+
+.table-td-operation__icons .table-td-operation__tooltip {
+  position: static;
 }
 
 .table-td-operation__icons .table-td-operation__icon-wrapper {

@@ -668,6 +668,12 @@ const loadComplectationPercent = async (): Promise<void> => {
   state.izd = props.entity;
   state.allKolvoLeftToDo = ordered.value;
 
+  if (props.requiredQuantity === null) {
+    // Пока количество выбранного ПЗ неизвестно, общий процент вводил бы в заблуждение.
+    state.loadingShipments = false;
+    return;
+  }
+
   try {
     // Этот запрос больше не задерживает монтирование слота со списком ПЗ.
     // Общая схема согласует тип каталога с DTO запроса без приведения через any.
@@ -676,7 +682,11 @@ const loadComplectationPercent = async (): Promise<void> => {
       productionType: props.entityType
     });
     const perecentCreated = Number(
-      await productionTaskStore.fetchCalculatePercentByProductionTask(request)
+      await productionTaskStore.fetchCalculatePercentByProductionTask(
+        request,
+        props.productionTaskId,
+        props.requiredQuantity
+      )
     );
 
     // Быстрое обновление пути не позволяет старому ответу вернуть прежний процент.
@@ -691,10 +701,18 @@ const loadComplectationPercent = async (): Promise<void> => {
   }
 };
 
-// Обе модалки заменяют entity после «Обновить», сохраняя экземпляр шапки.
-watch([() => props.entity, () => props.entityType], loadComplectationPercent, {
-  immediate: true
-});
+// Процент использует то же количество, которое показано в соседней ячейке.
+watch(
+  [
+    () => props.entity,
+    () => props.entityType,
+    () => props.productionTaskId,
+    () => props.productionTaskQuantity,
+    () => props.requiredQuantity
+  ],
+  loadComplectationPercent,
+  { immediate: true }
+);
 
 /** Не применяет результат запроса к уже закрытой шапке. */
 onBeforeUnmount((): void => {
