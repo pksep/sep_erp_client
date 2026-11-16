@@ -28,6 +28,22 @@ export interface IFileFolderListProps extends IDataTestidProp {
   parentId?: number;
 }
 
+export interface IFileFolderNavigationProps extends IDataTestidProp {
+  folder: IFileFolder | null;
+  ancestors: IFileFolder[];
+  isLoading?: boolean;
+  dropTarget?: number | null;
+}
+
+export interface IFileFolderNavigationEmit {
+  (
+    event: 'dragOver' | 'drop',
+    dragEvent: DragEvent,
+    parentId: number | null
+  ): void;
+  (event: 'dragLeave'): void;
+}
+
 export interface IFileFolderEmit {
   (event: 'open' | 'edit' | 'archive', folder: IFileFolder): void;
   (event: 'moveFile', folder: IFileFolder, documentId: number): void;

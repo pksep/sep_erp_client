@@ -24,25 +24,15 @@
     >
       <YIcon :height="134" :name="IconNameEnum.folderLarge" :width="130" />
     </button>
-    <YTooltip
-      class="file-folder-card__name-tooltip"
-      position="top-center"
-      :hint="props.folder.name"
-      :is-can-show="isTruncated"
-      :is-show="(isFocused || isHovered) && isTruncated"
+    <span
+      ref="nameElement"
+      class="file-folder-card__name"
+      tabindex="0"
+      :data-testid="`${props.dataTestid}-Name`"
+      :title="isTruncated ? props.folder.name : undefined"
+      @mouseenter="updateOverflow"
+      >{{ props.folder.name }}</span
     >
-      <span
-        ref="nameElement"
-        class="file-folder-card__name"
-        tabindex="0"
-        :data-testid="`${props.dataTestid}-Name`"
-        @blur="isFocused = false"
-        @focus="isFocused = true"
-        @mouseenter="showNameHint"
-        @mouseleave="isHovered = false"
-        >{{ props.folder.name }}</span
-      >
-    </YTooltip>
     <div class="file-folder-card__footer">
       <span>{{ props.isMovingFile ? 'Перенос…' : filesLabel }}</span>
       <YPopover :is-show="isMenuOpen" @close="closeMenu">
@@ -152,8 +142,6 @@ const nameElement = useTemplateRef('nameElement');
 const menuElement = useTemplateRef('menuElement');
 const menuButton = useTemplateRef('menuButton');
 const isTruncated = ref(false);
-const isFocused = ref(false);
-const isHovered = ref(false);
 const isMenuOpen = ref(false);
 const isDragOver = ref(false);
 const isDragging = ref(false);
@@ -279,12 +267,6 @@ const updateOverflow = (): void => {
   );
 };
 
-/** Проверяет обрезание до показа подсказки при первом наведении. */
-const showNameHint = (): void => {
-  updateOverflow();
-  isHovered.value = true;
-};
-
 /** Закрывает меню после выбора действия или клика снаружи. */
 const closeMenu = (): void => {
   isMenuOpen.value = false;
@@ -391,11 +373,6 @@ onUnmounted((): void => {
   white-space: nowrap;
 }
 
-.file-folder-card .file-folder-card__name-tooltip {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
 .file-folder-card__footer {
   display: flex;
   align-items: center;

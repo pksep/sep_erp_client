@@ -331,7 +331,7 @@ describe('File library view query', (): void => {
         expect(api.fetchFolderFiles).toHaveBeenCalledTimes(1);
         expect(api.fetchFilesByParams).not.toHaveBeenCalled();
         await wrapper
-          .get('.base-file-page__folder-heading button')
+          .get('[data-testid="BaseFile-FolderRoot"]')
           .trigger('click');
         await flushPromises();
 
@@ -2075,7 +2075,7 @@ describe('Folder name search', (): void => {
     expect(wrapper.find('[data-testid="FileFolderList"]').exists()).toBe(false);
     expect(
       wrapper.getComponent(FileWindow).attributes('style') ?? ''
-    ).not.toContain('--file-image-list-max-height');
+    ).toContain('410px');
 
     await wrapper.get(input).setValue('');
     await wrapper.get(input).trigger('keydown', { key: 'Enter' });
@@ -2506,6 +2506,223 @@ describe('Nested folder navigation and dragging', (): void => {
     );
   });
 
+  it('shows the root heading without a back arrow or the old all-files button', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, {
+      viewMode: 'grid',
+      fileQ: ''
+    });
+
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Общие файлы'
+    );
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FolderRoot"]')
+        .attributes('aria-current')
+    ).toBe('page');
+    expect(wrapper.find('[data-testid="BaseFile-ParentFolder"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="BaseFile-AllFiles"]').exists()).toBe(
+      false
+    );
+    expect(api.fetchFolderById).not.toHaveBeenCalled();
+  });
+
+  it('restores every ancestor from a direct URL and navigates with filters and history intact', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '5',
+      fileQ: 'чертёж',
+      fileType: FileType.MD
+    });
+
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FolderNavigation"]')
+        .findAll('li')
+        .map(item => item.text())
+    ).toEqual(['Общие файлы', 'Папка 1', 'Папка 3', 'Папка 5']);
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Папка 5'
+    );
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FolderCurrent"]')
+        .attributes('aria-current')
+    ).toBe('page');
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-FolderNavigation"]')
+        .findAll('[aria-current="page"]')
+        .map(item => item.text())
+    ).toEqual(['Папка 5']);
+
+    await wrapper.get('[data-testid="BaseFile-FolderCrumb1"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toMatchObject({
+      viewMode: 'grid',
+      folderId: '1',
+      fileQ: 'чертёж',
+      fileType: FileType.MD
+    });
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Папка 1'
+    );
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-ParentFolder"]')
+        .attributes('aria-label')
+    ).toBe('Вернуться в общие файлы');
+
+    router.back();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Папка 5'
+    );
+    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query.folderId).toBe('3');
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Папка 3'
+    );
+
+    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toMatchObject({
+      viewMode: 'grid',
+      fileQ: 'чертёж',
+      fileType: FileType.MD
+    });
+    expect(router.currentRoute.value.query.folderId).toBeUndefined();
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Общие файлы'
+    );
+    expect(wrapper.find('[data-testid="BaseFile-ParentFolder"]').exists()).toBe(
+      false
+    );
+  });
+
+  it.each(['grid', 'list'])(
+    'ignores a late ancestor after switching to another scope in %s mode',
+    async (viewMode): Promise<void> => {
+      let complete!: (value: IFileFolder) => void;
+      api.fetchFolderById.mockImplementation(
+        async (id: number): Promise<IFileFolder> => {
+          if (id === 3)
+            return new Promise(resolve => {
+              complete = resolve;
+            });
+
+          const found = tree.find(folder => folder.id === id);
+          if (!found) throw new Error('Missing fixture');
+
+          return found;
+        }
+      );
+      const { wrapper, router } = await page(undefined, {
+        viewMode: 'grid',
+        folderId: '5',
+        fileQ: ''
+      });
+      expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+        'Папка 5'
+      );
+
+      await router.push({ query: { viewMode, folderId: '2', fileQ: '' } });
+      await flushPromises();
+      complete(folder(3, { parent_id: 1 }));
+      await flushPromises();
+
+      expect(api.fetchFolderById).not.toHaveBeenCalledWith(1);
+      expect(
+        wrapper.find('[data-testid="BaseFile-FolderCrumb3"]').exists()
+      ).toBe(false);
+      if (viewMode === 'list') {
+        expect(
+          wrapper.find('[data-testid="BaseFile-FolderNavigation"]').exists()
+        ).toBe(false);
+      } else {
+        expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+          'Папка 2'
+        );
+      }
+    }
+  );
+
+  it('keeps an accessible child open when its parent is private and allows returning to root', async (): Promise<void> => {
+    api.fetchFolderById.mockImplementation(
+      async (id: number): Promise<IFileFolder> => {
+        if (id !== 5) throw new Error('Папка недоступна');
+
+        return folder(5, { parent_id: 3, can_edit: false });
+      }
+    );
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '5',
+      fileQ: ''
+    });
+
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Папка 5'
+    );
+    expect(wrapper.find('[data-testid="BaseFile-FolderCrumb3"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.getComponent(FileWindow).isVisible()).toBe(true);
+    await wrapper.get('[data-testid="BaseFile-FolderRoot"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query.folderId).toBeUndefined();
+    expect(wrapper.get('[data-testid="BaseFile-FolderTitle"]').text()).toBe(
+      'Общие файлы'
+    );
+  });
+
+  it('provides the root breadcrumb when the current folder cannot be opened', async (): Promise<void> => {
+    api.fetchFolderById.mockRejectedValue(new Error('Папка недоступна'));
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '5',
+      fileQ: ''
+    });
+
+    expect(wrapper.getComponent(FileWindow).isVisible()).toBe(false);
+    await wrapper
+      .findAll('[data-testid="BaseFile-FolderRoot"]')
+      .find(item => item.isVisible())!
+      .trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query.folderId).toBeUndefined();
+    expect(wrapper.getComponent(FileWindow).isVisible()).toBe(true);
+  });
+
+  it('moves a folder to a distant ancestor through its breadcrumb', async (): Promise<void> => {
+    tree.push(folder(6, { parent_id: 5 }));
+    const { wrapper } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '5',
+      fileQ: ''
+    });
+    const target = wrapper.get('[data-testid="BaseFile-FolderCrumb1"]');
+
+    await target.trigger('dragover', {
+      dataTransfer: fileTransfer(6, FOLDER_CARD_DRAG_TYPE)
+    });
+    expect(target.classes()).toContain('file-folder-navigation__drop-target');
+    await target.trigger('drop', {
+      dataTransfer: fileTransfer(6, FOLDER_CARD_DRAG_TYPE)
+    });
+    await flushPromises();
+
+    expect(api.moveFolder).toHaveBeenCalledWith(6, 1);
+    expect(wrapper.find('[data-testid="FileFolderList-Card6"]').exists()).toBe(
+      false
+    );
+  });
+
   it('shows only direct children at each level and navigates back with filters intact', async (): Promise<void> => {
     const { wrapper, router } = await page(undefined, {
       viewMode: 'grid',
@@ -2546,7 +2763,7 @@ describe('Nested folder navigation and dragging', (): void => {
       folderId: '1',
       fileQ: ''
     });
-    await wrapper.get('[data-testid="BaseFile-AllFiles"]').trigger('click');
+    await wrapper.get('[data-testid="BaseFile-FolderRoot"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.query.folderId).toBeUndefined();
     expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
@@ -2619,7 +2836,7 @@ describe('Nested folder navigation and dragging', (): void => {
     );
   });
 
-  it.each(['BaseFile-ParentFolder', 'BaseFile-AllFiles'])(
+  it.each(['BaseFile-ParentFolder', 'BaseFile-FolderRoot'])(
     'moves folders out of a branch using %s',
     async (target): Promise<void> => {
       const { wrapper } = await page(undefined, {
@@ -2633,7 +2850,7 @@ describe('Nested folder navigation and dragging', (): void => {
       await flushPromises();
       expect(api.moveFolder).toHaveBeenCalledWith(
         5,
-        target === 'BaseFile-AllFiles' ? null : 1
+        target === 'BaseFile-FolderRoot' ? null : 1
       );
       expect(
         wrapper.find('[data-testid="FileFolderList-Card5"]').exists()

@@ -29,11 +29,12 @@
             :folder-id="folderId"
             :selection-busy="isSelectionBusy"
             :style="
-              (hasFolders || isFoldersLoading) && isGridView
+              isGridView
                 ? {
-                    '--file-image-list-max-height': selectedFolder
-                      ? 'max(120px, calc(100vh - 620px))'
-                      : 'max(120px, calc(100vh - 560px))'
+                    '--file-image-list-max-height':
+                      hasFolders || isFoldersLoading
+                        ? 'max(120px, calc(100vh - 600px))'
+                        : 'max(120px, calc(100vh - 410px))'
                   }
                 : undefined
             "
@@ -46,40 +47,17 @@
             @get-files-to-click="getFilesToClick"
           >
             <template #before-grid>
-              <div v-if="selectedFolder" class="base-file-page__folder-heading">
-                <YButton
-                  v-if="selectedFolder.parent_id !== null"
-                  data-testid="BaseFile-ParentFolder"
-                  size="small"
-                  type="outline"
-                  :class="{
-                    'base-file-page__folder-drop-target':
-                      navigationDropTarget === selectedFolder.parent_id
-                  }"
-                  @click="goToParentFolder"
-                  @dragleave="navigationDropTarget = undefined"
-                  @dragover="
-                    dragOverNavigation($event, selectedFolder.parent_id)
-                  "
-                  @drop="dropOnNavigation($event, selectedFolder.parent_id)"
-                  >Назад</YButton
-                >
-                <span>{{ selectedFolder.name }}</span>
-                <YButton
-                  data-testid="BaseFile-AllFiles"
-                  size="small"
-                  type="outline"
-                  :class="{
-                    'base-file-page__folder-drop-target':
-                      navigationDropTarget === null
-                  }"
-                  @click="leaveFolder"
-                  @dragleave="navigationDropTarget = undefined"
-                  @dragover="dragOverNavigation($event, null)"
-                  @drop="dropOnNavigation($event, null)"
-                  >Все файлы</YButton
-                >
-              </div>
+              <FileFolderNavigation
+                v-if="!folderError"
+                data-testid="BaseFile"
+                :ancestors="folderAncestors"
+                :drop-target="navigationDropTarget"
+                :folder="selectedFolder"
+                :is-loading="folderId !== undefined && !selectedFolder"
+                @drag-leave="navigationDropTarget = undefined"
+                @drag-over="dragOverNavigation"
+                @drop="dropOnNavigation"
+              />
               <FileFolderList
                 :can-receive-files="canMoveFiles"
                 :folders="visibleFolders"
@@ -138,10 +116,15 @@
               />
             </template>
           </FileWindow>
-          <div v-if="folderError" role="alert">
-            {{ folderError }}
-            <YButton size="small" @click="leaveFolder">Все файлы</YButton>
-          </div>
+          <template v-if="folderError">
+            <FileFolderNavigation
+              v-if="isGridView"
+              data-testid="BaseFile"
+              :ancestors="[]"
+              :folder="null"
+            />
+            <div role="alert">{{ folderError }}</div>
+          </template>
           <div data-testid="BaseFile-DnD">
             <div
               v-permission-disabled="{
@@ -408,6 +391,7 @@ import FileAddActions from '@/components/FileBase/FileAddActions.vue';
 import FileFolderCreate from '@/components/FileBase/FileFolderCreate.vue';
 import FileFolderList from '@/components/FileBase/FileFolderList.vue';
 import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
+import FileFolderNavigation from '@/components/FileBase/FileFolderNavigation.vue';
 import {
   FOLDER_CARD_DRAG_TYPE,
   readFolderDragId
@@ -465,6 +449,7 @@ const folders = ref<IFileFolder[]>([]);
 const foldersError = ref('');
 const isFoldersLoading = ref(false);
 const selectedFolder = ref<IFileFolder | null>(null);
+const folderAncestors = ref<IFileFolder[]>([]);
 const accessoriesFile = ref<ModelDocuments | null>(null);
 const editingFolder = ref<IFileFolder | null>(null);
 const archivingFolder = ref<IFileFolder | null>(null);
@@ -539,13 +524,14 @@ const openFolderCreate = (): void => {
 };
 const { startThisTour } = useTour('filebase-tour', () => {
   // Таблица и загрузчик сохраняются в DOM, но их скрытые элементы не нужны в туре сетки.
-  return fileBaseTour.filter(
-    step =>
-      !isGridView.value ||
-      !['BaseFile-Table-', 'BaseFile-FileLoader'].some(target =>
-        step.attachTo.element.includes(target)
-      )
-  );
+  return fileBaseTour.filter(step => {
+    if (!isGridView.value)
+      return !step.attachTo.element.includes('BaseFile-FolderNavigation');
+
+    return !['BaseFile-Table-', 'BaseFile-FileLoader'].some(target =>
+      step.attachTo.element.includes(target)
+    );
+  });
 });
 
 /** Сохраняет режим в URL; список обновляет область выборки с прежними фильтрами. */
@@ -604,29 +590,6 @@ const openFolder = async (folder: IFileFolder): Promise<void> => {
   await router.push({
     path: route.path,
     query: { ...route.query, folderId: String(folder.id) }
-  });
-};
-
-/** Возвращает общую библиотеку, сохраняя фильтры и текущий режим. */
-const leaveFolder = async (): Promise<void> => {
-  const query = { ...route.query };
-  delete query.folderId;
-
-  // Сохраняем и режим старой ссылки на папку, в которой ещё нет viewMode.
-  await router.push({
-    path: route.path,
-    query: { ...query, viewMode: viewMode.value }
-  });
-};
-
-/** Возвращает на один уровень вверх, сохраняя поиск и фильтры. */
-const goToParentFolder = async (): Promise<void> => {
-  const parentId = selectedFolder.value?.parent_id;
-  if (parentId == null) return leaveFolder();
-
-  await router.push({
-    path: route.path,
-    query: { ...route.query, folderId: String(parentId) }
   });
 };
 
@@ -865,6 +828,36 @@ watch(
 
 let folderDetailsRequest = 0;
 
+/** Собирает доступных предков для прямой ссылки, не раскрывая закрытые папки. */
+const loadFolderAncestors = async (
+  folder: IFileFolder,
+  request: number
+): Promise<void> => {
+  const ancestors: IFileFolder[] = [];
+  const visited = new Set([folder.id]);
+  let parentId = folder.parent_id;
+
+  while (parentId !== null && !visited.has(parentId)) {
+    visited.add(parentId);
+
+    try {
+      const parent = await fetchFolderById(parentId);
+
+      // Поздний ответ предыдущей папки не меняет путь новой папки или таблицы.
+      if (request !== folderDetailsRequest) return;
+      if (parent.id !== parentId) break;
+
+      ancestors.unshift(parent);
+      parentId = parent.parent_id;
+    } catch {
+      // Доступ к вложенной папке не даёт доступ к её родителям.
+      break;
+    }
+  }
+
+  if (request === folderDetailsRequest) folderAncestors.value = ancestors;
+};
+
 watch(
   () => (isGridView.value ? route.query.folderId : undefined),
   async (value): Promise<void> => {
@@ -874,6 +867,7 @@ watch(
     selectionArchiveDialogOpen.value = false;
     filesToArchive.value = [];
     selectedFolder.value = null;
+    folderAncestors.value = [];
     folderError.value = '';
     state.itemFiles = null;
     state.isDisabled = true;
@@ -887,7 +881,10 @@ watch(
 
     try {
       const folder = await fetchFolderById(folderId.value);
-      if (request === folderDetailsRequest) selectedFolder.value = folder;
+      if (request === folderDetailsRequest) {
+        selectedFolder.value = folder;
+        await loadFolderAncestors(folder, request);
+      }
     } catch (error) {
       if (request === folderDetailsRequest)
         folderError.value = isClientError(error)
@@ -1191,11 +1188,6 @@ const exitModalAttach = (): void => {
 
 .base-file-page__accessories :deep(.node-table) {
   height: max(160px, 60dvh);
-}
-
-.base-file-page__folder-drop-target {
-  outline: 2px solid var(--border-hover);
-  outline-offset: -2px;
 }
 
 .base-file-page__folder-heading {

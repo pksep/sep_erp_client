@@ -67,27 +67,16 @@
     </div>
 
     <div class="file-image-card__details">
-      <YTooltip
-        class="file-image-card__name-tooltip"
-        hint-class="file-image-card__name-hint"
-        position="top-center"
-        :data-testid="`${props.dataTestid}-NameTooltip`"
-        :hint="props.file.name"
-        :is-can-show="isNameTruncated"
-        :is-show="isNameFocused && isNameTruncated"
+      <span
+        ref="nameElement"
+        class="file-image-card__name"
+        tabindex="0"
+        :data-testid="`${props.dataTestid}-Name`"
+        :title="isNameTruncated ? props.file.name : undefined"
+        @mouseenter="updateNameOverflow"
       >
-        <span
-          ref="nameElement"
-          class="file-image-card__name"
-          tabindex="0"
-          :data-testid="`${props.dataTestid}-Name`"
-          @blur="isNameFocused = false"
-          @focus="isNameFocused = true"
-          @mouseenter="updateNameOverflow"
-        >
-          {{ props.file.name }}
-        </span>
-      </YTooltip>
+        {{ props.file.name }}
+      </span>
 
       <div class="file-image-card__footer">
         <time
@@ -244,7 +233,6 @@ const canDrag = computed((): boolean =>
   Boolean(props.draggable && !props.file.ban && props.file.id)
 );
 const isNameTruncated = ref(false);
-const isNameFocused = ref(false);
 const nameElementRef = useTemplateRef('nameElement');
 const menuElementRef = useTemplateRef('menuElement');
 const menuButtonRef = useTemplateRef('menuButton');
@@ -575,20 +563,10 @@ onUnmounted((): void => {
   padding: 6px 4px 2px;
 }
 
-.file-image-card .file-image-card__name-tooltip {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-
-/* Подсказка телепортируется в body; класс ограничивает перенос названием файла. */
-:global(.tooltip-yui-kit__hint.file-image-card__name-hint) {
-  word-break: break-all;
-  overflow-wrap: anywhere;
-}
-
 .file-image-card__name {
   display: -webkit-box;
+  width: 100%;
+  min-width: 0;
   min-height: 36px;
   overflow: hidden;
   overflow-wrap: anywhere;
