@@ -722,6 +722,7 @@
                     :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
                   >
                     <PlannedDateLink
+                      is-select-time
                       :date="shipments.warehouse_readiness_date"
                       @change="
                         value =>
