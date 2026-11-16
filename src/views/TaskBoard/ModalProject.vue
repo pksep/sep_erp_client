@@ -220,6 +220,26 @@
                 "
               />
             </div>
+            <div class="short-information__category">
+              <h4 class="short-information__category-title">
+                Отображать на производстве
+              </h4>
+              <YBaseFilter
+                default-option="Нет"
+                title=""
+                is-use-anchor
+                :data-testid="`${props.dataTestid}-ShowInProduction`"
+                :is-posible-to-clear="false"
+                :model-value="state.form.showInProduction ? 'yes' : 'no'"
+                :options="[
+                  { key: 'yes', value: 'Да' },
+                  { key: 'no', value: 'Нет' }
+                ]"
+                @update:model-value="
+                  value => (state.form.showInProduction = value === 'yes')
+                "
+              />
+            </div>
           </div>
         </details>
       </section>
@@ -356,6 +376,7 @@ export interface IProjectModalProps {
     createdAt: string;
     tags?: TagItem[];
     attributesOwnerOnly?: boolean;
+    showInProduction?: boolean;
     taskAttributeDefinitions?: ITaskAttributeDefinition[];
   } | null;
 }
@@ -378,6 +399,7 @@ const emit = defineEmits<{
       membersIds: string[];
       tags: TagItem[];
       attributesOwnerOnly: boolean;
+      showInProduction: boolean;
       taskAttributeDefinitions: ITaskAttributeDefinition[];
     }
   ): void;
@@ -442,6 +464,7 @@ const state = reactive({
     membersIds: [String(authStore.getAuth?.id || '1')] as string[],
     tags: [] as TagItem[],
     attributesOwnerOnly: true,
+    showInProduction: false,
     taskAttributeDefinitions: [] as ITaskAttributeDefinition[]
   }
 });
@@ -500,6 +523,7 @@ const hasProjectChanges = computed((): boolean => {
     state.form.description !== project.description ||
     state.form.attributesOwnerOnly !==
       (project.attributesOwnerOnly !== false) ||
+    state.form.showInProduction !== (project.showInProduction === true) ||
     // Порядок выбора участников не изменяет состав проекта.
     !isEqual(
       [...state.form.membersIds].sort(),
@@ -543,6 +567,7 @@ watch(
         state.form.name = props.project.title;
         state.form.attributesOwnerOnly =
           props.project.attributesOwnerOnly !== false;
+        state.form.showInProduction = props.project.showInProduction === true;
         state.form.prefix = props.project.prefix || '';
         state.form.description = props.project.description;
         state.form.membersIds = [...props.project.membersIds];
@@ -553,6 +578,7 @@ watch(
       } else {
         state.form.name = '';
         state.form.attributesOwnerOnly = true;
+        state.form.showInProduction = false;
         state.form.prefix = generateProjectPrefix('');
         state.form.description = '';
         state.form.membersIds = ['1'];

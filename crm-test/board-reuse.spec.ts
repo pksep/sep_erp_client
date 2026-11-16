@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { BaseFilter, Calendar } from '@pksep/yui';
+import { BaseFilter, Calendar, Tooltip } from '@pksep/yui';
 import { KanbanColumnHeader, KanbanColumnSettings } from '@pksep/erp-widgets';
 import TaskCard from '@/views/TaskBoard/TaskCard.vue';
 import TaskPrioritySelect from '@/views/TaskBoard/TaskPrioritySelect.vue';
@@ -143,7 +143,24 @@ describe('Original project components remain canonical', () => {
     expect(wrapper.emitted('update:assigneeIds')).toEqual([[['19']]]);
     await wrapper.setProps({ view: 'list', readOnly: true });
     expect(wrapper.classes()).toContain('task-card--list');
-    expect(wrapper.get('.task-card__bottom').attributes('inert')).toBeDefined();
+    // Подсказки доступны в строке просмотра, но сами редакторы остаются заблокированы.
+    expect(
+      wrapper.get('.task-card__bottom').attributes('inert')
+    ).toBeUndefined();
+    expect(
+      wrapper.get('.task-card__priority').attributes('inert')
+    ).toBeDefined();
+    expect(wrapper.get('.task-card__tags').attributes('inert')).toBeDefined();
+    expect(wrapper.findComponent(Calendar).exists()).toBe(false);
+    expect(wrapper.getComponent(BoardUserFilter).props('readOnly')).toBe(true);
+    const hints = wrapper.findAllComponents(Tooltip);
+    expect(hints.map(hint => hint.props('hint'))).toEqual([
+      'Требуемое время готовности',
+      'Исполнители: Иван Петров',
+      'Комментарии: 0, новых: 0'
+    ]);
+    expect(hints.every(hint => hint.props('type') === 'black')).toBe(true);
+    expect(hints[2].classes()).toContain('task-card__comments');
     await wrapper.setProps({ summaryOnly: true });
     expect(wrapper.findComponent(BoardUserFilter).exists()).toBe(false);
     expect(wrapper.findComponent(TaskTagsSelect).exists()).toBe(false);

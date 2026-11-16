@@ -14,34 +14,57 @@
       <span class="task-card__number">{{
         number ?? `${prefix}-${task?.taskNumber}`
       }}</span>
+      <YTooltip
+        v-if="
+          !hideBottom &&
+          !summaryOnly &&
+          task?.dueDate &&
+          readOnly &&
+          view === 'list'
+        "
+        class="task-card__date"
+        data-testid="TaskCard-Metadata-DueDate"
+        hint="Требуемое время готовности"
+        position="bottom-center"
+        size="small"
+        type="black"
+      >
+        <span class="task-card__date-label">
+          <YIcon name="calendar" :height="16" :width="16" />
+          {{ dateFormatter.format(task.dueDate) }}
+        </span>
+      </YTooltip>
       <div
-        v-if="!hideBottom && !summaryOnly && task?.dueDate"
+        v-else-if="!hideBottom && !summaryOnly && task?.dueDate"
         class="task-card__date"
         :inert="props.readOnly || !fieldPermissions.canEditDueDate || undefined"
         @click.stop="handleTaskCalendarOpen"
       >
-        <span v-if="readOnly && view === 'list'" class="task-card__date-label">
-          <YIcon name="calendar" :height="16" :width="16" />
-          {{ dateFormatter.format(task.dueDate) }}
-        </span>
         <YCalendar
-          v-else
           v-permission-disabled="PROJECTS_PERMISSIONS.update"
           is-small
           :set-date="task.dueDate"
           @change="val => $emit('update:dueDate', val)"
         />
       </div>
-      <BoardUserFilter
+      <YTooltip
         v-if="readOnly && view === 'list' && !summaryOnly && assignees.length"
         class="task-card__assignees"
-        data-testid="TaskCard-Assignees"
-        data-tour-id="TaskCard-Filter-Filtr1-1"
-        variant="task-card"
-        read-only
-        :model-value="assigneeIdsModel"
-        :options="users"
-      />
+        data-testid="TaskCard-Metadata-Assignees"
+        position="bottom-center"
+        size="small"
+        type="black"
+        :hint="`Исполнители: ${assignees.map(user => user.value).join(', ')}`"
+      >
+        <BoardUserFilter
+          data-testid="TaskCard-Assignees"
+          data-tour-id="TaskCard-Filter-Filtr1-1"
+          variant="task-card"
+          read-only
+          :model-value="assigneeIdsModel"
+          :options="users"
+        />
+      </YTooltip>
       <BoardUserFilter
         v-else-if="!summaryOnly && assignees.length"
         v-model="assigneeIdsModel"
@@ -82,7 +105,7 @@
     <div
       v-if="!hideBottom"
       class="task-card__bottom"
-      :inert="props.readOnly || undefined"
+      :inert="(props.readOnly && view !== 'list') || undefined"
     >
       <div class="task-card__bottom-left">
         <slot name="bottom-left">
@@ -90,7 +113,9 @@
           <div
             v-if="task"
             class="task-card__priority"
-            :inert="!fieldPermissions.canEditAttributes || undefined"
+            :inert="
+              props.readOnly || !fieldPermissions.canEditAttributes || undefined
+            "
             @click.stop
           >
             <TaskPrioritySelect
@@ -106,7 +131,9 @@
           <div
             v-if="!summaryOnly && (task?.tags ?? tags)?.length"
             class="task-card__tags"
-            :inert="!fieldPermissions.canEditAttributes || undefined"
+            :inert="
+              props.readOnly || !fieldPermissions.canEditAttributes || undefined
+            "
             @click.stop
           >
             <TaskTagsSelect
@@ -148,12 +175,21 @@
               {{ subtaskCounter.completed }}/{{ subtaskCounter.total }}
             </span>
           </span>
-          <CommentCounter
+          <YTooltip
             v-if="!summaryOnly && task"
             class="task-card__comments"
-            :total="task.commentsCount ?? 0"
-            :unread="commentCounter?.unread ?? 0"
-          />
+            data-testid="TaskCard-Metadata-Comments"
+            position="bottom-center"
+            size="small"
+            type="black"
+            :hint="`Комментарии: ${task.commentsCount ?? 0}, новых: ${commentCounter?.unread ?? 0}`"
+            :is-can-show="readOnly && view === 'list'"
+          >
+            <CommentCounter
+              :total="task.commentsCount ?? 0"
+              :unread="commentCounter?.unread ?? 0"
+            />
+          </YTooltip>
         </slot>
       </div>
     </div>
@@ -240,6 +276,14 @@ const assignees = computed(() =>
 </script>
 
 <style scoped>
+/* Как у автора проекта: стандартная подсказка остаётся чёрной в обеих темах. */
+:global(
+    .tooltip-yui-kit__hint.tooltip-yui-kit__hint_black[data-testid^='TaskCard-Metadata-']
+  ) {
+  --tooltip-background-color: var(--text-black);
+  --tooltip-color: var(--text-white);
+}
+
 .task-card.task-card--compact {
   min-height: 0;
 }
