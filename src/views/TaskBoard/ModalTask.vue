@@ -3712,54 +3712,7 @@ const { startThisTour } = useTour('modal-task-tour', modalTaskTour);
   z-index: 200;
 }
 
-/* Снимаем overflow со ВСЕЙ цепочки контейнеров когда дропдаун открыт */
-.task-modal .modal-yui-kit__modal-content:has(.priority-select__dropdown),
-.task-modal .modal-yui-kit__modal-content:has(.tags-select__dropdown),
-.task-modal .modal-yui-kit__modal-content:has(.popover-content.popover-show),
-.task-modal .modal-yui-kit__modal-content:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal .modal-right__content:has(.priority-select__dropdown),
-.task-modal .modal-right__content:has(.tags-select__dropdown),
-.task-modal .modal-right__content:has(.popover-content.popover-show),
-.task-modal .modal-right__content:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal .modal-right__main:has(.priority-select__dropdown),
-.task-modal .modal-right__main:has(.tags-select__dropdown),
-.task-modal .modal-right__main:has(.popover-content.popover-show),
-.task-modal .modal-right__main:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal__body:has(.priority-select__dropdown),
-.task-modal__body:has(.tags-select__dropdown),
-.task-modal__body:has(.popover-content.popover-show),
-.task-modal__body:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal__columns:has(.priority-select__dropdown),
-.task-modal__columns:has(.tags-select__dropdown),
-.task-modal__columns:has(.popover-content.popover-show),
-.task-modal__columns:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal__left:has(.priority-select__dropdown),
-.task-modal__left:has(.tags-select__dropdown),
-.task-modal__left:has(.popover-content.popover-show),
-.task-modal__left:has(.content-editor-slash-menu) {
-  overflow: visible !important;
-}
-
-.task-modal__subtasks:has(.priority-select__dropdown),
-.task-modal__subtasks:has(.tags-select__dropdown),
-.task-modal__subtasks:has(.popover-content.popover-show) {
-  overflow: visible !important;
-}
+/* Открытие списка не меняет границы прокрутки задачи и не сбрасывает scrollTop. */
 
 /* Дропдаун с высоким z-index */
 .task-modal__subtask-ctrl .priority-select__dropdown,

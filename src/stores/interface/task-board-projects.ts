@@ -29,6 +29,7 @@ export interface IBoardProjectItem {
   description: string;
   tags: IBoardTagItem[];
   attributesOwnerOnly?: boolean;
+  showInProduction?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }
 
@@ -39,5 +40,6 @@ export interface IBoardProjectForm {
   membersIds: string[];
   tags: IBoardTagItem[];
   attributesOwnerOnly?: boolean;
+  showInProduction?: boolean;
   taskAttributeDefinitions: ITaskAttributeDefinition[];
 }

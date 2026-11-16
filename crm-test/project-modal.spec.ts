@@ -78,6 +78,7 @@ describe('Доступность сохранения проекта', () => {
       name: 'Новый проект',
       description: '',
       tags: [],
+      showInProduction: false,
       taskAttributeDefinitions: []
     });
   });
@@ -103,6 +104,42 @@ describe('Доступность сохранения проекта', () => {
     expect(save.element.disabled).toBe(true);
     await name.setValue('');
     expect(save.element.disabled).toBe(true);
+  });
+
+  it('сохраняет настройку производства и восстанавливает её при открытии проекта', async (): Promise<void> => {
+    const wrapper = await openProject(savedProject);
+    const save = wrapper.get<HTMLButtonElement>(
+      '[data-testid="ProjectModal-SaveBtn"]'
+    );
+    const setting = wrapper.getComponent(
+      '[data-testid="ProjectModal-ShowInProduction"]'
+    );
+    expect(setting.props('modelValue')).toBe('no');
+    expect(save.element.disabled).toBe(true);
+    setting.vm.$emit('update:modelValue', 'yes');
+    await wrapper.vm.$nextTick();
+    expect(save.element.disabled).toBe(false);
+    await save.trigger('click');
+    expect(wrapper.emitted('unmount-save')?.[0]?.[0]).toMatchObject({
+      showInProduction: true
+    });
+    setting.vm.$emit('update:modelValue', 'no');
+    await wrapper.vm.$nextTick();
+    expect(save.element.disabled).toBe(true);
+
+    const enabled = await openProject({
+      ...savedProject,
+      showInProduction: true
+    });
+    expect(
+      enabled
+        .getComponent('[data-testid="ProjectModal-ShowInProduction"]')
+        .props('modelValue')
+    ).toBe('yes');
+    expect(
+      enabled.get<HTMLButtonElement>('[data-testid="ProjectModal-SaveBtn"]')
+        .element.disabled
+    ).toBe(true);
   });
 
   it('учитывает состав участников, теги и дополнительные настройки', async (): Promise<void> => {
