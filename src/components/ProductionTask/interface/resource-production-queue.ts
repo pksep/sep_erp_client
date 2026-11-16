@@ -19,6 +19,8 @@ export interface IEquipmentQueueMoveEvent {
 export interface IResourceProductionQueue {
   snapshot: Ref<ResourceQueueSnapshot | null>;
   busy: Ref<boolean>;
+  canReset: Ref<boolean>;
+  refreshResetAvailability: () => Promise<void>;
   load: (source?: ResourceQueueRef) => Promise<void>;
   move: (
     source: ResourceQueueRef,

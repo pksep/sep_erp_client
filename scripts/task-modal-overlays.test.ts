@@ -233,6 +233,40 @@ function declarations(
 }
 
 describe('task modal overlay layers', () => {
+  it('keeps the task scroll containers stable when field menus or editor menus open', (): void => {
+    const layoutSource = readFileSync(
+      'src/views/TaskBoard/TaskDetailLayout.vue',
+      'utf8'
+    );
+    expect(
+      declarations(layoutSource, '.task-modal__left[data-v-overlay-test]')[
+        'overflow-y'
+      ]
+    ).toBe('auto');
+
+    for (const style of parse(modalSource).descriptor.styles) {
+      const compiled = compileStyle({
+        filename: 'ModalTask.vue',
+        id: 'data-v-overlay-test',
+        scoped: style.scoped,
+        source: style.content
+      });
+      expect(compiled.errors).toEqual([]);
+      postcss.parse(compiled.code).walkRules(rule => {
+        if (
+          !/:has\([^)]*(priority-select__dropdown|tags-select__dropdown|popover-show|content-editor-slash-menu)/.test(
+            rule.selector
+          )
+        )
+          return;
+
+        rule.walkDecls(declaration => {
+          expect(declaration.prop.startsWith('overflow')).toBe(false);
+        });
+      });
+    }
+  });
+
   it('raises teleported tooltips above dates/footer but below the upload overlay', (): void => {
     const tooltip = declarations(
       modalSource,
@@ -272,11 +306,12 @@ describe('task modal overlay layers', () => {
     const filters =
       descriptor.template!.content.match(/<BoardUserFilter\b[\s\S]*?\/>/g) ??
       [];
-    expect(filters).toHaveLength(3);
+    expect(filters).toHaveLength(4);
     for (const filter of filters) expect(filter).toContain('fixed-options');
     expect(filters[0]).toContain(':model-value="state.form.controllerIds"');
-    expect(filters[1]).toContain('v-model="state.form.assigneeIds"');
-    expect(filters[2]).toContain(
+    expect(filters[1]).toContain('v-model="state.form.responsibleIds"');
+    expect(filters[2]).toContain('v-model="state.form.assigneeIds"');
+    expect(filters[3]).toContain(
       'value => setCustomAttributeValue(definition.id, value)'
     );
     expect(

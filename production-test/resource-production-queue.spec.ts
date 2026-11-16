@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, reactive } from 'vue';
 import {
   StockOrderType,
   type ResourceQueueSnapshot,
@@ -8,6 +8,7 @@ import {
 } from '@pksep/zod-shared';
 import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
 import type { IResourceProductionQueue } from '@/components/ProductionTask/interface/resource-production-queue';
+import type { IResourceQueueSnapshot } from '@/api/interface/resource-queue-snapshot';
 
 const api = vi.hoisted(() => ({
   fetchResourceQueue: vi.fn(),
@@ -28,10 +29,11 @@ describe('локальная производственная очередь', (
   const target = { operationPositionId: 4, assignmentId: null };
 
   /** Создаёт полный ответ, включая строку, скрытую фильтром таблицы. */
-  const snapshot = (pending = false): ResourceQueueSnapshot => ({
+  const snapshot = (pending = false): IResourceQueueSnapshot => ({
     ...scope,
     revision: 5,
     pending,
+    hasResettableChanges: false,
     queueStart: new Date(2026, 10, 16, 8),
     sourceAfter: null,
     items: [hidden, target].map(ref => ({
@@ -42,9 +44,9 @@ describe('локальная производственная очередь', (
     }))
   });
 
-  beforeEach((): void => {
+  beforeEach(async (): Promise<void> => {
     vi.clearAllMocks();
-    scope = { entityType: StockOrderType.ass, resourceId: 12 };
+    scope = reactive({ entityType: StockOrderType.ass, resourceId: 12 });
     changed.mockResolvedValue(undefined);
     api.fetchResourceQueue.mockImplementation(
       async (): Promise<ResourceQueueSnapshot> => snapshot()
@@ -63,10 +65,66 @@ describe('локальная производственная очередь', (
         }
       })
     );
+    await flushPromises();
   });
 
   afterEach((): void => {
     vi.useRealTimers();
+  });
+
+  it('при открытии не включает сброс для обычных вычисленных дат', (): void => {
+    expect(api.fetchResourceQueue).toHaveBeenCalledWith(scope);
+    expect(queue.canReset.value).toBe(false);
+  });
+
+  it('учитывает ручные изменения за пределами видимых строк и отключается после сброса', async (): Promise<void> => {
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      items: [],
+      hasResettableChanges: true
+    });
+    await queue.refreshResetAvailability();
+    expect(queue.canReset.value).toBe(true);
+
+    // Страница перечитывает доступность после успешного изменения очереди.
+    changed.mockImplementationOnce(queue.refreshResetAvailability);
+    await queue.reset();
+    expect(queue.canReset.value).toBe(false);
+  });
+
+  it('ожидает завершения пересчёта перед включением сброса', async (): Promise<void> => {
+    vi.useFakeTimers();
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(true),
+      hasResettableChanges: true
+    });
+    api.fetchResourceQueue.mockResolvedValueOnce({
+      ...snapshot(),
+      hasResettableChanges: true
+    });
+    const refresh = queue.refreshResetAvailability();
+    await flushPromises();
+    expect(queue.canReset.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    await refresh;
+    expect(queue.canReset.value).toBe(true);
+  });
+
+  it('не применяет запоздавшую доступность прежнего исполнителя', async (): Promise<void> => {
+    let finish: (result: IResourceQueueSnapshot) => void;
+    api.fetchResourceQueue.mockImplementationOnce(
+      (): Promise<IResourceQueueSnapshot> =>
+        new Promise(resolve => {
+          finish = resolve;
+        })
+    );
+    const old = { ...snapshot(), hasResettableChanges: true };
+    const refresh = queue.refreshResetAvailability();
+    scope.resourceId = 99;
+    await flushPromises();
+    finish(old);
+    await refresh;
+    expect(queue.canReset.value).toBe(false);
   });
 
   it('вставляет перед видимой строкой после её предшественника из полной очереди', async (): Promise<void> => {

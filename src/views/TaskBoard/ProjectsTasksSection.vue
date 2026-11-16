@@ -164,21 +164,18 @@ import { getGanttSelfUser } from './utils/projects-gantt';
 import { useProjectsSectionPreferences } from './composables/useProjectsSectionPreferences';
 import CommentCounter from '@/components/Comments/CommentCounter.vue';
 import { useTaskCommentCountersStore } from '@/stores/task-comment-counters';
-import {
-  COLUMN_STATUS_OPTIONS,
-  normalizeColumnStatus
-} from './utils/column-status';
-import type { TColumnStatus } from './interface/column-status';
+import { COLUMN_STATUS_OPTIONS } from './utils/column-status';
 
 const props = defineProps<IPersonalTaskSectionProps>();
 const emit = defineEmits<{ openTask: [item: IPersonalTaskItem] }>();
-const selectedStatuses = ref<TColumnStatus[]>([]);
+const sectionPreferences = useProjectsSectionPreferences();
+const selectedStatuses = computed(() =>
+  sectionPreferences.statuses(props.scope)
+);
 
 /** Сохраняет только допустимые статусы из выбора в фильтре. */
 function setStatuses(values: string[]): void {
-  selectedStatuses.value = values
-    .map(normalizeColumnStatus)
-    .filter((status): status is TColumnStatus => status !== null);
+  sectionPreferences.rememberStatuses(props.scope, values);
 }
 
 const statusOptions = COLUMN_STATUS_OPTIONS.map(option => ({
@@ -226,7 +223,6 @@ const { state, loadMore, reload } = usePersonalTaskList(
 const { projects, usersOptions } = storeToRefs(useTaskBoardProjectsStore());
 const board = useTaskBoardStore();
 const auth = useAuthStore();
-const sectionPreferences = useProjectsSectionPreferences();
 const commentCounters = useTaskCommentCountersStore();
 let countersTimer: ReturnType<typeof setInterval> | null = null;
 const sentinel = ref<HTMLElement | null>(null);
