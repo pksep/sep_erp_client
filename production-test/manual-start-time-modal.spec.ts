@@ -302,7 +302,7 @@ describe('Прямой выбор ручного начала работ', () =>
   });
 
   it.each(['hours', 'minutes'] as const)(
-    'фокусирует выбранное поле %s и сохраняет значение при повторном нажатии плюса',
+    'раскрывает обе прибавки, фокусирует %s и сохраняет значения при повторном нажатии плюса',
     async (unit): Promise<void> => {
       const wrapper = mountEditor();
       const button = wrapper.get(
@@ -328,8 +328,25 @@ describe('Прямой выбор ручного начала работ', () =>
         `[data-testid="ManualStartTimeModal-Additional-${unit}"] input`
       );
 
+      expect(
+        wrapper.findAll('.manual-start-time-modal__addition-input')
+      ).toHaveLength(2);
       expect(document.activeElement).toBe(input.element);
       await input.setValue('7');
+      const otherUnit = unit === 'hours' ? 'minutes' : 'hours';
+      const otherInput = wrapper.get<HTMLInputElement>(
+        `[data-testid="ManualStartTimeModal-Additional-${otherUnit}"] input`
+      );
+
+      await otherInput.setValue('11');
+      const otherButton = wrapper.get(
+        `[data-testid="ManualStartTimeModal-Add-${otherUnit}"]`
+      );
+
+      expect(otherButton.attributes('aria-expanded')).toBe('true');
+      expect(button.attributes('aria-controls')).toBe(
+        otherButton.attributes('aria-controls')
+      );
       // Повторное раскрытие возвращает фокус из основного редактора времени.
       wrapper
         .get<HTMLInputElement>('.time-picker__input_hour input')
@@ -338,10 +355,11 @@ describe('Прямой выбор ручного начала работ', () =>
 
       expect(
         wrapper.findAll('.manual-start-time-modal__addition-input')
-      ).toHaveLength(1);
+      ).toHaveLength(2);
       expect(button.attributes('aria-expanded')).toBe('true');
       expect(document.activeElement).toBe(input.element);
       expect(input.element.value).toBe('7');
+      expect(otherInput.element.value).toBe('11');
       expect(wrapper.emitted('unmount-submit')).toBeUndefined();
     }
   );
