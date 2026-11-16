@@ -233,7 +233,7 @@ export const issueToPullTour: TourStep[] = [
     content: {
       title: 'Расчётная дата изготовления',
       description:
-        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer">Расчётное окончание последней операции изделия</a>: начало операции плюс время её выполнения с учётом количества в партии и рабочего календаря. При нескольких партиях используется партия с самым ранним началом первой операции.'
+        '<a href="https://pksep.github.io/erp_docs/guide/formulas/0001-formulas.html#issue-shipment-calculated-readiness" target="_blank" rel="noopener noreferrer">Расчётное окончание последней операции изделия</a>: начало операции плюс время её выполнения с учётом количества в партии и рабочего календаря. При нескольких партиях используется партия с самым ранним началом первой операции. Если дата отсутствует, ячейка с прочерком выделяется красным.'
     }
   },
   {

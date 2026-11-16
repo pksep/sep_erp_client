@@ -31,6 +31,15 @@ export const onlineBoardProductionTour: TourStep[] = [
     }
   },
   {
+    attachTo: { element: '[data-tour-id="BoardFilters-AssemblyType"]' },
+    content: {
+      title: 'Тип',
+      description:
+        'Фильтрует по типу позиции: «Сборка» или «Изделие». «Все» показывает оба типа.'
+    },
+    options: { forType: StockOrderType.ass }
+  },
+  {
     attachTo: { element: '[data-tour-id="BoardFilters-Operations"]' },
     content: {
       title: 'Тип операции',

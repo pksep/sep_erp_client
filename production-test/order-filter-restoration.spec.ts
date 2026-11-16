@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import {
   ModelShipmentListItem,
+  AssembleIzdEnum,
+  CreateOnlineBoardExcelExportSchema,
+  CreateOnlineBoardProductionExcelExportSchema,
+  ExcelExportReportType,
   OrderTypeEnum,
   ShipmentsListPaginationDto,
   ShipmentsListPaginationResponseDto,
@@ -379,4 +383,124 @@ describe('Восстановление выбранных заказов', () =>
       typeOperationIds: ['5']
     });
   });
+});
+
+describe('Тип позиции в онлайн-табло', (): void => {
+  it.each([OnlineBoardEnum.onlineBoard, OnlineBoardEnum.onlineBoardProduction])(
+    'выбирает изделие и возвращает все типы на %s',
+    async (type): Promise<void> => {
+      const wrapper = mount(BoardFilters, {
+        props: {
+          type,
+          workingType: StockOrderType.ass,
+          tooltipTextDate: '',
+          initialFilters: parseOnlineBoardFilters({})
+        },
+        global: { stubs: { ...stubs, OrderFilter: true } }
+      });
+      await flushPromises();
+      const field = wrapper.get('[data-testid="BoardFilters-AssemblyType"]');
+      expect(field.text()).toContain('Все');
+      await field
+        .get('[data-testid="BoardFilters-AssemblyType-Wrapper"]')
+        .trigger('click');
+      await field
+        .get('[data-testid="BoardFilters-AssemblyType-Select-Badges1"]')
+        .trigger('click');
+      await flushPromises();
+      expect(field.text()).toContain('Изделие');
+      let filters = wrapper.emitted<[IFilterObject]>('unmount').at(-1)[0];
+      expect(filters.assemblyType).toBe(AssembleIzdEnum.product);
+      expect(
+        buildOnlineBoardQueries({
+          filters,
+          searchString: '',
+          orderType: StockOrderType.ass
+        }).assemblyType
+      ).toBe('product');
+
+      // «Все» снимает ограничение, сохраняя остальные значения фильтров.
+      if (!field.find('.filter-yui-kit__select-wrapper').exists()) {
+        await field
+          .get('[data-testid="BoardFilters-AssemblyType-Wrapper"]')
+          .trigger('click');
+      }
+      await field
+        .get('[data-testid="BoardFilters-AssemblyType-Select-Badges"]')
+        .trigger('click');
+      await flushPromises();
+      filters = wrapper.emitted<[IFilterObject]>('unmount').at(-1)[0];
+      expect(filters.assemblyType).toBe(AssembleIzdEnum.all);
+      expect(
+        buildOnlineBoardQueries({
+          filters,
+          searchString: '',
+          orderType: StockOrderType.ass
+        }).assemblyType
+      ).toBeUndefined();
+    }
+  );
+
+  it('восстанавливает сборки из ссылки и скрывает фильтр в металлообработке', async (): Promise<void> => {
+    const wrapper = mount(BoardFilters, {
+      props: {
+        type: OnlineBoardEnum.onlineBoardProduction,
+        workingType: StockOrderType.ass,
+        tooltipTextDate: '',
+        initialFilters: parseOnlineBoardFilters({ assemblyType: 'cbed' })
+      },
+      global: { stubs: { ...stubs, OrderFilter: true } }
+    });
+    await flushPromises();
+    expect(
+      wrapper.get('[data-testid="BoardFilters-AssemblyType"]').text()
+    ).toContain('Сборка');
+    const filters = wrapper.emitted<[IFilterObject]>('unmount').at(-1)[0];
+    expect(filters.assemblyType).toBe(AssembleIzdEnum.cbed);
+    await wrapper.setProps({ workingType: StockOrderType.metall });
+    expect(
+      wrapper.find('[data-testid="BoardFilters-AssemblyType"]').exists()
+    ).toBe(false);
+    expect(
+      buildOnlineBoardQueries({
+        filters,
+        searchString: '',
+        orderType: StockOrderType.metall
+      }).assemblyType
+    ).toBeUndefined();
+    await wrapper.setProps({ workingType: StockOrderType.ass });
+    expect(
+      wrapper.get('[data-testid="BoardFilters-AssemblyType"]').text()
+    ).toContain('Сборка');
+    expect(
+      parseOnlineBoardFilters({ assemblyType: 'unexpected' }).assemblyType
+    ).toBe(AssembleIzdEnum.all);
+  });
+
+  it.each([
+    [CreateOnlineBoardExcelExportSchema, ExcelExportReportType.onlineBoard],
+    [
+      CreateOnlineBoardProductionExcelExportSchema,
+      ExcelExportReportType.onlineBoardProduction
+    ]
+  ] as const)(
+    'сохраняет тип в проверенном запросе Excel %s',
+    (schema, reportType): void => {
+      const request = {
+        reportType,
+        columns: ['name'],
+        filters: {
+          workingType: StockOrderType.ass,
+          assemblyType: AssembleIzdEnum.product
+        }
+      };
+      expect(schema.parse(request).filters).toMatchObject(request.filters);
+      expect(
+        schema.safeParse({
+          ...request,
+          filters: { ...request.filters, assemblyType: 'detal' }
+        }).success
+      ).toBe(false);
+    }
+  );
 });

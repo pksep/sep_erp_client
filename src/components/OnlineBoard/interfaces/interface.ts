@@ -2,6 +2,7 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   ActionEntityTypes,
+  AssembleIzdEnum,
   IFiltersByUserProductionTask,
   ModelMarks,
   ModelOperation,
@@ -141,6 +142,7 @@ export interface IOperationTableEmit<
 
 export interface IFilterObject {
   productionWorkType: StockOrderType;
+  assemblyType?: AssembleIzdEnum;
   typeOperationIds: number[] | null;
   employeIds: number[];
   searchStr: string;
