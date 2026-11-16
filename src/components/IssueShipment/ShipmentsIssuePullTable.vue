@@ -722,6 +722,7 @@
                     :data-testid="`${props.dataTestid}-Tbody-WarehouseReadinessDateLink${shipments.id}`"
                   >
                     <PlannedDateLink
+                      is-select-time
                       :date="shipments.warehouse_readiness_date"
                       @change="
                         value =>
@@ -734,6 +735,10 @@
                 <!-- Расчётная дата изготовления -->
                 <YTableTd
                   class="table-yui-kit__td center"
+                  :class="{
+                    'shipments-content__td_calculated-readiness-date_missing':
+                      !shipments.calculateNeedsTime
+                  }"
                   :data-testid="`${props.dataTestid}-Tbody-DatePlanReadiness${shipments.id}`"
                   @click.stop
                 >
@@ -2021,7 +2026,8 @@ div.shipments-content {
   width: 100px;
 }
 
-.shipments-content__td_warehouse-readiness-date_attention {
+.shipments-content__td_warehouse-readiness-date_attention,
+.shipments-content__td_calculated-readiness-date_missing {
   background-color: var(--table-surface-ban);
   color: var(--status-errorDark);
 }

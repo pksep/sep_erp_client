@@ -125,6 +125,10 @@
   "overrides": {
     "prosemirror-model": "1.25.11"
   },
+  "patchedDependencies": {
+    "@pksep/zod-shared@0.0.600": "patches/@pksep%2Fzod-shared@0.0.600.patch"
+  },
+
   "packages": {
     "@actions/core": [
       "@actions/core@3.0.1",

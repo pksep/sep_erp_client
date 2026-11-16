@@ -5,6 +5,7 @@ export type TQueryValue = string | string[] | undefined;
 /** Значения URL остаются строками до разбора фильтров. */
 export interface IOnlineBoardQueryProps {
   q?: string;
+  assemblyType?: string;
   rangeStart?: string;
   rangeEnd?: string;
   typeOperationIds?: string | string[];

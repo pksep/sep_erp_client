@@ -1,7 +1,11 @@
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import parseInitialParentIds from '@/utils/filters/parse-initial-parent-ids';
-import { EntityTypes } from '@pksep/zod-shared';
+import {
+  AssembleIzdEnum,
+  EntityTypes,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 
 import type {
@@ -59,6 +63,11 @@ export const parseOnlineBoardFilters = (
   const orderIds = toNumberArray(query.ordersIds);
 
   return {
+    assemblyType:
+      query.assemblyType === AssembleIzdEnum.cbed ||
+      query.assemblyType === AssembleIzdEnum.product
+        ? query.assemblyType
+        : AssembleIzdEnum.all,
     range: {
       start: query.rangeStart ? new Date(query.rangeStart) : null,
       end: query.rangeEnd ? new Date(query.rangeEnd) : null
@@ -138,6 +147,12 @@ export const buildOnlineBoardQueries = (
   return {
     q: searchString || undefined,
     orderType,
+    assemblyType:
+      orderType === StockOrderType.ass &&
+      filters.assemblyType &&
+      filters.assemblyType !== AssembleIzdEnum.all
+        ? filters.assemblyType
+        : undefined,
     rangeStart: filters.range.start?.toString() || undefined,
     rangeEnd: filters.range.end?.toString() || undefined,
     typeOperationIds: filters.typeOperationIds?.length
