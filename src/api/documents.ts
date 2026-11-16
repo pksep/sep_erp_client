@@ -56,10 +56,16 @@ const useDocuments = () => {
     return response;
   };
 
-  /** Загружает корневые папки, доступные текущему пользователю. */
-  const fetchRootFolders = async (archived = false): Promise<IFileFolder[]> => {
+  /** Возвращает доступные папки одного уровня; без родителя — корневые. */
+  const fetchFolders = async (
+    archived = false,
+    parentId?: number
+  ): Promise<IFileFolder[]> => {
+    const query = new URLSearchParams({ archived: String(archived) });
+    if (parentId !== undefined) query.set('parent_id', String(parentId));
+
     const response = await serverApi.get<IFileFolder[]>(
-      `/documents/folders?archived=${archived}`,
+      `/documents/folders?${query}`,
       {
         parsed: true
       }
@@ -139,15 +145,37 @@ const useDocuments = () => {
     return response;
   };
 
-  /** Создаёт корневую папку и её доступ одним запросом. */
+  /** Переносит папку целиком, сохраняя её название, файлы и список доступа. */
+  const moveFolder = async (
+    id: number,
+    parentId: number | null
+  ): Promise<IFileFolder> => {
+    const response = await serverApi.patch<IFileFolder>(
+      `/documents/folders/${id}/parent`,
+      { parent_id: parentId },
+      { parsed: true }
+    );
+
+    if (!response || typeof response !== 'object' || !('id' in response))
+      throw new Error('Некорректные данные папки');
+
+    return response;
+  };
+
+  /** Создаёт папку выбранного уровня и её доступ одним запросом. */
   const createFolder = async (
     name: string,
-    accessUserIds: number[] = []
+    accessUserIds: number[] = [],
+    parentId?: number
   ): Promise<void> => {
     // Сохраняем через обычный API-клиент с текущей сессией и обработкой ошибок.
     await serverApi.post(
       '/documents/folders',
-      { name, access_user_ids: accessUserIds },
+      {
+        name,
+        access_user_ids: accessUserIds,
+        ...(parentId === undefined ? {} : { parent_id: parentId })
+      },
       { parsed: true }
     );
   };
@@ -299,7 +327,8 @@ const useDocuments = () => {
 
   return {
     moveFileToFolder,
-    fetchRootFolders,
+    moveFolder,
+    fetchFolders,
     fetchFolderById,
     fetchFolderFiles,
     updateFolder,

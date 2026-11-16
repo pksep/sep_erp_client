@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="props.isLoading || rootFolders.length"
+    v-if="props.isLoading || levelFolders.length"
     class="file-folder-list"
     data-tour-id="BaseFile-Folders"
     :aria-busy="props.isLoading"
@@ -19,16 +19,21 @@
         </template>
         <template v-else>
           <FileFolderCard
-            v-for="folder in rootFolders"
+            v-for="folder in levelFolders"
             :key="folder.id"
             :can-receive-files="props.canReceiveFiles"
             :data-testid="`${props.dataTestid}-Card${folder.id}`"
+            :dragging-folder-id="draggingFolderId"
             :folder="folder"
             :is-moving-file="props.movingFolderId === folder.id"
             @archive="emit('archive', $event)"
+            @drag-folder="draggingFolderId = $event"
             @edit="emit('edit', $event)"
             @move-file="
               (folder, documentId) => emit('moveFile', folder, documentId)
+            "
+            @move-folder="
+              (folder, sourceId) => emit('moveFolder', folder, sourceId)
             "
             @open="emit('open', $event)"
           />
@@ -39,11 +44,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { ScrollWrapper } from '@pksep/yui';
 import FileFolderCard from './FileFolderCard.vue';
 import type {
   IFileFolderEmit,
+  IFileFolder,
   IFileFolderListProps
 } from './interfaces/file-folder';
 
@@ -52,8 +58,10 @@ const props = withDefaults(defineProps<IFileFolderListProps>(), {
   isLoading: false
 });
 const emit = defineEmits<IFileFolderEmit>();
-const rootFolders = computed(() =>
-  props.folders.filter(folder => folder.parent_id === null)
+const draggingFolderId = ref<number | null>(null);
+/** Защищает текущий уровень от корневых папок и более глубоких потомков. */
+const levelFolders = computed((): IFileFolder[] =>
+  props.folders.filter(folder => folder.parent_id === (props.parentId ?? null))
 );
 </script>
 

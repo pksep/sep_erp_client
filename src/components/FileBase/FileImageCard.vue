@@ -1,5 +1,6 @@
 <template>
   <article
+    ref="cardElement"
     class="file-image-card"
     :class="{ 'file-image-card_dragging': isDragging }"
     :data-testid="props.dataTestid"
@@ -209,12 +210,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { IconNameEnum, VueToolsCore } from '@pksep/yui';
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { getFileReadUrl } from '@/utils/file-source';
 import { IS_FILE_SERVICE_ENABLED } from '@/utils/development-services';
+import useFile from '@/extensions/file/use-file';
 import { FILE_CARD_DRAG_TYPE } from './extenstions/file-drag';
 import type {
   IFileImageCardEmit,
@@ -238,6 +248,12 @@ const isNameFocused = ref(false);
 const nameElementRef = useTemplateRef('nameElement');
 const menuElementRef = useTemplateRef('menuElement');
 const menuButtonRef = useTemplateRef('menuButton');
+const cardElementRef = useTemplateRef('cardElement');
+const { getFileSize } = useFile();
+const isVisible = ref(false);
+const loadedSize = ref<number | null>(null);
+let fileVisibilityObserver: IntersectionObserver | undefined;
+let fileSizeRequest = 0;
 
 /** Передаёт папке ID существующего файла, не запуская загрузку с компьютера. */
 const startDrag = (event: DragEvent): void => {
@@ -298,12 +314,19 @@ const dateTime = computed((): string => {
   return uploadedDate.value?.toISOString() || '';
 });
 
-/** Форматирует известный размер файла в байтах без выдуманного значения 0. */
-const formattedSize = computed((): string => {
+/** Сохранённый размер имеет приоритет перед дополнительной проверкой файла. */
+const providedSize = computed((): number | null => {
   const bytes = props.file.size;
 
-  // Отсутствующие и некорректные размеры не выдаём за пустой файл.
-  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) return '';
+  return bytes != null && Number.isFinite(bytes) && bytes >= 0 ? bytes : null;
+});
+
+/** Форматирует известный размер файла в байтах без выдуманного значения 0. */
+const formattedSize = computed((): string => {
+  const bytes = providedSize.value ?? loadedSize.value;
+
+  // Отсутствующие метаданные не выдаём за пустой файл.
+  if (bytes === null) return '';
 
   const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'];
   const unit =
@@ -385,10 +408,42 @@ VueToolsCore.useResizeObserver(nameElementRef, updateNameOverflow);
 
 watch(() => props.file.name, updateNameOverflow, { flush: 'post' });
 
+watch(
+  [() => props.file.path, providedSize, isVisible],
+  async ([path, size, visible]): Promise<void> => {
+    const request = ++fileSizeRequest;
+    loadedSize.value = null;
+
+    // За пределами видимой области не проверяем размеры всей страницы файлов.
+    if (!visible || size !== null || !path) return;
+
+    const bytes = await getFileSize(path);
+
+    // Ответ прежнего файла не должен появиться в переиспользованной карточке.
+    if (request === fileSizeRequest) loadedSize.value = bytes;
+  }
+);
+
 onMounted(async (): Promise<void> => {
+  fileVisibilityObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      isVisible.value = true;
+      fileVisibilityObserver?.disconnect();
+    }
+  });
+
+  if (cardElementRef.value)
+    fileVisibilityObserver.observe(cardElementRef.value);
+
   // Загруженный шрифт может изменить переносы уже отрисованного названия.
   await document.fonts?.ready;
   updateNameOverflow();
+});
+
+onUnmounted((): void => {
+  // Запоздалый запрос может пополнить кеш, но уже не обновляет удалённую карточку.
+  fileSizeRequest++;
+  fileVisibilityObserver?.disconnect();
 });
 </script>
 

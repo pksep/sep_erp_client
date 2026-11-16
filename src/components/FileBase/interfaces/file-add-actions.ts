@@ -11,4 +11,10 @@ export interface IFileFolderCreateEmit {
   (event: 'created'): void;
 }
 
-export type IFileAddActionsProps = IDataTestidProp;
+export interface IFileAddActionsProps extends IDataTestidProp {
+  canCreateFolder?: boolean;
+}
+
+export interface IFileFolderCreateProps extends IDataTestidProp {
+  parentId?: number;
+}

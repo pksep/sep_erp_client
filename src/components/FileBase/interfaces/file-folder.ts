@@ -17,6 +17,7 @@ export interface IFileFolderProps extends IDataTestidProp {
   folder: IFileFolder;
   canReceiveFiles?: boolean;
   isMovingFile?: boolean;
+  draggingFolderId?: number | null;
 }
 
 export interface IFileFolderListProps extends IDataTestidProp {
@@ -24,11 +25,14 @@ export interface IFileFolderListProps extends IDataTestidProp {
   isLoading?: boolean;
   canReceiveFiles?: boolean;
   movingFolderId?: number | null;
+  parentId?: number;
 }
 
 export interface IFileFolderEmit {
   (event: 'open' | 'edit' | 'archive', folder: IFileFolder): void;
   (event: 'moveFile', folder: IFileFolder, documentId: number): void;
+  (event: 'moveFolder', folder: IFileFolder, sourceId: number): void;
+  (event: 'dragFolder', id: number | null): void;
 }
 
 export interface IFileFolderEditEmit {

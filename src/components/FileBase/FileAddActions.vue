@@ -47,6 +47,7 @@
         role="menuitem"
         type="button"
         :data-testid="`${props.dataTestid}-CreateFolder`"
+        :disabled="props.canCreateFolder === false"
         @click="chooseAction('createFolder')"
       >
         <YIcon :height="16" :name="IconNameEnum.folder" :width="16" />
@@ -100,6 +101,8 @@ const toggleMenu = async (event: MouseEvent | KeyboardEvent): Promise<void> => {
 
 /** Закрывает меню до открытия выбора файлов или формы создания папки. */
 const chooseAction = (action: TFileAddAction): void => {
+  if (action === 'createFolder' && props.canCreateFolder === false) return;
+
   closeMenu();
   emit(action);
 };

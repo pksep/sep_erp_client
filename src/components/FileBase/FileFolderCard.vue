@@ -2,12 +2,18 @@
   <article
     class="file-folder-card"
     :aria-busy="props.isMovingFile || undefined"
-    :class="{ 'file-folder-card_drop-target': isDragOver && canReceiveFile }"
+    :class="{
+      'file-folder-card_drop-target': isDragOver && canReceiveFile,
+      'file-folder-card_dragging': isDragging
+    }"
     :data-testid="props.dataTestid"
+    :draggable="canDragFolder"
+    @dragend="endDrag"
     @dragenter="dragOver"
     @dragleave="dragLeave"
     @dragover="dragOver"
-    @drop="dropFile"
+    @dragstart="startDrag"
+    @drop="dropCard"
   >
     <button
       class="file-folder-card__open"
@@ -124,7 +130,12 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 import { IconNameEnum, VueToolsCore } from '@pksep/yui';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
-import { FILE_CARD_DRAG_TYPE, readFileDragId } from './extenstions/file-drag';
+import {
+  FILE_CARD_DRAG_TYPE,
+  FOLDER_CARD_DRAG_TYPE,
+  readFileDragId,
+  readFolderDragId
+} from './extenstions/file-drag';
 import type {
   IFileFolderEmit,
   IFileFolderProps,
@@ -145,7 +156,8 @@ const isFocused = ref(false);
 const isHovered = ref(false);
 const isMenuOpen = ref(false);
 const isDragOver = ref(false);
-const canReceiveFile = computed((): boolean =>
+const isDragging = ref(false);
+const canDragFolder = computed((): boolean =>
   Boolean(
     props.canReceiveFiles &&
       props.folder.can_edit &&
@@ -153,10 +165,50 @@ const canReceiveFile = computed((): boolean =>
       !props.isMovingFile
   )
 );
+const canReceiveFile = computed(
+  (): boolean =>
+    canDragFolder.value && props.draggingFolderId !== props.folder.id
+);
+
+/** Переносит карточку папки целиком с отдельным от файлов типом данных. */
+const startDrag = (event: DragEvent): void => {
+  if (!canDragFolder.value || !event.dataTransfer) {
+    event.preventDefault();
+    return;
+  }
+
+  closeMenu();
+  event.dataTransfer.clearData();
+  event.dataTransfer.setData(FOLDER_CARD_DRAG_TYPE, String(props.folder.id));
+  event.dataTransfer.effectAllowed = 'move';
+  const card = event.currentTarget;
+  if (card instanceof HTMLElement) {
+    const bounds = card.getBoundingClientRect();
+    event.dataTransfer.setDragImage(
+      card,
+      event.clientX - bounds.left,
+      event.clientY - bounds.top
+    );
+  }
+  isDragging.value = true;
+  emit('dragFolder', props.folder.id);
+};
+
+/** Отмена и успешное завершение одинаково снимают состояние переноса. */
+const endDrag = (): void => {
+  isDragging.value = false;
+  emit('dragFolder', null);
+  clearDropTarget();
+};
 
 /** Подсвечивает доступную папку только для внутреннего переноса карточки ERP. */
 const dragOver = (event: DragEvent): void => {
-  if (!event.dataTransfer?.types.includes(FILE_CARD_DRAG_TYPE)) return;
+  if (
+    !event.dataTransfer?.types.some(type =>
+      [FILE_CARD_DRAG_TYPE, FOLDER_CARD_DRAG_TYPE].includes(type)
+    )
+  )
+    return;
 
   event.preventDefault();
   event.stopPropagation();
@@ -182,16 +234,24 @@ const clearDropTarget = (): void => {
 };
 
 /** Передаёт валидный ID владельцу списка; файлы с компьютера остаются загрузчику. */
-const dropFile = (event: DragEvent): void => {
+const dropCard = (event: DragEvent): void => {
   clearDropTarget();
   if (
     !canReceiveFile.value ||
-    !event.dataTransfer?.types.includes(FILE_CARD_DRAG_TYPE)
+    !event.dataTransfer?.types.some(type =>
+      [FILE_CARD_DRAG_TYPE, FOLDER_CARD_DRAG_TYPE].includes(type)
+    )
   )
     return;
 
   event.preventDefault();
   event.stopPropagation();
+  if (event.dataTransfer.types.includes(FOLDER_CARD_DRAG_TYPE)) {
+    const sourceId = readFolderDragId(event.dataTransfer);
+    if (sourceId !== null && sourceId !== props.folder.id)
+      emit('moveFolder', props.folder, sourceId);
+    return;
+  }
   const documentId = readFileDragId(event.dataTransfer);
 
   if (documentId !== null) emit('moveFile', props.folder, documentId);
@@ -277,11 +337,21 @@ onMounted(async (): Promise<void> => {
 });
 
 onUnmounted((): void => {
+  if (isDragging.value) emit('dragFolder', null);
   window.removeEventListener('dragend', clearDropTarget);
 });
 </script>
 
 <style scoped>
+.file-folder-card[draggable='true'],
+.file-folder-card[draggable='true'] .file-folder-card__open {
+  cursor: grab;
+  user-select: none;
+}
+.file-folder-card_dragging {
+  opacity: 0.5;
+}
+
 .file-folder-card {
   box-sizing: border-box;
   width: 180px;

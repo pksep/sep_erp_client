@@ -99,15 +99,17 @@ import BoardUserFilter from '@/views/TaskBoard/BoardUserFilter.vue';
 import { showMessage } from '@/utils';
 import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type {
-  IFileAddActionsProps,
+  IFileFolderCreateProps,
   IFileFolderCreateEmit
 } from './interfaces/file-add-actions';
 
-const props = withDefaults(defineProps<IFileAddActionsProps>(), {
+const props = withDefaults(defineProps<IFileFolderCreateProps>(), {
   dataTestid: 'FileFolderCreate'
 });
 const emit = defineEmits<IFileFolderCreateEmit>();
 const { createFolder } = useDocuments();
+// Переход по папкам во время ввода не меняет выбранное место создания.
+const parentId = props.parentId;
 const { fetchGetAllUsers } = useUsers();
 const authStore = useAuthStore();
 const name = ref('');
@@ -153,7 +155,7 @@ const close = (): void => {
   emit('close');
 };
 
-/** Создаёт корневую папку через API документов и сохраняет ввод при ошибке. */
+/** Создаёт папку на уровне, выбранном при открытии формы, сохраняя ввод при ошибке. */
 const save = async (): Promise<void> => {
   const normalizedName = name.value.trim();
 
@@ -164,7 +166,9 @@ const save = async (): Promise<void> => {
   errorMessage.value = '';
 
   try {
-    await createFolder(normalizedName, members.value.map(Number));
+    const userIds = members.value.map(Number);
+    if (parentId === undefined) await createFolder(normalizedName, userIds);
+    else await createFolder(normalizedName, userIds, parentId);
     showMessage('', 'Папка создана', 's');
     emit('created');
     emit('close');

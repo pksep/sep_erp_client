@@ -413,11 +413,7 @@ const fetchFiles = async (filterOptions: {
       page: state.currentPage,
       filterOptions,
       // Таблица остаётся смонтированной: при переходе в сетку признак уже загружен.
-      ...(!props.inModal ? { includeTies: true } : {}),
-      // Корневое ограничение применяется только к сетке библиотеки.
-      ...(!props.inModal && props.folderId === undefined && !isGlobalList.value
-        ? { rootOnly: true }
-        : {})
+      ...(!props.inModal ? { includeTies: true } : {})
     };
     const res =
       props.folderId === undefined || isGlobalList.value
@@ -639,14 +635,18 @@ const applyArchivedDocument = (document: ModelDocuments): void => {
   }
 };
 
-/** Убирает перенесённый файл из сетки исходной папки, сохраняя его в общей таблице. */
+/** Убирает файл только из исходной папки, сохраняя его в корне и общей таблице. */
 const applyFileMove = (result: IFileFolderMoveResult): void => {
   const isLoaded = state.filesByParams.some(
     file => file.id === result.document_id
   );
 
-  if (!isGlobalList.value && props.folderId !== result.folder_id) {
-    // Файлы внутри папок не дублируются в корневом списке библиотеки.
+  if (
+    !isGlobalList.value &&
+    props.folderId !== undefined &&
+    props.folderId !== result.folder_id
+  ) {
+    // В открытой папке остаются только принадлежащие ей файлы.
     if (isLoaded) deleteDocument(result.document_id);
     state.checkedDocuments.delete(result.document_id);
     return;

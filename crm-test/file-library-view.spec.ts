@@ -11,7 +11,10 @@ import {
 import type { LocationQueryRaw, Router } from 'vue-router';
 import BaseFile from '@/views/File/BaseFile.vue';
 import type { TFileDragTestTransfer } from './interface/file-drag';
-import { FILE_CARD_DRAG_TYPE } from '@/components/FileBase/extenstions/file-drag';
+import {
+  FILE_CARD_DRAG_TYPE,
+  FOLDER_CARD_DRAG_TYPE
+} from '@/components/FileBase/extenstions/file-drag';
 import FileImageCard from '@/components/FileBase/FileImageCard.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
@@ -34,13 +37,14 @@ const api = vi.hoisted(() => ({
   fetchFileById: vi.fn(),
   bannedFiles: vi.fn(),
   createFolder: vi.fn(),
-  fetchRootFolders: vi.fn(),
+  fetchFolders: vi.fn(),
   fetchFolderById: vi.fn(),
   fetchFolderFiles: vi.fn(),
   updateFolder: vi.fn(),
   archiveFolder: vi.fn(),
   fetchGetAllUsers: vi.fn(),
   moveFileToFolder: vi.fn(),
+  moveFolder: vi.fn(),
   checkNameUniq: vi.fn(),
   pushDocuments: vi.fn(),
   getFile: vi.fn(),
@@ -146,7 +150,11 @@ beforeEach((): void => {
     folder_id: 2,
     previous_folder_id: null
   });
-  api.fetchRootFolders.mockResolvedValue([]);
+  api.moveFolder.mockImplementation(
+    async (id: number, parentId: number | null): Promise<IFileFolder> =>
+      folder(id, { parent_id: parentId })
+  );
+  api.fetchFolders.mockResolvedValue([]);
   api.fetchFolderById.mockResolvedValue(folder(1));
   api.fetchFolderFiles.mockResolvedValue({ rows: [], count: 0 });
   api.checkNameUniq.mockResolvedValue(0);
@@ -230,7 +238,7 @@ describe('File library view query', (): void => {
       ).toContain('switch-yui-kit-active');
       expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
       if (expected === 'grid')
-        expect(api.fetchRootFolders).toHaveBeenCalledTimes(1);
+        expect(api.fetchFolders).toHaveBeenCalledTimes(1);
     }
   );
 
@@ -437,7 +445,7 @@ describe('File library display modes', () => {
     expect(api.createFolder).toHaveBeenCalledTimes(1);
     expect(api.createFolder).toHaveBeenCalledWith('Чертежи', []);
     expect(save.attributes('disabled')).toBeDefined();
-    api.fetchRootFolders.mockResolvedValue([folder(9)]);
+    api.fetchFolders.mockResolvedValue([folder(9)]);
     resolveCreate!();
     await flushPromises();
     expect(wrapper.find('[data-testid="BaseFile-CreateFolder"]').exists()).toBe(
@@ -678,7 +686,10 @@ describe('File library display modes', () => {
     ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(4);
     expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-      expect.objectContaining({ searchString: '', rootOnly: true })
+      expect.objectContaining({ searchString: '' })
+    );
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ rootOnly: true })
     );
     expect(router.currentRoute.value.query.fileQ).toBe('');
   });
@@ -822,7 +833,10 @@ describe('File library display modes', () => {
     ).toBe(true);
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(4);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 0, rootOnly: true })
+      expect.objectContaining({ page: 0 })
+    );
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ rootOnly: true })
     );
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-LoadMore"]').exists()
@@ -1024,7 +1038,7 @@ describe('File library search scope', (): void => {
       expect(api.fetchFilesByParams).toHaveBeenCalledTimes(1);
       expect(api.fetchFolderFiles).not.toHaveBeenCalled();
       expect(api.fetchFolderById).not.toHaveBeenCalled();
-      expect(api.fetchRootFolders).not.toHaveBeenCalled();
+      expect(api.fetchFolders).not.toHaveBeenCalled();
       expect(router.currentRoute.value.query.folderId).toBe('7');
       expect(
         wrapper.getComponent(FileLoader).props('folderId')
@@ -1042,24 +1056,37 @@ describe('File library search scope', (): void => {
     }
   );
 
-  it.each([undefined, '7'])(
-    'keeps grid searches within the current location (folder %s)',
-    async (folderId): Promise<void> => {
-      const { wrapper } = await page(undefined, { viewMode: 'grid', folderId });
+  it.each([
+    { folderId: undefined, fileQ: '' },
+    { folderId: undefined, fileQ: 'Изображение' },
+    { folderId: '7', fileQ: '' },
+    { folderId: '7', fileQ: 'Изображение' }
+  ])(
+    'shows all root files or the selected folder in the grid (folder $folderId, search $fileQ)',
+    async ({ folderId, fileQ }): Promise<void> => {
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        folderId,
+        fileQ
+      });
 
-      expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+      expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(
+        folderId ? 1 : 3
+      );
       if (folderId) {
         expect(api.fetchFolderFiles).toHaveBeenCalledWith(
           7,
-          expect.objectContaining({ searchString: 'Изображение' })
+          expect.objectContaining({ searchString: fileQ })
         );
         expect(api.fetchFilesByParams).not.toHaveBeenCalled();
       } else {
         expect(api.fetchFilesByParams).toHaveBeenCalledWith(
           expect.objectContaining({
-            searchString: 'Изображение',
-            rootOnly: true
+            searchString: fileQ
           })
+        );
+        expect(api.fetchFilesByParams).toHaveBeenCalledWith(
+          expect.not.objectContaining({ rootOnly: true })
         );
       }
     }
@@ -1072,9 +1099,12 @@ describe('File library search scope', (): void => {
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
     await flushPromises();
-    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(1);
+    expect(wrapper.findAllComponents(FileImageCard)).toHaveLength(3);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ rootOnly: true, page: 0 })
+      expect.objectContaining({ page: 0 })
+    );
+    expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ rootOnly: true })
     );
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
@@ -1124,7 +1154,7 @@ describe('File library search scope', (): void => {
       .get('[data-testid="BaseFile-FileWindow-Switch-Item1"]')
       .trigger('click');
     await flushPromises();
-    expect(api.fetchRootFolders).toHaveBeenCalledTimes(1);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
     expect(api.fetchFolderById).toHaveBeenCalledTimes(1);
     expect(api.fetchFolderFiles).toHaveBeenCalledTimes(1);
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith({
@@ -1162,7 +1192,7 @@ describe('File library search scope', (): void => {
           rejectFolder = reject;
         })
     );
-    api.fetchRootFolders.mockImplementationOnce(
+    api.fetchFolders.mockImplementationOnce(
       () =>
         new Promise<IFileFolder[]>(resolve => {
           completeFolders = resolve;
@@ -1180,7 +1210,7 @@ describe('File library search scope', (): void => {
     expect(wrapper.findAll(row)).toHaveLength(3);
     expect(wrapper.getComponent(FileLoader).props('folderId')).toBeUndefined();
     api.fetchFolderById.mockResolvedValue(folder(7));
-    api.fetchRootFolders.mockResolvedValue([folder(7)]);
+    api.fetchFolders.mockResolvedValue([folder(8, { parent_id: 7 })]);
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
       .trigger('click');
@@ -1188,10 +1218,10 @@ describe('File library search scope', (): void => {
 
     // Ответы первого входа не должны перезаписать второй вход в ту же папку.
     rejectFolder(new Error('Устаревшая ошибка папки'));
-    completeFolders([folder(9)]);
+    completeFolders([folder(9, { parent_id: 7 })]);
     await flushPromises();
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="FileFolderList-Card7"]').exists()).toBe(
+    expect(wrapper.get('[data-testid="FileFolderList-Card8"]').exists()).toBe(
       true
     );
     expect(wrapper.find('[data-testid="FileFolderList-Card9"]').exists()).toBe(
@@ -1650,7 +1680,7 @@ describe('Root folders', () => {
       .get('[data-testid="BaseFile-ViewSwitch-Item1"]')
       .trigger('click');
     await flushPromises();
-    api.fetchRootFolders.mockResolvedValue([
+    api.fetchFolders.mockResolvedValue([
       folder(1),
       folder(2, { parent_id: 1 })
     ]);
@@ -1667,7 +1697,7 @@ describe('Root folders', () => {
   });
 
   it('copies an ERP folder link and uses the protected file endpoint when opened', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -1714,9 +1744,7 @@ describe('Root folders', () => {
   });
 
   it('preserves the name and access draft on save failure, then saves an empty list as private', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([
-      folder(1, { access_user_ids: [2] })
-    ]);
+    api.fetchFolders.mockResolvedValue([folder(1, { access_user_ids: [2] })]);
     const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -1756,7 +1784,7 @@ describe('Root folders', () => {
   });
 
   it('requires confirmation to archive and keeps the dialog on failure', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -1775,7 +1803,7 @@ describe('Root folders', () => {
     expect(wrapper.text()).toContain(
       'Не удалось изменить архивный статус папки'
     );
-    api.fetchRootFolders.mockResolvedValue([]);
+    api.fetchFolders.mockResolvedValue([]);
     await wrapper
       .get('[data-testid="BaseFile-ConfirmFolderArchive"]')
       .trigger('click');
@@ -1785,7 +1813,7 @@ describe('Root folders', () => {
   });
 
   it('warns about files in descendants even when the card has no direct files', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1, { files_count: 0 })]);
+    api.fetchFolders.mockResolvedValue([folder(1, { files_count: 0 })]);
     api.fetchFolderById.mockResolvedValue(
       folder(1, { files_count: 0, total_files_count: 3 })
     );
@@ -1805,7 +1833,7 @@ describe('Root folders', () => {
   });
 
   it('waits for the complete tree preview and omits the file warning for an empty tree', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     let complete!: (value: IFileFolder) => void;
     api.fetchFolderById.mockImplementationOnce(
       () =>
@@ -1839,7 +1867,7 @@ describe('Root folders', () => {
   });
 
   it('blocks confirmation after a preview failure and retries the preview', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     api.fetchFolderById.mockRejectedValueOnce(new Error('offline'));
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
     await wrapper
@@ -1868,7 +1896,7 @@ describe('Root folders', () => {
   });
 
   it('keeps a cancelled preview closed when its response arrives', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     let complete!: (value: IFileFolder) => void;
     api.fetchFolderById.mockImplementationOnce(
       () =>
@@ -1893,7 +1921,7 @@ describe('Root folders', () => {
   });
 
   it('preserves the archive intent and refreshes files from the first page after success', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1)]);
+    api.fetchFolders.mockResolvedValue([folder(1)]);
     api.fetchFilesByParams
       .mockResolvedValueOnce({
         rows: [fileDocument(1), fileDocument(2)],
@@ -1915,7 +1943,7 @@ describe('Root folders', () => {
       .trigger('click');
     await flushPromises();
     api.fetchFilesByParams.mockResolvedValue({ rows: [], count: 0 });
-    api.fetchRootFolders.mockResolvedValue([]);
+    api.fetchFolders.mockResolvedValue([]);
     await wrapper
       .get('[data-testid="BaseFile-ConfirmFolderArchive"]')
       .trigger('click');
@@ -1934,7 +1962,7 @@ describe('Root folders', () => {
   });
 
   it('restores a folder through the existing action without a cascade preview', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1, { ban: true })]);
+    api.fetchFolders.mockResolvedValue([folder(1, { ban: true })]);
     const { wrapper } = await page(FileCategory.ban, {
       viewMode: 'grid',
       fileQ: ''
@@ -1960,7 +1988,7 @@ describe('Root folders', () => {
   });
 
   it('hides owner actions on shared folder cards', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(1, { can_edit: false })]);
+    api.fetchFolders.mockResolvedValue([folder(1, { can_edit: false })]);
     const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -1982,7 +2010,7 @@ describe('Folder name search', (): void => {
   const input = '[data-testid="BaseFile-FileWindow-Search"] input';
 
   beforeEach((): void => {
-    api.fetchRootFolders.mockResolvedValue([
+    api.fetchFolders.mockResolvedValue([
       folder(1, { name: 'Чертежи для сборки' }),
       folder(2, { name: 'Фото деталей', can_edit: false }),
       folder(3, { name: 'Чертежи вложенные', parent_id: 1 })
@@ -2004,9 +2032,12 @@ describe('Folder name search', (): void => {
         wrapper.find('[data-testid="FileFolderList-Card3"]').exists()
       ).toBe(false);
       expect(api.fetchFilesByParams).toHaveBeenCalledWith(
-        expect.objectContaining({ searchString: fileQ, rootOnly: true })
+        expect.objectContaining({ searchString: fileQ })
       );
-      expect(api.fetchRootFolders).toHaveBeenCalledOnce();
+      expect(api.fetchFilesByParams).toHaveBeenCalledWith(
+        expect.not.objectContaining({ rootOnly: true })
+      );
+      expect(api.fetchFolders).toHaveBeenCalledOnce();
     }
   );
 
@@ -2056,11 +2087,11 @@ describe('Folder name search', (): void => {
     expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
       true
     );
-    expect(api.fetchRootFolders).toHaveBeenCalledOnce();
+    expect(api.fetchFolders).toHaveBeenCalledOnce();
   });
 
   it('keeps the name filter for archived folders and preserves file category and type', async (): Promise<void> => {
-    api.fetchRootFolders.mockImplementation(async (archived: boolean) => [
+    api.fetchFolders.mockImplementation(async (archived: boolean) => [
       folder(1, { name: 'Чертежи', ban: archived }),
       folder(2, { name: 'Фото', ban: archived })
     ]);
@@ -2069,7 +2100,7 @@ describe('Folder name search', (): void => {
       fileQ: 'фото',
       fileType: FileType.MD
     });
-    expect(api.fetchRootFolders).toHaveBeenLastCalledWith(true);
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(true);
     expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
       false
     );
@@ -2086,7 +2117,7 @@ describe('Folder name search', (): void => {
       .trigger('click');
     await flushPromises();
 
-    expect(api.fetchRootFolders).toHaveBeenLastCalledWith(false);
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false);
     expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
       false
     );
@@ -2096,6 +2127,10 @@ describe('Folder name search', (): void => {
   });
 
   it('restores the same folder filter when switching from the table to the grid inside a folder', async (): Promise<void> => {
+    api.fetchFolders.mockResolvedValue([
+      folder(2, { name: 'Фото', parent_id: 1 }),
+      folder(3, { name: 'Чертежи', parent_id: 1 })
+    ]);
     const { wrapper } = await page(undefined, {
       viewMode: 'list',
       fileQ: 'фото',
@@ -2282,7 +2317,7 @@ describe('File upload destination', (): void => {
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card7"]').exists()
     ).toBe(true);
     expect(wrapper.findComponent(ModalAddFile).exists()).toBe(false);
-    expect(api.fetchRootFolders).toHaveBeenCalledTimes(2);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(2);
   });
 
   it.each([undefined, '2'])(
@@ -2316,7 +2351,7 @@ describe('File upload destination', (): void => {
       expect(api.pushDocuments.mock.calls[0][0].get('folder_id')).toBe('1');
       expect(
         wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card7"]').exists()
-      ).toBe(false);
+      ).toBe(nextFolder === undefined);
     }
   );
 
@@ -2354,7 +2389,7 @@ describe('File upload destination', (): void => {
     expect(wrapper.getComponent(FileWindow).text()).toContain(
       'Изображение 7.jpg'
     );
-    expect(api.fetchRootFolders).toHaveBeenCalledTimes(1);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
   });
 
   it('preserves the entity context for shared loader consumers without a folder', async (): Promise<void> => {
@@ -2440,10 +2475,234 @@ function fileTransfer(
   };
 }
 
+describe('Nested folder navigation and dragging', (): void => {
+  let tree: IFileFolder[];
+
+  beforeEach((): void => {
+    tree = [
+      folder(1),
+      folder(2),
+      folder(3, { parent_id: 1 }),
+      folder(4, { parent_id: 1 }),
+      folder(5, { parent_id: 3 })
+    ];
+    api.fetchFolders.mockImplementation(
+      async (archived: boolean, parentId?: number) =>
+        tree.filter(
+          folder =>
+            folder.parent_id === (parentId ?? null) && folder.ban === archived
+        )
+    );
+    api.fetchFolderById.mockImplementation(async (id: number) =>
+      tree.find(folder => folder.id === id)
+    );
+    api.moveFolder.mockImplementation(
+      async (id: number, parentId: number | null) => {
+        const moved = tree.find(folder => folder.id === id);
+        if (!moved) throw new Error('Missing fixture');
+        moved.parent_id = parentId;
+        return { ...moved };
+      }
+    );
+  });
+
+  it('shows only direct children at each level and navigates back with filters intact', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      fileQ: ''
+    });
+    expect(wrapper.find('[data-testid="FileFolderList-Card3"]').exists()).toBe(
+      false
+    );
+    await wrapper
+      .get('[data-testid="FileFolderList-Card1-Open"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false, 1);
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card3"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card4"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card5"]').exists()).toBe(
+      false
+    );
+    await wrapper
+      .get('[data-testid="FileFolderList-Card3-Open"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false, 3);
+    expect(wrapper.find('[data-testid="FileFolderList-Card5"]').exists()).toBe(
+      true
+    );
+    await wrapper.get('[data-testid="BaseFile-ParentFolder"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toMatchObject({
+      viewMode: 'grid',
+      folderId: '1',
+      fileQ: ''
+    });
+    await wrapper.get('[data-testid="BaseFile-AllFiles"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query.folderId).toBeUndefined();
+    expect(wrapper.find('[data-testid="FileFolderList-Card2"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('creates inside the folder selected when the dialog opened even after navigation', async (): Promise<void> => {
+    const { wrapper, router } = await page(undefined, {
+      viewMode: 'grid',
+      folderId: '1',
+      fileQ: ''
+    });
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    await wrapper
+      .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+      .trigger('click');
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Name-Input"]')
+      .setValue('Новая папка');
+    await router.push({
+      query: { viewMode: 'grid', folderId: '2', fileQ: '' }
+    });
+    await flushPromises();
+    await wrapper
+      .get('[data-testid="BaseFile-CreateFolder-Save"]')
+      .trigger('click');
+    await flushPromises();
+    expect(api.createFolder).toHaveBeenCalledWith('Новая папка', [], 1);
+    expect(api.fetchFolders).toHaveBeenLastCalledWith(false, 2);
+  });
+
+  it('moves folder cards with a distinct payload and reveals the branch only inside its new parent', async (): Promise<void> => {
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const source = wrapper.get('[data-testid="FileFolderList-Card1"]');
+    const transfer = fileTransfer(null);
+    await source.trigger('dragstart', {
+      dataTransfer: transfer,
+      clientX: 12,
+      clientY: 16
+    });
+    expect(transfer.getData(FOLDER_CARD_DRAG_TYPE)).toBe('1');
+    expect(transfer.getData(FILE_CARD_DRAG_TYPE)).toBe('');
+    expect(transfer.setDragImage).toHaveBeenCalledWith(source.element, 12, 16);
+    await source.trigger('dragover', { dataTransfer: transfer });
+    expect(source.classes()).not.toContain('file-folder-card_drop-target');
+    await source.trigger('drop', { dataTransfer: transfer });
+    expect(api.moveFolder).not.toHaveBeenCalled();
+    const target = wrapper.get('[data-testid="FileFolderList-Card2"]');
+    await target.trigger('dragover', { dataTransfer: transfer });
+    expect(target.classes()).toContain('file-folder-card_drop-target');
+    await target.trigger('drop', { dataTransfer: transfer });
+    await flushPromises();
+    expect(api.moveFolder).toHaveBeenCalledTimes(1);
+    expect(api.moveFolder).toHaveBeenCalledWith(1, 2);
+    expect(api.moveFileToFolder).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
+    await wrapper
+      .get('[data-testid="FileFolderList-Card2-Open"]')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[data-testid="FileFolderList-Card3"]').exists()).toBe(
+      false
+    );
+  });
+
+  it.each(['BaseFile-ParentFolder', 'BaseFile-AllFiles'])(
+    'moves folders out of a branch using %s',
+    async (target): Promise<void> => {
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        folderId: '3',
+        fileQ: ''
+      });
+      await wrapper.get(`[data-testid="${target}"]`).trigger('drop', {
+        dataTransfer: fileTransfer(5, FOLDER_CARD_DRAG_TYPE)
+      });
+      await flushPromises();
+      expect(api.moveFolder).toHaveBeenCalledWith(
+        5,
+        target === 'BaseFile-AllFiles' ? null : 1
+      );
+      expect(
+        wrapper.find('[data-testid="FileFolderList-Card5"]').exists()
+      ).toBe(false);
+    }
+  );
+
+  it('keeps the original card after an error and prevents duplicate moves while pending', async (): Promise<void> => {
+    let reject!: (reason: Error) => void;
+    api.moveFolder.mockImplementationOnce(
+      () =>
+        new Promise<IFileFolder>((_resolve, rejectMove) => {
+          reject = rejectMove;
+        })
+    );
+    const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
+    const target = wrapper.get('[data-testid="FileFolderList-Card2"]');
+    await target.trigger('drop', {
+      dataTransfer: fileTransfer(1, FOLDER_CARD_DRAG_TYPE)
+    });
+    await target.trigger('drop', {
+      dataTransfer: fileTransfer(1, FOLDER_CARD_DRAG_TYPE)
+    });
+    expect(api.moveFolder).toHaveBeenCalledTimes(1);
+    reject(new Error('Unavailable'));
+    await flushPromises();
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      true
+    );
+    await target.trigger('drop', {
+      dataTransfer: fileTransfer(1, FOLDER_CARD_DRAG_TYPE)
+    });
+    await flushPromises();
+    expect(api.moveFolder).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{ can_edit: false }, { ban: true }])(
+    'disables nested creation and dragging in folder %j',
+    async (changes): Promise<void> => {
+      tree[0] = { ...tree[0], ...changes };
+      const { wrapper } = await page(undefined, {
+        viewMode: 'grid',
+        folderId: '1',
+        fileQ: ''
+      });
+      await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+      const action = wrapper.get(
+        '[data-testid="BaseFile-AddFile-CreateFolder"]'
+      );
+      expect(action.attributes('disabled')).toBeDefined();
+      expect(
+        wrapper
+          .get('[data-testid="FileFolderList-Card3"]')
+          .attributes('draggable')
+      ).toBe('false');
+      await wrapper
+        .get('[data-testid="FileFolderList-Card4"]')
+        .trigger('drop', {
+          dataTransfer: fileTransfer(3, FOLDER_CARD_DRAG_TYPE)
+        });
+      expect(api.moveFolder).not.toHaveBeenCalled();
+    }
+  );
+});
+
 describe('Dragging files into folders', (): void => {
   it('keeps a file in the global list when its move finishes after switching from the grid', async (): Promise<void> => {
     let completeMove!: (result: IFileFolderMoveResult) => void;
-    api.fetchRootFolders.mockResolvedValue([folder(2)]);
+    api.fetchFolders.mockResolvedValue([folder(2)]);
     api.moveFileToFolder.mockImplementationOnce(
       () =>
         new Promise<IFileFolderMoveResult>(resolve => {
@@ -2464,12 +2723,12 @@ describe('Dragging files into folders', (): void => {
     expect(
       wrapper.get('[data-testid="BaseFile-FileWindow-Table-Wrapper"]').text()
     ).toContain('Изображение 1.jpg');
-    expect(api.fetchRootFolders).toHaveBeenCalledTimes(1);
+    expect(api.fetchFolders).toHaveBeenCalledTimes(1);
     expect(api.moveFileToFolder).toHaveBeenCalledOnce();
   });
 
-  it('moves the dragged ERP card out of the root list and updates its folder count', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
+  it('keeps the dragged ERP card in the root and updates its folder and count', async (): Promise<void> => {
+    api.fetchFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
     const { wrapper, router } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Table-TableRow-0"]')
@@ -2505,7 +2764,7 @@ describe('Dragging files into folders', (): void => {
     );
     await target.trigger('dragover', { dataTransfer });
     expect(target.classes()).toContain('file-folder-card_drop-target');
-    api.fetchRootFolders.mockResolvedValue([folder(2, { files_count: 1 })]);
+    api.fetchFolders.mockResolvedValue([folder(2, { files_count: 1 })]);
     await target.trigger('drop', { dataTransfer });
     await flushPromises();
     expect(api.moveFileToFolder).toHaveBeenCalledWith(2, 1);
@@ -2515,10 +2774,11 @@ describe('Dragging files into folders', (): void => {
     ).toContain('1 файл');
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
-    ).toBe(false);
+    ).toBe(true);
     expect(wrapper.getComponent(FileImageList).props('modelValue').has(1)).toBe(
-      false
+      true
     );
+    expect(card.getComponent(FileImageCard).props('file').folder_id).toBe(2);
     expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
     expect(wrapper.find('.drag-overlay').exists()).toBe(false);
 
@@ -2535,7 +2795,7 @@ describe('Dragging files into folders', (): void => {
       wrapper
         .get('[data-testid="BaseFile-Buttons-Edit"]')
         .attributes('disabled')
-    ).toBeDefined();
+    ).toBeUndefined();
 
     // Сохранённый файл доступен внутри целевой папки, включая новый запрос списка.
     api.fetchFolderById.mockResolvedValue(folder(2, { files_count: 1 }));
@@ -2555,7 +2815,7 @@ describe('Dragging files into folders', (): void => {
   });
 
   it('keeps the original state on failure and prevents repeated drops while saving', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
+    api.fetchFolders.mockResolvedValue([folder(2, { files_count: 0 })]);
     const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')
@@ -2587,9 +2847,9 @@ describe('Dragging files into folders', (): void => {
   });
 
   it('removes a moved file and its selection from an open source folder', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([
+    api.fetchFolders.mockResolvedValue([
       folder(1, { files_count: 1 }),
-      folder(2, { files_count: 0 })
+      folder(2, { files_count: 0, parent_id: 1 })
     ]);
     api.fetchFolderFiles.mockResolvedValue({
       rows: [fileDocument(1)],
@@ -2606,9 +2866,9 @@ describe('Dragging files into folders', (): void => {
     await wrapper
       .get('[data-testid="BaseFile-FileWindow-Grid-Card1-Checkbox"]')
       .setValue(true);
-    api.fetchRootFolders.mockResolvedValue([
+    api.fetchFolders.mockResolvedValue([
       folder(1, { files_count: 0 }),
-      folder(2, { files_count: 1 })
+      folder(2, { files_count: 1, parent_id: 1 })
     ]);
     await wrapper
       .get('[data-testid="FileFolderList-Card2"]')
@@ -2617,9 +2877,9 @@ describe('Dragging files into folders', (): void => {
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
     ).toBe(false);
-    expect(
-      wrapper.get('[data-testid="FileFolderList-Card1"]').text()
-    ).toContain('0 файлов');
+    expect(wrapper.find('[data-testid="FileFolderList-Card1"]').exists()).toBe(
+      false
+    );
     expect(
       wrapper.get('[data-testid="FileFolderList-Card2"]').text()
     ).toContain('1 файл');
@@ -2629,7 +2889,7 @@ describe('Dragging files into folders', (): void => {
   });
 
   it('ignores shared or archived targets, external files, invalid payloads and cancelled drags', async (): Promise<void> => {
-    api.fetchRootFolders.mockResolvedValue([
+    api.fetchFolders.mockResolvedValue([
       folder(2, { can_edit: false }),
       folder(3, { ban: true }),
       folder(4)
@@ -2667,7 +2927,7 @@ describe('Dragging files into folders', (): void => {
       rows: [fileDocument(1, true)],
       count: 1
     });
-    api.fetchRootFolders.mockResolvedValue([folder(2)]);
+    api.fetchFolders.mockResolvedValue([folder(2)]);
     const { wrapper } = await page(undefined, { fileQ: '' });
     await wrapper
       .get('[data-testid="BaseFile-ViewSwitch-Item0"]')

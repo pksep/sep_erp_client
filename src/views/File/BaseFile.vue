@@ -11,6 +11,7 @@
         class="base-file-page"
         data-testid="BaseFile-Section"
         :class="{ 'base-file-page_grid': isGridView }"
+        @dragend="navigationDropTarget = undefined"
       >
         <div
           class="base-file-page__files"
@@ -45,22 +46,52 @@
             @get-files-to-click="getFilesToClick"
           >
             <template #before-grid>
+              <div v-if="selectedFolder" class="base-file-page__folder-heading">
+                <YButton
+                  v-if="selectedFolder.parent_id !== null"
+                  data-testid="BaseFile-ParentFolder"
+                  size="small"
+                  type="outline"
+                  :class="{
+                    'base-file-page__folder-drop-target':
+                      navigationDropTarget === selectedFolder.parent_id
+                  }"
+                  @click="goToParentFolder"
+                  @dragleave="navigationDropTarget = undefined"
+                  @dragover="
+                    dragOverNavigation($event, selectedFolder.parent_id)
+                  "
+                  @drop="dropOnNavigation($event, selectedFolder.parent_id)"
+                  >Назад</YButton
+                >
+                <span>{{ selectedFolder.name }}</span>
+                <YButton
+                  data-testid="BaseFile-AllFiles"
+                  size="small"
+                  type="outline"
+                  :class="{
+                    'base-file-page__folder-drop-target':
+                      navigationDropTarget === null
+                  }"
+                  @click="leaveFolder"
+                  @dragleave="navigationDropTarget = undefined"
+                  @dragover="dragOverNavigation($event, null)"
+                  @drop="dropOnNavigation($event, null)"
+                  >Все файлы</YButton
+                >
+              </div>
               <FileFolderList
                 :can-receive-files="canMoveFiles"
                 :folders="visibleFolders"
                 :is-loading="isFoldersLoading"
                 :moving-folder-id="movingFolderId"
+                :parent-id="folderId"
                 @archive="openFolderArchive"
                 @edit="editingFolder = $event"
                 @move-file="moveFileToFolder"
+                @move-folder="moveFolderToFolder"
                 @open="openFolder"
               />
-              <div v-if="selectedFolder" class="base-file-page__folder-heading">
-                <span>{{ selectedFolder.name }}</span>
-                <YButton size="small" type="outline" @click="leaveFolder"
-                  >Все файлы</YButton
-                >
-              </div>
               <p v-if="foldersError" role="alert">
                 {{ foldersError }}
                 <YButton size="small" @click="loadFolders">Повторить</YButton>
@@ -70,7 +101,8 @@
               <FileAddActions
                 v-if="isGridView"
                 data-testid="BaseFile-AddFile"
-                @create-folder="isFolderDialogOpen = true"
+                :can-create-folder="canCreateFolder"
+                @create-folder="openFolderCreate"
                 @upload="fileLoaderRef?.openFileDialog()"
               />
               <YButton
@@ -231,6 +263,7 @@
       <FileFolderCreate
         v-if="isFolderDialogOpen"
         data-testid="BaseFile-CreateFolder"
+        :parent-id="creatingParentId"
         @close="isFolderDialogOpen = false"
         @created="loadFolders"
       />
@@ -375,6 +408,10 @@ import FileAddActions from '@/components/FileBase/FileAddActions.vue';
 import FileFolderCreate from '@/components/FileBase/FileFolderCreate.vue';
 import FileFolderList from '@/components/FileBase/FileFolderList.vue';
 import FileFolderEdit from '@/components/FileBase/FileFolderEdit.vue';
+import {
+  FOLDER_CARD_DRAG_TYPE,
+  readFolderDragId
+} from '@/components/FileBase/extenstions/file-drag';
 import type { IFileFolder } from '@/components/FileBase/interfaces/file-folder';
 import type { TFileDisplayMode } from '@/components/FileBase/interfaces/file-image-list';
 import type {
@@ -415,9 +452,10 @@ defineProps<{
 const {
   bannedFiles,
   fetchFileById,
-  fetchRootFolders,
+  fetchFolders,
   fetchFolderById,
   archiveFolder,
+  moveFolder: moveFolderRequest,
   moveFileToFolder: moveFileToFolderRequest
 } = useDocuments();
 const route = useRoute();
@@ -436,13 +474,14 @@ const folderArchivePreviewError = ref('');
 const isFolderArchiveLoading = ref(false);
 const isFolderArchiving = ref(false);
 const movingFolderId = ref<number | null>(null);
+const navigationDropTarget = ref<number | null | undefined>();
 const permissionsStore = usePermissionsStore();
 const { downloadFile } = useFile();
 const isSelectionBusy = ref(false);
 const selectionArchiveDialogOpen = ref(false);
 const filesToArchive = ref<IFileImageCardFile[]>([]);
 
-/** Ищет по названиям уже доступных корневых папок тем же запросом, что и файлы. */
+/** Ищет по названиям доступных папок текущего уровня тем же запросом, что и файлы. */
 const visibleFolders = computed((): IFileFolder[] => {
   const search = getQueryString(route.query.fileQ)
     .trim()
@@ -484,6 +523,20 @@ const canMoveFiles = computed(
       Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
 );
 const isFolderDialogOpen = ref(false);
+const creatingParentId = ref<number | undefined>();
+const canCreateFolder = computed(
+  (): boolean =>
+    permissionsStore.can('files.library', 'create') &&
+    (folderId.value === undefined ||
+      Boolean(selectedFolder.value?.can_edit && !selectedFolder.value.ban))
+);
+
+/** Фиксирует родителя при открытии формы, независимо от последующей навигации. */
+const openFolderCreate = (): void => {
+  if (!canCreateFolder.value) return;
+  creatingParentId.value = folderId.value;
+  isFolderDialogOpen.value = true;
+};
 const { startThisTour } = useTour('filebase-tour', () => {
   // Таблица и загрузчик сохраняются в DOM, но их скрытые элементы не нужны в туре сетки.
   return fileBaseTour.filter(
@@ -515,21 +568,26 @@ const state = reactive({
 
 let folderListRequest = 0;
 
-/** Обновляет только корневые папки текущего архивного статуса. */
+/** Обновляет только папки текущего уровня и выбранного архивного статуса. */
 const loadFolders = async (): Promise<void> => {
   // Завершившееся действие с папкой не запускает её обновление в режиме списка.
   if (!isGridView.value) return;
 
   const request = ++folderListRequest;
+  const parentId = folderId.value;
   foldersError.value = '';
   isFoldersLoading.value = true;
 
   try {
-    const result = await fetchRootFolders(
-      state.isBanCategory === FileCategory.ban
-    );
+    const archived = state.isBanCategory === FileCategory.ban;
+    const result =
+      parentId === undefined
+        ? await fetchFolders(archived)
+        : await fetchFolders(archived, parentId);
     if (request === folderListRequest)
-      folders.value = result.filter(folder => folder.parent_id === null);
+      folders.value = result.filter(
+        folder => folder.parent_id === (parentId ?? null)
+      );
   } catch (error) {
     if (request === folderListRequest)
       foldersError.value = isClientError(error)
@@ -561,6 +619,91 @@ const leaveFolder = async (): Promise<void> => {
   });
 };
 
+/** Возвращает на один уровень вверх, сохраняя поиск и фильтры. */
+const goToParentFolder = async (): Promise<void> => {
+  const parentId = selectedFolder.value?.parent_id;
+  if (parentId == null) return leaveFolder();
+
+  await router.push({
+    path: route.path,
+    query: { ...route.query, folderId: String(parentId) }
+  });
+};
+
+/** Сохраняет перенос папки до обновления списка; при ошибке карточка остаётся на месте. */
+const moveFolderToFolder = async (
+  target: IFileFolder,
+  sourceId: number
+): Promise<void> => {
+  if (!target.can_edit || target.ban) return;
+  await moveFolderToParent(sourceId, target.id, `«${target.name}»`);
+};
+
+/** Принимает только внутренний перенос папки на ссылку уровня выше или в корень. */
+const dragOverNavigation = (
+  event: DragEvent,
+  parentId: number | null
+): void => {
+  if (
+    !canMoveFiles.value ||
+    !event.dataTransfer?.types.includes(FOLDER_CARD_DRAG_TYPE)
+  )
+    return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.dataTransfer.dropEffect = 'move';
+  navigationDropTarget.value = parentId;
+};
+
+/** Позволяет вынести папку из ветки, используя тот же серверный перенос. */
+const dropOnNavigation = async (
+  event: DragEvent,
+  parentId: number | null
+): Promise<void> => {
+  navigationDropTarget.value = undefined;
+  const sourceId = readFolderDragId(event.dataTransfer);
+  if (!canMoveFiles.value || sourceId === null) return;
+  event.preventDefault();
+  event.stopPropagation();
+  await moveFolderToParent(
+    sourceId,
+    parentId,
+    parentId === null ? 'общий список' : 'родительскую папку'
+  );
+};
+
+/** Меняет только принадлежность папки после подтверждения сервером. */
+const moveFolderToParent = async (
+  sourceId: number,
+  parentId: number | null,
+  targetName: string
+): Promise<void> => {
+  const source = folders.value.find(folder => folder.id === sourceId);
+  if (
+    !canMoveFiles.value ||
+    !source?.can_edit ||
+    source.ban ||
+    sourceId === parentId ||
+    source.parent_id === parentId
+  )
+    return;
+
+  movingFolderId.value = parentId ?? sourceId;
+  try {
+    await moveFolderRequest(sourceId, parentId);
+    showMessage('', `Папка перемещена в ${targetName}`, 's');
+    await loadFolders();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось перенести папку',
+      'e'
+    );
+  } finally {
+    movingFolderId.value = null;
+  }
+};
+
 /** Сразу обновляет название в карточке и заголовке открытой папки. */
 const folderSaved = (folder: IFileFolder): void => {
   folders.value = folders.value.map(item =>
@@ -587,7 +730,10 @@ const moveFileToFolder = async (
     if (sourceWindow === fileWindowRef.value) {
       sourceWindow?.applyFileMove(result);
       if (state.itemFiles?.id === result.document_id) {
-        if (sourceFolderId !== result.folder_id) {
+        if (
+          sourceFolderId !== undefined &&
+          sourceFolderId !== result.folder_id
+        ) {
           state.itemFiles = null;
           state.isDisabled = true;
           state.showMiniModal = false;
@@ -705,7 +851,7 @@ const confirmFolderArchive = async (): Promise<void> => {
 };
 
 watch(
-  [isGridView, () => state.isBanCategory],
+  [isGridView, () => state.isBanCategory, folderId],
   async ([grid]): Promise<void> => {
     if (grid) await loadFolders();
     else {
@@ -772,7 +918,8 @@ const unmount = (res: IFileUploadResult | undefined): void => {
     // За время загрузки пользователь мог перейти в другую папку или общий список.
     const visibleFiles = res.files.filter(
       file =>
-        !isGridView.value || (file.folder_id ?? undefined) === folderId.value
+        folderId.value === undefined ||
+        (file.folder_id ?? undefined) === folderId.value
     );
 
     if (visibleFiles.length) {
@@ -1046,6 +1193,11 @@ const exitModalAttach = (): void => {
   height: max(160px, 60dvh);
 }
 
+.base-file-page__folder-drop-target {
+  outline: 2px solid var(--border-hover);
+  outline-offset: -2px;
+}
+
 .base-file-page__folder-heading {
   display: flex;
   align-items: center;
@@ -1080,8 +1232,21 @@ h3.base-file__heading {
 
 section.base-file-page {
   display: grid;
-  grid-template-columns: 0.7fr 1fr;
+  grid-template-columns: minmax(min-content, 0.7fr) minmax(0, 1fr);
   gap: 20px;
+}
+
+/* Минимальную ширину колонки задают фильтры, а не содержимое таблицы. */
+section.base-file-page :deep(.file-window__toolbar) {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+
+section.base-file-page :deep(.file-window__filters) {
+  min-width: min-content;
+}
+
+section.base-file-page :deep(.file-window__table-wrapper) {
+  contain: inline-size;
 }
 
 section.base-file-page_grid {
@@ -1090,12 +1255,16 @@ section.base-file-page_grid {
 
 /* Фильтры сохраняют ширину колонки списка; действия занимают место справа. */
 section.base-file-page_grid :deep(.file-window__toolbar) {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 10fr);
+  grid-template-columns: minmax(min-content, 7fr) minmax(0, 10fr);
   column-gap: 20px;
 }
 
 .base-file-page__files {
   min-width: 0;
+}
+
+section.base-file-page:not(.base-file-page_grid) .base-file-page__files {
+  min-width: min-content;
 }
 
 .base-file-page__view-switch {
