@@ -143,14 +143,15 @@
                       pill
                       :disabled="
                         resourceQueue.busy.value ||
+                        !resourceQueue.canReset.value ||
                         !permissionsStore.canRequirement(
                           PRODUCTION_TASK_START_TIME_UPDATE_POLICY
                         )
                       "
-                      :type="ButtonTypeEnum.reject"
+                      :type="ButtonTypeEnum.primary"
                       @click="resetLocalQueue"
                     >
-                      Сбросить
+                      Сбросить порядок операций
                     </YButton>
                     <SettingsChip
                       v-model="isOpen"
@@ -1102,6 +1103,9 @@ const handleChangeResponsible = async (
   // После смены исполнителя обновляем общую таблицу страницы.
   await reloadTables(Number(route.params.userId));
 
+  // Последняя сущность с ручным началом могла перейти другому исполнителю.
+  await resourceQueue.refreshResetAvailability();
+
   // Загрузка оборудования зависит от состава задач пользователя.
   reloadWorkload(Number(route.params.userId));
 };
@@ -1515,6 +1519,9 @@ const handleProductionTaskUpdated = async (): Promise<void> => {
 
   // Повторно загружаем общую таблицу, поскольку операции могли перераспределиться.
   await reloadTables(userId);
+
+  // Ручные даты и порядок могли измениться вне видимой страницы таблицы.
+  await resourceQueue.refreshResetAvailability();
 
   // Обновляем агрегированную загрузку после получения актуального состава очередей.
   await reloadWorkload(userId);

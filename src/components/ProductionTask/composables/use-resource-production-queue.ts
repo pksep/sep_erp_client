@@ -1,4 +1,4 @@
-import { ref, onBeforeUnmount } from 'vue';
+import { ref, watch, onBeforeUnmount } from 'vue';
 import type {
   ResourceQueueScope,
   ResourceQueueRef,
@@ -21,6 +21,8 @@ export const useResourceProductionQueue = (
   } = useProductionTask();
   const snapshot = ref<ResourceQueueSnapshot | null>(null);
   const busy = ref(false);
+  const canReset = ref(false);
+  let availabilityRequestId = 0;
   let requestId = 0;
   let active = true;
 
@@ -33,6 +35,62 @@ export const useResourceProductionQueue = (
       scope.resourceId === current.resourceId
     );
   };
+
+  /** Проверяет изменения полной очереди независимо от фильтров и пагинации. */
+  const refreshResetAvailability = async (): Promise<void> => {
+    // Пока ответ не получен, не предлагаем сброс неизвестного состояния.
+    const currentRequest = ++availabilityRequestId;
+    const scope = getScope();
+    canReset.value = false;
+
+    if (!Number.isInteger(scope.resourceId) || scope.resourceId <= 0) return;
+
+    let result = await fetchResourceQueue(scope);
+
+    // При открытии во время пересчёта дождёмся окончательного состояния очереди.
+    for (
+      let attempt = 0;
+      active &&
+      isCurrentScope(scope) &&
+      currentRequest === availabilityRequestId &&
+      result.pending &&
+      attempt < 120;
+      attempt++
+    ) {
+      await new Promise<void>(resolve => window.setTimeout(resolve, 1000));
+
+      if (
+        !active ||
+        !isCurrentScope(scope) ||
+        currentRequest !== availabilityRequestId
+      )
+        return;
+
+      result = await fetchResourceQueue(scope);
+    }
+
+    // Запоздавший ответ прежней страницы не должен включить её кнопку.
+    if (
+      active &&
+      currentRequest === availabilityRequestId &&
+      isCurrentScope(scope)
+    ) {
+      canReset.value = result.hasResettableChanges === true && !result.pending;
+    }
+  };
+
+  watch(
+    [() => getScope().entityType, () => getScope().resourceId],
+    async (): Promise<void> => {
+      try {
+        // Новый ресурс всегда проверяем до первого доступного сброса.
+        await refreshResetAvailability();
+      } catch {
+        showMessage('', 'Не удалось проверить доступность сброса', 'e');
+      }
+    },
+    { immediate: true }
+  );
 
   /** Очищает прежние точки до чтения и отбрасывает запоздавший ответ. */
   const load = async (source?: ResourceQueueRef): Promise<void> => {
@@ -178,5 +236,14 @@ export const useResourceProductionQueue = (
     requestId++;
   });
 
-  return { snapshot, busy, load, move, drag, reset };
+  return {
+    snapshot,
+    busy,
+    canReset,
+    refreshResetAvailability,
+    load,
+    move,
+    drag,
+    reset
+  };
 };
