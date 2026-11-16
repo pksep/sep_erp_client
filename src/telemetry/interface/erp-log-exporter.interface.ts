@@ -3,6 +3,10 @@ export interface IClientTelemetryEvent {
   name: string;
   level: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
   message?: string;
+  stack?: string;
+  exceptionType?: string;
+  vueComponent?: string;
+  socketService?: 'notifications';
   route?: string;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
   status?: number;

@@ -10,7 +10,6 @@ import {
   ATTR_SERVICE_VERSION
 } from '@opentelemetry/semantic-conventions';
 import type {
-  ITelemetryRateWindow,
   TelemetryAttributes,
   TelemetryRouteProvider
 } from '@/telemetry/interface/otel-logs.interface';
@@ -19,11 +18,8 @@ import {
   resolveErpTelemetryEndpoint
 } from '@/telemetry/erp-log-exporter';
 import PATH_TO_SERVER from '@/utils/path';
+import { getErrorDiagnostics } from '@/telemetry/error-diagnostics';
 
-const RATE_WINDOW_MS = 30_000;
-const MAX_EVENTS_PER_WINDOW = 5;
-const MAX_RATE_KEYS = 100;
-const rateWindows = new Map<string, ITelemetryRateWindow>();
 const seenErrors = new WeakSet<object>();
 const knownErrorTypes = new Set([
   'Error',
@@ -153,38 +149,6 @@ const getAppRoute = (): string => {
   return routeProvider?.() || '/unknown';
 };
 
-/** Ограничивает повторяющиеся события и число ключей в памяти браузера. */
-const shouldEmit = (
-  eventName: string,
-  attributes: TelemetryAttributes
-): boolean => {
-  // Ключ содержит только заранее выбранные диагностические признаки.
-  const key = [
-    eventName,
-    attributes['app.route'] || getAppRoute(),
-    attributes['http.route'] || '',
-    attributes['socket.service'] || '',
-    attributes['exception.type'] || '',
-    attributes['http.response.status_code'] || ''
-  ].join('|');
-  const now = Date.now();
-  const current = rateWindows.get(key);
-
-  if (!current || now >= current.expiresAt) {
-    if (!current && rateWindows.size >= MAX_RATE_KEYS) rateWindows.clear();
-
-    rateWindows.set(key, { count: 1, expiresAt: now + RATE_WINDOW_MS });
-
-    return true;
-  }
-
-  if (current.count >= MAX_EVENTS_PER_WINDOW) return false;
-
-  current.count += 1;
-
-  return true;
-};
-
 /** Отправляет одно безопасное диагностическое событие через OpenTelemetry Logs. */
 export const telemetryLog = (
   severityNumber: SeverityNumber,
@@ -193,8 +157,9 @@ export const telemetryLog = (
   attributes: TelemetryAttributes = {}
 ): void => {
   // Без настройки gateway приложение работает без фоновых запросов логирования.
-  if (!provider || !shouldEmit(eventName, attributes)) return;
+  if (!provider) return;
 
+  // Каждое событие передаём в ограниченную очередь SDK без выборки по маршруту.
   logger.emit({
     severityNumber,
     severityText: SeverityNumber[severityNumber],
@@ -211,7 +176,7 @@ export const telemetryLog = (
 export const telemetryFatal = (eventName: string, message: string): void => {
   if (!provider) return;
 
-  // Событие проходит ту же очистку и ограничение частоты, что и остальные логи.
+  // Событие проходит ту же очистку exporter, что и остальные логи.
   telemetryLog(SeverityNumber.FATAL, eventName, message);
 
   // При неуспешном запуске не ждём обычного интервала batch processor.
@@ -230,7 +195,7 @@ const getErrorType = (error: unknown): string => {
   return error.name;
 };
 
-/** Записывает ошибку один раз для одного объекта исключения. */
+/** Записывает текст ошибки один раз для одного объекта исключения. */
 export const telemetryError = (
   eventName: string,
   error: unknown,
@@ -245,8 +210,13 @@ export const telemetryError = (
     seenErrors.add(error);
   }
 
-  telemetryLog(SeverityNumber.ERROR, eventName, 'Client error', {
+  // Promise может отклониться исключением, примитивом или обёрткой с cause.
+  const diagnostics = getErrorDiagnostics(error);
+
+  telemetryLog(SeverityNumber.ERROR, eventName, diagnostics.message, {
+    ...diagnostics.attributes,
     'exception.type': getErrorType(error),
+    ...(diagnostics.stack && { 'exception.stacktrace': diagnostics.stack }),
     ...attributes
   });
 };
@@ -263,8 +233,8 @@ export const installGlobalErrorTelemetry = (
   if (!provider) return;
 
   window.addEventListener('error', event => {
-    // Текст ошибки и stack могут содержать данные пользователя: их не отправляем.
-    telemetryError('browser.error', event.error, {
+    // Некоторые браузерные ошибки содержат только message, без объекта исключения.
+    telemetryError('browser.error', event.error ?? event.message, {
       'code.lineno': event.lineno || 0,
       'code.column': event.colno || 0
     });
