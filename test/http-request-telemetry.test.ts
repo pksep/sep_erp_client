@@ -77,6 +77,14 @@ test('reports HTTP failures once and preserves diagnostic event bursts', async (
 
       if (url.endsWith('/network-error')) throw networkError;
       if (url.endsWith('/abort')) throw abortError;
+      if (url.endsWith('/orders'))
+        return new Response(null, {
+          status: 200,
+          headers: {
+            'x-request-id': 'erp-request-123',
+            'server-timing': 'app;dur=250.000, auth;dur=50.000'
+          }
+        });
       if (url.endsWith('/notifications'))
         return new Response(null, { status: 404 });
       if (url.endsWith('/board'))
@@ -153,6 +161,14 @@ test('reports HTTP failures once and preserves diagnostic event bursts', async (
     await (logs.getLoggerProvider() as LoggerProvider).forceFlush();
 
     expect(recorded).toEqual([false, true, true, true]);
+    expect(
+      sentEvents.find(event => event.route === '/api/orders')
+    ).toMatchObject({
+      name: 'http.client.response',
+      requestId: 'erp-request-123',
+      serverDuration: 250,
+      authDuration: 50
+    });
     expect(sentEvents.find(event => event.status === 500)).toMatchObject({
       requestId: 'board-request-123',
       serverDuration: 300.5,
@@ -293,6 +309,32 @@ test('reports HTTP failures once and preserves diagnostic event bursts', async (
     expect(rejections[1]).toMatchObject({ message: 'Rejected string' });
     expect(rejections[1]).not.toHaveProperty('stack');
     expect(rejections[1]).not.toHaveProperty('requestId');
+
+    // Ответ ERP имеет приоритет при замене ID, старый сервер использует fallback.
+    for (const [route, responseId, suppliedId, expectedId] of [
+      ['/correlation/server', 'server-id', 'browser-id', 'server-id'],
+      ['/correlation/fallback', 'invalid id', 'browser-id', 'browser-id'],
+      ['/correlation/generated', 'server-id', 'invalid id', 'server-id'],
+      ['/correlation/legacy', null, 'browser-id', 'browser-id']
+    ]) {
+      recordHttpResponse(
+        route,
+        'POST',
+        new Response(null, {
+          status: 500,
+          headers: responseId ? { 'x-request-id': responseId } : {}
+        }),
+        800,
+        suppliedId
+      );
+
+      await (logs.getLoggerProvider() as LoggerProvider).forceFlush();
+      expect(sentEvents.find(event => event.route === route)).toMatchObject({
+        name: 'http.client.error',
+        status: 500,
+        requestId: expectedId
+      });
+    }
   } finally {
     if (previousTelemetryEnabled === undefined)
       delete process.env.VITE_OTEL_LOGS_ENABLED;
