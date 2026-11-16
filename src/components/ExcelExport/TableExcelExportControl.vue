@@ -449,6 +449,18 @@ defineExpose({ closeColumnSelection });
   width: 312px;
 }
 
+/* Вертикальное положение панели меняется сразу, остальные свойства сохраняют переход. */
+.table-excel-export-control__column-selection:is(
+    .shift-right-enter-active,
+    .shift-right-leave-active
+  ) {
+  transition:
+    all 0.2s ease,
+    top 0s,
+    bottom 0s,
+    height 0s;
+}
+
 .table-excel-export-control__column-selection :deep(aside.export-table) {
   box-sizing: border-box;
   width: 100%;

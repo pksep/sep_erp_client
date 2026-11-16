@@ -110,7 +110,6 @@
         <Draggable
           v-model="displayRows"
           class="table-yui-kit__body"
-          group="positions"
           handle=".drag-handle_active"
           style="display: contents"
           tag="tbody"
@@ -423,9 +422,11 @@ import {
   ProductionPlanSortField,
   ProductionOperationType,
   StockOrderType,
-  tablesEnumConfig
+  tablesEnumConfig,
+  WorkStartCalcType
 } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
+import type { IResourceQueueOrderChange } from './interface/resource-production-queue';
 import { getExecutiveDisplayRows } from './utils/executive-display-rows';
 import type {
   IExecutiveDisplayMoveEvent,
@@ -552,7 +553,18 @@ const getPositionKey = (row: IExecutiveDisplayRow): string => row.key;
 /** Разрешает переносить только ПЗ на ПЗ, без попадания задач в производственные команды. */
 const canMoveDisplayRow = (event: IExecutiveDisplayMoveEvent): boolean =>
   event.draggedContext.element.kind === 'production' &&
-  event.relatedContext.element?.kind !== 'additional';
+  event.relatedContext.element?.kind !== 'additional' &&
+  (!props.resourceQueueEnabled ||
+    (canMoveQueuePosition(event.draggedContext.element.position) &&
+      event.relatedContext.element?.kind === 'production' &&
+      canMoveQueuePosition(event.relatedContext.element.position)));
+
+/** Только automatic-сборка текущего исполнителя участвует в локальной цепочке. */
+const canMoveQueuePosition = (position: IExecutiveContentItem): boolean =>
+  position.type !== IzdType.detal &&
+  position.workStartCalcType === WorkStartCalcType.automatic &&
+  !position.isManualStartTime &&
+  permissionsStore.canRequirement(PRODUCTION_TASK_START_TIME_UPDATE_POLICY);
 
 /** Ручное начало отключено: очередью управляет автоматический планировщик. */
 const canManageManualStartTime = (): boolean => false;
@@ -571,12 +583,13 @@ const openManualStartTimeEditor = (position: IExecutiveContentItem): void => {
       item.operationPositionId === position.operationPositionId &&
       (item.assignmentId ?? null) === (position.assignmentId ?? null)
   );
-  const startTime = getManualStartTimeEditorValue(
-    position.startTimeValue,
-    Boolean(position.isManualStartTime),
-    // В модели пользователя requiredTime хранит расчётную дату изготовления.
-    state.positions[positionIndex - 1]?.requiredTime
-  );
+  const startTime = props.resourceQueueEnabled
+    ? position.startTimeValue
+    : getManualStartTimeEditorValue(
+        position.startTimeValue,
+        Boolean(position.isManualStartTime),
+        state.positions[positionIndex - 1]?.requiredTime
+      );
 
   emit(
     'unmount-edit-start-time',
@@ -599,6 +612,7 @@ const renderStartTimeControl = (
   const indicator = h(WorkStartCalcTypeIcon, {
     workStartCalcType: position.workStartCalcType,
     isManualStartTime: position.isManualStartTime,
+    isManualQueuePosition: position.isManualQueuePosition,
     dataTestid: `${props.dataTestid}-Row${position.id}-WorkStartCalcType`
   });
 
@@ -1599,7 +1613,8 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
                   alert.className,
                   getOperationPathWorkStartBorderClass(
                     data.position.workStartCalcType,
-                    data.position.isManualStartTime
+                    data.position.isManualStartTime,
+                    data.position.isManualQueuePosition
                   )
                 ]
               },
@@ -2057,13 +2072,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-PrevOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-PrevOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.prevOperation?.id,
+                operationDelays: data.position.prevOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.prevOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-PrevOperation`,
@@ -2098,13 +2114,15 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-CurrentOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-CurrentOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.currentOperation?.id,
+                operationDelays:
+                  data.position.currentOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.currentOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-CurrentOperation`,
@@ -2140,13 +2158,14 @@ const visibleItems = computed<ITableSortItem<tablesEnumConfig>[]>(() => {
               'ExecutiveTable-Th-NextOperation',
               false
             ),
-          width: 134,
+          width: 162,
           dataTestId: 'ExecutiveTable-Th-NextOperation',
           render: (data: { position: IExecutiveContentItem; pIdx: number }) =>
             h(
               TableTdOperationExtension,
               {
                 id: data.position?.nextOperation?.id,
+                operationDelays: data.position.nextOperation?.operationDelays,
                 class: 'executive-table__td executive-table__td-operation',
                 count: data.position.nextOperation?.total,
                 dataTestid: `${props.dataTestid}-Tbody-Row${data.pIdx}-NextOperation`,
@@ -2585,9 +2604,8 @@ const resultRowCells = computed<ExecutiveResultRowCell[]>(() => {
   return cells;
 });
 
-const handleChangeOrder = (val: {
-  moved: { oldIndex: number; newIndex: number; element: IExecutiveDisplayRow };
-}): void => {
+/** Передаёт перенос одной строки в локальную очередь выбранного исполнителя. */
+const handleChangeOrder = (val: IResourceQueueOrderChange): void => {
   const targetRow = previousDisplayRows[val.moved.newIndex];
 
   // Внешняя задача не может стать источником или целью производственной очереди.
@@ -2599,6 +2617,23 @@ const handleChangeOrder = (val: {
 
   const target = targetRow.position;
   const source = val.moved.element.position;
+
+  if (props.resourceQueueEnabled) {
+    if (!canMoveQueuePosition(source) || !canMoveQueuePosition(target)) return;
+    emit('resource-queue-move', {
+      source: {
+        operationPositionId: source.operationPositionId,
+        assignmentId: source.assignmentId ?? null
+      },
+      target: {
+        operationPositionId: target.operationPositionId,
+        assignmentId: target.assignmentId ?? null
+      },
+      placement: val.moved.oldIndex < val.moved.newIndex ? 'after' : 'before'
+    });
+
+    return;
+  }
 
   if (source.productionTaskId !== target.productionTaskId) {
     emit('reorder-production-tasks', {

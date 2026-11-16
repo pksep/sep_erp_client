@@ -3,6 +3,7 @@ import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { removeTagOverContent } from '@/utils/strings/remove-tag-over-content';
 import { getTimeFromMinute } from '@/utils/time';
 import { addBoardTaskWorkloadDays } from '@/components/ProductionTask/Workload/extension/board-task-workload';
+import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
 import { getTaskFieldPermissions } from '@/views/TaskBoard/utils/task-field-permissions';
 import type { IWorkloadExecuter } from '@/components/ProductionTask/Workload/interface';
 import type { IRangeForDatePicker } from '@/utils/interface';
@@ -71,23 +72,26 @@ export const getExecutorBoardTaskRows = (
         id: task.id,
         // Контекст нужен штатной карточке поверх текущей страницы.
         projectId: task.projectId,
+        canReadTask: task.canReadTask,
         image: task.linkedEntityImage,
         timeNormMinutes: task.timeNormMinutes || 0,
         startTimeValue: task.startDate,
         // Общая политика карточки: контроллер, исполнитель либо открытые атрибуты проекта.
-        canEditStartDate: getTaskFieldPermissions(
-          {
-            id: task.id,
-            createdById: task.createdById,
-            controllerIds: task.controllerIds?.map(String),
-            responsibleIds: task.responsibleIds?.map(String),
-            assigneeIds: task.assignees.map(assignment =>
-              String(assignment.userId)
-            )
-          },
-          currentBoardUserId,
-          task.attributesOwnerOnly
-        ).canEditStartDate,
+        canEditStartDate:
+          task.canReadTask !== false &&
+          getTaskFieldPermissions(
+            {
+              id: task.id,
+              createdById: task.createdById,
+              controllerIds: task.controllerIds?.map(String),
+              responsibleIds: task.responsibleIds?.map(String),
+              assigneeIds: task.assignees.map(assignment =>
+                String(assignment.userId)
+              )
+            },
+            currentBoardUserId,
+            task.attributesOwnerOnly
+          ).canEditStartDate,
         cells: {
           [tablesEnumConfig.name]: task.title,
           [tablesEnumConfig.description]: description,
@@ -139,8 +143,8 @@ export const addExecutorBoardTaskWorkload = (
     rows.push({
       executer: { id: executorId, label: executorName },
       isDebt: false,
-      // Повторяем пятидневное окно штатного запроса, без чужих смен и дельт.
-      days: Array.from({ length: 5 }, (_, index) => {
+      // Повторяем двухнедельное окно штатного запроса, без чужих смен и дельт.
+      days: Array.from({ length: WORKLOAD_PAGE_DAYS }, (_, index) => {
         const date = new Date();
         date.setDate(date.getDate() + index);
 

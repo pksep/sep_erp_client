@@ -482,7 +482,7 @@
           >
             <YInputNumber
               v-model="detal.myQuantity"
-              class="deficit-detal-table__input minor"
+              class="deficit-detal-table__input secondary"
               data-testid="DeficitIzdTable-Row-MyQuantity-Input"
               size="small"
               @mousedown.stop

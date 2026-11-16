@@ -315,8 +315,10 @@ const handleClickOnExecuter = (
 </script>
 
 <style scoped>
-/* Широкие дни прокручиваются внутри мини-таблицы, не растягивая страницу ПЗ. */
+/* Таблица занимает всю ширину блока; широкие дни прокручиваются внутри него. */
 .workload-executer-table-scroll {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -371,8 +373,8 @@ th.workload-executer-table__th {
 }
 
 .workload-executer-table__th_date {
-  width: 180px;
-  min-width: 180px;
+  width: 122px;
+  min-width: 122px;
 }
 
 .workload-executer-table__th_past {

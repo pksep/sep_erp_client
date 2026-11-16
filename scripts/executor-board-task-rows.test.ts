@@ -35,6 +35,19 @@ const tasks: IExecutorBoardTask[] = [
 ];
 
 describe('Board tasks in executor production table', () => {
+  it('includes a nonmember task and its full norm without granting card or calendar access', () => {
+    const task = {
+      ...tasks[0],
+      canReadTask: false,
+      attributesOwnerOnly: false
+    };
+    const rows = getExecutorBoardTaskRows([task], '', null, null, '7');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].cells[tablesEnumConfig.name]).toBe(task.title);
+    expect(rows[0].timeNormMinutes).toBe(90);
+    expect(rows[0].canReadTask).toBe(false);
+    expect(rows[0].canEditStartDate).toBe(false);
+  });
   it('uses the card permissions for the task start calendar without confusing ERP and Board IDs', () => {
     expect(
       getExecutorBoardTaskRows(tasks, '', null, null, '7')[0].canEditStartDate
@@ -180,7 +193,7 @@ describe('Board tasks in executor production table', () => {
     const result = addExecutorBoardTaskWorkload([], [task], 31, 'Иванов');
     expect(result).toHaveLength(1);
     expect(result[0].executer).toEqual({ id: 31, label: 'Иванов' });
-    expect(result[0].days).toHaveLength(5);
+    expect(result[0].days).toHaveLength(14);
     expect(result[0].days[0]).toMatchObject({
       normHours: 90,
       startWorkloadMinutes: 90,

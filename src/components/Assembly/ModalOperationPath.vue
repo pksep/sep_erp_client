@@ -10,6 +10,7 @@
     :on-unmount-support="startProductionPathTour"
     :open="props.open"
     @unmount-close="closeModal"
+    @unmount-end-animation="emits('unmount-end-animation')"
     @unmount-refresh="initialize"
   >
     <template #title>Производственный путь</template>
@@ -24,6 +25,7 @@
         :operation="displayedOperation"
         :production-task-id="state.selectedProductionTaskId"
         :production-task-quantity="state.selectedProductionTaskQuantity"
+        :required-quantity="requiredQuantity"
         @unmount-refresh="handleHeaderExecuterRefresh"
       >
         <template #production-tasks>
@@ -67,7 +69,7 @@
           :is-assembly="true"
           :izdeles="state.fetchedAssemble"
           :production-task-id="state.selectedProductionTaskId"
-          :production-task-quantity="state.selectedProductionTaskQuantity"
+          :production-task-quantity="requiredQuantity"
           :tp="state.fetchedAssembleTechProcess"
           @unmount-change-operations="unmountChangeOperations"
           @unmount-mark="unmountSelectMark"
@@ -309,7 +311,8 @@ const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 const { exportDisabledReason, exportOperationPathToExcel, isExporting } =
   useOperationPathExcelExport(
     OperationPathExcelExportSourceType.assembly,
-    () => props.assembleId
+    () => props.assembleId,
+    () => state.selectedProductionTaskId
   );
 
 const refsOperationTable = ref(null);
@@ -354,21 +357,53 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
+/** Единая потребность пути: количество ПЗ или ещё не оприходованный заказ. */
+const requiredQuantity = computed<number | null>(() => {
+  // Не заменяем ещё не загруженное количество ПЗ общим заказом.
+  if (state.selectedProductionTaskId)
+    return state.selectedProductionTaskQuantity;
+
+  // Отметки уже исключают оприходованные изделия: знаменатель должен их исключать тоже.
+  return Math.max(
+    Number(state.fetchedAssemble?.kolvo_shipments ?? 0) -
+      Number(state.fetchedAssemble?.kolvo_create ?? 0),
+    0
+  );
+});
+
 /** Обновляет путь по выбранному ПЗ; null включает общий контекст заказов склада. */
 const handleSelectProductionTask = async (
   task: IProductionTaskByEntity | null
 ): Promise<void> => {
   const productionTaskId = task?.id || null;
   const changed = state.selectedProductionTaskId !== productionTaskId;
+  const quantityChanged =
+    state.selectedProductionTaskQuantity !== (task?.quantity ?? null);
   // Количество приходит из той же позиции, что и в списке заказов.
   state.selectedProductionTaskId = productionTaskId;
   state.selectedProductionTaskQuantity = task?.quantity ?? null;
-  if (!changed) return;
+  if (!changed && !quantityChanged) return;
+  // Немедленно инвалидируем ответ комплектации предыдущего ПЗ.
+  resetComplectationTable();
+  state.complectationRequestVersion += 1;
+  state.isComplectationLoaded = false;
+  state.isComplectationLoading = false;
+  if (!changed) {
+    // Список ПЗ может загрузить или изменить количество без смены его id.
+    if (Object.values(state.openedTables).some(Boolean))
+      await loadComplectation();
+
+    return;
+  }
   state.selectedOperation = null;
   state.markSelected = null;
   state.activeOperationPositionId = null;
   state.activeProductionTaskId = null;
   await initialize();
+  // Открытые таблицы пересчитываем сразу; закрытые теряют прежний кеш.
+  state.isComplectationLoaded = false;
+  if (Object.values(state.openedTables).some(Boolean))
+    await loadComplectation();
 };
 
 /**
@@ -607,13 +642,11 @@ const loadAssemble = async (
  * Загружает данные таблиц комплектации с отдельным состоянием ошибки.
  */
 const loadComplectation = async (): Promise<boolean> => {
-  // Не запускаем второй одинаковый запрос из соседнего аккордеона.
-  if (state.isComplectationLoading) return false;
-
   // Сбрасываем ошибку только таблиц перед проверкой основной сущности.
   stateComplectTable.isFetchError = false;
 
-  if (!state.fetchedAssemble?.cbed) {
+  const entity = state.fetchedAssemble?.cbed || state.fetchedAssemble?.product;
+  if (!entity || requiredQuantity.value === null) {
     // Отсутствие данных для запроса отображаем только внутри таблиц.
     stateComplectTable.isFetchError = true;
     return false;
@@ -627,8 +660,10 @@ const loadComplectation = async (): Promise<boolean> => {
     // Повторяем полную цепочку комплектации с актуальными параметрами сборки.
     const isLoaded = await initComplectationTable(
       getComplectationEntityType(state.typeIzd),
-      state.fetchedAssemble.cbed,
-      state.fetchedAssemble.collected
+      entity,
+      state.fetchedAssemble.collected,
+      requiredQuantity.value,
+      state.selectedProductionTaskId
     );
 
     if (currentRequestVersion !== state.complectationRequestVersion) {

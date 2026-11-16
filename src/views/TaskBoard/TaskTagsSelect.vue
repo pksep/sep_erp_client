@@ -10,7 +10,15 @@
       @click="toggle"
     >
       <template v-if="selectedTags.length">
+        <YBadges
+          v-if="props.semanticColors"
+          class="tags-select__badge"
+          disabled
+          :text="selectedTags[0].label"
+          :type="getTaskTagBadgeType(selectedTags[0].color)"
+        />
         <span
+          v-else
           class="tags-select__badge"
           :style="{
             color: selectedTags[0].color,
@@ -46,7 +54,15 @@
                   :key="tag.value"
                   class="tags-select__mini-item"
                 >
+                  <YBadges
+                    v-if="props.semanticColors"
+                    class="tags-select__tag-badge"
+                    disabled
+                    :text="tag.label"
+                    :type="getTaskTagBadgeType(tag.color)"
+                  />
                   <span
+                    v-else
                     class="tags-select__tag-badge"
                     :style="{ color: tag.color, backgroundColor: tag.bg }"
                   >
@@ -93,7 +109,7 @@
       >
         <ul class="tags-select__list">
           <li
-            v-for="tag in options"
+            v-for="tag in displayOptions"
             :key="tag.value"
             class="tags-select__item"
             :class="{
@@ -102,7 +118,15 @@
             :data-testid="`${props.dataTestid}-Option-${tag.value}`"
             @click.stop="toggleTag(tag.value)"
           >
+            <YBadges
+              v-if="props.semanticColors"
+              class="tags-select__tag-badge"
+              disabled
+              :text="tag.label"
+              :type="getTaskTagBadgeType(tag.color)"
+            />
             <span
+              v-else
               class="tags-select__tag-badge"
               :style="{ color: tag.color, backgroundColor: tag.bg }"
             >
@@ -117,14 +141,18 @@
 
 <script setup lang="ts">
 import { reactive, computed, ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { Badges as YBadges } from '@pksep/yui';
 import { closeTaskFieldPopovers } from './utils/task-field-popovers';
+import { getTaskTagBadgeType } from './utils/tag-colors';
 import type { ITaskTagsSelectProps } from './interface/task-tags-select';
+import type { TagOption } from './interface/task-card';
 
 export type { TagOption } from './interface/task-card';
 
 const props = withDefaults(defineProps<ITaskTagsSelectProps>(), {
   modelValue: () => [],
   options: () => [],
+  semanticColors: false,
   fixedDropdown: false,
   dataTestid: 'TagsSelect',
   single: false,
@@ -150,8 +178,20 @@ const state = reactive({
   miniOptionsLeft: 0
 });
 
+/** Сохраняет определения тегов задач и прежний вид остальных потребителей. */
+const displayOptions = computed<TagOption[]>(() =>
+  props.options.map((tag): TagOption => {
+    // Цвет задач передаётся в штатный тип YBadges без изменения исходных данных.
+    if (props.semanticColors) return tag;
+
+    return tag.label.trim().toLowerCase() === 'design'
+      ? { ...tag, color: 'var(--tag-pink-text)', bg: 'var(--tag-pink-bg)' }
+      : tag;
+  })
+);
+
 const selectedTags = computed(() =>
-  props.options.filter(t => props.modelValue.includes(t.value))
+  displayOptions.value.filter(t => props.modelValue.includes(t.value))
 );
 
 /** Открывает штатное окно тегов, сохраняя ограничение редактирования. */
@@ -363,11 +403,14 @@ onUnmounted(() => {
 }
 
 .tags-select__badge {
+  white-space: nowrap;
+}
+
+span.tags-select__badge {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
-  white-space: nowrap;
 }
 
 .tags-select__count-wrap {
@@ -396,7 +439,7 @@ onUnmounted(() => {
   display: flex;
   max-width: min(230px, calc(100vw - 20px));
   max-height: min(180px, calc(100vh - 20px));
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
 }
 
 .tags-select__mini-options::after {
@@ -452,6 +495,12 @@ onUnmounted(() => {
   text-overflow: ellipsis;
 }
 
+.tags-select__mini-options--fixed :deep(.tags-select__tag-badge .badges-text) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .tags-select__mini-remove {
   --width: 10px;
   width: var(--width);
@@ -501,7 +550,7 @@ onUnmounted(() => {
   box-shadow: 0 4px 9.8px 0 rgba(0, 0, 0, 0.08);
   padding: 8px;
   min-width: 160px;
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
 }
 
 .tags-select__list {
@@ -521,20 +570,27 @@ onUnmounted(() => {
 }
 
 .tags-select__item:hover {
-  background: var(--background-light-color, #f5f5f5);
+  background: var(--action-secondary-hover-bg);
 }
 
 .tags-select__item--active {
   background: var(--table-surface-hover, #eef4ff);
 }
 
+.tags-select__item--active:hover {
+  background: var(--action-secondary-pressed-bg);
+}
+
 .tags-select__tag-badge {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+}
+
+span.tags-select__tag-badge {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 6px 3px 6px;
   border-radius: 5px;
-  white-space: nowrap;
 }
 </style>

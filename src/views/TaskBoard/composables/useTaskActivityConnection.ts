@@ -31,12 +31,15 @@ export function useTaskActivityConnection(): void {
       const refreshFeed = includeFeed;
       const currentGeneration = generation;
       includeFeed = false;
-      void activity.refresh(refreshFeed).then(() => {
+      void Promise.all([
+        activity.refresh(refreshFeed),
+        activity.refreshNotifications()
+      ]).then(() => {
         // Пропущенная серия действий догружается такими же небольшими порциями.
         if (
           currentGeneration === generation &&
-          activity.feedActive &&
-          activity.hasMoreNew
+          ((activity.feedActive && activity.hasMoreNew) ||
+            activity.hasMoreNotifications)
         )
           scheduleRefresh();
       });
@@ -60,7 +63,7 @@ export function useTaskActivityConnection(): void {
   async function start(): Promise<void> {
     stop();
     const currentGeneration = generation;
-    await activity.refresh();
+    await Promise.all([activity.refresh(), activity.refreshNotifications()]);
     if (currentGeneration !== generation) return;
     socket = io('/board', {
       path:
@@ -74,6 +77,10 @@ export function useTaskActivityConnection(): void {
     });
     socket.on('activity:ready', () => scheduleRefresh());
     socket.on('activity:changed', (change?: ITaskActivityChange) => {
+      activity.invalidateNotification(
+        change?.eventId,
+        change?.readOnly === true
+      );
       if (change?.readOnly !== true) activity.invalidateEvent(change?.eventId);
       scheduleRefresh(change?.readOnly !== true);
     });

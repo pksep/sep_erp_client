@@ -114,7 +114,9 @@ const useComplectationTable = () => {
       listPokDet: EntityCommonSpecification[];
       materialList: EntityCommonSpecification[];
     },
-    collected: number = 0
+    collected: number = 0,
+    requiredQuantity?: number | null,
+    productionTaskId?: number | null
   ): Promise<boolean> => {
     // Фиксируем поколение, чтобы поздний ответ не заменил актуальную комплектацию.
     const currentRequestVersion = ++requestVersion;
@@ -181,7 +183,12 @@ const useComplectationTable = () => {
       // Загружаем первый уровень дочерних сущностей спецификации.
       const children = await fetchGetFirstLevelChildren({
         itemId: entity.id,
-        itemType: entityType
+        itemType: entityType,
+        // Один контекст определяет потребность и расчётные даты дочерних позиций.
+        ...(requiredQuantity !== null && requiredQuantity !== undefined
+          ? { requiredQuantity }
+          : {}),
+        ...(productionTaskId ? { productionTaskId } : {})
       });
 
       if (currentRequestVersion !== requestVersion) {

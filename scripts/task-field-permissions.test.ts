@@ -12,6 +12,22 @@ import type { ITaskFieldPermissions } from '../src/views/TaskBoard/interface/tas
 const task = { id: 151, createdById: 3, assigneeIds: ['5', '7'] };
 
 describe('task controller permissions', () => {
+  it('keeps every field read-only even for a controller, executor or open project attributes', (): void => {
+    expect(
+      Object.values(
+        getTaskFieldPermissions(
+          {
+            ...task,
+            controllerIds: ['5'],
+            responsibleIds: ['5']
+          },
+          '5',
+          false,
+          true
+        )
+      )
+    ).toEqual([false, false, false, false, false, false]);
+  });
   it.each([{ ids: undefined }, { ids: [] }, { ids: ['9'] }])(
     'does not replace automatic controllers with an empty draft: %j',
     ({ ids }): void => {
@@ -429,9 +445,23 @@ describe('task field permissions', () => {
       ':inert="!fieldPermissions.canEditStartDate || undefined"'
     );
     const card = readFileSync('src/views/TaskBoard/TaskCard.vue', 'utf8');
-    expect(card).toContain(
-      ':inert="!fieldPermissions.canEditDueDate || undefined"'
-    );
+    const deadlineInert = card.match(
+      /class="task-card__date"[\s\S]*?:inert="([^"]+)"/
+    )?.[1];
+    expect(deadlineInert).toBeDefined();
+    // Строка личного списка не открывает редактор, даже если права разрешают правку.
+    for (const test of [
+      { readOnly: true, canEditDueDate: true, inert: true },
+      { readOnly: false, canEditDueDate: false, inert: true },
+      { readOnly: false, canEditDueDate: true, inert: undefined }
+    ]) {
+      expect(
+        runInNewContext(deadlineInert!, {
+          props: { readOnly: test.readOnly },
+          fieldPermissions: { canEditDueDate: test.canEditDueDate }
+        })
+      ).toBe(test.inert);
+    }
     expect(card).toContain('!fieldPermissions.canEditAttributes');
   });
 });

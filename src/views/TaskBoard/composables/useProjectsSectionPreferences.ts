@@ -7,7 +7,6 @@ import type {
 
 const sections: TProjectsCollapsibleSection[] = [
   'AllProjects',
-  'MyProjects',
   'created',
   'assigned'
 ];
@@ -17,7 +16,6 @@ export function useProjectsSectionPreferences(): IProjectsSectionPreferences {
   const auth = useAuthStore();
   const opened = reactive<Record<TProjectsCollapsibleSection, boolean>>({
     AllProjects: true,
-    MyProjects: true,
     created: true,
     assigned: true
   });

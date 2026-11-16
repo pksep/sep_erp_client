@@ -9,12 +9,12 @@
     :hint-gap="6"
   >
     <Icon
-      height="16"
       role="img"
       tabindex="0"
-      width="16"
       :aria-label="`Тип расчёта начала работ: ${indicator.label}`"
+      :height="16"
       :name="indicator.icon"
+      :width="16"
     />
   </YTooltip>
 </template>
@@ -39,6 +39,17 @@ const indicator = computed<IWorkStartCalcTypeIndicator | null>(
       return {
         icon: IconNameEnum.hand,
         label: 'Начало работ задано вручную'
+      };
+    }
+
+    // Перемещение не фиксирует дату и не меняет автоматический тип расчёта.
+    if (
+      props.isManualQueuePosition &&
+      props.workStartCalcType === WorkStartCalcType.automatic
+    ) {
+      return {
+        icon: IconNameEnum.hand,
+        label: 'Положение в очереди задано вручную'
       };
     }
 

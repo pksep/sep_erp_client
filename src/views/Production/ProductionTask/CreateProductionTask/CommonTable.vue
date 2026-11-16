@@ -791,7 +791,7 @@
               >
                 <YInputNumber
                   v-model="item.myQuantity"
-                  class="minor common-table__input"
+                  class="secondary common-table__input"
                   size="small"
                   is-integer
                   :max="item.maxAvailable"

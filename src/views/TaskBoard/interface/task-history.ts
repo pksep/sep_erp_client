@@ -1,6 +1,6 @@
 import type { BadgesTypeEnum } from '@pksep/yui';
 import type { ActionEntityTypes } from '@pksep/zod-shared';
-import type { IBoardUserOption } from '@/stores/task-board-projects';
+import type { IBoardUserOption } from '@/stores/interface/task-board-projects';
 import type { IEditorMentionParticipant } from '@/components/TiptapEditor/interface/editor-mentions';
 
 export type TTaskCommentsView = 'comments' | 'history' | 'time';
@@ -67,6 +67,8 @@ export interface ITaskHistoryTagOption {
 }
 
 export interface ITaskCommentsProps {
+  /** Внешняя область прокрутки для догрузки комментариев компактного окна. */
+  scrollContainerSelector?: string;
   entityType?: ActionEntityTypes;
   active?: boolean;
   showTime?: boolean;

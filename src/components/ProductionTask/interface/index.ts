@@ -1,3 +1,4 @@
+import type { ITableOperationDelays } from '@/UI/Table/interface';
 import { IOption } from '@/components/interface';
 import type { IProductionScheduleWarning } from './production-schedule-warning';
 import type { IExecutiveAdditionalRow } from './executive-display-rows';
@@ -37,9 +38,12 @@ import type {
   ModelShipments,
   ReorderProductionTasksDtoZodType
 } from '@pksep/zod-shared';
+import type { ResourceQueueDrag } from '@pksep/zod-shared';
 import type { IOrdersSummaryByParent } from './orders-summary-by-parent.interface';
 
 export interface IShortOperationItem {
+  /** Исходные просрочки API без изменения серверных расчётов. */
+  operationDelays?: ITableOperationDelays;
   id: number;
   idx?: number;
   name: string;
@@ -105,6 +109,7 @@ export interface IExecutiveTableItem {
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  isManualQueuePosition?: boolean;
   assignmentId?: number | null;
   workStartCalcType?: string;
   prevOperation?: IShortOperationItem;
@@ -198,6 +203,8 @@ export interface IExecutiveTableProps
   tourIdPrefix?: string;
   totalInfo?: IExecutiveBodyTotalProps;
   manageManualStartTime?: boolean;
+  queueBusy?: boolean;
+  resourceQueueEnabled?: boolean;
 }
 
 export interface IExecutiveTableNewProps
@@ -273,6 +280,7 @@ export interface IExecutiveContentItem
   startTime: string;
   startTimeValue?: Date | string | null;
   isManualStartTime?: boolean;
+  isManualQueuePosition?: boolean;
   assignmentId?: number | null;
   workStartCalcType?: string;
   workStartReadinessDelay?: string;
@@ -320,6 +328,8 @@ export interface IExecutiveContentProps<
   totalInfo?: IExecutiveBodyTotalProps;
   positions: IExecutiveContentItem[];
   manageManualStartTime?: boolean;
+  queueBusy?: boolean;
+  resourceQueueEnabled?: boolean;
 }
 
 export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
@@ -338,6 +348,7 @@ export interface ITaskTableEmit extends ITableEmit, ITableRefreshEmit {
 export interface IExecutiveContentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
+  (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-split-operation',
     productionTaskId: number,
@@ -413,6 +424,7 @@ export interface ITablePTByEntityEmit extends ITableRefreshEmit {
 export interface IExecutiveEquipmentEmit
   extends ITableEmit,
     ITableSortEmit<ProductionPlanSortField> {
+  (e: 'resource-queue-move', data: ResourceQueueDrag): void;
   (
     e: 'unmount-change-responsible',
     operationPosId: number,

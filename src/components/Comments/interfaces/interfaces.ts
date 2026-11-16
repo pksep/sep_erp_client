@@ -7,6 +7,13 @@ export interface ICommentsPanelProps {
   active?: boolean;
   readOnly?: boolean;
   mentionParticipants?: IEditorMentionParticipant[];
+  /** Селектор предка, если список прокручивается вместе с внешним окном. */
+  scrollContainerSelector?: string;
+}
+
+export interface ICommentsContentProps {
+  /** Без селектора сохраняется собственная прокрутка списка комментариев. */
+  scrollContainerSelector?: string;
 }
 
 export interface ICommentsPanelEmit {

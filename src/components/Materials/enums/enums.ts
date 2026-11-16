@@ -3,10 +3,7 @@ export enum MaterialEntitiesTypes {
   materialSubType = 'materialSubType',
   material = 'material'
 }
-export enum MaterialCharacterTypeEnum {
-  variable = 'variable',
-  permanent = 'permanent'
-}
+export { TypeMaterialCharZnachEnum as MaterialCharacterTypeEnum } from '@pksep/zod-shared';
 
 export enum MaterialTypeEnity {
   TYPE = 'TYPE',

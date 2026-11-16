@@ -1,5 +1,6 @@
 import useMarks from '@/api/marks';
 import useBoardApi from '@/api/board';
+import { TimeTrackingManualPageSchema } from '@pksep/zod-shared';
 import {
   taskTimePageSchema,
   shiftTimeDate,
@@ -64,7 +65,8 @@ export const loadWorkTime = async (
 export const loadTaskTime = async (
   start: Date,
   end: Date,
-  isCurrent: () => boolean
+  isCurrent: () => boolean,
+  standalone = false
 ): Promise<ITimeEntry[]> => {
   const api = useBoardApi();
   const entries = new Map<string, ITimeEntry>();
@@ -78,17 +80,18 @@ export const loadTaskTime = async (
     let beforeId: number | null = null;
 
     while (isCurrent()) {
-      const response = await api.fetchTimeReport(
-        periodStart.toISOString(),
-        periodEnd.toISOString(),
-        beforeId
-      );
+      const response = await (
+        standalone ? api.fetchStandaloneTimeReport : api.fetchTimeReport
+      )(periodStart.toISOString(), periodEnd.toISOString(), beforeId);
       if (!isCurrent()) return [];
       if (!response.ok) throw new Error('Task time unavailable');
-      const result = taskTimePageSchema.parse(response.data);
+      const result = (
+        standalone ? TimeTrackingManualPageSchema : taskTimePageSchema
+      ).parse(response.data);
 
       for (const entry of result.items) {
-        const key = `task:${entry.id}`;
+        const key = `${standalone ? 'manual' : 'task'}:${entry.id}`;
+        const taskEntry = 'projectId' in entry ? entry : null;
         entries.set(key, {
           key,
           employeeKey: entry.erpUserId
@@ -98,15 +101,19 @@ export const loadTaskTime = async (
           serviceNumber: entry.serviceNumber,
           date: timeDateKey(new Date(entry.createdAt)),
           minutes: entry.durationMinutes,
-          source: 'task',
-          title: `${entry.projectPrefix}-${entry.taskNumber} ${entry.taskTitle}`,
-          context: entry.projectTitle,
+          source: taskEntry ? 'task' : 'manual',
+          title: taskEntry
+            ? `${taskEntry.projectPrefix}-${taskEntry.taskNumber} ${taskEntry.taskTitle}`
+            : 'Запись времени',
+          context: taskEntry?.projectTitle ?? '',
           comment: entry.comment ?? '',
-          record: {
-            kind: 'task',
-            projectId: entry.projectId,
-            taskId: entry.taskId
-          }
+          record: taskEntry
+            ? {
+                kind: 'task',
+                projectId: taskEntry.projectId,
+                taskId: taskEntry.taskId
+              }
+            : { kind: 'manual' }
         });
       }
       if (!result.nextCursor) break;

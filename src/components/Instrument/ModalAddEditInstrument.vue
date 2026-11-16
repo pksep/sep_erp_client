@@ -44,7 +44,7 @@
 
           <YInput
             v-model="state.nameInstrument"
-            class="minor"
+            class="secondary"
             data-tour-id="ModalAddEditInstrument-Field-VvediteNaimenovanie-1"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"

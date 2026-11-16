@@ -1,4 +1,5 @@
 import useProductionTask from '@/api/production-task';
+import { WORKLOAD_PAGE_DAYS } from '@/components/ProductionTask/Workload/constants';
 import {
   IWorkloadDay,
   IWorkloadExecuter,
@@ -81,20 +82,21 @@ const useWorkloadExecuterTable = (
     items: []
   });
 
-  /** Перечитывает пять дней через канонический API без запросов по ячейкам. */
+  /** Перечитывает две недели через канонический API без запросов по ячейкам. */
   const fetchWorkload = async (
     type: StockOrderType,
     entity?: IWorkloadResourceFilter
   ): Promise<void> => {
+    /** Запрашивает общий период и обновляет строки загрузки ресурса. */
     const func = async (): Promise<void> => {
-      const yeasterday = new Date();
-      yeasterday.setDate(yeasterday.getDate());
-      const nextDay = new Date();
-      nextDay.setDate(nextDay.getDate() + 4);
+      // Сегодня входит в период, поэтому последний день отстоит на 13 дней.
+      const startDate = new Date();
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + WORKLOAD_PAGE_DAYS - 1);
 
       const range = getTimeForRequest({
-        start: yeasterday,
-        end: nextDay
+        start: startDate,
+        end: endDate
       });
 
       const res = await fetchWorkloadByEntity({

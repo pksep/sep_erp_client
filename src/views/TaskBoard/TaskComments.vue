@@ -39,6 +39,7 @@
           :read-only="
             props.entityType !== ActionEntityTypes.tasks && props.readOnly
           "
+          :scroll-container-selector="props.scrollContainerSelector"
         />
 
         <slot v-else-if="state.activeView === 'history'" name="history">
@@ -57,6 +58,7 @@
           :data-testid="`${props.dataTestid}-Time`"
           :read-only="props.readOnly"
           :task-id="props.taskId"
+          :users="props.users"
         />
       </KeepAlive>
     </div>

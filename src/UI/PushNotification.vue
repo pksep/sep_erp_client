@@ -8,7 +8,14 @@
           : msg.id
       "
     >
+      <LoadingNotification
+        v-if="msg.loading"
+        :message="msg.message"
+        :style="{ marginTop: style(inx).marginTop }"
+        :title="msg.title"
+      />
       <YPushNotification
+        v-else
         :class="{
           'push-notification_persistent': msg.persistent,
           'push-notification_recalculation':
@@ -32,6 +39,7 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { clearPersistedShowMessage } from '@/utils/helpers/show-message';
 import { computed, CSSProperties } from 'vue';
 import type { IPushNotificationProps } from './interfaces/interfaces';
+import LoadingNotification from './LoadingNotification.vue';
 
 const notificationsStore = useNotificationsStore();
 
@@ -79,10 +87,5 @@ const getMessageType = (type: string): string => {
 .push-notification-yui-kit.push-notification_recalculation {
   --text-brand: var(--text-link, #2563eb);
   color: var(--text-primary, #181818);
-}
-
-/* Статус расчётов и просьба обновить данные остаются до перезагрузки или выхода. */
-.push-notification_persistent :deep(.notification-yui-kit__exit) {
-  display: none;
 }
 </style>

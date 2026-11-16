@@ -6,6 +6,7 @@ export interface ITaskOverlayTestControls {
   overlayStyle: { top: string; left: string };
   state: {
     isOpened: boolean;
+    isSummaryOpened: boolean;
     search: string;
     overlayTop: number;
     overlayLeft: number;
@@ -13,6 +14,8 @@ export interface ITaskOverlayTestControls {
   filteredUsers: { key: string }[];
   handleOpenChange: (open: boolean) => void;
   toggleTaskCardFilter: () => void;
+  handleTaskCardClick: (event: Event) => void;
+  showSummary: () => void;
   toggleUser: (userId: string) => void;
 }
 
@@ -27,6 +30,7 @@ export interface ITaskOverlayTestLayout {
   dialog?: boolean;
   fixed?: boolean;
   card?: boolean;
+  readOnly?: boolean;
   width?: number;
   height?: number;
   originX?: number;

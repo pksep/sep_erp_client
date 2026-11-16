@@ -122,7 +122,6 @@
                       include-board-tasks
                       :disabled="automaticTable.state.loader"
                     />
-
                     <SettingsChip
                       v-model="isOpen"
                       class="task-by-user__settings no-print"
@@ -144,6 +143,7 @@
                           automaticTable.state.itemsCount
                       "
                       :positions="automaticTable.state.positions"
+                      :queue-busy="resourceQueue.busy.value"
                       :search-value="automaticTable.state.searchString"
                       :selected-columns="
                         isOpen
@@ -156,6 +156,7 @@
                       "
                       :total-info="totalInfoWithBoardTasks"
                       @reorder-production-tasks="handleReorderProductionTasks"
+                      @resource-queue-move="moveLocalQueueByDrag"
                       @unmount-change-equipment="handleChangeEquipment"
                       @unmount-change-executer="
                         (operationPosId, userId, _label, assignmentId) =>
@@ -283,9 +284,15 @@
         />
 
         <ManualStartTimeModal
+          queue-enabled
+          use-work-calendar
           :is-manual-start-time="manualStartTimeModal.isManualStartTime"
           :open="manualStartTimeModal.isOpen"
+          :queue-snapshot="resourceQueue.snapshot.value"
           :start-time="manualStartTimeModal.startTime"
+          :submitting="resourceQueue.busy.value"
+          @queue-reset="resetLocalQueue"
+          @queue-submit="submitLocalQueue"
           @unmount-close="closeManualStartTimeModal"
           @unmount-submit="submitManualStartTime"
         />
@@ -304,6 +311,11 @@
         :key="boardTaskProjectId"
         modal-only
         :modal-project-id="boardTaskProjectId"
+      />
+      <ExecutorBoardTaskPreview
+        v-if="readOnlyBoardTask"
+        :task="readOnlyBoardTask"
+        @close="readOnlyBoardTaskId = null"
       />
     </template>
   </BasePage>
@@ -337,6 +349,8 @@ import { printTableSafely } from '@/utils/print/print-html-safely';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import ManualStartTimeModal from '@/components/ProductionTask/ManualStartTimeModal.vue';
+import { useResourceProductionQueue } from '@/components/ProductionTask/composables/use-resource-production-queue';
+import type { ResourceQueueRef, ResourceQueueDrag } from '@pksep/zod-shared';
 import {
   ReorderProductionTasksDtoZodType,
   type IWorkloadByOperationData,
@@ -376,7 +390,10 @@ import {
   addExecutorBoardTaskWorkload,
   getExecutorBoardTaskRows
 } from './utils/executor-board-task-rows';
-import type { IExecutorBoardTaskRow } from './interface/executor-board-tasks';
+import type {
+  IExecutorBoardTask,
+  IExecutorBoardTaskRow
+} from './interface/executor-board-tasks';
 import FilterStartTime from '@/UI/Filters/FilterStartTime.vue';
 import { useWorkStartCalcFilter } from './extensions/use-work-start-calc-filter';
 import { includesBoardTasksByCalcType } from '@/utils/work-start-calc-filter';
@@ -389,7 +406,20 @@ const ProjectPage = defineAsyncComponent(
   () => import('@/views/TaskBoard/ProjectPage.vue')
 );
 
+const ExecutorBoardTaskPreview = defineAsyncComponent(
+  () => import('./ExecutorBoardTaskPreview.vue')
+);
+
 const route = useRoute();
+const resourceQueue = useResourceProductionQueue(
+  () => ({
+    entityType: StockOrderType.ass,
+    resourceId: Number(route.params.userId)
+  }),
+  async (): Promise<void> => {
+    await handleProductionTaskUpdated();
+  }
+);
 const router = useRouter();
 const {
   fetchGetStartTimeByUserID,
@@ -527,6 +557,13 @@ const automaticTable = useTaskByUserTable({
 
 const automaticRange = automaticTable.range;
 const boardTasks = useExecutorBoardTasks();
+const readOnlyBoardTaskId = ref<number | null>(null);
+const readOnlyBoardTask = computed<IExecutorBoardTask | null>(
+  () =>
+    boardTasks.state.tasks.find(
+      task => task.id === readOnlyBoardTaskId.value
+    ) ?? null
+);
 const taskBoardStore = useTaskBoardStore();
 const projectsStore = useTaskBoardProjectsStore();
 const permissionsStore = usePermissionsStore();
@@ -537,7 +574,11 @@ const isBoardStartTimeSaving = ref(false);
 const openBoardStartTime = (row: IExecutorBoardTaskRow): void => {
   // Доступ к полю проверяет канонический API при сохранении. Отдельный справочник
   // пользователей Board не должен скрывать календарь доступной строки задачи.
-  if (!permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)) return;
+  if (
+    row.canReadTask === false ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
+  )
+    return;
 
   boardStartTimeTask.value = row;
 };
@@ -553,6 +594,7 @@ const submitBoardStartTime = async (time: Date | null): Promise<void> => {
 
   if (
     !selected ||
+    selected.canReadTask === false ||
     !time ||
     isBoardStartTimeSaving.value ||
     !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.update)
@@ -605,6 +647,19 @@ watch(
 /** Открывает штатную карточку без перехода на страницу проектов. */
 const openBoardTask = async (row: IExecutorBoardTaskRow): Promise<void> => {
   if (!row.projectId) return;
+
+  // Проекция планирования уже проверена сервером; она не открывает проект или API записи.
+  if (
+    row.canReadTask === false ||
+    !permissionsStore.canRequirement(PROJECTS_PERMISSIONS.view)
+  ) {
+    readOnlyBoardTaskId.value = row.id;
+    // Актуализируем описание и закрываем просмотр, если назначение/задача исчезли.
+    await boardTasks.reload(Number(props.userId));
+    return;
+  }
+
+  readOnlyBoardTaskId.value = null;
 
   // Сервер карточки повторно проверяет доступ к проекту и самой задаче.
   await router.push({
@@ -1168,18 +1223,85 @@ const reloadTables = async (userId: number): Promise<void> => {
  * @param isManualStartTime - Признак уже сохранённого переопределения.
  * @param assignmentId - Доля текущего исполнителя для разделённой операции.
  */
-const openManualStartTimeModal = (
+const openManualStartTimeModal = async (
   operationPositionId: number,
   startTime: Date | string | null,
   isManualStartTime: boolean,
   assignmentId: number | null = null
-): void => {
+): Promise<void> => {
   // Сохраняем контекст строки до открытия модального окна.
   manualStartTimeModal.operationPositionId = operationPositionId;
   manualStartTimeModal.assignmentId = assignmentId;
   manualStartTimeModal.startTime = startTime;
   manualStartTimeModal.isManualStartTime = isManualStartTime;
   manualStartTimeModal.isOpen = true;
+  try {
+    await resourceQueue.load({ operationPositionId, assignmentId });
+  } catch (error) {
+    closeManualStartTimeModal();
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось загрузить очередь',
+      'e'
+    );
+  }
+};
+
+/** Сохраняет выбранную в модалке связь с предыдущей операцией. */
+const submitLocalQueue = async (
+  after: ResourceQueueRef | null
+): Promise<void> => {
+  if (!manualStartTimeModal.operationPositionId) return;
+  try {
+    await resourceQueue.move(
+      {
+        operationPositionId: manualStartTimeModal.operationPositionId,
+        assignmentId: manualStartTimeModal.assignmentId
+      },
+      after
+    );
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await resourceQueue.load({
+      operationPositionId: manualStartTimeModal.operationPositionId,
+      assignmentId: manualStartTimeModal.assignmentId
+    });
+  }
+};
+
+/** Перенос строки изменяет только сборочную очередь текущего исполнителя. */
+const moveLocalQueueByDrag = async (
+  change: ResourceQueueDrag
+): Promise<void> => {
+  try {
+    await resourceQueue.drag(change);
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось изменить очередь',
+      'e'
+    );
+    await handleProductionTaskUpdated();
+  }
+};
+
+/** Очищает все ручные даты и связи automatic-сборки выбранного исполнителя. */
+const resetLocalQueue = async (): Promise<void> => {
+  try {
+    await resourceQueue.reset();
+    closeManualStartTimeModal();
+  } catch (error) {
+    showMessage(
+      '',
+      isClientError(error) ? error.message : 'Не удалось сбросить очередь',
+      'e'
+    );
+  }
 };
 
 /** Закрывает редактор и очищает контекст строки. */
@@ -1196,9 +1318,15 @@ const closeManualStartTimeModal = (): void => {
  * Сохраняет ручное начало либо сбрасывает его и перечитывает общую таблицу.
  * @param time - Новая дата или null для возврата в automatic-очередь.
  */
-const submitManualStartTime = async (time: Date | null): Promise<void> => {
+const submitManualStartTime = async (
+  time: Date | null,
+  additionalMinutes?: number
+): Promise<void> => {
   // Без выбранной позиции запрос нельзя связать со строкой.
-  if (!manualStartTimeModal.operationPositionId) return;
+  if (!manualStartTimeModal.operationPositionId || resourceQueue.busy.value)
+    return;
+
+  resourceQueue.busy.value = true;
 
   try {
     // Сервер сохраняет дату и завершает пересчёт очереди в одной транзакции.
@@ -1207,12 +1335,13 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
       ...(manualStartTimeModal.assignmentId
         ? { assignmentId: manualStartTimeModal.assignmentId }
         : {}),
-      time
+      time,
+      ...(additionalMinutes ? { additionalMinutes } : {})
     });
 
     // После сохранения перечитываем общий список с актуальным началом работ.
     closeManualStartTimeModal();
-    await reloadTables(Number(route.params.userId));
+    await handleProductionTaskUpdated();
   } catch (error) {
     // Ошибку валидации или конфликт типа операции показываем пользователю.
     if (isClientError(error)) {
@@ -1222,6 +1351,8 @@ const submitManualStartTime = async (time: Date | null): Promise<void> => {
 
     // Неизвестную ошибку передаём глобальному обработчику.
     throw error;
+  } finally {
+    resourceQueue.busy.value = false;
   }
 };
 
@@ -1581,6 +1712,11 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
+.task-by-user__reset-queue {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
 .task-by-user__operations {
   display: flex;
   flex-wrap: wrap;
@@ -1616,9 +1752,9 @@ onUnmounted(() => {
 }
 
 .task-by-user__accordion {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: 1516px;
 }
 
 .task-by-user__accordion_main {

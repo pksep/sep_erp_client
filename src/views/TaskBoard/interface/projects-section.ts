@@ -1,21 +1,14 @@
-import type { IBoardProjectItem } from '@/stores/task-board-projects';
+import type { IBoardProjectItem } from '@/stores/interface/task-board-projects';
 
-/** Раздел главной страницы; избранное не изменяет принадлежность проекта. */
+/** Единый раздел проектов; избранное задаёт порядок без отдельных копий карточек. */
 export interface IProjectsSection {
-  id: 'Favorites' | 'MyProjects' | 'AllProjects';
+  id: 'AllProjects';
   title: string;
   projects: IBoardProjectItem[];
 }
 
-/** Избранное остаётся над отдельной вертикальной областью обычных разделов. */
-export interface IProjectsSectionGroup {
-  id: 'favorites' | 'sections';
-  sections: IProjectsSection[];
-}
-
 export type TProjectsCollapsibleSection =
   | 'AllProjects'
-  | 'MyProjects'
   | 'created'
   | 'assigned';
 

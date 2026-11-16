@@ -13,6 +13,7 @@
       <main class="order-complect__main">
         <YCalendar
           class="order-complect__calendar"
+          data-tour-id="OrderComplit-Filter-ShipmentDate"
           is-range
           :range
           @change="handleRange"
@@ -188,7 +189,7 @@ const { startThisTour } = useTour('order-complit-tour', orderComplitTour);
 }
 
 .order-complect__table {
-  height: calc(100vh - 290px);
+  height: calc(100vh - 295px);
 }
 
 :deep(.order-complect__calendar button button) {

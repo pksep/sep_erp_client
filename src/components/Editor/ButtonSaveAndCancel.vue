@@ -77,7 +77,7 @@
             props.type === ActionEntityTypes.shipment
           "
           v-permission-disabled="createPermission"
-          class="editor-buttons__button"
+          class="editor-buttons__button editor-buttons__button_add"
           size="medium"
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
@@ -262,44 +262,47 @@ onBeforeRouteUpdate(to => {
 
 <style>
 .editor-buttons {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  /* Правая группа получает ширину по содержимому, не выталкивая кнопки за панель. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-content: center;
   padding: 15px;
-  height: 80px;
+  min-height: 80px;
+  gap: 15px;
   background: var(--surface-overlay);
   box-shadow: 0 0 22px 0 #00000012;
   position: fixed;
   bottom: 20px;
   left: 240px;
   right: 24px;
-  width: calc(100vw - 270px);
   z-index: 5;
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 0.5px solid var(--border-table);
 
-  & > div {
-    height: 50px;
+  & .button-yui-kit {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
 .editor-buttons__large {
-  width: calc(100vw - 100px);
   left: 70px;
 }
 
 .editor-button__center {
-  display: grid;
+  display: flex;
+  align-items: center;
   gap: 20px;
-  grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;
 }
 
 .editor-button__right {
-  display: grid;
-  grid-auto-flow: column;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   grid-column-start: 3;
   gap: 18px;
   justify-self: end;
@@ -310,6 +313,35 @@ button.editor-buttons__button.button-yui-kit {
 
 .editor-buttons__button svg {
   display: flex;
+}
+
+button.editor-buttons__button_add {
+  flex-shrink: 0;
+}
+
+/* При нехватке ширины переносим целые кнопки, сохраняя подписи в одну строку. */
+@media (max-width: 1280px) {
+  .editor-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .editor-buttons .editor-button__center {
+    margin-inline: auto;
+  }
+
+  .editor-buttons .editor-button__right {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .editor-buttons {
+    left: 16px;
+    right: 16px;
+  }
 }
 
 :is([data-theme='dark'], .theme-dark) .editor-buttons {

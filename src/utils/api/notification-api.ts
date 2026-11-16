@@ -3,6 +3,7 @@ import { withAuthGuard } from '@/utils/api/with-auth-guard';
 import { isAbortError } from '@/utils/helpers/is-abort-error';
 import { isTelemetryEnabled, telemetryError } from '@/telemetry/otel-logs';
 import { installServerApiResponseTiming } from '@/utils/api/server-api-response-timing';
+import { getServiceTelemetryRoute } from '@/utils/api/service-telemetry-route';
 import {
   recordHttpFetchFailure,
   recordHttpResponse
@@ -37,7 +38,11 @@ if (isTelemetryEnabled) {
     notificationApi,
     (request, response, duration): void => {
       recordHttpResponse(
-        '/notification-api',
+        getServiceTelemetryRoute(
+          '/notification-api',
+          request.url,
+          NOTIFICATION_SERVICE_URL + '/api'
+        ),
         request.method,
         response,
         duration
@@ -49,7 +54,11 @@ if (isTelemetryEnabled) {
       if (!isAbortError(error)) {
         telemetryError('http.client.error', error, {
           'http.request.method': request.method,
-          'http.route': '/notification-api',
+          'http.route': getServiceTelemetryRoute(
+            '/notification-api',
+            request.url,
+            NOTIFICATION_SERVICE_URL + '/api'
+          ),
           duration_ms: Math.min(duration, 86400000)
         });
       }

@@ -541,7 +541,7 @@ export default {
       }
     },
     requisites: {
-      [EnumRequisitesUserType.addres]: 'Постоянный адрес',
+      [EnumRequisitesUserType.addres]: 'Постоянный адрес проживания',
       // функция транслита работает только в нижнем регистре
       [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
       [EnumRequisitesUserType.email]: 'Эл. почта',

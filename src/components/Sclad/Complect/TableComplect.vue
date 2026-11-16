@@ -56,9 +56,6 @@
       <!-- Готово к комплектации -->
       <col style="width: 80px" />
 
-      <!-- Статус -->
-      <col style="width: 80px" />
-
       <!-- Дефициты -->
       <col v-if="props.type === IzdType.cbed" style="width: 80px" />
 
@@ -266,14 +263,6 @@
           :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
           Готово к комплектации
-        </YTableTh>
-
-        <YTableTh
-          class="table-complect__th table-complect__th_status"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Status`"
-        >
-          Статус
         </YTableTh>
 
         <YTableTh
@@ -686,31 +675,6 @@
                 {{ item?.quantityToComplect }}
               </YTableTd>
 
-              <!-- Статус -->
-              <YTableTd
-                class="table-complect__td center"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Status`"
-                :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-              >
-                <div
-                  class="table-complect__wrapper"
-                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper`"
-                >
-                  <div
-                    class="table-complect__percent-wrapper"
-                    :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent`"
-                  >
-                    <YCircularProgress
-                      class="table-complect__progress"
-                      :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent-Progress`"
-                      :percent="item.status"
-                    />
-
-                    {{ item.status }}%
-                  </div>
-                </div>
-              </YTableTd>
-
               <!-- Дефициты -->
               <YTableTd
                 v-if="props.type === IzdType.cbed"
@@ -1114,7 +1078,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 28 : 27));
+const countCol = computed(() => (props.type === IzdType.cbed ? 27 : 26));
 
 const mainCountCol = computed(() => countCol.value - 4);
 
