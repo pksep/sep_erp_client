@@ -30,6 +30,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/MainLayout.vue'),
     path: '/',
     children: [
+      {
+        path: '/mcp/connect',
+        name: 'mcp-connect',
+        component: () => import('@/views/Mcp/McpConnect.vue'),
+        meta: { title: 'Подключение агента' }
+      },
       ...crmRoutes,
       {
         path: '',

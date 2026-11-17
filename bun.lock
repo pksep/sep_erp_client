@@ -17,7 +17,7 @@
         "@pksep/erp-widgets": "workspace:*",
         "@pksep/reqi": "^0.0.26",
         "@pksep/yui": "0.1.365",
-        "@pksep/zod-shared": "0.0.600",
+        "@pksep/zod-shared": "file:vendor/zod-shared-unified-mcp-198ff03d4cdef4f5.tgz",
         "@popperjs/core": "^2.11.8",
         "@rushstack/eslint-patch": "^1.16.1",
         "@tiptap/core": "^3.29.2",
@@ -124,9 +124,6 @@
   },
   "overrides": {
     "prosemirror-model": "1.25.11"
-  },
-  "patchedDependencies": {
-    "@pksep/zod-shared@0.0.600": "patches/@pksep%2Fzod-shared@0.0.600.patch"
   },
 
   "packages": {
@@ -1679,19 +1676,7 @@
       "sha512-9jhhVz5YdwbHyijAVTizS5qxZ5achjCUXIwfihDb0Aqe1eWBw4msPLSlch2O/eSa5MnhVdC6haRZJ74w3HMhpA=="
     ],
 
-    "@pksep/zod-shared": [
-      "@pksep/zod-shared@0.0.600",
-      "",
-      {
-        "dependencies": {
-          "@types/lodash": "^4.17.7",
-          "lodash": "^4.17.21",
-          "lz-string": "^1.5.0",
-          "zod": "^3.23.8"
-        }
-      },
-      "sha512-NxZdakq+LsoGCAgX2wdOJ0WZZzuRGH8F2AfRQS7raw9uRBrlQW5Dxy7uBs5V5VsQKxONsaP/5aDyB+ViPKsriw=="
-    ],
+    "@pksep/zod-shared": ["@pksep/zod-shared@vendor/zod-shared-unified-mcp-198ff03d4cdef4f5.tgz",{"dependencies":{"lodash":"^4.17.21","@types/lodash":"^4.17.7","lz-string":"^1.5.0","zod":"^3.23.8"}},"sha512-DO0UuFOnWKSRXG5/Ufqxa/5H6uzU7ALfRA1VqHafcOjPOoE3SNujyN0nq4npe6Z7CICrlGIbXYO/at/T8Z2ZmA=="],
 
     "@pnpm/config.env-replace": [
       "@pnpm/config.env-replace@1.1.0",
