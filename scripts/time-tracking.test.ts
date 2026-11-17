@@ -140,28 +140,26 @@ describe('time tracking reads', () => {
   const end = new Date('2026-10-25T21:00:00Z');
 
   it('credits independent entries to the selected employee without inventing a task', async (): Promise<void> => {
-    fetchStandaloneReport
-      .mockReset()
-      .mockResolvedValue({
-        ok: true,
-        data: {
-          items: [
-            {
-              id: 5,
-              userId: 19,
-              createdById: 7,
-              taskId: null,
-              erpUserId: '39',
-              serviceNumber: '0039',
-              createdAt: '2026-10-20T10:00:00Z',
-              durationMinutes: 75,
-              comment: 'Помощь коллеге',
-              actor: { login: 'Коллега К.К.' }
-            }
-          ],
-          nextCursor: null
-        }
-      });
+    fetchStandaloneReport.mockReset().mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          {
+            id: 5,
+            userId: 19,
+            createdById: 7,
+            taskId: null,
+            erpUserId: '39',
+            serviceNumber: '0039',
+            createdAt: '2026-10-20T10:00:00Z',
+            durationMinutes: 75,
+            comment: 'Помощь коллеге',
+            actor: { login: 'Коллега К.К.' }
+          }
+        ],
+        nextCursor: null
+      }
+    });
     const result = await loadTaskTime(start, end, () => true, true);
     expect(result).toMatchObject([
       {
@@ -273,7 +271,10 @@ describe('time tracking reads', () => {
       taskNumber: 5,
       projectId: 2,
       projectTitle: 'Проект',
-      projectPrefix: 'TEST'
+      projectPrefix: 'TEST',
+      timeNormMinutes: 480,
+      taskTotalMinutes: 600,
+      columnStatus: 'in_review'
     };
     fetchReport
       .mockResolvedValueOnce({
@@ -290,6 +291,7 @@ describe('time tracking reads', () => {
       employeeKey: 'erp:42',
       minutes: 40,
       comment: 'Тест',
+      taskNorm: { minutes: 480, totalMinutes: 600, status: 'completed' },
       record: { kind: 'task', projectId: 2, taskId: 12 }
     });
     expect(fetchReport.mock.calls.map(call => call[2])).toEqual([null, 3]);

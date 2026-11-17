@@ -463,15 +463,20 @@ const route = useRoute();
 const router = useRouter();
 const permissions = usePermissionsStore();
 const onboarding = useOnboardingStore();
-const { range, handleChange, sourceMode, viewMode } =
-  useTimeTrackingPreferences();
+const {
+  range,
+  handleChange,
+  sourceMode,
+  viewMode,
+  selectedEmployeeKeys,
+  getFilterQuery
+} = useTimeTrackingPreferences();
 const tableWrapper = ref<HTMLElement | null>(null);
 const todayKey = ref(timeDateKey(new Date()));
 const entries = ref<ITimeEntry[]>([]);
 const directory = ref<Pick<ITimeRow, 'key' | 'employee' | 'serviceNumber'>[]>(
   []
 );
-const selectedEmployeeKeys = ref<string[]>([]);
 const loading = ref(false);
 const error = ref('');
 const selection = ref<ITimeSelection | null>(null);
@@ -583,15 +588,22 @@ const employees = computed(() => {
       left.key.localeCompare(right.key)
   );
 });
-const employeeOptions = computed(() =>
-  employees.value.map(employee => ({
+const employeeOptions = computed(() => [
+  ...employees.value.map(employee => ({
     key: employee.key,
     value: employee.employee,
     hint: employee.serviceNumber
       ? `${employee.employee} (${employee.serviceNumber})`
       : employee.employee
-  }))
-);
+  })),
+  ...selectedEmployeeKeys.value
+    .filter(key => !employees.value.some(employee => employee.key === key))
+    .map(key => ({
+      key,
+      value: 'Сотрудник недоступен',
+      hint: 'Нет доступных данных о выбранном сотруднике'
+    }))
+]);
 const employeeSelection = computed(() => new Set(selectedEmployeeKeys.value));
 
 const visibleEntries = computed(() =>
@@ -801,6 +813,7 @@ async function openRecord(entry: ITimeEntry): Promise<void> {
   await router.replace({
     query: {
       ...route.query,
+      ...getFilterQuery(),
       taskProject: String(entry.record.projectId),
       task: String(entry.record.taskId)
     }
@@ -883,7 +896,6 @@ watch(
       active = false;
     });
     directory.value = [];
-    selectedEmployeeKeys.value = [];
     if (!canReadDirectory.value) return;
 
     try {

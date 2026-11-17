@@ -7,4 +7,6 @@ export interface ITimeTrackingPreferences {
   handleChange: (value: IRangeForDatePicker | Date | null) => void;
   sourceMode: Ref<string>;
   viewMode: Ref<string>;
+  selectedEmployeeKeys: Ref<string[]>;
+  getFilterQuery: () => Record<string, string | string[] | undefined>;
 }

@@ -4,6 +4,7 @@ import {
   TimeTrackingTaskPageSchema,
   TimeTrackingWorkPageSchema
 } from '@pksep/zod-shared';
+import { z } from 'zod';
 import type { IRangeForDatePicker } from '@pksep/yui';
 import type {
   ITimeDay,
@@ -16,7 +17,16 @@ import type {
 
 export const workTimePageSchema = TimeTrackingWorkPageSchema;
 
-export const taskTimePageSchema = TimeTrackingTaskPageSchema;
+// Старый сервер сохраняет фактический отчёт, но без новых полей коэффициент неизвестен.
+export const taskTimePageSchema = TimeTrackingTaskPageSchema.extend({
+  items: TimeTrackingTaskPageSchema.shape.items.element
+    .extend({
+      timeNormMinutes: z.number().int().positive().nullish().catch(null),
+      taskTotalMinutes: z.number().finite().positive().nullish().catch(null),
+      columnStatus: z.string().nullish().catch(null)
+    })
+    .array()
+});
 
 /** Календарная дата в часовом поясе интерфейса, без сдвига дня через UTC. */
 export const timeDateKey = (date: Date): string =>
