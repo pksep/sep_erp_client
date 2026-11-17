@@ -1224,7 +1224,7 @@ h3.base-file__heading {
 
 section.base-file-page {
   display: grid;
-  grid-template-columns: minmax(min-content, 0.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 0.8fr);
   gap: 20px;
 }
 

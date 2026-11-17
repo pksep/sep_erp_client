@@ -115,7 +115,7 @@ describe.each([true, false])(
       for (let cycle = 0; cycle < 20; cycle++) {
         await toggle();
         expect(scrollListeners.size).toBe(1);
-        expect(resizeListeners.size).toBe(anchor ? 0 : 1);
+        expect(resizeListeners.size).toBe(1);
         await toggle();
         expect(scrollListeners.size).toBe(0);
         expect(resizeListeners.size).toBe(0);
@@ -148,8 +148,83 @@ describe.each([true, false])(
       expect(measure).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(32);
       expect(measure).toHaveBeenCalledTimes(1);
-      expect(measureFloating).toHaveBeenCalledTimes(anchor ? 0 : 1);
+      expect(measureFloating).toHaveBeenCalledTimes(1);
       expect(mounted.emitted('close')).toBeUndefined();
+    });
+
+    it.each([
+      { triggerTop: 40, menuHeight: 160, above: false },
+      { triggerTop: 700, menuHeight: 160, above: true },
+      { triggerTop: 500, menuHeight: 900, above: true },
+      { triggerTop: 200, menuHeight: 900, above: false }
+    ])(
+      'fits a menu of $menuHeight px around a trigger at $triggerTop px',
+      async ({ triggerTop, menuHeight, above }): Promise<void> => {
+        const mounted = menu();
+        const reference = mounted.get<HTMLElement>(
+          '[data-testid="LifecycleMenu-PopoverShow"]'
+        ).element;
+        vi.spyOn(reference, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(50, triggerTop, 32, 32)
+        );
+        await toggle();
+        const floating = new DOMWrapper(document.body).get<HTMLElement>(
+          '.popover-yui-kit__content'
+        ).element;
+        vi.spyOn(floating, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(50, triggerTop + 42, 160, menuHeight)
+        );
+        await vi.advanceTimersByTimeAsync(32);
+        const available = above
+          ? triggerTop - 18
+          : window.innerHeight - triggerTop - 50;
+
+        expect(floating.style.getPropertyValue('--popover-max-height')).toBe(
+          `${available}px`
+        );
+        expect(floating.style.getPropertyValue('--popover-top')).toBe(
+          anchor
+            ? above
+              ? 'auto'
+              : 'calc(anchor(bottom) + 10px)'
+            : `${above ? triggerTop - 10 - Math.min(menuHeight, available) : triggerTop + 42}px`
+        );
+        if (anchor) {
+          expect(floating.style.getPropertyValue('--popover-bottom')).toBe(
+            above ? 'calc(anchor(top) + 10px)' : 'auto'
+          );
+        }
+
+        // Повторное открытие после перемещения кнопки должно вернуть нижнее размещение.
+        await toggle();
+        vi.mocked(reference.getBoundingClientRect).mockReturnValue(
+          new DOMRect(50, 40, 32, 32)
+        );
+        await toggle();
+        await vi.advanceTimersByTimeAsync(32);
+        expect(floating.style.getPropertyValue('--popover-top')).toBe(
+          anchor ? 'calc(anchor(bottom) + 10px)' : '82px'
+        );
+      }
+    );
+
+    it('keeps its own menu open while changing sides but closes under an external overlay', async (): Promise<void> => {
+      menu();
+      await toggle();
+      await vi.advanceTimersByTimeAsync(32);
+      const floating = document.querySelector('.popover-yui-kit__content');
+      vi.mocked(document.elementFromPoint).mockReturnValue(floating);
+
+      window.dispatchEvent(new Event('scroll'));
+      await vi.advanceTimersByTimeAsync(32);
+      expect(wrapper?.emitted('close')).toBeUndefined();
+
+      vi.mocked(document.elementFromPoint).mockReturnValue(document.body);
+      window.dispatchEvent(new Event('scroll'));
+      await vi.advanceTimersByTimeAsync(32);
+      expect(wrapper?.emitted('close')).toHaveLength(1);
+      expect(scrollListeners.size).toBe(0);
+      expect(resizeListeners.size).toBe(0);
     });
 
     it('cancels pending measurements on close and on unmount with cleared refs', async (): Promise<void> => {

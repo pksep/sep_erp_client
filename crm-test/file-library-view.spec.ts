@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import {
+  enableAutoUnmount,
+  flushPromises,
+  mount,
+  type DOMWrapper
+} from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import {
   DocumentsSchema,
@@ -210,6 +215,24 @@ async function page(
   await flushPromises();
 
   return { wrapper, router };
+}
+
+/** Задаёт геометрию для штатной догрузки сетки при прокрутке до конца. */
+function gridScroller(
+  wrapper: ReturnType<typeof mount>
+): DOMWrapper<HTMLElement> {
+  const scroller = wrapper.get<HTMLElement>(
+    '[data-testid="BaseFile-FileWindow-Grid-ScrollWrapper"] .scroll-wrapper__slot'
+  );
+
+  // jsdom не вычисляет размеры области прокрутки самостоятельно.
+  Object.defineProperties(scroller.element, {
+    scrollHeight: { configurable: true, value: 800 },
+    clientHeight: { configurable: true, value: 200 },
+    scrollTop: { configurable: true, value: 600 }
+  });
+
+  return scroller;
 }
 
 describe('File library view query', (): void => {
@@ -804,11 +827,9 @@ describe('File library display modes', () => {
           complete = resolve;
         })
     );
-    const loadMore = wrapper.get(
-      '[data-testid="BaseFile-FileWindow-Grid-LoadMore"]'
-    );
-    await loadMore.trigger('click');
-    await loadMore.trigger('click');
+    const scroller = gridScroller(wrapper);
+    await scroller.trigger('scroll');
+    await scroller.trigger('scroll');
     expect(api.fetchFilesByParams).toHaveBeenCalledTimes(2);
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(1), fileDocument(3)],
@@ -839,9 +860,7 @@ describe('File library display modes', () => {
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
       expect.not.objectContaining({ rootOnly: true })
     );
-    expect(
-      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-LoadMore"]').exists()
-    ).toBe(false);
+    expect(wrapper.getComponent(FileImageList).props('hasMore')).toBe(false);
   });
 
   it('loads the next page from the inner YUI scroll area', async (): Promise<void> => {
@@ -850,16 +869,7 @@ describe('File library display modes', () => {
       count: 2
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
-    const scroller = wrapper.get(
-      '[data-testid="BaseFile-FileWindow-Grid-ScrollWrapper"] .scroll-wrapper__slot'
-    );
-
-    // jsdom не вычисляет геометрию: воспроизводим достижение низа прокрутки.
-    Object.defineProperties(scroller.element, {
-      scrollHeight: { configurable: true, value: 800 },
-      clientHeight: { configurable: true, value: 200 },
-      scrollTop: { configurable: true, value: 600 }
-    });
+    const scroller = gridScroller(wrapper);
     api.fetchFilesByParams.mockResolvedValueOnce({
       rows: [fileDocument(2)],
       count: 2
@@ -882,9 +892,7 @@ describe('File library display modes', () => {
     });
     const { wrapper } = await page(undefined, { fileQ: '', viewMode: 'grid' });
     api.fetchFilesByParams.mockRejectedValueOnce(new Error('Offline'));
-    await wrapper
-      .get('[data-testid="BaseFile-FileWindow-Grid-LoadMore"]')
-      .trigger('click');
+    await gridScroller(wrapper).trigger('scroll');
     await flushPromises();
     expect(
       wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card1"]').exists()
@@ -1932,9 +1940,7 @@ describe('Root folders', () => {
     // Другой запрос уже архивировал папку, но подтверждение не должно её восстанавливать.
     api.fetchFolderById.mockResolvedValue(folder(1, { ban: true }));
     const { wrapper } = await page(undefined, { viewMode: 'grid', fileQ: '' });
-    await wrapper
-      .get('[data-testid="BaseFile-FileWindow-Grid-LoadMore"]')
-      .trigger('click');
+    await gridScroller(wrapper).trigger('scroll');
     await flushPromises();
     expect(api.fetchFilesByParams).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1 })
@@ -2291,6 +2297,41 @@ describe('File upload destination', (): void => {
       expect(api.checkNameUniq).toHaveBeenCalledTimes(2);
     });
   }
+
+  it('uploads into a shared folder without granting owner actions', async (): Promise<void> => {
+    api.fetchFolderById.mockResolvedValue(
+      folder(1, { owner_id: 2, can_edit: false, access_user_ids: [17] })
+    );
+    const { wrapper } = await page(undefined, {
+      folderId: '1',
+      viewMode: 'grid'
+    });
+    await wrapper.get('[data-testid="BaseFile-AddFile"]').trigger('click');
+    expect(
+      wrapper
+        .get('[data-testid="BaseFile-AddFile-CreateFolder"]')
+        .attributes('disabled')
+    ).toBeDefined();
+    const upload = wrapper.get('[data-testid="BaseFile-AddFile-Upload"]');
+    expect(upload.attributes('disabled')).toBeUndefined();
+    await upload.trigger('click');
+    await selectImage(wrapper);
+    expect(wrapper.getComponent(ModalAddFile).props('folderId')).toBe(1);
+
+    api.pushDocuments.mockResolvedValue([{ ...fileDocument(7), folder_id: 1 }]);
+    api.fetchFolderFiles.mockResolvedValue({
+      rows: [{ ...fileDocument(7), folder_id: 1 }],
+      count: 1
+    });
+    await wrapper.get('[data-testid$="-Button-Upload"]').trigger('click');
+    await flushPromises();
+
+    expect(api.pushDocuments.mock.calls[0][0].get('folder_id')).toBe('1');
+    expect(wrapper.findComponent(ModalAddFile).exists()).toBe(false);
+    expect(
+      wrapper.find('[data-testid="BaseFile-FileWindow-Grid-Card7"]').exists()
+    ).toBe(true);
+  });
 
   it('opens the document modal and creates files in the selected folder', async (): Promise<void> => {
     const { wrapper } = await page(undefined, {
