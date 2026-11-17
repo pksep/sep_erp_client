@@ -207,6 +207,7 @@
 
       <div class="manual-start-time-modal__actions">
         <YButton
+          v-if="!isAutomaticQueue"
           aria-label="Переключить ввод времени"
           class="manual-start-time-modal__clock"
           :aria-pressed="timePicker?.isClockOpen ?? false"
